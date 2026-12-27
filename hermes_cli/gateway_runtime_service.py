@@ -19,7 +19,7 @@ from xml.parsers.expat import ExpatError
 
 from gateway.runtime_contract import RuntimeState
 from hermes_cli._subprocess_compat import windows_hide_flags
-from hermes_platform.host.facts import normalize_os_family
+from hermes_platform.host.facts import is_root, normalize_os_family
 from hermes_platform.resolver import system_tool
 
 
@@ -322,9 +322,22 @@ def _windows(home: Path, deadline: float) -> ExistingService | None:
 
 
 def _no_supervisor(home: Path, deadline: float) -> None:
-    """Hermes has no service backend on BSD or Android. Start a detached gateway
-    if no existing gateway answered. Older Termux Pythons reach the same path
-    after the Linux systemd probe finds no unit."""
+    """Start a detached gateway on Android when no existing gateway answered."""
+
+
+def _rcd(home: Path, deadline: float) -> ExistingService | None:
+    from hermes_cli.rcd import ServiceError, service
+
+    unit = service(home)
+    try:
+        if not unit.installed():
+            return None
+        running = unit.running(timeout=remaining(deadline))
+    except ServiceError as exc:
+        raise RuntimeStartError("service_manager_unavailable", detail=str(exc)) from exc
+    if not running and not is_root():
+        raise RuntimeStartError("service_start_failed", detail=f"Ask an administrator to start {unit.name}.")
+    return ExistingService("rcd", (str(unit.script), "onestart"), running)
 
 
 def discover_existing_gateway_service(home: Path, *, deadline: float) -> ExistingService | None:
@@ -332,7 +345,7 @@ def discover_existing_gateway_service(home: Path, *, deadline: float) -> Existin
 
     backend = _s6 if _s6_running() else {
         "linux": _systemd, "darwin": _launchd, "win32": _windows,
-        "android": _no_supervisor, "freebsd": _no_supervisor, "netbsd": _no_supervisor,
+        "android": _no_supervisor, "freebsd": _rcd, "netbsd": _rcd,
     }.get(normalize_os_family(sys.platform))
     if backend is None:
         raise RuntimeStartError("unsupported_supervisor_platform")

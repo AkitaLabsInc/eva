@@ -487,8 +487,13 @@ def _reg_webapp(sp, _p, h: CliHandlers) -> None:
 
 def _reg_gui(sp, _p, h: CliHandlers) -> None:
     from hermes_cli.subcommands.gui import build_gui_parser
+    from hermes_cli.subcommands.webapp import build_webapp_parser
+    from hermes_platform.host.facts import is_bsd
 
-    build_gui_parser(sp, cmd_gui=h.cmd_gui)
+    if is_bsd():
+        build_webapp_parser(sp, cmd_webapp=h.cmd_webapp, desktop=True)
+    else:
+        build_gui_parser(sp, cmd_gui=h.cmd_gui)
 
 
 def _reg_logs(sp, _p, h: CliHandlers) -> None:

@@ -524,6 +524,9 @@ def _wizard_install_service(backend: str) -> None:
     installs and starts in the elevated child), so the wizard forwards the answers
     and returns without a second start. Each install-intent question is asked exactly
     once per setup run."""
+    if backend == "rcd":
+        _gw().print_info(_gw().rcd.INSTALL_HINT)
+        return
     wsl_note = " (note: services may not survive WSL restarts)" if _gw().is_wsl() else ""
     start_now = _gw().prompt_yes_no("  Start the gateway now?", True)
     start_on_login = _gw().prompt_yes_no(

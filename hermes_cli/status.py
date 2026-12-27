@@ -22,6 +22,7 @@ from hermes_cli.vercel_auth import describe_vercel_auth
 from hermes_cli.status_auth import (  # renderers wired into _SECTIONS below
     _render_api_keys, _render_apikey_providers, _render_auth_providers, _render_nous_gateway)
 from hermes_constants import OPENROUTER_MODELS_URL
+from hermes_platform.host import facts
 
 
 def check_mark(ok: bool) -> str:
@@ -161,6 +162,8 @@ def _render_terminal(ctx):
     terminal_cfg = ctx.config.get("terminal", {}) if isinstance(ctx.config.get("terminal"), dict) else {}
     terminal_env = os.getenv("TERMINAL_ENV", "") or terminal_cfg.get("backend", "local")
     _kv("Backend:", terminal_env)
+    if terminal_env == "local" and facts.is_root():
+        _kv("Local privileges:", "root (effective UID 0)")
     if terminal_env in _TERMINAL_ENV_ROWS:
         for label, var, default, empty_is_unset in _TERMINAL_ENV_ROWS[terminal_env]:
             value = (os.getenv(var, "") or default) if empty_is_unset else os.getenv(var, default)

@@ -214,17 +214,26 @@ export function outputIntact(out, product) {
   } catch { return false }
 }
 
-/** The receipt in ``out`` when it was written for ``product`` by this platform, arch and Node. */
-function hostReceipt(out, product) {
+/** Portable builds contain only browser assets or the bundled Node entry point.
+ *  Keep the source, prepared input and output checks, including on the receiving BSD host. */
+function hostReceipt(out, product, source) {
   const saved = JSON.parse(readFileSync(join(out, receiptName), 'utf8'))
-  return saved.schema === 1 && saved.product === product
-    && saved.platform === process.platform && saved.arch === process.arch
+  if (saved.schema !== 1 || saved.product !== product) return null
+  if (saved.portable === true && ['freebsd', 'netbsd'].includes(process.platform)
+      && ['tui', 'web', 'webapp'].includes(product)) {
+    for (const item of saved.inputs.prepared) {
+      if (product !== 'web' || item.name !== 'icons' || item.path !== 'web/public') return null
+      item.path = resolve(source, item.path)
+    }
+    return saved
+  }
+  return saved.platform === process.platform && saved.arch === process.arch
     && saved.node === process.versions.node ? saved : null
 }
 
 export function productCurrent({ source, product, out, prepared }) {
   try {
-    const saved = hostReceipt(out, product)
+    const saved = hostReceipt(out, product, source)
     const paths = saved && (prepared ?? preparedPaths(saved.inputs))
     return !!saved
       // The pre-build gate, unlike recordProduct, must also see the clock. A restamp

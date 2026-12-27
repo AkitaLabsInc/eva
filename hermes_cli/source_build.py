@@ -8,16 +8,23 @@ import subprocess
 import sys
 
 from hermes_platform.host.facts import is_bsd
+from hermes_platform.resolver.bsd import package_command
 
 
 def source_product_current(project_root: Path, product: str, out: Path) -> bool:
     """Read the compiler's receipt without acquiring tools or dependencies."""
     from pm import env_for, installed_package
 
-    installed = installed_package("node")
-    if installed is None or installed.binary is None:
-        return False  # Only PM's Node may run the receipt reader; never the user's PATH copy.
-    node, env = str(installed.binary), env_for("node")
+    if is_bsd():
+        native = package_command("node")
+        if native is None:
+            return False
+        node, env = str(native), None
+    else:
+        installed = installed_package("node")
+        if installed is None or installed.binary is None:
+            return False
+        node, env = str(installed.binary), env_for("node")
     try:
         result = subprocess.run(
             [node, str(project_root / "scripts/build/freshness.mjs"),
@@ -30,6 +37,8 @@ def source_product_current(project_root: Path, product: str, out: Path) -> bool:
 
 
 def source_build_env(base_env: dict | None = None, *, explicit: bool = False, verify: bool = True) -> dict[str, str]:
+    if is_bsd():
+        raise RuntimeError("Install native Node.js and a matching portable UI build. See the BSD installation guide.")
     from pm import ensure
     from pm.environments import project_python, running_from_selected_environment
     from pm.packages import pnpm_env

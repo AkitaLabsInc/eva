@@ -769,6 +769,17 @@ class TestStripYamlFrontmatter:
 
 class TestEnvironmentHints:
 
+    @pytest.mark.platforms("posix")
+    @pytest.mark.parametrize("backend,root,visible", [
+        ("local", True, True), ("local", False, False), ("ssh", True, False),
+    ])
+    def test_root_authority_is_scoped_to_local_execution(self, monkeypatch, backend, root, visible):
+        import agent.prompt_builder as pb
+
+        monkeypatch.setattr(pb.facts, "is_root", lambda: root)
+        monkeypatch.setenv("TERMINAL_ENV", backend)
+        monkeypatch.setattr(pb, "_probe_remote_backend", lambda _backend: None)
+        assert ("effective UID 0" in pb.build_environment_hints()) is visible
 
     def test_build_environment_hints_suppresses_host_on_docker_backend(self, monkeypatch):
         """Docker/remote backends must hide host info — the agent can only touch the backend.

@@ -23,9 +23,10 @@ def build_webapp_parser(
     cmd_webapp: Callable,
     cmd_webapp_register: Callable | None = None,
     cmd_webapp_password: Callable | None = None,
+    desktop: bool = False,
 ) -> None:
     parser = subparsers.add_parser(
-        "webapp",
+        "desktop" if desktop else "webapp", aliases=["gui"] if desktop else [],
         help="Open the Hermes Desktop workspace in a browser",
         description=(
             "Open the Hermes Desktop workspace in a browser. The gateway serves it when "

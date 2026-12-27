@@ -1286,13 +1286,6 @@ stage_gateway() {
         save_gateway_decline
         return 0
     fi
-    case "$(uname -s)" in
-        FreeBSD|NetBSD)
-            STAGE_SKIPPED=true
-            STAGE_REASON="Use hermes gateway run or configure an external supervisor with rc.d"
-            log "$STAGE_REASON"
-            return 0 ;;
-    esac
     case "$GATEWAY_SERVICE" in
         install)
             # Best effort: a container or a host without a service manager must not fail the

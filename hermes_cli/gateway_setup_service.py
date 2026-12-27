@@ -4,7 +4,8 @@ import logging
 import subprocess
 import sys
 
-from hermes_cli import gateway_service_owner
+from hermes_cli import gateway_service_owner, rcd
+from hermes_platform.host.facts import is_root
 
 logger = logging.getLogger(__name__)
 
@@ -140,6 +141,14 @@ def disable_login_service(args) -> None:
     backend = None if gw._service_mgmt_blocked() else gw._service_backend()
     still_on: bool | None = False
     probe_warning = "Could not confirm start-at-login state after disabling"
+    if backend == "rcd":
+        try:
+            rcd.disable_boot_start()
+        except rcd.ServiceError as exc:
+            gw.print_error(str(exc))
+            raise SystemExit(1) from exc
+        print("✓ Boot startup is off. The running gateway stays up.")
+        return
     if backend == "systemd":
         system = gw._systemd_scope_preamble("uninstall", getattr(args, "system", False), require_installed=False)
         if gw.get_systemd_unit_path(system=system).exists():
@@ -210,6 +219,8 @@ def service_enabled(backend: str | None, *, system: bool | None = None) -> bool:
         return any(_systemd_unit_enabled(gw, scope) for scope in scopes)
     if backend == "launchd":
         return _launchd_login_enabled(gw)
+    if backend == "rcd":
+        return rcd.service().enabled()
     if backend == "windows":
         return bool(gw._gw_windows().is_installed())
     return False
@@ -229,6 +240,11 @@ def ensure_gateway_service(context: str = "setup", *, interactive: bool = False,
         gw.print_info("Run hermes gateway run as the container main process; use a Docker restart policy for persistence.")
         return False
     supports_systemd = gw.supports_systemd_services()
+    if gw.is_bsd():
+        if gw._is_service_running():
+            return True
+        gw.print_info(rcd.INSTALL_HINT)
+        return False
     if not (supports_systemd or gw.is_macos() or gw.is_windows()):
         gw.print_info("No supported service manager found. Run: hermes gateway run")
         return False
@@ -400,7 +416,7 @@ def install_after_setup(args) -> bool:
         return False
     # A Yes (now or saved) that did not end in a running service is a failure: the install or its
     # start failed. Only a No records "decline" on a host that can run a service.
-    attempted = sys.stdin.isatty() and not is_container() and gw._service_backend() is not None
+    attempted = sys.stdin.isatty() and not is_container() and gw._service_backend() not in (None, "rcd")
     if attempted and _recorded_choice() != "decline":
         raise SystemExit(1)
     return False
@@ -421,6 +437,8 @@ def service_unavailable_reason() -> str | None:
     backend = gw._service_backend()
     if backend is None:
         return "unsupported"
+    if backend == "rcd" and not is_root():
+        return "rc.d registration requires an administrator"
     if backend == "windows":
         try:
             from hermes_cli.gateway_windows_store import (
@@ -459,6 +477,9 @@ def _wizard_install_service(backend: str) -> None:
     from hermes_cli import gateway as gw
     from hermes_cli.gateway_runtime import ensure_gateway_runtime
 
+    if backend == "rcd":
+        gw.print_info(rcd.INSTALL_HINT)
+        return
     if not sys.stdin.isatty():
         return
     start_now = gw.prompt_yes_no("  Start the gateway now?", True)

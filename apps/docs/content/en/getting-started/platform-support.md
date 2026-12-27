@@ -38,9 +38,9 @@ PRs will be accepted to fix issues with them, but they will take precedence belo
 ### FreeBSD and NetBSD source installs
 
 On amd64, use the [BSD installation guide](./installation.md#freebsd-and-netbsd)
-for the classic CLI and foreground messaging gateway. Native packages supply
-the build toolchain. Desktop bundles and automatic service registration
-are unavailable on these systems.
+for the CLI, foreground gateway and optional `rc.d` boot service. The TUI,
+dashboard and browser-based Desktop run from a portable build with native
+Node.js. Electron installers and native Desktop integrations remain unavailable.
 
 ### Build targets and support priority
 

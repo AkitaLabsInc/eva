@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from hermes_platform.host.facts import is_bsd
+from hermes_platform.resolver.bsd import package_command
 from hermes_platform.resolver.git import resolve_usable_git
 
 # Log-record parity with the origin module.
@@ -136,7 +138,11 @@ def _tui_node_bin(bin: str) -> str:
         if env_node and os.path.isfile(env_node) and os.access(env_node, os.X_OK):
             return env_node
     from pm import ensure
-    path = shutil.which(bin, path=ensure(bin).env["PATH"])
+    if is_bsd():
+        native = package_command(bin)
+        path = str(native) if native else None
+    else:
+        path = shutil.which(bin, path=ensure(bin).env["PATH"])
     if not path:
         print(
             f"Node.js is required for the TUI but `{bin}` was not found. Install it from "
@@ -187,6 +193,10 @@ def _make_tui_argv(tui_dir: Path, tui_dev: bool, notices: Optional[list] = None)
 
     if not tui_dev and not _tui_need_rebuild(tui_dir):
         return [_tui_node_bin("node"), "--expose-gc", str(tui_dir / "dist/entry.js")], tui_dir
+    if is_bsd():
+        print("The BSD TUI needs native Node.js and a matching portable UI build. "
+              "See the BSD installation guide or use hermes --cli.", file=sys.stderr)
+        sys.exit(1)
 
     from hermes_cli.source_build import build_source_tui, prepare_launch_dependencies, source_build_env
 

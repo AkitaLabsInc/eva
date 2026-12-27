@@ -137,14 +137,92 @@ hermes --version
 hermes
 ```
 
-Use `hermes gateway run` for the foreground gateway. If an external
-supervisor handles restarts, run `hermes gateway run --external-supervisor`
-as the same user with the same `HOME`, `HERMES_HOME` and `PATH`.
-The installer leaves rc.d configuration to the administrator.
+Use `hermes gateway run` for a foreground gateway. The following features are optional.
 
-BSD uses [native packages](../reference/package-management.md#pins-installed-state-and-runtime-selection)
-and skips the Node-based TUI, web dashboard build, Electron Desktop and
-bundled browser and computer-use tools.
+#### Start the gateway at boot
+
+FreeBSD uses the base system's [daemon(8)](https://man.freebsd.org/cgi/man.cgi?query=daemon&sektion=8).
+On NetBSD install `daemonize` with `pkg_add daemonize`. Both platforms use
+[rc.subr](https://man.netbsd.org/rc.subr.8). A service runs as the account that owns its Hermes home.
+
+From an administrator shell, use a trusted installation and select the
+absolute path to the intended profile. In this example the account
+`operator` owns the profile at `/var/db/hermes-operator`. Substitute your
+values. The service account needs access to the checkout, launcher and
+Python environment. If you set `HERMES_RUNTIME_DIR` during installation,
+set it to the same absolute path here.
+
+```sh
+export HERMES_HOME=/var/db/hermes-operator
+hermes gateway install --system --run-as-user operator --start-now
+hermes gateway service-status --json
+hermes gateway status
+```
+
+The command creates a profile-specific script under `/usr/local/etc/rc.d`
+on FreeBSD or `/etc/rc.d` on NetBSD and an enable file in `/etc/rc.conf.d`.
+It prints the script path. Keep service credentials in the profile. They
+are never copied into the script. To register without starting, omit
+`--start-now`. The installer's `--install-gateway-service` option requests
+boot startup without starting immediately when an administrator runs it
+for an existing, non-root profile. It never elevates itself.
+
+Use the same profile and administrator account for `hermes gateway start`,
+`restart`, `stop` and `uninstall`. Use `hermes gateway uninstall --keep-running`
+to disable startup while keeping the current process alive. If you already
+use a supervisor, keep running `hermes gateway run --external-supervisor`
+under it and skip registration.
+
+#### Build and use the TUI, dashboard and Desktop
+
+The source installer skips frontend compilation. To build your own UI,
+use a Linux checkout at the **same revision** with the pinned Node.js and
+pnpm from `source ./activate`. In that checkout run
+
+```sh
+node scripts/portable-ui.mjs
+sha256sum ../hermes-bsd-ui.tar.gz
+```
+
+The builder uses a temporary workspace and writes the archive beside the
+checkout. Supply a fresh output filename as its first argument to keep
+multiple builds. Transfer the archive to the BSD host, compare its SHA-256
+with the build host's value and extract from the root of the matching
+checkout as the installation owner. Install Node.js first with
+`pkg install node24` on FreeBSD or `pkg_add 'nodejs>=24'` on NetBSD.
+
+```sh
+tar -xzf ../hermes-bsd-ui.tar.gz
+hermes --tui
+hermes dashboard --no-open
+hermes desktop --no-open
+```
+
+Run each interface separately. On BSD, `desktop` and `gui` open the same
+browser workspace as `hermes webapp`. The dashboard and Desktop use
+different local servers. Keep sign-in links private. These builds exclude
+Electron, native window controls and bundled browser and computer-use tools.
+After a frontend update, move the old `ui-tui/dist`, `hermes_cli/web_dist`
+and `apps/desktop/dist-webapp` directories aside before extracting a new
+matching build. The launcher checks the source and output hashes.
+
+#### Administer a Linux, FreeBSD or NetBSD host
+
+The local terminal and file tools inherit the account running Hermes.
+For a supervised maintenance session use a trusted, root-owned installation
+and a separate root-owned profile. In an administrator shell start
+`hermes --cli` with the local terminal backend. Check `hermes status` and
+use `/host-administration` to load the maintenance guide. Start a new
+session when changing authority. The runtime identifies effective UID 0
+only for local execution. SSH, jails, containers and device permissions
+can give the target different access.
+
+For an intentionally privileged BSD service the administrator must
+explicitly select `--run-as-user root`. Anyone who can control that gateway,
+its plugins, checkout or configuration could affect the entire host. Keep
+untrusted messaging clients away from that profile. Retain approval checks,
+test backups and keep an independent recovery path before changing remote
+access, storage or firewall policy.
 
 ### Android / Termux
 

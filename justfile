@@ -18,6 +18,18 @@ setup:
 js-install:
     pnpm install --frozen-lockfile
 
+# Build the portable TUI, dashboard and browser Desktop for FreeBSD and NetBSD
+[group('setup')]
+[unix]
+portable-ui:
+    node scripts/portable-ui.mjs
+
+# Compile the two pinned developer binaries unavailable through NetBSD's Python toolchain
+[group('setup')]
+[unix]
+netbsd-lint:
+    python3.14 -m scripts.netbsd_lint
+
 # Install only tests-js and its runtime dependencies, without lifecycle scripts
 [group('setup')]
 js-install-tests:

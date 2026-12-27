@@ -11,7 +11,7 @@ import pytest
 
 
 @pytest.mark.platforms("freebsd", "netbsd")
-def test_bsd_chat_uses_unmanaged_gateway(tmp_path):
+def test_bsd_chat_uses_unmanaged_gateway_without_a_registered_service(tmp_path):
     from hermes_cli.gateway_runtime_service import discover_existing_gateway_service
 
     assert discover_existing_gateway_service(tmp_path, deadline=time.monotonic() + 3) is None

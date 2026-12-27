@@ -19,7 +19,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from hermes_cli import _startup_fast, gateway_service_owner, gateway_service_writes, setup_platforms, version_info
+from hermes_cli import _startup_fast, gateway_service_owner, gateway_service_writes, rcd, setup_platforms, version_info
 from hermes_constants import is_container, is_termux, is_wsl
 from hermes_platform.host.facts import is_bsd
 
@@ -1436,6 +1436,8 @@ def get_gateway_runtime_snapshot(system: bool = False) -> GatewayRuntimeSnapshot
     gateway_pids = tuple(find_gateway_pids())
     if is_termux():
         return GatewayRuntimeSnapshot(manager="Termux / manual process", gateway_pids=gateway_pids)
+    if is_bsd() and (service := rcd.service()).installed():
+        return GatewayRuntimeSnapshot("rc.d", True, service.running(), gateway_pids, "system")
 
     from hermes_constants import is_container
     if is_linux() and is_container():
@@ -3856,11 +3858,6 @@ def _wait_for_api_server_port_free(*, timeout: float = 10.0) -> bool:
 
 
 
-# =============================================================================
-# Gateway Runner
-# =============================================================================
-
-
 def _is_official_docker_checkout() -> bool:
     return str(PROJECT_ROOT) == "/opt/hermes" and (PROJECT_ROOT / "docker" / "entrypoint.sh").is_file()
 
@@ -4462,10 +4459,7 @@ def run_gateway(verbose: int = 0, quiet: bool = False, replace: bool = False, fo
     _hard_exit_after_gateway_teardown(0)
 
 
-# =============================================================================
 # Gateway Setup (Interactive Messaging Platform Configuration)
-# =============================================================================
-
 from hermes_cli.gateway_setup_wizard import (
     _PLATFORMS,
     _all_platforms,
@@ -4597,6 +4591,8 @@ def _is_service_installed() -> bool:
 
 def _is_service_running() -> bool:
     """Check if the gateway service is currently running."""
+    if is_bsd():
+        return rcd.service().running()
     if supports_systemd_services():
         return _systemd_unit_is_active(False) or _systemd_unit_is_active(True)
     if is_macos() and get_launchd_plist_path().exists():
@@ -4615,8 +4611,9 @@ def _print_indented(text: str, emit=print) -> None:
 
 
 def _service_backend(*, windows: bool = True) -> str | None:
-    """Host service manager: ``"systemd"`` / ``"launchd"`` / ``"windows"`` / None, in the canonical
-    predicate order every subcommand routes on. ``windows=False`` never probes ``is_windows()``."""
+    """Host service manager. ``windows=False`` never probes ``is_windows()``."""
+    if is_bsd():
+        return "rcd"
     if supports_systemd_services():
         return "systemd"
     if is_macos():
@@ -4627,21 +4624,15 @@ def _service_backend(*, windows: bool = True) -> str | None:
 
 
 def _service_call(backend: str, verb: str, system: bool | None = False) -> None:
-    """Run ``verb`` (start/stop/restart/uninstall) on ``backend``. Names resolve at call time so tests
-    can monkeypatch them; only systemd takes a scope, and ``system=None`` omits it (wizard restart).
-    Each systemd/launchd verb refuses a definition pinning another HERMES_HOME itself."""
+    """Only systemd takes a scope. ``system=None`` omits it for wizard restarts."""
+    if backend == "rcd":
+        return rcd.service().action(verb)
     if backend == "windows":
         return getattr(_gw_windows(), verb)()
     if backend == "launchd":
         return globals()[f"launchd_{verb}"]()
     fn = globals()[f"systemd_{verb}"]
     return fn() if system is None else fn(system=system)
-
-
-
-# =============================================================================
-# Main Command Handler
-# =============================================================================
 
 def _dispatch_via_service_manager_if_s6(action: str, profile: str | None = None) -> bool:
     """Dispatch start/stop/restart via s6 inside an s6 container; True iff dispatched (caller returns).
@@ -4714,7 +4705,7 @@ def gateway_command(args):
         print_error("User systemd not reachable:")
         _print_indented(str(e))
         sys.exit(1)
-    except SystemScopeRequiresRootError as e:
+    except (SystemScopeRequiresRootError, rcd.ServiceError) as e:
         # System-scope action typed without sudo; the wizard intercepts this earlier with guidance.
         print(str(e))
         sys.exit(1)
@@ -4784,8 +4775,8 @@ def _block_until_terminated() -> None:
 
 
 def _installed_service_kind_for(windows) -> str | None:
-    """``"systemd"`` / ``"launchd"`` when the unit/plist exists, else ``"windows"`` iff ``windows()``
-    (a thunk so it runs last, like every caller's original ladder), else None."""
+    if is_bsd() and rcd.service().installed():
+        return "rcd"
     if _systemd_unit_installed():
         return "systemd"
     if is_macos() and get_launchd_plist_path().exists():
@@ -4794,12 +4785,11 @@ def _installed_service_kind_for(windows) -> str | None:
 
 
 def _installed_service_kind() -> str | None:
-    """Installed service kind; stricter than ``_service_backend`` (unit/plist/task must exist)."""
     return _installed_service_kind_for(lambda: is_windows() and _gw_windows().is_installed())
 
 
 def _stop_installed_service(system: bool) -> bool:
-    """Stop the installed systemd/launchd/Windows service. Returns True if one was stopped."""
+    """Stop the installed service. Returns True if one was stopped."""
     if (kind := _installed_service_kind()) is None:
         return False
     # SystemScopeRequiresRootError is a RuntimeError and must propagate from systemd_stop.
@@ -5009,6 +4999,10 @@ def _cmd_install(args):
     if _service_mgmt_blocked():
         _no_backend_exit("install", "termux")
     backend = _service_backend()
+    if backend == "rcd":
+        return rcd.service().install(PROJECT_ROOT, run_as_user=run_as_user, force=force,
+                                     start=bool(getattr(args, "start_now", False)),
+                                     enable=getattr(args, "start_on_login", None) is not False)
     if backend == "systemd":
         if refuses_container_user_scope_install(system):
             sys.exit(1)
@@ -5341,11 +5335,11 @@ _STATUS_RUNNING_HINTS = {
         "  Use tmux or screen for persistence across terminal closes.",
     ),
     "windows": ("To install as a Windows Scheduled Task (auto-start on login):", "  hermes gateway install"),
-    "bsd": ("For automatic startup, supervise hermes gateway run --external-supervisor with rc.d.",),
+    "bsd": ("For rc.d boot startup, run hermes gateway install --run-as-user USER as administrator.",),
     "other": ("To install as a service:", "  hermes gateway install", "  sudo hermes gateway install --system"),
 }
 _STATUS_STOPPED_HINTS = {
-    "bsd": ("  hermes gateway run --external-supervisor  # Under an external supervisor",),
+    "bsd": ("  hermes gateway install --run-as-user USER  # Register with rc.d as administrator",),
     "termux": ("  nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # Best-effort background start",),
     "wsl": (
         "  tmux new -s hermes 'hermes gateway run'         # persistent via tmux",
@@ -5400,6 +5394,9 @@ def _cmd_status(args):
             systemd_status(deep, system=system, full=full)
         elif kind == "launchd":
             launchd_status(deep)
+        elif kind == "rcd":
+            rcd.service().action("status")
+            _print_runtime_health()
         else:
             _gw_windows().status(deep=deep)
         _print_gateway_process_mismatch(snapshot)

@@ -309,9 +309,22 @@ scripts/run_tests.sh tests/pm/test_bsd.py tests/pm/test_shell_discovery.py \
   tests/scripts/install/test_install_sh_bsd.py tests/hermes_cli/test_gateway_runtime_service.py
 ```
 
-NetBSD's test environment omits Ruff and ty because the pinned versions
-fail to build with the native toolchain. Run the repository lint checks
-on a host with both pinned tools available.
+NetBSD's Python test environment excludes Ruff and ty. Build both pinned
+executables locally with Rust and Cargo 1.98 or newer on your `PATH` and
+Python 3.14. The build can take several GB. For a small machine, set
+`CARGO_BUILD_JOBS=2` and `CARGO_PROFILE_RELEASE_LTO=false`.
+
+```bash
+python3.14 -m scripts.netbsd_lint
+export PATH="$PWD/.build/netbsd-lint/bin:$PATH"
+ruff --version
+ty --version
+```
+
+`just netbsd-lint` runs the same builder. It verifies both source archives
+against `uv.lock` and builds outside the Python environment. The isolated
+Ruff build uses ty's locked version of `mio` for NetBSD's kqueue interface.
+The repository's Ruff and ty checks pick up the binaries from `PATH`.
 
 ### Prepare a checkout
 

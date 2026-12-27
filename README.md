@@ -75,7 +75,9 @@ curl -fsSL https://hermesagent.com/install.sh | bash
 
 Follow the [native BSD installation guide](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)
 to install Python 3.14, uv and the build dependencies with `pkg` or pkgsrc.
-The source install provides the classic CLI and foreground gateway.
+The source install includes the CLI and gateway with optional `rc.d` startup.
+Build the portable UI from the same revision for the TUI, dashboard and
+browser-based Desktop.
 
 #### Windows (native, PowerShell)
 

@@ -58,6 +58,11 @@ def is_bsd() -> bool:
     return os_family() in ("freebsd", "netbsd")
 
 
+def is_root() -> bool:
+    """The current process's effective identity, independent of login and sudo environment variables."""
+    return os.name == "posix" and os.geteuid() == 0
+
+
 @functools.cache
 def machine_name() -> str:
     """Return the lowercased machine architecture reported by the OS (e.g. ``aarch64``, ``x86_64``, ``riscv64``)."""

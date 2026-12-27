@@ -96,6 +96,9 @@ def _pin_environment() -> None:
     # The toolchain probe line reports the host's python/node/pip; it is environment, not code.
     from agent import environment_probe as env_probe
     env_probe.get_environment_probe_line = lambda **_k: ""  # type: ignore[assignment]
+    # CI containers can run as UID 0. Render the same ordinary account on every runner.
+    from unittest.mock import patch
+    patch("hermes_platform.host.facts.is_root", return_value=False).start()
     # Workspace detection walks up from the cwd; the throwaway home sits under the host's temp
     # dir, whose ancestors (on Windows the real user profile, which may hold a package.json or
     # a git repo) are the host's, not the code's. Only roots inside the throwaway home count.

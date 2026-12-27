@@ -32,6 +32,7 @@ from agent.skill_utils import (
     skill_matches_platform, skill_matches_platform_list,
 )
 from approval.threat_patterns import scan_for_threats as _scan_for_threats
+from hermes_platform.host import facts
 from session_rules.turns import STEER_MARKER_CLOSE, STEER_MARKER_OPEN
 from tools.skill_revocation import list_version, revoked_skills, split_revoked
 from utils import atomic_json_write, file_cache_version
@@ -961,9 +962,7 @@ def _clear_backend_probe_cache() -> None:
 
 
 def _local_host_hints() -> list[str]:
-    """Host OS / home / cwd block for a local terminal backend (tools run on this host)."""
     import platform
-
     host = (
         "WSL (Windows Subsystem for Linux)" if is_wsl()
         else f"Windows ({_windows_marketing_version()})" if sys.platform == "win32"
@@ -971,24 +970,25 @@ def _local_host_hints() -> list[str]:
         else f"{platform.system()} ({platform.release()})"
     )
     host_lines = [f"Host: {host}", f"User home directory: {os.path.expanduser('~')}"]
+    if facts.is_root():
+        host_lines.append("Local execution has root privileges (effective UID 0) within this environment. "
+                          "Verify the target and scope, preview changes, preserve a rollback path and check the result.")
     try:
         host_lines.append(f"Current working directory: {resolve_agent_cwd()}")
     except OSError:
         pass
-    # The model reaches for the system temp dir by reflex (tmpfs on most Linux hosts, fills RAM);
-    # naming Hermes' scratch dir here is what makes the TMPDIR export a habit rather than a hidden default.
+    # Avoid filling a tmpfs-backed system temp dir with scratch work.
     try:
         host_lines.append(f"Scratch directory: {get_scratch_dir()} (TMPDIR points here; write temporary files "
                           "and probes there, never under the system temp dir; entries idle for 24h are pruned)")
     except OSError:
         pass
-    if not (sys.platform == "win32" and not is_wsl()):
+    if sys.platform != "win32" or is_wsl():
         return ["\n".join(host_lines)]
     host_lines.append(
         "Note: on Windows, the machine hostname (e.g. from `hostname` or uname) is NOT the username. "
         "Use the 'User home directory' above to construct paths under C:\\Users\\<user>\\, never the hostname."
     )
-    # Windows-local terminal runs bash, not PowerShell — without this the model issues PowerShell syntax.
     return ["\n".join(host_lines), _WINDOWS_BASH_SHELL_HINT]
 
 
