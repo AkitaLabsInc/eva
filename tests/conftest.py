@@ -1426,13 +1426,7 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers",
         "platforms(*specs, arch=None, arch_negate=False): run only on hosts "
-        "matching at least one spec — linux/macos/windows/posix/any, "
-        "'not X' negation, optional arch filter (e.g. arch='arm64')",
-    )
-    config.addinivalue_line(
-        "markers",
-        "platforms(*specs, arch=None, arch_negate=False): run only on hosts "
-        "matching at least one spec — linux/macos/windows/posix/any, "
+        "matching at least one spec — linux/macos/windows/freebsd/netbsd/posix/any, "
         "'not X' negation, optional arch filter (e.g. arch='arm64')",
     )
     config.addinivalue_line(

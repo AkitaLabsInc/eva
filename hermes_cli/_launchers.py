@@ -150,6 +150,10 @@ def resolve_store_python(repo_root: Path, *, publication: bool = False) -> Path 
     scratch cleanup may delete, leaving the launcher to exit 127 forever
     (#131745). It still supplies the store when the tree records none.
     """
+    if sys.platform.startswith(("freebsd", "netbsd")):
+        from hermes_platform.resolver.bsd import package_python
+
+        return package_python()
     if publication:
         own = _store_python(store_root(repo_root, honor_runtime_override=False))
         if own is not None:

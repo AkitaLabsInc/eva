@@ -36,7 +36,7 @@ def pinned_version(repo: Path) -> str:
     data = tomllib.loads((repo / "pyproject.toml").read_text(encoding="utf-8-sig"))
     for spec in data.get("dependency-groups", {}).get("dev", []):
         if isinstance(spec, str) and spec.startswith("ruff=="):
-            return spec.split("==", 1)[1].strip()
+            return spec.partition(";")[0].split("==", 1)[1].strip()
     raise RuntimeError("pyproject.toml [dependency-groups].dev has no ruff==<version> pin")
 
 

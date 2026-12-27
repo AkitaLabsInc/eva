@@ -33,7 +33,11 @@ DEVELOPER_TOOLS = ("just",)
 
 def developer_tools(pinned: Sequence[str]) -> list[str]:
     """The developer tools this lockfile pins; an older lockfile without one still installs."""
-    return [name for name in DEVELOPER_TOOLS if name in pinned]
+    from pm.registry import get_package
+    from pm.store import current_target
+
+    target = current_target()
+    return [name for name in DEVELOPER_TOOLS if name in pinned and not get_package(name).missing_reason(target)]
 
 
 def testenv_root(project_root: Path) -> Path:

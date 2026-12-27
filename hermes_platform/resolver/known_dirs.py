@@ -9,8 +9,15 @@ from __future__ import annotations
 
 import sys
 
+from hermes_platform.host.facts import os_family
+
 _POSIX = sys.platform != "win32"
 _WIN = sys.platform == "win32"
+
+
+def bsd_package_dirs() -> tuple[str, ...]:
+    """Executables installed by ports or pkgsrc, also for non-login shells."""
+    return {"freebsd": ("/usr/local/bin",), "netbsd": ("/usr/pkg/bin",)}.get(os_family(), ())
 
 
 def homebrew_dirs() -> tuple[str, ...]:

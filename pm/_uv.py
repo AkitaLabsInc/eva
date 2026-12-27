@@ -6,11 +6,11 @@ from pathlib import Path
 from pm.filesystem import native
 from pm.package import InstallError
 from pm.registry import get_package
-from pm.store import current_target
+from pm.store import BSD_TARGETS, current_target
 
 
 def _toolchain(*, realize: bool = True, explicit: bool = False) -> tuple[Path, Path] | None:
-    """Resolve uv and Python without host discovery or recursive worker dispatch.
+    """Resolve uv and Python from PM's store or the BSD package prefix.
 
     A read-only probe never installs. A sealed Windows payload builds on a verified writable
     copy of its Python: uv starts a venv's ``Scripts\\python.exe`` to query it, and that
@@ -21,11 +21,24 @@ def _toolchain(*, realize: bool = True, explicit: bool = False) -> tuple[Path, P
     from pm.install import _installed_location, _lockfile, ensure, sealed
     from pm.user_facing import writable_copy
 
+    target = current_target()
+    if target in BSD_TARGETS:
+        from hermes_platform.resolver.bsd import package_command, package_python
+
+        uv = package_command("uv-3.14", "uv")
+        python = package_python()
+        if uv and python:
+            return uv, python
+        if not realize:
+            return None
+        remedy = ("pkg_add python314 py314-uv" if target.startswith("netbsd-")
+                  else "pkg install python314 py314-sqlite3 uv")
+        raise InstallError("toolchain", "native Python 3.14 and uv are required", f"run `{remedy}`")
+
     if realize:
         ensure("uv", explicit=explicit)
 
     lockfile = _lockfile()
-    target = current_target()
     binaries = {}
     for name in ("uv", "python"):
         package = get_package(name)

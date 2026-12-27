@@ -11,6 +11,12 @@ It is not the application updater. Use the installation's
 
 ## Pins, installed state, and runtime selection
 
+On [FreeBSD and NetBSD](../getting-started/installation.md#freebsd-and-netbsd),
+the OS package manager supplies Python 3.14, uv, Bash and command-line tools.
+PM uses the package prefix (`/usr/local` or `/usr/pkg`) to find Python and uv,
+including pkgsrc's `uv-3.14`. It still builds isolated environments from
+the Python locks. Keep the native packages installed when upgrading Hermes.
+
 Each file has a separate role:
 
 | File | Role |
@@ -294,6 +300,18 @@ and repair managed entries, including requests with `--force`.
 Activation asks PM to prepare or sync the toolchain for a source checkout, then
 makes it available in the shell. It does not select your editor's Python
 interpreter or redirect an installed desktop app to this checkout.
+
+On FreeBSD and NetBSD, install the [native build dependencies](../getting-started/installation.md#freebsd-and-netbsd)
+first, then run `source ./activate` in Bash. For a native smoke test run
+
+```bash
+scripts/run_tests.sh tests/pm/test_bsd.py tests/pm/test_shell_discovery.py \
+  tests/scripts/install/test_install_sh_bsd.py tests/hermes_cli/test_gateway_runtime_service.py
+```
+
+NetBSD's test environment omits Ruff and ty because the pinned versions
+fail to build with the native toolchain. Run the repository lint checks
+on a host with both pinned tools available.
 
 ### Prepare a checkout
 

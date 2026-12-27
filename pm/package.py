@@ -6,12 +6,10 @@ from __future__ import annotations
 import os
 import subprocess
 from pathlib import Path, PurePosixPath
-from typing import TYPE_CHECKING, Optional
+from typing import Optional
 
 from pm.filesystem import native
-
-if TYPE_CHECKING:
-    from pm.store import Store
+from pm.store import BSD_TARGETS, Store
 
 
 def denied_store_entry(exc: BaseException, root: Path) -> Optional[Path]:
@@ -198,6 +196,8 @@ class Package:
             return f"cannot determine host glibc version: {exc}"
 
     def missing_reason(self, target: str) -> Optional[str]:
+        if target in BSD_TARGETS and not isinstance(self, StatePackage):
+            return "use the native OS package manager for executables"
         return self.gaps.get(target)
 
     def is_optional(self, target: str) -> bool:

@@ -36,7 +36,7 @@ def _write(root: Path, relpath: str, body: str) -> Path:
     return path
 
 
-@pytest.mark.parametrize("platform", ["linux", "macos", "windows"])
+@pytest.mark.parametrize("platform", ["linux", "macos", "windows", "freebsd", "netbsd"])
 def test_finds_decorator_and_pytestmark_forms(tmp_path, platform):
     """Both the decorator form and module-level ``pytestmark`` are detected."""
     _write(
@@ -99,8 +99,8 @@ def test_negated_spec_lists_for_that_lane(tmp_path):
 
 
 @pytest.mark.parametrize("spec,lanes", [
-    ("posix", {"linux", "macos"}), ("any", {"linux", "macos", "windows"}),
-    ("not linux", {"linux", "macos", "windows"}),  # admits the others; named lane keeps its import
+    ("posix", {"linux", "macos", "freebsd", "netbsd"}), ("any", {"linux", "macos", "windows", "freebsd", "netbsd"}),
+    ("not linux", {"linux", "macos", "windows", "freebsd", "netbsd"}),  # named lane keeps its import
     ("macos", {"macos"}),
 ])
 def test_specs_resolve_to_every_lane_they_admit(tmp_path, spec, lanes):
@@ -111,7 +111,7 @@ def test_specs_resolve_to_every_lane_they_admit(tmp_path, spec, lanes):
         "test_gated.py",
         f'import pytest\n\n\n@pytest.mark.platforms("{spec}")\ndef test_x():\n    pass\n',
     )
-    for platform in ("linux", "macos", "windows"):
+    for platform in ("linux", "macos", "windows", "freebsd", "netbsd"):
         result = _run(platform, str(tmp_path))
         listed = any(p.endswith("test_gated.py") for p in result.stdout.split())
         assert listed is (platform in lanes), (platform, result.stdout, result.stderr)

@@ -776,11 +776,10 @@ def test_off_host_note_names_platforms_specs_that_exclude_this_host(tmp_path: Pa
     )
     proc = _run_runner(probe_dir)
     notes = [line for line in proc.stdout.splitlines() if "SKIPPED on this host" in line]
-    host = {"linux": "linux", "darwin": "macos", "win32": "windows"}[sys.platform]
-    off_host = {"windows"} - {host}
-    if host == "linux":
+    off_host = set() if sys.platform == "win32" else {"windows"}
+    if sys.platform == "linux":
         off_host.add("not linux")
-    if host == "windows":
+    if sys.platform == "win32":
         off_host.add("posix")
     assert {n.split("platforms(")[1].split(")")[0].strip("'") for n in notes} == off_host, proc.stdout
     assert all("they run on the" in n for n in notes), proc.stdout

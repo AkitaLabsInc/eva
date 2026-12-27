@@ -43,10 +43,19 @@ def has_interface_address(host: str) -> bool:
                if row.family in (socket.AF_INET, socket.AF_INET6))
 
 
+def normalize_os_family(raw: str) -> str:
+    """CPython includes the kernel major on BSD (e.g. freebsd15, netbsd11)."""
+    return raw.rstrip("0123456789") if raw.startswith(("freebsd", "netbsd")) else raw
+
+
 @functools.cache
 def os_family() -> str:
-    """Return the current platform identifier."""
-    return sys.platform
+    """Return the current platform identifier, independent of the OS release."""
+    return normalize_os_family(sys.platform)
+
+
+def is_bsd() -> bool:
+    return os_family() in ("freebsd", "netbsd")
 
 
 @functools.cache
@@ -155,7 +164,7 @@ def _sysctl_u64(name: bytes) -> int | None:
     import ctypes
     import ctypes.util
 
-    libc = ctypes.CDLL(ctypes.util.find_library("c"))
+    libc = ctypes.CDLL(None if is_bsd() else ctypes.util.find_library("c"))
     value = ctypes.c_uint64(0)
     size = ctypes.c_size_t(ctypes.sizeof(ctypes.c_uint64))
     if libc.sysctlbyname(name, ctypes.byref(value), ctypes.byref(size), None, 0) != 0:
@@ -167,7 +176,7 @@ def _sysctl_str(name: bytes) -> str:
     import ctypes
     import ctypes.util
 
-    libc = ctypes.CDLL(ctypes.util.find_library("c"))
+    libc = ctypes.CDLL(None if is_bsd() else ctypes.util.find_library("c"))
     size = ctypes.c_size_t(0)
     if libc.sysctlbyname(name, None, ctypes.byref(size), None, 0) != 0:
         return ""
@@ -184,6 +193,8 @@ def cpu_model() -> str:
         return _winreg_str(_CPU_KEY, "ProcessorNameString")
     if sys.platform == "darwin":
         return _sysctl_str(b"machdep.cpu.brand_string")
+    if is_bsd():
+        return _sysctl_str(b"hw.model")
     return parse_cpuinfo(_read_text("/proc/cpuinfo"), device_tree_model=_read_text("/proc/device-tree/model", 512))
 
 
@@ -257,6 +268,8 @@ def ram_total_bytes() -> int | None:
             return _windows_ram_total()
         if sys.platform == "darwin":
             return _sysctl_u64(b"hw.memsize") or None
+        if is_bsd():
+            return _sysctl_u64(b"hw.physmem64" if os_family() == "netbsd" else b"hw.physmem") or None
     except (AttributeError, OSError, TypeError, ValueError):
         return None
     return parse_meminfo_total(_read_text("/proc/meminfo", 4096))
@@ -349,6 +362,8 @@ def gpu_class() -> str:
         elif sys.platform == "win32":
             adapters = _windows_display_adapters()
             vendors = None if adapters is None else [vendor for vendor, _, _ in adapters]
+        elif is_bsd():
+            return "unknown"
         elif os.path.exists("/proc/driver/nvidia/version") or os.path.exists(_WSL_NVIDIA_CUDA):
             return "nvidia"
         else:

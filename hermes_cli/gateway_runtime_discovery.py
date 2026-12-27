@@ -14,6 +14,8 @@ import sys
 from typing import Literal
 import time
 
+from hermes_platform.host.facts import is_bsd
+
 
 class DiscoveryError(ValueError):
     def __init__(self, reason: str, detail: str | None = None, fix: str | None = None):
@@ -105,11 +107,11 @@ def _open_mode(path: Path, mode: int, expected: int) -> DiscoveryError:
 
 def socket_peer_uid(sock: socket.socket) -> int | None:
     """Kernel-reported uid of the process on the other end of a connected AF_UNIX socket
-    (SO_PEERCRED on Linux, getpeereid on macOS); None where neither exists."""
+    (SO_PEERCRED on Linux, getpeereid on macOS and BSD)."""
     if hasattr(socket, "SO_PEERCRED"):
         import struct
         return struct.unpack("3i", sock.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))[1]
-    if sys.platform != "darwin":
+    if sys.platform != "darwin" and not is_bsd():
         return None
     import ctypes
     uid, gid = ctypes.c_uint(), ctypes.c_uint()

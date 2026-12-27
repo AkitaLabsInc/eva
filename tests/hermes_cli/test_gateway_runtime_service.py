@@ -2,11 +2,34 @@
 import json
 import os
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import time
 
 import pytest
+
+
+@pytest.mark.platforms("freebsd", "netbsd")
+def test_bsd_chat_uses_unmanaged_gateway(tmp_path):
+    from hermes_cli.gateway_runtime_service import discover_existing_gateway_service
+
+    assert discover_existing_gateway_service(tmp_path, deadline=time.monotonic() + 3) is None
+
+
+@pytest.mark.platforms("freebsd", "netbsd")
+def test_bsd_gateway_authenticates_both_ends_of_local_connection(monkeypatch, tmp_path):
+    from hermes_cli.gateway_runtime_discovery import socket_peer_uid
+
+    # NetBSD supplies peer IDs for a real connect/accept, unlike socketpair().
+    monkeypatch.chdir(tmp_path)
+    with socket.socket(socket.AF_UNIX) as listener, socket.socket(socket.AF_UNIX) as client:
+        listener.bind("gateway.sock")
+        listener.listen(1)
+        client.connect("gateway.sock")
+        peer, _ = listener.accept()
+        with peer:
+            assert socket_peer_uid(peer) == socket_peer_uid(client) == os.getuid()
 
 
 @pytest.mark.platforms("linux")

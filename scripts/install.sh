@@ -506,6 +506,10 @@ check_platform() {
     case "$(uname -s 2>/dev/null)" in
         Linux*) : ;;
         Darwin*) : ;;
+        FreeBSD|NetBSD)
+            if [ "$INCLUDE_DESKTOP" = true ] || [ "$STAGE" = desktop ]; then
+                fail "The Electron desktop build is unavailable on $(uname -s). Omit --include-desktop to install the CLI and gateway." unsupported_platform
+            fi ;;
         *) fail "unsupported platform: $(uname -s). On Windows use install.ps1." unsupported_platform ;;
     esac
 }
@@ -1096,6 +1100,13 @@ stage_venv() {
 # Tool-only bootstrap: acquire uv and Python before PM's own dependencies exist.
 # The application dependency graph is never installed in this interpreter.
 bootstrap_python() {
+    case "$(uname -s)" in
+        FreeBSD|NetBSD)
+            # shellcheck source=scripts/_activation.sh
+            . "$INSTALL_DIR/scripts/_activation.sh"
+            boot_py="$(hermes_bootstrap_python "$INSTALL_DIR")" || fail "Native Python 3.14 with SQLite and SSL is required." python_install_failed
+            return ;;
+    esac
     ensure_uv
     local _py
     # Read packages.python.version by following object names and braces, not
@@ -1271,8 +1282,18 @@ stage_setup() {
 
 stage_gateway() {
     local hermes="$INSTALL_DIR/.hermes/bin/hermes" status=""
+    if [ "$GATEWAY_SERVICE" = decline ]; then
+        save_gateway_decline
+        return 0
+    fi
+    case "$(uname -s)" in
+        FreeBSD|NetBSD)
+            STAGE_SKIPPED=true
+            STAGE_REASON="Use hermes gateway run or configure an external supervisor with rc.d"
+            log "$STAGE_REASON"
+            return 0 ;;
+    esac
     case "$GATEWAY_SERVICE" in
-        decline) save_gateway_decline; return 0 ;;
         install)
             # Best effort: a container or a host without a service manager must not fail the
             # install. The frame's reason tells Hermes-Setup that login start did not turn on.

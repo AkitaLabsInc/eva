@@ -1,20 +1,22 @@
 """Native platform policy table; collection wiring lives in test_os_marker_gating."""
-import sys
-
 import pytest
+from hermes_platform.host.facts import os_family
 from tests._fixtures.platform_gating import _host_matches_platforms, _platform_machine
 
+_POSIX = {"linux", "darwin", "freebsd", "netbsd"}
+_ALL = _POSIX | {"win32"}
 
 @pytest.mark.parametrize("specs,hosts", [
     (("linux",), {"linux"}), (("macos",), {"darwin"}),
     (("windows",), {"win32"}), (("WINDOWS",), {"win32"}),
-    (("posix",), {"linux", "darwin"}), (("not macos",), {"linux", "win32"}),
-    (("not windows",), {"linux", "darwin"}), (("linux", "macos"), {"linux", "darwin"}),
-    (("any",), {"linux", "darwin", "win32"}), ((), {"linux", "darwin", "win32"}),
+    (("freebsd",), {"freebsd"}), (("netbsd",), {"netbsd"}),
+    (("posix",), _POSIX), (("not macos",), _ALL - {"darwin"}),
+    (("not windows",), _POSIX), (("linux", "macos"), {"linux", "darwin"}),
+    (("any",), _ALL), ((), _ALL),
 ])
 def test_native_spec_table(specs, hosts):
     ok, reason = _host_matches_platforms(specs)
-    assert ok is (sys.platform in hosts), reason
+    assert ok is (os_family() in hosts), reason
 
 
 @pytest.mark.parametrize("specs", [

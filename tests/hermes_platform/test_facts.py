@@ -7,6 +7,21 @@ import pytest
 
 from hermes_platform.host import facts
 
+
+@pytest.mark.parametrize("raw,expected", [
+    ("freebsd15", "freebsd"), ("netbsd11", "netbsd"), ("freebsd", "freebsd"),
+    ("win32", "win32"), ("darwin", "darwin"), ("linux", "linux"),
+])
+def test_os_family_keeps_release_numbers_out_of_bsd_targets(raw, expected):
+    assert facts.normalize_os_family(raw) == expected
+
+
+@pytest.mark.platforms("freebsd", "netbsd")
+def test_bsd_sysctl_facts(cleared_fact_caches):
+    assert facts.cpu_model()
+    assert (facts.ram_total_bytes() or 0) > 0
+
+
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [

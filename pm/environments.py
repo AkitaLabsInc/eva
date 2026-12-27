@@ -803,11 +803,17 @@ def activation_environment(project_root: Path) -> dict[str, str]:
     """Read the installed PM environment; do not provision or switch imports."""
     from pm.install import env_for
     from pm.registry import all_packages
+    from pm.store import BSD_TARGETS, current_target
 
     env = env_for(*all_packages())
     environment = committed_venv(project_root)
     env.pop("PYTHONHOME", None)
     env.pop("VIRTUAL_ENV", None)
+    if environment is not None and current_target() in BSD_TARGETS:
+        # Ports and pkgsrc can provide only python3.14. The committed
+        # environment supplies the python and python3 names used by scripts.
+        env["PATH"] = os.pathsep.join([str(venv_bin_dir(environment)), env.get("PATH", os.defpath)])
+        env.setdefault("PYTHON", str(venv_python(environment)))
     # Nothing committed: the child's own hermes_bootstrap decides (a bare store Python refuses),
     # rather than inheriting the pre-PM in-tree venv from here.
     env["PYTHONPATH"] = os.pathsep.join([str(project_root.resolve()),

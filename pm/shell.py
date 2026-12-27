@@ -149,8 +149,10 @@ def posix_bash_candidates(env: Mapping[str, str]) -> list[str]:
     bash: every command script is bash syntax, and zsh or dash reads a redirection
     on an fd above 9 (``114>&-``) as the word ``114`` followed by ``>&-``, which
     closes the command's stdout."""
+    from hermes_platform.resolver.known_dirs import bsd_package_dirs
+
     candidates = [posixpath.join(string.Template(d).safe_substitute(env), "bash")
-                  for d in _POSIX_BASH_DIRS]
+                  for d in (*bsd_package_dirs(), *_POSIX_BASH_DIRS)]
     login_shell = env.get("SHELL", "")
     if posixpath.basename(login_shell) == "bash":
         candidates.append(login_shell)

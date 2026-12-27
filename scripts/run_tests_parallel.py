@@ -345,6 +345,8 @@ _LANES = {
     "linux": "the main Linux CI lane",
     "macos": "the macOS Python-tests lane",
     "windows": "the Windows Python-tests lane",
+    "freebsd": "the FreeBSD test host",
+    "netbsd": "the NetBSD test host",
 }
 
 
@@ -355,7 +357,7 @@ def _off_host_marker_files(files: list[Path]) -> dict[str, int]:
     over-counting a prose mention is harmless here (the note is informational);
     what matters is never reporting 0 while gated tests exist.
     """
-    host = _HOST_LANE.get(sys.platform, sys.platform)
+    host = _HOST_LANE.get(sys.platform, sys.platform.rstrip("0123456789"))
     counts: dict[str, int] = {}
     for path in files:
         try:

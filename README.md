@@ -71,6 +71,12 @@ Use any model you want — [Nous Portal](https://portal.nousresearch.com), OpenR
 curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
+#### FreeBSD and NetBSD
+
+Follow the [native BSD installation guide](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)
+to install Python 3.14, uv and the build dependencies with `pkg` or pkgsrc.
+The source install provides the classic CLI and foreground gateway.
+
 #### Windows (native, PowerShell)
 
 > **Heads up:** Native Windows runs Hermes without WSL — CLI, gateway, TUI, and tools all work natively. If you'd rather use WSL2, the Linux/macOS one-liner above works there too. Found a bug? Please [file issues](https://github.com/NousResearch/hermes-agent/issues).

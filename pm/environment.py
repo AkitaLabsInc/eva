@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 import io
+import json
 import os
 from pathlib import Path
 import re
@@ -375,6 +376,19 @@ def _base_environment(env: Mapping[str, str] | None = None) -> dict[str, str]:
     return base
 
 
+def _netbsd_uvloop_build(config: Path, env: Mapping[str, str], command: list[str]) -> None:
+    """Link uvloop's bundled libuv with libkvm, as its build already does on FreeBSD."""
+    flags = (env.get("LDFLAGS", "") + " -lkvm").strip()
+    uv_config = config / "uv" / "uv.toml"
+    uv_config.parent.mkdir()
+    uv_config.write_text(f"[extra-build-variables.uvloop]\nLDFLAGS = {json.dumps(flags)}\n",
+                         encoding="utf-8")
+    # Requirements installs ignore all ambient configuration. Point those at
+    # this one private file. Project sync still reads the project's uv policy.
+    if "--no-config" in command:
+        command[command.index("--no-config")] = f"--config-file={uv_config}"
+
+
 def _same_executable(candidate: Path, pinned: Path) -> bool:
     left, right = candidate.resolve(), pinned.resolve()
     if left == right:
@@ -547,6 +561,8 @@ class PythonEnvironment:
         with tempfile.TemporaryDirectory(prefix="pm-uv-config-") as config:
             env.update(XDG_CONFIG_HOME=config, XDG_CONFIG_DIRS=config)
             command = [native(self.uv), *map(native, args)]
+            if sys.platform.startswith("netbsd") and not self.no_config and args[0] in ("sync", "pip"):
+                _netbsd_uvloop_build(Path(config), env, command)
             if self.no_config and "--no-config" not in command:
                 command.append("--no-config")
             if self.offline:

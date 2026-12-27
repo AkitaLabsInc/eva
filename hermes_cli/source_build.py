@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import sys
 
+from hermes_platform.host.facts import is_bsd
+
 
 def source_product_current(project_root: Path, product: str, out: Path) -> bool:
     """Read the compiler's receipt without acquiring tools or dependencies."""
@@ -186,6 +188,10 @@ def source_frontends(project_root: Path) -> tuple[str, ...]:
     """The frontend workspaces this checkout carries. A source slice without them
     (python-only installs, the installer's acceptance fixture) has no products
     to build; it still publishes commands and runs the maintenance tail."""
+    # The pinned Node and pnpm executables have no BSD builds. Keep
+    # publishing the Python commands and running migrations on updates.
+    if is_bsd():
+        return ()
     return tuple(name for name in ("ui-tui", "web") if (project_root / name / "package.json").is_file())
 
 

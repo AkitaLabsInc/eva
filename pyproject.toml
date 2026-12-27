@@ -591,8 +591,10 @@ dev = [
   "mcp==2.3.0",
   "httpx2==2.18.1",
   "starlette==1.10.0",
-  "ty==1.4.0",
-  "ruff==0.15.22",
+  # No NetBSD wheels. pkgsrc uv 0.12.13 cannot read ty's hashed build
+  # constraints, and Ruff's locked mio 1.0.4 has a NetBSD kqueue type mismatch.
+  "ty==1.4.0; platform_system != 'NetBSD'",
+  "ruff==0.15.22; platform_system != 'NetBSD'",
   "setuptools==84.2.1",
 ] # starlette: CVE-2026-48710; setuptools: 84.1.0 (GHSA-xmj3-9gf7-h52w; torch >=2.13 requires setuptools 83+)
 # Native launcher and provider-catalog E2E dependencies belong in the test

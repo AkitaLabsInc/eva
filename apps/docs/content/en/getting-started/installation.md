@@ -92,6 +92,60 @@ If you want to install & run Hermes Desktop after a command-line only install, s
 hermes desktop
 ```
 
+### FreeBSD and NetBSD
+
+Install the native packages as root. Keep the base system's compiler, headers
+and development libraries installed. The first install builds Python extensions
+locally, including several Rust crates. Allow extra time and several GB of
+free space for the build cache.
+
+**FreeBSD** on amd64 uses the standard `/usr/local` package prefix.
+
+```sh
+pkg install bash python314 py314-sqlite3 uv git-lite curl rust pkgconf \
+  libffi jpeg-turbo libheif ripgrep gmake cmake-core
+```
+
+**NetBSD** on amd64 uses the standard `/usr/pkg` prefix. With `PKG_PATH`
+set to the binary package repository for your release and architecture, run
+
+```sh
+pkg_add bash python314 py314-uv git-base curl rust-bin pkgconf \
+  libffi libjpeg-turbo libheif ripgrep gmake cmake
+```
+
+Switch back to your regular account. In a POSIX shell with the package
+directory on `PATH`, enter the root of a Hermes source checkout that
+includes BSD support. Install that checkout in place to keep the current
+branch and commit.
+
+```sh
+(
+  set -e
+  for stage in prerequisites venv python-deps config products complete; do
+    bash scripts/install.sh --dir "$PWD" --stage "$stage"
+  done
+) && "$HOME/.local/bin/hermes" setup
+```
+
+Add the command directory to your shell's startup file if needed. To
+start the classic CLI in the current shell, run
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+hermes --version
+hermes
+```
+
+Use `hermes gateway run` for the foreground gateway. If an external
+supervisor handles restarts, run `hermes gateway run --external-supervisor`
+as the same user with the same `HOME`, `HERMES_HOME` and `PATH`.
+The installer leaves rc.d configuration to the administrator.
+
+BSD uses [native packages](../reference/package-management.md#pins-installed-state-and-runtime-selection)
+and skips the Node-based TUI, web dashboard build, Electron Desktop and
+bundled browser and computer-use tools.
+
 ### Android / Termux
 
 Use the [Termux APT package](./termux.md) on aarch64 Android devices.

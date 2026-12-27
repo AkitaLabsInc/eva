@@ -101,7 +101,8 @@ tests never create `.hypothesis/` in the checkout. Reference guides:
 ## Don't fake the host OS
 
 Behaviour that genuinely differs per host is tested ON that host with `@pytest.mark.platforms("linux")`
-/ `platforms("macos")` / `platforms("windows")`, never by patching `sys.platform`. Host-independent things stay
+/ `platforms("macos")` / `platforms("windows")` / `platforms("freebsd")` / `platforms("netbsd")`,
+never by patching `sys.platform`. Host-independent things stay
 unmarked: pure functions that take the platform as data (`hidden_windows_child_options(opts,
 is_windows=True)`) and declaration/packaging invariants ("pyproject declares `tzdata` with a
 `sys_platform == 'win32'` marker"). Setting a module-level `IS_WINDOWS` flag and calling
@@ -122,7 +123,7 @@ def test_posix_signal_path(): ...
 Other single-marker forms (each is a complete marker on its own):
 `platforms("windows")` (native Windows only), `platforms("not macos")`
 (anywhere except macOS), `platforms("windows", arch="arm64")` (native Windows
-on arm64), `platforms("posix")` (Linux or macOS).
+on arm64), `platforms("posix")` (Linux, macOS, FreeBSD or NetBSD).
 
 Specs: `linux`, `macos`, `windows`, `posix`, `any`, and `not <spec>`.
 The historic `linux_only` / `macos_only` / `windows_only` markers have been

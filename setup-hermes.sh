@@ -66,6 +66,7 @@ mirror_url_for() { # $1 = lowercase sha256
 case "$(uname -s)" in
   Linux) os=linux ;;
   Darwin) os=darwin ;;
+  FreeBSD|NetBSD) os=bsd ;;
   MINGW*|MSYS*|CYGWIN*) os=win32 ;;
   *) echo -e "${RED}✗${NC} unsupported OS $(uname -s)" >&2; exit 1 ;;
 esac
@@ -110,7 +111,11 @@ store="${HERMES_RUNTIME_DIR:-$HOME/.hermes/tools}"
 entry="$store/uv-$uv_version-$target"
 uv="$entry/uv"; [ "$os" = win32 ] && uv="$entry/uv.exe"
 
-if [ -x "$uv" ]; then
+if [ "$os" = bsd ]; then
+  # shellcheck source=scripts/_activation.sh
+  . "$SCRIPT_DIR/scripts/_activation.sh"
+  boot_py="$(hermes_bootstrap_python "$SCRIPT_DIR")"
+elif [ -x "$uv" ]; then
   echo -e "${GREEN}✓${NC} pinned uv found ($("$uv" --version 2>/dev/null))"
 else
   url="$(pin url)"; sha="$(pin sha256)"
@@ -163,7 +168,11 @@ fi
 # ============================================================================
 
 echo -e "${CYAN}→${NC} Installing python + tools + dependencies via pm (hash-verified via uv.lock)..."
-echo -e "${CYAN}→${NC} (first run on a fresh checkout can take 1-5 minutes)"
+if [ "$os" = bsd ]; then
+  echo -e "${CYAN}→${NC} Building native extensions on the first install can take several minutes."
+else
+  echo -e "${CYAN}→${NC} (first run on a fresh checkout can take 1-5 minutes)"
+fi
 # PM can replace its uv entry only after the bootstrap uv has exited.
 # A bare version lets uv pick emulated x86_64 on Windows-on-ARM.
 py_request="$py_version"
@@ -171,9 +180,11 @@ if [ "$os" = win32 ]; then
   case "$arch" in arm64) py_request="cpython-$py_version-windows-aarch64-none" ;;
                   *) py_request="cpython-$py_version-windows-x86_64-none" ;; esac
 fi
-"$uv" python install --no-bin --no-registry "$py_request"
-boot_py="$("$uv" python find --managed-python "$py_request")"
-boot_py="${boot_py%$'\r'}"
+if [ "$os" != bsd ]; then
+  "$uv" python install --no-bin --no-registry "$py_request"
+  boot_py="$("$uv" python find --managed-python "$py_request")"
+  boot_py="${boot_py%$'\r'}"
+fi
 # Activation trusts the recorded tool digest; a direct setup re-checks it
 # (setup-hermes.ps1 draws the same line).
 pm_args=("$test_environment")

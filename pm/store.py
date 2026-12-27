@@ -21,8 +21,8 @@ from pm.filesystem import inherit_parent_acl, is_junction, long_root, retry_held
 # Inert desktop metadata that must never decide a package's layout or digest.
 JUNK_NAMES = frozenset({".DS_Store", "Thumbs.db", "desktop.ini", ".localized"})
 
-
-
+# Targets for which PM publishes artifact pins. The BSD source installs
+# use the OS package manager for executables and have no artifact rows.
 ALL_TARGETS = (
     "win32-x64",
     "win32-arm64",
@@ -35,6 +35,7 @@ ALL_TARGETS = (
     "darwin-arm64",
 )
 MUSL_TARGETS = frozenset({"linux-x64-musl", "linux-arm64-musl"})
+BSD_TARGETS = frozenset({"freebsd-x64", "freebsd-arm64", "netbsd-x64", "netbsd-arm64"})
 
 
 def _native_machine() -> str:
@@ -185,6 +186,10 @@ def current_target() -> str:
         return f"win32-{arch}"
     if sys.platform == "darwin":
         return f"darwin-{arch}"
+    if sys.platform.startswith(("freebsd", "netbsd")):
+        from hermes_platform.host.facts import os_family
+
+        return f"{os_family()}-{arch}"
     if _is_bionic_libc():
         return f"linux-{arch}-bionic"
     if _is_musl_libc():

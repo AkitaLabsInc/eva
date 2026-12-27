@@ -1,9 +1,23 @@
-"""The local transport can use Git Bash without a PATH entry."""
+"""The local transport can find Bash outside the service PATH."""
 import os
 from pathlib import Path
 import subprocess
 
 import pytest
+
+
+@pytest.mark.platforms("freebsd", "netbsd")
+def test_package_bash_runs_local_commands_without_login_path(monkeypatch, tmp_path):
+    from terminal_backends.local import LocalEnvironment
+
+    monkeypatch.setenv("PATH", "/bin:/usr/bin")
+    shell = LocalEnvironment(cwd=str(tmp_path), persistent=False)
+    try:
+        result = shell.execute("items=(one two); printf '%s' \"${items[1]}\"")
+        assert result["returncode"] == 0, result
+        assert result["output"].strip() == "two"
+    finally:
+        shell.cleanup()
 
 
 @pytest.mark.platforms("windows")

@@ -34,6 +34,21 @@ hermes_sync() {
 # any dependency is importable. It only emits the environment; it installs nothing.
 hermes_bootstrap_python() {
     local repo="$1" store candidate
+    # Ports/pkgsrc own the base interpreter. Do not select a project venv or
+    # an old, incompatible binary left in tools/ by another host.
+    case "$(uname -s)" in
+        FreeBSD) candidate=/usr/local/bin/python3.14 ;;
+        NetBSD)  candidate=/usr/pkg/bin/python3.14 ;;
+        *)       candidate="" ;;
+    esac
+    if [ -n "$candidate" ]; then
+        if [ ! -x "$candidate" ] || ! "$candidate" -I -c 'import sqlite3, ssl' 2>/dev/null; then
+            echo "Install python314 with SQLite and SSL support ($candidate)." >&2
+            return 1
+        fi
+        printf '%s\n' "$candidate"
+        return 0
+    fi
     for candidate in "$repo/.venv/bin/python" "$repo/.venv/Scripts/python.exe" \
                      "$repo/venv/bin/python" "$repo/venv/Scripts/python.exe"; do
         [ -x "$candidate" ] && { printf '%s\n' "$candidate"; return 0; }

@@ -3,10 +3,12 @@ import sys
 
 import pytest
 
+from hermes_platform.host.facts import os_family
+
 # ---------------------------------------------------------------------------
 # OS gating
 #
-# Hermes runs on Linux, macOS and native Windows, and a lot of its behaviour
+# Hermes runs on Linux, macOS, Windows, FreeBSD and NetBSD. Its behaviour
 # genuinely differs per host: PTY vs pywinpty, taskkill vs SIGTERM, launchd
 # vs systemd, Keychain vs libsecret, ``%LOCALAPPDATA%`` vs ``~/.hermes``.
 #
@@ -50,7 +52,9 @@ _PLATFORM_ALIASES = {
     "linux": ("linux",),
     "macos": ("darwin", "macos"),
     "windows": ("win32", "windows"),
-    "posix": ("linux", "darwin"),
+    "freebsd": ("freebsd",),
+    "netbsd": ("netbsd",),
+    "posix": ("linux", "darwin", "freebsd", "netbsd"),
     "any": (),
 }
 
@@ -67,7 +71,7 @@ def _host_matches_platforms(conditions, arch=None, arch_negate=False):
 
     Returns ``(ok, skip_reason)``.
     """
-    host = sys.platform.lower()
+    host = os_family()
     machine = _platform_machine()
     specs = [str(c).strip().lower() for c in conditions if str(c).strip()]
     if not specs:

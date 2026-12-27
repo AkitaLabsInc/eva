@@ -35,6 +35,13 @@ PRs will be accepted to fix issues with them, but they will take precedence belo
 | **Nix** (macOS, Linux, NixOS) | [Nix flake and modules](./nix-setup.md) | Nix owns runtime installation and updates. |
 | **Android / [Termux](./termux.md)** (aarch64) | [Signed APT repository](./termux.md), then `pkg install hermes-agent` | Prerelease package with Python, Node, and TUI. Not built by default: only releases cut with `--with termux` (and `windows` and `macos-arm64`) update the APT channel. Run the gateway in a Termux session; Android can terminate background processes. |
 
+### FreeBSD and NetBSD source installs
+
+On amd64, use the [BSD installation guide](./installation.md#freebsd-and-netbsd)
+for the classic CLI and foreground messaging gateway. Native packages supply
+the build toolchain. Desktop bundles and automatic service registration
+are unavailable on these systems.
+
 ### Build targets and support priority
 
 Releases build the macOS desktop bundle (`Hermes Agent.app`) for **Apple Silicon

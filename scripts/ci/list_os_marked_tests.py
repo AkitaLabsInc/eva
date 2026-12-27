@@ -20,7 +20,7 @@ the workflow fails the job when zero tests end up selected.
 
 A file matches when a quoted spec inside a ``mark.platforms(...)`` call
 COVERS the platform, resolved the way the conftest gate resolves it:
-``"posix"`` covers linux and macOS, ``"any"`` covers every lane, and a
+``"posix"`` covers Linux, macOS, FreeBSD and NetBSD, ``"any"`` covers every lane, and a
 negated spec (``"not macos"``) lists on every lane since it admits all the
 others (and the named one keeps its import, harmlessly). Matching the
 literal word only would drop every ``platforms("posix")`` file from the
@@ -49,7 +49,7 @@ import re
 import sys
 from pathlib import Path
 
-_VALID_PLATFORMS = ("linux", "macos", "windows")
+_VALID_PLATFORMS = ("linux", "macos", "windows", "freebsd", "netbsd")
 
 # Mirrors tests/_fixtures/platform_gating.py::_PLATFORM_ALIASES, keyed by lane name rather than
 # sys.platform value: this side never runs on the host it is asking about.
@@ -57,7 +57,9 @@ _SPEC_HOSTS = {
     "linux": frozenset({"linux"}),
     "macos": frozenset({"macos"}),
     "windows": frozenset({"windows"}),
-    "posix": frozenset({"linux", "macos"}),
+    "freebsd": frozenset({"freebsd"}),
+    "netbsd": frozenset({"netbsd"}),
+    "posix": frozenset({"linux", "macos", "freebsd", "netbsd"}),
     "any": frozenset(_VALID_PLATFORMS),
 }
 _SKIP_INTEGRATION_FLAG = "--skip-integration-modules"

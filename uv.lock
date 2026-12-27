@@ -2386,10 +2386,10 @@ dev = [
     { name = "mcp" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
-    { name = "ruff" },
+    { name = "ruff", marker = "platform_system != 'NetBSD'" },
     { name = "setuptools" },
     { name = "starlette" },
-    { name = "ty" },
+    { name = "ty", marker = "platform_system != 'NetBSD'" },
 ]
 test = [
     { name = "anthropic" },
@@ -2575,10 +2575,10 @@ dev = [
     { name = "mcp", specifier = "==2.3.0" },
     { name = "pytest", specifier = "==9.1.1" },
     { name = "pytest-asyncio", specifier = "==1.5.0" },
-    { name = "ruff", specifier = "==0.15.22" },
+    { name = "ruff", marker = "platform_system != 'NetBSD'", specifier = "==0.15.22" },
     { name = "setuptools", specifier = "==84.2.1" },
     { name = "starlette", specifier = "==1.10.0" },
-    { name = "ty", specifier = "==1.4.0" },
+    { name = "ty", marker = "platform_system != 'NetBSD'", specifier = "==1.4.0" },
 ]
 test = [
     { name = "anthropic", specifier = "==0.125.0" },

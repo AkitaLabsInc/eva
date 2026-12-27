@@ -20,6 +20,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from hermes_cli import _startup_fast, gateway_service_owner, gateway_service_writes, setup_platforms, version_info
+from hermes_constants import is_container, is_termux, is_wsl
+from hermes_platform.host.facts import is_bsd
 
 # UV's bundled Python ships a minimal PATH; ensure launchctl/systemctl are discoverable.
 if os.name == "posix":
@@ -1919,9 +1921,6 @@ def stop_profile_gateway(expected_pid: int | None = None) -> bool:
 
 def is_linux() -> bool:
     return sys.platform.startswith("linux")
-
-
-from hermes_constants import is_container, is_termux, is_wsl
 
 
 def _wsl_systemd_operational() -> bool:
@@ -5342,14 +5341,12 @@ _STATUS_RUNNING_HINTS = {
         "  Use tmux or screen for persistence across terminal closes.",
     ),
     "windows": ("To install as a Windows Scheduled Task (auto-start on login):", "  hermes gateway install"),
-    "other": (
-        "To install as a service:", "  hermes gateway install", "  sudo hermes gateway install --system",
-    ),
+    "bsd": ("For automatic startup, supervise hermes gateway run --external-supervisor with rc.d.",),
+    "other": ("To install as a service:", "  hermes gateway install", "  sudo hermes gateway install --system"),
 }
 _STATUS_STOPPED_HINTS = {
-    "termux": (
-        "  nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # Best-effort background start",
-    ),
+    "bsd": ("  hermes gateway run --external-supervisor  # Under an external supervisor",),
+    "termux": ("  nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # Best-effort background start",),
     "wsl": (
         "  tmux new -s hermes 'hermes gateway run'         # persistent via tmux",
         "  nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # background",
@@ -5363,6 +5360,8 @@ _STATUS_STOPPED_HINTS = {
 
 
 def _status_host_kind() -> str:
+    if is_bsd():
+        return "bsd"
     if is_termux():
         return "termux"
     if is_wsl():

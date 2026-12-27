@@ -139,7 +139,7 @@ def pinned_ty_version(repo: Path) -> str:
     data = tomllib.loads((repo / "pyproject.toml").read_text(encoding="utf-8-sig"))
     for spec in data.get("dependency-groups", {}).get("dev", []):
         if isinstance(spec, str) and spec.startswith("ty=="):
-            return _validate_version("ty", spec.split("==", 1)[1].strip())
+            return _validate_version("ty", spec.partition(";")[0].split("==", 1)[1].strip())
     raise RuntimeError("pyproject.toml [dependency-groups].dev has no ty==<version> pin")
 
 
