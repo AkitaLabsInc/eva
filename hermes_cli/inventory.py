@@ -843,9 +843,9 @@ def _apply_row_aliases(rows: list[dict]) -> None:
 
 def _provider_auth_hint(slug: str) -> tuple[str, str]:
     """``(auth_type, key_env)`` for a canonical provider (``("api_key", "")`` when unregistered)."""
-    from hermes_cli.auth import PROVIDER_REGISTRY
+    from hermes_cli.auth import get_provider_config
 
-    cfg = PROVIDER_REGISTRY.get(slug)
+    cfg = get_provider_config(slug)
     auth_type = cfg.auth_type if cfg else "api_key"
     key_env = cfg.api_key_env_vars[0] if (cfg and cfg.api_key_env_vars) else ""
     return auth_type, key_env

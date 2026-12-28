@@ -438,10 +438,30 @@ def _commit_model_switch(
         HermesCLI._persist_model_switch_to_session(cli, result)
 
 
+def _build_model_picker_providers(ctx, force_refresh: bool) -> list:
+    from hermes_cli.inventory import build_models_payload
+    return build_models_payload(
+        ctx, probe_custom_providers=force_refresh,
+        probe_current_custom_provider=not force_refresh,
+        capabilities=True,  # the effort step hides itself on reasoning-free routes
+        # Keep providers whose pool is entirely in cooldown visible: limits are
+        # per-model for many providers, so another model may work (#103829) —
+        # same contract as the gateway picker (#66584) and aux pickers (#66624).
+        for_picker=True,
+        # Show unconfigured canonical providers as selectable rows so the picker can
+        # collect an API key inline instead of sending the user back to `eva model`.
+        include_unconfigured=True,
+        # Carries authenticated/auth_type/key_env/warning needed for the inline key step.
+        picker_hints=True,
+        # Visibility only, not a faster probe: this call live-probes the current custom
+        # endpoint, which historically enjoyed the full 5s discovery budget (#103843).
+        fast_custom_probe=False,
+    )["providers"]
+
+
 def _show_model_picker(cli, ctx, force_refresh: bool) -> None:
     """``/model`` with no args: open the picker, or print usage when nothing is authed."""
     from cli import _cprint
-    from hermes_cli.inventory import build_models_payload
     from hermes_cli.model_catalog import revalidate_if_stale
     from hermes_cli.providers import get_label
     try:
@@ -451,18 +471,7 @@ def _show_model_picker(cli, ctx, force_refresh: bool) -> None:
         # request before it opens (--refresh has already revalidated it).
         if not force_refresh:
             revalidate_if_stale(wait=1.5)
-        providers = build_models_payload(
-            ctx, probe_custom_providers=force_refresh,
-            probe_current_custom_provider=not force_refresh,
-            capabilities=True,  # the effort step hides itself on reasoning-free routes
-            # Keep providers whose pool is entirely in cooldown visible: limits are
-            # per-model for many providers, so another model may work (#103829) —
-            # same contract as the gateway picker (#66584) and aux pickers (#66624).
-            for_picker=True,
-            # Visibility only, not a faster probe: this call live-probes the current custom
-            # endpoint, which historically enjoyed the full 5s discovery budget (#103843).
-            fast_custom_probe=False,
-        )["providers"]
+        providers = _build_model_picker_providers(ctx, force_refresh)
     except Exception:
         providers = []
     if not providers:
@@ -474,7 +483,8 @@ def _show_model_picker(cli, ctx, force_refresh: bool) -> None:
     cli._open_model_picker(
         providers, cli.model or "unknown", get_label(cli.provider) if cli.provider else "unknown",
         user_provs=ctx.user_providers if ctx is not None else None,
-        custom_provs=ctx.custom_providers if ctx is not None else None)
+        custom_provs=ctx.custom_providers if ctx is not None else None,
+        ctx=ctx)
 
 
 class CLIModelSwitchMixin:
@@ -698,7 +708,7 @@ class CLIModelSwitchMixin:
         else:
             self._console_print(f"[dim]{_escape(msg)}[/dim]")
 
-    def _open_model_picker(self, providers: list, current_model: str, current_provider: str, user_provs=None, custom_provs=None) -> None:
+    def _open_model_picker(self, providers: list, current_model: str, current_provider: str, user_provs=None, custom_provs=None, ctx=None) -> None:
         """Open prompt_toolkit-native /model picker modal."""
         self._capture_modal_input_snapshot()
         self._model_picker_state = {
@@ -709,6 +719,7 @@ class CLIModelSwitchMixin:
             "current_provider": current_provider,
             "user_provs": user_provs,
             "custom_provs": custom_provs,
+            "ctx": ctx,
             "filter": ""}
         self._invalidate(min_interval=0.0)
 
@@ -936,6 +947,55 @@ class CLIModelSwitchMixin:
         _commit_model_switch(self, result, persist_global=persist_global, picker=True,
                              reasoning_effort=reasoning_effort)
 
+    @staticmethod
+    def _model_picker_provider_models(provider_data: dict) -> list:
+        # Curated list (same as `eva model` / gateway pickers); live catalog only when
+        # it is empty (user-defined endpoints, per-resource providers such as azure-foundry).
+        # Disk-cached like the gateway pickers: the live probe can walk several api-version
+        # fallbacks with a 6 s timeout each, which must not block the REPL on every select.
+        model_list = provider_data.get("models", [])
+        if not model_list:
+            try:
+                from hermes_cli.models import cached_provider_model_ids
+                model_list = cached_provider_model_ids(provider_data["slug"]) or model_list
+            except Exception:
+                pass
+        from hermes_cli.models_validate import offered_model_ids
+        return offered_model_ids(
+            model_list, provider_data.get("slug"), provider_data.get("api_url"))
+
+    def _refresh_model_picker_provider(self, slug: str) -> dict:
+        state = self._model_picker_state or {}
+        providers = state.get("providers")
+        if not isinstance(providers, list):
+            providers = []
+        fresh = None
+        ctx = state.get("ctx")
+        if ctx is not None:
+            try:
+                fresh = next(
+                    (p for p in _build_model_picker_providers(ctx, False)
+                     if str(p.get("slug", "")).lower() == slug.lower()),
+                    None)
+            except Exception:
+                fresh = None
+        if fresh is None:
+            fresh = dict(state.get("provider_data") or {})
+            model_list = self._model_picker_provider_models(fresh)
+            fresh.update(
+                models=model_list,
+                total_models=max(int(fresh.get("total_models") or 0), len(model_list)),
+                authenticated=True)
+            fresh.pop("warning", None)
+        fresh["authenticated"] = True
+        idx = next((i for i, p in enumerate(providers) if p.get("slug") == slug), None)
+        if idx is None:
+            providers.append(fresh)
+        else:
+            providers[idx] = fresh
+        state.update(providers=providers, provider_data=fresh)
+        return fresh
+
     def _handle_model_picker_selection(self, persist_global: bool = False) -> None:
         state = self._model_picker_state
         if not state:
@@ -951,23 +1011,69 @@ class CLIModelSwitchMixin:
                 self._close_model_picker()
                 return
             provider_data = providers[selected]
-            # Curated list (same as `eva model` / gateway pickers); live catalog only when
-            # it is empty (user-defined endpoints, per-resource providers such as azure-foundry).
-            # Disk-cached like the gateway pickers: the live probe can walk several api-version
-            # fallbacks with a 6 s timeout each, which must not block the REPL on every select.
-            model_list = provider_data.get("models", [])
-            if not model_list:
-                try:
-                    from hermes_cli.models import cached_provider_model_ids
-                    model_list = cached_provider_model_ids(provider_data["slug"]) or model_list
-                except Exception:
-                    pass
-            from hermes_cli.models_validate import offered_model_ids
-            model_list = offered_model_ids(
-                model_list, provider_data.get("slug"), provider_data.get("api_url"))
+            if provider_data.get("authenticated") is False:
+                auth_type = provider_data.get("auth_type", "")
+                key_env = provider_data.get("key_env", "")
+                if auth_type == "api_key" and key_env:
+                    state.update(
+                        stage="key", provider_data=provider_data, selected=0, filter="",
+                        _filtered_pairs=None, key_input="", key_error="", picker_notice="")
+                    self._invalidate(min_interval=0.0)
+                    return
+                state["picker_notice"] = provider_data.get("warning") or t(
+                    "cli.model.provider_not_configured",
+                    provider=provider_data.get("name") or provider_data.get("slug") or "")
+                self._invalidate(min_interval=0.0)
+                return
+            model_list = self._model_picker_provider_models(provider_data)
             state.update(
                 stage="model", provider_data=provider_data, model_list=model_list,
-                selected=0, filter="", _filtered_pairs=None)
+                selected=0, filter="", _filtered_pairs=None, picker_notice="")
+            self._invalidate(min_interval=0.0)
+            return
+        if stage == "key":
+            from cli import _cprint
+            provider_data = state.get("provider_data") or {}
+            slug = str(provider_data.get("slug") or "")
+            api_key = str(state.get("key_input") or "").strip()
+            if not api_key:
+                state["key_error"] = t("cli.model.key_required")
+                self._invalidate(min_interval=0.0)
+                return
+            try:
+                from hermes_cli.auth import get_provider_config
+                from hermes_cli.config import is_managed, load_env
+                from hermes_cli.credential_lifecycle import save_provider_env_credential
+                if is_managed():
+                    state["key_error"] = t("cli.model.key_managed")
+                    self._invalidate(min_interval=0.0)
+                    return
+                pconfig = get_provider_config(slug)
+                if pconfig is None or pconfig.auth_type != "api_key" or not pconfig.api_key_env_vars:
+                    state["key_error"] = t(
+                        "cli.model.provider_not_configured",
+                        provider=provider_data.get("name") or slug)
+                    self._invalidate(min_interval=0.0)
+                    return
+                env_var = pconfig.api_key_env_vars[0]
+                previous = load_env().get(env_var)
+                save_provider_env_credential(env_var, api_key)
+                if api_key != previous:
+                    from hermes_cli.observability.shared_metrics_setup import record_provider_setup_done
+                    record_provider_setup_done("cli", slug)
+                from hermes_cli.free_tier_bootstrap import reconcile_record
+                reconcile_record()
+            except Exception as exc:
+                state["key_error"] = t("cli.model.key_save_failed", error=exc)
+                self._invalidate(min_interval=0.0)
+                return
+            fresh = self._refresh_model_picker_provider(slug)
+            model_list = self._model_picker_provider_models(fresh)
+            state.update(
+                stage="model", provider_data=fresh, model_list=model_list,
+                selected=0, filter="", _filtered_pairs=None, key_input="", key_error="",
+                picker_notice="" if model_list else t("cli.model.key_saved_no_models"))
+            _cprint(f"  {t('cli.model.key_saved', provider=fresh.get('name') or slug)}")
             self._invalidate(min_interval=0.0)
             return
         if stage == "model":

@@ -2229,6 +2229,12 @@ cli:
     # openai_runtime sub-command
     could_not_load_config: "❌ could not load config: {error}"
     tip_reset_new_session: "Tip: `/reset` starts a new session immediately."
+    key_required: "API key cannot be empty."
+    key_managed: "Credentials are read-only on a managed install."
+    key_save_failed: "Could not save API key: {error}"
+    key_saved: "✓ API key saved for {provider}"
+    key_saved_no_models: "API key saved, but no models are listed yet. Use Back or Cancel."
+    provider_not_configured: "{provider} is not configured yet. Run `eva model` to set it up."
 
   single_query:
     query_label: "Query:"
@@ -2382,6 +2388,12 @@ cli:
     shutting_down: "Shutting down… (finalizing session)"
     session_deleted: "✓ Session {session_id} deleted"
     session_delete_missing: "✗ Session {session_id} not found for deletion"
+    picker_title_key: "⚙ Model Picker — API key for {provider}"
+    picker_key_body: "Paste the API key for {provider} below (hidden), then press Enter to save and list its models.\nIt is stored in the profile's .env as {env} and never sent to the model."
+    picker_key_openrouter: "Get a key at: https://openrouter.ai/keys"
+    picker_key_error: "✗ {error}"
+    hint_picker_key: "API key hidden · Enter to save · ESC to go back"
+    placeholder_picker_key: "paste API key (hidden), Enter to save · ESC to go back"
 
   voice:
     err_termux_app_missing: "Termux:API command package detected, but the Android app is missing.\nInstall/update the Termux:API Android app, then retry /voice on."

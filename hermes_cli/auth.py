@@ -260,6 +260,17 @@ from hermes_cli.auth_plugin_providers import (
 PROVIDER_REGISTRY.sync_before_first_read()  # not at import: listing providers reads config
 
 
+def get_provider_config(provider_id: str) -> Optional[ProviderConfig]:
+    """Registry lookup including OpenRouter, whose aggregator entry is deliberately outside
+    ``PROVIDER_REGISTRY`` so login/setup flows can handle it explicitly."""
+    if (pconfig := PROVIDER_REGISTRY.get(provider_id)) is not None:
+        return pconfig
+    if provider_id == "openrouter":
+        from hermes_cli.auth_openrouter import _openrouter_pconfig
+        return _openrouter_pconfig()
+    return None
+
+
 def get_anthropic_key() -> str:
     """First usable Anthropic credential (``.env`` preferred over a stale shell export), or ``""``.
 

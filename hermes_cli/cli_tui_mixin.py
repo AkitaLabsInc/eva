@@ -526,6 +526,25 @@ class CLITuiMixin:
             hint = t("cli.tui.picker_current_hint",
                      model=state.get('current_model', _unknown),
                      provider=state.get('current_provider', _unknown))
+            _sel = state.get("selected", 0)
+            _selected_provider = _providers[_sel] if isinstance(_providers, list) and 0 <= _sel < len(_providers) else {}
+            notice = state.get("picker_notice") or (
+                _selected_provider.get("warning")
+                if _selected_provider.get("authenticated") is False else "")
+            if notice:
+                hint = [notice, hint]
+        elif state.get("stage") == "key":
+            provider_data = state.get("provider_data") or {}
+            provider_name = provider_data.get("name") or provider_data.get("slug") or t(
+                "cli.tui.picker_provider_fallback")
+            body = [t("cli.tui.picker_key_body", provider=provider_name,
+                      env=provider_data.get("key_env", ""))]
+            if str(provider_data.get("slug", "")).lower() == "openrouter":
+                body.append(t("cli.tui.picker_key_openrouter"))
+            if key_error := state.get("key_error"):
+                body.append(t("cli.tui.picker_key_error", error=key_error))
+            return self._render_sudo_style_panel(
+                t("cli.tui.picker_title_key", provider=provider_name), body)
         elif state.get("stage") == "reasoning":
             from hermes_cli.cli_model_switch_mixin import _picker_reasoning_rows
             result = state.get("switch_result")
@@ -557,7 +576,7 @@ class CLITuiMixin:
             elif model_list:
                 hint = t("cli.tui.picker_select_hint", count=len(model_list))
             else:
-                hint = t("cli.tui.picker_empty")
+                hint = state.get("picker_notice") or provider_data.get("warning") or t("cli.tui.picker_empty")
             # Window plan past an allowance: say once what happens next (pay as you go or wait), above the hint.
             if limit_line:
                 hint = [limit_line, hint]
@@ -681,6 +700,8 @@ class CLITuiMixin:
             deadline = float(self._connection_state.get("payload", {}).get("deadline_at") or 0)
             countdown = f"  ({max(0, int(deadline - time.time()))}s)" if deadline else ""
             return [('class:hint', hint), ('class:clarify-countdown', countdown)]
+        if self._model_picker_state and self._model_picker_state.get("stage") == "key":
+            return [('class:hint', "  " + t("cli.tui.hint_picker_key"))]
         for state_attr, deadline_attr, hint_key in self._TUI_MODAL_HINTS:
             if getattr(self, state_attr):
                 if state_attr == "_sudo_state" and ((self._sudo_state.get("vault_save") or {}).get("step") == "identifier"
@@ -717,6 +738,8 @@ class CLITuiMixin:
             return self._voice_live_text or t("cli.tui.placeholder_recording", shortcut=key)
         if self._voice_processing:
             return self._voice_live_text or t("cli.tui.placeholder_transcribing")
+        if self._model_picker_state and self._model_picker_state.get("stage") == "key":
+            return t("cli.tui.placeholder_picker_key")
         if self._sudo_state:
             if (self._sudo_state.get("vault_save") or {}).get("step") == "identifier":
                 return t("cli.tui.placeholder_vault_username")
@@ -1176,6 +1199,8 @@ class CLITuiMixin:
             return
         if state.get("stage") == "provider":
             max_idx = len(state.get("providers") or [])
+        elif state.get("stage") == "key":
+            return
         elif state.get("stage") == "reasoning":
             from hermes_cli.cli_model_switch_mixin import _picker_reasoning_rows
             max_idx = len(_picker_reasoning_rows(state.get("switch_result"))) + 1  # + Back + Cancel
@@ -1188,6 +1213,8 @@ class CLITuiMixin:
 
     def _tui_model_picker_up(self, event):
         if self._model_picker_state:
+            if self._model_picker_state.get("stage") == "key":
+                return
             self._model_picker_state["selected"] = max(0, self._model_picker_state.get("selected", 0) - 1)
             event.app.invalidate()
 
@@ -1199,8 +1226,18 @@ class CLITuiMixin:
         st["_scroll_offset"] = 0
 
     def _tui_model_picker_escape(self, event):
-        """ESC clears an active filter first, else steps back from the effort stage, else closes."""
+        """ESC clears an active filter first, else steps back from a sub-stage, else closes."""
         st = self._model_picker_state
+        if st and st.get("stage") == "key":
+            provider_data = st.get("provider_data") or {}
+            st.update(
+                stage="provider", selected=next(
+                    (i for i, p in enumerate(st.get("providers") or [])
+                     if p.get("slug") == provider_data.get("slug")), 0),
+                filter="", _filtered_pairs=None, key_input="", key_error="", picker_notice="")
+            event.app.current_buffer.reset()
+            event.app.invalidate()
+            return
         if st and st.get("stage") == "model" and (st.get("filter") or ""):
             self._tui_set_filter(st, "")
             event.app.invalidate()
@@ -1514,6 +1551,8 @@ class CLITuiMixin:
             event.app.invalidate()
             return True
         if self._model_picker_state:
+            if self._model_picker_state.get("stage") == "key":
+                self._model_picker_state["key_input"] = buf.text
             try:
                 # Picker selections follow the same session-scoped default as /model <name>
                 # (model.persist_switch_by_default).
@@ -2176,6 +2215,8 @@ class CLITuiMixin:
                                       and (cli_ref._sudo_state.get("vault_save") or {}).get("step") != "identifier"
                                       and not cli_ref._sudo_state.get("vault_code"))
                              or bool(cli_ref._secret_state)
+                             or (bool(cli_ref._model_picker_state)
+                                 and cli_ref._model_picker_state.get("stage") == "key")
                              or (bool(cli_ref._connection_state)
                                  and cli_ref._connection_active_field_is_secret()))))
 
