@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/react'
 
+import { BrandMark } from '@/components/brand-mark'
 import { $checkInDue } from '@/store/check-in'
 import { $landingMoment } from '@/store/starter-ideas'
 import { $signUpRequired } from '@/store/visitor-access'
@@ -50,6 +51,7 @@ export function LandingGreeting({ target }: LandingProps) {
 
   return (
     <div className="discovery-landing-greeting" data-moment={moment}>
+      <BrandMark className="mb-4 size-20" />
       <div className="discovery-landing-heading">
         <h1 className="discovery-welcome-title">{heading.title}</h1>
         <p className="discovery-landing-subtitle">{heading.line}</p>

@@ -61,6 +61,13 @@ def _sample_session():
 
 
 
+def test_html_export_embeds_one_offline_portrait_per_document():
+    for count in (1, 2):
+        document = generate_multi_session_html_export([_sample_session() for _ in range(count)])
+        assert document.count("data:image/png;base64,") == 1
+        assert 'alt="Eva"' in document
+
+
 def test_html_export_escapes_tool_call_names():
     payload = '<img src=x onerror="alert(document.domain)">'
 

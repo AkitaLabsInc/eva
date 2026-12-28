@@ -17,14 +17,14 @@ const AUTOSTART_TOOLTIP =
  * Welcome screen.
  *
  * Mirrors the desktop's chat intro (apps/desktop/src/components/chat/intro.tsx):
- * the brand wing in the surface's ink, over one line of copy.
+ * the Eva portrait, over one line of copy.
  *
  * No install-path footer. The default install location is correct for
  * 99% of users; the rest will use the CLI installer with a -HermesHome
  * flag. Showing %LOCALAPPDATA% to grandma is developer-brain.
  *
  * The one option is a single quiet line under Install with its why in an ⓘ tooltip, so the
- * screen stays wing, sentence, button.
+ * screen stays portrait, sentence, button.
  */
 export default function Welcome() {
   const installGatewayService = useStore($installGatewayService)
@@ -37,7 +37,7 @@ export default function Welcome() {
         <Wing className="mb-6" />
 
         <p className="m-0 text-balance text-center text-base leading-normal tracking-tight text-muted-foreground">
-          The agent that grows with you. We&rsquo;ll set things up in the
+          Welcome to Eva. We&rsquo;ll set things up in the
           background &mdash; takes a few minutes.
         </p>
       </div>

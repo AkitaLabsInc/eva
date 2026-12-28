@@ -3,25 +3,25 @@ import type { TranslationOverrides } from './define-locale'
 // The boot screen's copy (including the update-hold screen), composed by de.ts.
 export const deBoot = {
   boot: {
-    ready: 'Hermes Desktop ist bereit',
+    ready: 'Eva Desktop ist bereit',
     loadingDesktopHeadline: 'Desktop-App wird geladen…',
     loadingSubtitle: 'Sie öffnet sich hier, sobald Ihr Agent bereit ist. Das kann einen Moment dauern.',
     desktopBootFailedWithMessage: message => `Desktop-Start fehlgeschlagen: ${message}`,
     steps: {
       connectingGateway: 'Live-Desktop-Gateway wird verbunden',
-      loadingSettings: 'Hermes-Einstellungen werden geladen',
+      loadingSettings: 'Eva-Einstellungen werden geladen',
       loadingSessions: 'Letzte Sessions werden geladen',
-      retryingRemoteBackend: 'Wird mit dem Remote-Hermes-Backend neu verbunden…',
+      retryingRemoteBackend: 'Wird mit dem Remote-Eva-Backend neu verbunden…',
       startingDesktopConnection: 'Desktop-Verbindung wird gestartet',
-      startingHermesDesktop: 'Hermes Desktop wird gestartet…'
+      startingHermesDesktop: 'Eva Desktop wird gestartet…'
     },
     // Die Boot-Texte der Webapp: ein Browser-Tab nennt nicht die Desktop-App (lib/boot-copy).
     webapp: {
-      ready: 'Hermes ist bereit',
+      ready: 'Eva ist bereit',
       loadingHeadline: 'Web-App wird geladen…',
       steps: {
         startingConnection: 'Verbindung wird gestartet',
-        startingHermes: 'Hermes wird gestartet…'
+        startingHermes: 'Eva wird gestartet…'
       }
     },
     errors: {

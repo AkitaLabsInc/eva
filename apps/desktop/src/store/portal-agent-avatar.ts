@@ -7,7 +7,7 @@ import { normalizeProfileKey } from '@/store/profile'
 /** Total avatars in the Figma Artwork sheet (DUK4TVmEOoIrej6IJVq6uc, node 17030:3: 16×16). */
 export const PORTAL_AVATAR_COUNT = 256
 export const PORTAL_AVATAR_GRID = 16
-/** Default agent wears Figma's Blue example (avatar-031 → 0-based index 30). */
+/** Initial selection in the artwork picker when no custom orb is stored. */
 export const DEFAULT_AGENT_AVATAR_INDEX = 30
 
 export interface PortalAgentAvatarConfig {
@@ -255,6 +255,7 @@ export function dropPortalAgentAvatar(profile: string, connectionId?: null | str
 }
 
 export interface ResolvedPortalAgentAvatar {
+  defaultPortrait: boolean
   index: number
   inverted: boolean
   image: null | string
@@ -308,11 +309,18 @@ export function resolvePortalAgentAvatar(
   )
   const inverted = overrides?.inverted ?? parsedShape?.inverted ?? stored?.inverted ?? false
   const image = overrides && 'image' in overrides ? (overrides.image ?? null) : (stored?.image ?? null)
+  // Keep the built-in portrait separate from user uploads and synced orb choices.
+  const defaultPortrait =
+    (key === 'default' || key === 'eva' || key === 'hermes') &&
+    overrides?.index === undefined &&
+    !parsedShape &&
+    stored?.index === undefined &&
+    !inverted
   const resolvedColor =
     overrides?.color !== undefined && overrides.color !== null
       ? overrides.color
       : (stored?.color ?? (isRemote ? resolveProfileColor(key, {}) : (profileColors[key] ?? resolveProfileColor(key, profileColors))))
   const mask = portalAgentSwatch(resolvedColor)
 
-  return { image, index, inverted, mask }
+  return { image, index, inverted, mask, defaultPortrait }
 }

@@ -5,6 +5,7 @@ import secrets
 from typing import Any, Dict, List
 from urllib.parse import quote
 
+from hermes_cli.branding import render_brand_mark
 from hermes_cli.timefmt import coerce_epoch
 
 # --- Icons (Lucide-style SVGs) ---
@@ -16,18 +17,14 @@ ICON_SPARKLES = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
 ICON_CHEVRON_RIGHT = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right"><path d="m9 18 6-6-6-6"/></svg>'
 ICON_SEARCH = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
 ICON_SHIELD = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/></svg>'
-ICON_HERMES = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFD700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
 
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{script_nonce}'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-{script_nonce}'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'">
     <title>{page_title}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {{
             --bg-color: #F8FAFC;
@@ -36,12 +33,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             --user-bg: #FFFFFF;
             --assistant-bg: #F1F5F9;
             --border-color: #E2E8F0;
-            --accent-color: #CD7F32;
+            --accent-color: #236495;
             --accent-foreground: #FFFFFF;
             --code-bg: #1E293B;
             --code-text: #F8FAFC;
-            --reasoning-bg: #FFFBEB;
-            --reasoning-border: #FEF3C7;
+            --reasoning-bg: #F0F6FC;
+            --reasoning-border: #C0D8EF;
             --tool-bg: #F0F9FF;
             --tool-border: #E0F2FE;
             --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
@@ -52,19 +49,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         @media (prefers-color-scheme: dark) {{
             :root {{
                 --bg-color: #000101;
-                --text-color: #FFF8DC;
+                --text-color: #EDF1F6;
                 --secondary-text: #94A3B8;
-                --user-bg: #041c1c;
-                --assistant-bg: #0c1a1a;
-                --border-color: #CD7F32;
-                --accent-color: #FFD700;
+                --user-bg: #111820;
+                --assistant-bg: #151D28;
+                --border-color: #45586B;
+                --accent-color: #92CFFF;
                 --code-bg: #000000;
                 --reasoning-bg: #1a1a1a;
-                --reasoning-border: #CD7F32;
+                --reasoning-border: #45586B;
                 --tool-bg: #0c4a6e;
                 --tool-border: #075985;
                 --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-                --sidebar-bg: #041c1c;
+                --sidebar-bg: #111820;
             }}
         }}
 
@@ -289,7 +286,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             }}
 
             .message-assistant {{
-                background-color: #041c1c;
+                background-color: #111820;
             }}
 
             .message-system {{
@@ -528,6 +525,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             display: block;
         }}
 
+        footer img {{ vertical-align: middle; margin-right: 0.4rem; }}
         footer {{
             margin-top: 5rem;
             padding-top: 2rem;
@@ -559,7 +557,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             {sessions_html}
             
             <footer>
-                Built with ☤ Hermes Agent • Generated on {generated_at}
+                {footer_mark} Exported by Eva • {generated_at}
             </footer>
         </div>
     </div>
@@ -748,7 +746,7 @@ def _sidebar_html(sessions: list[dict[str, Any]]) -> str:
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-brand">
-                    {ICON_HERMES} Hermes History
+                    {render_brand_mark(24)} Eva History
                 </div>
                 <div class="search-container">
                     {ICON_SEARCH}
@@ -772,7 +770,7 @@ def _session_view_html(s: dict[str, Any], is_multi: bool) -> str:
     return f"""
         <div class="{"session-view" if is_multi else "session-view active"}" id="view-{escaped_sid}">
             <header class="fade-in">
-                <h1>{_escape_html(s.get("title") or "Hermes Session")}</h1>
+                <h1>{_escape_html(s.get("title") or "Eva Session")}</h1>
                 <div class="meta">
                     <div class="meta-item"><strong>ID:</strong> {escaped_sid}</div>
                     <div class="meta-item"><strong>Model:</strong> {_escape_html(s.get("model") or "Unknown")}</div>
@@ -792,11 +790,12 @@ def generate_multi_session_html_export(sessions: list[dict[str, Any]]) -> str:
         return "<html><body><h1>No sessions to export.</h1></body></html>"
     is_multi = len(sessions) > 1
     return HTML_TEMPLATE.format(
-        page_title="Hermes Session Export" if is_multi else _escape_html(sessions[0].get("title") or "Hermes Session"),
+        page_title="Eva Session Export" if is_multi else _escape_html(sessions[0].get("title") or "Eva Session"),
         sidebar_html=_sidebar_html(sessions) if is_multi else "",
         sessions_html="\n".join(_session_view_html(s, is_multi) for s in sessions),
         main_margin="var(--sidebar-width)" if is_multi else "0",
         layout_class="layout-multi" if is_multi else "layout-single",
+        footer_mark="" if is_multi else render_brand_mark(24),
         generated_at=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         script_nonce=secrets.token_urlsafe(16),
     )

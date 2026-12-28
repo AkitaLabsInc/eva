@@ -1,10 +1,11 @@
 import { Box, Text, useStdout } from '@hermes/ink'
 import { mix } from '@hermes/shared/color'
 import type { SessionInfo } from '@hermes/shared/gateway-types'
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import unicodeSpinners from 'unicode-animations'
 
-import { artWidth, caduceus, CADUCEUS_WIDTH, logo, LOGO_WIDTH } from '../banner.js'
+import { artWidth, logo, LOGO_WIDTH, parseRichMarkup } from '../banner.js'
+import eva from '../eva.json' with { type: 'json' }
 import { useT } from '../i18n/useT.js'
 import { flat } from '../lib/text.js'
 import type { Theme } from '../theme.js'
@@ -58,7 +59,7 @@ export function ArtLines({ lines }: { lines: [string, string][] }) {
 // comfortably without forcing wrap or truncation drift on box-drawing edges.
 // Taglines live in the catalog (chatBits.branding.tagFull/tagMid); the tiny
 // tier is the bare brand name and stays untranslated.
-const TAG_TINY = 'Hermes Agent'
+const TAG_TINY = 'Eva'
 const HIDE_BELOW = 34
 const COMPACT_FROM = 58
 
@@ -119,7 +120,7 @@ export function Banner({ maxWidth, t }: { maxWidth?: number; t: Theme }) {
   // the available columns — same visual output as the old plain flex column
   // (cells clip where truncate-end used to), but the banner is now a
   // layout-engine surface.
-  if (cols >= logoW + 2) {
+  if (cols >= Math.max(t.bannerLogo ? 0 : 90, logoW + 2)) {
     return (
       <Box flexDirection="column" marginBottom={1}>
         <WidgetGrid
@@ -210,6 +211,37 @@ const SKELETON_ROWS: readonly (readonly [number, number])[] = [
 
 // ── SessionPanel ─────────────────────────────────────────────────────
 
+// Half blocks preserve the portrait's square aspect in a terminal, even through a PTY.
+const EvaPortrait = memo(function EvaPortrait({ small }: { small: boolean }) {
+  const pixels = small ? eva.small : eva.full
+
+  if ('NO_COLOR' in process.env || process.env.FORCE_COLOR === '0') {
+    return <ArtLines lines={(small ? eva.smallMono : eva.fullMono).map(line => ['', line])} />
+  }
+
+  return (
+    <Box flexDirection="column" height={pixels.length / 2} width={pixels.length}>
+      {pixels.map((top, y) =>
+        y % 2 ? null : (
+          <Text key={y} wrap="truncate-end">
+            {Array.from({ length: pixels.length }, (_, x) => {
+              const start = x * 6
+              const fg = '#' + top.slice(start, start + 6)
+              const bg = '#' + pixels[y + 1]!.slice(start, start + 6)
+
+              return (
+                <Text backgroundColor={bg} color={fg} key={x}>
+                  ▀
+                </Text>
+              )
+            })}
+          </Text>
+        )
+      )}
+    </Box>
+  )
+})
+
 const SKILLS_MAX = 8
 const TOOLSETS_MAX = 8
 
@@ -217,9 +249,11 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
   const T = useT().chatBits.branding
   const term = useStdout().stdout?.columns ?? 100
   const cols = Math.max(20, Math.min(term, maxWidth ?? term))
-  const heroLines = caduceus(t.color, t.bannerHero || undefined)
-  const leftW = Math.min((artWidth(heroLines) || CADUCEUS_WIDTH) + 4, Math.floor(cols * 0.4))
-  const wide = cols >= 90 && leftW + 40 < cols
+  const heroLines = t.bannerHero ? parseRichMarkup(t.bannerHero) : null
+  const small = cols < 90
+  const heroWidth = heroLines ? artWidth(heroLines) : small ? eva.small.length : eva.full.length
+  const leftW = Math.min(heroWidth + 4, Math.floor(cols * 0.4))
+  const wide = cols >= (heroLines ? 90 : 72) && leftW + 40 < cols
   const w = Math.max(20, wide ? cols - leftW - 14 : cols - 12)
   const lineBudget = Math.max(12, w - 2)
   const strip = (s: string) => (s.endsWith('_tools') ? s.slice(0, -6) : s)
@@ -367,7 +401,7 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
   // hand-rolled widths exactly: usable = (leftW + 2 + w) - gap = leftW + w.
   const heroColumn = wide ? (
     <Box flexDirection="column" width="100%">
-      <ArtLines lines={heroLines} />
+      {heroLines ? <ArtLines lines={heroLines} /> : <EvaPortrait small={small} />}
       <Text />
 
       <Text color={t.color.accent}>

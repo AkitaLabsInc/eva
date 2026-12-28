@@ -11,6 +11,8 @@
 import { aliasIdentityFor } from './routing'
 import type { BotMeta, RosterRow } from './types'
 
+export const DEFAULT_AGENT_NAME = 'Eva'
+
 const SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i
 const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/
 const HOST_PORT = /^[^\s/:]+:\d{1,5}$/
@@ -85,7 +87,7 @@ export function displayName(bot: Partial<RosterRow>, meta?: BotMeta | null): str
   // An untitled "default" reads as the name of the machine its row lives on —
   // the active gateway's own included (a Webapp on "Spark" shows "Spark", as
   // the fleet's other machines do) — but only when that label is a real name,
-  // never "This device" or a raw address, which would replace "Hermes" with
+  // never "This device" or a raw address, which would replace "Eva" with
   // something no person named (community report, Aug 17 2026). Annotated
   // active rows carry sourceScoped too, so this keys off the label itself. A
   // name its own backend reports is a real name, never traded for a label.
@@ -116,7 +118,7 @@ export function displayName(bot: Partial<RosterRow>, meta?: BotMeta | null): str
   }
 
   // An untitled backend row claimed by an alias reads as the alias name —
-  // never generic "Hermes" or a hostname-derived label.
+  // never generic "Eva" or a hostname-derived label.
   if (alias) {
     const raw = alias.name.replace(/[-_]+/g, ' ').trim()
 
@@ -124,10 +126,10 @@ export function displayName(bot: Partial<RosterRow>, meta?: BotMeta | null): str
   }
 
   // The primary profile is literally named "default" — as a bot identity
-  // that reads like nobody bothered. Present it as Hermes (the agent it is)
+  // that reads like nobody bothered. Present it as Eva (the agent it is)
   // unless the user gives it a real title.
   if ((bot.name || '').trim().toLowerCase() === 'default' && !bot.title) {
-    return 'Hermes'
+    return DEFAULT_AGENT_NAME
   }
 
   const raw = (bot.title || bot.name || '').replace(/[-_]+/g, ' ').trim()

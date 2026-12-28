@@ -5,25 +5,25 @@ import { zhHantUpdateWait } from './zh-hant_update_wait'
 
 export const zhHantBoot = {
   boot: {
-    ready: 'Hermes Desktop 已就緒',
+    ready: 'Eva Desktop 已就緒',
     loadingDesktopHeadline: '正在載入桌面應用程式…',
     loadingSubtitle: '代理程式就緒後即可在此開啟。這可能需要一點時間。',
     desktopBootFailedWithMessage: message => `桌面啟動失敗：${message}`,
     steps: {
       connectingGateway: '正在連線桌面閘道',
-      loadingSettings: '正在載入 Hermes 設定',
+      loadingSettings: '正在載入 Eva 設定',
       loadingSessions: '正在載入最近工作階段',
-      retryingRemoteBackend: '正在重新連線遠端 Hermes 後端…',
+      retryingRemoteBackend: '正在重新連線遠端 Eva 後端…',
       startingDesktopConnection: '正在啟動桌面連線',
-      startingHermesDesktop: '正在啟動 Hermes Desktop…'
+      startingHermesDesktop: '正在啟動 Eva Desktop…'
     },
     // Webapp 的啟動文字：瀏覽器分頁不稱作桌面應用程式（lib/boot-copy）。
     webapp: {
-      ready: 'Hermes 已就緒',
+      ready: 'Eva 已就緒',
       loadingHeadline: '正在載入網頁應用程式…',
       steps: {
         startingConnection: '正在啟動連線',
-        startingHermes: '正在啟動 Hermes…'
+        startingHermes: '正在啟動 Eva…'
       }
     },
     errors: {
@@ -307,10 +307,10 @@ export const zhHantBoot = {
   },
 
   onboarding: {
-    headerTitle: '開始設定 Hermes Agent',
+    headerTitle: '開始設定 Eva',
     headerDesc: '連線模型提供方即可開始聊天。大多數選項只需一次點擊。',
-    preparingInstall: 'Hermes 正在完成安裝。首次執行通常不到一分鐘。',
-    starting: '正在啟動 Hermes…',
+    preparingInstall: 'Eva 正在完成安裝。首次執行通常不到一分鐘。',
+    starting: '正在啟動 Eva…',
     lookingUpProviders: '正在查詢提供方...',
     collapse: '收合',
     otherProviders: '其他提供方',
@@ -379,7 +379,7 @@ export const zhHantBoot = {
     startChatting: '開始',
     docs: provider => `${provider} 文件`,
     setupSlowTitle: '設定花費的時間比平常久。',
-    setupSlowBody: 'Hermes 仍在背景中啟動。',
+    setupSlowBody: 'Eva 仍在背景中啟動。',
     continueWithoutSetup: '略過設定並繼續',
     cliSignIn: {
       intro: '瀏覽器會開啟登入頁面。在那裡確認後，其餘的交給 Hermes。',

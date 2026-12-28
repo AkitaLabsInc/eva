@@ -17,11 +17,11 @@ const fonts = [
 ];
 
 const INK = '#f2f2f2';
-const NAVY = '#00002e';
-const DEFAULT_DESCRIPTION = 'Hermes Agent documentation. The self-improving AI agent.';
+const NAVY = '#090e16';
+const DEFAULT_DESCRIPTION = 'Eva documentation and setup guides.';
 
 /** Oswald Light averages about 0.42 em per character: one line from 168 px down to 96 px, else two
- * lines at up to 76 px, inside the 740 px title column left of the wing. */
+ * lines at up to 76 px, inside the 740 px title column left of the portrait. */
 function titleSize(title: string) {
   const oneLine = Math.floor(740 / (title.length * 0.42));
   return oneLine >= 96 ? Math.min(168, oneLine) : Math.max(56, Math.min(76, Math.floor(1480 / (title.length * 0.42))));
@@ -47,7 +47,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     (
       <div style={{ width: 1200, height: 630, display: 'flex', position: 'relative', fontFamily: 'Mona Sans' }}>
         <img src={background} width={1200} height={630} style={{ position: 'absolute', top: 0, left: 0 }} />
-        <div style={{ position: 'absolute', left: 100, top: 118, width: 1000, height: 320, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+        <div style={{ position: 'absolute', left: 83, top: 144, width: 740, height: 342, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
           {section && (
             <div style={{ display: 'flex', alignSelf: 'flex-start', marginBottom: 'auto', background: INK, color: NAVY, fontFamily: 'Mona Sans Condensed', fontSize: 22, letterSpacing: 1.5, padding: '3px 10px', textTransform: 'uppercase' }}>
               {section}
@@ -56,7 +56,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
           <div style={{ display: 'flex', width: 740, marginLeft: -6, color: INK, fontFamily: 'Oswald', fontWeight: 300, fontSize: size, lineHeight: 1.02 }}>
             {title}
           </div>
-          <div style={{ display: 'block', marginTop: 22, color: 'rgb(207,207,242)', fontSize: 29, lineHeight: 1.28, lineClamp: 2 }}>
+          <div style={{ display: 'block', marginTop: 22, color: '#cddaea', fontSize: 29, lineHeight: 1.28, lineClamp: 2 }}>
             {description}
           </div>
         </div>

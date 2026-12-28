@@ -7,8 +7,8 @@ import { bootRenderer } from './ui-preferences/boot'
 
 let root: HTMLDivElement
 
-/** The brand wing: the decorative block the notice opens with, just before its alert. */
-const wingOf = (alert: HTMLElement) => alert.previousElementSibling as HTMLElement
+/** The brand portrait: the decorative block the notice opens with, just before its alert. */
+const portraitOf = (alert: HTMLElement) => alert.previousElementSibling as HTMLElement
 
 beforeEach(() => {
   localStorage.clear()
@@ -32,7 +32,7 @@ it('shows a rejected loader’s cause and reloads only when the user clicks Relo
   await bootRenderer(() => Promise.reject(error)).catch(error => showBootFailure(error, reload))
 
   expect(console.error).toHaveBeenCalledWith('Hermes failed to load', error)
-  expect(within(root).getByRole('heading', { level: 1 }).textContent).toBe('Hermes couldn’t load')
+  expect(within(root).getByRole('heading', { level: 1 }).textContent).toBe('Eva couldn’t load')
   expect(within(root).getByRole('alert').textContent).toContain(
     'Part of the app didn’t load; reloading usually fixes it.'
   )
@@ -121,14 +121,14 @@ it('shows the notice in an opaque secondary window', () => {
   expect(within(root).getByRole('button', { name: 'Reload' })).toBeTruthy()
 })
 
-it('keeps the decorative wing out of the accessible notice', () => {
+it('keeps the decorative portrait out of the accessible notice', () => {
   showBootFailure(new Error('CSS failed'), vi.fn())
 
-  const heading = within(root).getByRole('heading', { level: 1, name: 'Hermes couldn’t load' })
+  const heading = within(root).getByRole('heading', { level: 1, name: 'Eva couldn’t load' })
   const alert = within(root).getByRole('alert')
-  const wing = wingOf(alert)
-  expect(wing.getAttribute('aria-hidden')).toBe('true')
-  expect(wing.textContent).toBe('')
+  const portrait = portraitOf(alert)
+  expect(portrait.getAttribute('aria-hidden')).toBe('true')
+  expect(portrait.textContent).toBe('')
   expect(alert.contains(heading)).toBe(true)
   expect(within(root).getByRole('main').getAttribute('lang')).toBe('en')
 })
@@ -188,10 +188,10 @@ it.each([
   expect(button.style.borderTopColor).toBe('currentcolor')
 })
 
-it('draws its wing without another asset request', () => {
+it('draws its portrait without another asset request', () => {
   showBootFailure(new Error('Assets unavailable'), vi.fn())
 
-  const mask = (wingOf(within(root).getByRole('alert')).firstElementChild as HTMLElement).style.mask
+  const image = portraitOf(within(root).getByRole('alert')) as HTMLImageElement
 
-  expect(mask.startsWith('url("data:image/svg+xml')).toBe(true)
+  expect(image.src).toMatch(/^data:image\/png;base64,/)
 })

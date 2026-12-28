@@ -3,25 +3,25 @@ import type { TranslationOverrides } from './define-locale'
 // The boot screen's copy (including the update-hold screen), composed by es.ts.
 export const esBoot = {
   boot: {
-    ready: 'Hermes Desktop está listo',
+    ready: 'Eva Desktop está listo',
     loadingDesktopHeadline: 'Cargando la app de escritorio…',
     loadingSubtitle: 'Se abrirá aquí en cuanto tu agente esté listo. Esto puede tardar un momento.',
     desktopBootFailedWithMessage: message => `Falló el arranque del escritorio: ${message}`,
     steps: {
       connectingGateway: 'Conectando el gateway de escritorio en vivo',
-      loadingSettings: 'Cargando la configuración de Hermes',
+      loadingSettings: 'Cargando la configuración de Eva',
       loadingSessions: 'Cargando sesiones recientes',
-      retryingRemoteBackend: 'Reconectando al backend remoto de Hermes…',
+      retryingRemoteBackend: 'Reconectando al backend remoto de Eva…',
       startingDesktopConnection: 'Iniciando la conexión de escritorio',
-      startingHermesDesktop: 'Iniciando Hermes Desktop…'
+      startingHermesDesktop: 'Iniciando Eva Desktop…'
     },
     // Los textos de arranque de la Webapp: una pestaña del navegador no nombra la app de escritorio (lib/boot-copy).
     webapp: {
-      ready: 'Hermes está listo',
+      ready: 'Eva está listo',
       loadingHeadline: 'Cargando la app web…',
       steps: {
         startingConnection: 'Iniciando la conexión',
-        startingHermes: 'Iniciando Hermes…'
+        startingHermes: 'Iniciando Eva…'
       }
     },
     errors: {

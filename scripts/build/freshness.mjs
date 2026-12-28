@@ -219,7 +219,9 @@ export function outputIntact(out, product) {
 function hostReceipt(out, product, source) {
   const saved = JSON.parse(readFileSync(join(out, receiptName), 'utf8'))
   if (saved.schema !== 1 || saved.product !== product) return null
-  if (saved.portable === true && ['freebsd', 'netbsd'].includes(process.platform)
+  const sameHost = saved.platform === process.platform && saved.arch === process.arch && saved.node === process.versions.node
+  // The archive stores the icon path relative to the checkout, including on the host that made it.
+  if (saved.portable === true && (sameHost || ['freebsd', 'netbsd'].includes(process.platform))
       && ['tui', 'web', 'webapp'].includes(product)) {
     for (const item of saved.inputs.prepared) {
       if (product !== 'web' || item.name !== 'icons' || item.path !== 'web/public') return null
@@ -227,8 +229,7 @@ function hostReceipt(out, product, source) {
     }
     return saved
   }
-  return saved.platform === process.platform && saved.arch === process.arch
-    && saved.node === process.versions.node ? saved : null
+  return sameHost ? saved : null
 }
 
 export function productCurrent({ source, product, out, prepared }) {

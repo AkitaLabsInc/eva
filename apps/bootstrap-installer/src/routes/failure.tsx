@@ -17,7 +17,7 @@ interface FailureProps {
 }
 
 /*
- * Failure screen. Same hero treatment as Welcome/Success — the wing
+ * Failure screen. Same hero treatment as Welcome/Success — the portrait
  * carries the brand, so we keep it across every terminal state.
  *
  * The actual error message lives below in muted text. Two affordances on

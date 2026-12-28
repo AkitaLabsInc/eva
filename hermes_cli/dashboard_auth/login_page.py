@@ -2,9 +2,7 @@
 
 Providers come from the registry; an OAuth provider renders an anchor to
 ``/auth/login?provider=<name>``, a ``supports_password`` provider renders a
-credential form wired by :data:`_PASSWORD_FORM_SCRIPT`. Styling mirrors the
-``@nous-research/ui`` design system; Oswald and Mona Sans load from Google
-Fonts and fall back to the system sans when it is unreachable.
+credential form wired by :data:`_PASSWORD_FORM_SCRIPT`. The page embeds Eva’s portrait and uses local fonts.
 
 The ``class="provider-btn"`` anchor is test-stable: the suite extracts its
 href to walk the OAuth flow.
@@ -14,6 +12,7 @@ from __future__ import annotations
 import html
 from urllib.parse import quote, urlencode
 
+from hermes_cli.branding import render_brand_mark
 from hermes_cli.dashboard_auth.registry import list_interactive_entries, list_session_providers
 
 # Single curly braces are ``str.format`` placeholders; CSS curlies are doubled.
@@ -23,18 +22,15 @@ _LOGIN_HTML_TEMPLATE = """\
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in — Hermes Agent</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@200..900&amp;family=Oswald:wght@200..700&amp;display=swap">
+<title>Sign in — Eva</title>
 <style>
   :root {{
-    --background-base: #170d02;
-    --background: #170d02;
-    --midground: #ffac02;
+    --background-base: #090b0f;
+    --background: #090b0f;
+    --midground: #92cfff;
     --foreground: #ffffff;
-    --hairline: color-mix(in srgb, #ffac02 18%, transparent);
-    --hairline-strong: color-mix(in srgb, #ffac02 35%, transparent);
+    --hairline: color-mix(in srgb, #92cfff 18%, transparent);
+    --hairline-strong: color-mix(in srgb, #92cfff 35%, transparent);
   }}
 
   *, *::before, *::after {{ box-sizing: border-box; }}
@@ -103,15 +99,7 @@ _LOGIN_HTML_TEMPLATE = """\
     text-transform: uppercase;
     color: var(--midground);
   }}
-  .brand .dot {{
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    background: var(--midground);
-    margin: 0 0.55em 0.18em;
-    vertical-align: middle;
-    border-radius: 1px;
-  }}
+  .brand img {{ display: block; margin: 0 auto 1rem; }}
 
   .card {{
     position: relative;
@@ -260,10 +248,10 @@ _LOGIN_HTML_TEMPLATE = """\
 </head>
 <body>
 <main>
-  <div class="brand">Nous<span class="dot"></span>Research</div>
+  <div class="brand">{brand_mark}Eva</div>
   <div class="card">
     <h1>Sign in</h1>
-    <p class="subtitle">Choose a sign-in method to continue to the Hermes Agent dashboard.</p>
+    <p class="subtitle">Choose a sign-in method to continue to the Eva dashboard.</p>
     <div class="provider-list">
 {provider_buttons}
     </div>
@@ -284,15 +272,12 @@ _NOTICE_HTML_TEMPLATE = """\
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@200..900&amp;family=Oswald:wght@200..700&amp;display=swap">
 <style>
   :root {
-    --background-base: #170d02;
-    --midground: #ffac02;
+    --background-base: #090b0f;
+    --midground: #92cfff;
     --foreground: #ffffff;
-    --hairline: color-mix(in srgb, #ffac02 18%, transparent);
+    --hairline: color-mix(in srgb, #92cfff 18%, transparent);
   }
   *, *::before, *::after { box-sizing: border-box; }
   html, body {
@@ -356,7 +341,7 @@ def _render_notice_html(*, title: str, heading: str, body: str) -> str:
 
 
 _EMPTY_HTML = _render_notice_html(
-    title="Sign-in unavailable — Hermes Agent",
+    title="Sign-in unavailable — Eva",
     heading="Sign-in unavailable",
     body=(
         "<p>This dashboard is bound to a non-loopback host but no authentication\n"
@@ -373,7 +358,7 @@ _EMPTY_HTML = _render_notice_html(
 # there is nothing to click, so the page explains the credential channel instead of
 # rendering an empty options list. {provider_names} / {note} are pre-escaped HTML.
 _TOKEN_MODE_HTML = _render_notice_html(
-    title="Token-gated dashboard — Hermes Agent",
+    title="Token-gated dashboard — Eva",
     heading="Token-gated dashboard",
     body=(
         "<p>This deployment authenticates with a provisioned credential\n"
@@ -386,7 +371,7 @@ _TOKEN_MODE_HTML = _render_notice_html(
 # 127.0.0.1 are shared across ports (RFC 6265 §8.5), so the loopback Webapp opens strictly
 # via a ``hermes webapp`` private launch link rather than browser sign-in cookies.
 _PRIVATE_LAUNCH_HTML = _render_notice_html(
-    title="Launch-link sign-in — Hermes Agent",
+    title="Launch-link sign-in — Eva",
     heading="Open with hermes webapp",
     body=(
         "<p>This local loopback Webapp opens through a private launch link,\n"
@@ -400,7 +385,7 @@ _PRIVATE_LAUNCH_HTML = _render_notice_html(
 
 # The same rule on the standalone loopback dashboard, whose links come from ``hermes dashboard``.
 _PRIVATE_DASHBOARD_LAUNCH_HTML = _render_notice_html(
-    title="Launch-link sign-in — Hermes Agent",
+    title="Launch-link sign-in — Eva",
     heading="Open with hermes dashboard",
     body=(
         "<p>This local dashboard opens through a one-use launch link,\n"
@@ -420,7 +405,7 @@ def render_private_launch_html(surface: str = "webapp") -> str:
 # step is done, so the tab points back to the app instead of the provider's invalid_grant error. It
 # claims no sign-in: the app has yet to redeem its one-time code at ``/auth/native/token``.
 _NATIVE_SIGN_IN_DONE_HTML = _render_notice_html(
-    title="Return to the app — Hermes Agent",
+    title="Return to the app — Eva",
     heading="You can return to the app",
     body=(
         "<p>This browser step is already done.</p>\n"
@@ -522,7 +507,7 @@ def render_login_html(*, next_path: str = "", prefix: str = "") -> str:
                 .replace("{note}",
                          "Clients authenticate with the deployment&rsquo;s provisioned "
                          "credential (<code>Authorization: Bearer</code>, or "
-                         "<code>?token=</code> on the /api/ws upgrade) &mdash; e.g. Hermes "
+                         "<code>?token=</code> on the /api/ws upgrade) &mdash; e.g. Eva "
                          "Desktop&rsquo;s &ldquo;Session token&rdquo; remote-gateway field. "
                          "There is no browser sign-in flow."))
     buttons = [
@@ -535,6 +520,7 @@ def render_login_html(*, next_path: str = "", prefix: str = "") -> str:
     ]
     needs_password_script = any(getattr(p, "supports_password", False) for _, p in interactive)
     html_out = _LOGIN_HTML_TEMPLATE.format(
+        brand_mark=render_brand_mark(),
         provider_buttons="\n".join(buttons),
         password_script=_PASSWORD_FORM_SCRIPT if needs_password_script else "",
     )
@@ -550,8 +536,7 @@ def _apply_proxy_prefix(html_out: str, prefix: str) -> str:
     A no-op when *prefix* is empty (bare-root deploys are byte-for-byte
     unaffected): ``<main>`` gains ``data-prefix`` so the password-login JS (a
     plain string, never ``str.format``-aware) can prepend the prefix to its
-    fetch target and post-login landing. The fonts are absolute Google Fonts
-    URLs and need no rewrite.
+    fetch target and post-login landing.
     """
     if not prefix:
         return html_out
@@ -583,6 +568,7 @@ def render_native_provider_choice_html(
         return _EMPTY_HTML
     return _apply_proxy_prefix(
         _LOGIN_HTML_TEMPLATE.format(
+            brand_mark=render_brand_mark(),
             provider_buttons="\n".join(buttons), password_script=""),
         prefix)
 

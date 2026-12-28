@@ -1,4 +1,5 @@
 """Welcome banner, ASCII art, skills summary, and update check for the CLI."""
+from functools import lru_cache
 import json
 import logging
 import os
@@ -71,28 +72,31 @@ def _skin_color(key: str, fallback: str) -> str:
 from hermes_cli import __release_date__ as RELEASE_DATE
 from hermes_cli.version_info import get_version_info
 
-HERMES_AGENT_LOGO = """[bold #92CFFF]██╗  ██╗███████╗██████╗ ███╗   ███╗███████╗███████╗       █████╗  ██████╗ ███████╗███╗   ██╗████████╗[/]
-[bold #92CFFF]██║  ██║██╔════╝██╔══██╗████╗ ████║██╔════╝██╔════╝      ██╔══██╗██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝[/]
-[#BDE2FF]███████║█████╗  ██████╔╝██╔████╔██║█████╗  ███████╗█████╗███████║██║  ███╗█████╗  ██╔██╗ ██║   ██║[/]
-[#BDE2FF]██╔══██║██╔══╝  ██╔══██╗██║╚██╔╝██║██╔══╝  ╚════██║╚════╝██╔══██║██║   ██║██╔══╝  ██║╚██╗██║   ██║[/]
-[#76889D]██║  ██║███████╗██║  ██║██║ ╚═╝ ██║███████╗███████║      ██║  ██║╚██████╔╝███████╗██║ ╚████║   ██║[/]
-[#76889D]╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝╚══════╝      ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝[/]"""
+EVA_LOGO = """[bold #92CFFF]███████╗ ██╗   ██╗  █████╗[/]
+[bold #92CFFF]██╔════╝ ██║   ██║ ██╔══██╗[/]
+[#BDE2FF]█████╗   ██║   ██║ ███████║[/]
+[#BDE2FF]██╔══╝   ╚██╗ ██╔╝ ██╔══██║[/]
+[#76889D]███████╗  ╚████╔╝  ██║  ██║[/]
+[#76889D]╚══════╝   ╚═══╝   ╚═╝  ╚═╝[/]"""
 
-HERMES_CADUCEUS = """[#76889D]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⡀⠀⣀⣀⠀⢀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#76889D]⠀⠀⠀⠀⠀⠀⢀⣠⣴⣾⣿⣿⣇⠸⣿⣿⠇⣸⣿⣿⣷⣦⣄⡀⠀⠀⠀⠀⠀⠀[/]
-[#BDE2FF]⠀⢀⣠⣴⣶⠿⠋⣩⡿⣿⡿⠻⣿⡇⢠⡄⢸⣿⠟⢿⣿⢿⣍⠙⠿⣶⣦⣄⡀⠀[/]
-[#BDE2FF]⠀⠀⠉⠉⠁⠶⠟⠋⠀⠉⠀⢀⣈⣁⡈⢁⣈⣁⡀⠀⠉⠀⠙⠻⠶⠈⠉⠉⠀⠀[/]
-[#92CFFF]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⣿⡿⠛⢁⡈⠛⢿⣿⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#92CFFF]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠿⣿⣦⣤⣈⠁⢠⣴⣿⠿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#BDE2FF]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠉⠻⢿⣿⣦⡉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#BDE2FF]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢷⣦⣈⠛⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#76889D]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣴⠦⠈⠙⠿⣦⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#76889D]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣤⡈⠁⢤⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#9CAEC3]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠷⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#9CAEC3]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⠑⢶⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#9CAEC3]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠁⢰⡆⠈⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#9CAEC3]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠳⠈⣡⠞⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#9CAEC3]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]"""
+
+@lru_cache(maxsize=4)
+def _eva_portrait(small: bool, monochrome: bool) -> str:
+    """Render two portrait pixels in each terminal cell, including over SSH."""
+    path = Path(__file__).with_name("data") / "eva.json"
+    with path.open(encoding="utf-8") as stream:
+        artwork = json.load(stream)
+    size = "small" if small else "full"
+    if monochrome:
+        return "\n".join(artwork[size + "Mono"])
+    pixels = artwork[size]
+    lines = []
+    for top, bottom in zip(pixels[::2], pixels[1::2]):
+        lines.append("".join(
+            f"[#{top[x:x+6]} on #{bottom[x:x+6]}]▀[/]" for x in range(0, len(top), 6)
+        ))
+    return "\n".join(lines)
+
 
 # === Skills scanning ===
 
@@ -214,7 +218,7 @@ def format_banner_version_label() -> str:
 
     stamp = read_install_stamp(get_project_root())
     if stamp.get("distribution") == "desktop-app":
-        label = f"Hermes Agent v{get_version_info().derived_version}"
+        label = f"Eva v{get_version_info().derived_version}"
         if stamp.get("source") == "commit-build":
             return f"{label} · commit-build · {str(stamp.get('commit') or '')[:12]}"
         if stamp.get("tag"):
@@ -227,7 +231,7 @@ def format_banner_version_label() -> str:
             return f"{label} · installer"
         return label
 
-    base = f"Hermes Agent v{get_version_info().derived_version} ({RELEASE_DATE})"
+    base = f"Eva v{get_version_info().derived_version} ({RELEASE_DATE})"
     from hermes_cli.config_backend import ConfigBackendUnavailable, user_config_ignored
     from hermes_cli.update_channel import read_channel_config, resolve_update_channel
 
@@ -689,7 +693,7 @@ def build_welcome_banner(
     availability: dict[str, Any] | None = None, skills_by_category: dict[str, list[str]] | None = None,
     context_pinned: bool = False, context_marker: str = "", mcp_status: list[dict] | None = None,
 ):
-    """Build and print a welcome banner with caduceus on left and info on right.
+    """Build and print a welcome banner with the portrait on the left and info on right.
 
     When ``provider == "moa"``, ``model`` is a MoA preset name and the aggregator is rendered.
     Passing a precomputed ``availability`` together with ``get_toolset_for_tool`` avoids any
@@ -709,9 +713,14 @@ def build_welcome_banner(
     accent = _skin_color("banner_accent", "#BDE2FF")
     dim = _skin_color("banner_dim", "#9CAEC3")
     text = _skin_color("banner_text", "#EDF1F6")
-    # Use skin's custom caduceus art if provided
     _bskin = _quiet(_active_skin)
-    left_lines = ["", getattr(_bskin, "banner_hero", None) or HERMES_CADUCEUS, ""]
+    width = getattr(console, "width", None) or shutil.get_terminal_size().columns
+    hero = getattr(_bskin, "banner_hero", None)
+    if not hero and width >= 60:
+        mono = (getattr(console, "color_system", "truecolor") in (None, "standard", "windows")
+                or getattr(_bskin, "name", None) == "mono" or "NO_COLOR" in os.environ)
+        hero = _eva_portrait(width < 92, mono)
+    left_lines = ["", hero, ""] if hero else [""]
     left_lines += _banner_left_lines(model, cwd, session_id, context_length, provider, accent=accent, dim=dim,
                                      context_pinned=context_pinned, context_marker=context_marker)
     right_lines = _banner_tool_lines(
@@ -762,7 +771,7 @@ def build_welcome_banner(
             right_lines.append(_format_update_notice(behind))
     _quiet(_update_line)  # Never break the banner over an update check
     layout_table = Table.grid(padding=(0, 2))
-    layout_table.add_column("left", justify="left")
+    layout_table.add_column("left", justify="left", min_width=(16 if width < 92 else 32) if hero else None)
     layout_table.add_column("right", justify="left")
     layout_table.add_row("\n".join(left_lines), "\n".join(right_lines))
     version_label = format_banner_version_label()
@@ -773,7 +782,7 @@ def build_welcome_banner(
         layout_table, title=f"[bold {_skin_color('banner_title', '#92CFFF')}]{version_label}[/]",
         border_style=_skin_color("banner_border", "#76889D"), padding=(0, 2))
     console.print()
-    if shutil.get_terminal_size().columns >= 95:
-        console.print(getattr(_bskin, "banner_logo", None) or HERMES_AGENT_LOGO)
+    if width >= 95:
+        console.print(getattr(_bskin, "banner_logo", None) or EVA_LOGO)
         console.print()
     console.print(outer_panel)

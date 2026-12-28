@@ -1,14 +1,12 @@
 # Docs share cards
 
-`card.html` is the source of the docs share card: the navy Nous "Retro" field, the pixel HERMES-AGENT wordmark, the
-engraved wing and the tone ramp, with a deterministic `render(t)` for the looping video. It produces three committed
-files:
+`card.html` renders Eva’s portrait and a moving progress line from local assets. The docs use three files.
 
 | File | What |
 |---|---|
 | `public/img/og/docs.png` | the site-wide card (`SITE_CARD` in `src/lib/og-card.ts`) |
 | `public/img/og/docs.mp4` | the 5 s loop every page shares as `og:video`; after re-rendering it, bump `v` in `SITE_VIDEO` (`src/lib/og-card.ts`) so Discord fetches the new file instead of its cached copy |
-| `og/assets/page-bg.png` | the per-page background; `src/app/og/[...slug]/route.tsx` sets the title, section and description over it with `next/og` |
+| `og/assets/page-bg.png` | the per-page background; `src/app/docs/og/[...slug]/route.tsx` sets the title, section and description over it with `next/og` |
 
 Re-render after changing `card.html` (needs Python 3, playwright-core, a Chromium and ffmpeg):
 
@@ -22,5 +20,4 @@ ffmpeg -y -framerate 24 -i "$OUT/frames/f%04d.png" -vf scale=1200:630:flags=lanc
 cp "$OUT/docs.png" "$OUT/docs.mp4" ../../public/img/og/ && cp "$OUT/page-bg.png" ../assets/
 ```
 
-Fonts: Oswald, Mona Sans and DM Mono (SIL Open Font License), fetched from Google Fonts for the render; the static
-TTFs in `../assets/fonts/` are the ones the build uses.
+The renderer uses the Oswald and Mona Sans fonts bundled with the docs (SIL Open Font License).

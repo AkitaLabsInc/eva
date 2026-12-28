@@ -4148,8 +4148,8 @@ export const deOverrides = {
     switchingProfileSlow: 'Verbindung wird noch hergestellt. Nachrichten, die du jetzt sendest, warten und gehen an diesen Agenten.',
     switchProfileFailed: profile => `Wechsel zu ${profile} fehlgeschlagen`,
     willSendTo: profile => `Wird an ${profile} gesendet`,
-    placeholderStarting: 'Hermes wird gestartet…',
-    placeholderReconnecting: 'Verbindung zu Hermes wird wiederhergestellt…',
+    placeholderStarting: 'Eva wird gestartet…',
+    placeholderReconnecting: 'Verbindung zu Eva wird wiederhergestellt…',
     placeholderFollowUp: 'Folge senden',
     useSuggestion: 'Vorschlag übernehmen',
     browseAllSessions: 'Alle Sessions durchsuchen…',
@@ -4611,7 +4611,7 @@ export const deOverrides = {
     discontinuedBody:
       'Dieser Hermes-Build wird nicht mehr unterstützt und funktioniert möglicherweise nicht mehr — deinstallieren Sie ihn. Ihre Daten bleiben auf dem Datenträger.',
     channels: { stable: 'Stabil', canary: 'Canary' },
-    appName: 'Hermes',
+    appName: 'Eva',
     availableBodyRelease: tag => `Version ${tag} ist bereit zur Installation.`,
     releaseAvailable: tag => `Version ${tag} ist verfügbar.`,
     checkingShort: 'Wird geprüft…',
@@ -4874,7 +4874,7 @@ export const deOverrides = {
   freeTier: {
     providerRowTitle: 'Nous · Gratis-Tarif',
     providerRowPitch: 'Melden Sie sich mit einem Nous-Konto an, um mehr Modelle und Tools freizuschalten.',
-    readyTitle: 'Hermes ist bereit.',
+    readyTitle: 'Eva ist bereit.',
     readyCaption: 'Kostenlos · Verbindungen inklusive',
     begin: 'Loslegen',
     signInInstead: 'Stattdessen mit einem Nous-Konto anmelden',

@@ -2,6 +2,7 @@ import type { ModelOptionProvider } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { BrandMark } from '@/components/brand-mark'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -586,9 +587,12 @@ function Header({ page }: { page: boolean }) {
   const Heading = simplified && page ? 'h1' : 'h2'
 
   return (
-    <div className="onboarding-heading bg-(--ui-chat-bubble-background) px-5 pt-5 pb-1">
-      <Heading className="text-[0.9375rem] font-semibold tracking-tight">{t.onboarding.headerTitle}</Heading>
-      <p className="mt-1 max-w-xl text-[0.8125rem] leading-5 text-(--ui-text-tertiary)">{t.onboarding.headerDesc}</p>
+    <div className="onboarding-heading flex items-center gap-4 bg-(--ui-chat-bubble-background) px-5 pt-5 pb-1">
+      <BrandMark className="size-14 sm:size-20" />
+      <div className="min-w-0">
+        <Heading className="text-[0.9375rem] font-semibold tracking-tight">{t.onboarding.headerTitle}</Heading>
+        <p className="mt-1 max-w-xl text-[0.8125rem] leading-5 text-(--ui-text-tertiary)">{t.onboarding.headerDesc}</p>
+      </div>
     </div>
   )
 }

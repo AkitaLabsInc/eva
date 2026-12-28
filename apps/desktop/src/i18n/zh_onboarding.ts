@@ -1,12 +1,12 @@
 import type { TranslationOverrides } from './define-locale'
 
 export const zhOnboarding: TranslationOverrides['onboarding'] = {
-  headerTitle: '开始设置 Hermes Agent',
+  headerTitle: '开始设置 Eva',
   headerDesc: '连接模型提供方即可开始对话。大多数选项只需一次点击。',
-  preparingInstall: 'Hermes 正在完成安装。首次运行通常不到一分钟。',
-  starting: '正在启动 Hermes…',
+  preparingInstall: 'Eva 正在完成安装。首次运行通常不到一分钟。',
+  starting: '正在启动 Eva…',
   setupSlowTitle: '设置所需时间比平常更长。',
-  setupSlowBody: 'Hermes 仍在后台启动。',
+  setupSlowBody: 'Eva 仍在后台启动。',
   continueWithoutSetup: '跳过设置并继续',
   lookingUpProviders: '正在查找提供方...',
   collapse: '收起',

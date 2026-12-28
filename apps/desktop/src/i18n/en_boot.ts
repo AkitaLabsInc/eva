@@ -3,25 +3,25 @@ import type { Translations } from './types'
 // The boot screen's copy (including the update-hold screen), composed by en.ts.
 export const enBoot = {
   boot: {
-    ready: 'Hermes Desktop is ready',
+    ready: 'Eva Desktop is ready',
     loadingDesktopHeadline: 'Loading the desktop app...',
     loadingSubtitle: 'It opens here as soon as your agent is ready. This can take a moment.',
     desktopBootFailedWithMessage: message => `Desktop boot failed: ${message}`,
     steps: {
       connectingGateway: 'Connecting live desktop gateway',
-      loadingSettings: 'Loading Hermes settings',
+      loadingSettings: 'Loading Eva settings',
       loadingSessions: 'Loading recent sessions',
-      retryingRemoteBackend: 'Reconnecting to the remote Hermes backend…',
+      retryingRemoteBackend: 'Reconnecting to the remote Eva backend…',
       startingDesktopConnection: 'Starting desktop connection',
-      startingHermesDesktop: 'Starting Hermes Desktop…'
+      startingHermesDesktop: 'Starting Eva Desktop…'
     },
     // The Webapp's boot copy: a browser tab does not name the Desktop app (lib/boot-copy).
     webapp: {
-      ready: 'Hermes is ready',
+      ready: 'Eva is ready',
       loadingHeadline: 'Loading the web app...',
       steps: {
         startingConnection: 'Starting connection',
-        startingHermes: 'Starting Hermes…'
+        startingHermes: 'Starting Eva…'
       }
     },
     errors: {
@@ -60,7 +60,7 @@ export const enBoot = {
       remoteTitle: 'Remote gateway sign-in required',
       remoteDescription:
         'Your remote gateway session has expired. Sign in again to reconnect. Nothing here deletes your chats or settings.',
-      webappTitle: 'Sign in to Hermes',
+      webappTitle: 'Sign in to Eva',
       webappDescription: 'Run hermes webapp on this computer to sign this browser in.',
       retry: 'Retry',
       repairInstall: 'Repair install',

@@ -817,7 +817,7 @@ export const enRedesign: RedesignOverlay = {
     remoteUrlPlaceholder: 'https://hermes.example.com'
   },
   onboarding: {
-    headerTitle: "Let's set up your agent"
+    headerTitle: "Let's set up Eva"
   },
   shell: {
     gatewayMenu: {

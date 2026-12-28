@@ -1,7 +1,7 @@
 """Icon generation reports per-target failures without hiding later targets."""
 import importlib.util
 import io
-import re
+import json
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -10,6 +10,8 @@ from types import ModuleType, SimpleNamespace
 import pytest
 from defusedxml import ElementTree as SafeET
 from PIL import Image
+
+from scripts import generate_icons
 
 
 @pytest.mark.parametrize("bom", [b"", b"\xef\xbb\xbf"])
@@ -29,8 +31,7 @@ def test_svg_readers_accept_bom_without_rewriting_assets(tmp_path, monkeypatch, 
     document = f'<svg{namespaces} viewBox="0 0 20 30">{metadata}{element}</svg>'
     raw = bom + (declaration + document).encode("utf-8")
     path.write_bytes(raw)
-    art = SimpleNamespace(girls={"black": path}, paths={}, backgrounds=tmp_path, colors=None)
-    assert module.girl_path(art, "black") == element
+    art = SimpleNamespace(backgrounds=tmp_path, colors=None)
     inner, width, height = module.background_inner(art, path.name)
     composed = SafeET.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg">{inner}</svg>')
     assert (width, height) == (20, 30)
@@ -39,9 +40,6 @@ def test_svg_readers_accept_bom_without_rewriting_assets(tmp_path, monkeypatch, 
     ]
     assert path.read_bytes() == raw
     path.write_bytes(bom + b"<svg/>")
-    art.paths.clear()
-    with pytest.raises(AssertionError, match="no <path>"):
-        module.girl_path(art, "black")
     with pytest.raises(AssertionError, match="viewBox"):
         module.background_inner(art, path.name)
 
@@ -90,74 +88,39 @@ def test_write_status_includes_every_target(tmp_path, monkeypatch, capsys, failu
     assert ("FAILED" in output) is (failure is not None)
 
 
-@pytest.mark.parametrize("platform", ["", "mac-"])
-@pytest.mark.parametrize("appearance,girl", [("light", "black"), ("dark", "white")])
-@pytest.mark.parametrize("colors", [None, ("#f5cc32", "#443808"), ("#e34850", "#4a1117")])
-def test_icon_portrait_sits_on_the_plain_tile_inside_the_outer_silhouette(monkeypatch, platform, appearance, girl, colors):
-    """The tile keeps the background's own geometry and fill with no stroke
-    (the ring is disabled), the portrait is clipped to that outline and its
-    lowest nodes are dragged past the bottom edge so the clip crops her."""
-    monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
+@pytest.mark.parametrize("platform,offset", [("", 0), ("mac-", 100)])
+@pytest.mark.parametrize("appearance", ["light", "dark"])
+def test_portrait_preserves_the_face_inside_the_platform_mask(platform, offset, appearance):
     source = Path(__file__).resolve().parents[2]
-    spec = importlib.util.spec_from_file_location("icon_geometry_under_test", source / "scripts/generate_icons.py")
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    art = SimpleNamespace(
-        backgrounds=source / "assets/backgrounds", colors=colors, commit="0123456",
-        bboxes={girl: (0, 0, 100, 90)}, paths={girl: '<path d="M 0 0 L 100 0 L 100 90 L 0 90 z"/>'},
-    )
-    name = f"squircle-{platform}{appearance}.svg"
-    ns = {"svg": "http://www.w3.org/2000/svg"}
-    original = SafeET.parse(art.backgrounds / name).find("svg:rect", ns)
-    result = SafeET.fromstring(module.compose_svg(art, girl, name))
-    tile = result.find("svg:rect", ns)
-    assert original is not None and tile is not None
-    geometry = tuple(float(original.attrib[key]) for key in ("x", "y", "width", "height", "rx"))
-    assert tuple(float(tile.attrib[key]) for key in ("x", "y", "width", "height", "rx")) == geometry
-    assert tile.get("stroke") is None and tile.get("stroke-width") is None
-    expected_fill = (colors or ("#ffffff", module.DARK_HEX))[appearance == "dark"]
-    assert tile.get("fill") == expected_fill
-    clip = result.find("svg:defs/svg:clipPath/svg:rect", ns)
-    assert clip is not None
-    assert tuple(float(clip.attrib[key]) for key in ("x", "y", "width", "height", "rx")) == geometry
-    group = result[-1]
-    portrait = group[-1]
-    portraits = [child for child in group if child.tag == f"{{{ns['svg']}}}svg"]
-    assert portraits == [portrait], "extend the existing contour, not a duplicate strip"
-    # The commit badge rides inside the same clip, so its anti-aliased edge can
-    # never add alpha outside the plate (visible at targetsize-16..30).
-    assert [child.tag for child in group[:-1]] == [f"{{{ns['svg']}}}g"]
-    assert portrait.get("preserveAspectRatio") == "xMidYMax meet"
-    assert tuple(float(portrait.attrib[key]) for key in ("x", "y", "width", "height")) == module.GIRL_BOXES[name]
-    clip_path = result.find("svg:defs/svg:clipPath", ns)
-    assert clip_path is not None
-    assert group.get("clip-path") == f"url(#{clip_path.attrib['id']})"
-    assert portrait.get("overflow") == "visible"
-    assert len(result.findall(".//svg:path", ns)) == 2  # one badge and one portrait
-    # The dragged bottom node lands below the tile: the clip, not a gap, ends her.
-    _x, y, width, height, _ = geometry
-    _, by, bw, bh = art.bboxes[girl]
-    box_y, box_h = module.GIRL_BOXES[name][1], module.GIRL_BOXES[name][3]
-    scale = min(module.GIRL_BOXES[name][2] / bw, box_h / bh)
-    lowest_raw_y = max(float(v) for v in re.findall(r"[-+]?\d*\.?\d+", portrait[0].attrib["d"])[1::2])
-    lowest_tile_y = box_y + box_h - bh * scale + (lowest_raw_y - by) * scale  # xMidYMax: bottom-aligned
-    assert lowest_tile_y == pytest.approx(y + height + width * module.EDGE_OVERSHOOT)
+    art = generate_icons.IconArt(source)
+    tile = generate_icons.tile_image(art, 1024, platform + appearance)
+    assert tile.getpixel((0, 0))[3] == 0
+    assert tile.getchannel("A").getbbox() == (offset, offset, 1024 - offset, 1024 - offset)
+    extent = 1024 - 2 * offset
+    with Image.open(source / "assets/eva-logo.png") as master:
+        expected = master.convert("RGB").resize((extent, extent), Image.Resampling.LANCZOS)
+    center = expected.crop((256 - offset, 256 - offset, 768 - offset, 768 - offset))
+    assert tile.crop((256, 256, 768, 768)).convert("RGB") == center
 
 
-def test_bottom_node_drag_preserves_upper_geometry_and_path_transform(monkeypatch):
-    monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
-    script = Path(__file__).resolve().parents[2] / "scripts/generate_icons.py"
-    spec = importlib.util.spec_from_file_location("icon_nodes_under_test", script)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    path = SafeET.fromstring('<path transform="matrix(2,0,0,2,10,-100)" d="M 0 0 C 0 90 10 98 20 100 L 0 100 z"/>')
-    module.drag_bottom_nodes(path, cutoff=80, band=20, distance=10)
-    assert path.get("transform") == "matrix(2,0,0,2,10,-100)"
-    assert path.get("d") == "M 0 0 C 0 90 10 102.48 20 105 L 0 105 z"
-    with pytest.raises(ValueError, match="absolute M/L/C"):
-        module.drag_bottom_nodes(SafeET.fromstring('<path d="m 0 0 l 1 1"/>'), cutoff=0, band=1, distance=1)
+def test_commit_badge_preserves_the_face_and_mask():
+    source = Path(__file__).resolve().parents[2]
+    colors = ("#e34850", "#4a1117")
+    plain = generate_icons.tile_image(generate_icons.IconArt(source, colors=colors), 256)
+    marked = generate_icons.tile_image(generate_icons.IconArt(source, colors=colors, commit="0123456"), 256)
+    assert plain != marked
+    assert plain.getchannel("A") == marked.getchannel("A")
+    assert plain.crop((64, 64, 192, 192)) == marked.crop((64, 64, 192, 192))
+
+
+@pytest.mark.parametrize("key,size", [("full", 32), ("small", 16)])
+def test_terminal_portraits_match_the_master_and_fit_the_same_cells_in_mono(key, size):
+    art = generate_icons.IconArt(Path(__file__).resolve().parents[2])
+    data = json.loads(generate_icons.terminal_art(art))
+    pixels = bytes.fromhex("".join(data[key]))
+    assert pixels == art.portrait.resize((size, size), Image.Resampling.LANCZOS).tobytes()
+    assert len(data[key + "Mono"]) == size // 2
+    assert all(len(row) == size for row in data[key + "Mono"])
 
 
 @pytest.mark.parametrize("fmt", ["PNG", "ICO"])

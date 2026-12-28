@@ -1,13 +1,11 @@
 import { type RefObject, useEffect, useRef } from 'react'
 
+import { BrandMark } from './brand-mark'
 import { cn } from '../lib/utils'
 
-// How far the pointer can pull each fringe, as a share of the wing's width.
-const PULL = 0.006
+// Only the glow follows the pointer. The portrait stays still.
+const PULL = 0.04
 
-/** Ported from apps/desktop's Wing. Leans the wing's colour fringes toward the pointer: its
- *  offset from the wing's centre, over half the window, sets `--wing-pull-x/-y` for
- *  `.brand-wing` to apply. */
 function usePointerPull(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const wing = ref.current
@@ -68,24 +66,19 @@ function usePointerPull(ref: RefObject<HTMLElement | null>) {
   }, [ref])
 }
 
-// The brand wing every installer screen opens with: the desktop's empty-chat
-// wing, drawn by `.brand-wing` in the desktop stylesheet this app imports
-// (the three children are the wing and its green and red fringes).
 export function Wing({ className, ...props }: React.ComponentProps<'div'>) {
   const ref = useRef<HTMLDivElement>(null)
   usePointerPull(ref)
 
   return (
     <div
-      aria-label="Hermes Agent"
+      aria-label="Eva"
       className={cn('brand-wing', className)}
       ref={ref}
       role="img"
       {...props}
     >
-      <span />
-      <span />
-      <span />
+      <BrandMark className="size-full" />
     </div>
   )
 }

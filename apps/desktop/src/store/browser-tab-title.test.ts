@@ -21,7 +21,7 @@ const state = (storedId: string, over: { busy?: boolean; needsInput?: boolean } 
 })
 
 const tabTitle = (over: Partial<BrowserTabStatus> = {}) =>
-  browserTabTitle({ agent: 'Hermes', caption: 'Fix login', needsInput: false, unread: 0, working: false, ...over })
+  browserTabTitle({ agent: 'Eva', caption: 'Fix login', needsInput: false, unread: 0, working: false, ...over })
 
 let uninstall = () => {}
 
@@ -113,10 +113,10 @@ describe('installBrowserTabTitle', () => {
     $selectedStoredSessionId.set('s1')
     uninstall = installBrowserTabTitle()
 
-    expect(document.title).toBe('Fix login – Hermes (Family Planner)')
+    expect(document.title).toBe('Fix login – Eva (Family Planner)')
 
     $selectedStoredSessionId.set('s2')
-    expect(document.title).toBe('Hermes (Family Planner)')
+    expect(document.title).toBe('Eva (Family Planner)')
   })
 
   it("names a hidden Bot Chat's agent once, from its tab", () => {
@@ -169,7 +169,7 @@ describe('installBrowserTabTitle', () => {
     $selectedStoredSessionId.set('s1')
     uninstall = installBrowserTabTitle()
 
-    expect(document.title).toBe('Hermes')
+    expect(document.title).toBe('Eva')
   })
 
   it('leaves the native window title alone', () => {

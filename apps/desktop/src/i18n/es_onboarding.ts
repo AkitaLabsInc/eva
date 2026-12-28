@@ -1,12 +1,12 @@
 import type { TranslationOverrides } from './define-locale'
 
 export const esOnboarding: TranslationOverrides['onboarding'] = {
-  headerTitle: 'Vamos a configurar Hermes Agent',
+  headerTitle: 'Vamos a configurar Eva',
   headerDesc: 'Conecta un proveedor de modelo para empezar a chatear. La mayoría de opciones requieren un clic.',
-  preparingInstall: 'Hermes está terminando la instalación. En el primer inicio suele tardar menos de un minuto.',
-  starting: 'Iniciando Hermes…',
+  preparingInstall: 'Eva está terminando la instalación. En el primer inicio suele tardar menos de un minuto.',
+  starting: 'Iniciando Eva…',
   setupSlowTitle: 'La configuración está tardando más de lo habitual.',
-  setupSlowBody: 'Hermes sigue iniciándose en segundo plano.',
+  setupSlowBody: 'Eva sigue iniciándose en segundo plano.',
   continueWithoutSetup: 'Continuar sin configurar',
   lookingUpProviders: 'Buscando proveedores...',
   collapse: 'Contraer',

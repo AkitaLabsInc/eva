@@ -331,7 +331,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   min-inline-size: 0;
   padding-block-start: 1.25rem;
 }
-/* Global nav header (HADESK-265 §2 / HADESK-326 §5): the 28px wing badge stays on the icon column
+/* Global nav header (HADESK-265 §2 / HADESK-326 §5): the portrait stays on the icon column
    (x=40 collapsed, x=28 expanded) while the 20/32 wordmark and 28px Search fade in over progress. */
 :root[data-shell='portal'] .portal-nav-header {
   position: relative;
@@ -358,14 +358,13 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
 
 :root[data-shell='portal'] .portal-nav-wing-badge {
   position: relative;
-  display: inline-block;
-  width: 1.25rem;
-  height: 1.75rem;
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  margin-inline-start: -0.375rem;
   flex-shrink: 0;
-  overflow: hidden;
   border-radius: var(--portal-radius-chip);
-  background-color: var(--portal-surface-brand);
-  color: var(--portal-text-on-brand);
+  background: transparent;
 }
 
 /* Compact renders the badge as a decorative span; only the control carries interaction affordances. */
@@ -388,24 +387,6 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
 :root[data-shell='portal'] button.portal-nav-wing-badge:focus-visible {
   outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
   outline-offset: var(--portal-focus-ring-offset);
-}
-
-:root[data-shell='portal'] .portal-nav-wing-glyph {
-  position: absolute;
-  /* Figma 2676:31924: 12×24 Hermes wing centred cleanly inside the 20×28 blue badge.
-     catalog-wing-retro.svg carries intrinsic 78.1×156.92 with no viewBox, so scale(0.155)
-     maps it to 12.1×24.3px without mask-size clipping or edge cropping. */
-  top: 50%;
-  left: 50%;
-  width: 78.1px;
-  height: 156.92px;
-  background: currentColor;
-  mask-mode: luminance;
-  mask-position: 0 0;
-  mask-repeat: no-repeat;
-  mask-size: 78.1px 156.92px;
-  transform: translate(-50%, -50%) rotate(15deg) scale(0.155);
-  transform-origin: center;
 }
 
 :root[data-shell='portal'] .portal-nav-brand {

@@ -1324,7 +1324,8 @@ _WORKER_LOG_TAIL = (
 
 
 @pytest.mark.parametrize("drive", [_drive_protocol_violation, _drive_nonzero_crash])
-def test_dead_worker_reap_surfaces_the_workers_own_last_output(kanban_home, drive):
+@pytest.mark.parametrize("label", ["☤ Hermes", "✦ Eva"])
+def test_dead_worker_reap_surfaces_the_workers_own_last_output(kanban_home, drive, label):
     """Regression for #88603 / #46593: a worker that explained why it could not comply
     (or printed a provider error) and then exited must have that text on the board and
     on the reap event — with the CLI exit summary trimmed — instead of only the canned label."""
@@ -1335,7 +1336,7 @@ def test_dead_worker_reap_surfaces_the_workers_own_last_output(kanban_home, driv
         tid = kb.create_task(conn, title="handoff", assignee="worker")
         log_path = kb.worker_log_path(tid)
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        log_path.write_text(_WORKER_LOG_TAIL)
+        log_path.write_text(_WORKER_LOG_TAIL.replace("☤ Hermes", label))
 
         drive(conn, tid, 991100)
 
@@ -1344,6 +1345,7 @@ def test_dead_worker_reap_surfaces_the_workers_own_last_output(kanban_home, driv
         assert "Resume this session" not in (task.last_failure_error or "")
         assert "Query:" not in (task.last_failure_error or "")
         assert "│" not in (task.last_failure_error or "")
+        assert label not in (task.last_failure_error or "")
         events = [e for e in kb.list_events(conn, tid) if e.kind in ("protocol_violation", "crashed")]
         assert len(events) == 1
         assert "no reassignment operation" in (events[0].payload or {}).get("worker_output", "")

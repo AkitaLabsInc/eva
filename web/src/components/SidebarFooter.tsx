@@ -1,9 +1,11 @@
 import { Typography } from "@nous-research/ui/ui/components/typography/index";
 import type { StatusResponse } from "@/lib/api";
+import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { PluginSlot } from "@/plugins";
 
 export function SidebarFooter({ status }: SidebarFooterProps) {
+  const { t } = useI18n();
   return (
     <div
       className={cn(
@@ -26,7 +28,7 @@ export function SidebarFooter({ status }: SidebarFooterProps) {
       <PluginSlot
         name="footer-right"
         fallback={
-          <Typography className="font-mono-ui text-xs text-muted-foreground">Hermes</Typography>
+          <Typography className="font-mono-ui text-xs text-muted-foreground">{t.app.brand}</Typography>
         }
       />
     </div>

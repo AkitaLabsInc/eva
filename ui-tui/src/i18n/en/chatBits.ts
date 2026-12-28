@@ -11,8 +11,8 @@
 export const chatBitsEn = {
   chatBits: {
     branding: {
-      tagFull: 'Hermes Agent  ·  /help for commands  ·  /model to switch',
-      tagMid: 'Hermes Agent  ·  /help',
+      tagFull: 'Eva  ·  /help for commands  ·  /model to switch',
+      tagMid: 'Eva  ·  /help',
       scanningSkills: 'scanning skills',
       moreCategories: (count: number) => `(and ${count} more categories…)`,
       moreToolsets: (count: number) => `(and ${count} more toolsets…)`,

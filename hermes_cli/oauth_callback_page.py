@@ -3,20 +3,16 @@
 Every browser-based sign-in callback (provider PKCE/DPoP, Codex/OpenRouter
 loopback, MCP OAuth, and remote gateway connections) lands the user on a
 short-lived tab. This module renders one self-contained, script-free page
-matching the Hermes Agent / Nous Research Portal visual language (light + dark
-via ``prefers-color-scheme``) and attaches strict no-referrer / no-store / CSP
-headers so callback query parameters (``code`` / ``state``) never leak.
+with Eva's portrait. It applies strict no-referrer, no-store and CSP headers
+so callback query parameters (``code`` / ``state``) never leak.
 """
 
 from __future__ import annotations
 
-import base64
-from functools import lru_cache
 import html
 from http.server import BaseHTTPRequestHandler
-from pathlib import Path
 
-_ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+from hermes_cli.branding import render_brand_mark
 
 _VALID_STATUSES = frozenset({"success", "canceled", "error"})
 
@@ -26,20 +22,13 @@ CALLBACK_SECURITY_HEADERS: dict[str, str] = {
     "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy": (
         "default-src 'none'; "
-        "style-src 'unsafe-inline' https://fonts.googleapis.com; "
-        "font-src https://fonts.gstatic.com; "
+        "style-src 'unsafe-inline'; "
         "img-src data:; "
         "base-uri 'none'; "
         "form-action 'none'; "
         "frame-ancestors 'none'"
     ),
 }
-
-_FONTS_LINK = (
-    '<link rel="stylesheet" referrerpolicy="no-referrer" '
-    'href="https://fonts.googleapis.com/css2?'
-    'family=Mona+Sans:wght@400;500&amp;family=Oswald:wght@400&amp;display=swap">'
-)
 
 _STYLESHEET = """\
 :root {
@@ -60,15 +49,15 @@ _STYLESHEET = """\
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f0f23;
-    --card: #161632;
+    --bg: #090b0f;
+    --card: #121820;
     --fg: #ffffff;
-    --muted: #9ea0c7;
-    --accent: #8585ff;
-    --border: rgba(133, 133, 255, 0.16);
-    --hairline: rgba(133, 133, 255, 0.34);
-    --pill-bg: rgba(133, 133, 255, 0.08);
-    --top-line: rgba(133, 133, 255, 0.48);
+    --muted: #b8c2ce;
+    --accent: #92cfff;
+    --border: rgba(146, 207, 255, 0.16);
+    --hairline: rgba(146, 207, 255, 0.34);
+    --pill-bg: rgba(146, 207, 255, 0.08);
+    --top-line: rgba(146, 207, 255, 0.48);
     --shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
     --dot-success: #00f279;
     --dot-canceled: #f59e0b;
@@ -175,7 +164,7 @@ p.subtitle {
   border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   font-size: 12px;
   color: var(--muted);
 }
@@ -190,42 +179,6 @@ p.subtitle {
 }"""
 
 
-@lru_cache(maxsize=1)
-def _load_brand_data_uris() -> tuple[str | None, str | None]:
-    """Return ``(light_png_data_uri, dark_png_data_uri)`` from packaged assets."""
-    uris: list[str | None] = []
-    for filename in ("nous-girl-black.png", "nous-girl-white.png"):
-        asset_path = _ASSETS_DIR / filename
-        try:
-            raw = asset_path.read_bytes()
-        except OSError:
-            uris.append(None)
-        else:
-            encoded = base64.b64encode(raw).decode("ascii")
-            uris.append(f"data:image/png;base64,{encoded}")
-    return uris[0], uris[1]
-
-
-def _render_brand_mark() -> str:
-    light_uri, dark_uri = _load_brand_data_uris()
-    if not light_uri and not dark_uri:
-        return ""
-    fallback = light_uri or dark_uri or ""
-    dark_source = (
-        f'<source media="(prefers-color-scheme: dark)" srcset="{dark_uri}">'
-        if dark_uri
-        else ""
-    )
-    return (
-        '<div class="hero">'
-        f'<picture>{dark_source}'
-        f'<img src="{fallback}" alt="Nous Research" width="84" height="84" draggable="false">'
-        "</picture>"
-        '<span class="hero-line" aria-hidden="true"></span>'
-        "</div>"
-    )
-
-
 def _normalize_status(status: str) -> str:
     return status if status in _VALID_STATUSES else "error"
 
@@ -233,16 +186,16 @@ def _normalize_status(status: str) -> str:
 def render_oauth_callback_page(
     *,
     heading: str,
-    subtitle: str = "You can close this tab and return to Hermes Agent.",
+    subtitle: str = "You can close this tab and return to Eva.",
     status: str = "success",
     pill: str | None = None,
     title: str | None = None,
 ) -> str:
-    """Render the shared Nous Girl Portal Card HTML for an OAuth callback."""
+    """Render the shared Eva sign-in page for an OAuth callback."""
     safe_status = _normalize_status(status)
     safe_heading = html.escape(heading, quote=True)
     safe_subtitle = html.escape(subtitle, quote=True)
-    safe_title = html.escape(title or f"{heading.rstrip('.')} — Hermes Agent", quote=True)
+    safe_title = html.escape(title or f"{heading.rstrip('.')} — Eva", quote=True)
     pill_html = ""
     if pill and pill.strip():
         safe_pill = html.escape(pill.strip(), quote=True)
@@ -252,7 +205,12 @@ def render_oauth_callback_page(
             f"<span>{safe_pill}</span>"
             "</div>"
         )
-    mark_html = _render_brand_mark()
+    mark_html = render_brand_mark()
+    if mark_html:
+        mark_html = (
+            f'<div class="hero">{mark_html}'
+            '<span class="hero-line" aria-hidden="true"></span></div>'
+        )
     return (
         "<!doctype html>\n"
         '<html lang="en">\n'
@@ -262,7 +220,6 @@ def render_oauth_callback_page(
         '<meta name="color-scheme" content="light dark">\n'
         '<meta name="referrer" content="no-referrer">\n'
         f"<title>{safe_title}</title>\n"
-        f"{_FONTS_LINK}\n"
         f"<style>{_STYLESHEET}</style>\n"
         "</head>\n"
         "<body>\n"
@@ -272,8 +229,7 @@ def render_oauth_callback_page(
         f'<p class="subtitle">{safe_subtitle}</p>\n'
         f"{pill_html}\n"
         '<footer class="foot">'
-        '<span class="brand">Hermes Agent</span>'
-        "<span>Nous Research</span>"
+        '<span class="brand">Eva</span>'
         "</footer>\n"
         "</main>\n"
         "</body>\n"
@@ -292,25 +248,25 @@ def render_provider_callback_page(
     if error == "access_denied":
         return render_oauth_callback_page(
             heading="Sign-in canceled.",
-            subtitle="You can close this tab and try again from Hermes Agent.",
+            subtitle="You can close this tab and try again from Eva.",
             status="canceled",
             pill=label,
-            title=title_override or f"{label} sign-in canceled — Hermes Agent",
+            title=title_override or f"{label} sign-in canceled — Eva",
         )
     if error:
         return render_oauth_callback_page(
             heading="Sign-in did not complete.",
-            subtitle="Return to Hermes Agent for details and try again.",
+            subtitle="Return to Eva for details and try again.",
             status="error",
             pill=label,
-            title=title_override or f"{label} authorization failed — Hermes Agent",
+            title=title_override or f"{label} authorization failed — Eva",
         )
     return render_oauth_callback_page(
         heading="Authorization received.",
-        subtitle="Return to Hermes Agent to confirm sign-in completed. You can close this tab.",
+        subtitle="Return to Eva to confirm sign-in completed. You can close this tab.",
         status="success",
         pill=label,
-        title=title_override or f"{label} authorization received — Hermes Agent",
+        title=title_override or f"{label} authorization received — Eva",
     )
 
 

@@ -1,13 +1,12 @@
-# Run the shared generator offline; generated assets are not tracked in git.
+# Render the same assets offline as the repository icon check.
 { lib, runCommand, venv }:
 let
   src = lib.fileset.toSource {
     root = ./..;
     fileset = lib.fileset.unions [
       ../scripts/generate_icons.py
-      (lib.fileset.fileFilter (file: file.hasExt "svg") ../assets)
-      # The DMG volume icon is hand-made raster artwork, not rendered from the svgs.
-      ../assets/dmg-volume.png
+      ../assets/backgrounds
+      ../assets/eva-logo.png
     ];
   };
 in

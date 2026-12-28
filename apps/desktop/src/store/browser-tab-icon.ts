@@ -109,6 +109,7 @@ export function installBrowserTabIcon(): () => void {
   const unsub = $tabAvatar.subscribe(avatar => {
     // The session list behind the focused agent changes far more often than its avatar does.
     if (
+      avatar?.defaultPortrait === wanted?.defaultPortrait &&
       avatar?.image === wanted?.image &&
       avatar?.index === wanted?.index &&
       avatar?.inverted === wanted?.inverted &&
@@ -119,7 +120,7 @@ export function installBrowserTabIcon(): () => void {
 
     wanted = avatar
 
-    if (!avatar) {
+    if (!avatar || (avatar.defaultPortrait && !avatar.image)) {
       setTabIcon(hermesIcon)
 
       return

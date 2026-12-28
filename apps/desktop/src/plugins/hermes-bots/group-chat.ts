@@ -18,7 +18,7 @@ import { gatewayHosting, isForeignMirroredRoom, ownsMembership, roomHostedOn, st
 import type { GroupEngine } from './group-engine'
 import { gatewayGroupEngine, gatewayGroupIdentityConflicts, stickyGroupEngine } from './group-engine'
 import { groupMemberReferencesConnection, markOrphanedGroupMemberDescriptor } from './hygiene'
-import { displayName } from './labels'
+import { DEFAULT_AGENT_NAME, displayName } from './labels'
 import { botRosterMeta } from './routing'
 import { getPluginCtx, isRelayedBrowserSecondaryWindow } from './shared'
 import type {
@@ -1573,7 +1573,7 @@ export const GROUP_CHAT_MAX_MEMBERS = 6
  *  renamed bot never shows up as its raw profile id or a stale "Hermes"
  *  (community report, Aug 21 2026: renamed default still read "Hermes is
  *  thinking…" in group rooms). The untitled primary profile is literally
- *  named "default" — render it as Hermes (matching displayName and the
+ *  named "default" — render it as Eva (matching displayName and the
  *  @hermes handle) so the main agent never loses its name in rooms.
  *
  *  Accepts either a member key (`connectionId::profile`, what the activity
@@ -1621,7 +1621,7 @@ export function groupSpeakerLabel(name?: null | string, group?: null | string) {
     // Exact key only: the bare `profile` key is a single-source record and
     // names whichever machine wrote it, never this connection's bot.
     const title = String(meta?.[trimmed]?.title || '').trim()
-    const label = title || (profile.toLowerCase() === 'default' ? 'Hermes' : profile)
+    const label = title || (profile.toLowerCase() === 'default' ? DEFAULT_AGENT_NAME : profile)
 
     // Another connection still exposes this name: keep them tellable apart.
     return rows.some(bot => bot.name === profile) ? `${label} · ${connection}` : label
@@ -1639,7 +1639,7 @@ export function groupSpeakerLabel(name?: null | string, group?: null | string) {
   // Legacy rungs for names the roster cannot place: a bare-keyed Bot Mode
   // title (single-source rosters only — once rows are connection-scoped the
   // bare key cannot say which machine it named), then the local row's
-  // display_name, then default → Hermes.
+  // display_name, then default → Eva.
   const scoped = rows.some(bot => bot.sourceScoped || bot.remoteSource)
   const title = scoped ? '' : String(meta?.[trimmed]?.title || '').trim()
 
@@ -1654,7 +1654,7 @@ export function groupSpeakerLabel(name?: null | string, group?: null | string) {
     return renamed
   }
 
-  return isDefault ? 'Hermes' : trimmed
+  return isDefault ? DEFAULT_AGENT_NAME : trimmed
 }
 
 /** Trim a room log + its watermarks to the retained window, keeping

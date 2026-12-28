@@ -1512,7 +1512,7 @@
   max-block-size: calc(100dvh - 2rem);
 }
 
-/* Behind the content: the wing in the upper-right and its static grain. Neither takes a pointer. */
+/* Behind the content: the portrait in the upper-right and its static grain. Neither takes a pointer. */
 :root[data-shell='portal'] :is(.discovery-tray-wing, .discovery-tray-grain) {
   position: absolute;
   z-index: -1;
@@ -1534,9 +1534,7 @@
 :root[data-shell='portal'] .discovery-tray-wing::before {
   position: absolute;
   inset: 0;
-  background-color: var(--portal-text-primary);
-  mask: url('../../assets/catalog-wing-retro.svg') top right / contain no-repeat;
-  mask-mode: luminance;
+  background: url('/eva.png') top right / contain no-repeat;
   content: '';
 }
 

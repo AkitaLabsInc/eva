@@ -87,7 +87,7 @@ def is_interactive_stdin() -> bool:
 def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
     """Print guidance for headless/non-interactive setup flows."""
     print()
-    print(color("☤ Hermes Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
+    print(color("✦ Eva Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
     print()
     if reason:
         print_info(reason)
@@ -569,7 +569,7 @@ def _run_setup_section(config: dict, section: str) -> None:
         print_info(f"Available sections: {', '.join(k for k, _, _ in SETUP_SECTIONS)}")
         return
     label, func = entry
-    _print_banner(f"│     ☤ Hermes Setup — {label:<34s} │")
+    _print_banner(f"│     ✦ Eva Setup — {label:<37s} │")
     _run_setup_steps([(label, lambda: func(config))])
     save_config(config)
     print()
@@ -669,7 +669,7 @@ def _run_setup_wizard_impl(args):
     is_existing = bool(has_local_model(config) or get_env_value("OPENROUTER_API_KEY")
                        or get_env_value("OPENAI_BASE_URL") or get_active_provider() is not None
                        or anon_auth.free_inference_active())
-    _print_banner("│             ☤ Hermes Agent Setup Wizard                │",
+    _print_banner("│                   ✦ Eva Setup Wizard                    │",
                   "├─────────────────────────────────────────────────────────┤",
                   "│  Let's configure your Hermes Agent installation.       │",
                   "│  Press Ctrl+C at any time to exit.                     │")

@@ -222,15 +222,15 @@ json.dump(sorted(leaf_paths(DEFAULT_CONFIG)), sys.stdout, indent=2)
           dist = desktop / 'hermes-desktop/dist'
           launcher = desktop / 'icons/hicolor/1024x1024/apps/hermes.png'
           for path in [launcher, dist / 'apple-touch-icon.png',
-                       dist / 'nous-girl.png', dist / 'nous-girl-dark.png',
+                       dist / 'eva.png', dist / 'favicon.ico',
                        Path('${self'.packages.web}/favicon.ico')]:
               with Image.open(path) as image:
                   image.load()
                   assert image.width > 0 and image.height > 0, path
-          with Image.open(launcher) as image, Image.open(dist / 'apple-touch-icon.png') as window_icon:
-              assert image.size == window_icon.size
-              assert image.convert('RGBA').tobytes() == window_icon.convert('RGBA').tobytes()
-          print('PASS: desktop and web ship decodable generated icons; launcher matches window icon')
+          with Image.open(launcher) as image, Image.open(dist / 'apple-touch-icon.png') as touch:
+              assert image.size == (1024, 1024)
+              assert touch.size == (180, 180)
+          print('PASS: desktop and web ship decodable icons at the expected sizes')
           PY
           mkdir -p $out
         '';

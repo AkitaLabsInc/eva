@@ -1,10 +1,10 @@
 <div dir="rtl">
 
 <p align="center">
-  <a href="https://hermesagent.com/"><img src="assets/banner.png" alt="Hermes Agent" width="100%"></a>
+  <a href="assets/eva-logo.png"><img src="apps/desktop/public/eva.png" alt="Eva" width="160" height="160"></a>
 </p>
 
-<h1 align="center">ہرمیس ایجنٹ ☤ (Hermes Agent)</h1>
+<h1 align="center">Eva</h1>
 
 <p align="center">
   <strong>وقت کے ساتھ سیکھنے والا اے آئی ایجنٹ — <a href="https://nousresearch.com">Nous Research</a></strong>

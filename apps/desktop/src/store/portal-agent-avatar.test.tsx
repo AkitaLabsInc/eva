@@ -30,6 +30,18 @@ afterEach(() => {
 })
 
 describe('portal-agent-avatar (HADESK-232/233)', () => {
+  it('uses Eva for the default profile until a photo or orb is selected', () => {
+    const { container, rerender } = render(<AgentOrb profile="default" />)
+    expect(container.querySelector('img')?.src).toMatch(/\/eva\.png$/)
+    const photo = 'data:image/png;base64,personal'
+    rerender(<AgentOrb image={photo} profile="default" />)
+    expect(container.querySelector('img')?.src).toBe(photo)
+    rerender(<AgentOrb index={0} profile="default" />)
+    expect(container.querySelector('img')).toBeNull()
+    rerender(<AgentOrb profile="research" />)
+    expect(container.querySelector('img')).toBeNull()
+  })
+
   it('encodes and parses orb shape tokens cleanly', () => {
     expect(formatOrbShape(30)).toBe('orb:30')
     expect(formatOrbShape(137, true)).toBe('orb:137:inv')

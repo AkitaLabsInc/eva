@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { type RefObject, useCallback, useEffect, useId, useRef, useState } from 'react'
 
+import { BrandMark } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -91,7 +92,10 @@ function Places({ nextRef, onNext, subtitleId, titleId }: PlacesProps) {
 
   return (
     <>
-      <p className="discovery-welcome-eyebrow">{copy.eyebrow}</p>
+      <div className="flex items-center gap-3">
+        <BrandMark className="size-12" />
+        <p className="discovery-welcome-eyebrow">{copy.eyebrow}</p>
+      </div>
       <div className="discovery-welcome-heading">
         <h1 className="discovery-welcome-title" id={titleId}>
           {copy.title}

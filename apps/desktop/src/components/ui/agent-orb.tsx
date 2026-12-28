@@ -62,6 +62,7 @@ export function AgentOrb({
     connectionId
   )
 
+  const imageSrc = resolved.image ?? (resolved.defaultPortrait ? import.meta.env.BASE_URL + 'eva.png' : null)
   const row = Math.floor(resolved.index / PORTAL_AVATAR_GRID)
   const col = resolved.index % PORTAL_AVATAR_GRID
   const posX = `${(col / (PORTAL_AVATAR_GRID - 1)) * 100}%`
@@ -75,14 +76,14 @@ export function AgentOrb({
     <span
       aria-hidden
       className={cn('portal-agent-orb', className)}
-      data-avatar-index={resolved.image ? undefined : resolved.index}
-      data-inverted={resolved.inverted && !resolved.image ? 'true' : undefined}
+      data-avatar-index={imageSrc ? undefined : resolved.index}
+      data-inverted={resolved.inverted && !imageSrc ? 'true' : undefined}
       data-mask={resolved.mask.id}
       data-slot="agent-orb"
       style={style}
     >
-      {resolved.image ? (
-        <img alt="" className="portal-agent-orb-photo" src={resolved.image} />
+      {imageSrc ? (
+        <img alt="" className="portal-agent-orb-photo" src={imageSrc} />
       ) : (
         <>
           <span

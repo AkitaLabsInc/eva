@@ -2,7 +2,7 @@
  * wing-breeze.tsx — React wrapper around the wing-breeze engine.
  *
  *   import preset from '@/lib/wing-breeze/downstroke-bursts.json'
- *   import wingUrl from '@/assets/wing-engraved.png'
+ *   import wingUrl from '@/assets/artwork.png'
  *   import { WingBreeze } from '@/lib/wing-breeze/wing-breeze'
  *
  *   <WingBreeze src={wingUrl} settings={preset} className="h-full w-full" />

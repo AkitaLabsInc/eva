@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useRememberedNavigation } from '@/app/contrib/hooks/use-remembered-navigation'
@@ -88,38 +88,27 @@ describe('connecting overlay vs recovery surface', () => {
     const unregister = registerBootRetry(retry)
     vi.stubGlobal('hermesDesktop', {
       remoteOnlyBackend: light,
-      cloud: { status: async () => ({ signedIn: true }), discover: async () => ({ agents: [] }) },
       getConnectionConfig: async () => ({ envOverride: false }),
       resetBootstrap
     })
     try {
       $desktopBoot.set({ ...$desktopBoot.get(), running: true, visible: true, progress: 24, phase: 'backend.remote' })
-      const { container } = render(<><GatewayConnectingOverlay /><FirstRunRemoteSetupHost /></>)
+      render(<><GatewayConnectingOverlay /><FirstRunRemoteSetupHost /></>)
+      expect(screen.getByRole('img', { name: 'Eva' }).querySelector('img')?.src).toMatch(/\/eva\.png$/)
       expect(isRecoveryShown()).toBe(false)
       await act(async () => { await vi.advanceTimersByTimeAsync(6000) })
       expect(isRecoveryShown()).toBe(light)
       if (light) {
-        fireEvent.click(screen.getByRole('button', { name: en.install.connectExistingTitle }))
-        expect(screen.getByRole('button', { name: en.install.testConnection })).toBeTruthy()
-        await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Sign in with Nous Portal' })) })
-        expect(screen.getByText('No cloud machines yet')).toBeTruthy()
-        expect(screen.queryByRole('button', { name: en.install.testConnection })).toBeNull()
-        const toggle = screen.getByRole('button', { name: 'Switch account' })
-        fireEvent.keyDown(toggle, { key: 'Enter' })
-        // A body portal can receive clicks even while hidden behind the setup overlay.
-        const item = within(container).getByRole('menuitem', { name: 'Sign in to another account' })
-        fireEvent.keyDown(item, { key: 'Escape' })
-        await act(async () => { await vi.advanceTimersByTimeAsync(0) })
-        expect(toggle.ownerDocument.activeElement).toBe(toggle)
-        fireEvent.click(screen.getByRole('button', { name: en.common.back }))
-        expect(screen.getByRole('button', { name: en.install.testConnection })).toBeTruthy()
-        fireEvent.click(screen.getByRole('button', { name: en.install.backToSetup }))
         await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.boot.failure.retry })) })
         expect(resetBootstrap).toHaveBeenCalledOnce()
         expect(retry).toHaveBeenCalledOnce()
         await act(async () => { await vi.advanceTimersByTimeAsync(6000) })
         await act(async () => { fireEvent.click(screen.getByRole('button', { name: en.boot.failure.retry })) })
         expect(retry).toHaveBeenCalledTimes(2)
+        await act(async () => { await vi.advanceTimersByTimeAsync(6000) })
+        fireEvent.click(screen.getByRole('button', { name: en.install.connectExistingTitle }))
+        expect(screen.getByRole('button', { name: en.install.testConnection })).toBeTruthy()
+        expect(screen.queryByRole('button', { name: /sign in with nous/i })).toBeNull()
       }
     } finally {
       unregister()

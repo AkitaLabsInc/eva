@@ -945,9 +945,9 @@ def _build_compact_banner() -> str:
     dim_color = _color("banner_dim", "#A9B5C4")
 
     if (getattr(_skin, "name", "default") if _skin else "default") == "default":
-        tiny_line = "☤ HERMES AGENT"
+        tiny_line = "✦ EVA"
     else:
-        tiny_line = _skin.get_branding("agent_name", "Hermes Agent") if _skin else "Hermes Agent"
+        tiny_line = _skin.get_branding("agent_name", "Eva") if _skin else "Eva"
     line1 = t("cli.render.banner_tagline", name=tiny_line)
 
     if os.environ.get("HERMES_FAST_STARTUP_BANNER") == "1":

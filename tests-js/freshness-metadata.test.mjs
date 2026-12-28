@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { expect, test } from 'vitest'
@@ -57,6 +57,29 @@ test('OS file-manager metadata landing in hashed trees never invalidates a recor
     // ...while a genuine prepared-input change still invalidates.
     writeFileSync(path.join(prepared, 'icon.ico'), 'changed icon')
     expect(productCurrent({ source, product: 'web', out, prepared: { icons: prepared } })).toBe(false)
+  } finally {
+    rmSync(source, { recursive: true, force: true })
+    rmSync(out, { recursive: true, force: true })
+  }
+})
+
+test('a portable dashboard finds its icon inputs on the build host and detects changed icons', async () => {
+  const { buildInputs, recordProduct, productCurrent } = await import('../scripts/build/freshness.mjs')
+  const source = fixture('portable-dashboard-')
+  const out = mkdtempSync(path.join(tmpdir(), 'portable-output-'))
+  try {
+    const icons = path.join(source, 'web/public')
+    mkdirSync(icons)
+    writeFileSync(path.join(icons, 'favicon.ico'), 'first')
+    const inputs = buildInputs(source, 'web', { icons })
+    recordProduct({ source, product: 'web', out, inputs })
+    const file = path.join(out, 'hermes-build.json')
+    const receipt = JSON.parse(readFileSync(file, 'utf8'))
+    receipt.inputs.prepared[0].path = 'web/public'
+    writeFileSync(file, JSON.stringify({ ...receipt, portable: true }))
+    expect(productCurrent({ source, product: 'web', out })).toBe(true)
+    writeFileSync(path.join(icons, 'favicon.ico'), 'second')
+    expect(productCurrent({ source, product: 'web', out })).toBe(false)
   } finally {
     rmSync(source, { recursive: true, force: true })
     rmSync(out, { recursive: true, force: true })

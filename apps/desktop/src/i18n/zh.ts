@@ -180,25 +180,25 @@ export const zhOverrides = {
   },
 
   boot: {
-    ready: 'Hermes 桌面版已就绪',
+    ready: 'Eva 桌面版已就绪',
     loadingDesktopHeadline: '正在加载桌面应用…',
     loadingSubtitle: '代理就绪后即可在此打开。这可能需要一点时间。',
     desktopBootFailedWithMessage: message => `桌面启动失败：${message}`,
     steps: {
       connectingGateway: '正在连接桌面网关',
-      loadingSettings: '正在加载 Hermes 设置',
+      loadingSettings: '正在加载 Eva 设置',
       loadingSessions: '正在加载最近会话',
-      retryingRemoteBackend: '正在重新连接远程 Hermes 后端…',
+      retryingRemoteBackend: '正在重新连接远程 Eva 后端…',
       startingDesktopConnection: '正在启动桌面连接',
-      startingHermesDesktop: '正在启动 Hermes 桌面版…'
+      startingHermesDesktop: '正在启动 Eva 桌面版…'
     },
     // Webapp 的启动文字：浏览器标签页不称作桌面应用（lib/boot-copy）。
     webapp: {
-      ready: 'Hermes 已就绪',
+      ready: 'Eva 已就绪',
       loadingHeadline: '正在加载网页应用…',
       steps: {
         startingConnection: '正在启动连接',
-        startingHermes: '正在启动 Hermes…'
+        startingHermes: '正在启动 Eva…'
       }
     },
     errors: {
@@ -3593,8 +3593,8 @@ export const zhOverrides = {
     switchingProfileSlow: '仍在连接。现在发送的消息会等待连接完成后发给此智能体。',
     switchProfileFailed: profile => `无法切换到 ${profile}`,
     willSendTo: profile => `将发送给 ${profile}`,
-    placeholderStarting: '正在启动 Hermes…',
-    placeholderReconnecting: '正在重新连接 Hermes…',
+    placeholderStarting: '正在启动 Eva…',
+    placeholderReconnecting: '正在重新连接 Eva…',
     placeholderFollowUp: '发送后续消息',
     useSuggestion: '使用建议',
     browseAllSessions: '浏览所有会话…',
@@ -4148,7 +4148,7 @@ export const zhOverrides = {
       noReturn: '后端未恢复在线。更新可能未完成——请检查后端主机。'
     },
     // Update-status overlay + version-details (mechanism-aware update UI).
-    appName: 'Hermes',
+    appName: 'Eva',
     version: value => `版本 ${value}`,
     versionUnavailable: '版本不可用',
     checkNow: '立即检查',
@@ -4294,7 +4294,7 @@ export const zhOverrides = {
   freeTier: {
     providerRowTitle: 'Nous · 免费层',
     providerRowPitch: '登录 Nous 账户以解锁更多模型和工具。',
-    readyTitle: 'Hermes 已就绪。',
+    readyTitle: 'Eva 已就绪。',
     readyCaption: '免费 · 含连接器',
     begin: '开始',
     signInInstead: '改为登录 Nous 账户',

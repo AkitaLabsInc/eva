@@ -105,7 +105,7 @@ import { useTheme } from "@/themes";
 import { isDashboardEmbeddedChatEnabled } from "@/lib/dashboard-flags";
 import { latchChatActivation } from "@/lib/chat-activation";
 import { sharedGatewayProfiles, sharedGatewayRestartDescription } from "@/lib/shared-gateway";
-import { api } from "@/lib/api";
+import { api, HERMES_BASE_PATH } from "@/lib/api";
 import type { StatusResponse, UpdateCheckResponse } from "@/lib/api";
 
 function RouteFallback({ label = "Loading…" }: { label?: string }) {
@@ -550,6 +550,7 @@ export default function App() {
           <Menu />
         </Button>
 
+        <img alt="" src={HERMES_BASE_PATH + "/apple-touch-icon.png"} width={32} height={32} />
         <Typography className="font-bold text-[0.95rem] leading-[0.95] tracking-[0.05em] text-midground">
           {t.app.brand}
         </Typography>
@@ -612,10 +613,9 @@ export default function App() {
               >
                 <PluginSlot name="header-left" />
 
-                <Typography className="font-bold text-[1.125rem] leading-[0.95] tracking-[0.0525rem] text-midground uppercase">
-                  Hermes
-                  <br />
-                  Agent
+                <img alt="" src={HERMES_BASE_PATH + "/apple-touch-icon.png"} width={36} height={36} />
+                <Typography className="font-bold text-xl tracking-wide text-midground">
+                  {t.app.brand}
                 </Typography>
               </div>
 
