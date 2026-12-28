@@ -58,6 +58,7 @@ The repo ships these bundled plugins under `plugins/`. All are opt-in — enable
 | Plugin | Kind | Purpose |
 |---|---|---|
 | `disk-cleanup` | hooks + slash command | Auto-track ephemeral files and clean them on session end |
+| `feedback` | slash command + CLI | Record whether an answer helped (`/feedback up` / `down [why]`) and review the tallies and notes so scheduled reviews read the user's own words |
 | `security-guidance` | hooks | Pattern-match dangerous code on `write_file`/`patch` and append a security warning (or block) — 25 rules (Apache-2.0 fork of Anthropic's `claude-plugins-official` patterns) |
 | `image_gen/openai` | image backend | OpenAI GPT Image 2 and 2.5 Flare/Sunburst generation and editing (API key) |
 | `image_gen/openai-codex` | image backend | OpenAI image generation via Codex OAuth |
@@ -137,6 +138,32 @@ The file is still written. The model reads the warning in the next turn's tool m
 **Disabling again:** `eva plugins disable security-guidance`.
 
 **What it does not do (yet):** the upstream Anthropic plugin has two more layers — an LLM diff review on each agent turn that touched files, and an agentic commit-time review that traces data flow across files. Neither is ported. The agent can already run those reviews on demand via `delegate_task`.
+
+### feedback
+
+Records the user's verdict on an answer — and *why* — so later reviews can spot patterns ("too long", "hedged when I wanted a call") instead of guessing.
+
+**Slash command** — `/feedback`, available in CLI and gateway sessions:
+
+```
+/feedback up [why]       # this answer helped
+/feedback down [why]     # this answer missed — say why
+/feedback list [n]       # last n verdicts (default 10)
+/feedback summary [days] # tallies + notes over the window (default 30)
+```
+
+**CLI** — the headless form a scheduled review runs:
+
+```bash
+eva feedback list -n 20
+eva feedback summary --days 30
+```
+
+**State** — one append-only JSONL line per verdict at `$HERMES_HOME/feedback.jsonl`: timestamp, verdict, the user's note, excerpts of what was asked and answered (secrets redacted, capped at 400 chars), session id, platform, and model.
+
+**Enabling:** `eva plugins enable feedback`.
+
+**Disabling again:** `eva plugins disable feedback`.
 
 ### Langfuse (moved to the plugin catalog)
 

@@ -1,0 +1,4 @@
+name: feedback
+version: "1.0.0"
+description: "Record whether an answer helped (/feedback up [why] | down [why]) into $HERMES_HOME/feedback.jsonl, and review the tallies and notes (/feedback list, /feedback summary [days], eva feedback summary --days 30) so scheduled reviews read the user's own words about what missed."
+author: "Eva"
