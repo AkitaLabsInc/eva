@@ -1847,6 +1847,8 @@ export {
   type TranscriptDirectiveProps
 } from '@/lib/transcript-directives'
 export { cn } from '@/lib/utils'
+/** Temporarily back off high-bandwidth screen updates while low-latency audio is active. */
+export { voiceTrafficActive } from '@/lib/voice-network'
 export { $artifactRegistry, artifactPreviewTarget, type ArtifactRecord } from '@/store/artifacts'
 export { gatewayActivationEpoch, useGatewayActivationEpoch } from '@/store/gateway'
 export {

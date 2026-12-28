@@ -101,3 +101,64 @@ def test_a_late_duplicate_chunk_never_cuts_off_the_chunks_after_it(client):
     assert differing.status_code == 409
     restored = http.post("/api/ops/transfer/restore", json={"upload_id": first["upload_id"], "size": len(archive)})
     assert restored.status_code == 200
+
+
+def test_verified_chunks_can_switch_to_binary_and_refuse_corruption(client):
+    import hashlib
+    from hermes_cli.web_routers.transfer import _backups
+
+    http, _ = client
+    archive = _backups(None) / "source.zip"
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    blob = _zip()
+    archive.write_bytes(blob)
+
+    def read(offset):
+        return http.get("/api/ops/backup/chunk", params={
+            "archive": str(archive), "offset": offset, "length": 10 if offset == 0 else len(blob), "verify": 1,
+        }).json()
+
+    first, tail = read(0), read(10)
+    assert first["revision"] == tail["revision"]
+    assert tail["sha256"] == hashlib.sha256(blob[10:]).hexdigest()
+    start = http.post("/api/ops/transfer/chunk", json={
+        "data": first["data"], "offset": 0, "sha256": first["sha256"],
+    }).json()
+    assert start["binary"] is True
+    headers = {"content-type": "application/octet-stream", "x-eva-upload-id": start["upload_id"],
+               "x-eva-offset": "10", "x-eva-sha256": tail["sha256"]}
+    url = "/api/ops/transfer/chunk"
+    assert http.post(url, content=b"broken", headers=headers).status_code == 409
+    for _ in range(2):
+        assert http.post(url, content=blob[10:], headers=headers).json()["received"] == len(blob)
+    assert http.post("/api/ops/transfer/restore",
+                     json={"size": len(blob), "upload_id": start["upload_id"]}).status_code == 200
+    archive.write_bytes(blob + b"!")
+    assert read(0)["revision"] != first["revision"]
+
+
+def test_unverified_binary_cannot_start_an_upload(client):
+    http, _ = client
+    response = http.post("/api/ops/transfer/chunk", content=b"bad",
+                         headers={"content-type": "application/octet-stream", "x-eva-offset": "0"})
+    assert response.status_code == 400
+
+
+def test_negotiated_compression_is_bounded_and_checked_after_decoding(client):
+    import hashlib
+
+    from hermes_cli.web_routers.transfer import CHUNK_MAX
+
+    zstd = pytest.importorskip("compression.zstd")
+    http, _ = client
+    url = "/api/ops/transfer/chunk"
+    start = http.post(url, json={"offset": 0, "data": "YQ==", "sha256": hashlib.sha256(b"a").hexdigest()}).json()
+    assert start["zstd"] is True
+    data = b"eva" * 40000
+    headers = {"content-type": "application/octet-stream", "x-eva-upload-id": start["upload_id"],
+               "x-eva-offset": "1", "x-eva-sha256": hashlib.sha256(data).hexdigest(), "x-eva-compression": "zstd"}
+    encoded = zstd.compress(data)
+    for malformed in (encoded[:-1], encoded + encoded, b"bad frame"):
+        assert http.post(url, content=malformed, headers=headers).status_code == 400
+    assert http.post(url, content=zstd.compress(bytes(CHUNK_MAX + 1)), headers=headers).status_code == 413
+    assert http.post(url, content=encoded, headers=headers).json()["received"] == len(data) + 1

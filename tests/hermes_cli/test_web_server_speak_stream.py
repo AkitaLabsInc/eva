@@ -328,3 +328,47 @@ def test_failed_synthesis_fallback_says_why(stream_client, monkeypatch):
 
     assert frame["type"] == "fallback"
     assert "invalid_api_key" in frame["error"] and "401" in frame["error"]
+
+
+def test_opus_stream_negotiation_round_trips_and_keeps_pcm_compatible(stream_client, monkeypatch):
+    """A new client can switch from pre-roll PCM only after the host confirms the codec."""
+    import ctypes.util
+    import struct
+
+    if not ctypes.util.find_library("opus"):
+        pytest.skip("optional libopus unavailable")
+    pcm = struct.pack("<hh", 16000, -8000) * 2400
+    _patch_provider(monkeypatch, _FakeStreamer([pcm[:517], pcm[517:]]))
+    with stream_client.websocket_connect(_url() + "&codec=opus") as conn:
+        conn.send_json({"text": "Hello there.", "done": True})
+        assert conn.receive_json()["codec"] == "opus"
+        packets = []
+        while (frame := conn.receive()).get("bytes"):
+            packets.append(frame["bytes"])
+        assert json.loads(frame["text"])["type"] == "end"
+        assert 0 < sum(map(len, packets)) < len(pcm) // 2
+
+    session = MagicMock()
+    session.finalize.return_value = {"success": True, "transcript": "hello"}
+    monkeypatch.setattr("speech.transcription.streaming.open_streaming_session", lambda **kwargs: session)
+    with stream_client.websocket_connect(_url().replace("speak-stream", "transcribe-stream")) as conn:
+        conn.send_json({"sample_rate": 24000, "offer": "opus"})
+        conn.send_bytes(b"\x01\x02")
+        assert conn.receive_json() == {"type": "codec", "codec": "opus"}
+        conn.send_json({"codec": "opus"})
+        for data in packets:
+            conn.send_bytes(data)
+        conn.send_json({"eos": True})
+        assert conn.receive_json()["transcript"] == "hello"
+    chunks = [call.args[0] for call in session.push_audio.call_args_list]
+    assert chunks[0] == b"\x01\x02"
+    assert all(len(c) == 960 for c in chunks[1:])
+    assert any(b"".join(chunks[1:]))
+
+
+def test_unsupported_rate_keeps_pcm_even_when_opus_requested(stream_client, monkeypatch):
+    _patch_provider(monkeypatch, _RateLearningStreamer([b"abcde"]))
+    with stream_client.websocket_connect(_url() + "&codec=opus") as conn:
+        conn.send_json({"text": "Hello!", "done": True})
+        assert conn.receive_json() == {"type": "start", "sample_rate": 44100, "channels": 1}
+        assert conn.receive_bytes() == b"abcde"

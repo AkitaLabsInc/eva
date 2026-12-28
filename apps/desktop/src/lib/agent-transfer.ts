@@ -1,11 +1,11 @@
 /**
- * Transfer this agent into a Hermes Cloud agent: `eva backup` on the source, stream the archive
- * chunk by chunk to the cloud agent, which restores it with `eva import --keep-host` (it keeps
- * its own Nous Portal sign-in, model and provider, Hermes Cloud tools and scheduler).
- * Pure async over an injected `request`, so it is tested without Electron. Never opens a dialog.
+ * Stream an archive between two gateways before the receiving host runs `eva import --keep-host`.
+ * The caller chooses the gateways. No desktop bridge or account connection is opened here.
  */
 
 import type { HermesApiRequest } from '@/global'
+
+import { voiceTrafficActive } from './voice-network'
 
 /** Which gateway and profile a call acts on. Captured once per flow, so a profile switch
  *  mid-transfer cannot split it across two profiles. */
@@ -79,7 +79,8 @@ function acceptedImport(error: unknown) {
 /** A Hermes Cloud agent hosts one profile. */
 export const cloudEndpoint = (connectionId: string): TransferEndpoint => ({ connectionId, profile: 'default' })
 
-export const CHUNK_BYTES = 8 * 1024 * 1024
+export const CHUNK_BYTES = 512 * 1024
+const MAX_CHUNK_BYTES = 8 * 1024 * 1024
 const RETRIES = 5
 /** Times one copy may re-sync after the target lost part of the upload. */
 const RESYNCS = 5
@@ -319,6 +320,8 @@ export async function runBackup(
 }
 
 interface SourceChunk {
+  revision?: string
+  sha256?: string
   data: string
   done: boolean
   offset: number
@@ -326,6 +329,8 @@ interface SourceChunk {
 }
 
 interface TargetChunk {
+  binary?: boolean
+  zstd?: boolean
   received: number
   upload_id: string
 }
@@ -355,10 +360,83 @@ function offsetGap(error: unknown): null | number {
   return received ? Number(received[1]) : -1
 }
 
-/**
- * Stream `archive` from `source` into a transfer upload on `target`, holding one chunk at a time:
- * each base64 chunk the source answers is posted to the target as is.
- */
+class ArchiveReader {
+  private bytes = CHUNK_BYTES
+  private ahead?: Promise<SourceChunk | null>
+  private version?: Pick<SourceChunk, 'size' | 'revision'>
+
+  constructor(
+    private readonly request: TransferRequestFn,
+    private readonly source: TransferEndpoint,
+    private readonly archive: string
+  ) {}
+
+  private read(offset: number) {
+    const length = voiceTrafficActive() ? 128 * 1024 : this.bytes
+    const archive = encodeURIComponent(this.archive)
+    return this.request<SourceChunk>(this.source, {
+      path: `/api/ops/backup/chunk?archive=${archive}&offset=${offset}&length=${length}&verify=1`,
+      timeoutMs: 300_000
+    })
+  }
+
+  async next(at: number, timing: TransferTiming, signal?: AbortSignal) {
+    signal?.throwIfAborted()
+    const part = (await this.ahead) ?? await retry(() => this.read(at), timing, signal)
+    this.ahead = undefined
+    signal?.throwIfAborted()
+
+    const { size, revision, offset, done, sha256 } = part
+    const length = base64Bytes(part.data)
+    const end = at + length
+    this.version ??= { size, revision }
+    if (size !== this.version.size || revision !== this.version.revision || (revision && !sha256) ||
+        offset !== at || !Number.isSafeInteger(end) || end > size || length > MAX_CHUNK_BYTES ||
+        !length || done !== (end === size)) {
+      throw new Error(BACKUP_CHANGED)
+    }
+    // A failed speculative read takes the bounded retry path only if still needed.
+    if (revision && !done && !voiceTrafficActive()) this.ahead = this.read(end).catch(() => null)
+    return { part, end }
+  }
+
+  rewind() {
+    this.ahead = undefined
+  }
+
+  adapt(elapsed: number) {
+    if (elapsed < 400 && !voiceTrafficActive()) this.bytes = Math.min(MAX_CHUNK_BYTES, this.bytes * 2)
+    if (elapsed > 2000) this.bytes = Math.max(128 * 1024, this.bytes / 2)
+  }
+}
+
+async function appendChunk(
+  request: TransferRequestFn,
+  target: TransferEndpoint,
+  part: SourceChunk,
+  end: number,
+  previous: TargetChunk | null
+): Promise<TargetChunk> {
+  const upload_id = previous?.upload_id ?? null
+  const binary = previous?.binary === true
+  const zstd = binary && previous?.zstd === true
+  const sent = await request<TargetChunk>(target, {
+    body: {
+      data: part.data, offset: part.offset, upload_id,
+      ...(part.sha256 && { sha256: part.sha256, binary, zstd })
+    },
+    method: 'POST',
+    path: '/api/ops/transfer/chunk',
+    timeoutMs: 300_000
+  })
+  if (!sent.upload_id || (upload_id && sent.upload_id !== upload_id) ||
+      !Number.isSafeInteger(sent.received) || sent.received < end || sent.received > part.size) {
+    throw new Error(BACKUP_CHANGED)
+  }
+  return sent
+}
+
+/** Older sources stay serial. A stable revision lets us overlap the next read with one ordered write. */
 export async function copyArchive(
   request: TransferRequestFn,
   source: TransferEndpoint,
@@ -367,78 +445,33 @@ export async function copyArchive(
   onFraction: (fraction: number) => void,
   { signal, timing = realTiming }: { signal?: AbortSignal; timing?: TransferTiming } = {}
 ): Promise<{ size: number; uploadId: string }> {
-  let uploadId: null | string = null
+  const reader = new ArchiveReader(request, source, archive)
+  let previous: TargetChunk | null = null
   let offset = 0
-  let size: null | number = null
   let resyncs = 0
 
   for (;;) {
-    const at = offset
+    const started = performance.now()
+    const { part, end } = await reader.next(offset, timing, signal)
+    try {
+      previous = await retry(() => appendChunk(request, target, part, end, previous), timing, signal)
+    } catch (error) {
+      const received = offsetGap(error)
+      if (received === null || resyncs >= RESYNCS) throw error
 
-    const part = await retry(
-      () =>
-        request<SourceChunk>(source, {
-          path: `/api/ops/backup/chunk?archive=${encodeURIComponent(archive)}&offset=${at}&length=${CHUNK_BYTES}`,
-          timeoutMs: 300_000
-        }),
-      timing,
-      signal
-    )
-
-    if (size !== null && part.size !== size) {
-      throw new Error(BACKUP_CHANGED)
+      resyncs += 1
+      reader.rewind()
+      // Resume from what the target holds. A new upload always negotiates again.
+      const resume = received >= 0 && received <= offset && previous !== null
+      offset = resume ? received : 0
+      if (!resume) previous = null
+      continue
     }
-
-    size = part.size
-    const length = base64Bytes(part.data)
-
-    if (length > 0) {
-      const id: null | string = uploadId
-
-      try {
-        const sent: TargetChunk = await retry(
-          (): Promise<TargetChunk> =>
-            request<TargetChunk>(target, {
-              body: { data: part.data, offset: at, upload_id: id },
-              method: 'POST',
-              path: '/api/ops/transfer/chunk',
-              timeoutMs: 300_000
-            }),
-          timing,
-          signal
-        )
-
-        uploadId = sent.upload_id
-      } catch (error) {
-        const received = offsetGap(error)
-
-        if (received === null || resyncs >= RESYNCS) {
-          throw error
-        }
-
-        resyncs += 1
-        // Resume from what the target holds; without that figure, start a fresh upload.
-        const resume: boolean = received >= 0 && received <= at && uploadId !== null
-        offset = resume ? received : 0
-        uploadId = resume ? uploadId : null
-
-        continue
-      }
-    }
-
-    offset = at + length
-    onFraction(size ? Math.min(1, offset / size) : 1)
-
-    if (part.done || length === 0) {
-      break
-    }
+    reader.adapt(performance.now() - started)
+    offset = end
+    onFraction(end / part.size)
+    if (part.done) return { size: part.size, uploadId: previous.upload_id }
   }
-
-  if (offset !== size || !uploadId) {
-    throw new Error(BACKUP_CHANGED)
-  }
-
-  return { size, uploadId }
 }
 
 /** Put the cloud agent back the way it was, from the backup it took before the restore. */

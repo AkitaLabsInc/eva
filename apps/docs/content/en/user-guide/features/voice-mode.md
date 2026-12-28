@@ -281,6 +281,30 @@ voice:
 
 Client-direct wire support: OpenAI (incl. Nous-managed audio), Groq, Mistral, and DeepInfra via the OpenAI-compatible shapes, xAI Grok STT, and ElevenLabs STT + TTS. xAI configured through OAuth stays on the relay (the OAuth bearer refreshes server-side).
 
+### Desktop voice on a slow connection
+
+Eva uses 20 ms microphone frames when the browser supports AudioWorklet. Older
+browsers can still capture audio through a short audio callback. Streaming playback
+starts with 20 ms of scheduling time. If packets arrive late, Eva can increase that
+margin to 100 ms. A new turn after a pause starts with the shorter margin again.
+
+For dictation and speech streamed through a remote Eva gateway, the desktop and
+gateway can negotiate mono Opus at a target of 24 kbit/s. The microphone starts
+on PCM and switches only after confirmation. Loopback connections, unsupported
+sample rates and older gateways keep PCM. Direct calls to voice providers keep
+the provider's transport and audio format.
+
+To enable Opus on a Linux, FreeBSD or NetBSD gateway, install **libopus** from
+the host's package manager and restart the gateway. Eva checks the system library
+loader and, on BSD, also looks in `/usr/local/lib` and `/usr/pkg/lib`. The client
+needs WebCodecs support for the direction in use. A secure browser context may
+be required. No proxy or change to the host's network settings is needed.
+
+For live calls, filter the desktop developer console for `[voice-timing]`.
+The entries show milliseconds since call startup for stages such as microphone
+readiness and the first incoming audio. They contain the engine name and timing
+only. Time to first audio can include how long you took to speak.
+
 ### Desktop: live voice engines (GPT-Live, Grok Voice, Gemini Live, ElevenLabs Realtime)
 
 The chained loop above is one way to wire the desktop voice chat. The others replace the whole STT → turn → TTS chain with **one full-duplex speech-to-speech model** — the "mouth" — while Eva stays the "brain". The live model listens while it speaks, handles interruptions and background noise itself, stays quiet while you talk (no "mm-hmm"s, and a pause mid-sentence is not the end of your request), and keeps only the conversation itself: greetings, thanks and "are you there?", "how far along are you?" (from the task's progress, without starting another task), and asking which request you mean. Every question or request (facts, arithmetic, follow-ups about what was already said, anything that needs tools, your files, accounts, apps or memory, current information, or starting and steering work) is *delegated* to Eva, so one brain answers with its memory and tools; an instant acknowledgement covers the wait. Eva answers as usual — with whatever model and provider the session has selected, the full toolset, memory and approvals.

@@ -144,6 +144,13 @@ test.skipIf(process.platform === 'win32')('download retries mint a new private g
 
  return }
 
+    if (req.url === '/api/ops/backup/download' && req.headers.range) {
+      const start = req.headers.range === 'bytes=0-1048575' ? 0 : 1048576
+      const end = start ? 1048578 : 1048575
+      res.writeHead(206, { 'Content-Range': `bytes ${start}-${end}/1048579`, ETag: '"same"' })
+      res.end(Buffer.alloc(end - start + 1, start ? 42 : 0))
+      return
+    }
     res.end(Buffer.from([0, 255, 1, 2, 128]))
   })
 
@@ -174,6 +181,14 @@ test.skipIf(process.platform === 'win32')('download retries mint a new private g
     expect(wire[3].authorization).toBe('Bearer remote-bearer')
     expect(wire.slice(2).every(h => !h['x-hermes-gateway-ticket'])).toBe(true)
     expect(grants).toHaveLength(2)
+    const archive = await downloadViaTokenToFile(baseUrl + '/api/ops/backup/download', '', {}, finish, {
+      gatewayDescriptor: { baseUrl, gatewayEndpoint }
+    })
+    expect(archive.length).toBe(1048579)
+    expect(archive.subarray(-3)).toEqual(Buffer.from([42, 42, 42]))
+    expect(new Set(grants).size).toBe(4)
+    expect(wire.slice(4).map(h => h['x-hermes-gateway-ticket'])).toEqual(grants.slice(2))
+    expect(wire[5]['if-range']).toBe('"same"')
   } finally {
     destroyKeepaliveAgents()
     await Promise.all([new Promise<void>(resolve => server.close(() => resolve())), new Promise<void>(resolve => control.close(() => resolve()))])

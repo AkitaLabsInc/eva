@@ -1,4 +1,5 @@
 import { bytesFromBase64, resampleLinear } from './live-pcm'
+import { PlayoutBuffer } from './voice-network'
 
 const OUTPUT_SAMPLE_RATE = 24_000
 
@@ -39,6 +40,7 @@ export class RealtimePlayback {
   private output: GainNode | null = null
   /** Play-context time the voice was silenced for a barge-in the server has not confirmed yet. */
   private silencedAt: null | number = null
+  private readonly playout = new PlayoutBuffer()
   private playHead = 0
   private readonly playing = new Set<AudioBufferSourceNode>()
   /** Assistant audio items still scheduled, in play order (several when replies queue back to back). */
@@ -82,7 +84,7 @@ export class RealtimePlayback {
     const source = context.createBufferSource()
     source.buffer = buffer
     source.connect(this.output)
-    const startAt = Math.max(context.currentTime + 0.02, this.playHead)
+    const startAt = this.playout.start(context.currentTime, this.playHead)
     this.playHead = startAt + buffer.duration
     this.schedule(itemId, contentIndex, startAt, buffer.duration, context.currentTime)
     this.playing.add(source)

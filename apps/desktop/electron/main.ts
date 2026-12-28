@@ -46,9 +46,11 @@ import {
 import type { BrowserWindowConstructorOptions, Session } from 'electron'
 
 import { type ActiveRuntimeState, classifyActiveRuntime } from './active-runtime-state'
+import { bulkTransfer, multipartBody, transferChunk } from './gateway-request-body'
 import { ExpectedApiNotFound } from './api-expected-404'
 import {
   destroyKeepaliveAgents,
+  downloadAgentFor,
   jsonAgentFor,
   jsonConditionalCache,
   prepareConditionalHeaders,
@@ -4981,26 +4983,6 @@ async function ensureRuntime(
   throw new Error(`Unexpected bootstrap backend: ${backend.kind}`)
 }
 
-// Assemble a single-file multipart/form-data body (FastAPI `UploadFile`
-// endpoints, e.g. kanban attachments). Hand-rolled because node's http has no
-// FormData and the payload is one file — a dependency would be overkill.
-function multipartBody(upload) {
-  const boundary = `----hermes-${crypto.randomBytes(12).toString('hex')}`
-  const filename = String(upload.filename || 'file').replace(/["\r\n]/g, '_')
-
-  const body = Buffer.concat([
-    Buffer.from(
-      `--${boundary}\r\n` +
-        `Content-Disposition: form-data; name="file"; filename="${filename}"\r\n` +
-        `Content-Type: ${upload.contentType || 'application/octet-stream'}\r\n\r\n`
-    ),
-    Buffer.from(upload.bytes),
-    Buffer.from(`\r\n--${boundary}--\r\n`)
-  ])
-
-  return { body, contentType: `multipart/form-data; boundary=${boundary}` }
-}
-
 function fetchJson(url, token, options: any = {}) {
   return withConditionalConflictRetry(bypassConditional =>
     withRetry(
@@ -5009,17 +4991,21 @@ function fetchJson(url, token, options: any = {}) {
         ? await nativeGatewayHttpHeaders(options.gatewayDescriptor, url, HERMES_HOME, options.method || 'GET', options.upload ? undefined : options.body)
         : null
 
+      const parsed = new URL(url)
+      const method = String(options.method || 'GET').toUpperCase()
+      const chunk = options.upload ? null : await transferChunk(parsed.pathname, method, options.body)
       return new Promise((resolve, reject) => {
         const { body, contentType } = options.upload
           ? multipartBody(options.upload)
-          : {
+          : chunk ?? {
               body: options.body === undefined ? undefined : Buffer.from(JSON.stringify(options.body)),
               contentType: 'application/json'
             }
 
-        const parsed = new URL(url)
         const client = parsed.protocol === 'https:' ? https : http
-        const agent = jsonAgentFor(parsed.protocol, options.freshSocket)
+        const agent = !options.freshSocket && bulkTransfer(parsed.pathname)
+          ? downloadAgentFor(parsed.protocol)
+          : jsonAgentFor(parsed.protocol, options.freshSocket)
         const timeoutMs = resolveTimeoutMs(options.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
 
         if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
@@ -5028,10 +5014,10 @@ function fetchJson(url, token, options: any = {}) {
           return
         }
 
-        const method = String(options.method || 'GET').toUpperCase()
         const requestHeaders: Record<string, string> = {
           ...headersForRemoteRequest(url),
           ...(options.headers || {}),
+          ...chunk?.headers,
           'Content-Type': contentType,
           ...(nativeHeaders || { 'X-Hermes-Session-Token': token }),
           // RFC 8252 native flow authenticates the gated gateway with a bearer

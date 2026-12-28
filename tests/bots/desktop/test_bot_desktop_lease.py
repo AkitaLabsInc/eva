@@ -19,7 +19,8 @@ _QEMU_KEY = bytes([255, 0, 0, 1]) + (0x65).to_bytes(4, "big") + (0x12).to_bytes(
 _POINTER = b"\x05\x01\x00\x10\x00\x10"              # PointerEvent, button 1
 _CUT = b"\x06\x00\x00\x00\x00\x00\x00\x02hi"        # ClientCutText "hi"
 _FBUR = b"\x03\x00" + b"\x00" * 8                   # FramebufferUpdateRequest
-_SETENC = b"\x02\x00\x00\x02" + b"\x00\x00\x00\x07" + b"\xff\xff\xff\x21"  # SetEncodings x2
+# WebCodecs-capable noVNC offers H.264 (50), Tight (7), and encoding hints.
+_SETENC = b"\x02\x00\x00\x03" + b"\x00\x00\x00\x32" + b"\x00\x00\x00\x07" + b"\xff\xff\xff\x21"
 
 
 @pytest.fixture(autouse=True)

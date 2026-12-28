@@ -1,11 +1,8 @@
-"""Hermes Cloud transfer: carry a backup from one dashboard to another over JSON, then restore it,
-or add a computer's agents (profiles) beside the cloud machine's own (the ``/api/ops/transfer/pack``
-and ``/api/ops/transfer/profiles`` routes at the end).
+"""Transfer a backup between gateways or copy individual profiles alongside existing ones.
 
-A client with JSON-only transport (the Desktop's OAuth connections, the Webapp's relayed ones)
-reads a backup off the source in base64 slices and appends each slice to an upload on the
-receiving agent, holding one slice at a time. The receiving side restores the finished upload
-with ``eva import --keep-host`` (``hermes_cli.backup_keep_host``).
+Clients begin with JSON slices. A source revision allows one read ahead and the receiver
+can acknowledge checksum-verified binary uploads. Older gateways and JSON-only transports
+continue using base64. Restoring a complete backup uses `eva import --keep-host`.
 
 Every request body is bounded before it is buffered (:func:`_bounded_json`): FastAPI would otherwise
 read a JSON body of any size into memory before a model sees it.
@@ -15,6 +12,7 @@ import asyncio
 import base64
 import binascii
 import contextlib
+import hashlib
 import json
 import logging
 import os
@@ -22,8 +20,14 @@ import secrets
 import threading
 import time
 import zipfile
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
+
+try:
+    from compression import zstd
+except ImportError:  # Python 3.11–3.13 or a build without libzstd
+    zstd = None
 
 from fastapi import APIRouter, HTTPException, Request
 
@@ -47,19 +51,23 @@ def _backups(profile: Optional[str]) -> Path:
     return _dashboard_backup_dir(profile)
 
 
-async def _bounded_json(request: Request) -> dict[str, Any]:
-    """The request's JSON object, refused with 413 past :data:`_BODY_MAX` before it is buffered."""
+async def _bounded_body(request: Request, limit: int) -> bytearray:
     try:
         declared = int(request.headers.get("content-length") or 0)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid Content-Length")
-    if declared > _BODY_MAX:
+    if declared > limit:
         raise HTTPException(status_code=413, detail="Chunk is too large")
     body = bytearray()
     async for part in request.stream():
-        body.extend(part)
-        if len(body) > _BODY_MAX:
+        if len(body) + len(part) > limit:
             raise HTTPException(status_code=413, detail="Chunk is too large")
+        body.extend(part)
+    return body
+
+
+async def _bounded_json(request: Request) -> dict[str, Any]:
+    body = await _bounded_body(request, _BODY_MAX)
     try:
         data = json.loads(body or b"{}")
     except ValueError:
@@ -75,24 +83,35 @@ def _upload_path(profile: Optional[str], upload_id: str) -> Path:
     return _backups(profile) / f"{_UPLOAD_PREFIX}{upload_id}.zip"
 
 
-def _read_chunk(target: Path, offset: int, length: int) -> dict[str, Any]:
-    size = target.stat().st_size
+def _revision(stat: os.stat_result) -> str:
+    # A same-size replacement must invalidate any speculative read.
+    identity = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+    return hashlib.sha256(repr(identity).encode()).hexdigest()
+
+
+def _read_chunk(target: Path, offset: int, length: int, verify: bool) -> dict[str, Any]:
     with target.open("rb") as handle:
+        stat = os.fstat(handle.fileno())
         handle.seek(offset)
         data = handle.read(length)
-    return {"data": base64.b64encode(data).decode("ascii"), "offset": offset, "size": size,
-            "done": offset + len(data) >= size}
+        result = {"offset": offset, "size": stat.st_size, "done": offset + len(data) >= stat.st_size}
+        if verify:
+            revision = _revision(stat)
+            if _revision(os.fstat(handle.fileno())) != revision:
+                raise HTTPException(status_code=409, detail="Backup changed during transfer")
+            result.update(revision=revision, sha256=hashlib.sha256(data).hexdigest())
+    return {**result, "data": base64.b64encode(data).decode("ascii")}
 
 
 @router.get("/api/ops/backup/chunk")
 async def read_dashboard_backup_chunk(archive: str, offset: int = 0, length: int = CHUNK_MAX,
-                                      profile: Optional[str] = None):
+                                      profile: Optional[str] = None, verify: bool = False):
     """One base64 slice of a backup this dashboard wrote."""
     from hermes_cli.web_routers.ops import _dashboard_backup_path
     if offset < 0 or not 0 < length <= CHUNK_MAX:
         raise HTTPException(status_code=400, detail="offset/length out of range")
     target = _dashboard_backup_path(archive, profile)
-    return await asyncio.to_thread(_read_chunk, target, offset, length)
+    return await asyncio.to_thread(_read_chunk, target, offset, length, verify)
 
 
 # One writer per upload: a late request for a chunk the client already retried must not interleave.
@@ -127,20 +146,67 @@ def _append(path: Path, offset: int, data: bytes, create: bool) -> int:
         return max(received, handle.tell())
 
 
-@router.post("/api/ops/transfer/chunk")
-async def append_transfer_chunk(request: Request, profile: Optional[str] = None):
-    """Append one base64 chunk to a transfer upload; ``upload_id`` empty at offset 0 starts one."""
-    profile = destructive_profile(profile, "POST /api/ops/transfer/chunk")
+@dataclass(frozen=True)
+class _Chunk:
+    offset: int
+    upload_id: str
+    data: bytes
+    digest: str | None
+
+
+def _unpack(data: bytes, encoding: str) -> bytes:
+    if encoding != "zstd" or zstd is None:
+        raise HTTPException(status_code=415, detail="Unsupported transfer compression")
+    try:
+        # Bound memory for both the frame history and decoded payload. Accept exactly one frame.
+        decoder = zstd.ZstdDecompressor(options={zstd.DecompressionParameter.window_log_max: 23})
+        decoded = decoder.decompress(data, max_length=CHUNK_MAX + 1)
+    except zstd.ZstdError as exc:
+        raise HTTPException(status_code=400, detail="Invalid compressed chunk") from exc
+    if len(decoded) > CHUNK_MAX:
+        raise HTTPException(status_code=413, detail="Chunk is too large")
+    if not decoder.eof or decoder.unused_data:
+        raise HTTPException(status_code=400, detail="Expected one complete frame")
+    return decoded
+
+
+async def _chunk(request: Request) -> _Chunk:
+    if request.headers.get("content-type", "").partition(";")[0].strip().lower() == "application/octet-stream":
+        headers = request.headers
+        upload = headers.get("x-eva-upload-id", "")
+        offset = headers.get("x-eva-offset", "")
+        digest = headers.get("x-eva-sha256", "")
+        if not upload or not offset.isdecimal() or len(offset) > 19 or len(digest) != 64:
+            raise HTTPException(status_code=400, detail="Missing or malformed binary chunk metadata")
+        data = bytes(await _bounded_body(request, CHUNK_MAX))
+        if encoding := headers.get("x-eva-compression"):
+            data = await asyncio.to_thread(_unpack, data, encoding)
+        return _Chunk(int(offset), upload, data, digest)
     body = await _bounded_json(request)
-    offset, upload_id = body.get("offset"), str(body.get("upload_id") or "")
-    if not isinstance(offset, int) or offset < 0:
+    offset = body.get("offset")
+    if type(offset) is not int or offset < 0:
         raise HTTPException(status_code=400, detail="offset must be a non-negative integer")
     try:
-        data = base64.b64decode(str(body.get("data") or ""), validate=True)
+        data = await asyncio.to_thread(base64.b64decode, str(body.get("data") or ""), validate=True)
     except (binascii.Error, ValueError):
         raise HTTPException(status_code=400, detail="data is not base64")
     if len(data) > CHUNK_MAX:
         raise HTTPException(status_code=413, detail="Chunk is too large")
+    return _Chunk(offset, str(body.get("upload_id") or ""), data, body.get("sha256"))
+
+
+def _verified_append(path: Path, chunk: _Chunk, create: bool) -> int:
+    if chunk.digest is not None and hashlib.sha256(chunk.data).hexdigest() != chunk.digest:
+        raise HTTPException(status_code=409, detail="Transfer checksum mismatch")
+    return _append(path, chunk.offset, chunk.data, create)
+
+
+@router.post("/api/ops/transfer/chunk")
+async def append_transfer_chunk(request: Request, profile: Optional[str] = None):
+    """Start with JSON. A verified acknowledgement permits binary on subsequent chunks."""
+    profile = destructive_profile(profile, "POST /api/ops/transfer/chunk")
+    chunk = await _chunk(request)
+    offset, upload_id = chunk.offset, chunk.upload_id
     create = not upload_id
     if create:
         # The restore at the end would refuse; refuse before a many-GB upload instead.
@@ -152,10 +218,11 @@ async def append_transfer_chunk(request: Request, profile: Optional[str] = None)
     path = _upload_path(profile, upload_id)
     if not create and not path.is_file():
         raise HTTPException(status_code=404, detail="Unknown upload")
-    received = await asyncio.to_thread(_append, path, offset, data, create)
+    received = await asyncio.to_thread(_verified_append, path, chunk, create)
     if create:  # a canceled or failed transfer never reaches restore, which also prunes
         await asyncio.to_thread(_prune_uploads, path)
-    return {"upload_id": upload_id, "received": received}
+    return {"upload_id": upload_id, "received": received,
+            **({"binary": True, "zstd": zstd is not None} if chunk.digest is not None else {})}
 
 
 @router.post("/api/ops/transfer/restore")

@@ -563,3 +563,51 @@ test('the data-url save dialog carries a file type too', async (): Promise<void>
   ])
   await expect(fs.promises.readFile(destination, 'utf8')).resolves.toBe('hello')
 })
+
+
+test.each([false, true])('parallel gateway ranges validate the source and publish atomically (changed=%s)', async changed => {
+  const bytes = Buffer.alloc(7 * 1024 * 1024 + 117, 65)
+  bytes.fill(66, 2 * 1024 * 1024)
+  bytes[bytes.length - 1] = 67
+  const ranges: number[] = []
+  let interrupted = false
+  const baseUrl = await serve((req, res) => {
+    const match = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range || '')
+    if (!match || req.headers['x-hermes-session-token'] !== 'session-token') {
+      res.writeHead(400).end()
+      return
+    }
+    const start = Number(match[1])
+    const end = Math.min(Number(match[2]), bytes.length - 1)
+    ranges.push(start)
+    if (start > 0 && req.headers['if-range'] !== '"one"') {
+      res.writeHead(412).end()
+      return
+    }
+    res.writeHead(206, {
+      'Content-Range': `bytes ${start}-${end}/${bytes.length}`,
+      'Content-Length': end - start + 1,
+      ETag: changed && start ? '"two"' : '"one"'
+    })
+    if (!changed && start && !interrupted) {
+      interrupted = true
+      res.write(bytes.subarray(start, start + 7))
+      setImmediate(() => res.destroy())
+    } else {
+      res.end(bytes.subarray(start, end + 1))
+    }
+  })
+  const dest = path.join(directory, 'archive')
+  await fs.promises.writeFile(dest, 'keep me')
+  const result = downloadViaTokenToFile(`${baseUrl}/api/fs/download?path=a`, 'session-token', context, saveDialog(dest))
+  if (changed) {
+    await expect(result).rejects.toThrow(/changed/i)
+    expect(await fs.promises.readFile(dest, 'utf8')).toBe('keep me')
+  } else {
+    await result
+    expect(interrupted).toBe(true)
+    expect((await fs.promises.readFile(dest)).equals(bytes)).toBe(true)
+  }
+  expect(ranges.length).toBeGreaterThan(1)
+  expect(await fs.promises.readdir(directory)).toEqual(['archive'])
+})

@@ -14,6 +14,7 @@
 // ~0.2 s in, that the user is talking over the voice.
 
 import { closeMeterContext } from '@/lib/mic-meter-context'
+import { captureFrames, type MicCapture } from './voice-frame-capture'
 import { startVoiceLevelMeter } from '@/lib/voice-level-meter'
 import { cutMicFrames, type TalkFrame } from '@/lib/voice-talk-over'
 
@@ -90,8 +91,8 @@ export async function createSharedMic(stream: MediaStream, talkOver: SharedMicTa
   let released = false
   let context: AudioContext | null = null
   let stopMeter: (() => void) | null = null
-  let tap: ScriptProcessorNode | null = null
-  let talkTap: ScriptProcessorNode | null = null
+  let tap: MicCapture | null = null
+  let talkTap: MicCapture | null = null
   let twin: MediaStream | null = null
 
   const fail = () => {
@@ -155,11 +156,10 @@ export async function createSharedMic(stream: MediaStream, talkOver: SharedMicTa
 
       // PCM runs even when the worklet failed: live STT does not need levels.
       if (!released) {
-        const node = audioContext.createScriptProcessor(4096, 1, 1)
         const maxSamples = (sampleRate * PRE_ROLL_MS) / 1_000
 
-        node.onaudioprocess = event => {
-          const chunk = toPcm16(event.inputBuffer.getChannelData(0))
+        tap = await captureFrames(audioContext, source, 1, ([input]) => {
+          const chunk = toPcm16(input)
           ring.push(chunk)
           ringSamples += chunk.byteLength / 2
 
@@ -169,12 +169,8 @@ export async function createSharedMic(stream: MediaStream, talkOver: SharedMicTa
           }
 
           pcmListeners.forEach(listener => listener(chunk))
-        }
-
-        // A tap only fires while connected through to the destination; output stays silent.
-        source.connect(node)
-        node.connect(audioContext.destination)
-        tap = node
+        })
+        if (released) tap.disconnect()
       }
     } catch {
       fail()
@@ -182,7 +178,7 @@ export async function createSharedMic(stream: MediaStream, talkOver: SharedMicTa
   }
 
   // The twin opens (or fails) on its own time; one arriving after End is closed at once.
-  void talkOver.uncancelled.then(uncancelled => {
+  void talkOver.uncancelled.then(async uncancelled => {
     if (!uncancelled) {
       return
     }
@@ -196,7 +192,12 @@ export async function createSharedMic(stream: MediaStream, talkOver: SharedMicTa
     twin = uncancelled
     const onFrame = (_frame: Float32Array, talk: TalkFrame) => talkListeners.forEach(listener => listener(talk))
     const io = { onFrame, voicePlaying: talkOver.voiceAudible }
-    talkTap = cutMicFrames(context, TALK_FRAME_RATE, [stream, uncancelled], io, () => false)
+    try {
+      talkTap = await cutMicFrames(context, TALK_FRAME_RATE, [stream, uncancelled], io, () => false)
+      if (released) talkTap.disconnect()
+    } catch {
+      uncancelled.getTracks().forEach(track => track.stop())
+    }
   })
 
   const subscribe =

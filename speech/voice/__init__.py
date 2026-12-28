@@ -1,5 +1,6 @@
 """Voice mode shared by the CLI, TUI and desktop app.
 
+- ``opus``: optional raw 20 ms Opus packets for remote speech sockets.
 - ``mode``: push-to-talk capture and playback.
 - ``live_engines``: the live (speech-to-speech) engine table, ``auto`` resolution, status and sessions.
 - ``live_policy``: the persona, delegation policy, hand-off tools and greeting every live engine shares.

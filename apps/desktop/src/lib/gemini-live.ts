@@ -1,3 +1,5 @@
+import { captureFrames, type MicCapture } from './voice-frame-capture'
+import { LiveTiming, PlayoutBuffer } from './voice-network'
 import type { OwnerScope } from '@/api/client'
 
 import { GeminiCaptionFilter } from './gemini-live-captions'
@@ -33,7 +35,6 @@ import { openTalkOverTap, TalkOverHold, type TalkOverTap } from './voice-talk-ov
 
 const INPUT_SAMPLE_RATE = 16_000
 const OUTPUT_SAMPLE_RATE = 24_000
-const MIC_CHUNK_SAMPLES = 1_024
 const SETUP_TIMEOUT_MS = 15_000
 const RECONNECT_ATTEMPTS = 4
 const GO_AWAY_FALLBACK_MS = 4_000
@@ -44,36 +45,6 @@ const NOTICE_USER_WAIT_MAX_MS = 8_000
 const NOTICE_REPLY_START_MAX_MS = 3_000
 const APPEND_CHAR_LIMIT = 1_400
 const FALLBACK_MODEL = 'gemini-2.5-flash-native-audio-latest'
-const MIC_WORKLET_NAME = 'hermes-gemini-mic-capture'
-
-const MIC_WORKLET_SOURCE = `
-class HermesGeminiMicCapture extends AudioWorkletProcessor {
-  constructor() {
-    super();
-    this._buffer = new Float32Array(${MIC_CHUNK_SAMPLES});
-    this._offset = 0;
-  }
-  process(inputs) {
-    const channel = inputs[0] && inputs[0][0];
-    if (!channel) return true;
-    let index = 0;
-    while (index < channel.length) {
-      const take = Math.min(channel.length - index, this._buffer.length - this._offset);
-      this._buffer.set(channel.subarray(index, index + take), this._offset);
-      this._offset += take;
-      index += take;
-      if (this._offset >= this._buffer.length) {
-        const chunk = this._buffer;
-        this._buffer = new Float32Array(${MIC_CHUNK_SAMPLES});
-        this._offset = 0;
-        this.port.postMessage(chunk, [chunk.buffer]);
-      }
-    }
-    return true;
-  }
-}
-registerProcessor('${MIC_WORKLET_NAME}', HermesGeminiMicCapture);
-`
 
 type GeminiPhase = 'idle' | 'connecting' | 'live' | 'reconnecting' | 'closed'
 
@@ -189,6 +160,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
   /** The socket still waiting on `setupComplete`; `finish()` closes it so the connect settles. */
   private handshakeSocket: null | WebSocket = null
   private muted = false
+  private readonly timing = new LiveTiming('gemini-live')
   private startedAt = 0
   private seedHistory: LiveHistoryMessage[] = []
   private model = ''
@@ -207,15 +179,14 @@ export class GeminiLiveSession implements VoiceLiveTransport {
   private micStream: null | MediaStream = null
   private micCtx: null | AudioContext = null
   private micSource: null | MediaStreamAudioSourceNode = null
-  private micWorkletNode: null | AudioWorkletNode = null
-  private micScriptNode: null | ScriptProcessorNode = null
-  private micSink: null | GainNode = null
+  private micCapture: MicCapture | null = null
   /** Reads the user talking over the voice off an uncancelled twin of the mic (voice-talk-over). */
   private talkOverTap: null | TalkOverTap = null
 
   // Audio playback
   private outCtx: null | AudioContext = null
   private outGain: null | GainNode = null
+  private readonly playout = new PlayoutBuffer()
   private playHead = 0
   private readonly playing = new Set<AudioBufferSourceNode>()
   /** [start, end) of each scheduled chunk, play-context seconds: when audio really sounds. */
@@ -288,6 +259,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
     }
 
     this.seedHistory = history
+    this.timing.start()
     this.startedAt = Date.now()
     this.phase = 'connecting'
     // Mint while the mic opens: the two waits overlap instead of adding up.
@@ -312,6 +284,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
       }
 
       this.phase = 'live'
+      this.timing.mark('ready')
     } catch (error) {
       this.dropLateConnection()
 
@@ -650,22 +623,17 @@ export class GeminiLiveSession implements VoiceLiveTransport {
       this.micCtx = new Ctx()
     }
 
-    this.micSource = this.micCtx.createMediaStreamSource(this.micStream)
-    this.micSink = this.micCtx.createGain()
-    this.micSink.gain.value = 0
-
-    const attachedWorklet = await this.tryAttachWorklet(this.micCtx, this.micSource, this.micSink)
-
-    if (!attachedWorklet) {
-      this.attachScriptProcessor(this.micCtx, this.micSource, this.micSink)
-    }
-
-    this.micSink.connect(this.micCtx.destination)
     const stream = this.micStream
-
-    if (!stream) {
+    const context = this.micCtx
+    this.micSource = context.createMediaStreamSource(stream)
+    const capture = await captureFrames(context, this.micSource, 1, ([samples]) => {
+      if (this.micCtx === context) this.handleMicSamples(samples, context.sampleRate)
+    })
+    if (this.micCtx !== context) {
+      capture.disconnect()
       return
     }
+    this.micCapture = capture
 
     this.handlers.onMicStream?.(stream)
     const io = {
@@ -683,66 +651,6 @@ export class GeminiLiveSession implements VoiceLiveTransport {
     })
   }
 
-  private async tryAttachWorklet(
-    ctx: AudioContext,
-    source: MediaStreamAudioSourceNode,
-    sink: GainNode
-  ): Promise<boolean> {
-    if (
-      !ctx.audioWorklet?.addModule ||
-      typeof AudioWorkletNode !== 'function' ||
-      typeof Blob !== 'function' ||
-      typeof URL?.createObjectURL !== 'function'
-    ) {
-      return false
-    }
-
-    const blob = new Blob([MIC_WORKLET_SOURCE], { type: 'application/javascript' })
-    const url = URL.createObjectURL(blob)
-
-    try {
-      await ctx.audioWorklet.addModule(url)
-      const node = new AudioWorkletNode(ctx, MIC_WORKLET_NAME, {
-        channelCount: 1,
-        numberOfInputs: 1,
-        numberOfOutputs: 1
-      })
-
-      node.port.onmessage = event => {
-        if (event.data instanceof Float32Array) {
-          this.handleMicSamples(event.data, ctx.sampleRate)
-        }
-      }
-
-      source.connect(node)
-      node.connect(sink)
-      this.micWorkletNode = node
-
-      return true
-    } catch {
-      return false
-    } finally {
-      URL.revokeObjectURL(url)
-    }
-  }
-
-  private attachScriptProcessor(ctx: AudioContext, source: MediaStreamAudioSourceNode, sink: GainNode): void {
-    if (typeof ctx.createScriptProcessor !== 'function') {
-      return
-    }
-
-    const node = ctx.createScriptProcessor(MIC_CHUNK_SAMPLES, 1, 1)
-
-    node.onaudioprocess = event => {
-      const input = event.inputBuffer.getChannelData(0)
-      this.handleMicSamples(input, ctx.sampleRate)
-    }
-
-    source.connect(node)
-    node.connect(sink)
-    this.micScriptNode = node
-  }
-
   private handleMicSamples(input: Float32Array, sampleRate: number): void {
     const level = rmsLevel(input)
     this.noiseFloor =
@@ -756,6 +664,7 @@ export class GeminiLiveSession implements VoiceLiveTransport {
       return
     }
 
+    this.timing.mark('first_mic_send')
     const resampled = resampleLinear(input, sampleRate, INPUT_SAMPLE_RATE)
     const pcm = float32ToPcm16(resampled)
 
@@ -773,29 +682,12 @@ export class GeminiLiveSession implements VoiceLiveTransport {
     this.talkOverTap?.close()
     this.talkOverTap = null
 
-    try {
-      if (this.micWorkletNode) {
-        this.micWorkletNode.port.onmessage = null
-        this.micWorkletNode.disconnect()
-      }
-
-      if (this.micScriptNode) {
-        this.micScriptNode.onaudioprocess = null
-        this.micScriptNode.disconnect()
-      }
-
-      this.micSource?.disconnect()
-      this.micSink?.disconnect()
-    } catch {
-      // nodes already torn down
-    }
-
+    this.micCapture?.disconnect()
+    this.micSource?.disconnect()
     this.micStream?.getTracks().forEach(track => track.stop())
     void this.micCtx?.close().catch(() => undefined)
-    this.micWorkletNode = null
-    this.micScriptNode = null
+    this.micCapture = null
     this.micSource = null
-    this.micSink = null
     this.micStream = null
     this.micCtx = null
   }
@@ -862,7 +754,8 @@ export class GeminiLiveSession implements VoiceLiveTransport {
     const node = ctx.createBufferSource()
     node.buffer = buffer
     node.connect(this.outGain)
-    const startAt = Math.max(ctx.currentTime + 0.04, this.playHead)
+    const startAt = this.playout.start(ctx.currentTime, this.playHead)
+    this.timing.mark('first_audio')
     node.start(startAt)
     this.playHead = startAt + buffer.duration
     this.playing.add(node)

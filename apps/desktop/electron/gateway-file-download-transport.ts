@@ -1,6 +1,7 @@
 import http from 'node:http'
 import https from 'node:https'
 
+import { openFile } from './gateway-range-download'
 import { downloadAgentFor } from './api-transport'
 import type {
   GatewayDownloadResponse,
@@ -40,61 +41,51 @@ function downloadUrl(url: string): URL {
   return parsed
 }
 
-export function downloadViaTokenToFile(
+export async function downloadViaTokenToFile(
   url: string,
   token: null | string,
   context: GatewayFileSaveContext,
   deps: GatewayFileSaveDeps,
   options: GatewayDownloadOptions = {}
 ): Promise<GatewayFileSaveResult> {
-  return new Promise((resolve: (result: GatewayFileSaveResult) => void, reject: (error: Error) => void): void => {
-    const parsed: URL = downloadUrl(url)
-    const client: typeof http | typeof https = parsed.protocol === 'https:' ? https : http
-    const timeoutMs: number = resolveTimeoutMs(options.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
-
-    const request: http.ClientRequest = client.request(
-      parsed,
-      {
-        agent: downloadAgentFor(parsed.protocol),
-        method: 'GET',
-        headers: {
-          ...options.remoteHeaders,
-          ...(options.bearer
-            ? { Authorization: `Bearer ${options.bearer}` }
-            : { 'X-Hermes-Session-Token': token ?? '' })
-        }
-      },
-      (response: http.IncomingMessage): void => {
-        // Headers end the connection deadline, not the user's save-dialog time;
-        // a body that then stops arriving mid-read is bounded by the idle deadline.
-        request.setTimeout(0)
-
-        // Node does not follow redirects, so a 3xx body is an access proxy's page, never the file.
-        if (response.statusCode && response.statusCode >= 300 && response.statusCode < 400) {
-          request.destroy()
-          reject(new Error(`Unexpected download redirect (${response.statusCode})`))
-
-          return
-        }
-
-        destroyStalledBody(response, bodyIdleMs(options))
-        void finalizeGatewayDownload(
-          response,
-          context,
-          (): void => {
-            request.destroy()
-          },
-          deps
-        ).then(resolve, reject)
+  const parsed = downloadUrl(url)
+  const client = parsed.protocol === 'https:' ? https : http
+  const timeoutMs = resolveTimeoutMs(options.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
+  const controller = new AbortController()
+  const open = (range?: string, validator?: string) => new Promise<http.IncomingMessage>((resolve, reject) => {
+    const request = client.request(parsed, {
+      agent: downloadAgentFor(parsed.protocol),
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        ...options.remoteHeaders,
+        ...(options.bearer
+          ? { Authorization: `Bearer ${options.bearer}` }
+          : { 'X-Hermes-Session-Token': token ?? '' }),
+        ...(range && { Range: range, 'Accept-Encoding': 'identity' }),
+        ...(validator && { 'If-Range': validator })
       }
-    )
-
-    request.on('error', reject)
-    request.setTimeout(timeoutMs, (): void => {
-      request.destroy(new Error(`Timed out connecting to Eva backend after ${timeoutMs}ms`))
+    }, response => {
+      request.setTimeout(0)
+      if (response.statusCode && response.statusCode >= 300 && response.statusCode < 400) {
+        request.destroy()
+        reject(new Error(`Unexpected download redirect (${response.statusCode})`))
+        return
+      }
+      destroyStalledBody(response, bodyIdleMs(options))
+      resolve(response)
     })
+    request.on('error', reject)
+    request.setTimeout(timeoutMs, () => request.destroy(new Error(`Timed out connecting to Eva backend after ${timeoutMs}ms`)))
     request.end()
   })
+
+  try {
+    const response = await openFile(parsed, open, controller.signal)
+    return await finalizeGatewayDownload(response, context, () => controller.abort(), deps)
+  } finally {
+    controller.abort()
+  }
 }
 
 export interface GatewayOauthDownloadRequest {

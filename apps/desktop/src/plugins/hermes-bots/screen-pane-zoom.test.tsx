@@ -41,6 +41,7 @@ vi.mock('@hermes/plugin-sdk', async () => {
     GlyphSpinner: () => null,
     onBrowserZoomSettled: onBrowserZoomSettledSpy,
     Tip: ({ children }: { children: ReactNode }) => <>{children}</>,
+    voiceTrafficActive: () => false,
     host: {
       onEvent: onGatewayEvent,
       retainProfile: async () => () => {}

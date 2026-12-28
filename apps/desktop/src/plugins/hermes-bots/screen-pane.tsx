@@ -20,7 +20,8 @@ import {
   host,
   onBrowserZoomSettled,
   Tip,
-  useValue
+  useValue,
+  voiceTrafficActive
 } from '@hermes/plugin-sdk'
 import type { RpcEvent } from '@hermes/plugin-sdk'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -40,6 +41,7 @@ import {
   viewerHash
 } from './screen-connection'
 import { ScreenNotInstalled } from './screen-install'
+import { adaptScreenQuality } from './screen-quality'
 import {
   $screenState,
   beginScreenStatusRequest,
@@ -58,6 +60,7 @@ type RfbLike = {
   focusOnClick: boolean
   background: string
   qualityLevel: number
+  compressionLevel: number
   addEventListener: (type: string, handler: (event: { detail?: { clean?: boolean; reason?: string } }) => void) => void
   disconnect: () => void
   focus: () => void
@@ -351,7 +354,6 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
         client.resizeSession = false
         client.focusOnClick = true
         client.background = 'transparent'
-        client.qualityLevel = 7
         client.viewOnly = !leaseHeldBy(observe.lease, minted)
         client.addEventListener('connect', () => {
           if (generation === attachGeneration.current) {
@@ -400,12 +402,17 @@ export function BotScreenPane({ bot }: { bot: RosterRow }) {
         })
         rfb.current = client
         // Explicit user paste (forwarded as noVNC ClientCutText while holding), fallback cursor tag, and zoom settle.
-        domCleanup.current = bindClientDomHooks(
+        const releaseHooks = bindClientDomHooks(
           client,
           canvasHost.current,
           priorBodyChildren,
           () => rfb.current === client
         )
+        const releaseQuality = adaptScreenQuality(client, voiceTrafficActive)
+        domCleanup.current = () => {
+          releaseQuality()
+          releaseHooks()
+        }
       } catch (err) {
         if (generation === attachGeneration.current) {
           setConn('error')

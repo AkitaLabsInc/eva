@@ -1,3 +1,4 @@
+import { LiveTiming, noteVoiceTraffic } from './voice-network'
 import {
   capabilityScoped,
   hermesApiAs,
@@ -555,6 +556,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
    *  voice configured there is the voice that answers. */
   private readonly owner: null | OwnerScope
   private readonly handlers: VoiceLiveHandlers
+  private readonly timing = new LiveTiming('gpt-live')
   private peer: null | RTCPeerConnection = null
   private events: null | RTCDataChannel = null
   private microphone: null | MediaStream = null
@@ -678,6 +680,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
       throw new DOMException('Microphone capture is unavailable here', 'NotSupportedError')
     }
 
+    this.timing.start()
     const connection = new RTCPeerConnection()
     this.peer = connection
 
@@ -708,6 +711,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
       return
     }
 
+    this.timing.mark('mic_ready')
     this.microphone = microphone
     this.handlers.onMicStream?.(microphone)
     const tapIO = {
@@ -810,6 +814,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
       this.appendCommentary(null, this.greeting)
     }
 
+    this.timing.mark('ready')
     this.started = true
     this.sessionId = sessionId ?? this.sessionId
   }
@@ -837,8 +842,10 @@ export class VoiceLiveSession implements VoiceLiveTransport {
         const loud = peak > 6
         quietFrames = loud ? 0 : quietFrames + 1
 
+        if (!this.micMuted) noteVoiceTraffic()
         if (loud) {
           this.commentary.voiceHeard()
+          this.timing.mark('first_audio')
         }
         const speaking = loud || quietFrames < 4
 

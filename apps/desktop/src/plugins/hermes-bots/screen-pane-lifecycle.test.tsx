@@ -33,6 +33,7 @@ vi.mock('@hermes/plugin-sdk', async () => {
     Tip: ({ children }: { children: ReactNode }) => <>{children}</>,
     EmptyState: () => null,
     useValue: useStore,
+    voiceTrafficActive: () => false,
     host: {
       onEvent: onGatewayEvent,
       retainProfile: async () => {

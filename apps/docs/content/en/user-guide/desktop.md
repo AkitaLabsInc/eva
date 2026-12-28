@@ -320,6 +320,20 @@ Provider and model changes remain a local draft until you click **Apply**. **Can
 
 Explore and preview the working directory without leaving the app — useful for following along as the agent reads, writes, and edits files. Set the initial project directory with `eva desktop --cwd <path>` (or the `HERMES_DESKTOP_CWD` environment variable).
 
+#### Downloading large files and backups
+
+On compatible gateways the native app downloads a file in up to two parallel
+ranges. If a range is interrupted, Eva retries just that range once. A changed
+file version stops the save so the existing destination stays intact. Start a
+fresh download to get the new version. Single-use download links and servers
+without range support keep using a single request.
+
+During a gateway-to-gateway backup copy, newer peers can check each chunk's
+SHA-256 digest before writing it. A compatible native connection can send
+binary chunks and use Zstandard when both sides support it and compression
+saves space. Older peers keep the JSON format. While voice is active in the
+same window, Eva requests smaller chunks and pauses speculative reads.
+
 ### Artifacts
 
 Preview links above the composer are session suggestions, not a task-completion checklist. Dismissing one keeps historical tool rows from bringing it back after navigation or reload. A new successful tool completion can offer the file again. Read-only file inspection and failed writes do not create suggestions. Files with the same name show enough directory context to distinguish them; dismissing a suggestion does not delete its file or transcript. Changing a `/goal` does not erase a conversation's artifacts.
@@ -410,6 +424,16 @@ On Linux, **Window…** requires X11 or XWayland, `xprop`, and `xwininfo`. Eva o
 ### Voice
 
 Talk to Eva and hear it back, the same [voice mode](./features/voice-mode.md) available elsewhere. On macOS the OS will prompt once for microphone access.
+
+### Bot Screen on a slow connection
+
+The viewer requests H.264 when its browser can decode it. The display server
+must also support H.264 encoding. Other servers can use the usual RFB encodings
+such as Tight. The viewer lowers its quality request while voice is active or
+when the browser reports a slow connection or data saver mode. It raises the
+quality again after the connection settles. Screen compression applies to
+pixels only. See [voice mode](./features/voice-mode.md#desktop-voice-on-a-slow-connection)
+for audio transport.
 
 ### HUD mode
 

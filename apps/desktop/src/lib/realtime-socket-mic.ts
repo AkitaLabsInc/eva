@@ -1,7 +1,8 @@
+import { FRAME_MS, type MicCapture } from './voice-frame-capture'
 import { cutMicFrames, openUncancelled } from './voice-talk-over'
 
 /**
- * The microphone of the Realtime socket engines (Grok Voice, ElevenLabs), cut into ~100 ms frames.
+ * The microphone of the Realtime socket engines (Grok Voice, ElevenLabs), cut into 20 ms frames.
  * The call sends the uncancelled capture whenever `EchoRoute` (voice-talk-over) finds no echo path,
  * so a barge-in reaches the server from its first word.
  */
@@ -16,7 +17,7 @@ export interface RealtimeMic {
 const CANCELLED: MediaTrackConstraints = { autoGainControl: true, echoCancellation: true, noiseSuppression: true }
 
 export interface RealtimeMicIO {
-  /** One ~100 ms frame to send. */
+  /** One 20 ms frame to send. */
   onFrame: (frame: Float32Array) => void
   /** Whether the voice's audio is playing right now (the echo evidence is read only then). */
   voicePlaying: () => boolean
@@ -25,19 +26,18 @@ export interface RealtimeMicIO {
   onTalkOver: () => void
 }
 
-/** Open the mic at `rate` Hz, cut into ~100 ms frames. */
+/** Open the mic at `rate` Hz, cut into 20 ms frames. */
 export async function openRealtimeMic(rate: number, io: RealtimeMicIO): Promise<RealtimeMic> {
   const cancelled = await navigator.mediaDevices.getUserMedia({ audio: CANCELLED })
   const streams = [cancelled]
   let context: AudioContext | null = null
-  let node: ScriptProcessorNode | null = null
+  let node: MicCapture | null = null
   let muted = false
 
   const mic: RealtimeMic = {
     stream: cancelled,
     close: () => {
       if (node) {
-        node.onaudioprocess = null
         node.disconnect()
       }
 
@@ -67,7 +67,7 @@ export async function openRealtimeMic(rate: number, io: RealtimeMicIO): Promise<
 
   try {
     context = new AudioContext({ sampleRate: rate })
-    node = cutMicFrames(
+    node = await cutMicFrames(
       context,
       rate,
       streams,
@@ -81,7 +81,8 @@ export async function openRealtimeMic(rate: number, io: RealtimeMicIO): Promise<
         },
         voicePlaying: io.voicePlaying
       },
-      () => muted
+      () => muted,
+      FRAME_MS
     )
   } catch (error) {
     // `mic` never reaches the caller (a device gone mid-setup, an unsupported rate): release it here.

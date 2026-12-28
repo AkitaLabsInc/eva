@@ -5,6 +5,7 @@ import type { HermesApiRequest } from '@/global'
 import {
   base64Bytes,
   CHUNK_BYTES,
+  copyArchive,
   failureText,
   runBackup,
   transferAgent,
@@ -13,6 +14,7 @@ import {
   type TransferRequestFn
 } from './agent-transfer'
 import { b64, fakeBackends, instant, SOURCE, TARGET } from './agent-transfer.test-util'
+import * as network from './voice-network'
 
 vi.mock('@/lib/hermes-cloud-agents', () => ({ connectCloudAgent: async () => 'saved', transferRequest: vi.fn() }))
 vi.mock('@/api/client', async importOriginal => ({
@@ -171,4 +173,49 @@ describe('failureText', () => {
       "_external/.honcho/config.json: left out because no memory provider installed when this import started declares this path"
     ])
   })
+})
+
+
+it('overlaps one verified read with the pending write and refuses a replaced source', async () => {
+  const archive = new Uint8Array(20)
+  const fake = fakeBackends(archive, { chunk: 10 })
+  let reads = 0
+  let readAhead = false
+  const request: TransferRequestFn = async <T>(owner: TransferEndpoint, req: HermesApiRequest) => {
+    const response = await fake.request<T>(owner, req)
+    if (req.path.startsWith('/api/ops/backup/chunk')) {
+      reads++
+      return { ...response, revision: String(reads), sha256: 'f'.repeat(64) }
+    }
+    if (req.path === '/api/ops/transfer/chunk') readAhead = reads === 2
+    return response
+  }
+  await expect(transferAgent(request, SOURCE, TARGET, () => undefined, { timing: instant })).rejects.toThrow(/changed/)
+  expect(readAhead).toBe(true)
+  expect(fake.calls.filter(c => c.req.path === '/api/ops/transfer/chunk')).toHaveLength(1)
+  expect(fake.calls.some(c => c.req.path.endsWith('/restore'))).toBe(false)
+})
+
+it('keeps a single small request in flight during a call and switches format only after acknowledgement', async () => {
+  const voice = vi.spyOn(network, 'voiceTrafficActive').mockReturnValue(true)
+  const events: string[] = []
+  const request: TransferRequestFn = async <T>(_owner: TransferEndpoint, req: HermesApiRequest) => {
+    if (req.path.startsWith('/api/ops/backup/chunk')) {
+      const query = new URL(req.path, 'https://example.invalid').searchParams
+      const offset = Number(query.get('offset'))
+      events.push(`read ${query.get('length')}`)
+      return {
+        offset, size: 2, done: offset === 1, data: 'YQ==', revision: 'same', sha256: 'f'.repeat(64)
+      } as T
+    }
+    const { offset, binary, zstd } = req.body as { offset: number; binary: boolean; zstd: boolean }
+    events.push(binary && zstd ? 'negotiated' : 'json')
+    return { upload_id: 'a'.repeat(24), received: offset + 1, binary: true, zstd: true } as T
+  }
+  try {
+    await copyArchive(request, SOURCE, TARGET, 'archive', () => {}, { timing: instant })
+    expect(events).toEqual(['read 131072', 'json', 'read 131072', 'negotiated'])
+  } finally {
+    voice.mockRestore()
+  }
 })

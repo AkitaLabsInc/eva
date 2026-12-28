@@ -17,6 +17,7 @@ import os
 import urllib.parse
 import urllib.request
 from fastapi import APIRouter
+from speech.voice import opus
 from hermes_cli.dashboard_auth.native_http import grant_home_scope
 from hermes_cli.web_routers._common import client_error, http_failure
 from hermes_cli.web_deps import late
@@ -588,6 +589,8 @@ async def transcribe_stream_ws(ws: WebSocket) -> None:
                ``{"eos": true}`` when the recording ends (disconnect = cancel)
       ``?mode=preview`` → partials only (re-transcribed by a provider with no live wire); the client
                cancels at the end and transcribes its clip, so no ``final`` is sent for it
+      An optional offer of Opus gets a codec reply on supported hosts. PCM remains
+      active until the client echoes the selection between two complete frames.
       server → ``{"type": "partial", "text": ...}`` as speech is recognized,
                ``{"type": "final", "transcript": ..., "provider": ...}``,
                ``{"type": "error", "message": ...}`` — also when no live STT is available, so the
@@ -644,15 +647,25 @@ async def transcribe_stream_ws(ws: WebSocket) -> None:
         if not 8000 <= rate <= 48000:
             raise ValueError(f"unsupported sample_rate {rate}")
         session.set_input_rate(rate)
+        offered = await asyncio.to_thread(opus.decoder, rate) if first.get("offer") == "opus" else None
+        if offered:
+            await ws.send_json({"type": "codec", "codec": "opus"})
+        decoder = None
         while True:
             message = await ws.receive()
             if message.get("type") == "websocket.disconnect":
                 break
-            if message.get("bytes"):
-                session.push_audio(message["bytes"])
-            elif message.get("text") and json.loads(message["text"]).get("eos"):
-                ended = True
-                break
+            if packet := message.get("bytes"):
+                session.push_audio(decoder.decode(packet) if decoder else packet)
+            elif message.get("text"):
+                control = json.loads(message["text"])
+                if control.get("eos"):
+                    ended = True
+                    break
+                if control.get("codec") is not None:
+                    if control["codec"] != "opus" or not offered or decoder:
+                        raise ValueError("Unnegotiated audio codec")
+                    decoder = offered
     except (WebSocketDisconnect, ValueError, RuntimeError) as exc:
         _log.debug("transcribe-stream client ended early: %s", exc)
     if not ended:
@@ -739,15 +752,18 @@ async def speak_stream_ws(ws: WebSocket) -> None:
     # the response headers inside stream(), and the client opens its
     # AudioContext at whatever rate the start frame carries.
     start_sent = False
+    want_opus = ws.query_params.get("codec") == "opus"
+    encoder = None
 
     async def _send_start():
         nonlocal start_sent
         if start_sent:
             return
         start_sent = True
-        await ws.send_json(
-            {"type": "start", "sample_rate": streamer.sample_rate, "channels": streamer.channels}
-        )
+        header = {"type": "start", "sample_rate": streamer.sample_rate, "channels": streamer.channels}
+        if encoder:
+            header["codec"] = "opus"
+        await ws.send_json(header)
 
     stop = threading.Event()
     produced_audio = False
@@ -764,7 +780,7 @@ async def speak_stream_ws(ws: WebSocket) -> None:
             _synthesize()
 
     def _synthesize():
-        nonlocal produced_audio, synthesis_failed, synthesis_error
+        nonlocal produced_audio, synthesis_failed, synthesis_error, encoder
         from speech.synthesis.streaming import SentenceChunker
         from speech.synthesis.text_normalize import _strip_markdown_for_tts
 
@@ -776,8 +792,8 @@ async def speak_stream_ws(ws: WebSocket) -> None:
         # end-of-turn. Mirror the CLI speaker pipeline: poll with a timeout and
         # flush when the producer goes idle — immediately when the buffer ends
         # on sentence punctuation, after a longer quiet spell otherwise.
-        idle_poll_seconds = 0.5
-        idle_polls_before_force_flush = 4  # ~2s of silence
+        idle_poll_seconds = 0.2
+        idle_polls_before_force_flush = 10  # ~2s of silence
 
         def _sentences():
             idle_polls = 0
@@ -807,8 +823,16 @@ async def speak_stream_ws(ws: WebSocket) -> None:
                     for chunk in streamer.stream(piece):
                         if stop.is_set():
                             return
+                        if not produced_audio and want_opus:
+                            encoder = opus.encoder(streamer.sample_rate, streamer.channels)
                         produced_audio = True
-                        loop.call_soon_threadsafe(chunks.put_nowait, chunk)
+                        for packet in encoder.feed(chunk) if encoder else (chunk,):
+                            if stop.is_set():
+                                return
+                            loop.call_soon_threadsafe(chunks.put_nowait, packet)
+            if encoder and not stop.is_set():
+                for packet in encoder.feed(b"", final=True):
+                    loop.call_soon_threadsafe(chunks.put_nowait, packet)
         except Exception as exc:
             _log.warning("speak-stream synthesis failed: %s", exc)
             synthesis_failed = True
@@ -839,7 +863,7 @@ async def speak_stream_ws(ws: WebSocket) -> None:
     try:
         while True:
             chunk = await chunks.get()
-            if chunk is None:
+            if chunk is None or stop.is_set():
                 break
             await _send_start()
             await ws.send_bytes(chunk)

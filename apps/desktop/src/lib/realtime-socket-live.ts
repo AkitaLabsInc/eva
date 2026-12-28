@@ -1,3 +1,5 @@
+import { LiveTiming } from './voice-network'
+import { FRAME_MS } from './voice-frame-capture'
 import type { OwnerScope } from '@/api/client'
 
 import { base64FromBytes, float32ToPcm16 } from './live-pcm'
@@ -76,7 +78,7 @@ interface RealtimeServerEvent {
   response?: { id?: string; status?: string; output?: FunctionCallItem[] }
 }
 
-const PENDING_FRAME_LIMIT = 50
+const PENDING_FRAME_LIMIT = 5_000 / FRAME_MS
 const CONNECT_TIMEOUT_MS = 15_000
 const WS_OPEN = 1
 /** A tool-call response whose transcript has fewer words than this did not acknowledge the hand-off. */
@@ -133,6 +135,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
   private finalized = false
   private configured = false
   private muted = false
+  private readonly timing: LiveTiming
   private startedAt = 0
   private greeting = ''
   private transcript: LiveTranscriptFragment[] = []
@@ -155,6 +158,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
   activeDelegationId: null | string = null
 
   constructor(engine: RealtimeSocketEngine, handlers: VoiceLiveHandlers, owner: null | OwnerScope = null) {
+    this.timing = new LiveTiming(engine)
     this.engine = engine
     this.vendor = REALTIME_SOCKET_VENDORS[engine]
     this.handlers = handlers
@@ -187,6 +191,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
       throw new DOMException('Microphone capture is unavailable here', 'NotSupportedError')
     }
 
+    this.timing.start()
     this.startedAt = Date.now()
     // Mint (or take the prewarmed grant) while the mic opens.
     const grant = takeLiveGrant<RealtimeGrant>(this.engine, this.owner, history)
@@ -258,9 +263,11 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
         opened = true
         this.abortHandshake = null
         globalThis.clearTimeout(timer)
+        this.timing.mark('ready')
         this.send(sessionUpdate)
         this.startKeepAlive()
 
+        if (this.pendingFrames.length) this.timing.mark('first_mic_send')
         for (const frame of this.pendingFrames) {
           this.send({ audio: frame, type: 'input_audio_buffer.append' })
         }
@@ -554,6 +561,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
     const b64 = base64FromBytes(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength))
 
     if (this.socket?.readyState === WS_OPEN) {
+      this.timing.mark('first_mic_send')
       this.send({ audio: b64, type: 'input_audio_buffer.append' })
     } else if (this.pendingFrames.length < PENDING_FRAME_LIMIT) {
       this.pendingFrames.push(b64)
@@ -567,6 +575,7 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
       this.spokenItem(event.item_id).audioMs += pcm16Ms(audio)
     }
 
+    if (audio) this.timing.mark('first_audio')
     this.playback.play(audio, String(event.item_id ?? ''), Number(event.content_index ?? 0))
   }
 

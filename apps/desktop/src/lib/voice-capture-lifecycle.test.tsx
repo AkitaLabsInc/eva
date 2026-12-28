@@ -56,7 +56,7 @@ class CaptureNode {
   static instances: CaptureNode[] = []
   onprocessorerror: (() => void) | null = null
   port = {
-    onmessage: null as ((event: { data: { level: number; audioTime: number; nextReportTime: number } }) => void) | null,
+    onmessage: null as ((event: { data: Float32Array[] | { level: number; audioTime: number; nextReportTime: number } }) => void) | null,
     close: vi.fn()
   }
   connect = vi.fn()
@@ -278,8 +278,9 @@ it('records successive takes from one shared mic and lets only the conversation 
   const node = CaptureNode.instances[0]
   const context = CaptureContext.instances[0]
 
+  const pcmTap = CaptureNode.instances[1]
   // Audio before the take opens is still in the pre-roll ring.
-  context.tap.onaudioprocess?.({ inputBuffer: { getChannelData: () => new Float32Array([0.5]) } })
+  pcmTap.port.onmessage?.({ data: [new Float32Array([0.5])] })
   expect(mic.preRoll()).toHaveLength(1)
 
   for (let take = 0; take < 2; take += 1) {
@@ -294,7 +295,7 @@ it('records successive takes from one shared mic and lets only the conversation 
         silenceMs: () => 300
       })
     })
-    context.tap.onaudioprocess?.({ inputBuffer: { getChannelData: () => new Float32Array([0.25]) } })
+    pcmTap.port.onmessage?.({ data: [new Float32Array([0.25])] })
     act(() => node.audio(0.3, 400))
     act(() => node.audio(0, 400))
     expect(onSilence).toHaveBeenCalledOnce()

@@ -1,5 +1,7 @@
+import { noteVoiceTraffic } from './voice-network'
 import { openGatewaySocket } from '@/api/canonical-protocol'
 import type { ResolvedOwner } from '@/hermes'
+import { microphoneCodec, opusMicrophone } from '@/lib/voice-codecs'
 import { resolveSiblingWsUrl } from '@/lib/sibling-ws-url'
 
 /**
@@ -66,6 +68,10 @@ export async function openDictationStream(
     url.searchParams.set('mode', 'preview')
   }
 
+  // Probe during the handshake. Audio starts as PCM without waiting for the host's answer.
+  const offer = microphoneCodec(url, sampleRate)
+  let config: AudioEncoderConfig | null = null
+  let encoder: ReturnType<typeof opusMicrophone> | null = null
   const ws = openGatewaySocket(url.toString())
   ws.binaryType = 'arraybuffer'
 
@@ -79,6 +85,7 @@ export async function openDictationStream(
     }
 
     settled = true
+    encoder?.close()
 
     if (typeof outcome !== 'string') {
       failure = outcome
@@ -90,19 +97,34 @@ export async function openDictationStream(
     pending = null
   }
 
+  const fail = () => {
+    settle(new Error('Live audio encoding failed'))
+    ws.close()
+  }
+
   ws.onmessage = event => {
     if (settled) {
       return
     }
 
-    let message: { message?: string; text?: string; transcript?: string; type?: string }
+    let message: { codec?: string; message?: string; text?: string; transcript?: string; type?: string }
     try {
       message = JSON.parse(String(event.data)) as typeof message
     } catch {
       return
     }
 
-    if (message.type === 'partial' && typeof message.text === 'string') {
+    if (message.type === 'codec' && message.codec === 'opus' && config && !pending && !encoder) {
+      try {
+        encoder = opusMicrophone(config, packet => {
+          if (!settled && ws.readyState === WebSocket.OPEN) ws.send(packet)
+        }, fail)
+      } catch {
+        // The host stays in PCM until it sees our switch, including on old runtimes.
+        return
+      }
+      ws.send(JSON.stringify({ codec: 'opus' }))
+    } else if (message.type === 'partial' && typeof message.text === 'string') {
       onPartial?.(message.text)
     } else if (message.type === 'final') {
       settle((message.transcript ?? '').trim())
@@ -127,19 +149,19 @@ export async function openDictationStream(
     }
   })
 
+  config = await offer
   ws.onclose = () => settle(new Error('live transcription connection closed'))
 
-  if (!opened || settled) {
+  if (!opened || settled || ws.readyState !== WebSocket.OPEN) {
     ws.close()
 
     return null
   }
 
-  ws.send(JSON.stringify({ sample_rate: sampleRate }))
+  ws.send(JSON.stringify({ sample_rate: sampleRate, ...(config && { offer: 'opus' }) }))
 
   const cancel = () => {
-    settled = true
-    pending = null
+    settle('')
     ws.close()
   }
 
@@ -148,9 +170,18 @@ export async function openDictationStream(
 
   return {
     pushAudio: chunk => {
-      if (!settled && ws.readyState === WebSocket.OPEN && chunk.byteLength <= room) {
+      if (!pending && !settled && ws.readyState === WebSocket.OPEN && chunk.byteLength <= room) {
+        noteVoiceTraffic()
         room -= chunk.byteLength
-        ws.send(chunk)
+        if (encoder) {
+          try {
+            encoder.encode(chunk)
+          } catch {
+            fail()
+          }
+        } else {
+          ws.send(chunk)
+        }
       }
     },
     preview,
@@ -169,7 +200,11 @@ export async function openDictationStream(
         }
 
         pending = { reject, resolve }
-        ws.send(JSON.stringify({ eos: true }))
+        const end = () => {
+          if (!settled && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ eos: true }))
+        }
+        if (encoder) void encoder.flush().then(end, fail)
+        else end()
       })
     },
     cancel

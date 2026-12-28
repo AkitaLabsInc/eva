@@ -1,3 +1,4 @@
+import { captureFrames, type MicCapture } from './voice-frame-capture'
 import { resampleLinear } from './live-pcm'
 
 /**
@@ -12,19 +13,10 @@ import { resampleLinear } from './live-pcm'
  * trust, from the call itself.
  */
 
-/** ~100 ms per frame (xAI guidance for its appends; the talk-over timing below counts these). */
-const MIC_FRAME_MS = 100
 /** int16 RMS below this is not speech (the canceller's comfort noise sits near 3). */
 const QUIET_RMS = 150
-/** Frames of the voice playing (cancelled track quiet) the verdict is read over: ~6 s. */
-const EVIDENCE_WINDOW = 60
-/** No verdict before ~2 s of the voice has played. */
-const MIN_EVIDENCE = 20
 /** int16 RMS of someone talking into the uncancelled track (AGC holds speech in the thousands). */
 const SPEECH_RMS = 600
-/** Consecutive loud frames over the voice that count as the user talking: ~200 ms. */
-const SPEECH_FRAMES = 2
-
 function rms(frame: Float32Array): number {
   let sum = 0
 
@@ -35,12 +27,6 @@ function rms(frame: Float32Array): number {
   return frame.length ? Math.sqrt(sum / frame.length) * 32_768 : 0
 }
 
-function median(values: readonly number[]): number {
-  const sorted = [...values].sort((a, b) => a - b)
-
-  return sorted[Math.floor(sorted.length / 2)] ?? 0
-}
-
 /**
  * Which capture to trust. While the voice plays and the cancelled track hears no one, the
  * uncancelled track carries only the voice's echo: quiet there means no echo path, so the
@@ -49,20 +35,24 @@ function median(values: readonly number[]): number {
  * words, never inside an utterance.
  */
 export class EchoRoute {
-  private readonly evidence: number[] = []
+  private readonly evidence: boolean[] = []
+  private quiet = 0
+  constructor(private readonly frameMs = 100) {}
   private uncancelled = false
 
   /** True: trust the uncancelled frame. */
   pick(cancelledRms: number, uncancelledRms: number, voicePlaying: boolean): boolean {
     if (voicePlaying && cancelledRms < QUIET_RMS) {
-      this.evidence.push(uncancelledRms)
+      const quiet = uncancelledRms < QUIET_RMS
+      this.evidence.push(quiet)
+      if (quiet) this.quiet++
 
-      if (this.evidence.length > EVIDENCE_WINDOW) {
-        this.evidence.shift()
+      if (this.evidence.length * this.frameMs > 6_000 && this.evidence.shift()) {
+        this.quiet--
       }
     }
 
-    const echoFree = this.evidence.length >= MIN_EVIDENCE && median(this.evidence) < QUIET_RMS
+    const echoFree = this.evidence.length * this.frameMs >= 2_000 && this.quiet * 2 > this.evidence.length
 
     if (echoFree !== this.uncancelled && cancelledRms < QUIET_RMS && uncancelledRms < QUIET_RMS) {
       this.uncancelled = echoFree
@@ -108,52 +98,50 @@ export interface TalkFrame {
 }
 
 export interface MicFrameIO {
-  /** One ~100 ms frame: the trusted capture's samples and the talk-over reading. */
+  /** One frame: the trusted capture's samples and the talk-over reading. */
   onFrame: (frame: Float32Array, talk: TalkFrame) => void
   /** Whether the voice's audio is audible right now (the echo evidence is read only then). */
   voicePlaying: () => boolean
 }
 
 /** Wire `streams` (cancelled first, then the uncancelled one if any) into one processor, one
- *  channel each, that cuts ~100 ms frames at `rate` for `io`. Muted frames are dropped. */
-export function cutMicFrames(
+ *  channel each, that cuts frames at `rate` for `io`. Muted frames are dropped. */
+export async function cutMicFrames(
   audio: AudioContext,
   rate: number,
   streams: MediaStream[],
   io: MicFrameIO,
-  muted: () => boolean
-): ScriptProcessorNode {
+  muted: () => boolean,
+  frameMs: 20 | 100 = 100
+): Promise<MicCapture> {
   const channels = streams.length
   const merger = audio.createChannelMerger(channels)
   streams.forEach((stream, channel) => audio.createMediaStreamSource(stream).connect(merger, 0, channel))
-  const processor = audio.createScriptProcessor(4096, channels, 1)
-  const frameSamples = (rate * MIC_FRAME_MS) / 1_000
-  const route = new EchoRoute()
-  let carry = streams.map(() => new Float32Array(0))
+  const frameSamples = (rate * frameMs) / 1_000
+  const route = new EchoRoute(frameMs)
   let loudRun = 0
+  let carry = streams.map(() => new Float32Array(0))
 
-  processor.onaudioprocess = event => {
-    const merged = carry.map((tail, channel) => {
-      const input = resampleLinear(event.inputBuffer.getChannelData(channel), audio.sampleRate, rate)
-      const joined = new Float32Array(tail.length + input.length)
+  return captureFrames(audio, merger, channels, input => {
+    if (muted()) {
+      // Discard partial speech too. A disabled track cannot provide evidence about echo.
+      loudRun = 0
+      carry = streams.map(() => new Float32Array(0))
+      return
+    }
+    const merged = input.map((samples, index) => {
+      const data = resampleLinear(samples, audio.sampleRate, rate)
+      const tail = carry[index]
+      if (!tail.length) return data
+      const joined = new Float32Array(tail.length + data.length)
       joined.set(tail)
-      joined.set(input, tail.length)
-
+      joined.set(data, tail.length)
       return joined
     })
 
     let offset = 0
-
     while (merged[0].length - offset >= frameSamples) {
       offset += frameSamples
-
-      // A disabled track is silence on both captures: it would teach the route there is no echo.
-      if (muted()) {
-        loudRun = 0
-
-        continue
-      }
-
       const [cancelledFrame, uncancelledFrame] = merged.map(samples => samples.subarray(offset - frameSamples, offset))
       const playing = io.voicePlaying()
       const uncancelledRms = uncancelledFrame === undefined ? 0 : rms(uncancelledFrame)
@@ -162,23 +150,14 @@ export function cutMicFrames(
       loudRun = talking && playing ? loudRun + 1 : 0
 
       io.onFrame(uncancelled ? uncancelledFrame : cancelledFrame, {
-        talkOver: loudRun === SPEECH_FRAMES,
+        talkOver: loudRun * frameMs === 200,
         talking,
         uncancelled
       })
     }
 
     carry = merged.map(samples => samples.slice(offset))
-  }
-
-  // A silent sink keeps the processor running without monitoring the mic.
-  const sink = audio.createGain()
-  sink.gain.value = 0
-  merger.connect(processor)
-  processor.connect(sink)
-  sink.connect(audio.destination)
-
-  return processor
+  })
 }
 
 /** A voice silenced for talk-over comes back if the engine has not confirmed a barge-in by then. */
@@ -235,11 +214,10 @@ export async function openTalkOverTap(stream: MediaStream, io: TalkOverTapIO): P
 
   try {
     context = openTapContext()
-    const node = cutMicFrames(context, TAP_RATE, [stream, twin], frames, io.muted)
+    const node = await cutMicFrames(context, TAP_RATE, [stream, twin], frames, io.muted)
 
     return {
       close: () => {
-        node.onaudioprocess = null
         node.disconnect()
         release()
       }

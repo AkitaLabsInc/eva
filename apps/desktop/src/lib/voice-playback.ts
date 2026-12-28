@@ -1,9 +1,11 @@
+import { noteVoiceTraffic, PlayoutBuffer } from './voice-network'
 import { resolveGatewayWsUrl } from '@hermes/shared'
 
 import { openGatewaySocket } from '@/api/canonical-protocol'
 import type { OwnerScope } from '@/api/client'
 import { getApiRequestConnection, getApiRequestProfile, speakText } from '@/hermes'
 import { endAudibleSpeech, markSpeechAudible } from '@/lib/voice-audible-speech'
+import { opusSpeaker, playbackUrl } from '@/lib/voice-codecs'
 import { directTtsConfig, type DirectTtsConfig } from '@/lib/voice-client-direct'
 import { openClientDirectSpeechSession } from '@/lib/voice-direct-speech'
 import { clearVoiceSpeechFailure, reportVoiceSpeechFailure } from '@/lib/voice-speech-failure'
@@ -267,6 +269,11 @@ export function stopVoicePlayback() {
 /** Exported for tests: the (connection, profile) routing contract below is
  *  exactly what broke in the desktop-remote voice report — keep it pinned. */
 export async function resolveSpeakStreamUrl(owner?: OwnerScope): Promise<null | string> {
+  const url = await resolveSpeechSocket(owner)
+  return url ? playbackUrl(url) : null
+}
+
+async function resolveSpeechSocket(owner?: OwnerScope): Promise<null | string> {
   const desktop = window.hermesDesktop
 
   if (!desktop?.getConnection) {
@@ -396,7 +403,10 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
   ws.binaryType = 'arraybuffer'
 
   let context: AudioContext | null = null
+  let decoder: ReturnType<typeof opusSpeaker> | null = null
+  let draining = false
   let streamRate = 24_000
+  const playout = new PlayoutBuffer()
   let nextStartAt = 0
   let carry: null | Uint8Array = null
   let started = false
@@ -421,6 +431,7 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
 
       settled = true
       liveStops.delete(stop)
+      decoder?.close()
 
       try {
         ws.close()
@@ -492,18 +503,21 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
     }
 
     const pcm = new Int16Array(bytes.buffer, bytes.byteOffset, usable / 2)
-    const buffer = context.createBuffer(1, pcm.length, streamRate)
-    const channel = buffer.getChannelData(0)
+    const samples = Float32Array.from(pcm, sample => sample / 32_768)
+    play(samples, streamRate)
+  }
 
-    for (let index = 0; index < pcm.length; index += 1) {
-      channel[index] = pcm[index] / 32_768
-    }
+  const play = (samples: Float32Array, rate: number) => {
+    if (!context || settled) return
+    const buffer = context.createBuffer(1, samples.length, rate)
+    noteVoiceTraffic()
+    buffer.getChannelData(0).set(samples)
 
     const source = context.createBufferSource()
     source.buffer = buffer
     source.connect(speechOutput(context))
 
-    const startAt = Math.max(context.currentTime + 0.05, nextStartAt)
+    const startAt = playout.start(context.currentTime, nextStartAt)
     source.start(startAt)
     nextStartAt = startAt + buffer.duration
     markSounding(context, nextStartAt)
@@ -519,14 +533,28 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
     pendingSends.splice(0).forEach(data => ws.send(data))
   }
 
+  const fail = () => settle(started ? 'done' : 'fallback')
+  const drain = (complete: boolean) => {
+    if (draining || settled) return
+    draining = true
+    const finish = () => {
+      if (complete || started) finishWhenDrained(complete)
+      else fail()
+    }
+    if (decoder) void decoder.flush().then(finish, fail)
+    else finish()
+  }
+
   ws.onmessage = event => {
+    if (settled || draining) return
     if (typeof event.data !== 'string') {
-      schedule(event.data as ArrayBuffer)
+      if (decoder) decoder.decode(event.data as ArrayBuffer)
+      else schedule(event.data as ArrayBuffer)
 
       return
     }
 
-    let frame: { channels?: number; error?: string; sample_rate?: number; type?: string }
+    let frame: { codec?: string; channels?: number; error?: string; sample_rate?: number; type?: string }
 
     try {
       frame = JSON.parse(event.data) as typeof frame
@@ -535,6 +563,14 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
     }
 
     if (frame.type === 'start') {
+      if (frame.codec === 'opus') {
+        try {
+          decoder = opusSpeaker(play, fail)
+        } catch {
+          fail()
+          return
+        }
+      }
       streamRate = frame.sample_rate || 24_000
       context = new AudioContext()
 
@@ -549,7 +585,7 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
 
       nextStartAt = 0
     } else if (frame.type === 'end') {
-      finishWhenDrained(true)
+      drain(true)
     } else if (frame.type === 'fallback') {
       // The server says why synthesis produced nothing (a rejected key, ...).
       if (frame.error) {
@@ -564,7 +600,7 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
   // auth, network) → fall back. After audio started, replaying the whole
   // message via POST would stutter — treat what played as the playback.
   ws.onerror = () => settle(started ? 'done' : 'fallback')
-  ws.onclose = () => (started ? finishWhenDrained() : settle('fallback'))
+  ws.onclose = () => drain(false)
 
   return {
     // Raw deltas — the server strips markdown/emoji per *sentence*, which is

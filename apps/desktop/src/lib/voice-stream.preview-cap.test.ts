@@ -3,6 +3,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const sent: unknown[] = []
+let current: FakeSocket
+let endpoint = 'ws://127.0.0.1:9/api/audio/transcribe-stream'
 
 class FakeSocket {
   static OPEN = 1
@@ -14,6 +16,7 @@ class FakeSocket {
   onopen: (() => void) | null = null
 
   constructor() {
+    current = this
     queueMicrotask(() => this.onopen?.())
   }
 
@@ -28,7 +31,7 @@ class FakeSocket {
 
 vi.mock('@/api/canonical-protocol', () => ({ openGatewaySocket: () => new FakeSocket() }))
 vi.mock('@/lib/sibling-ws-url', () => ({
-  resolveSiblingWsUrl: async () => 'ws://127.0.0.1:9/api/audio/transcribe-stream'
+  resolveSiblingWsUrl: async () => endpoint
 }))
 
 import { openDictationStream, PREVIEW_MAX_AUDIO_S } from './voice-stream'
@@ -38,6 +41,8 @@ const RATE = 16_000
 const SECOND = new ArrayBuffer(RATE * 2)
 
 afterEach(() => {
+  vi.unstubAllGlobals()
+  endpoint = 'ws://127.0.0.1:9/api/audio/transcribe-stream'
   sent.length = 0
 })
 
@@ -62,4 +67,32 @@ describe('live words preview upload', () => {
     expect(sent.filter(frame => frame instanceof ArrayBuffer)).toHaveLength(PREVIEW_MAX_AUDIO_S + 10)
     vi.unstubAllGlobals()
   })
+})
+
+it('starts on PCM, switches only after an Opus acknowledgement and drains the last packet before EOS', async () => {
+  endpoint = 'wss://example.invalid/api/audio/transcribe-stream'
+  vi.stubGlobal('WebSocket', FakeSocket)
+  vi.stubGlobal('AudioData', class { close() {} })
+  vi.stubGlobal('AudioEncoder', class {
+    static async isConfigSupported() { return { supported: true } }
+    state = 'configured'
+    constructor(private io: AudioEncoderInit) {}
+    configure() {}
+    encode() {}
+    close() {}
+    async flush() {
+      this.io.output({ byteLength: 4, copyTo: () => {} } as unknown as EncodedAudioChunk)
+    }
+  })
+  const wire = await openDictationStream(owner, RATE)
+  const pcm = new ArrayBuffer(640)
+  wire!.pushAudio(pcm)
+  expect(sent).toEqual([JSON.stringify({ sample_rate: RATE, offer: 'opus' }), pcm])
+  current.onmessage!({ data: JSON.stringify({ type: 'codec', codec: 'opus' }) })
+  wire!.pushAudio(pcm)
+  const stopped = wire!.stop()
+  await Promise.resolve()
+  expect(sent.slice(2)).toEqual([JSON.stringify({ codec: 'opus' }), new ArrayBuffer(4), JSON.stringify({ eos: true })])
+  current.onmessage!({ data: JSON.stringify({ type: 'final', transcript: 'done' }) })
+  await expect(stopped).resolves.toBe('done')
 })
