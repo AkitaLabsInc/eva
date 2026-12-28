@@ -26,6 +26,7 @@ import { Codicon } from '@/components/ui/codicon'
 import { Tip } from '@/components/ui/tooltip'
 import { useResizeObserver } from '@/hooks/use-resize-observer'
 import { useI18n } from '@/i18n'
+import { EVA_PORTRAIT_URL, isBackfilledAvatarPng } from '@/lib/agent-portrait'
 import { legacyCronReport } from '@/lib/chat-messages/scheduled-report'
 import { triggerHaptic } from '@/lib/haptics'
 import { StopFilled } from '@/lib/icons'
@@ -122,7 +123,7 @@ export const StopGlyph = <StopFilled aria-hidden className="size-3.5 -translate-
 export const AGENT_MESSAGE_RE =
   /^(?:Message from (?:🤖\s*)?([^:\n(]{1,64}?)(?:\s*\(@([a-z0-9][a-z0-9_-]{0,63})(?:@[a-zA-Z0-9][a-zA-Z0-9_-]{0,63})?\))?:\s*|\[Message from agent '([^']{1,64})'\]\s*)([\s\S]*)$/u
 
-// sender handle -> avatar data URL. Module-level so a chat full of notices
+// Sender handle -> avatar URL. Module-level so a chat full of notices
 // from one bot resolves once. Bounded LRU: handles are parsed out of message
 // text (unbounded distinct senders over a long session list) and hits hold
 // base64 avatar data URLs, so an unbounded map pins image bytes for the
@@ -135,6 +136,12 @@ export const agentAvatarCache = new LruCache<string, { at: number; url: null | s
 const AVATAR_MISS_TTL_MS = 30_000
 const agentAvatarInflight = new Map<string, Promise<null | string>>()
 
+interface AvatarProfile {
+  has_avatar?: boolean
+  name: string
+  ui_meta?: { 'hermes-bots'?: { custom?: boolean; imageKind?: string } }
+}
+
 export async function resolveAgentAvatar(handle: string): Promise<null | string> {
   const key = handle.trim().toLowerCase()
 
@@ -144,15 +151,9 @@ export async function resolveAgentAvatar(handle: string): Promise<null | string>
 
   const hit = agentAvatarCache.get(key)
 
-  if (hit) {
-    if (hit.url !== null) {
-      return hit.url
-    }
-
-    // Negative entry: honor it only within the TTL, then re-probe.
-    if (Date.now() - hit.at < AVATAR_MISS_TTL_MS) {
-      return null
-    }
+  // The bundled portrait is a fallback. Recheck it just like a missing photo.
+  if (hit && ((hit.url && hit.url !== EVA_PORTRAIT_URL) || Date.now() - hit.at < AVATAR_MISS_TTL_MS)) {
+    return hit.url
   }
 
   const inflight = agentAvatarInflight.get(key)
@@ -161,28 +162,30 @@ export async function resolveAgentAvatar(handle: string): Promise<null | string>
     return inflight
   }
 
+  const alias = key === 'eva' || key === 'hermes'
+  const gateway = $gateway.get()
+  let fallback = key === 'default' || alias ? EVA_PORTRAIT_URL : null
+
+  if (!gateway) {
+    return fallback
+  }
+
   const run = (async (): Promise<null | string> => {
     try {
-      const gateway = $gateway.get()
-
-      if (!gateway) {
-        return null
-      }
-
-      const res = await gateway.request<{ profiles?: Array<{ has_avatar?: boolean; name: string }> }>('profiles.list', {
+      const res = await gateway.request<{ profiles?: AvatarProfile[] }>('profiles.list', {
         include_sessions: false
       })
 
       const profiles = res?.profiles ?? []
-      let profile = profiles.find(p => p.name.toLowerCase() === key)
+      const named = profiles.find(p => p.name.toLowerCase() === key)
+      const profile = named ?? (alias ? profiles.find(p => p.name === 'default') : undefined)
 
-      // 'hermes' is the conventional alias for the primary profile.
-      if (!profile && key === 'hermes') {
-        profile = profiles.find(p => p.name === 'default')
+      if (named && alias) {
+        fallback = null
       }
 
       if (!profile?.has_avatar) {
-        return null
+        return fallback
       }
 
       const asset = await gateway.request<{ data?: string; found?: boolean }>('profiles.get_asset', {
@@ -190,18 +193,25 @@ export async function resolveAgentAvatar(handle: string): Promise<null | string>
         name: profile.name
       })
 
-      return asset?.found && asset.data ? asset.data : null
+      const meta = profile.ui_meta?.['hermes-bots']
+
+      if (!asset?.found || !asset.data) {
+        return fallback
+      }
+
+      if (fallback && !meta?.custom && meta?.imageKind !== 'photo' && isBackfilledAvatarPng(asset.data)) {
+        return fallback
+      }
+
+      return asset.data
     } catch {
-      // Older gateway (no profiles.* RPCs) or transient failure — the 🤖
-      // glyph fallback is always correct.
-      return null
-    } finally {
-      agentAvatarInflight.delete(key)
+      return fallback
     }
   })()
 
   agentAvatarInflight.set(key, run)
   const out = await run
+  agentAvatarInflight.delete(key)
   agentAvatarCache.set(key, { at: Date.now(), url: out })
 
   return out

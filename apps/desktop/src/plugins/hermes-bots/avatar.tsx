@@ -22,6 +22,8 @@ const createBudgetedLoop = typeof sdk === 'undefined' ? undefined : sdk.createBu
 const AgentMark = typeof sdk !== 'undefined' && 'AgentMark' in sdk ? sdk.AgentMark : undefined
 const AgentOrb = typeof sdk !== 'undefined' && 'AgentOrb' in sdk ? sdk.AgentOrb : undefined
 const parseOrbShape = typeof sdk !== 'undefined' && 'parseOrbShape' in sdk ? sdk.parseOrbShape : undefined
+// Keep the bundled portrait out of the photo field, which is synced to the gateway.
+const PRIMARY_PORTRAIT = 'eva-portrait'
 // ── avatars (shape + color + eyes) ──────────────────────────────────────────
 
 // The original flat shapes. Sigils ('sigil-N') and platonic
@@ -1004,25 +1006,33 @@ interface BotFaceProps {
  * the clock can move them (a baked PNG cannot).
  */
 export function BotFace({ shape, color, image, size = 36, name = 'agent', mood = 'idle' }: BotFaceProps) {
-  startFaceClock()
+  const portrait = shape === PRIMARY_PORTRAIT && name.trim().toLowerCase() === 'default'
 
-  if (image) {
+  if (image || portrait) {
+    // The live SVG signals whose turn it is with its eyes. Use a ring around Eva instead.
+    const active = portrait && !image && mood !== 'idle'
+
     return (
       <img
         alt=""
         aria-hidden
-        src={image}
+        data-bot-face={name}
+        data-hb-mood={mood}
+        src={image || import.meta.env.BASE_URL + 'eva.png'}
         style={{
           width: size,
           height: size,
           borderRadius: '22%',
           objectFit: 'cover',
-          display: 'block'
+          display: 'block',
+          outline: active ? `${mood === 'work' ? 2 : 1}px solid var(--ui-accent, #92cfff)` : undefined,
+          outlineOffset: active ? 1 : undefined
         }}
       />
     )
   }
 
+  startFaceClock()
   const orb = parseOrbShape?.(shape)
 
   if (orb && AgentOrb) {
@@ -1140,9 +1150,8 @@ export function BotFace({ shape, color, image, size = 36, name = 'agent', mood =
   )
 }
 
-/** The friendly violet the primary profile has always worn, and the last
- *  resort for a draft that has no name to derive a hue from yet. */
-const PRIMARY_AVATAR_COLOR = '#8b5cf6'
+/** Accent for Eva and for unnamed drafts without a profile color. */
+const PRIMARY_AVATAR_COLOR = '#92cfff'
 
 /** A picked color wins; with none, fall back to the name's deterministic hue —
  *  the same one `botAppearance` seeds — so "no choice" means the app's color
@@ -1152,20 +1161,16 @@ export function avatarColor(color: null | string | undefined, name: string): str
 }
 
 export function botAppearance(name: string, meta: BotMeta | null | undefined): AvatarAppearance {
-  // The primary profile is literally named "default"; the SDK's profileColor
-  // can hand it a near-black that renders as an ugly black square, and any
-  // auto-seeded color in local bot-meta would otherwise stick. Give the
-  // primary a nice fixed generic look (a friendly violet squircle). A user's
-  // EXPLICIT customization still wins: an uploaded/generated/pet image, or a
-  // shape/color they set via the editor (tracked by meta.custom === true).
+  // Older profiles can have both an auto-seeded shape and a raster of it.
+  // Only an actual choice of artwork should replace Eva.
   const isPrimary = (name || '').trim().toLowerCase() === 'default'
-  const userCustomized = Boolean(meta?.custom)
+  const chosenShape = meta?.shape && (meta.custom || parseOrbShape?.(meta.shape))
 
-  if (isPrimary && !userCustomized) {
+  if (isPrimary && !chosenShape) {
     return {
-      shape: 'squircle',
-      color: PRIMARY_AVATAR_COLOR,
-      image: meta?.image || null
+      shape: PRIMARY_PORTRAIT,
+      color: (meta?.custom && meta.color) || PRIMARY_AVATAR_COLOR,
+      image: meta?.image && !isBackfilledFacePng(meta.image) ? meta.image : null
     }
   }
 

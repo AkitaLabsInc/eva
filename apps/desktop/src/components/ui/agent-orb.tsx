@@ -4,6 +4,7 @@ import { useStore } from '@nanostores/react'
 import type { CSSProperties } from 'react'
 
 import avatarSheet from '@/assets/agent-avatars-sheet.avif'
+import { EVA_PORTRAIT_URL } from '@/lib/agent-portrait'
 import { cn } from '@/lib/utils'
 import {
   $portalAgentAvatars,
@@ -62,7 +63,7 @@ export function AgentOrb({
     connectionId
   )
 
-  const imageSrc = resolved.image ?? (resolved.defaultPortrait ? import.meta.env.BASE_URL + 'eva.png' : null)
+  const imageSrc = resolved.image ?? (resolved.defaultPortrait ? EVA_PORTRAIT_URL : null)
   const row = Math.floor(resolved.index / PORTAL_AVATAR_GRID)
   const col = resolved.index % PORTAL_AVATAR_GRID
   const posX = `${(col / (PORTAL_AVATAR_GRID - 1)) * 100}%`

@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 
-import { BotBadge } from '@/plugins/hermes-bots/avatar'
+import { avatarColor, botAppearance, BotBadge } from '@/plugins/hermes-bots/avatar'
 import { $portalAgentAvatars } from '@/store/portal-agent-avatar'
 import { $profileColors } from '@/store/profile'
 import { $shellChoice } from '@/store/shell-variant'
@@ -24,6 +24,31 @@ const badge = (extra?: { color?: string; image?: string; shape?: string }) => (
     />
   </div>
 )
+
+it.each([false, true])('uses Eva for the primary bot until a photo or face is chosen (redesign=%s)', redesign => {
+  $shellChoice.set(redesign)
+  const primary = (meta?: Parameters<typeof botAppearance>[1]) => {
+    const look = botAppearance('default', meta)
+
+    return <BotBadge {...look} color={avatarColor(look.color, 'default')} name="default" />
+  }
+
+  const { container, rerender } = render(primary())
+  expect(container.querySelector('img')?.getAttribute('src')).toMatch(/\/eva\.png$/)
+  expect(container.querySelectorAll('[data-bot-face="default"]')).toHaveLength(1)
+
+  // Older installs cached a 160px copy of the automatically assigned face.
+  rerender(primary({ shape: 'squircle', image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACg' }))
+  expect(container.querySelector('img')?.getAttribute('src')).toMatch(/\/eva\.png$/)
+
+  const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB'
+  rerender(primary({ image: photo }))
+  expect(container.querySelector('img')?.getAttribute('src')).toBe(photo)
+
+  rerender(primary({ custom: true, shape: redesign ? 'orb:137' : 'cloud' }))
+  expect(container.querySelector('img')).toBeNull()
+  expect(container.querySelector(redesign ? '[data-avatar-index="137"]' : 'svg[data-bot-face]')).toBeTruthy()
+})
 
 it('draws a bot as the redesign’s circular artwork orb with its mask, index, invert flag, and size', () => {
   $shellChoice.set(true)

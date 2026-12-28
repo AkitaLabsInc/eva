@@ -4,11 +4,11 @@
  * back without clobbering `title` / `groups` / `pinned` / `screenAutoOpen`.
  *
  * This file is core, so it talks to the gateway directly instead of importing
- * the Bot Mode plugin. It intentionally owns its copy of the 160px backfill
- * check: that heuristic is the contract for telling a rasterized classic face
- * from a real uploaded photo.
+ * the Bot Mode plugin. The shared portrait helper identifies legacy
+ * generated faces on both the profile sync and chat message paths.
  */
 
+import { isBackfilledAvatarPng } from '@/lib/agent-portrait'
 import { requestGatewayForAgent, requestGatewayForProfile } from '@/store/gateway'
 
 import {
@@ -63,30 +63,6 @@ interface ProfilesConfigureResult {
 const CAS_ATTEMPTS = 3
 /** Monotonic write fence per agent key so an older in-flight read never clobbers a newer local edit. */
 const appearanceWriteEpoch = new Map<string, number>()
-/** The roster backfill draws the classic SVG face at 160x160; uploads are 256. */
-function isBackfilledAvatarPng(dataUrl: null | string | undefined): boolean {
-  if (!dataUrl || !dataUrl.startsWith('data:image/png;base64,')) {
-    return false
-  }
-
-  try {
-    const bin = atob(dataUrl.slice('data:image/png;base64,'.length).slice(0, 48))
-
-    if (bin.length < 24) {
-      return false
-    }
-
-    const width =
-      (bin.charCodeAt(16) << 24) | (bin.charCodeAt(17) << 16) | (bin.charCodeAt(18) << 8) | bin.charCodeAt(19)
-
-    const height =
-      (bin.charCodeAt(20) << 24) | (bin.charCodeAt(21) << 16) | (bin.charCodeAt(22) << 8) | bin.charCodeAt(23)
-
-    return width === 160 && height === 160
-  } catch {
-    return false
-  }
-}
 
 function ownerProfile(owner: PortalAgentOwner): string {
   return normalizeProfileKey(owner.profile)

@@ -1267,12 +1267,19 @@ describe('group-turn presence', () => {
     )
 
     const moods = () => [...container.querySelectorAll('[data-hb-mood]')].map(el => el.getAttribute('data-hb-mood'))
+    const portraits = [...container.querySelectorAll<HTMLImageElement>('img[data-bot-face="default"]')]
+    const rings = () => portraits.map(img => Boolean(img.style.outline))
+    expect(portraits).toHaveLength(2)
+    expect(portraits.every(img => img.src.endsWith('/eva.png'))).toBe(true)
     act(() => $groupChats.set({ Room: { log: [], watermarks: {}, running: true, turn: remote } }))
     expect(moods()).toEqual(['idle', 'think'])
+    expect(rings()).toEqual([false, true])
     act(() => $groupChats.set({ Room: { log: [], watermarks: {}, running: true, turn: local } }))
     expect(moods()).toEqual(['think', 'idle'])
+    expect(rings()).toEqual([true, false])
     act(() => $groupChats.set({}))
     expect(moods()).toEqual(['idle', 'idle'])
+    expect(rings()).toEqual([false, false])
   })
 })
 

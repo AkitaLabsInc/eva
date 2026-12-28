@@ -52,6 +52,34 @@ describe('agent avatar cache', () => {
     vi.restoreAllMocks()
   })
 
+  it('shows Eva for the primary bot and picks up a later upload', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000)
+
+    expect(await resolveAgentAvatar('default')).toMatch(/\/eva\.png$/)
+    withAvatar.add('default')
+    now.mockReturnValue(1_000_000 + MISS_TTL_MS + 1)
+    expect(await resolveAgentAvatar('default')).toBe('data:image/png;base64,default')
+  })
+
+  it('resolves Eva to the primary profile unless a bot owns that handle', async () => {
+    withAvatar.add('default')
+    expect(await resolveAgentAvatar('Eva')).toBe('data:image/png;base64,default')
+    clearCache()
+    withAvatar.add('eva')
+    expect(await resolveAgentAvatar('Eva')).toBe('data:image/png;base64,eva')
+  })
+
+  it('replaces only the automatically generated primary face on older gateways', async () => {
+    const raster = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACg'
+    const profiles = ['default', 'research'].map(name => ({ has_avatar: true, name }))
+    $gateway.set({
+      request: async (method: string) => method === 'profiles.list' ? { profiles } : { data: raster, found: true }
+    } as never)
+
+    expect(await resolveAgentAvatar('hermes')).toMatch(/\/eva\.png$/)
+    expect(await resolveAgentAvatar('research')).toBe(raster)
+  })
+
   it('holds at most 128 handles, evicting the least recently used', async () => {
     for (let i = 0; i <= CACHE_MAX; i += 1) {
       await resolveAgentAvatar(`bot${i}`)
