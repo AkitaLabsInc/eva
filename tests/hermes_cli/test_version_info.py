@@ -401,3 +401,12 @@ def test_the_release_lookup_names_the_newest_merged_stable_tag_on_any_history(hi
         info = _git_version_info(repo)
 
     assert (info.base_version, info.distance) == expected
+
+
+def test_version_label_keeps_git_identity_bare():
+    from hermes_cli.version_info import version_label
+
+    assert version_label("0.21.5") == "v0.21.5"
+    assert version_label("0.21.5+4") == "v0.21.5+4"
+    assert version_label("git.dd7a06c") == "git.dd7a06c"
+    assert version_label("unknown") == "unknown"

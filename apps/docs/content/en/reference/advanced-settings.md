@@ -65,6 +65,9 @@ The second command changes the number of saved output files per job. Use `eva co
 | `computer_use.ax_max_elements` | `200` | Bound the number of accessibility elements in a capture. |
 | `computer_use.capture_after_mode` | `"som"` | For a follow-up capture, `som` shows numbered elements and `vision` returns pixels alone. |
 | `computer_use.max_image_dimension` | `1456` | Limit the longest screenshot edge in pixels. Zero disables resizing. |
+| `updates.check` | `true` | Enable passive update checks and gateway GitHub self-update awareness. Explicit `eva update` still works when false. |
+| `updates.check_interval_hours` | `24` | Gateway GitHub self-update check cadence in hours. Zero disables scheduled checks. |
+| `updates.auto_apply` | `true` | Let the gateway start a detached `eva update --gateway --yes` when GitHub has new commits and the checkout is clean. Disable to only report updates. |
 | `updates.refresh_cua_driver` | `true` | Allow the updater to refresh the computer-control driver on supported installs. |
 
 ## Terminal and message display

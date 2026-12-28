@@ -9,11 +9,33 @@ from tui_gateway import server
 def test_session_info_advertises_base_version_and_release_date(monkeypatch):
     monkeypatch.setattr(
         "hermes_cli.version_info.get_version_info",
-        lambda: SimpleNamespace(base_version="1.2.3", derived_version="1.2.3+4.gabcdef0"),
+        lambda: SimpleNamespace(
+            base_version="1.2.3",
+            derived_version="1.2.3+4.gabcdef0",
+            display_version="1.2.3+4",
+        ),
     )
     monkeypatch.setattr(hermes_cli, "__release_date__", "2026.9.23")
 
     info = server._session_info(None, {})
 
     assert info["version"] == "1.2.3"
+    assert info["display_version"] == "1.2.3+4"
     assert info["release_date"] == "2026.9.23"
+
+
+def test_session_info_preserves_tagless_display_version(monkeypatch):
+    monkeypatch.setattr(
+        "hermes_cli.version_info.get_version_info",
+        lambda: SimpleNamespace(
+            base_version="unknown",
+            derived_version="git.dd7a06c",
+            display_version="git.dd7a06c",
+        ),
+    )
+    monkeypatch.setattr(hermes_cli, "__release_date__", "2026.9.24")
+
+    info = server._session_info(None, {})
+
+    assert info["version"] == "unknown"
+    assert info["display_version"] == "git.dd7a06c"

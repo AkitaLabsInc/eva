@@ -2271,8 +2271,13 @@ DEFAULT_CONFIG: dict[str, Any] = {
     },
 
     "updates": {
-        # Passive version/banner checks only; explicit `eva update --check` remains enabled.
-        "check": False,
+        # Passive checks and gateway self-update awareness; explicit `eva update --check` remains enabled.
+        "check": True,
+        # Gateway self-update awareness cadence in hours (0 disables the scheduled check).
+        "check_interval_hours": 24,
+        # Let the gateway start a detached `eva update --gateway --yes` when GitHub has new commits
+        # and the checkout is clean. Disable to only report updates.
+        "auto_apply": True,
         # Pre-update backup. quick = snapshot small critical state (pairing JSONs, cron jobs,
         # config.yaml, .env, auth.json, profile DBs) into <HERMES_HOME>/state-snapshots/, skipping
         # files >1 GiB; restore via ``/snapshot``. full = quick PLUS a ``eva backup`` zip in

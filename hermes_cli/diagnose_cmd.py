@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 from hermes_cli import logs as eva_logs
+from hermes_cli import update_awareness
 from hermes_cli.colors import Colors, color
 from hermes_cli.host_cmd import format_bytes
 from hermes_cli.security_advisories import AdvisoryHit, detect_compromised, get_acked_ids
@@ -101,6 +102,7 @@ class Diagnosis:
     firewall: FirewallStatus
     updates: UpdateState
     vitals: vitals.HostVitals
+    eva_update: dict[str, Any] | None = None
 
     @property
     def exit_code(self) -> int:
@@ -938,6 +940,159 @@ def findings_from_updates(updates: UpdateState) -> tuple[Finding, ...]:
     return _merge_findings(out)
 
 
+def _awareness_short_sha(value: Any) -> str:
+    cleaned = _clean(value, 80)
+    return cleaned[:8] if cleaned else "unknown"
+
+
+def _awareness_branch(status: dict[str, Any]) -> str:
+    branch = _clean(status.get("branch") or status.get("current_branch") or "default", 120)
+    return branch or "default"
+
+
+def _awareness_apply_suggestion(apply_state: Any, dirty: bool) -> str:
+    if dirty or apply_state == "dirty-tree":
+        return (
+            "Commit or stash local changes, then run 'eva update' (or let the gateway apply "
+            "it once the checkout is clean)."
+        )
+    if apply_state == "disabled":
+        return (
+            "Run 'eva update' to install it, or set updates.auto_apply: true to let the "
+            "gateway apply updates automatically."
+        )
+    if apply_state in ("spawned", "already-spawning", "update-in-progress"):
+        return "Wait for the update to finish, then verify with 'eva update --check'."
+    if apply_state == "unavailable":
+        return "Run 'eva update' manually from the install checkout."
+    return "Run 'eva update' to install it, or let the gateway apply it automatically."
+
+
+def _awareness_available_finding(status: dict[str, Any]) -> Finding:
+    branch = _awareness_branch(status)
+    behind = status.get("behind")
+    count = f"{behind} commit(s)" if isinstance(behind, int) else "new commits"
+    apply_state = status.get("apply")
+    dirty = status.get("dirty") is True
+    detail = (
+        f"Eva is {count} behind origin/{branch} "
+        f"({_awareness_short_sha(status.get('current_sha'))} -> "
+        f"{_awareness_short_sha(status.get('target_sha'))})."
+    )
+    notes = {
+        "dirty-tree": " Local changes in the checkout prevent automatic apply.",
+        "disabled": " Automatic apply is disabled (updates.auto_apply=false).",
+        "update-in-progress": " An update is already in progress.",
+        "spawned": " A self-update was started; the gateway restarts when it completes.",
+        "already-spawning": " Another profile or process is already applying this update.",
+        "unavailable": " The updater command could not be resolved.",
+    }
+    if apply_state in notes:
+        detail += notes[apply_state]
+    elif dirty:
+        detail += " Local changes in the checkout prevent automatic apply."
+    spawned = apply_state in ("spawned", "already-spawning", "update-in-progress")
+    commits = status.get("commits")
+    evidence = _clean_evidence(commits if isinstance(commits, list) else ())
+    return Finding(
+        "eva:update-available",
+        "info" if spawned else "warning",
+        "eva",
+        "Eva update available from GitHub",
+        _clean(detail),
+        evidence,
+        _awareness_apply_suggestion(apply_state, dirty),
+    )
+
+
+def findings_from_eva_update_awareness(
+    awareness: dict[str, Any] | None,
+) -> tuple[Finding, ...]:
+    """Findings from Eva's cached GitHub self-update status (never performs network I/O)."""
+    if not isinstance(awareness, dict):
+        return ()
+    out: list[Finding] = []
+    error = _clean(awareness.get("error"))
+    if error:
+        message = _clean(awareness.get("message") or error)
+        out.append(
+            Finding(
+                "eva:update-check-failed",
+                "warning",
+                "eva",
+                "Eva update check failed",
+                _clean(f"The last GitHub self-update check failed: {message}"),
+                suggestion=(
+                    "Check network access to GitHub and run 'eva update --check'; inspect "
+                    "'eva logs' for details."
+                ),
+            )
+        )
+    held = _clean(awareness.get("held"), 120)
+    if held:
+        out.append(
+            Finding(
+                "eva:update-held",
+                "warning",
+                "eva",
+                "Eva update held",
+                _clean(f"Automatic self-update is holding the available release: {held}."),
+                suggestion=(
+                    "Run 'eva update' to review the release notice and decide whether to proceed."
+                ),
+            )
+        )
+    elif awareness.get("update_available") is True and not error:
+        out.append(_awareness_available_finding(awareness))
+    apply_state = awareness.get("apply")
+    apply_error = _clean(awareness.get("apply_error"))
+    if apply_error or apply_state == "spawn-failed":
+        detail = apply_error or "The detached self-update process could not be started."
+        evidence = ()
+        output_path = _clean(awareness.get("output_path"), _MAX_EVIDENCE_CHARS)
+        if output_path:
+            evidence = (output_path,)
+        out.append(
+            Finding(
+                "eva:self-update-failed",
+                "high",
+                "eva",
+                "Eva self-update failed to start",
+                _clean(f"Automatic self-update failed: {detail}"),
+                evidence,
+                "Inspect 'eva logs update' and run 'eva update' manually after resolving the cause.",
+            )
+        )
+    return _merge_findings(out)
+
+
+def _eva_update_summary(awareness: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not isinstance(awareness, dict):
+        return None
+    behind = awareness.get("behind")
+    commits = awareness.get("commits")
+    summary: dict[str, Any] = {
+        "checked_at": _clean(awareness.get("checked_at"), 80) or None,
+        "supported": awareness.get("supported") is True,
+        "update_available": awareness.get("update_available") is True,
+        "behind": behind if isinstance(behind, int) and behind >= 0 else None,
+        "current_sha": _clean(awareness.get("current_sha"), 80) or None,
+        "target_sha": _clean(awareness.get("target_sha"), 80) or None,
+        "branch": _clean(awareness.get("branch"), 120) or None,
+        "dirty": awareness.get("dirty") is True,
+        "held": _clean(awareness.get("held"), 120) or None,
+        "apply": _clean(awareness.get("apply"), 80) or None,
+        "apply_error": _clean(awareness.get("apply_error")),
+        "error": _clean(awareness.get("error")),
+        "message": _clean(awareness.get("message")),
+        "commits": list(_clean_evidence(commits if isinstance(commits, list) else ())),
+    }
+    output_path = _clean(awareness.get("output_path"), _MAX_EVIDENCE_CHARS)
+    if output_path:
+        summary["output_path"] = output_path
+    return summary
+
+
 def findings_from_eva_logs(
     error_lines: Iterable[str] = (),
     update_lines: Iterable[str] = (),
@@ -992,6 +1147,7 @@ def findings_from_evidence(
     acked_ids: Iterable[str] = (),
     eva_errors: Iterable[str] = (),
     eva_update: Iterable[str] = (),
+    eva_update_awareness: dict[str, Any] | None = None,
     since_label: str = "window",
 ) -> tuple[Finding, ...]:
     """All findings derivable from one HostEvidence snapshot and supplied detector results."""
@@ -1005,6 +1161,7 @@ def findings_from_evidence(
             *findings_from_firewall(evidence.firewall),
             *findings_from_updates(evidence.updates),
             *findings_from_eva_logs(eva_errors, eva_update, since_label=since_label),
+            *findings_from_eva_update_awareness(eva_update_awareness),
         )
     )
 
@@ -1098,6 +1255,7 @@ def collect_diagnosis(since_str: str = "24h") -> Diagnosis:
     update_source, raw_update = _tail_log(eva_logs.log_file_path("update"), "eva-update")
     errors_window = _filter_log_window(raw_errors, cutoff)
     update_window = _filter_log_window(raw_update, cutoff)
+    awareness = update_awareness.read_status()
     findings = _merge_findings(
         (
             *findings_from_vitals(reading),
@@ -1108,6 +1266,7 @@ def collect_diagnosis(since_str: str = "24h") -> Diagnosis:
                 acked_ids=_safe_acked_ids(),
                 eva_errors=errors_window,
                 eva_update=update_window,
+                eva_update_awareness=awareness,
                 since_label=since_str.strip(),
             ),
         )
@@ -1122,6 +1281,7 @@ def collect_diagnosis(since_str: str = "24h") -> Diagnosis:
         firewall=evidence.firewall,
         updates=evidence.updates,
         vitals=reading,
+        eva_update=_eva_update_summary(awareness),
     )
 
 
@@ -1135,7 +1295,7 @@ def _severity_counts(findings: Iterable[Finding]) -> dict[str, int]:
 
 def diagnosis_to_dict(diagnosis: Diagnosis) -> dict[str, Any]:
     counts = _severity_counts(diagnosis.findings)
-    return {
+    payload = {
         "hostname": diagnosis.hostname,
         "generated_at": diagnosis.generated_at,
         "since": diagnosis.since,
@@ -1160,6 +1320,9 @@ def diagnosis_to_dict(diagnosis: Diagnosis) -> dict[str, Any]:
         },
         "vitals": vitals.vitals_to_dict(diagnosis.vitals),
     }
+    if diagnosis.eva_update is not None:
+        payload["eva_update"] = diagnosis.eva_update
+    return payload
 
 
 def _severity_style(severity: str) -> tuple[str, Any]:

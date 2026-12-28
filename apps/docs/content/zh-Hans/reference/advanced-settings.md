@@ -65,6 +65,9 @@ eva config set cron.output_retention 100
 | `computer_use.ax_max_elements` | `200` | 限制一次捕获中的无障碍元素数量。 |
 | `computer_use.capture_after_mode` | `"som"` | 后续截图使用 `som` 显示编号元素，`vision` 只返回图像。 |
 | `computer_use.max_image_dimension` | `1456` | 截图最长边的像素上限。0 不缩放。 |
+| `updates.check` | `true` | 启用在检查与 gateway 的 GitHub 自更新感知。关闭后显式 `eva update` 仍可用。 |
+| `updates.check_interval_hours` | `24` | gateway GitHub 自更新检查间隔（小时）。0 禁用定时检查。 |
+| `updates.auto_apply` | `true` | 当 GitHub 有新提交且检出目录干净时，允许 gateway 启动分离进程执行 `eva update --gateway --yes`。关闭后只报告更新。 |
 | `updates.refresh_cua_driver` | `true` | 允许更新程序在支持的安装中刷新电脑控制驱动。 |
 
 ## 终端和消息显示

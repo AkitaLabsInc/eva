@@ -1,7 +1,7 @@
 {
   "openrpc": "1.3.2",
   "info": {
-    "title": "Hermes TUI/Desktop gateway",
+    "title": "Eva TUI/Desktop gateway",
     "version": "1",
     "description": "Generated from tui_gateway/contracts by scripts/gen_gateway_contracts.py."
   },
@@ -11792,6 +11792,18 @@
             "default": null,
             "title": "Version"
           },
+          "display_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Display Version"
+          },
           "release_date": {
             "anyOf": [
               {
@@ -12714,6 +12726,18 @@
             ],
             "default": null,
             "title": "Version"
+          },
+          "display_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Display Version"
           },
           "release_date": {
             "anyOf": [
@@ -29457,7 +29481,7 @@
       },
       "OnboardingRunStateResult": {
         "additionalProperties": false,
-        "description": "``run``: onboarding opens on this launch (root config ``onboarding.run``, else a machine that\nnever used Hermes). ``eligible``: this is the desktop's local backend and the welcome trial or a\nconfigured provider can carry the first chat.\n``session_id``: the stored id of the onboarding chat still in progress, so a relaunch reopens it;\n``run_id``: that run's id, which ``onboarding.ended`` names.",
+        "description": "``run``: onboarding opens on this launch (root config ``onboarding.run``, else a machine that\nnever used Eva). ``eligible``: this is the desktop's local backend and the welcome trial or a\nconfigured provider can carry the first chat.\n``session_id``: the stored id of the onboarding chat still in progress, so a relaunch reopens it;\n``run_id``: that run's id, which ``onboarding.ended`` names.",
         "properties": {
           "run": {
             "title": "Run",
@@ -29682,7 +29706,7 @@
       },
       "OnboardingStateParams": {
         "additionalProperties": false,
-        "description": "``assume_fresh``: the unpackaged desktop's ``--fresh-install`` launch; the backend treats this\nmachine as one that never used Hermes. Packaged builds never send it.",
+        "description": "``assume_fresh``: the unpackaged desktop's ``--fresh-install`` launch; the backend treats this\nmachine as one that never used Eva. Packaged builds never send it.",
         "properties": {
           "profile": {
             "anyOf": [
@@ -34563,7 +34587,7 @@
       },
       "ProfileCreateReceipt": {
         "additionalProperties": false,
-        "description": "What ``hermes profile create`` prints about a new profile, read on the machine (and in the\nprofile scope) that made it: built after a local create, or sent by the gateway that made it\n(``profiles.create`` with ``report``). The contract uses this type itself; a stdlib dataclass, so a\nlocal create never loads pydantic. A client treats a receipt missing a field, or with a wrong type,\nas an unknown outcome.",
+        "description": "What ``eva profile create`` prints about a new profile, read on the machine (and in the\nprofile scope) that made it: built after a local create, or sent by the gateway that made it\n(``profiles.create`` with ``report``). The contract uses this type itself; a stdlib dataclass, so a\nlocal create never loads pydantic. A client treats a receipt missing a field, or with a wrong type,\nas an unknown outcome.",
         "properties": {
           "path": {
             "title": "Path",
@@ -37850,7 +37874,7 @@
       },
       "PromptCacheMiss": {
         "additionalProperties": false,
-        "description": "``agent/prompt_cache_lifecycle/miss.py::miss_payload``: this agent's local cache-miss ledger.\n``observed`` is the latest reply's ``hit`` | ``miss`` | ``first`` | ``unreported``; ``scope`` is\n``main`` or ``child`` (a subagent's own agent). ``written_tokens`` is what the provider reported\nwriting on unexpected misses (``writes_unknown`` of them named no write counter), ``recached_tokens``\nHermes' estimate of what they did not read.",
+        "description": "``agent/prompt_cache_lifecycle/miss.py::miss_payload``: this agent's local cache-miss ledger.\n``observed`` is the latest reply's ``hit`` | ``miss`` | ``first`` | ``unreported``; ``scope`` is\n``main`` or ``child`` (a subagent's own agent). ``written_tokens`` is what the provider reported\nwriting on unexpected misses (``writes_unknown`` of them named no write counter), ``recached_tokens``\nEva' estimate of what they did not read.",
         "properties": {
           "scope": {
             "title": "Scope",
@@ -37958,7 +37982,7 @@
       },
       "PromptCacheMissReport": {
         "additionalProperties": false,
-        "description": "``agent/prompt_cache_lifecycle/miss.py::MissReport``: the latest prompt-cache miss, content-free.\n``kind`` is ``expected`` (Hermes rewrote the prefix) or ``surprise``; ``confidence`` is ``expected`` |\n``likely`` | ``possible`` | ``unknown``; ``diverged_at`` names the first request piece that changed.",
+        "description": "``agent/prompt_cache_lifecycle/miss.py::MissReport``: the latest prompt-cache miss, content-free.\n``kind`` is ``expected`` (Eva rewrote the prefix) or ``surprise``; ``confidence`` is ``expected`` |\n``likely`` | ``possible`` | ``unknown``; ``diverged_at`` names the first request piece that changed.",
         "properties": {
           "at": {
             "title": "At",
@@ -43923,6 +43947,11 @@
             "title": "Version",
             "type": "string"
           },
+          "display_version": {
+            "default": "",
+            "title": "Display Version",
+            "type": "string"
+          },
           "release_date": {
             "default": "",
             "title": "Release Date",
@@ -44967,6 +44996,11 @@
             "title": "Version",
             "type": "string"
           },
+          "display_version": {
+            "default": "",
+            "title": "Display Version",
+            "type": "string"
+          },
           "release_date": {
             "default": "",
             "title": "Release Date",
@@ -45263,7 +45297,7 @@
       },
       "SessionPruneParams": {
         "additionalProperties": false,
-        "description": "Exactly one of ``filters`` (``older_than_days``, ``source`` and ``PruneCriteria`` fields, as\n``hermes sessions prune`` builds them), ``never_active_days`` (``--never-active``), ``ids`` (the\ndashboard's bulk delete: hand-picked rows, compression chains whole) or ``empty`` (the dashboard's\ndelete-empty sweep).",
+        "description": "Exactly one of ``filters`` (``older_than_days``, ``source`` and ``PruneCriteria`` fields, as\n``eva sessions prune`` builds them), ``never_active_days`` (``--never-active``), ``ids`` (the\ndashboard's bulk delete: hand-picked rows, compression chains whole) or ``empty`` (the dashboard's\ndelete-empty sweep).",
         "properties": {
           "filters": {
             "anyOf": [
@@ -48804,7 +48838,7 @@
       },
       "SharedMetricsUpdateRunParams": {
         "additionalProperties": false,
-        "description": "One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout\nhand-offs run ``hermes update`` and are counted from its receipt, never here. Raw words; the\nbackend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage``\ndownload|prepare|verify|apply|restart (``prepare`` = checks before the installer ran), ``mechanism`` the updater strategy kind, ``duration_ms`` wall\ntime, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known.",
+        "description": "One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout\nhand-offs run ``eva update`` and are counted from its receipt, never here. Raw words; the\nbackend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage``\ndownload|prepare|verify|apply|restart (``prepare`` = checks before the installer ran), ``mechanism`` the updater strategy kind, ``duration_ms`` wall\ntime, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known.",
         "properties": {
           "profile": {
             "anyOf": [
@@ -54127,7 +54161,7 @@
       },
       "UserDeviceDescriptor": {
         "additionalProperties": false,
-        "description": "The user's own computer, declared by the Hermes Desktop app (Electron only, never the Webapp) when\nits \"Execution on this computer\" setting is on and the connection reaches a backend on ANOTHER\nmachine. The backend offers ``device=\"user\"`` on its device-capable tools and describes this computer\nin the system prompt; every action then crosses the ``device.*`` server requests to this connection\nonly. Electron is the authority: it refuses ``device.exec`` without a grant it minted itself.",
+        "description": "The user's own computer, declared by the Eva Desktop app (Electron only, never the Webapp) when\nits \"Execution on this computer\" setting is on and the connection reaches a backend on ANOTHER\nmachine. The backend offers ``device=\"user\"`` on its device-capable tools and describes this computer\nin the system prompt; every action then crosses the ``device.*`` server requests to this connection\nonly. Electron is the authority: it refuses ``device.exec`` without a grant it minted itself.",
         "properties": {
           "device_id": {
             "maxLength": 64,
@@ -55348,7 +55382,7 @@
       },
       "VoiceAside": {
         "additionalProperties": false,
-        "description": "Words the client heard said aloud to a voice chat (``session.steer`` / ``session.redirect`` /\n``prompt.submit``; agent/voice_turn_route.py ``VOICE_ASIDE_MODES``). ``mode``: ``live`` when a live\nvoice (GPT-Live, Grok, Gemini Live) already answered the user aloud, ``chained`` for standard Voice\nChat, where Hermes still owes the spoken answer.",
+        "description": "Words the client heard said aloud to a voice chat (``session.steer`` / ``session.redirect`` /\n``prompt.submit``; agent/voice_turn_route.py ``VOICE_ASIDE_MODES``). ``mode``: ``live`` when a live\nvoice (GPT-Live, Grok, Gemini Live) already answered the user aloud, ``chained`` for standard Voice\nChat, where Eva still owes the spoken answer.",
         "properties": {
           "spoken": {
             "title": "Spoken",
@@ -57798,7 +57832,7 @@
     },
     {
       "name": "session.prune",
-      "summary": "Local operator only: the owner deletes the ended sessions `hermes sessions prune` selected, skipping busy sessions and retained reset owners; or the dashboard's bulk delete of named sessions, or its sweep of empty ones.",
+      "summary": "Local operator only: the owner deletes the ended sessions `eva sessions prune` selected, skipping busy sessions and retained reset owners; or the dashboard's bulk delete of named sessions, or its sweep of empty ones.",
       "params": [
         {
           "name": "params",
@@ -58566,7 +58600,7 @@
     },
     {
       "name": "display.status",
-      "summary": "This profile's screen started or stopped (also for transitions made outside hermes serve).",
+      "summary": "This profile's screen started or stopped (also for transitions made outside eva serve).",
       "params": [
         {
           "name": "payload",

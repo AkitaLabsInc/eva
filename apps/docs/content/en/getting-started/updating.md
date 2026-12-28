@@ -192,6 +192,27 @@ eva config set updates.check false
 
 This suppresses both cached update notices and passive update-check network requests. The default is `true`. Explicit `eva update --check` and `eva update` still work; this setting does not control the Desktop application's updater.
 
+### Gateway self-updates from GitHub
+
+A running gateway also checks for updates from the checkout's own `origin` on
+`updates.check_interval_hours` (default 24; `0` disables scheduled checks). A
+source checkout cloned from a fork therefore tracks that fork's GitHub repository
+and default branch.
+
+When `updates.auto_apply` is `true` (the default), a clean checkout that is behind
+`origin` starts a detached `eva update --gateway --yes`; the updater pulls the new
+commits, syncs dependencies, and restarts the gateway on the new code. The gateway
+skips automatic apply while the checkout has local changes, an update is already in
+progress, or the release is held — it still records the available update and logs
+the action needed. Set `updates.auto_apply: false` to keep checks and diagnostics
+but apply updates only by hand.
+
+The last result is written to `update-awareness/status.json` in the active Eva home
+and surfaces in `eva diagnose` as `eva:update-available`, `eva:update-check-failed`,
+`eva:update-held` or `eva:self-update-failed`. Inspect `eva logs update` and the
+`update-awareness/` output/exit-code files after a failed self-update, then run
+`eva update` manually.
+
 ### What happens during an update
 
 For an admitted source checkout, `eva update` runs these phases:

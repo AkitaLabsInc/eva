@@ -128,7 +128,7 @@ def _restart_notify_payload(event: MessageEvent) -> dict:
     return data
 
 
-def _spawn_detached_update(hermes_cmd, output_path, exit_code_path) -> None:
+def _spawn_detached_update(hermes_cmd, output_path, exit_code_path, extra_args=()) -> None:
     """Spawn ``eva update --gateway`` detached so it survives the gateway restart it may trigger.
     setsid is portable (works where ``systemd-run --user`` lacks a D-Bus session); ``--gateway``
     enables file-based IPC so interactive prompts are forwarded; PYTHONUNBUFFERED lets the gateway
@@ -144,14 +144,16 @@ def _spawn_detached_update(hermes_cmd, output_path, exit_code_path) -> None:
         # detached-spawn: ok — /update runs `eva update`, which must outlive the gateway it restarts
         proc = popen_detached(
             [sys.executable, "-c", _WINDOWS_UPDATE_HELPER, str(output_path), str(exit_code_path),
-             sys.executable, "-m", "hermes_cli.main", "update", "--gateway"],
+             sys.executable, "-m", "hermes_cli.main", "update", "--gateway",
+             *(str(arg) for arg in extra_args)],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if reap is not None:
             reap(proc)
         return
     hermes_cmd_str = " ".join(shlex.quote(part) for part in hermes_cmd)
+    extra = "".join(f" {shlex.quote(str(arg))}" for arg in extra_args)
     update_cmd = (
-        f"PYTHONUNBUFFERED=1 {hermes_cmd_str} update --gateway"
+        f"PYTHONUNBUFFERED=1 {hermes_cmd_str} update --gateway{extra}"
         f" > {shlex.quote(str(output_path))} 2>&1; "
         # Avoid `status=$?`: `status` is read-only in zsh and this template is reused in
         # macOS/zsh operator wrappers, so keep it zsh-safe even though bash runs it here.
@@ -166,6 +168,11 @@ def _spawn_detached_update(hermes_cmd, output_path, exit_code_path) -> None:
     proc = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     if reap is not None:
         reap(proc)  # the gateway outlives most /update runs: an unreaped child is a zombie until restart
+
+
+def spawn_self_update(hermes_cmd, output_path, exit_code_path) -> None:
+    """Start the gateway's unattended self-update (``eva update --gateway --yes``)."""
+    _spawn_detached_update(hermes_cmd, output_path, exit_code_path, extra_args=("--yes",))
 
 
 def _home_thread_from_source(source) -> Optional[str]:

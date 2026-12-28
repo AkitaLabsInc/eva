@@ -54,6 +54,14 @@ eva update --set-channel stable   # 恢复为仅正式版本
 
 `eva update --yes`（或 `-y`）在运行过程中不会停下来等待任何提示，适合脚本和 cron 任务。它会应用配置迁移（跳过 API key 的输入；之后运行 `eva config migrate` 补填），跳过 fork 上游提示且不添加远程仓库，并像非交互式更新一样处理本地源码改动：由 `updates.non_interactive_local_changes` 决定恢复还是丢弃这些改动。
 
+### Gateway 从 GitHub 自更新
+
+运行中的 gateway 会按 `updates.check_interval_hours`（默认 24 小时，`0` 禁用定时检查）检查检出目录自身 `origin` 的更新。因此从 fork 克隆的源码检出会跟踪该 fork 的 GitHub 仓库和默认分支。
+
+当 `updates.auto_apply` 为 `true`（默认）时，若检出目录干净且落后于 `origin`，gateway 会启动分离进程执行 `eva update --gateway --yes`，拉取新提交、同步依赖并在新代码上重启 gateway。若存在本地改动、已有更新正在进行或发布被暂缓，会自动跳过应用但仍记录可用更新和所需操作。将 `updates.auto_apply` 设为 `false` 可保留检查和诊断，但仅手动应用更新。
+
+最近一次结果写入当前 Eva 主目录的 `update-awareness/status.json`，并在 `eva diagnose` 中显示为 `eva:update-available`、`eva:update-check-failed`、`eva:update-held` 或 `eva:self-update-failed`。自更新失败后请查看 `eva logs update` 和 `update-awareness/` 中的输出/退出码文件，再手动运行 `eva update`。
+
 ### 完整更新前备份：`--backup`
 
 对于高价值智能体（生产环境 gateway、团队共享安装），可选择在拉取前对 `HERMES_HOME`（配置、认证、会话、技能、配对数据）进行完整备份：

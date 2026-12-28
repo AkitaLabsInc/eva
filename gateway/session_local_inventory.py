@@ -298,7 +298,10 @@ def session_inventory(authority, policy, agent, cwd):
     with contextlib.suppress(Exception):
         from hermes_cli import __release_date__
         from hermes_cli.version_info import get_version_info
-        info.update(version=get_version_info().base_version, release_date=__release_date__)
+        version_info = get_version_info()
+        info.update(version=version_info.base_version,
+                    display_version=getattr(version_info, "display_version", version_info.base_version),
+                    release_date=__release_date__)
     info.update(volatile_inventory(cwd))
     return info
 

@@ -17,6 +17,14 @@ import { WidgetGrid } from './widgetGrid.js'
 
 const LOADER_TICK_MS = 120
 
+function versionLabel(info: Pick<SessionInfo, 'display_version' | 'version'>): string {
+  const value = info.display_version || info.version
+  if (!value || value === 'unknown') {
+    return ''
+  }
+  return ` ${value.startsWith('git.') ? value : `v${value.replace(/^v/, '')}`}`
+}
+
 function InlineLoader({ label, t }: { label: string; t: Theme }) {
   const [tick, setTick] = useState(0)
   const spinner = unicodeSpinners.braille
@@ -427,7 +435,7 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
         <Box justifyContent="center" marginBottom={1}>
           <Text bold color={t.color.primary}>
             {t.brand.name}
-            {info.version ? ` v${info.version}` : ''}
+            {versionLabel(info)}
             {info.release_date ? ` (${info.release_date})` : ''}
           </Text>
         </Box>

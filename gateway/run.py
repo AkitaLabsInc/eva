@@ -3979,6 +3979,24 @@ def _housekeeping_plugin_update_check() -> None:
         maybe_run_gateway_check(log=logger)
 
 
+def _spawn_gateway_self_update(output_path: Path, exit_code_path: Path) -> None:
+    from gateway.slash_commands import spawn_self_update
+    hermes_cmd = _resolve_hermes_bin()
+    if hermes_cmd is None:
+        raise RuntimeError("Eva CLI is not importable and not on PATH")
+    spawn_self_update(hermes_cmd, output_path, exit_code_path)
+
+
+def _housekeeping_eva_update_check() -> None:
+    """Eva GitHub self-update awareness: checks the checkout's own origin on the configured
+    cadence, writes a status receipt for `eva diagnose`, and starts the detached updater when
+    `updates.auto_apply` is enabled and the checkout is clean. Skipped during code skew."""
+    from gateway.code_skew import detect_code_skew
+    from hermes_cli.update_awareness import maybe_run_gateway_check
+    if detect_code_skew() is None:
+        maybe_run_gateway_check(spawn_update_fn=_spawn_gateway_self_update, log=logger)
+
+
 def _launch_sessions_dir(config) -> Optional[tuple[Path, Path]]:
     """``(launch home, its configured transcript dir)``, or ``None`` when the gateway carries none.
 
@@ -4141,6 +4159,9 @@ def _start_gateway_housekeeping(
         # Per served profile: plugins dir, last-run marker and plugins.auto_apply are all the
         # profile's own (get_hermes_home()/load_config_readonly() bind to the scope).
         (1, "Plugin update check", profile_scoped_chore(runner, _housekeeping_plugin_update_check)),
+        # Due-gated inside; per served profile: status receipts and update settings are the
+        # profile's own, while the spawn claim and update lock are shared across profiles.
+        (1, "Eva self-update check", profile_scoped_chore(runner, _housekeeping_eva_update_check)),
         (1, "Deferred FTS retry tick", _housekeeping_deferred_fts_retry),
         (1, "Settled result compaction tick", housekeeping_settled_results),
         (1, "gateway housekeeping memory trim", _housekeeping_memory_trim),

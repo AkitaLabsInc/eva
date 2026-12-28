@@ -47,6 +47,17 @@ class VersionInfo:
         return _derived_version(self.base_version, self.distance)
 
 
+def version_label(version: str) -> str:
+    """Decorate a release version with ``v``, but leave unknown/git identities bare.
+
+    A tagless checkout's identity is ``git.<sha>``; prefixing it with ``v`` produced the
+    nonsensical ``vgit.<sha>`` (and ``vunknown`` when resolution failed).
+    """
+    if not version or version == "unknown":
+        return "unknown"
+    return version if version.startswith(("git.", "v")) else f"v{version}"
+
+
 def _derived_version(
     base_version: str,
     distance: int | None,

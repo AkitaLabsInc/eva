@@ -2357,9 +2357,14 @@ auth:
 # Update Behavior
 # =============================================================================
 updates:
-  # Disable passive CLI/banner update checks with `eva config set updates.check false`.
+  # Disable passive CLI/banner/gateway update awareness with `eva config set updates.check false`.
   # Explicit `eva update --check` and `eva update` remain available.
   check: true
+  # Gateway GitHub self-update awareness cadence in hours (0 disables scheduled checks).
+  check_interval_hours: 24
+  # Let the gateway start `eva update --gateway --yes` when GitHub has new commits and the
+  # checkout is clean. Disable to report updates only.
+  auto_apply: true
   # Backup taken before every `eva update`:
   #   quick - snapshot of small critical state (pairing, cron jobs, config.yaml,
   #           .env, auth.json, profile databases) in state-snapshots/ (default)
