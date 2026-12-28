@@ -979,6 +979,28 @@ def test_whole_second_creation_time_in_our_own_second_is_us(marker):
     assert update_lock.incarnation_live(os.getpid(), float(math.floor(own)) - 1) is False
 
 
+def test_netbsd_procfs_does_not_use_linux_stat_layout(monkeypatch):
+    """NetBSD mounts /proc and even exposes btime, but /proc/<pid>/stat field 22 is not Linux
+    clock ticks since boot: treating it as such produced a creation time ~1798M seconds off the
+    one psutil reports, so a live updater's marker looked dead and update children waited forever."""
+    import calendar
+    import time as _time
+    from types import SimpleNamespace
+
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs))
+        return SimpleNamespace(stdout="Sun Jan  2 03:04:05 2000\n")
+
+    monkeypatch.setattr(sys, "platform", "netbsd11")
+    monkeypatch.setattr(update_lock.subprocess, "run", fake_run)
+
+    expected = calendar.timegm(_time.strptime("Sun Jan 2 03:04:05 2000", "%a %b %d %H:%M:%S %Y"))
+    assert update_lock._stdlib_create_time(os.getpid()) == expected
+    assert calls and calls[0][0][:3] == ["ps", "-o", "lstart="]
+
+
 @pytest.mark.platforms("windows")
 def test_repeated_windows_process_probes_build_no_new_ctypes_objects(monkeypatch):
     """Fence polls read a marker pid's creation time through GetProcessTimes whenever psutil
