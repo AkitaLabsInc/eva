@@ -754,3 +754,16 @@ def hosted_owner(tmp_path, monkeypatch):
     thread.join()
     loop.close()
     close_stores_under(store.persistence.scope.profile_dir)
+
+
+@pytest.fixture(autouse=True)
+def _offline_update_checks(monkeypatch):
+    """Keep gateway housekeeping tests off the network and from spawning detached updaters.
+
+    Startup housekeeping runs both update chores immediately when their last-run marker is absent.
+    Tests that exercise a cadence install their own fake over these module-level seams.
+    """
+    from hermes_cli import plugins_updates, update_awareness
+
+    monkeypatch.setattr(plugins_updates, "run_checks", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(update_awareness, "maybe_run_gateway_check", lambda **_kwargs: None)

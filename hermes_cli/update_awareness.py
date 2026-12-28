@@ -259,9 +259,11 @@ def _claim_time(path: Path) -> Optional[float]:
 
 def _claim_spawn(now: float) -> Optional[Path]:
     """Claim the single cross-profile spawn slot. Returns the claim path or None."""
+    from hermes_constants import mkdir_under_hermes_home
+
     path = _claim_path()
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        mkdir_under_hermes_home(path.parent)
     except OSError:
         return None
     for _ in range(2):
@@ -307,12 +309,12 @@ def _spawn_self_update(
         status["apply"] = "already-spawning"
         log.debug("Eva self-update spawn already claimed by another profile/process")
         return
-    directory = _state_dir_write()
-    output_path = directory / "update-output.txt"
-    exit_code_path = directory / "update-exit-code"
-    with suppress(OSError):
-        exit_code_path.unlink(missing_ok=True)
     try:
+        directory = _state_dir_write()
+        output_path = directory / "update-output.txt"
+        exit_code_path = directory / "update-exit-code"
+        with suppress(OSError):
+            exit_code_path.unlink(missing_ok=True)
         spawn_update_fn(output_path, exit_code_path)
     except (Exception, SystemExit) as exc:
         with suppress(OSError):

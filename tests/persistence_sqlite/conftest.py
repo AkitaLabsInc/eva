@@ -51,3 +51,12 @@ def backend(scope_a, scope_b):
 def _empty_registry():
     yield
     _registry.close_all()
+
+
+@pytest.fixture(autouse=True)
+def _offline_update_checks(monkeypatch):
+    """Keep persistence housekeeping tests offline and free of detached updaters."""
+    from hermes_cli import plugins_updates, update_awareness
+
+    monkeypatch.setattr(plugins_updates, "run_checks", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(update_awareness, "maybe_run_gateway_check", lambda **_kwargs: None)

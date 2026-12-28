@@ -1650,10 +1650,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "load_timeout_seconds": 10,
         # Plugin update-check cadence, hours (gateway tick; 0 disables checks AND auto_apply below).
         # auto_apply applies what it finds; `eva plugins update <name>` applies one now (same scan gate).
-        "auto_update_check_hours": 0,
+        "auto_update_check_hours": 24,
         # Unattended apply, on by default (off: `eva plugins auto-update off` / Desktop's Plugins
         # tab). Same scan/consent pipeline as the manual update; anything needing consent is skipped.
-        "auto_apply": False,
+        "auto_apply": True,
         # Characters all plugin system-prompt sections share. 0 = what a file such as AGENTS.md gets.
         "system_prompt_sections_max_chars": 0,
         # Where third-party Python plugins run. in_process: imported into Hermes (default).

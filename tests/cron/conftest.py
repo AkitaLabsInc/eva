@@ -141,3 +141,12 @@ def cron_owner(monkeypatch):
     run = owner_execution_runner()
     monkeypatch.setattr("cron.scheduler_authority.run_canonical_job", run)
     return run
+
+
+@pytest.fixture(autouse=True)
+def _offline_update_checks(monkeypatch):
+    """Keep cron tests that start gateway housekeeping offline and free of detached updaters."""
+    from hermes_cli import plugins_updates, update_awareness
+
+    monkeypatch.setattr(plugins_updates, "run_checks", lambda *_args, **_kwargs: [])
+    monkeypatch.setattr(update_awareness, "maybe_run_gateway_check", lambda **_kwargs: None)
