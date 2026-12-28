@@ -21,7 +21,7 @@ Sense this machine's health as Eva's own body.
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd |
 | Tags | `host`, `vitals`, `health`, `stability`, `security` |
-| Related skills | [`host-administration`](../../bundled/devops/devops-host-administration.md) |
+| Related skills | [`host-administration`](../../bundled/devops/devops-host-administration.md), [`self-healing`](../../bundled/devops/devops-self-healing.md) |
 
 ## Reference: full SKILL.md
 

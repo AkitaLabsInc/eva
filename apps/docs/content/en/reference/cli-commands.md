@@ -69,6 +69,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `eva codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Eva-managed block in `~/.codex/config.toml` for the selected agent. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
 | `eva status` | Show agent, auth, and platform status. |
 | `eva host` | Read-only report of this machine's hardware identity and live CPU, memory, disk, battery, thermal and network vitals. |
+| `eva diagnose` | Read-only host diagnosis from bounded logs, failed services, auth failures, firewall state, updates, advisories and Eva logs; optional per-profile incident ledger. |
 | `eva usage` | Show the configured account's rate-limit windows (the `/usage` block) without a session; `--json` for scripts. |
 | `eva cron` | Inspect and tick the cron scheduler. |
 | `eva pause` / `eva resume` | Global emergency stop: no new cron fires (built-in ticker, managed-cron webhook, misfire catch-up), kanban dispatch or gateway turns start until resumed. Interactive CLI, TUI and Desktop turns are gateway turns, so they are held too, and each surface shows "Eva is paused" with the reason and "run `eva resume`". Turns already running finish; in-flight work is never killed. |
@@ -802,6 +803,41 @@ disk pressure, low battery, heat, high load) print under `Attention`.
 | `--json` | Emit `{"identity": ..., "vitals": ...}` JSON for scripts. |
 
 The static identity line (`Host body: ...`) is also part of the local terminal system prompt.
+
+## `eva diagnose`
+
+```bash
+eva diagnose [--json] [--since AGE] [--remember] [--history] [--resolve FINGERPRINT] [--note TEXT] [--limit N]
+```
+
+Read-only diagnosis of the machine running this process. It collects bounded evidence from
+kernel/system logs, failed services, authentication failures (OpenSSH/PAM/Windows event log),
+firewall posture, pending update/reboot markers, compromised-package advisories, Eva's
+security posture checks and Eva's own error/update logs, then turns it into deterministic
+fingerprinted findings. Sensors or logs that are unavailable or permission-denied are
+reported as evidence blind spots rather than silently treated as healthy. Log text is
+treated as untrusted data: output is sanitized and no command is derived from it.
+
+Exit codes: `0` clean or info-only, `1` actionable finding (warning/high/critical) or ledger
+write failure, `2` invalid arguments or unknown ledger fingerprint.
+
+| Option | Description |
+|--------|-------------|
+| `--json` | Emit machine-readable diagnosis or ledger output. |
+| `--since AGE` | Evidence window for time-stamped sources (`30m`, `1h`, `2d`, ...; default `24h`). |
+| `--remember` | Append this scan's findings to the active profile's diagnosis ledger. |
+| `--history` | Show recorded incidents for the active profile instead of scanning. |
+| `--resolve FINGERPRINT` | Mark an existing ledger incident resolved (optional `--note`). |
+| `--note TEXT` | Sanitized resolution note for `--resolve` (max 300 chars). |
+| `--limit N` | Maximum incidents shown by `--history` (default `20`). |
+
+The ledger is opt-in and profile-scoped at `$HERMES_HOME/state/diagnose-ledger.jsonl`. Repeated
+`--remember` runs aggregate per fingerprint, count observations and report open incidents no
+longer in the current scan as `not_observed` (they are never auto-resolved). A later
+observation reopens a resolved fingerprint. Inspection is read-only by default; the command
+changes no host state, services, packages or firewall rules. Use it with the bundled
+`self-healing` skill for the triage and repair workflow, and `host-administration` for
+approved OS maintenance.
 
 ## `eva cron`
 

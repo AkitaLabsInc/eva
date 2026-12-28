@@ -202,6 +202,12 @@ def _reg_host(sp, _p, h: CliHandlers) -> None:
     build_host_parser(sp, cmd_host=h.cmd_host)
 
 
+def _reg_diagnose(sp, _p, _h: CliHandlers) -> None:
+    from hermes_cli.subcommands.diagnose import build_diagnose_parser, cmd_diagnose_lazy
+
+    build_diagnose_parser(sp, cmd_diagnose=cmd_diagnose_lazy)
+
+
 def _reg_status(sp, _p, h: CliHandlers) -> None:
     from hermes_cli.subcommands.status import build_status_parser
 
@@ -524,6 +530,7 @@ SUBCOMMAND_ENTRIES: tuple[SubcommandEntry, ...] = (
     SubcommandEntry(("auth",), _reg_auth),
     SubcommandEntry(("status",), _reg_status),
     SubcommandEntry(("host",), _reg_host),
+    SubcommandEntry(("diagnose",), _reg_diagnose),
     SubcommandEntry(("pause", "resume"), _reg_pause),
     SubcommandEntry(("cron",), _reg_cron),
     SubcommandEntry(("webhook",), _reg_webhook),

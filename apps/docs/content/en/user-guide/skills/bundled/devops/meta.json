@@ -3,6 +3,7 @@
   "pages": [
     "devops-host-administration",
     "devops-host-awareness",
-    "devops-sdlc-review"
+    "devops-sdlc-review",
+    "devops-self-healing"
   ]
 }

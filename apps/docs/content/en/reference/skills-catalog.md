@@ -51,6 +51,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`host-administration`](../user-guide/skills/bundled/devops/devops-host-administration.md) | Maintain Linux, FreeBSD and NetBSD hosts safely. | `devops/host-administration` |
 | [`host-awareness`](../user-guide/skills/bundled/devops/devops-host-awareness.md) | Sense this machine's health as Eva's own body. | `devops/host-awareness` |
 | [`sdlc-review`](../user-guide/skills/bundled/devops/devops-sdlc-review.md) | Review Kanban handoffs and route verified outcomes. | `devops/sdlc-review` |
+| [`self-healing`](../user-guide/skills/bundled/devops/devops-self-healing.md) | Triage host logs and security signals, then heal safely. | `devops/self-healing` |
 
 ## email
 

@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [host, vitals, health, stability, security]
     category: devops
-    related_skills: [host-administration]
+    related_skills: [host-administration, self-healing]
     requires_toolsets: [terminal]
 ---
 
