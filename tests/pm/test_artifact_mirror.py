@@ -1,4 +1,4 @@
-"""PM installation and cross-target staging consume the public pinned mirror."""
+"""PM installation and cross-target staging use configured, checksum-pinned mirrors."""
 import contextlib
 import hashlib
 from http.server import HTTPServer
@@ -16,6 +16,15 @@ from pm.package import Package
 from pm.store import Store, current_target
 from tests.pm._range_server import RangeHandler, url
 from tests.pm._range_server import dl_server as dl_server  # noqa: PLC0414 -- the self-alias is load-bearing: it suppresses F811 for the pytest fixture parameter shadowing this import
+
+
+def test_default_pinned_download_stays_with_the_publisher(tmp_path):
+    from pm.artifact_mirror import pinned_source
+
+    publisher = "https://example.org/tools/archive.tar.gz"
+    source = pinned_source(publisher, tmp_path / "archive", hashlib.sha256(b"fixture").hexdigest())
+    assert source.url == publisher
+    assert source.fallbacks == ()
 
 
 @pytest.mark.parametrize("mode", ["install", "stage", "library"])

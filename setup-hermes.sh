@@ -124,11 +124,15 @@ else
   mkdir -p "$store"
   tmp="$(mktemp -d "$store/.bootstrap-XXXXXX")"; trap 'rm -rf "$tmp"' EXIT
   archive="$tmp/${url##*/}"
+  # curl has no idle timeout of its own, so a stalled transfer would hang here
+  # and never retry. Below 1 KiB/s for 30s, curl exits 28.
+  fetch_once() { curl -fsSL --connect-timeout 15 --speed-limit 1024 --speed-time 30 -o "$2" "$1"; }
   fetch_pinned() {
-    if curl -fsSL -o "$2" "$1"; then return 0; else _curl_status=$?; fi
+    if fetch_once "$1" "$2"; then return 0; else _curl_status=$?; fi
     case "$_curl_status" in 5|6|7|18|22|28|52|55|56) ;; *) return "$_curl_status" ;; esac
-    local mirror; mirror="$(mirror_url_for "$sha")" || return 1
-    curl -fsSL -o "$2" "$mirror" || return 1
+    local retry_url
+    retry_url="$(mirror_url_for "$sha")" || retry_url="$1"
+    fetch_once "$retry_url" "$2"
   }
   if ! fetch_pinned "$url" "$archive"; then
     _tried="$url"

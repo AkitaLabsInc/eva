@@ -6,6 +6,8 @@ import struct
 import subprocess
 import time
 import wave
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -33,10 +35,10 @@ def sample_wav(tmp_path):
 
 @pytest.fixture
 def temp_voice_dir(tmp_path, monkeypatch):
-    """Redirect _TEMP_DIR to a temporary path."""
+    """Redirect the recordings dir to a temporary path."""
     voice_dir = tmp_path / "hermes_voice"
     voice_dir.mkdir()
-    monkeypatch.setattr("speech.voice.mode._TEMP_DIR", str(voice_dir))
+    monkeypatch.setattr("speech.voice.mode._recordings_dir", lambda: voice_dir)
     return voice_dir
 
 
@@ -721,10 +723,44 @@ class TestMacOSAudioOutputPolicy:
 # cleanup_temp_recordings
 # ============================================================================
 
+class TestRecordingLocation:
+    def test_two_takes_in_one_second_have_separate_files(self, temp_voice_dir, monkeypatch):
+        from speech.voice import mode
+
+        monkeypatch.setattr(mode, "time", SimpleNamespace(strftime=lambda fmt: "20261228_120000"))
+        assert mode._new_recording_path("wav") != mode._new_recording_path("wav")
+
+    def test_recordings_land_under_hermes_home_even_when_tmpdir_points_elsewhere(self, tmp_path, monkeypatch):
+        import tempfile
+
+        from hermes_constants import get_hermes_home
+        from speech.voice.mode import _new_recording_path
+
+        shared_tmp = tmp_path / "shared-tmp"
+        shared_tmp.mkdir()
+        for var in ("TMPDIR", "TMP", "TEMP"):
+            monkeypatch.setenv(var, str(shared_tmp))
+        monkeypatch.setattr(tempfile, "tempdir", None)
+
+        recording = Path(_new_recording_path("wav"))
+
+        assert recording.parent.is_dir()
+        assert recording.resolve().is_relative_to(get_hermes_home().resolve())
+        assert not recording.resolve().is_relative_to(shared_tmp.resolve())
+
+
 class TestCleanupTempRecordings:
-    def test_old_files_deleted(self, temp_voice_dir):
+    def test_cleanup_leaves_an_unused_profile_untouched(self, tmp_path, monkeypatch):
+        from speech.voice import mode
+
+        monkeypatch.setattr(mode, "get_hermes_home", lambda: tmp_path)
+        assert mode.cleanup_temp_recordings() == 0
+        assert not (tmp_path / "cache").exists()
+
+    @pytest.mark.parametrize("ext", ["wav", "aac"])
+    def test_old_files_deleted(self, temp_voice_dir, ext):
         # Create an "old" file
-        old_file = temp_voice_dir / "recording_20240101_000000.wav"
+        old_file = temp_voice_dir / f"recording_20240101_000000.{ext}"
         old_file.write_bytes(b"\x00" * 100)
         # Set mtime to 2 hours ago
         old_mtime = time.time() - 7200
@@ -736,9 +772,10 @@ class TestCleanupTempRecordings:
         assert deleted == 1
         assert not old_file.exists()
 
-    def test_recent_files_preserved(self, temp_voice_dir):
+    @pytest.mark.parametrize("ext", ["wav", "aac"])
+    def test_recent_files_preserved(self, temp_voice_dir, ext):
         # Create a "recent" file
-        recent_file = temp_voice_dir / "recording_20260303_120000.wav"
+        recent_file = temp_voice_dir / f"recording_20260303_120000.{ext}"
         recent_file.write_bytes(b"\x00" * 100)
 
         from speech.voice.mode import cleanup_temp_recordings

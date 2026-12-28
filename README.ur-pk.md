@@ -14,6 +14,13 @@ Eva آپ کے کمپیوٹر پر کمانڈ چلاتی ہے، فائلیں سن
 
 سیٹ اپ میں پہلا انتخاب **OpenRouter** اور دوسرا **مقامی Ollama** ہے۔ OpenRouter ماڈل کی درخواستیں بیرونی سروس کو بھیجتا ہے۔ اپنے کمپیوٹر پر ماڈل چلانے کے لیے Ollama منتخب کریں۔
 
+## نئی سہولتیں
+
+- **[آواز](apps/docs/content/en/user-guide/features/voice-mode.md#desktop-voice-on-a-slow-connection)**۔ نیٹ ورک میں تاخیر ہو تو Eva پلے بیک کے لیے بفر کو ڈھالتی ہے۔ موافق ریموٹ گیٹ وے Opus استعمال کر سکتے ہیں۔ ہر پروفائل کی ریکارڈنگ الگ محفوظ ہوتی ہے۔
+- **[ریموٹ اسکرین](apps/docs/content/en/user-guide/desktop.md#bot-screen-on-a-slow-connection)**۔ گفتگو کے دوران تصویر کا معیار خود بخود بدلتا ہے۔ دونوں طرف سہولت موجود ہو تو H.264 استعمال ہو سکتا ہے۔
+- **[فائلوں کی منتقلی](apps/docs/content/en/user-guide/desktop.md#downloading-large-files-and-backups)**۔ ڈیسک ٹاپ ایپ ڈاؤن لوڈ کا صرف متاثرہ حصہ دوبارہ لے سکتی ہے۔ موافق گیٹ وے بیک اپ کے ہر حصے کی تصدیق اور Zstandard سے کمپریشن کر سکتے ہیں۔
+- **FreeBSD اور NetBSD**۔ ہر پروفائل کی الگ `rc.d` سروس بن سکتی ہے۔ پروفائل کا مالک اس کی حالت دیکھ سکتا ہے۔ BSD پر `eva desktop` براؤزر میں کام کی جگہ کھولتا ہے۔
+
 ## تنصیب
 
 FreeBSD اور NetBSD کے لیے [تنصیب کی ہدایات](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd) دیکھیں۔ ان میں ضروری پیکیج، `rc.d` کے ذریعے خودکار آغاز اور پورٹیبل انٹرفیس بنانے کا طریقہ شامل ہے۔

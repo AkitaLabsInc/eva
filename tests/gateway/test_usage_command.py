@@ -433,9 +433,10 @@ async def test_private_account_usage_withholds_account_detail_outside_a_private_
 
 @pytest.mark.asyncio
 async def test_private_account_usage_shows_owner_detail_and_marks_missing_data_unknown(monkeypatch, tmp_path):
-    runner, event, _, _ = _private_usage_runner(monkeypatch, tmp_path, "dm")
+    runner, event, fetched, _ = _private_usage_runner(monkeypatch, tmp_path, "dm")
     result = await runner._handle_usage_command(event())
-    assert "Plan: Plus (source: openai-codex)" in result and "Nous credits: $12.00" in result
+    assert fetched == ["openai-codex"]
+    assert "Plan: Plus (source: openai-codex)" in result and "Nous credits" not in result
     assert "RPM: 50/60" in result and "direct message" not in result
 
     runner, event, _, _ = _private_usage_runner(monkeypatch, tmp_path, "dm", snapshot=False)

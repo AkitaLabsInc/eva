@@ -96,6 +96,36 @@ async def test_session_stats_returns_the_same_dict(tmp_path, monkeypatch):
         await connection.close()
 
 
+@pytest.mark.asyncio
+async def test_usage_looks_up_only_the_active_provider(tmp_path, monkeypatch):
+    from gateway.session_controls import AuthorityConnection
+    from tests.gateway.test_surface_admission import _authority
+    from tui_gateway.contracts.registry import CANONICAL_METHODS
+
+    async def answer(event):
+        return 'ok'
+
+    calls = []
+    agent = _agent()
+    agent.provider = 'openrouter'
+    monkeypatch.setattr('agent.account_usage.account_limit_lines',
+                        lambda provider, **kw: calls.append(provider) or ['Daily allowance'])
+    monkeypatch.setattr('agent.account_usage_nous.nous_usage_view',
+                        lambda **kw: calls.append('nous') or (['Other account'], None))
+    authority = await _authority(tmp_path, monkeypatch, answer)
+    authority.runner._cached_agent_for = lambda route: agent
+    connection = AuthorityConnection(authority, object(), {'user_id': 'owner'})
+    try:
+        await connection.dispatch({'id': 1, 'method': 'session.resume', 'params': {'session_id': 's'}})
+        reply = await connection.dispatch({'id': 2, 'method': 'session.account_usage', 'params': {'session_id': 's'}})
+        result = CANONICAL_METHODS['session.account_usage'].result.model_validate(reply['result'])
+        assert calls == ['openrouter']
+        assert result.lines == ['Daily allowance']
+        assert not result.nous_route and not result.nous_lines and result.nous_usage is None
+    finally:
+        await connection.close()
+
+
 def test_completion_carries_main_tui_usage_from_the_turn_end_stats():
     """``message.complete.usage`` on a local-viewer turn is main's TUI ``Usage`` (``_get_usage``):
     context used/max/percent, ◷ latency, t/s, compressions — what the status bar paints."""

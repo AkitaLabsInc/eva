@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hermes Agent bootstrap: clone, acquire uv/Python, then hand the checkout to
+# Eva bootstrap: clone, acquire uv/Python, then hand the checkout to
 # the same completion an update runs -- command publication, product builds and
 # post-build maintenance -- so a fresh install and a finished update land in one
 # state. Heavy dependencies (tool binaries, browsers, node) are pm's job:
@@ -81,9 +81,9 @@ while [ $# -gt 0 ]; do
             echo "                  [--skip-browser] [--skip-computer-use]"
             echo "                  [--install-gateway-service | --no-gateway-service]"
             echo
-            echo "  --channel       stable (default): the latest published release, then release"
-            echo "                  to release. main: every commit. Also HERMES_INSTALL_CHANNEL;"
-            echo "                  an explicit choice is saved like 'eva update --set-channel'."
+            echo "  --channel       main follows Eva's main branch (default). stable selects"
+            echo "                  a published release. Also HERMES_INSTALL_CHANNEL."
+            echo "                  An explicit choice is saved like 'eva update --set-channel'."
             echo "  --skip-browser  Do not install the browser (Chromium). Alias: --no-playwright."
             echo "                  Remembered by later installs and 'eva update';"
             echo "                  undo with 'eva pm install chromium'."
@@ -307,32 +307,32 @@ uv_bootstrap_pin() {
     case "$1" in
         linux-x64)
             UV_PIN_URL="https://github.com/astral-sh/uv/releases/download/0.13.5/uv-x86_64-unknown-linux-gnu.tar.gz"
-            UV_PIN_MIRROR="https://hermes-assets.nousresearch.com/upstream/sha256/f68d291c75783122dad58ab77def0e13f3233f358731db5d6d7e8715603b928f"
+            UV_PIN_MIRROR=""
             UV_PIN_SHA256="f68d291c75783122dad58ab77def0e13f3233f358731db5d6d7e8715603b928f"
             ;;
         linux-arm64)
             UV_PIN_URL="https://github.com/astral-sh/uv/releases/download/0.13.5/uv-aarch64-unknown-linux-gnu.tar.gz"
-            UV_PIN_MIRROR="https://hermes-assets.nousresearch.com/upstream/sha256/4bb69cf95ed13f23713bb7bc09f241896ea0c75b7c557e615a20604b82f9c403"
+            UV_PIN_MIRROR=""
             UV_PIN_SHA256="4bb69cf95ed13f23713bb7bc09f241896ea0c75b7c557e615a20604b82f9c403"
             ;;
         linux-x64-musl)
             UV_PIN_URL="https://github.com/astral-sh/uv/releases/download/0.13.5/uv-x86_64-unknown-linux-musl.tar.gz"
-            UV_PIN_MIRROR="https://hermes-assets.nousresearch.com/upstream/sha256/57ef9d9ccb01fb1bd998df995b0dd221b52f7d7841fbea93f2d4463bf61fb7a9"
+            UV_PIN_MIRROR=""
             UV_PIN_SHA256="57ef9d9ccb01fb1bd998df995b0dd221b52f7d7841fbea93f2d4463bf61fb7a9"
             ;;
         linux-arm64-musl)
             UV_PIN_URL="https://github.com/astral-sh/uv/releases/download/0.13.5/uv-aarch64-unknown-linux-musl.tar.gz"
-            UV_PIN_MIRROR="https://hermes-assets.nousresearch.com/upstream/sha256/7906c79adb21c81abd559841ba76bb1d9af9d791acac7a041b2972e03ae16538"
+            UV_PIN_MIRROR=""
             UV_PIN_SHA256="7906c79adb21c81abd559841ba76bb1d9af9d791acac7a041b2972e03ae16538"
             ;;
         darwin-x64)
             UV_PIN_URL="https://github.com/astral-sh/uv/releases/download/0.13.5/uv-x86_64-apple-darwin.tar.gz"
-            UV_PIN_MIRROR="https://hermes-assets.nousresearch.com/upstream/sha256/b0f52b0e3945b4107d89024ea38e625683011fbfc05a0d98f9fa2d6dcee28c66"
+            UV_PIN_MIRROR=""
             UV_PIN_SHA256="b0f52b0e3945b4107d89024ea38e625683011fbfc05a0d98f9fa2d6dcee28c66"
             ;;
         darwin-arm64)
             UV_PIN_URL="https://github.com/astral-sh/uv/releases/download/0.13.5/uv-aarch64-apple-darwin.tar.gz"
-            UV_PIN_MIRROR="https://hermes-assets.nousresearch.com/upstream/sha256/743f85035a1996ecb350659e01cd9faea9709829be09b1b4b03c73eaf3c9cd73"
+            UV_PIN_MIRROR=""
             UV_PIN_SHA256="743f85035a1996ecb350659e01cd9faea9709829be09b1b4b03c73eaf3c9cd73"
             ;;
         *)
@@ -416,6 +416,13 @@ uv_bootstrap_target() {
     esac
 }
 
+# curl has no idle timeout of its own: a transfer that stalls mid-body waits
+# forever and never reaches the retry in ensure_uv. Below 1 KiB/s
+# for 30s counts as a stall, so curl exits 28 (a fallback status) instead.
+fetch_uv_archive() { # $1 = url, $2 = destination
+    curl -LsSf --connect-timeout 15 --speed-limit 1024 --speed-time 30 -o "$2" "$1"
+}
+
 # Provision uv for this host from the pinned pm/lock.json artifact. Stages
 # the EXACT artifact pm itself uses into the same store slot
 # (<store>/uv-<version>-<target>/, the store pm's store_root() resolves),
@@ -443,8 +450,8 @@ ensure_uv() {
         _tmp="$(mktemp -d 2>/dev/null || echo "/tmp/hermes-uv-bootstrap.$$")"
         mkdir -p "$_tmp"
         local _fetched_from="$UV_PIN_URL"
-        # Only network availability failures permit trying identical mirrored bytes.
-        if curl -LsSf "$UV_PIN_URL" -o "$_tmp/uv.tar.gz"; then
+        # Only retry availability failures. A digest mismatch is final.
+        if fetch_uv_archive "$UV_PIN_URL" "$_tmp/uv.tar.gz"; then
             :
         else
             local _curl_status=$?
@@ -452,11 +459,10 @@ ensure_uv() {
                 5|6|7|18|22|28|52|55|56) ;;
                 *) rm -rf "$_tmp"; fail "failed to download pinned uv from $UV_PIN_URL (curl $_curl_status)" download_failed ;;
             esac
-            if [ -n "${UV_PIN_MIRROR:-}" ] && curl -LsSf "$UV_PIN_MIRROR" -o "$_tmp/uv.tar.gz"; then
-                _fetched_from="$UV_PIN_MIRROR"
-            else
+            _fetched_from="${UV_PIN_MIRROR:-$UV_PIN_URL}"
+            if ! fetch_uv_archive "$_fetched_from" "$_tmp/uv.tar.gz"; then
                 rm -rf "$_tmp"
-                fail "failed to download pinned uv from $UV_PIN_URL or ${UV_PIN_MIRROR:-no mirror}" download_failed
+                fail "failed to download pinned uv from $UV_PIN_URL${UV_PIN_MIRROR:+ or $UV_PIN_MIRROR}" download_failed
             fi
         fi
         local _digest
@@ -721,8 +727,8 @@ chosen_channel() {
         }' "$config" | grep -E '^[a-z0-9]+(-[a-z0-9]+)*$' || :
 }
 
-# Forks and mirrors publish no official releases; they keep following their branch, as
-# hermes_cli.update_channel.default_channel decides.
+# Only the legacy upstream defaults to stable. Eva and other forks follow main
+# unless a channel was chosen, matching hermes_cli.update_channel.default_channel.
 is_official_repo() {
     printf '%s' "$1" | tr '[:upper:]' '[:lower:]' \
         | grep -Eq '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)nousresearch/hermes-agent(\.git)?/?$'
@@ -733,14 +739,18 @@ is_official_repo() {
 # origin's highest vX.Y.Z tag (final tags are pushed by the publication run) when github.com's web
 # endpoints are unreachable but git is not. $1 is the origin URL. Prints nothing when none answers.
 latest_stable_release() {
-    local tag
-    tag="$(curl -fsSL --connect-timeout 5 --max-time 20 -H 'Accept: application/vnd.github+json' \
-        https://api.github.com/repos/NousResearch/hermes-agent/releases/latest 2>/dev/null \
-        | sed -n 's/^[[:space:]]*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
-    if ! valid_stable_tag "$tag"; then
-        tag="$(curl -fsSI --connect-timeout 5 --max-time 20 \
-            https://github.com/NousResearch/hermes-agent/releases/latest 2>/dev/null \
-            | tr -d '\r' | sed -n 's#^[Ll]ocation:.*/releases/tag/\([^/]*\)$#\1#p' | tail -n 1)"
+    local tag="" origin="${1%/}" repository
+    # An explicit stable channel follows this origin. Local and non-GitHub mirrors use Git below.
+    if [[ "${origin%.git}" =~ ^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)([a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+)$ ]]; then
+        repository="${BASH_REMATCH[2]}"
+        tag="$(curl -fsSL --connect-timeout 5 --max-time 20 -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/$repository/releases/latest" 2>/dev/null \
+            | sed -n 's/^[[:space:]]*"tag_name":[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
+        if ! valid_stable_tag "$tag"; then
+            tag="$(curl -fsSI --connect-timeout 5 --max-time 20 \
+                "https://github.com/$repository/releases/latest" 2>/dev/null \
+                | tr -d '\r' | sed -n 's#^[Ll]ocation:.*/releases/tag/\([^/]*\)$#\1#p' | tail -n 1)"
+        fi
     fi
     if ! valid_stable_tag "$tag"; then
         tag="$(git ls-remote --tags --refs "$1" 'refs/tags/v*' 2>/dev/null | sed 's#.*refs/tags/##' \

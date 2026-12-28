@@ -66,8 +66,7 @@ def _run(tmp_path, monkeypatch, capsys, argv, previous_owner):
                         "_run_systemctl": lambda args, **k: subprocess.CompletedProcess(args, 0, "", "")}.items():
         monkeypatch.setattr(gw, name, value, raising=False)
     parser = argparse.ArgumentParser()
-    build_gateway_parser(parser.add_subparsers(), cmd_gateway=cmd_gateway, cmd_proxy=print,
-                         cmd_gateway_enroll=print)
+    build_gateway_parser(parser.add_subparsers(), cmd_gateway=cmd_gateway, cmd_proxy=print)
     args = parser.parse_args(["gateway", *argv])
     if previous_owner:
         _hold_previous_owner(monkeypatch)

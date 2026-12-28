@@ -4,6 +4,7 @@ management, TTS/STT wiring, barge-in and the full-duplex listener."""
 import json
 import queue
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -258,12 +259,34 @@ class TestDisableVoiceModeReal:
 class TestVoiceSpeakResponseReal:
     """Tests _voice_speak_response with real CLI instance."""
 
+    def test_speech_worker_uses_the_calling_profile(self, tmp_path, monkeypatch):
+        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from tools import tts_tool
+
+        cli = _make_voice_cli(_voice_tts=True)
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path / "launch"))
+        active = tmp_path / "active"
+        paths = []
+
+        def synthesize(**kwargs):
+            paths.append(Path(kwargs["output_path"]))
+            return json.dumps({"success": True})
+
+        monkeypatch.setattr(tts_tool, "text_to_speech_tool", synthesize)
+        token = set_hermes_home_override(active)
+        try:
+            cli._voice_speak_response_async("Hello")
+            assert cli._voice_tts_done.wait(10)
+        finally:
+            reset_hermes_home_override(token)
+        assert len(paths) == 1 and paths[0].is_relative_to(active)
+
     def test_async_scheduling_clears_done_before_thread_start(self):
         cli = _make_voice_cli(_voice_tts=True)
         starts = []
 
         class FakeThread:
-            def __init__(self, target=None, args=(), daemon=None):
+            def __init__(self, target=None, args=(), daemon=None, **_kwargs):
                 self.target = target
                 self.args = args
                 self.daemon = daemon

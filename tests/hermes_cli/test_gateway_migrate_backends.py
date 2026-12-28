@@ -466,8 +466,7 @@ def test_migrate_help_and_machine_compatibility(capsys):
     from hermes_cli.subcommands.gateway import build_gateway_parser
     parser = argparse.ArgumentParser()
     noop = lambda args: None
-    build_gateway_parser(parser.add_subparsers(dest="command"), cmd_gateway=noop, cmd_proxy=noop,
-                         cmd_gateway_enroll=noop)
+    build_gateway_parser(parser.add_subparsers(dest="command"), cmd_gateway=noop, cmd_proxy=noop)
     args = parser.parse_args(["gateway", "migrate", "--backends", "--dry-run", "--json"])
     assert (args.backends, args.dry_run, args.json) == (True, True, True)
     base = ["gateway", "migrate"]

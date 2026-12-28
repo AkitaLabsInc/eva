@@ -14,6 +14,13 @@ Eva 可以在主机上执行命令、管理文件、安排定时任务。终端�
 
 设置向导首先提供 **OpenRouter**，其次是**本地 Ollama**。OpenRouter 会将模型请求发送到外部服务。如果希望在本机完成推理，请选择 Ollama 和已安装的模型。
 
+## 新功能
+
+- **[语音](apps/docs/content/en/user-guide/features/voice-mode.md#desktop-voice-on-a-slow-connection)**。网络延迟时，Eva 会调整播放缓冲。兼容的远程网关可以使用 Opus。录音按当前配置文件分别保存。
+- **[远程画面](apps/docs/content/en/user-guide/desktop.md#bot-screen-on-a-slow-connection)**。语音通话时，查看器会自动调整画质。两端都支持时可使用 H.264。
+- **[文件传输](apps/docs/content/en/user-guide/desktop.md#downloading-large-files-and-backups)**。原生桌面客户端可以只重试下载中断的部分。兼容的网关之间传输备份时支持分块校验和 Zstandard 压缩。
+- **FreeBSD 和 NetBSD**。每个配置文件可以单独注册 `rc.d` 服务，配置文件所有者可查看服务状态。在 BSD 上，`eva desktop` 会打开浏览器工作区。
+
 ## 安装
 
 FreeBSD 和 NetBSD 用户请先阅读 [BSD 原生安装指南](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)，了解系统依赖、`rc.d` 开机启动和可移植界面的构建方法。

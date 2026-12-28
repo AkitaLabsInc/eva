@@ -260,10 +260,15 @@ app included, already has it. Where PM has no Chromium build (Android/Termux,
 musl Linux), Eva uses a system `chromium` on `PATH` instead.
 Other optional tools use their feature-specific installation paths.
 
-A new install lands on the latest stable release, the channel `eva update`
-follows from then on (see [Updating](./updating.md)). To install the tip of
-`main` instead, pass `--channel main` on POSIX or `-Channel main` on Windows
-(or set `HERMES_INSTALL_CHANNEL=main` first, for the one-liners).
+Eva source installs follow `main` in `sh4un-dot-com/hermes-agent` by default.
+For releases only, pass `--channel stable` to the shell installer or `-Channel stable`
+to PowerShell. The installer looks for a release in the repository you chose.
+See [Updating](./updating.md) for channel changes and rollback behavior.
+
+If a pinned `uv` download stalls below 1 KiB/s for 30 seconds, the shell
+installer retries once from the original publisher. A build with a configured
+[artifact mirror](../reference/package-management.md#binary-downloads) retries there.
+A checksum mismatch stops the install immediately.
 
 To leave the browser tools out, pass `--skip-browser` on POSIX or `-SkipBrowser`
 on Windows; for the computer-use driver, `--skip-computer-use` /

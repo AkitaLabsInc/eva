@@ -87,7 +87,7 @@ def test_desktop_rollback_ensure_refuses_an_incompatible_replacement_without_sto
     from hermes_cli.subcommands.gateway import build_gateway_parser
 
     parser = argparse.ArgumentParser()
-    build_gateway_parser(parser.add_subparsers(), cmd_gateway=print, cmd_proxy=print, cmd_gateway_enroll=print)
+    build_gateway_parser(parser.add_subparsers(), cmd_gateway=print, cmd_proxy=print)
     args = parser.parse_args(["gateway", "ensure", "--json", "--no-replace"])
     monkeypatch.setenv("HERMES_HOME", str(home))
     _script(monkeypatch, [GatewayDiscovery("incompatible", reason_code="runtime_protocol"), _ready(home)])

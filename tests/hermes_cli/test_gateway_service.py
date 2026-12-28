@@ -2798,9 +2798,8 @@ class TestUnitAnchoredServiceIdentity:
         root_home.mkdir(parents=True)
         unit_dir = tmp_path / "systemd"
         unit_dir.mkdir()
-        (unit_dir / f"{gateway_cli._SERVICE_BASE}.service").write_text(
-            f'[Service]\nEnvironment="HERMES_HOME={alice_home}"\n', encoding="utf-8"
-        )
+        unit = unit_dir / f"{gateway_cli._SERVICE_BASE}.service"
+        unit.write_text(f'[Service]\nEnvironment="HERMES_HOME={alice_home}"\n', encoding="utf-8")
         monkeypatch.setattr(gateway_cli, "_SYSTEM_UNIT_DIR", unit_dir)
         monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: root_home)
         monkeypatch.setenv("HERMES_HOME", str(bob_home))
@@ -2850,8 +2849,7 @@ class TestUnitAnchoredServiceIdentity:
 
     @pytest.mark.platforms("linux")
     def test_real_unit_sync_keeps_the_name_it_validated(self, tmp_path, monkeypatch):
-        """Drive the production sync instead of simulating the adoption with setenv: the name resolved
-        before ``_sync_hermes_home_from_systemd_unit()`` must survive the mutation it performs."""
+        """Adopting a system unit's home must preserve the service name already validated."""
         alice_home = tmp_path / "alice" / ".hermes"
         alice_home.mkdir(parents=True)
         root_home = tmp_path / "root" / ".hermes"
@@ -2863,10 +2861,12 @@ class TestUnitAnchoredServiceIdentity:
         )
         monkeypatch.setattr(gateway_cli, "_SYSTEM_UNIT_DIR", unit_dir)
         monkeypatch.setattr(os, "geteuid", lambda: 0)
-        monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: root_home)
+        monkeypatch.setenv("HOME", str(root_home.parent))
+        monkeypatch.setattr(hermes_constants, "_account_home", lambda: root_home.parent)
         monkeypatch.delenv("HERMES_HOME", raising=False)
 
         pre_sync_name = gateway_cli.get_service_name()
+        assert pre_sync_name == gateway_cli._SERVICE_BASE
         gateway_cli._sync_hermes_home_from_systemd_unit(system=True)
 
         assert os.environ["HERMES_HOME"] == str(alice_home)  # the sync really ran

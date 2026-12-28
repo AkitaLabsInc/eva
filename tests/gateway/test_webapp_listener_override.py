@@ -105,8 +105,7 @@ def test_cli_gateway_run_parses_listen_and_rejects_malformed_value(monkeypatch, 
 
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command")
-    build_gateway_parser(sub, cmd_gateway=gw.gateway_command, cmd_proxy=lambda _a: None,
-                         cmd_gateway_enroll=lambda _a: None)
+    build_gateway_parser(sub, cmd_gateway=gw.gateway_command, cmd_proxy=lambda _a: None)
 
     args = parser.parse_args(["gateway", "run", "--listen", "[::1]:9119"])
     assert args.listen == "[::1]:9119"

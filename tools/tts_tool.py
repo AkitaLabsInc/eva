@@ -20,11 +20,11 @@ import re
 import tempfile
 import uuid
 from pathlib import Path
-from typing import Callable, Dict, Any, List, Optional
+from typing import Callable, Dict, Any, List, Literal, Optional
 
 import copy
 
-from agent.file_safety import get_write_denied_error, is_write_approval_required
+from agent.file_safety import get_safe_write_roots, get_write_denied_error, is_write_approval_required
 from hermes_constants import get_hermes_dir
 
 logger = logging.getLogger(__name__)
@@ -139,6 +139,17 @@ def _default_output_dir() -> str:
     launch HERMES_HOME and later scope requests to another profile via
     ``hermes_constants.set_hermes_home_override()`` (#98749)."""
     return str(get_hermes_dir("cache/audio", "audio_cache"))
+
+
+def tts_scratch_path(ext: Literal["mp3", "ogg"]) -> str:
+    """Give each automatic reply its own file, even when two players overlap."""
+    scratch = Path(_default_output_dir())
+    roots = get_safe_write_roots()
+    if roots and not any(scratch.resolve().is_relative_to(root) for root in roots):
+        # A host can limit synthesis to a volume outside the profile.
+        scratch = Path(min(roots)) / "cache" / "hermes_voice"
+    scratch.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return str(scratch / f"tts_reply_{uuid.uuid4().hex}.{ext}")
 
 
 def _load_tts_config() -> dict[str, Any]:

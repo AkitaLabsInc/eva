@@ -295,7 +295,7 @@ External executables remain outside PM's hash and signature guarantees.
 Lazy installation obeys PM policy. Explicit install commands check
 and repair managed entries, including requests with `--force`.
 
-## Developer workflow [#developer-workflow]
+## Developer workflow
 
 Activation asks PM to prepare or sync the toolchain for a source checkout, then
 makes it available in the shell. It does not select your editor's Python
@@ -762,6 +762,22 @@ other permanent failures. A successful probe followed by a range GET 403 or 404
 retains the CDN fallback: one serial attempt at the missing ranges. Extraction,
 verification and publication are not repeated. Python and JavaScript package
 requests remain under uv and pnpm's own retry policies.
+
+## Binary downloads
+
+Eva fetches pinned binaries from their publishers by default. The shell installers
+retry once after a network interruption. A checksum mismatch stops installation.
+
+For a self-hosted binary mirror, set `origin` in `pm/artifact-mirror.json` to
+your HTTPS origin without a trailing slash. Keep copies of the original archives
+under `upstream/sha256/<lowercase SHA-256 digest>`. Run
+`python3 scripts/gen-bootstrap-pins.py` before distributing the standalone
+installers so they include that mirror. Leave `origin` empty for publisher-only
+downloads. The mirror does not change the checksums in `pm/lock.json`.
+
+Signed Windows tools have separate checksums and use the `signed_origin`
+distribution endpoint. Changing the fallback for unsigned downloads leaves
+those signed packages intact.
 
 ## Release age and package mirrors
 

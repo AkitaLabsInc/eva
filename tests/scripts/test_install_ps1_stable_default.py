@@ -1,8 +1,6 @@
-"""install.ps1 lands a new or rerun official install on the latest stable release.
+"""Eva tracks main by default. Explicit stable installs use the selected repository.
 
-The Windows twin of test_install_sh_stable_default: real Windows PowerShell runs
-Stage-Repository against a local origin the official URL is redirected to, with the
-release lookup and the pinned-Git download stubbed (the runner's git serves).
+The legacy upstream tracks stable by default. Git and release API calls stay local.
 """
 from pathlib import Path
 import os
@@ -13,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 OFFICIAL = "https://github.com/NousResearch/hermes-agent.git"
+EVA_ORIGIN = "https://github.com/sh4un-dot-com/hermes-agent.git"
 
 pytestmark = pytest.mark.platforms("windows")
 
@@ -25,7 +24,10 @@ def _git(cwd, *args, env=None):
     ).stdout.strip()
 
 
+@pytest.mark.parametrize("use_eva", [True, False], ids=["eva", "upstream"])
 @pytest.mark.parametrize("side,start,channel,tagged,lands", [
+    (False, None, "stable", True, "release"),
+    (False, None, "stable", False, None),
     (False, None, "", True, "release"),        # fresh install: the release, not main's tip
     (False, None, "main", True, "tip"),        # explicit opt-out: main's tip
     (False, "before", "", True, "release"),    # rerun behind the release: moves forward to it
@@ -38,10 +40,11 @@ def _git(cwd, *args, env=None):
     (True, "tip", "stable", True, "tip"),
     (True, "before", "", True, "release"),
 ])
-def test_install_ps1_lands_on_the_latest_stable_release(tmp_path, side, start, channel, tagged, lands):
+def test_install_ps1_lands_on_the_latest_stable_release(tmp_path, use_eva, side, start, channel, tagged, lands):
     powershell = shutil.which("powershell")
     if not powershell:
         pytest.skip("Windows PowerShell is required")
+    url = EVA_ORIGIN if use_eva else OFFICIAL
     origin, home = tmp_path / "origin", tmp_path / "home"
     install = home / "hermes-agent"
     origin.mkdir()
@@ -58,17 +61,27 @@ def test_install_ps1_lands_on_the_latest_stable_release(tmp_path, side, start, c
     _git(origin, "commit", "-q", "--allow-empty", "-m", "newer")
     commits["tip"] = _git(origin, "rev-parse", "HEAD")
     gitconfig = tmp_path / "gitconfig"
-    gitconfig.write_text(f'[url "{origin.as_uri()}"]\n  insteadOf = {OFFICIAL}\n', encoding="utf-8")
+    gitconfig.write_text(f'[url "{origin.as_uri()}"]\n  insteadOf = {url}\n', encoding="utf-8")
     env = {**os.environ, "GIT_CONFIG_GLOBAL": str(gitconfig), "NO_COLOR": "1"}
     env.pop("HERMES_INSTALL_CHANNEL", None)
+    env["GIT_ALLOW_PROTOCOL"] = "file"
+    if use_eva:
+        env.pop("HERMES_REPO_URL", None)
+        if not channel:
+            lands = "tip"
+    else:
+        env["HERMES_REPO_URL"] = url
     if start:
-        _git(tmp_path, "clone", "-q", OFFICIAL, str(install), env=env)
+        _git(tmp_path, "clone", "-q", url, str(install), env=env)
         _git(install, "checkout", "-q", "--detach", commits[start], env=env)
     wrapper = tmp_path / "stage.ps1"
     wrapper.write_text(
         f". '{ROOT / 'scripts' / 'install.ps1'}' -InstallDir '{install}' -HermesHome '{home}' -Channel '{channel}'\n"
         "function Ensure-Git { return $true }\n"
-        "function Get-LatestStableRelease { return 'v1.2.3' }\n"
+        "function Invoke-RestMethod { param($Uri, $Headers, $TimeoutSec)\n"
+        "  [IO.File]::AppendAllText((Join-Path $PSScriptRoot 'requests'), $Uri)\n"
+        "  return @{tag_name = 'v1.2.3'}\n"
+        "}\n"
         "Stage-Repository\n", encoding="utf-8")
 
     result = subprocess.run(
@@ -77,6 +90,12 @@ def test_install_ps1_lands_on_the_latest_stable_release(tmp_path, side, start, c
         stdin=subprocess.DEVNULL, timeout=300, env=env,
     )
 
+    requests = tmp_path / "requests"
+    if channel == "main" or (use_eva and not channel):
+        assert not requests.exists()
+    else:
+        slug = url.removeprefix("https://github.com/").removesuffix(".git")
+        assert requests.read_text(encoding="utf-8") == f"https://api.github.com/repos/{slug}/releases/latest"
     if lands is None:
         assert result.returncode != 0 and not install.exists(), result.stdout + result.stderr
         return

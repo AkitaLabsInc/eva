@@ -1,4 +1,4 @@
-"""Public, content-addressed copies of reviewed binary inputs."""
+"""Optional content-addressed mirrors and signed Windows binary inputs."""
 from __future__ import annotations
 
 import json
@@ -11,9 +11,10 @@ from pm.index_config import npm_registry, npm_registry_url
 
 _LAYOUT = json.loads(Path(__file__).with_name("artifact-mirror.json").read_text(encoding="utf-8-sig"))
 KEY_PREFIX = _LAYOUT["prefix"]
-PUBLIC_PREFIX = _LAYOUT["origin"] + "/" + KEY_PREFIX
+PUBLIC_PREFIX = _LAYOUT["origin"] + "/" + KEY_PREFIX if _LAYOUT["origin"] else ""
 SIGNED_KEY_PREFIX = _LAYOUT.get("signed_prefix", "signed/sha256/")
-SIGNED_PUBLIC_PREFIX = _LAYOUT["origin"] + "/" + SIGNED_KEY_PREFIX
+# The signed Windows distribution has its own digests and cannot use the unsigned originals.
+SIGNED_PUBLIC_PREFIX = _LAYOUT.get("signed_origin", _LAYOUT["origin"]) + "/" + SIGNED_KEY_PREFIX
 SIGNED_ARTIFACTS_PATH = Path(__file__).with_name("signed-artifacts.json")
 SIGNED_ARTIFACTS_SCHEMA = 1
 _SHA256_RE = re.compile(r"[a-f0-9]{64}")
@@ -30,7 +31,8 @@ def object_key(sha256: str) -> str:
 
 
 def mirror_url(sha256: str) -> str:
-    return PUBLIC_PREFIX + _require_sha256(sha256)
+    digest = _require_sha256(sha256)
+    return PUBLIC_PREFIX + digest if PUBLIC_PREFIX else ""
 
 
 def signed_object_key(sha256: str) -> str:
@@ -64,7 +66,7 @@ def pinned_source(url: str, dest: Path, sha256: str) -> Source:
     mirrored = npm_registry_url(url, os.environ)
     # A LAN registry is often plain http (#150032). Only its rewritten URL may use it.
     registry = npm_registry(os.environ) if mirrored != url else ""
-    return Source(mirrored, dest, sha256, fallbacks=() if mirrored == archive else (archive,),
+    return Source(mirrored, dest, sha256, fallbacks=(archive,) if archive and mirrored != archive else (),
                   http_mirror=registry if registry.startswith("http://") else "")
 
 

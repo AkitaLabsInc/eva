@@ -1300,7 +1300,8 @@ cronjob_manage(
 
 **How it works:**
 
-- When Job 2 fires, Eva reads Job 1's most recent output from `~/.hermes/cron/output/{job1_id}/*.md`
+- When Job 2 fires, Eva looks for Job 1's latest usable answer in the profile's `cron/output/{job1_id}/` directory.
+- A blank reply, a silent run or the archived placeholder `(No response generated)` sends Eva back to an older answer. If none is available, Job 2 runs without that context.
 - That output is prepended to Job 2's prompt automatically
 - Job 2 doesn't need to hardcode "read this file" — it receives the content as context
 - The chain can be any length: Job 1 → Job 2 → Job 3 → ...

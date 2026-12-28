@@ -93,7 +93,7 @@ def _cli(*argv: str) -> None:
     """``eva gateway <argv>`` through the registered parser and handler."""
     parser = argparse.ArgumentParser()
     build_gateway_parser(parser.add_subparsers(), cmd_gateway=gw.gateway_command,
-                         cmd_proxy=gw.gateway_command, cmd_gateway_enroll=gw.gateway_command)
+                         cmd_proxy=gw.gateway_command)
     args = parser.parse_args(["gateway", *argv])
     args.func(args)
 
@@ -1739,7 +1739,7 @@ def test_an_unknown_installed_account_fails_install_and_names_a_repair_that_work
     assert unit.read_text() == before
     assert "definition updated" not in out and not any(a[:1] == ["enable"] for a in systemctl)
     command = shlex.split(out.split("\n  sudo ", 1)[1].splitlines()[0])
-    assert command[:3] == ["hermes", "gateway", "install"] and "--force" in command
+    assert command[:3] == ["eva", "gateway", "install"] and "--force" in command
 
     _cli(*command[2:], "--no-start-now")
 

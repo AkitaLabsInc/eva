@@ -10,11 +10,11 @@ from __future__ import annotations
 import json
 import os
 import re
-import tempfile
 import threading
 import time
 
 from agent.i18n import t
+from agent.memory_provider import spawn_context_thread
 from hermes_constants import is_termux as _is_termux_environment
 from typing import Any, Optional
 
@@ -148,7 +148,7 @@ class CLIVoiceMixin:
                     break
                 self._voice_invalidate()
                 time.sleep(0.15)
-        threading.Thread(target=_refresh_level, daemon=True).start()
+        spawn_context_thread(_refresh_level, name="voice-meter").start()
 
     def _voice_beep(self, *, frequency: int, count: int) -> None:
         """Play a record start/stop beep when enabled; never raises."""
@@ -186,7 +186,7 @@ class CLIVoiceMixin:
                 self._voice_invalidate()
             except Exception as e:
                 _cprint(f"{_DIM}{t('cli.voice.autorestart_failed', error=e)}{_RST}")
-        threading.Thread(target=_restart_recording, daemon=True).start()
+        spawn_context_thread(_restart_recording, name="voice-restart").start()
 
     def _voice_on_live_partial(self, text: str) -> None:
         """Live STT partial (``stt.streaming``): shown in the input placeholder while recording."""
@@ -292,11 +292,11 @@ class CLIVoiceMixin:
         if not self._voice_tts or not text:
             return
         self._voice_tts_done.clear()
-        threading.Thread(target=self._voice_speak_response, args=(text,), daemon=True).start()
+        spawn_context_thread(self._voice_speak_response, name="voice-reply", args=(text,)).start()
         # Barge-in safety net for speak calls outside a chat turn (the agent-turn listener
         # armed in chat() normally covers playback); idempotent via _voice_fd_active.
         if self._voice_continuous:
-            threading.Thread(target=self._voice_full_duplex_listener, daemon=True).start()
+            spawn_context_thread(self._voice_full_duplex_listener, name="voice-listener").start()
 
     def _voice_speak_response(self, text: str):
         """Speak the agent's response aloud using TTS (runs in background thread)."""
@@ -305,7 +305,7 @@ class CLIVoiceMixin:
             return
         self._voice_tts_done.clear()
         try:
-            from tools.tts_tool import text_to_speech_tool
+            from tools.tts_tool import text_to_speech_tool, tts_scratch_path
             from speech.voice.mode import play_audio_file
             # Shared cleaner strips markdown/emoji/⋗ blocks/verifier footer; the TTS tool owns
             # provider request limits and long-form chunking.
@@ -330,9 +330,7 @@ class CLIVoiceMixin:
             self._voice_last_tts_text = tts_text
             # MP3 for CLI playback (afplay doesn't handle OGG well); the TTS tool may
             # auto-convert MP3->OGG but the original MP3 remains.
-            out_dir = os.path.join(tempfile.gettempdir(), "hermes_voice")
-            os.makedirs(out_dir, exist_ok=True)
-            mp3_path = os.path.join(out_dir, f"tts_{time.strftime('%Y%m%d_%H%M%S')}.mp3")
+            mp3_path = tts_scratch_path("mp3")
 
             raw_result = text_to_speech_tool(text=tts_text, output_path=mp3_path)
             try:
@@ -608,7 +606,7 @@ class CLIVoiceMixin:
                     rec.shutdown()
                 except Exception:
                     pass
-            threading.Thread(target=_bg_shutdown, daemon=True).start()
+            spawn_context_thread(_bg_shutdown, name="voice-shutdown").start()
             self._voice_recorder = None
         # Stop any active TTS playback (file player + streaming pipeline)
         try:
@@ -795,7 +793,7 @@ class CLIVoiceMixin:
             finally:
                 self._wake_watchdog_started = False
 
-        threading.Thread(target=_loop, daemon=True, name="wake-watchdog").start()
+        spawn_context_thread(_loop, name="wake-watchdog").start()
 
     def _show_wake_word_status(self):
         """Show current wake-word listener status."""
@@ -842,7 +840,7 @@ class CLIVoiceMixin:
             except Exception as e:
                 logger.debug("voice: tts lease active=%s failed: %s", active, e)
 
-        threading.Thread(target=_run, name="tts-lease-cli", daemon=True).start()
+        spawn_context_thread(_run, name="tts-lease-cli").start()
 
     def _toggle_voice_tts(self):
         """Toggle TTS output for voice mode."""

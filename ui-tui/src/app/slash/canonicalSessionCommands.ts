@@ -236,14 +236,10 @@ interface CommittedResult {
 
 const NO_ROUTE: SessionAccountUsage = { lines: [], nous_lines: [], nous_route: false }
 
-/** `/usage`: main's session totals panel. The owner's `session.stats` is the same session-cumulative
- * dict its `session.usage` ticks carry (`gateway/session_usage.py`), mapped onto main's `Usage` shape
- * and rendered as the classic CLI's `/usage` is (Usage panel, or "no API calls yet", then the provider
- * plan limits and the Nous section from `session.account_usage`, then the plan CTA on a Nous route). */
+// Fetch provider limits in parallel so a slow or unavailable account never blocks session totals.
 export function canonicalUsage(ctx: SlashRunCtx) {
   const sid = ctx.sid!
 
-  // A failed read says nothing about the route, so it shows no plan bars and no Nous CTA.
   const limits = ctx.gateway.gw
     .request<SessionAccountUsage>('session.account_usage', { session_id: sid })
     .catch((): SessionAccountUsage => NO_ROUTE)
@@ -270,13 +266,8 @@ export function canonicalUsage(ctx: SlashRunCtx) {
         return
       }
 
-      // The route's provider limits, then the Nous section (signed in only; its own heading off a Nous route).
-      for (const line of [...(account.lines ?? []), ...(account.nous_lines ?? [])]) {
+      for (const line of account.lines ?? []) {
         ctx.transcript.sys(line)
-      }
-
-      if (account.nous_route) {
-        ctx.transcript.sys(t('slashCmd.session.usage.cta'))
       }
     })
     .catch(ctx.guardedErr)

@@ -57,7 +57,7 @@ def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
 @pytest.fixture
 def checkout_env(tmp_path, monkeypatch):
     import hermes_constants
-    from hermes_cli import github_api, source_check, source_releases
+    from hermes_cli import github_api, source_check
 
     fake_home = tmp_path / "userhome"
     root = fake_home / ".hermes"
@@ -129,7 +129,6 @@ def checkout_env(tmp_path, monkeypatch):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    monkeypatch.setattr(source_releases, "_PUBLIC_BASE", f"http://127.0.0.1:{server.server_port}")
     original = urllib.request.urlopen
 
     def local_open(request, *args, **kwargs):

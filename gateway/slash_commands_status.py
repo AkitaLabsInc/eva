@@ -799,22 +799,19 @@ class GatewayStatusCommandsMixin:
         if withheld:
             if wants_reset:
                 return t("gateway.usage.private_only", command="/usage")
-            account_lines, credits_lines = [], [t("gateway.usage.private_only", command="/usage")]
+            account_lines = [t("gateway.usage.private_only", command="/usage")]
         else:
-            blocks = await self._usage_account_blocks(source, session_key, agent, args if wants_reset else None,
-                                                      mark_unknown=view is _AccountView.OWNER)
-            if isinstance(blocks, str):
-                return blocks
-            account_lines, credits_lines = blocks
+            account_lines = await self._usage_account_lines(
+                source, session_key, agent, args if wants_reset else None, mark_unknown=view is _AccountView.OWNER,
+            )
+            if isinstance(account_lines, str):
+                return account_lines
 
-        def _with_account_blocks(lines: list[str]) -> str:
-            # Each block is preceded by a blank divider only when something precedes it.
-            for block in (account_lines, credits_lines):
-                if block:
-                    if lines:
-                        lines.append("")
-                    lines.extend(block)
-            return "\n".join(lines)
+        def _with_account_lines(lines: list[str]) -> str:
+            if lines and account_lines:
+                lines.append("")
+            return "\n".join([*lines, *account_lines])
+
         if agent and hasattr(agent, "session_total_tokens") and agent.session_api_calls > 0:
             lines = _usage_agent_stats_lines(agent, include_rate_limits=not withheld)
             # Per-category breakdown (chars/4 estimate, same engine as the desktop popover): prompt
@@ -822,7 +819,7 @@ class GatewayStatusCommandsMixin:
             breakdown_lines = await asyncio.to_thread(self._context_breakdown_lines, agent, source)
             if breakdown_lines:
                 lines += [""] + breakdown_lines
-            return _with_account_blocks(lines)
+            return _with_account_lines(lines)
 
         # No agent at all -- rough count from session history
         session_entry = await self.async_session_store.get_or_create_session(source)
@@ -832,18 +829,18 @@ class GatewayStatusCommandsMixin:
             return history_unreadable()
         if history:
             approx, count = _transcript_estimate(history)
-            return _with_account_blocks([
+            return _with_account_lines([
                 t("gateway.usage.header_session_info"),
                 t("gateway.usage.label_messages", count=count),
                 t("gateway.usage.label_estimated_context", count=_fmt(approx)),
                 t("gateway.usage.detailed_after_first"),
             ])
-        if account_lines or credits_lines:
-            return _with_account_blocks([])
+        if account_lines:
+            return "\n".join(account_lines)
         return t("gateway.usage.no_data")
 
-    async def _usage_account_blocks(self, source, session_key, agent, reset_args, *, mark_unknown=False):
-        """The /usage account blocks ``(account_lines, credits_lines)``, or the ``/usage reset`` reply
+    async def _usage_account_lines(self, source, session_key, agent, reset_args, *, mark_unknown=False):
+        """The active provider's account lines, or the ``/usage reset`` reply
         (a str) when *reset_args* is given. *mark_unknown*: say so when the provider reports nothing."""
         # Provider/base_url/api_key for the account-usage fetch: live agent first, else persisted
         # billing data on the SessionDB row so `/usage` still returns account info between turns.
@@ -891,21 +888,9 @@ class GatewayStatusCommandsMixin:
                 render_account_usage_lines(account_snapshot, markdown=True) if account_snapshot else []
             )
 
-        # The Nous section (shared with CLI/TUI) after the provider's block, whenever Nous is signed in;
-        # its top-up lines only on a Nous route. Fail-open: never break /usage.
-        from agent.account_usage_nous import nous_usage_lines
-        from agent.billing_links import is_nous_inference_route
-        credits_state = getattr(agent, "_credits_state", None) if agent else None
-        nous_route = is_nous_inference_route(provider or "", base_url or "")
-        credits_lines = await _quiet(lambda: asyncio.to_thread(
-            nous_usage_lines, nous_route=nous_route, markdown=True, credits_state=credits_state), [])
-        # Window plans: a chat's /topup has no Keep going control, so point the setting at the Portal.
-        from agent.plan_limits import portal_wording
-        credits_lines = [portal_wording(line) for line in credits_lines]
-
         if mark_unknown and not account_lines:
             account_lines = [t("gateway.usage.account_unknown", provider=provider or "?")]
-        return account_lines, credits_lines
+        return account_lines
 
     def _account_usage_view(self, source) -> _AccountView:
         """How much account detail (plan, spend, resets, rate limits) a reply to *source* may carry."""

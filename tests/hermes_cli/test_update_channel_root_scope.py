@@ -68,7 +68,7 @@ def isolated_profile_env(tmp_path, monkeypatch):
 @pytest.fixture
 def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
     """Real official-origin git repo at commit 2 (ahead of v0.23.6 at commit 1, 1 behind origin/main at commit 3)."""
-    from hermes_cli import github_api, source_releases
+    from hermes_cli import github_api
 
     repo = tmp_path / "hermes-agent"
     repo.mkdir()
@@ -147,7 +147,6 @@ def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    monkeypatch.setattr(source_releases, "_PUBLIC_BASE", f"http://127.0.0.1:{server.server_port}")
     original = urllib.request.urlopen
 
     def local(request, *args, **kwargs):

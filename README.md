@@ -22,6 +22,27 @@ Use the same profile in the terminal, dashboard, Desktop and messaging gateway.
 Eva can search previous sessions, turn a workflow into a reusable skill and deliver
 scheduled reports to a chat. [Explore the documentation](apps/docs/content/en/index.mdx).
 
+## What's new in Eva
+
+Eva can keep a voice conversation going while you watch a remote screen or move a backup. Update both ends to use the new transfer and audio formats. Older clients and gateways can still use the existing formats.
+
+| When you… | What Eva does |
+| --- | --- |
+| [Talk over a slow connection](apps/docs/content/en/user-guide/features/voice-mode.md#desktop-voice-on-a-slow-connection) | Captures 20 ms microphone frames where supported and adjusts playback when packets arrive late. Compatible remote gateways can use Opus for dictation and streamed speech. |
+| [Watch a Bot Screen](apps/docs/content/en/user-guide/desktop.md#bot-screen-on-a-slow-connection) | Lowers the requested picture quality during voice traffic or on a constrained link. The viewer can use H.264 when both ends support it. |
+| [Download a large file](apps/docs/content/en/user-guide/desktop.md#downloading-large-files-and-backups) | Native Desktop can fetch two ranges at once and retry an interrupted range. If the source changes mid-download, Eva stops before replacing your file. |
+| Copy a backup between gateways | Compatible peers verify each chunk with SHA-256. Native Desktop uses Zstandard when it saves space and backs off on bulk transfers during voice activity in the same window. |
+| [Run Eva at boot on BSD](apps/docs/content/en/getting-started/installation.md#start-the-gateway-at-boot) | Each profile gets its own `rc.d` service. The profile owner can check its status while an administrator manages startup and shutdown. |
+
+### More reliable daily work
+
+- **Check usage in the TUI.** [`/usage`](apps/docs/content/en/reference/slash-commands.md#checking-usage-in-the-tui) shows session totals even when the provider can't report its limits. Eva no longer checks an unrelated billing account.
+- **Pasted text stays intact.** Unicode line breaks in pasted messages and skill edits survive TUI delivery, session replay and skill history cleanup.
+- **Voice files stay separate.** Microphone recordings follow the active profile. Overlapping recordings and spoken replies get distinct filenames.
+- **Git follows the working directory.** Commands in Eva's local terminal use the repository you opened, even if the process that started Eva had another Git worktree selected. Explicit Git overrides still work.
+- **Scheduled reports keep useful context.** A [chained job](apps/docs/content/en/user-guide/features/cron.md#chaining-jobs-with-context_from) skips an empty reply and looks for an earlier answer.
+- **A stalled installer can recover.** If a pinned `uv` download stalls, the shell installer retries the original download once or uses a configured mirror. It checks the same SHA-256 digest either way.
+
 ## Quick Install
 
 ### Eva CLI
@@ -46,6 +67,7 @@ On Windows, run `.\scripts\install.ps1` in PowerShell from this checkout.
 
 Start with the [native BSD installation guide](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd).
 It covers Python 3.14, uv, packages, `rc.d` registration and portable UI builds for both systems.
+On BSD, `eva desktop` opens the browser workspace. Native Electron features such as parallel file downloads require the native app on a supported client. You can connect that client to a BSD gateway.
 
 ## Getting Started
 
@@ -107,7 +129,9 @@ Browse the [Eva guides](apps/docs/content/en/index.mdx) or jump to a topic below
 
 | Section | What's Covered |
 | --- | --- |
-| [Quickstart](apps/docs/content/en/getting-started/quickstart.mdx) | Install → setup → first conversation in 2 minutes |
+| [Quickstart](apps/docs/content/en/getting-started/quickstart.mdx) | Install, configure a provider and start a conversation |
+| [Desktop](apps/docs/content/en/user-guide/desktop.md) | Remote machines, file downloads, backups and Bot Screen |
+| [Voice mode](apps/docs/content/en/user-guide/features/voice-mode.md) | Microphone setup, Opus, live calls and troubleshooting |
 | [CLI Usage](apps/docs/content/en/user-guide/cli.mdx) | Commands, keybindings, personalities, sessions |
 | [Configuration](apps/docs/content/en/user-guide/configuration.mdx) | Config file, providers, models, all options |
 | [Messaging Gateway](apps/docs/content/en/user-guide/messaging/index.md) | Telegram, Discord, Slack, WhatsApp, Signal, Home Assistant |

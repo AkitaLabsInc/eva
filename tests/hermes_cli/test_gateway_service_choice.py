@@ -313,7 +313,7 @@ def _parse(argv, cmd_gateway):
 
     parser = argparse.ArgumentParser()
     build_gateway_parser(parser.add_subparsers(dest="command"), cmd_gateway=cmd_gateway,
-                         cmd_proxy=None, cmd_gateway_enroll=None)
+                         cmd_proxy=None)
     return parser.parse_args(argv)
 
 

@@ -1,5 +1,6 @@
 """Tests for tui_gateway.event_replay — per-session event seq + replay ring."""
 
+import json
 import threading
 
 import pytest
@@ -26,6 +27,16 @@ def _frame(sid, etype="message.delta"):
         "method": "event",
         "params": {"type": etype, "session_id": sid, "payload": {}},
     }
+
+
+def test_event_keeps_pasted_line_separators_in_one_frame_and_replays_the_text():
+    text = "a\u2028b\u2029c\u0085d"
+    event = _frame("sep")
+    event["params"]["payload"]["text"] = text
+    line = event_replay._stamp_event(event)
+    assert line.splitlines() == [line]
+    assert json.loads(line)["params"]["payload"]["text"] == text
+    assert events_since("sep", 0)[0]["payload"]["text"] == text
 
 
 def test_stamp_adds_monotonic_seq_per_session():

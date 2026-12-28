@@ -31,42 +31,39 @@ For a managed source installation:
 eva update
 ```
 
-A source checkout of the official repository tracks the **stable** channel: the
-latest published `vX.Y.Z` GitHub release (never a draft, prerelease or canary tag),
-checked out at its exact commit. `eva update` and the Desktop update button move
-only from one release to the next, never commit by commit. Forks and mirrors keep
-tracking their `main` branch. The update prepares dependencies through PM and
-reports configuration changes and process-restart results.
+### Source installs and update channels
+
+Eva follows **`main`** in `sh4un-dot-com/hermes-agent` by default. Running
+`eva update` or using the Desktop update button on a source install follows
+the selected channel for that checkout. You can check the proposed update first.
 
 ```bash
-eva update --set-channel main     # follow every commit on main instead
-eva update --set-channel stable   # back to releases only
-eva update --channel main         # one run against main; nothing is saved
+eva update --check
+eva update --set-channel stable   # save a preference for releases
+eva update --set-channel main     # follow Eva's main branch again
+eva update --channel main         # use main for this run only
 ```
 
-The choice is stored per install under `update.installs` in the root
-`config.yaml` (shared across all agents using that checkout). An
-install that never chose a channel only moves forward: a checkout already newer
-than the latest release (for example one that tracked `main` before this default)
-stays where it is until a newer release ships. Running `--set-channel stable`
-pins the checkout to the exact release commit, even when that is older; the
-Desktop names that move as a rollback to the release, and `eva update --check`
-says the checkout is newer, instead of announcing a new update.
+An explicit choice is saved per install under `update.installs` in the root
+`config.yaml`. All profiles using that checkout share the choice. Other forks
+and mirrors also default to `main`. A checkout of the original upstream
+repository retains its `stable` default.
 
-The installers (`install.sh`, `install.ps1` and Hermes-Setup) put a new install
-on the latest stable release too. Re-running one over an install that never
-chose a channel moves it onto that release only when the release descends from
-its checkout. Any other checkout (one that followed `main`, or one already past
-the release) stays where it is, and `eva update` decides that move: it refuses
-a release that predates the session stores the checkout already uses. Over an
-install that chose a channel other than `main`, a rerun keeps its checkout where
-it is: only `eva update` moves it.
-To install the tip of `main` instead, pass `--channel main` (`-Channel main`
-for `install.ps1`, or set `HERMES_INSTALL_CHANNEL=main` before an
-`irm | iex` one-liner); the installer saves that choice the way
-`eva update --set-channel main` does. An explicit `--commit` pin still applies.
-Windows Store, MSIX and bundled desktop installs are unaffected; their channel
-is baked into the package (see below).
+To install a release from the start, pass `--channel stable` to `install.sh`
+or `-Channel stable` to `install.ps1`. You can also set `HERMES_INSTALL_CHANNEL`
+before running the installer. An explicit `--commit` pin takes precedence.
+The installers look up a `vX.Y.Z` release on the selected GitHub repository.
+If that lookup is unavailable, or the remote is a local or non-GitHub mirror,
+they check that remote's Git tags. An explicit stable install fails if no
+matching release can be resolved.
+
+**Check before switching to stable.** The release may be older than your
+current checkout. An explicit switch can roll back code. `eva update` refuses
+a release that predates the session stores in use. Rerunning the installer
+does not roll an existing checkout back to an older default release.
+Use `eva update` to change an existing install's channel.
+
+Bundled desktop applications use the channel baked into their package.
 
 ### Bundled desktop updates
 

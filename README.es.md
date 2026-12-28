@@ -14,6 +14,13 @@ Eva ejecuta comandos, administra archivos y programa tareas en tu equipo. Puedes
 
 El asistente de configuración ofrece primero **OpenRouter** y después **Ollama local**. OpenRouter envía las solicitudes del modelo fuera del equipo. Con Ollama, la inferencia se ejecuta en el propio equipo.
 
+## Novedades
+
+- **[Voz](apps/docs/content/en/user-guide/features/voice-mode.md#desktop-voice-on-a-slow-connection)**. Eva ajusta la reproducción cuando los paquetes se retrasan. Las pasarelas remotas compatibles pueden usar Opus. Cada perfil guarda sus propias grabaciones.
+- **[Escritorio remoto](apps/docs/content/en/user-guide/desktop.md#bot-screen-on-a-slow-connection)**. El visor ajusta la calidad de imagen durante las llamadas y admite H.264 cuando ambos extremos lo permiten.
+- **[Transferencias](apps/docs/content/en/user-guide/desktop.md#downloading-large-files-and-backups)**. La aplicación nativa puede reintentar solo la parte interrumpida de una descarga. Las copias de seguridad entre pasarelas compatibles admiten verificación por bloques y compresión Zstandard.
+- **FreeBSD y NetBSD**. Cada perfil puede tener su propio servicio `rc.d`. Su propietario puede consultar el estado. En BSD, `eva desktop` abre el espacio de trabajo en el navegador.
+
 ## Instalación
 
 En FreeBSD y NetBSD, sigue la [guía de instalación nativa](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd). Incluye los paquetes necesarios, el arranque con `rc.d` y la interfaz portátil.

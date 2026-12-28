@@ -11,6 +11,8 @@ from uuid import uuid4
 
 import pytest
 
+from hermes_cli.release_channels import ChannelReader
+
 # The fixture below serves channel records over loopback; the reader's real HTTP path is the subject.
 pytestmark = pytest.mark.real_release_channels
 
@@ -86,7 +88,6 @@ def installation(tmp_path, monkeypatch):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    monkeypatch.setattr(source_releases, "_PUBLIC_BASE", f"http://127.0.0.1:{server.server_port}")
     original = urllib.request.urlopen
 
     def local(request, *args, **kwargs):
@@ -104,6 +105,7 @@ def installation(tmp_path, monkeypatch):
     from hermes_cli import github_api
     monkeypatch.setattr(github_api, "_gh_cli_token", lambda: None)
     fixture = Installation((root, linked, home, base, head, responses, requests, git))
+    fixture.channel_base = f"http://127.0.0.1:{server.server_port}"
     fixture.authorizations = authorizations
     fixture.response_headers = response_headers
     yield fixture
@@ -238,6 +240,24 @@ def test_explicit_and_current_branch_heal_only_after_confirmed_absence(installat
     assert requests == []
 
 
+def test_hosted_preview_disabled_without_network_or_branch_fallback(installation):
+    from hermes_cli.source_check import check_for_updates
+
+    _, linked, home, _, _, _, requests, _ = installation
+    status = check_for_updates(install_root=linked, home=home, channel="canary")
+    assert status.get("error") == "release-unavailable"
+    assert requests == []
+
+
+@pytest.fixture
+def local_channel_reader(installation, monkeypatch):
+    def resolve_local(name, repository):
+        return ChannelReader(installation.channel_base, repository=repository).resolve(name)
+
+    monkeypatch.setattr("hermes_cli.source_releases._resolve_channel", resolve_local)
+
+
+@pytest.mark.usefixtures("local_channel_reader")
 @pytest.mark.parametrize("selection", ["explicit", "configured", "current", "detached"])
 def test_dynamic_source_channel_preserves_branch_precedence(installation, selection):
     from hermes_cli.source_check import check_for_updates
@@ -268,6 +288,7 @@ def test_dynamic_source_channel_preserves_branch_precedence(installation, select
 # An unpublished ``main`` record is not a channel failure: main IS the source
 # branch, so the check keeps following a branch via git, with the usual branch
 # precedence (test_unpublished_main_record_follows_the_branch below).
+@pytest.mark.usefixtures("local_channel_reader")
 @pytest.mark.parametrize("name,failure", [
     ("canary", "missing"),
     (None, "missing"), (None, "malformed"), (None, "foreign"), (None, "unpublished"),

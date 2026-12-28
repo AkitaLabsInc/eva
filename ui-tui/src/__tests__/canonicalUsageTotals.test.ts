@@ -17,10 +17,14 @@ beforeEach(() => {
   patchUiState({ sid: 'owner', info: { model: 'm', skills: {}, tools: {} } as any })
 })
 
-function harness(stats: Record<string, unknown>) {
+function harness(stats: Record<string, unknown>, account?: Record<string, unknown>) {
   const request = vi.fn(async (method: string) => {
     if (method === 'session.stats') {
       return stats
+    }
+
+    if (method === 'session.account_usage' && account) {
+      return account
     }
 
     throw new Error(`unknown_method: ${method}`)
@@ -81,4 +85,14 @@ it('/usage before any API call says so, as main did', async () => {
 
   expect(panel).not.toHaveBeenCalled()
   expect(sys.mock.calls[0]?.[0]).toMatch(/no API calls/i)
+})
+
+it('shows provider limits and omits billing messages sent by older gateways', async () => {
+  const { panel, slash, sys } = harness(STATS, {
+    lines: ['Daily allowance'], nous_lines: ['Legacy balance'], nous_route: true
+  })
+  slash('/usage')
+  await flush()
+  expect(panel).toHaveBeenCalledOnce()
+  expect(sys.mock.calls).toEqual([['Daily allowance']])
 })

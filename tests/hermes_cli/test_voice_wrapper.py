@@ -14,6 +14,25 @@ import pytest
 
 
 
+def test_replies_in_one_second_use_separate_playback_files(monkeypatch):
+    from types import SimpleNamespace
+
+    from hermes_cli import voice
+    from tools import tts_tool
+
+    paths = []
+
+    def synthesize(**kwargs):
+        paths.append(kwargs["output_path"])
+        return json.dumps({"success": True})
+
+    monkeypatch.setattr(voice, "time", SimpleNamespace(strftime=lambda fmt: "20261228_120000"))
+    monkeypatch.setattr(tts_tool, "text_to_speech_tool", synthesize)
+    voice._speak_whole_file("First reply")
+    voice._speak_whole_file("Second reply")
+    assert len(paths) == 2 and paths[0] != paths[1]
+
+
 class TestNormalizeVoiceRecordKeyForPromptToolkit:
     """Round-9 Copilot review regression on #19835.
 

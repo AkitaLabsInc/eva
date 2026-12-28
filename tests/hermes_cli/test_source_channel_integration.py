@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from hermes_cli import main, source_releases, update_cmd
+from hermes_cli.release_channels import ChannelReader
 from hermes_cli.subcommands.update import build_update_parser
 from hermes_cli.update_channel import channel_record, set_install_channel
 from hermes_cli.config import require_readable_config_before_write
@@ -221,7 +222,11 @@ def channel_archive(source, monkeypatch):
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     base = f"http://127.0.0.1:{server.server_port}"
-    monkeypatch.setattr(source_releases, "_PUBLIC_BASE", base)
+    # Exercise the reader against this fixture without enabling a hosted preview feed.
+    def resolve_local(name, repository):
+        return ChannelReader(base, repository=repository).resolve(name)
+
+    monkeypatch.setattr(source_releases, "_resolve_channel", resolve_local)
     try:
         yield archive, base
     finally:

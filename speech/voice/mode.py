@@ -19,6 +19,7 @@ from pathlib import Path
 import tempfile
 import threading
 import time
+import uuid
 import wave
 import weakref
 from typing import Any, Callable, Dict, List, Optional
@@ -26,7 +27,7 @@ from typing import Any, Callable, Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 from agent.memory_provider import spawn_context_thread
-from hermes_constants import is_termux as _is_termux_environment
+from hermes_constants import apply_secure_dir_policy, get_hermes_home, is_termux as _is_termux_environment
 from hermes_platform.host.runtime import is_wsl
 from hermes_platform.resolver import locate_command
 from speech.voice_mode_transcript import _voice_config, is_voice_stop_phrase, is_whisper_hallucination
@@ -38,7 +39,11 @@ DTYPE = "int16"
 SAMPLE_WIDTH = 2  # bytes per sample (int16)
 SILENCE_RMS_THRESHOLD = 200  # RMS below this = silence (int16 range 0-32767)
 SILENCE_DURATION_SECONDS = 3.0  # continuous silence before auto-stop
-_TEMP_DIR = os.path.join(tempfile.gettempdir(), "hermes_voice")
+
+
+def _recordings_dir() -> Path:
+    """Resolve per profile without creating a cache during a cleanup-only run."""
+    return get_hermes_home() / "cache" / "hermes_voice"
 
 
 # ── Lazy audio imports ──
@@ -571,9 +576,13 @@ def stop_thinking_sound() -> None:
 
 # ── Recorders ──
 def _new_recording_path(ext: str) -> str:
-    """Timestamped ``recording_*.<ext>`` path under _TEMP_DIR (created on demand)."""
-    os.makedirs(_TEMP_DIR, exist_ok=True)
-    return os.path.join(_TEMP_DIR, f"recording_{time.strftime('%Y%m%d_%H%M%S')}.{ext}")
+    """Timestamped ``recording_*.<ext>`` path under :func:`_recordings_dir`."""
+    directory = _recordings_dir()
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if os.name != "nt":
+        apply_secure_dir_policy(directory)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    return str(directory / f"recording_{stamp}_{uuid.uuid4().hex}.{ext}")
 
 
 # WAV path -> live STT session that heard the same take (``stt.streaming``). transcribe_recording
@@ -1156,7 +1165,6 @@ def _wsl_powershell_player_cmd(file_path: str) -> Optional[list[str]]:
     if not (shutil.which("powershell.exe") and shutil.which("ffmpeg") and is_wsl()):
         return None
     try:
-        import uuid
 
         def _out(cmd):
             return subprocess.check_output(cmd, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
@@ -1662,10 +1670,12 @@ def check_voice_requirements(*, list_devices: bool = False) -> dict[str, Any]:
 
 # ── Temp file cleanup ──
 def cleanup_temp_recordings(max_age_seconds: int = 3600) -> int:
-    """Remove ``recording_*.wav`` temp files older than *max_age_seconds*; returns the count."""
+    """Remove expired WAV and Termux AAC takes from this profile and return the count."""
     from utils import unlink_files_older_than
 
-    deleted = unlink_files_older_than(_TEMP_DIR, "recording_*.wav", max_age_seconds)
+    directory = _recordings_dir()
+    deleted = sum(unlink_files_older_than(directory, f"recording_*.{ext}", max_age_seconds)
+                  for ext in ("wav", "aac"))
     if deleted:
         logger.debug("Cleaned up %d old voice recordings", deleted)
     return deleted

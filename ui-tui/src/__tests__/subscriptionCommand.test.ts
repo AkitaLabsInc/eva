@@ -93,9 +93,10 @@ describe('/subscription slash command', () => {
     expect(getOverlayState().subscription).toBeNull()
   })
 
-  it('its retired names are in no slash table: /billing upgrade is the only way in', () => {
+  it('keeps retired billing commands out of the slash registry', () => {
     expect(findSlashCommand('upgrade')).toBeUndefined()
     expect(findSlashCommand('subscription')).toBeUndefined()
-    expect(findSlashCommand('billing')).toBeDefined()
+    expect(findSlashCommand('billing')).toBeUndefined()
+    expect(findSlashCommand('topup')).toBeUndefined()
   })
 })

@@ -20,6 +20,8 @@ import threading
 import uuid
 from collections import OrderedDict, deque
 
+from tui_gateway.transport import escape_frame_separators
+
 # Seq counters live in-process, so a restart resets them to 1 while clients hold high
 # watermarks — events_since(sid, 97) would return [] with truncated=False forever. The
 # epoch lets clients detect the restart and reset their watermarks.
@@ -88,6 +90,7 @@ def _stamp_event(obj: dict, *, replay_key: str | None = None) -> str | None:
     _record_event(sid, params, frozen.encode("utf-8", errors="surrogatepass"))
     if len(obj) == 3 and obj.get("jsonrpc") == "2.0":
         # Only the fixed envelope and the server-assigned integer are outside the encoder.
+        frozen = escape_frame_separators(frozen)
         return '{"jsonrpc":"2.0","method":"event","params":' + frozen[:-1] + ',"seq":' + str(params["seq"]) + '}}'
     return None
 

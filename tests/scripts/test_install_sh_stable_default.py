@@ -1,8 +1,6 @@
-"""A new or rerun install of the official repository lands on the latest stable release.
+"""Eva tracks main by default. Explicit stable installs use the selected repository.
 
-`hermes update` already follows stable for an official checkout that never chose a channel;
-the installer has to put a fresh install there too, or new users start on main's tip. The
-official URL is redirected to a local origin and `curl` answers the release lookup.
+The legacy upstream tracks stable by default. Git and release API calls stay local.
 """
 from pathlib import Path
 import os
@@ -12,6 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 OFFICIAL = "https://github.com/NousResearch/hermes-agent.git"
+EVA_ORIGIN = "https://github.com/sh4un-dot-com/hermes-agent.git"
 
 pytestmark = pytest.mark.platforms("posix")
 
@@ -24,7 +23,10 @@ def _git(cwd, *args, env=None):
     ).stdout.strip()
 
 
+@pytest.mark.parametrize("use_eva", [True, False], ids=["eva", "upstream"])
 @pytest.mark.parametrize("side,start,args,tagged,lands", [
+    (False, None, ["--channel", "stable"], True, "release"),
+    (False, None, ["--channel", "stable"], False, None),
     (False, None, [], True, "release"),                 # fresh install: the release, not main's tip
     (False, None, ["--channel", "main"], True, "tip"),  # explicit opt-out: main's tip
     (False, "before", [], True, "release"),             # rerun behind the release: moves forward to it
@@ -37,7 +39,8 @@ def _git(cwd, *args, env=None):
     (True, "tip", ["--channel", "stable"], True, "tip"),
     (True, "before", [], True, "release"),
 ])
-def test_install_lands_on_the_latest_stable_release(tmp_path, side, start, args, tagged, lands):
+def test_install_lands_on_the_latest_stable_release(tmp_path, use_eva, side, start, args, tagged, lands):
+    url = EVA_ORIGIN if use_eva else OFFICIAL
     origin, home, bin_dir = tmp_path / "origin", tmp_path / "home", tmp_path / "bin"
     install = home / ".hermes" / "hermes-agent"
     for d in (origin, home, bin_dir):
@@ -53,16 +56,20 @@ def test_install_lands_on_the_latest_stable_release(tmp_path, side, start, args,
     _git(origin, "checkout", "-q", "main")
     _git(origin, "commit", "-q", "--allow-empty", "-m", "newer")
     commits["tip"] = _git(origin, "rev-parse", "HEAD")
-    (home / ".gitconfig").write_text(f'[url "file://{origin}"]\n  insteadOf = {OFFICIAL}\n', encoding="utf-8")
+    (home / ".gitconfig").write_text(f'[url "file://{origin}"]\n  insteadOf = {url}\n', encoding="utf-8")
     (bin_dir / "curl").write_text(
-        '#!/bin/sh\ncase "$*" in *api.github.com*) printf \'{\\n  "tag_name": "v1.2.3",\\n}\\n\';; *) exit 22;; esac\n',
+        '#!/bin/sh\necho "$*" >> "$HOME/requests"\ncase "$*" in *api.github.com*) printf \'{\\n  "tag_name": "v1.2.3",\\n}\\n\';; *) exit 22;; esac\n',
         encoding="utf-8")
     (bin_dir / "curl").chmod(0o755)
     env = {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "HOME": str(home), "NO_COLOR": "1",
-           "GIT_CONFIG_NOSYSTEM": "1"}
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_ALLOW_PROTOCOL": "file"}
+    if use_eva and not args:
+        lands = "tip"
+    if not use_eva:
+        env["HERMES_REPO_URL"] = url
     if start:
         install.parent.mkdir(parents=True)
-        _git(tmp_path, "clone", "-q", OFFICIAL, str(install), env=env)
+        _git(tmp_path, "clone", "-q", url, str(install), env=env)
         _git(install, "checkout", "-q", "--detach", commits[start])
 
     result = subprocess.run(
@@ -71,9 +78,36 @@ def test_install_lands_on_the_latest_stable_release(tmp_path, side, start, args,
         check=False, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120, env=env,
     )
 
+    if use_eva and not args:
+        assert not (home / "requests").exists()
+    elif args != ["--channel", "main"]:
+        slug = url.removeprefix("https://github.com/").removesuffix(".git")
+        assert f"https://api.github.com/repos/{slug}/releases/latest" in (home / "requests").read_text()
     if lands is None:
         assert result.returncode != 0 and not install.exists(), result.stdout + result.stderr
         return
     assert result.returncode == 0, result.stdout + result.stderr
     assert _git(install, "rev-parse", "HEAD") == commits[lands], result.stdout + result.stderr
     assert _git(install, "status", "--porcelain") == "", result.stdout + result.stderr
+
+
+def test_stable_on_a_local_mirror_uses_only_its_git_tags(tmp_path):
+    origin = tmp_path / "mirror"
+    origin.mkdir()
+    _git(origin, "init", "-q", "-b", "main")
+    _git(origin, "commit", "-q", "--allow-empty", "-m", "release")
+    for tag in ("v1.2.9", "v1.2.10", "v1.2.11-rc1"):
+        _git(origin, "tag", tag)
+
+    script = """
+        source "$1" --manifest
+        curl() { echo "unexpected release lookup" >&2; touch "$HOME/request"; return 22; }
+        latest_stable_release "$2"
+    """
+    result = subprocess.run(
+        ["bash", "-c", script, "check-release", str(ROOT / "scripts/install.sh"), str(origin)],
+        cwd=tmp_path, env={"PATH": os.environ["PATH"], "HOME": str(tmp_path), "GIT_ALLOW_PROTOCOL": "file"},
+        check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30,
+    )
+    assert result.stdout.strip() == "v1.2.10"
+    assert not (tmp_path / "request").exists()

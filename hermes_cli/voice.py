@@ -9,7 +9,6 @@ import logging
 import os
 import re
 import sys
-import tempfile
 import threading
 import time
 from typing import Any, Callable, Optional
@@ -609,7 +608,7 @@ def _speak_streaming(text: str, stop_event: Optional[threading.Event]) -> bool:
 def _speak_whole_file(text: str, stop_event: Optional[threading.Event] = None) -> None:
     """Sync path: clean, synthesize to a temp MP3 via ``text_to_speech_tool``, play, unlink.
     ``stop_event`` set while synthesizing (record key, barge-in) means nothing is played."""
-    from tools.tts_tool import text_to_speech_tool
+    from tools.tts_tool import text_to_speech_tool, tts_scratch_path
 
     # Shared cleaner (markdown, emoji, ⋗ blocks, verifier footer, units); the TTS tool owns
     # provider request limits and long-form chunking.
@@ -626,8 +625,7 @@ def _speak_whole_file(text: str, stop_event: Optional[threading.Event] = None) -
 
     # Pre-chosen MP3 path so we can play MP3 even when text_to_speech_tool auto-converts to OGG
     # for messaging platforms (afplay's OGG is flaky).
-    os.makedirs(os.path.join(tempfile.gettempdir(), "hermes_voice"), exist_ok=True)
-    mp3_path = os.path.join(tempfile.gettempdir(), "hermes_voice", f"tts_{time.strftime('%Y%m%d_%H%M%S')}.mp3")
+    mp3_path = tts_scratch_path("mp3")
     _debug(f"speak_text: synthesizing {len(tts_text)} chars -> {mp3_path}")
     raw_result = text_to_speech_tool(text=tts_text, output_path=mp3_path)
     try:

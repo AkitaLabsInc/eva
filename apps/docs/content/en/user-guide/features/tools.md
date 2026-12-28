@@ -101,6 +101,17 @@ terminal:
   timeout: 180      # Command timeout in seconds
 ```
 
+### Working in Git repositories
+
+In a local terminal, Git discovers the repository from the command's working directory.
+For example, if you launch Eva from a Git hook in one project and ask it to run
+`git status` in another, you see the status of the second project.
+
+Eva clears inherited Git paths for the checkout, index and object store in the
+child process. Preferences such as `GIT_EDITOR` still apply. To target a particular
+repository, use `git -C /path/to/project status` or pass `GIT_DIR` and `GIT_WORK_TREE`
+explicitly for that command. Eva leaves the launching shell's environment intact.
+
 ### Shell startup files and non-interactive commands
 
 Agent terminal calls run your shell **non-interactively** — there is no TTY and no human at the prompt. Heavy or interactive shell initialisation that you never notice in a normal terminal can break or badly slow every command the agent runs:
