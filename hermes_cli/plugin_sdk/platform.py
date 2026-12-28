@@ -67,7 +67,7 @@ class _CallPlan:
 
 def _call_plan(callback: Callable[..., Any], leading: int) -> _CallPlan:
     """The settings go to the parameter annotated `PlatformSettings`, else to the one required parameter after
-    the *leading* arguments. A callback Hermes could not call that way is refused here, when the plugin loads."""
+    the *leading* arguments. A callback Eva could not call that way is refused here, when the plugin loads."""
     try:
         signature = declaration(callback)
     except (TypeError, ValueError):
@@ -84,7 +84,7 @@ def _call_plan(callback: Callable[..., Any], leading: int) -> _CallPlan:
     if wanted not in beyond or len(annotated) > 1:
         raise TypeError(f"{label}: declare one PlatformSettings parameter, after the {leading} other argument(s)")
     if unknown := [p.name for p in required if p is not wanted]:
-        raise TypeError(f"{label}: Hermes has no value for {', '.join(unknown)}")
+        raise TypeError(f"{label}: Eva has no value for {', '.join(unknown)}")
     if len(positional) < leading and not any(p.kind is Parameter.VAR_POSITIONAL for p in params):
         raise TypeError(f"{label}: {wanted.name} must come after the {leading} other argument(s)")
     if wanted.kind is Parameter.POSITIONAL_ONLY and wanted is not beyond[0]:

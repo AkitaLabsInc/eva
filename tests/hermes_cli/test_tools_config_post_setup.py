@@ -105,10 +105,10 @@ def test_importable_sdk_does_not_bypass_pm_constraints(monkeypatch, capsys, key,
     output = capsys.readouterr().out
     if refused:
         assert "outside frozen feature set" in output
-        assert "Retry with: hermes tools" in output
-        assert "Restart Hermes" not in output
+        assert "Retry with: eva tools" in output
+        assert "Restart Eva" not in output
     else:
-        assert "Restart Hermes" in output
+        assert "Restart Eva" in output
 
 
 def test_failed_post_setup_hook_exits_nonzero(capsys):

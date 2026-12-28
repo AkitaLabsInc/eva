@@ -79,7 +79,7 @@ describe('HUD mode', () => {
     fireEvent.pointerEnter(mic.parentElement!)
 
     expect(await screen.findByLabelText('Read replies aloud')).toBeTruthy()
-    expect(screen.getByLabelText('Wake word "hey hermes"')).toBeTruthy()
+    expect(screen.getByLabelText('Wake word "hey eva"')).toBeTruthy()
     expect(screen.queryByLabelText('Exit HUD mode')).toBeNull()
     expect(screen.queryByLabelText('Reset HUD size and position')).toBeNull()
     // No folded menu trigger — the fan's group shares the "Voice" name.
@@ -266,7 +266,7 @@ describe('wake-word ear visibility', () => {
 
   it('stays reachable (never hides) even when unavailable and not enabled', async () => {
     applyWakeStatus({ available: false, enabled: false, listening: false, phrase: 'hey hermes' })
-    applyWakeStartResult({ hint: 'run `hermes tools` (Voice section)', reason: 'unavailable', started: false })
+    applyWakeStartResult({ hint: 'run `eva tools` (Voice section)', reason: 'unavailable', started: false })
     renderControls()
 
     // The ear ALWAYS shows so the user can click to enable; a refused start

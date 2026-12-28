@@ -319,4 +319,4 @@ def test_a_recalled_plugin_is_refused_before_any_child_starts(home):
         encoding="utf-8")
     assert providers.get_provider_profile("ownclient") is None
     assert not marker.exists()
-    assert providers.plugin_load_error("ownclient").startswith("removed from the Hermes plugin catalog")
+    assert providers.plugin_load_error("ownclient").startswith("removed from the Eva plugin catalog")

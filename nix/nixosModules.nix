@@ -360,7 +360,7 @@
                 default = [ ];
                 description = ''
                   Interactive users who get a ~/.hermes symlink to the service
-                  stateDir. These users are automatically added to the hermes group.
+                  stateDir. These users are automatically added to the eva group.
                 '';
                 example = [ "sidbin" ];
               };
@@ -597,7 +597,7 @@
           # ══════════════════════════════════════════════════════════════════
           (lib.mkIf (!cfg.container.enable) {
             systemd.services.hermes-agent = {
-              description = "Hermes Agent Gateway";
+              description = "Eva Gateway";
               wantedBy = [ "multi-user.target" ];
               # linger-users.service is the unit that runs `loginctl
               # enable-linger` for a declared `users.users.<name>.linger`.
@@ -679,7 +679,7 @@
             };
 
             systemd.services.hermes-agent = {
-              description = "Hermes Agent Gateway (container)";
+              description = "Eva Gateway (container)";
               wantedBy = [ "multi-user.target" ];
               after = [
                 "network-online.target"

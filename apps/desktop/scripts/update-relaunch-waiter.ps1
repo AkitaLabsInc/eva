@@ -43,9 +43,9 @@ function Write-WaiterLog([string]$Message) {
 # Hermes has quit and its gateway was drained or stopped, but the update did not install: start the
 # installed app again so its normal startup brings the gateway back (gateway ensure). Best effort.
 function Start-HermesAgain {
-  Write-WaiterLog 'the update did not install; starting Hermes again so its gateway returns'
+  Write-WaiterLog 'the update did not install; starting Eva again so its gateway returns'
   try { Start-Process "shell:AppsFolder\$($script:familyName)!$($script:appId)" }
-  catch { Write-WaiterLog ('could not start Hermes again: ' + ($_ | Out-String).Trim()) }
+  catch { Write-WaiterLog ('could not start Eva again: ' + ($_ | Out-String).Trim()) }
 }
 
 # The waiter is started by the packaged app, so Windows runs it inside the old package's Desktop AppX
@@ -66,7 +66,7 @@ function Start-OutsideTask([string]$Name, [string]$Executable, [string]$Argument
   $service = New-Object -ComObject Schedule.Service
   $service.Connect()
   $definition = $service.NewTask(0)
-  $definition.RegistrationInfo.Description = 'Finishes a Hermes update outside the old package and reopens Hermes. Removes itself.'
+  $definition.RegistrationInfo.Description = 'Finishes an Eva update outside the old package and reopens Eva. Removes itself.'
   $definition.Principal.LogonType = 3  # TASK_LOGON_INTERACTIVE_TOKEN: the signed-in user, on their desktop
   $definition.Principal.RunLevel = 0   # TASK_RUNLEVEL_LUA
   $settings = $definition.Settings

@@ -71,7 +71,7 @@ def sign_in_address(home: Path, bound_host: str, port: int, public_url: str) -> 
 def plan(mode: str, public_url: Optional[str] = None) -> tuple[str, Optional[int], str]:
     """Validate the local password before changing listener settings."""
     if not password_configured():
-        raise WebappAccessError("Set a local password with hermes webapp password first.")
+        raise WebappAccessError("Set a local password with eva webapp password first.")
     if mode == "lan":
         host = _lan_host(gateway_home())
         if _shown_address(host) is None:
@@ -118,7 +118,7 @@ def _port_to_serve(home: Path, host: str) -> tuple[int, Optional[int]]:
     A ``webapp.port`` in *home*'s config is the user's, and so is the default profile's gateway, which
     serves the documented address (9120 unless set): both keep it, and Start writes no port. A standalone
     profile's gateway with no ``webapp.port`` would find the default port taken by the default gateway's
-    Webapp, so it gets the first port above it that no other Hermes home on this machine claims and
+    Webapp, so it gets the first port above it that no other Eva home on this machine claims and
     nothing listens on now (for a specific address, on loopback too), and Start writes it to that profile's ``webapp.port``: the profile keeps that
     address across restarts, and the gateway, the launcher and the sign-in callback all use it.
 
@@ -137,7 +137,7 @@ def _port_to_serve(home: Path, host: str) -> tuple[int, Optional[int]]:
     _create_user_only(lock)
     try:
         with _file_lock(lock, _PORT_CLAIM_HOLDER, _PORT_CLAIM_TIMEOUT_SECONDS,
-                        "Timed out waiting for another Hermes profile to choose its Webapp port"):
+                        "Timed out waiting for another Eva profile to choose its Webapp port"):
             claimed = _claimed_ports(home)
             # A specific address also takes the port on loopback (its loopback socket).
             hosts = [host, *filter(None, [loopback_companion(host)])]
@@ -212,7 +212,7 @@ def _claimed_port(home: Path) -> Optional[int]:
 
 
 def _claimed_ports(home: Path) -> set[int]:
-    """The Webapp ports the other Hermes homes beside *home* claim: the default profile's (9120 unless
+    """The Webapp ports the other Eva homes beside *home* claim: the default profile's (9120 unless
     set) and every other profile's own ``webapp.port``, whether or not its gateway runs now. Only that
     setting is read from their configs."""
     from gateway.webapp_listener import DEFAULT_PORT
@@ -244,7 +244,7 @@ def _port_free(host: str, port: int) -> bool:
 
 
 def build_bundle() -> None:
-    """Build the Webapp bundle the gateway serves, with the function ``hermes webapp`` uses (it
+    """Build the Webapp bundle the gateway serves, with the function ``eva webapp`` uses (it
     reuses a current bundle), so Start never turns on a Webapp with nothing to serve."""
     from hermes_cli.config import get_project_root
     from hermes_cli.webapp import WebappBuildError, prepare_webapp_renderer
@@ -253,7 +253,7 @@ def build_bundle() -> None:
         prepare_webapp_renderer(get_project_root())
     except WebappBuildError as exc:
         raise WebappAccessError(
-            f"{str(exc).rstrip('.')}. Run hermes webapp --build-only to see the full output, then start again.") from exc
+            f"{str(exc).rstrip('.')}. Run eva webapp --build-only to see the full output, then start again.") from exc
 
 
 def serve(host: str, public_url: str, port: Optional[int] = None) -> None:
@@ -310,7 +310,7 @@ def _gateway_state(home: Path) -> dict:
 def _mode(settings) -> Optional[str]:
     """Who the configured Webapp serves: ``public`` (its own URL pins the callback and Host),
     ``lan`` (a wildcard bind, or one specific address of this machine), ``local`` (a loopback bind, as
-    ``hermes webapp`` sets it up), or None when it is off."""
+    ``eva webapp`` sets it up), or None when it is off."""
     from gateway.webapp_listener import _is_wildcard, _specific_address
 
     if not settings.enabled:

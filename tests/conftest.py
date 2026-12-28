@@ -1025,7 +1025,7 @@ def _checkout_home_guard(monkeypatch):
     monkeypatch.setattr(config_home, "initialize_home", guarded)
     yield
     if hits:
-        pytest.fail(f"test seeded a Hermes home inside the repo checkout {root}: {sorted(set(hits))}; "
+        pytest.fail(f"test seeded an Eva home inside the repo checkout {root}: {sorted(set(hits))}; "
                     "a symbolic profile_id is a relative home, use usefixtures('authority_cwd_in_tmp')")
 
 
@@ -1209,7 +1209,7 @@ def _relocate_basetemp_outside_operator_home(config) -> None:
     # and, for runs that were killed before that, swept once it is 24h idle.
     safe = Path(tempfile.mkdtemp(prefix="b-", dir=_pytest_disk_temp_root(native)))
     assert not safe.resolve().is_relative_to(native), (
-        f"pytest basetemp {safe} still resolves inside the operator's Hermes home {native}; "
+        f"pytest basetemp {safe} still resolves inside the operator's Eva home {native}; "
         "refusing to run the suite against the live install (pass --basetemp outside it)"
     )
     factory._given_basetemp = safe
@@ -1275,7 +1275,7 @@ def _processes_with_hermes_home_under(roots) -> list[int]:
 def _reap_session_hermes_processes(config) -> list[int]:
     """SIGTERM every process still running against a Hermes home this session created.
 
-    Tests that run a real ``hermes chat -q`` child get a grandchild ``gateway run`` (detached, own
+    Tests that run a real ``eva chat -q`` child get a grandchild ``gateway run`` (detached, own
     session) that no per-test subprocess patch can see, and pytest's tmp cleanup removes only
     directories: each one used to outlive the run at ~250 MB. The session basetemp and the session
     sandbox home bound exactly what this run created, so nothing else is ever signalled.
@@ -1379,7 +1379,7 @@ def pytest_configure(config):
     if _leaked_pythonpath:
         config.issue_config_time_warning(
             UserWarning(
-                "dropped Hermes-owned PYTHONPATH entries so this run tests the checkout: "
+                "dropped Eva-owned PYTHONPATH entries so this run tests the checkout: "
                 + os.pathsep.join(_leaked_pythonpath)
             ),
             stacklevel=1,
@@ -1414,7 +1414,7 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers",
         f"{_REQUIRES_WAL_MARK}: test needs the runtime to actually enable "
-        "SQLite WAL mode; skipped on builds where Hermes falls back to "
+        "SQLite WAL mode; skipped on builds where Eva falls back to "
         "journal_mode=DELETE for the WAL-reset bug.",
     )
     config.addinivalue_line(
@@ -1544,7 +1544,7 @@ def pytest_collection_modifyitems(config, items):
         return
 
     reason = (
-        f"SQLite {sqlite3.sqlite_version} has the WAL-reset bug — Hermes uses "
+        f"SQLite {sqlite3.sqlite_version} has the WAL-reset bug — Eva uses "
         "journal_mode=DELETE here, so no -wal sidecar exists to assert on"
     )
     skip_marker = pytest.mark.skip(reason=reason)
@@ -1814,7 +1814,7 @@ _REAL_HERMES_ROOT_CANDIDATES = _capture_real_hermes_root()
 def _hermes_exported_pythonpath(entries: list[str], roots: list[Path]) -> list[str]:
     """The PYTHONPATH *entries* that resolve inside one of the guarded Hermes *roots*.
 
-    A Hermes-hosted shell exports its own install on PYTHONPATH — the exec kernel hands children
+    A Eva-hosted shell exports its own install on PYTHONPATH — the exec kernel hands children
     ``<install>/hermes-agent`` plus the runtime venv's ``site-packages``, because that interpreter has no
     editable install — and a pytest started from such a shell inherits them. Every child of a test then
     searches the production install, and the first read under the guarded home dies with ``TEST BUG: file

@@ -155,7 +155,7 @@ class CLIChatTurnMixin:
 
     def _clear_program_status(self) -> None:
         """Quit: clear the record this CLI reported. idle/done/error outlive the process under the spec,
-        so without this a pane back at its shell keeps listing Hermes as an agent."""
+        so without this a pane back at its shell keeps listing Eva as an agent."""
         if self._program_status_closed:
             return
         self._program_status_closed = True

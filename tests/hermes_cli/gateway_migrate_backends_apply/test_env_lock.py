@@ -33,7 +33,7 @@ def test_the_rollback_writes_env_back_only_under_the_env_write_lock(home, tmp_pa
     real_status, holder = host.gateway_status, []
 
     def hold_the_lock_during_verify(dial, port):
-        if not holder:  # another Hermes writer takes the .env lock while the move is being checked
+        if not holder:  # another Eva writer takes the .env lock while the move is being checked
             holder.append(subprocess.Popen([sys.executable, "-c", _HOLD, str(env)], cwd=_REPO,
                                            env={**os.environ, "PYTHONPATH": str(_REPO)}))
             wait_until((home / "lock-held").exists, timeout=60, what="the other writer holding the .env lock")

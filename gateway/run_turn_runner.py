@@ -971,7 +971,7 @@ class TurnRunner(GatewayTurnProgressMixin, GatewaySessionAgentMixin):
         why = _redact_approval_command(approval_data.get("why") or "")
         # The user may be away from the screen while a realtime supervisor consult runs.
         if getattr(getattr(self, "_runner", None), "_voice_realtime_controllers", None):
-            self._runner._notify_voice_realtime_blocked(ctx, "Hermes needs your approval in Discord.")
+            self._runner._notify_voice_realtime_blocked(ctx, "Eva needs your approval in Discord.")
         flags = {k: approval_data.get(k, d) for k, d in (("allow_permanent", True), ("allow_session", True), ("smart_denied", False))}
         kind, cmd = kind_and_body(approval_data, cmd, desc)  # a schedule card shows the job, not a command
         audience = request_audience_line(ctx.session_key or "", approval_data.get("request_id"))

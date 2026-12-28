@@ -40,7 +40,7 @@ _SENSITIVE_PATH_PREFIXES = (
 _SENSITIVE_EXACT_PATHS = {"/var/run/docker.sock", "/run/docker.sock"}
 
 def _get_hermes_config_resolved() -> str | None:
-    """Resolved absolute path of the Hermes config file for the ACTIVE profile.
+    """Resolved absolute path of the Eva config file for the ACTIVE profile.
 
     Resolved per call, never memoised: a multiplexed gateway serves many profiles
     in one process, and a memo would let a later profile rewrite its own
@@ -53,7 +53,7 @@ def _get_hermes_config_resolved() -> str | None:
 
 
 def _get_real_hermes_home() -> str | None:
-    """Realpath of the authoritative Hermes home for the ACTIVE profile.
+    """Realpath of the authoritative Eva home for the ACTIVE profile.
 
     Resolved per call so it tracks the per-turn ``HERMES_HOME`` scope (#107327).
     ``None`` fails closed at the consumer: the ``~/.hermes`` exemption is skipped,
@@ -67,8 +67,8 @@ def _get_real_hermes_home() -> str | None:
 
 
 def _hermes_exempt_homes() -> tuple[str, ...]:
-    """Realpaths of the Hermes home tree(s) the protected-instruction gate must stay out of:
-    the ACTIVE profile's home, plus the Hermes ROOT when that home is a named profile
+    """Realpaths of the Eva home tree(s) the protected-instruction gate must stay out of:
+    the ACTIVE profile's home, plus the Eva ROOT when that home is a named profile
     (``<root>/profiles/<name>``). Exempting only the profile dir left the root's DIRECT files
     (LEDGER.md / MEMORY.md / USER.md ...) to the ``.hermes`` component rule, which
     gated them like a project-local ``<repo>/.hermes/config.yaml`` — fail-closed headless
@@ -149,13 +149,13 @@ def _check_sensitive_path(filepath: str, task_id: str = "default") -> str | None
     if hermes_config and (deny_key(hermes_config) in keys or (
             _writes_host_filesystem(task_id) and _same_existing_file(candidates[0], hermes_config))):
         return (
-            f"Refusing to write to Hermes config file: {filepath}\n"
+            f"Refusing to write to Eva config file: {filepath}\n"
             "Agent cannot modify security-sensitive configuration with file tools. "
             # The CLI is the sanctioned route (a change to the approval policy through it asks
             # first), not editing this same file, and the profile's path differs per platform
             # (%LOCALAPPDATA%\hermes on Windows), so none is named here (#150443).
-            "Change a setting with 'hermes config set <key> <value>' and read it back with "
-            "'hermes config get <key>'; 'hermes config path' prints where the file is.")
+            "Change a setting with 'eva config set <key> <value>' and read it back with "
+            "'eva config get <key>'; 'eva config path' prints where the file is.")
     # A hosted path names the tenant's sandbox, and its skills are not this host's: resolving it
     # against this profile's locked skills would stat host paths and name host skills.
     from tools.context import host_feature_enabled
@@ -466,7 +466,7 @@ def _get_container_mirror_prefix_for_task(task_id: str = "default") -> str | Non
 
 def _check_cross_profile_path(filepath: str, task_id: str = "default") -> str | None:
     """Soft-guard: warn when ``filepath`` lands on a host-side or Docker sandbox MIRROR of
-    Hermes state (a write the host never reads). Not profile isolation — that guard was
+    Eva state (a write the host never reads). Not profile isolation — that guard was
     removed; ``cross_profile=True`` keeps bypassing this one for replay compat. Fails open."""
     try:
         from agent.file_safety import get_container_mirror_warning, get_sandbox_mirror_warning

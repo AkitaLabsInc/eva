@@ -438,7 +438,7 @@ class HostSessions:
         from hermes_constants import profile_cli_selector
 
         with _plugin_home_scope(self._home()):
-            return f"hermes {profile_cli_selector()}".rstrip()
+            return f"eva {profile_cli_selector()}".rstrip()
 
     def _receipt(self, message_id: str) -> str:
         """Bind editing to this activation, conversation and message without retaining handles."""

@@ -388,7 +388,7 @@ def test_an_event_that_is_never_delivered_is_refused_without_a_back_off(load, wa
         patch.setattr(plugins_dispatch, "_HOOK_CALLBACK_TIMEOUT_SECS", 0.05)
         for turn in ("a", "a", "b", "c", "d"):  # the same turn again, then more turns than workers may pile up
             [message] = _start_turn("hello", turn=turn)
-            assert "plugin 'turn' could not inspect it: Hermes could not deliver the event in time" in message
+            assert "plugin 'turn' could not inspect it: Eva could not deliver the event in time" in message
         assert len(manager._hook_running_callbacks) == 3
         release.set()
         assert wait_until(lambda: not manager._hook_running_callbacks)
@@ -722,7 +722,7 @@ def test_undelivered_terminal_output_and_replies_are_withheld_from_their_callers
         output = _apply_output_transform_hook("cat key", "SECRET", 0, "t", "local")
         reply, transformed, _ = turn_finalizer.apply_llm_output_transform(agent, "SECRET", turn_id="turn")
         release.set()
-    reason = "could not inspect it: Hermes could not deliver the event in time"
+    reason = "could not inspect it: Eva could not deliver the event in time"
     assert output == f"The output of this command was withheld because plugin 'terminal' {reason}"
     assert (reply, transformed) == (f"This reply was withheld because plugin 'reply' {reason}", True)
 

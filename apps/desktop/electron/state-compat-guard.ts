@@ -1,7 +1,7 @@
 /**
  * Fail-closed saved-state compatibility (D7b) gate for Desktop bundle activation (HACORE-893).
  *
- * Runs a candidate `hermes update --check-state-compat` binary (or inspects the statically
+ * Runs a candidate `eva update --check-state-compat` binary (or inspects the statically
  * parsed `state_compat.py` + `_schema_ddl.py` inside a staged AppImage or macOS update ZIP via
  * `hermes_cli.update_state_compat.check_state_compat_for_tree`) and strictly validates the
  * `schema: 1` JSON report. Any transport failure, timeout, signal, non-zero exit, invalid JSON,
@@ -240,8 +240,8 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 function explanationFor(stopClass: StateCompatStopClass): UpdateStopExplanation {
   return (
     explainUpdateStop(stopClass) ?? {
-      message: 'Hermes kept your install: saved-state compatibility could not be verified',
-      detail: 'Nothing was changed: your previous Hermes install was left active.'
+      message: 'Eva kept your install: saved-state compatibility could not be verified',
+      detail: 'Nothing was changed: your previous Eva install was left active.'
     }
   )
 }

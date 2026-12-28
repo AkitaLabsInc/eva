@@ -99,7 +99,7 @@ def test_app_off_for_one_agent_is_hidden_and_refused_there_only(tmp_path):
     assert [body["call"]["connector"] for body in transport.sent[1:2]] == ["notion"]  # gmail never sent
     assert [row["enabled"] for row in rows] == [False, True]
 
-    assert "hermes connectors" not in results[0]["error"]["hint"]  # never tells the agent how to undo it
+    assert "eva connectors" not in results[0]["error"]["hint"]  # never tells the agent how to undo it
 
     with hermes_scope.push_state(home=work):
         transport = _Transport(search, executed, executed)

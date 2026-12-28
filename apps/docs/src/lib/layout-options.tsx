@@ -1,6 +1,6 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { navigationLabel } from './navigation-data';
-import { localizedHref, MARKETPLACE_URL, publicHref, type Locale } from './urls';
+import { localizedHref, publicHref, type Locale } from './urls';
 
 export function layoutOptions(locale: Locale): BaseLayoutProps {
   return {
@@ -8,13 +8,12 @@ export function layoutOptions(locale: Locale): BaseLayoutProps {
       url: localizedHref('/', locale),
       title: <><img src={publicHref('/img/logo.png')} alt="" width={28} height={28} /><span>Eva</span></>,
     },
-    githubUrl: 'https://github.com/NousResearch/hermes-agent',
+    githubUrl: 'https://github.com/sh4un-dot-com/hermes-agent',
     links: [
       { text: navigationLabel('Docs', locale), url: localizedHref('/', locale) },
-      { text: navigationLabel('Skills', locale), url: MARKETPLACE_URL.skills, external: true },
-      { text: navigationLabel('Plugins', locale), url: MARKETPLACE_URL.plugins, external: true },
-      { text: navigationLabel('Download', locale), url: 'https://hermesagent.com/', external: true },
-      { text: navigationLabel('Discord', locale), url: 'https://discord.gg/NousResearch', external: true },
+      { text: navigationLabel('Skills', locale), url: localizedHref('/user-guide/features/skills', locale) },
+      { text: navigationLabel('Plugins', locale), url: localizedHref('/developer-guide/plugins', locale) },
+      { text: navigationLabel('Download', locale), url: localizedHref('/getting-started/installation', locale) },
     ],
     themeSwitch: { enabled: true },
   };

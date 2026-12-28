@@ -223,5 +223,5 @@ test('a cancel that could not withdraw the update marker is retried before the a
     log: () => {}, run: stuck, record: 'pause.json', teardown: () => {}, restore: async () => { restored = true }
   }).restore().then(() => 'resumed', (error: Error) => error.message)
   assert.equal(restored, true)
-  assert.match(verdict, /Restart Hermes/)
+  assert.match(verdict, /Restart Eva/)
 })

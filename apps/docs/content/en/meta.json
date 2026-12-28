@@ -1,8 +1,7 @@
 {
-  "title": "Hermes Agent",
+  "title": "Eva",
   "pages": [
     "user-stories",
-    "external:[Browse the Marketplace](https://hermesagent.com/marketplace)",
     "getting-started",
     "user-guide",
     "user-guide/features",
@@ -10,7 +9,6 @@
     "integrations",
     "guides",
     "developer-guide",
-    "reference",
-    "external:[Compare Hermes Agent](https://hermesagent.com/compare)"
+    "reference"
   ]
 }

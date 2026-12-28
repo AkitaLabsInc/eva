@@ -17,7 +17,7 @@ import { gzipSync } from 'node:zlib'
 import { zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
 
-vi.mock('electron', () => ({ app: { getName: () => 'Hermes Light', getPath: () => '/app-data' } }))
+vi.mock('electron', () => ({ app: { getName: () => 'Eva Light', getPath: () => '/app-data' } }))
 vi.mock('./install-stamp', async importOriginal => ({ ...(await importOriginal<object>()), isLightVariant: () => true }))
 const disk = vi.hoisted(() => ({
   rename: null as (() => Promise<void>) | null,

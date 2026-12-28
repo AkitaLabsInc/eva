@@ -4,7 +4,7 @@
 
 * ``chained`` — STT → Hermes turn → TTS;
 * ``gpt-live`` / ``grok-live`` / ``gemini-live`` / ``elevenlabs-live`` — one full-duplex vendor
-  voice model (the "mouth") holds the conversation and delegates real work to Hermes (the "brain");
+  voice model (the "mouth") holds the conversation and delegates real work to Eva (the "brain");
 * ``auto`` (the default for new configs) — the first engine in ``AUTO_ORDER`` whose credential
   resolves for the talked-to profile, else ``chained``.
 

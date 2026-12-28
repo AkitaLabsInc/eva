@@ -136,10 +136,10 @@ class _MovingAuthServer:
 
         asyncio.run(_get())
 
-    def login_wipe(self) -> None:  # what `hermes mcp login` clears before its flow
+    def login_wipe(self) -> None:  # what `eva mcp login` clears before its flow
         HermesTokenStorage(self.name).remove(keep_metadata=True)
 
-    def device_login(self) -> None:  # `hermes mcp login --flow device`: unlike the browser flow, no wipe first
+    def device_login(self) -> None:  # `eva mcp login --flow device`: unlike the browser flow, no wipe first
         asyncio.run(login_device(self.name, self.MCP_URL, self._configured_oauth()))
 
     def _configured_oauth(self) -> dict:
@@ -194,7 +194,7 @@ class _FlakyDiscoveryServer(_MovingAuthServer):
 def test_configured_client_secret_is_never_sent_to_another_authorization_server(hermes_home, monkeypatch) -> None:
     """A configured ``oauth.client_id``/``client_secret`` signs in once with AS1. When the MCP server
     later names AS2, no ``/token`` POST to AS2 carries the secret (a new client is registered there):
-    not on a live reconnect, not after ``hermes mcp login`` wipes stored state, not after a restart.
+    not on a live reconnect, not after ``eva mcp login`` wipes stored state, not after a restart.
     Back at AS1 the configured client signs in again."""
     srv = _MovingAuthServer(hermes_home, monkeypatch)
     live = srv.provider()
@@ -239,7 +239,7 @@ def test_configured_client_binding_covers_servers_without_prm_and_pre_binding_si
         srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
         srv.connect()
         storage = HermesTokenStorage(name)
-        storage._client_binding_path().unlink()  # the state a pre-binding Hermes left behind
+        storage._client_binding_path().unlink()  # the state a pre-binding Eva left behind
         client = json.loads(storage._client_info_path().read_text())
         client.pop("issuer")
         storage._client_info_path().write_text(json.dumps(client))
@@ -281,7 +281,7 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
         srv.device_login()
         assert srv.secret_posts_outside(first_at or origin) == [], name
         signed_in = len(srv.token_posts)
-        srv.connect()  # the probe after `hermes mcp login`: the device sign-in it just made is kept
+        srv.connect()  # the probe after `eva mcp login`: the device sign-in it just made is kept
         assert len(srv.token_posts) == signed_in, name
         srv.current, srv.issuer_path = first_at, issuer_path
         srv.device_login()
@@ -336,7 +336,7 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
     srv.connect()
     assert srv.secret_posts_outside(as1) == []
 
-    # `hermes mcp remove` is the documented reset: a re-added entry signs in fresh wherever it points.
+    # `eva mcp remove` is the documented reset: a re-added entry signs in fresh wherever it points.
     srv = _MovingAuthServer(hermes_home, monkeypatch, name="removed")
     assert _save_mcp_server("removed", {"url": srv.MCP_URL})
     srv.connect()
@@ -369,13 +369,13 @@ def test_configured_client_binding_covers_device_sign_ins_and_resets_on_remove(h
     srv.forget_metadata()
     srv.expire_tokens()
     srv.current = as2
-    with pytest.raises(OAuthNonInteractiveError):  # its grant is dropped; a device sign-in needs `hermes mcp login`
+    with pytest.raises(OAuthNonInteractiveError):  # its grant is dropped; a device sign-in needs `eva mcp login`
         srv.connect(srv.provider(flow="device"))
     assert as2 not in [server for (server, _, _), grant in zip(srv.token_posts, srv.grants) if grant == "refresh_token"]
 
 
 def test_configured_client_device_login_after_a_move_survives_the_login_probe(hermes_home, monkeypatch) -> None:
-    """`hermes mcp login --flow device` probes the server right after login_device. A client the device
+    """`eva mcp login --flow device` probes the server right after login_device. A client the device
     login registered at the new server must survive that probe's provider build, and a root issuer that
     PRM lists with its trailing slash is the server bound without it (the SDK's ``issuers_match``)."""
     as1, as2, origin = "https://as1.example.com", "https://as2.example.com", "https://mcp.example.com"
@@ -448,7 +448,7 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
         assert srv.secret_posts_outside(as1) == [], name
 
     # The same holds for a provider that loads such a registration from disk: a long-running one whose
-    # stored state another process's `hermes mcp login` changed (the disk watch re-reads it), or one
+    # stored state another process's `eva mcp login` changed (the disk watch re-reads it), or one
     # built before another provider in this process registered.
     for name, reload in (("echoed_public_client_id_reloaded", True), ("echoed_public_client_id_built_before", False)):
         srv = _MovingAuthServer(hermes_home, monkeypatch, name=name)
@@ -470,7 +470,7 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
         assert srv.secret_posts_outside(as1) == [], name
 
     # A provider that registered at the new server and then re-reads the configured record another
-    # process's `hermes mcp login` just wrote still presents it only to the server its evidence names.
+    # process's `eva mcp login` just wrote still presents it only to the server its evidence names.
     srv = _MovingAuthServer(hermes_home, monkeypatch, name="registered_then_reloads_configured")
     srv.device_login()
     srv.forget_binding_as_before_the_fix()
@@ -486,7 +486,7 @@ def test_configured_client_device_login_after_a_move_survives_the_login_probe(he
 
 def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(hermes_home, monkeypatch) -> None:
     """A refresh authenticates with whatever client record is on disk and whatever server its tokens
-    name. `hermes mcp login` at an AS2 that hands its registration the configured client_id writes that
+    name. `eva mcp login` at an AS2 that hands its registration the configured client_id writes that
     registration first and AS2's tokens only after the browser sign-in; a provider built in between
     rewrites the record as the configured client. AS2's refresh token must not then carry the configured
     secret to AS2. Refreshes at the configured client's own server, in every issuer shape, still do."""
@@ -499,7 +499,7 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
             srv.forget_binding_as_before_the_fix()
         srv.current, srv.registered_client_id = as2, "configured"
         srv.login_wipe()
-        srv.connect()  # `hermes mcp login`: the echoed registration at AS2, then AS2's tokens
+        srv.connect()  # `eva mcp login`: the echoed registration at AS2, then AS2's tokens
         tokens = HermesTokenStorage(name)._tokens_path()
         as2_tokens = tokens.read_text()
         held = srv.provider()  # built between the registration write and the token write
@@ -542,7 +542,7 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
     assert (srv.grants[-1], srv.token_posts[-1]) == ("refresh_token", (tenant_a, "configured", True))
     assert srv.secret_posts_outside(tenant_a) == []
 
-    # The same race through `hermes mcp login --flow device` at /tenant-b: its saved metadata says so.
+    # The same race through `eva mcp login --flow device` at /tenant-b: its saved metadata says so.
     srv = _MovingAuthServer(hermes_home, monkeypatch, name="race_origin_issued_siblings_device")
     srv.refresh_tokens, srv.current, srv.issued_by_origin = True, tenant_a, True
     srv.connect()
@@ -554,7 +554,7 @@ def test_configured_client_refresh_presents_the_secret_only_to_its_own_server(he
     for path, text in written.items():
         path.write_text(text)
     srv.expire_tokens()
-    with pytest.raises(OAuthNonInteractiveError):  # the grant is dropped; a device sign-in needs `hermes mcp login`
+    with pytest.raises(OAuthNonInteractiveError):  # the grant is dropped; a device sign-in needs `eva mcp login`
         srv.connect(held)
     assert srv.secret_posts_outside(tenant_a) == []
 
@@ -703,14 +703,14 @@ def test_configured_client_metadata_cached_before_its_server_was_recorded(hermes
         srv.expire_tokens()
         srv.connect()
         assert (srv.grants[-1], srv.token_posts[-1]) == ("refresh_token", (current, "configured", True)), name
-        srv.login_wipe()  # `hermes mcp login` keeps the metadata; its discovery finds the same document
+        srv.login_wipe()  # `eva mcp login` keeps the metadata; its discovery finds the same document
         srv.connect()
         storage.load_oauth_metadata()
         assert storage.loaded_metadata_server == (True, current), name
 
 
 def test_removing_a_server_that_never_signed_in_writes_nothing(hermes_home) -> None:
-    """`hermes mcp remove` forgets the configured-client binding of every server, stdio ones included:
+    """`eva mcp remove` forgets the configured-client binding of every server, stdio ones included:
     one that never signed in leaves no token directory or lock behind."""
     storage = HermesTokenStorage("never_signed_in")
     storage.forget_configured_client()
@@ -720,7 +720,7 @@ def test_removing_a_server_that_never_signed_in_writes_nothing(hermes_home) -> N
 
 def _stale_sibling_cache_then_sign_in(srv, tenant_a: str, tenant_b: str):
     """Bound to /tenant-b, a provider that cannot sign in meets a PRM flap to /tenant-a, which leaves
-    /tenant-a's document saved. `hermes mcp login` then signs in at /tenant-b again, but its retried
+    /tenant-a's document saved. `eva mcp login` then signs in at /tenant-b again, but its retried
     request fails before the metadata is saved: fresh /tenant-b tokens on disk, /tenant-a's cache kept.
     Returns that non-interactive provider, which still holds /tenant-a's document."""
     srv.refresh_tokens, srv.issued_by_origin, srv.current = True, True, tenant_b

@@ -1,6 +1,6 @@
-"""Admission lint: a catalog plugin must not rebind Hermes core at runtime.
+"""Admission lint: a catalog plugin must not rebind Eva core at runtime.
 
-Plugins extend Hermes through public surfaces (hooks, middleware, provider profiles, Desktop SDK
+Plugins extend Eva through public surfaces (hooks, middleware, provider profiles, Desktop SDK
 slots). A plugin that replaces a core function, method or module attribute in place — assigning
 ``AIAgent._replace_primary_openai_client``, ``tui_gateway.server.handle_request``, a
 ``gateway.run_turn`` helper, a private catalog dict — collides with every other plugin that patches
@@ -8,8 +8,8 @@ the same seam and breaks on any core release. This static pass finds those rebin
 Python (the import closure of ``__init__.py`` and ``dashboard/``; tests, benchmarks and scripts
 excluded). Like the Desktop lint it is a review tripwire, not a sandbox.
 
-A value is "core" when it is a Hermes module or an attribute chain off one: a name bound by an
-absolute import of a Hermes top-level package, ``importlib.import_module(...)`` / ``sys.modules``
+A value is "core" when it is an Eva module or an attribute chain off one: a name bound by an
+absolute import of an Eva top-level package, ``importlib.import_module(...)`` / ``sys.modules``
 lookups, ``getattr(core, ...)``, iteration over core values, and calls to plugin functions that
 return a core value. Rebinds are attribute assignment / deletion, ``setattr`` / ``delattr``,
 ``sys.modules[...] = ...``, ``mock.patch``, and passing a core value to a plugin helper that
@@ -59,9 +59,9 @@ def _python_files(plugin_dir: Path) -> Iterable[tuple[Path, Path]]:
 
 
 def _runtime_files(plugin_dir: Path, files: dict[Path, ast.AST], local: set[str]) -> set[Path]:
-    """The import closure of what Hermes loads: ``__init__.py`` (``register``) and ``dashboard/*.py``
+    """The import closure of what Eva loads: ``__init__.py`` (``register``) and ``dashboard/*.py``
     (dashboard plugin API). Benchmarks, CI and smoke scripts shipped beside them never run inside
-    Hermes, so a stub they install into ``sys.modules`` is not a runtime override."""
+    Eva, so a stub they install into ``sys.modules`` is not a runtime override."""
     by_module: dict[str, set[Path]] = {}
     for rel in files:
         parts = rel.with_suffix("").parts
@@ -238,7 +238,7 @@ class _Analysis:
         return False
 
     def _lookup_is_core(self, arg: ast.AST) -> bool:
-        """Whether a module-name expression names Hermes: a literal, a module-level string
+        """Whether a module-name expression names Eva: a literal, a module-level string
         constant, or an f-string whose literal head names it (``f"hermes_plugins.{p}.adapter"``).
         A name computed some other way (the plugin locating its own package) is not judged."""
         if isinstance(arg, ast.Name):
@@ -616,7 +616,7 @@ def check_core_override(report, plugin_dir: Path) -> None:
     hits = core_override_findings(plugin_dir)
     report.add(
         "no core override", not hits,
-        "rebinds Hermes core at runtime (use a public hook, middleware or provider profile): "
+        "rebinds Eva core at runtime (use a public hook, middleware or provider profile): "
         + "; ".join(hits[:8]) + (f" (+{len(hits) - 8} more)" if len(hits) > 8 else "")
-        if hits else "no runtime rebinds of Hermes core",
+        if hits else "no runtime rebinds of Eva core",
     )

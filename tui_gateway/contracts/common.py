@@ -27,7 +27,7 @@ class PlanGauge(Result):
 
 class PromptCacheMissReport(Result):
     """``agent/prompt_cache_lifecycle/miss.py::MissReport``: the latest prompt-cache miss, content-free.
-    ``kind`` is ``expected`` (Hermes rewrote the prefix) or ``surprise``; ``confidence`` is ``expected`` |
+    ``kind`` is ``expected`` (Eva rewrote the prefix) or ``surprise``; ``confidence`` is ``expected`` |
     ``likely`` | ``possible`` | ``unknown``; ``diverged_at`` names the first request piece that changed."""
 
     at: float
@@ -54,7 +54,7 @@ class PromptCacheMiss(Result):
     ``observed`` is the latest reply's ``hit`` | ``miss`` | ``first`` | ``unreported``; ``scope`` is
     ``main`` or ``child`` (a subagent's own agent). ``written_tokens`` is what the provider reported
     writing on unexpected misses (``writes_unknown`` of them named no write counter), ``recached_tokens``
-    Hermes' estimate of what they did not read."""
+    Eva' estimate of what they did not read."""
 
     scope: str
     observed: str
@@ -329,7 +329,7 @@ class VoiceAside(Params):
     """Words the client heard said aloud to a voice chat (``session.steer`` / ``session.redirect`` /
     ``prompt.submit``; agent/voice_turn_route.py ``VOICE_ASIDE_MODES``). ``mode``: ``live`` when a live
     voice (GPT-Live, Grok, Gemini Live) already answered the user aloud, ``chained`` for standard Voice
-    Chat, where Hermes still owes the spoken answer."""
+    Chat, where Eva still owes the spoken answer."""
 
     spoken: bool
     mode: Literal["live", "chained"] | None = None

@@ -102,7 +102,7 @@ _SENSITIVE_MANAGED_FILE_BASENAMES = frozenset({
     "google_token.json", "google_client_secret.json", "google_oauth_pending.json", "google_oauth.json",
     "webhook_subscriptions.json", *HOME_ENV_FILES, "vault.key", "vault.json.enc",
     *(PurePosixPath(store).name for store in SECRET_CACHE_STORES),  # secret caches, Photon sidecar token
-    PROXY_TOKEN_FILE,  # `hermes proxy start` caller token
+    PROXY_TOKEN_FILE,  # `eva proxy start` caller token
     *HOME_CREDENTIAL_FILES,  # ~/.netrc, ~/.npmrc, ~/.git-credentials, ... (file_safety's write guard)
 })
 
@@ -153,7 +153,7 @@ def _is_sensitive_path(path: PurePath) -> bool:
 
 
 def _local_stores() -> tuple[set[str], list[str], list[str]]:
-    """The resolved home and Hermes credential stores (``mcp-tokens -> ~/elsewhere`` names no store
+    """The resolved home and Eva credential stores (``mcp-tokens -> ~/elsewhere`` names no store
     once resolved) and, case-folded, the Hermes-home-only store paths (``<home>/backend_migration``
     and ``.json``, for the active home, the root and every profile home)."""
     files, dirs = credential_locations()

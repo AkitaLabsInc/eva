@@ -1,4 +1,4 @@
-"""Host-platform checks for hermes doctor: interpreter, SQLite, certificates, macOS TCC, gateway supervision, command install.
+"""Host-platform checks for eva doctor: interpreter, SQLite, certificates, macOS TCC, gateway supervision, command install.
 Split out of ``hermes_cli/doctor.py``, which re-exports every name so ``hermes_cli.doctor.<name>`` keeps resolving (and monkeypatching)."""
 
 from __future__ import annotations
@@ -32,8 +32,8 @@ def _python_repair_hint() -> str:
         return recommended_update_command_for_method(method)
     if method in ("docker", "apt"):
         command = recommended_update_command_for_method(method)
-        return f"Run `{command}`" + (", then recreate the Hermes container" if method == "docker" else "")
-    return "Run `hermes pm repair`, then restart Hermes"
+        return f"Run `{command}`" + (", then recreate the Eva container" if method == "docker" else "")
+    return "Run `eva pm repair`, then restart Eva"
 
 
 def _system_package_install_cmd(pkg: str) -> str:
@@ -47,12 +47,12 @@ def _sqlite_upgrade_hint(install_method: str | None = None) -> str:
     method = install_method or detect_install_method(PROJECT_ROOT)
     cmd = recommended_update_command_for_method(method)
     action = cmd if is_nix_install_method(method) else {  # nix: prose guidance, not a shell command
-        "docker": f"run `{cmd}`, then recreate all Hermes containers", "apt": f"run `{cmd}`"}.get(method, "run `hermes update`")
+        "docker": f"run `{cmd}`, then recreate all Eva containers", "apt": f"run `{cmd}`"}.get(method, "run `eva update`")
     return f"({action}; fixed versions: 3.51.3+ / 3.50.7 / 3.44.6 — see https://sqlite.org/wal.html#walresetbug)"
 
 
 def _hermes_database_paths(hermes_home: Path) -> list[tuple[str, Path]]:
-    """(display name, path) pairs for Hermes-managed SQLite databases: backup.py's per-profile store list + per-board kanban.db."""
+    """(display name, path) pairs for Eva-managed SQLite databases: backup.py's per-profile store list + per-board kanban.db."""
     from hermes_cli.backup import _QUICK_STATE_FILES
     entries = [(name, hermes_home / name) for name in _QUICK_STATE_FILES if name.endswith(".db")]
     for board_db in sorted((hermes_home / "kanban" / "boards").glob("*/kanban.db")):
@@ -143,7 +143,7 @@ def _report_database_journal_modes(hermes_home: Path | None = None, version_info
     try:
         databases = _hermes_database_paths(hermes_home if hermes_home is not None else HERMES_HOME)
     except Exception as exc:
-        check_warn(f"Could not list Hermes databases: {exc}")
+        check_warn(f"Could not list Eva databases: {exc}")
         return
     exposed = []
     for name, path in databases:
@@ -162,8 +162,8 @@ def _report_database_journal_modes(hermes_home: Path | None = None, version_info
             check_warn(f"{name} is in WAL mode ({size}) despite database.journal_mode=delete",
                        "(the setting never applied: an existing WAL database is never live-downgraded"
                        + ("; also exposed to the WAL-reset bug" if vulnerable else "")
-                       + ". Stop every Hermes process for this profile, then run "
-                       f"`hermes sessions set-journal-mode delete{'' if name == 'state.db' else f' --db {path}'}`)")
+                       + ". Stop every Eva process for this profile, then run "
+                       f"`eva sessions set-journal-mode delete{'' if name == 'state.db' else f' --db {path}'}`)")
             _report_database_holders(name, path)
         elif error is not None:
             if vulnerable:
@@ -177,15 +177,15 @@ def _report_database_journal_modes(hermes_home: Path | None = None, version_info
             if vulnerable:
                 exposed.append(name)
             check_warn(f"{name} is in WAL mode on a cross-VM filesystem (virtiofs/9p, {size})",
-                       "(WAL can silently corrupt across the VM boundary; stop every Hermes process and run "
-                       f"`hermes sessions set-journal-mode delete{'' if name == 'state.db' else f' --db {path}'}`, then "
+                       "(WAL can silently corrupt across the VM boundary; stop every Eva process and run "
+                       f"`eva sessions set-journal-mode delete{'' if name == 'state.db' else f' --db {path}'}`, then "
                        "set `database.journal_mode: delete` — or move the database onto a native/named volume)")
         elif mode == "wal" and _path_on_network_fs(str(path)):
             # #110848 remainder: an existing WAL file on a network mount keeps WAL (never live-downgraded); its
             # -shm locks are network round trips, and concurrent writers are one step from silent corruption.
             check_warn(f"{name} is in WAL mode on a network filesystem (nfs/cifs/smb/sshfs, {size})",
-                       "(WAL shared-memory locking is slow and unsafe across network filesystems; stop every Hermes "
-                       f"process and run `hermes sessions set-journal-mode delete{'' if name == 'state.db' else f' --db {path}'}`, "
+                       "(WAL shared-memory locking is slow and unsafe across network filesystems; stop every Eva "
+                       f"process and run `eva sessions set-journal-mode delete{'' if name == 'state.db' else f' --db {path}'}`, "
                        "then set `database.journal_mode: delete` — or move the database onto local disk)")
         elif mode == "wal" and vulnerable:
             exposed.append(name)
@@ -225,10 +225,10 @@ def _report_host_gateway_slot(mgr, issues: list[str]) -> None:
     topology = host_gateway_topology()
     if topology is None:
         if not slots:
-            return check_info("No gateway registered yet — run `hermes gateway install`")
+            return check_info("No gateway registered yet — run `eva gateway install`")
         up = [p for p in slots if mgr.is_running(f"gateway-{p}")]
         issues.append("No host gateway owns the gateway role — start the ONE host multiplexer: "
-                      "hermes --profile default gateway start")
+                      "eva --profile default gateway start")
         return check_warn(f"No host gateway owns the gateway role ({len(up)}/{len(slots)} supervision "
                           f"slots up: {', '.join(slots)})", "(nothing is serving these profiles)")
     check_ok(f"Host gateway: {topology.describe()}")
@@ -237,7 +237,7 @@ def _report_host_gateway_slot(mgr, issues: list[str]) -> None:
         check_warn(f"LEGACY per-profile gateway slots still supervised: {', '.join(legacy_up)}",
                    "(multiplex-only: the host gateway already serves every profile from one process)")
         issues.append("Fold the legacy per-profile gateways into the host gateway: "
-                      "hermes --profile default gateway migrate --multiplex")
+                      "eva --profile default gateway migrate --multiplex")
 
 
 def check_certificates(should_fix: bool = False, issues: list | None = None) -> None:
@@ -301,11 +301,11 @@ def _check_gateway_service_linger(issues: list[str]) -> None:
 
 _TCC_CDHASH_DETAIL = (
     "the desktop bundle's designated requirement is cdhash-pinned (pre-#73681 build) — rebuilds invalidate "
-    "all permission grants. Run `hermes update` to get the stable identifier-pinned signing identity, "
+    "all permission grants. Run `eva update` to get the stable identifier-pinned signing identity, "
     "then re-grant permissions once.")
 _TCC_STABLE_DETAIL = {
     True: "(certificate-anchored DR; grants survive rebuilds)",
-    False: "(identifier-pinned DR; grants survive rebuilds — for the strongest anchor, see `hermes desktop --setup-tcc-identity`)",
+    False: "(identifier-pinned DR; grants survive rebuilds — for the strongest anchor, see `eva desktop --setup-tcc-identity`)",
 }
 
 
@@ -331,7 +331,7 @@ def check_macos_tcc_grants() -> None:
     check_ok("macOS TCC signing identity is stable", _TCC_STABLE_DETAIL["certificate" in dr.lower()])
     check_info("If macOS still re-prompts for permissions (toggle shows ON): the stored grant is stale — run "
                "`tccutil reset ScreenCapture com.nousresearch.hermes` (repeat per affected service), toggle it ON in "
-               "System Settings, then fully quit & relaunch Hermes once.")
+               "System Settings, then fully quit & relaunch Eva once.")
 
 
 def _desktop_app_bundle() -> Path | None:
@@ -391,12 +391,12 @@ def check_macos_full_disk_access() -> None:
     try:
         os.listdir(Path.home() / "Library" / "Application Support" / "com.apple.TCC")
     except PermissionError:
-        check_info("One switch silences all macOS folder prompts: grant your terminal app Full Disk Access and Hermes "
+        check_info("One switch silences all macOS folder prompts: grant your terminal app Full Disk Access and Eva "
                    "will never trip per-folder dialogs (Desktop/Downloads/Documents/...) again. Open: System Settings → "
                    "Privacy & Security → Full Disk Access — or run:\n"
                    "      open \"x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles\"\n"
                    "    then enable your terminal (and Hermes.app if you use Desktop), and restart them once. "
-                   "With Hermes' stable signing identities the grant survives every update.")
+                   "With Eva' stable signing identities the grant survives every update.")
     except OSError:
         pass  # missing dir / other error: indeterminate, stay silent
     else:
@@ -415,7 +415,7 @@ def _check_security_advisories(should_fix: bool, f: Finding) -> None:
         # Fail row + remediation text indented under it as one section; also into the summary action list.
         _fail_and_issue(f"{hit.advisory.title}", f"({hit.package}=={hit.installed_version})",
                         f"Resolve security advisory {hit.advisory.id}: uninstall {hit.package}=={hit.installed_version} "
-                        f"and rotate credentials, then run `hermes doctor --ack {hit.advisory.id}`.", f.manual_issues)
+                        f"and rotate credentials, then run `eva doctor --ack {hit.advisory.id}`.", f.manual_issues)
         for line in full_remediation_text(hit):
             print(f"    {color(line, Colors.YELLOW)}" if line else "")
     acked_ids = get_acked_ids()  # acked-but-still-installed stays visible
@@ -531,7 +531,7 @@ def _check_windows_gateway_autostart(should_fix: bool, f: Finding) -> None:
     if not should_fix:
         for path in redundant:
             check_warn("Redundant gateway login item", f"({path})")
-        f.issues.append("Remove duplicate Windows gateway autostart entries: hermes doctor --fix")
+        f.issues.append("Remove duplicate Windows gateway autostart entries: eva doctor --fix")
         return
     done, warnings = gateway_windows.reconcile_autostart_launchers()
     for message in done:
@@ -549,7 +549,7 @@ def _check_web_dashboard_import(should_fix: bool, f: Finding) -> None:
     """Import the dashboard web surface in a subprocess so an import-time crash lands in the report.
 
     When starlette is updated past the fastapi pinned beside it (the CVE starlette pin ships in
-    several extras on its own), ``hermes dashboard`` dies constructing ``FastAPI(...)`` with a
+    several extras on its own), ``eva dashboard`` dies constructing ``FastAPI(...)`` with a
     TypeError — not an ImportError — so the module's own lazy-install fallback never fires and the
     process exits before a single log line. Importing in a subprocess keeps a dead web surface
     from taking the doctor down with it; lazy installs stay off so the probe never mutates the
@@ -574,7 +574,7 @@ def _check_web_dashboard_import(should_fix: bool, f: Finding) -> None:
         _fail_and_issue(
             "Dashboard web surface",
             "(import probe timed out)",
-            "Repair the dashboard dependencies: `hermes pm repair`, then restart Hermes",
+            "Repair the dashboard dependencies: `eva pm repair`, then restart Eva",
             f.issues,
         )
         return
@@ -591,7 +591,7 @@ def _check_web_dashboard_import(should_fix: bool, f: Finding) -> None:
     _fail_and_issue(
         "Dashboard web surface",
         detail,
-        "Repair the dashboard dependencies: `hermes pm repair`, then restart Hermes",
+        "Repair the dashboard dependencies: `eva pm repair`, then restart Eva",
         f.issues,
     )
 
@@ -933,7 +933,7 @@ def _resolve_command_entry_point(project_root: Path, f: Finding) -> tuple[Path, 
             entry = _bundled_launcher_target(project_root)
         except (OSError, ValueError, RuntimeError) as exc:
             check_fail("Cannot resolve bundled launcher", str(exc))
-            f.manual_issues.append("Reinstall the Hermes desktop app bundle")
+            f.manual_issues.append("Reinstall the Eva desktop app bundle")
             return None
         return entry, entry.name, True, False
     from hermes_cli._launchers import resolve_store_python
@@ -958,9 +958,9 @@ def _repair_command_link(
         from hermes_cli._launchers import stage_launcher
 
         if stage_launcher(cmd_name, project_root, link_dir) is None:
-            check_fail("Could not publish Hermes launcher")
+            check_fail("Could not publish Eva launcher")
             f.manual_issues.append(
-                "Repair the PM store interpreter through the installation owner, then rerun 'hermes doctor --fix'"
+                "Repair the PM store interpreter through the installation owner, then rerun 'eva doctor --fix'"
             )
             return
         check_ok(f"{verb} PM launcher: {display}/{cmd_name}")
@@ -992,9 +992,9 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
     if is_nix_install_method(method) or method in ("docker", "apt"):
         command = shutil.which("hermes")
         if command:
-            check_ok(f"Hermes command managed by {method} ({command})")
+            check_ok(f"Eva command managed by {method} ({command})")
         else:
-            check_warn(f"Hermes command not on PATH ({method}-managed)")
+            check_warn(f"Eva command not on PATH ({method}-managed)")
             f.manual_issues.append(_python_repair_hint())
         return
     resolved = _resolve_command_entry_point(PROJECT_ROOT, f)
@@ -1002,9 +1002,9 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
         return
     venv_bin, cmd_name, bundled, pm_launcher = resolved
     if not venv_bin.is_file():
-        check_warn("Hermes entry point not found", f"({venv_bin})")
-        return f.manual_issues.append("Repair or reinstall the Hermes launcher through the installation owner")
-    check_ok(f"Hermes entry point exists ({venv_bin})")
+        check_warn("Eva entry point not found", f"({venv_bin})")
+        return f.manual_issues.append("Repair or reinstall the Eva launcher through the installation owner")
+    check_ok(f"Eva entry point exists ({venv_bin})")
     prefix = os.environ.get("PREFIX", "")
     termux = bool(prefix and (os.environ.get("TERMUX_VERSION") or "com.termux/files/usr" in prefix))
     link_dir, display = (Path(prefix) / "bin", "$PREFIX/bin") if termux else (Path.home() / ".local" / "bin", "~/.local/bin")
@@ -1069,7 +1069,7 @@ def _under(path: Path, folder: Path) -> bool:
 @doctor_check("")  # best-effort: an unreadable registry or PATH entry is no finding
 def _check_windows_profile_home_leftovers(should_fix: bool, f: Finding) -> None:
     """Leftovers of a copied or migrated PC (#125437 M): a user-level HERMES_HOME pinned to one profile
-    folder makes every Hermes command (updates and repairs included) run as that profile, and a hermes.exe
+    folder makes every Eva command (updates and repairs included) run as that profile, and a hermes.exe
     inside a profile folder first on PATH runs an old copy instead of this install."""
     if sys.platform != "win32":
         return
@@ -1080,17 +1080,17 @@ def _check_windows_profile_home_leftovers(should_fix: bool, f: Finding) -> None:
     pinned = _user_env_hermes_home()  # kept as written (%USERPROFILE%\...) for display
     from hermes_constants import _expand_hermes_home
 
-    expanded = _expand_hermes_home(pinned) if pinned else None  # REG_EXPAND_SZ: expanded as Hermes does
+    expanded = _expand_hermes_home(pinned) if pinned else None  # REG_EXPAND_SZ: expanded as Eva does
     if expanded is not None and expanded.parent.exists() and os.path.normcase(str(expanded.parent.resolve())) == \
             os.path.normcase(str(profiles.resolve())):
         found = True
         _section("Profile Leftovers")
         check_warn(f"Your Windows user environment sets HERMES_HOME to the profile folder {pinned}")
         f.manual_issues.append(
-            f"Every Hermes command runs as profile '{expanded.name}', updates included, because the Windows "
+            f"Every Eva command runs as profile '{expanded.name}', updates included, because the Windows "
             f"user environment sets HERMES_HOME={pinned}. Remove it (Settings > System > About > Advanced system "
             "settings > Environment Variables, or `reg delete HKCU\\Environment /v HERMES_HOME /f`), open a new "
-            f"terminal, and use `hermes -p {expanded.name}` for that profile.")
+            f"terminal, and use `eva -p {expanded.name}` for that profile.")
     first = shutil.which("hermes")
     if first and _under(Path(first), profiles):
         if not found:

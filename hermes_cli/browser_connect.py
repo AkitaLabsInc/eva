@@ -1,4 +1,4 @@
-"""Shared helpers for attaching Hermes to a local Chromium-family CDP port.
+"""Shared helpers for attaching Eva to a local Chromium-family CDP port.
 
 Resolves the default Chromium browser + real profile dir, snapshots that profile for the
 ``browser.use_real_profile`` consent path, and discovers/launches a debug browser on a
@@ -43,7 +43,7 @@ DEFAULT_BROWSER_CDP_URL = f"http://127.0.0.1:{DEFAULT_BROWSER_CDP_PORT}"
 class _Browser:
     """Per-browser install/profile locations for one Chromium-family product."""
     key: str
-    label: str                            # human name for pickers (`hermes doctor`, desktop)
+    label: str                            # human name for pickers (`eva doctor`, desktop)
     mac_app: str
     mac_support: tuple[str, ...]          # under ~/Library/Application Support
     win_bins: tuple[str, ...]             # shutil.which names on Windows
@@ -397,7 +397,7 @@ def real_profile_blocker() -> RealProfileBlocker | None:
 
 
 # --- Which browser does real-profile browsing drive? ------------------------------------
-# ONE resolver, so the launch path, `hermes browser close-profile` and the desktop picker
+# ONE resolver, so the launch path, `eva browser close-profile` and the desktop picker
 # can never disagree about the principal. Precedence: an explicit ``browser.real_profile_browser``
 # override, else the OS default. Every rung fails closed with a fixable message rather than
 # falling through to another browser's profile (#95549 wrong-principal invariant).
@@ -480,7 +480,7 @@ def resolve_real_profile_browser(system: str | None = None, *,
                                  choice: RealProfileChoice | None = None) -> tuple[str | None, str | None]:
     """``(browser_key, error)`` for real-profile browsing, from ``choice`` (default: the saved settings).
 
-    An explicit ``browser.real_profile_browser`` pin wins over the OS default so a Hermes
+    An explicit ``browser.real_profile_browser`` pin wins over the OS default so an Eva
     profile can drive Brave while the machine defaults to Chrome (and two profiles on one
     machine can drive different browsers). An unknown key, or a pinned browser missing
     either half of what a launch needs — its profile directory (to snapshot) or its binary
@@ -680,11 +680,11 @@ def _own_copy_dir(browser: str, source_profile: str) -> Path:
 
 
 def real_profile_copy_dir(browser: str, source_profile: str) -> str:
-    """The Hermes-owned copy of ``browser``'s ``source_profile``. Named by the profile inside it, never by how it was
+    """The Eva-owned copy of ``browser``'s ``source_profile``. Named by the profile inside it, never by how it was
     chosen: pinning the last-used profile is no change, and no copy ever turns into another profile's.
 
-    Hermes used to keep one dir per browser. While that one still holds ``source_profile`` it stays in use where it
-    is, with the site data only it has: an older Hermes may still run on it, so it can be neither moved nor rebuilt.
+    Eva used to keep one dir per browser. While that one still holds ``source_profile`` it stays in use where it
+    is, with the site data only it has: an older Eva may still run on it, so it can be neither moved nor rebuilt.
     Raises OSError when a done marker can't be read: whose copy that is, is unknown."""
     own = _own_copy_dir(browser, source_profile)
     shared = own.parent / browser
@@ -714,7 +714,7 @@ def _last_used_profile(src: str) -> str:
 def _secure_snapshot(path: str, *, contents: bool = False) -> None:
     """Lock down a snapshot dir (or, with ``contents``, everything INSIDE it) as a secret store.
     It holds the user's Cookies / Login Data, so it gets the same owner-only perms (managed-mode /
-    NixOS group-share carve-out, HERMES_UID/GID) as every Hermes secret dir — via ``_secure_dir``/
+    NixOS group-share carve-out, HERMES_UID/GID) as every Eva secret dir — via ``_secure_dir``/
     ``_secure_file``, not a bespoke chmod. Contents matter too (#96729): ``copy2`` keeps Chrome's
     0644 and sqlite backups land umask-wide, so cookies were world-readable under the
     ``HERMES_HOME_MODE`` hatch. Best-effort; never blocks a launch."""
@@ -817,7 +817,7 @@ def _unavailable_auth_dbs_error(browser: str, failed: dict[str, str]) -> str:
     names = ", ".join(failed)
     if all(reason == _AUTH_DB_LOCKED for reason in failed.values()):
         return (f"{browser} is running and holds the profile's {names} with a write lock, so their "
-                "SQLite backup made no progress within five seconds. Hermes does not fall back to a "
+                "SQLite backup made no progress within five seconds. Eva does not fall back to a "
                 "raw file copy (it could lose committed logins). Fully quit "
                 f"{browser} (including any background instance) and retry, or turn "
                 "browser.use_real_profile off.")
@@ -879,11 +879,11 @@ def _resolve_source_profile(src: str, choice: RealProfileChoice | None = None) -
         return None, (
             f"browser.real_profile_pin is set to '{pin}' but that profile directory does not "
             f"exist under {src!r}. Profile directories are named like 'Default' or 'Profile 2' "
-            "— list them with: hermes browser profiles. Fix the pin, or remove it to fall back to the "
+            "— list them with: eva browser profiles. Fix the pin, or remove it to fall back to the "
             "last-used profile.")
     if profile is None or os.path.isdir(src) and not os.path.isdir(os.path.join(src, profile)):
-        return None, (f"Hermes can't tell which profile was last used under {src!r}. Pick one in Settings → Browser, "
-                      "or set browser.real_profile_pin (list them with: hermes browser profiles).")
+        return None, (f"Eva can't tell which profile was last used under {src!r}. Pick one in Settings → Browser, "
+                      "or set browser.real_profile_pin (list them with: eva browser profiles).")
     return profile, None
 
 
@@ -991,14 +991,14 @@ def _locked_profile_error(browser: str) -> str:
     if _real_profile_autoclose():
         msg = (
             f"{browser} is running and has its profile locked, so its login data can't be copied "
-            "yet. Hermes can close it for you (this quits the browser — you'll lose unsaved "
+            "yet. Eva can close it for you (this quits the browser — you'll lose unsaved "
             "tabs). Ask the user to confirm, then close it and retry; if it's still locked after "
             "that, they must fully quit it (including any background/tray instance).")
     else:
         msg = (
             f"{browser} is running and has its profile locked, so its login data can't be copied. "
             "Fully quit the browser (including any background/tray instance) and retry, or turn "
-            "browser.use_real_profile off. (Enable browser.real_profile_autoclose to let Hermes "
+            "browser.use_real_profile off. (Enable browser.real_profile_autoclose to let Eva "
             "offer to close it for you.)")
     return _PROFILE_LOCKED_PREFIX + msg
 
@@ -1053,7 +1053,7 @@ def _done_marker_version(copy_dir: str) -> str:
 
 def _cut_short(copy_dir: str) -> bool:
     """Whether the done marker is one a deletion could not remove. The partial marker names it: one written since, by an
-    older Hermes that rebuilt the copy and knows no partial marker, does speak for a whole copy."""
+    older Eva that rebuilt the copy and knows no partial marker, does speak for a whole copy."""
     try:
         with open(os.path.join(copy_dir, _SNAPSHOT_PARTIAL_MARKER), encoding="utf-8-sig") as fh:
             return fh.read().strip() == _done_marker_version(copy_dir)
@@ -1076,7 +1076,7 @@ def _emptied(copy_dir: str) -> bool:
 
 
 def _unknown_copy_error(exc: OSError) -> str:
-    return (f"Hermes can't tell whose profile a saved copy holds ({exc}). It was left untouched. Retry, or fix the "
+    return (f"Eva can't tell whose profile a saved copy holds ({exc}). It was left untouched. Retry, or fix the "
             "permissions of that file.")
 
 
@@ -1140,8 +1140,8 @@ def snapshot_real_profile(browser: str, src: str | None = None, choice: RealProf
     except OSError as e:
         return None, _unknown_copy_error(e)
     if holds != source_profile:
-        if os.path.basename(dst) == browser:  # an older Hermes rebuilt the one dir it keeps while this waited for it
-            return None, f"the copy in {dst} was replaced by another Hermes process. Retry."
+        if os.path.basename(dst) == browser:  # an older Eva rebuilt the one dir it keeps while this waited for it
+            return None, f"the copy in {dst} was replaced by another Eva process. Retry."
         holds = None
     # Fast lock probe BEFORE any copy: a blocking file op on a Windows-locked cookie DB can
     # hang the launch for minutes. Never trips on POSIX, where a running browser only locks the
@@ -1259,7 +1259,7 @@ def stale_real_profile_snapshots(browser: str = "", source_profile: str = "") ->
     def current(copy: Path) -> bool:
         if not browser or copy.name != browser:
             return bool(browser) and copy == _own_copy_dir(browser, source_profile)
-        try:  # the one dir an older Hermes keeps: only its marker says whose it is
+        try:  # the one dir an older Eva keeps: only its marker says whose it is
             return _snapshot_source(str(copy)) == source_profile
         except OSError:
             return True  # may be the current profile's, with data only it has
@@ -1346,12 +1346,12 @@ def _ensure_chrome_debug_data_dir(data_dir: str) -> None:
     rules pre-create — it is made lazily at runtime, so a hardcoded 0700 here
     would be the only thing setting its mode and would silently override that
     design. On such a host the gateway and a hostUsers CLI share one
-    ``$HERMES_HOME`` through the hermes group, so a 0700 profile created by
+    ``$HERMES_HOME`` through the eva group, so a 0700 profile created by
     whichever ran first locks the other out of the browser entirely.
     Omitting the explicit mode there lets the inherited setgid + umask decide,
     matching ``ensure_hermes_home``'s managed branch.
 
-    Reconciling unconditionally also heals a profile an older Hermes left at
+    Reconciling unconditionally also heals a profile an older Eva left at
     0755, which is the whole point — the exposure is on disk already. It is
     safe against a *running* browser: only group/other bits are dropped, the
     owner keeps ``rwx``, and POSIX checks the mode at ``open()`` rather than
@@ -1389,7 +1389,7 @@ def _open_launch_stderr_log(path: str):
       per-candidate overwrite semantics.
     * **On an already-existing log** ``O_CREAT`` applies ``mode`` only to a
       file it actually creates, so the inode keeps whatever it had. An older
-      Hermes left this file at 0644 on disk, so creation-time hardening alone
+      Eva left this file at 0644 on disk, so creation-time hardening alone
       would leave every *upgrading* install exposed at the one path in this
       change with a guessable name. ``hermes_cli.config._secure_file``
       reconciles it, for the same reason ``_ensure_chrome_debug_data_dir``
@@ -1403,7 +1403,7 @@ def _open_launch_stderr_log(path: str):
     the profile directory had. This log is created lazily at runtime and is
     not covered by the module's ``systemd.tmpfiles`` rules; the gateway and an
     interactive ``hostUsers`` CLI share one ``$HERMES_HOME`` at two uids
-    through the hermes group, and a 0600 log created by whichever ran first
+    through the eva group, and a 0600 log created by whichever ran first
     makes the other's truncating open fail with ``EACCES`` — and because every
     candidate binary reuses this one path, that fails *the whole launch*.
     There the inherited ``UMask = "0007"`` decides, like the merge base's
@@ -1524,7 +1524,7 @@ def _detach_kwargs(system: str) -> dict:
     if system != "Windows":
         # /browser connect launches the USER's debug browser: it must outlive this Hermes (the connection persists in
         # BROWSER_CDP_URL and a later session re-attaches to it), and it is never ours to stop.
-        return {"start_new_session": True}  # detached-spawn: ok — the user's browser, meant to outlive Hermes
+        return {"start_new_session": True}  # detached-spawn: ok — the user's browser, meant to outlive Eva
     flags = (getattr(subprocess, "DETACHED_PROCESS", 0)
              | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     return {"creationflags": flags} if flags else {}

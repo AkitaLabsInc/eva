@@ -25,7 +25,7 @@ import {
 markOnboardingDecided()
 
 const NOT_CONNECTED =
-  'Hermes is not connected to any AI provider yet. Run `hermes model` to pick one, or `hermes auth add <provider>`.'
+  'Eva is not connected to any AI provider yet. Run `eva model` to pick one, or `eva auth add <provider>`.'
 
 function baseState(overrides: Partial<DesktopOnboardingState> = {}): DesktopOnboardingState {
   return {
@@ -236,7 +236,7 @@ describe('refreshOnboarding', () => {
     }
 
     expect(await refreshOnboarding(onboardingContext(unconfigured))).toBe(false)
-    expect($desktopOnboarding.get().reason).not.toContain('hermes model')
+    expect($desktopOnboarding.get().reason).not.toContain('eva model')
   })
 
   it('keeps cached providers when onboarding was not re-requested', async () => {
@@ -719,7 +719,7 @@ describe('OAuth onboarding', () => {
 
     installApiMock(async ({ body, path }: { body?: unknown; path: string }) => {
       if (path.startsWith('/api/model/options')) {
-        // `hermes model` already saved a named endpoint; its catalog row spells the slug differently.
+        // `eva model` already saved a named endpoint; its catalog row spells the slug differently.
         return {
           model: 'qwen3-coder-plus',
           provider: 'custom:qwen-proxy',
@@ -748,7 +748,7 @@ describe('OAuth onboarding', () => {
 
     const qwen: OAuthProvider = {
       ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
-      cli_command: 'hermes model',
+      cli_command: 'eva model',
       completion: 'saved_model',
       flow: 'external'
     }
@@ -761,7 +761,7 @@ describe('OAuth onboarding', () => {
     expect(JSON.stringify(checked)).not.toContain('qwen-oauth')
     expect($desktopOnboarding.get().flow).toMatchObject({
       currentModel: 'qwen3-coder-plus',
-      // The title names the provider `hermes model` saved, not the discontinued login's card.
+      // The title names the provider `eva model` saved, not the discontinued login's card.
       label: 'Qwen Proxy',
       providerSlug: 'custom:qwen-proxy',
       status: 'confirming_model'
@@ -783,7 +783,7 @@ describe('a CLI provider whose CLI is not installed', () => {
 
       return { ok: true } as never
     }
-    const sentence = "Claude Code (subscription) needs the `claude` command, and Hermes can't find it. Install it."
+    const sentence = "Claude Code (subscription) needs the `claude` command, and Eva can't find it. Install it."
     const claude: OAuthProvider = {
       ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
       cli_command: 'claude auth login',
@@ -807,7 +807,7 @@ describe('a CLI provider whose CLI is not installed', () => {
 
   it('Try again after "not installed" reads the card again, so an install the user just did is seen', async () => {
     const { retryFailedSignIn } = await import('./onboarding')
-    const sentence = "Claude Code (subscription) needs the `claude` command, and Hermes can't find it. Install it."
+    const sentence = "Claude Code (subscription) needs the `claude` command, and Eva can't find it. Install it."
     const base: OAuthProvider = {
       ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
       cli_command: 'claude auth login',
@@ -1291,7 +1291,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
     expect(onCompleted).not.toHaveBeenCalled()
     expect($desktopOnboarding.get().manual).toBe(true)
   })
-  it('Begin on a saved_model card writes nothing: `hermes model` already saved the pair (#161244)', async () => {
+  it('Begin on a saved_model card writes nothing: `eva model` already saved the pair (#161244)', async () => {
     const { recheckExternalSignin } = await import('./onboarding')
     const assigned: unknown[] = []
 
@@ -1313,7 +1313,7 @@ describe('manual onboarding (Settings / Add provider on an already-configured in
 
     const qwen: OAuthProvider = {
       ...makeOAuthProvider('qwen-oauth', 'Qwen (legacy Qwen CLI login, discontinued)'),
-      cli_command: 'hermes -p work model',
+      cli_command: 'eva -p work model',
       completion: 'saved_model',
       flow: 'external'
     }

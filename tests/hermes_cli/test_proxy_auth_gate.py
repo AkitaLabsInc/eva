@@ -1,9 +1,9 @@
-"""Caller token for `hermes proxy`.
+"""Caller token for `eva proxy`.
 
 The proxy attaches the operator's real upstream credential to every forwarded
 request, and a loopback port is reachable from every local OS account, so each
 ``/v1`` caller must present the proxy's own token before a credential is even
-resolved. ``hermes proxy start`` takes the pinned HERMES_PROXY_TOKEN, else reuses the profile's
+resolved. ``eva proxy start`` takes the pinned HERMES_PROXY_TOKEN, else reuses the profile's
 published token, else mints one, and publishes it owner-only under HERMES_HOME. Browser
 requests are refused separately by the ``local_only`` middleware (test_proxy.py).
 """
@@ -129,7 +129,7 @@ def test_the_proxy_has_no_open_mode():
 
 
 def _start(monkeypatch) -> str:
-    """Run ``hermes proxy start`` through a successful bind and return the token it served."""
+    """Run ``eva proxy start`` through a successful bind and return the token it served."""
     served: dict[str, Any] = {}
 
     async def fake_run_server(adapter, **kwargs):
@@ -229,7 +229,7 @@ def test_start_mints_a_token_once_and_publishes_it_owner_only(tmp_path, monkeypa
 
 
 def _start_on(monkeypatch, port: int, capsys) -> tuple[str, str]:
-    """Run ``hermes proxy start --port <port>`` through its bind; return (served token, stderr)."""
+    """Run ``eva proxy start --port <port>`` through its bind; return (served token, stderr)."""
     served: dict[str, Any] = {}
 
     async def fake_run_server(adapter, **kwargs):
@@ -470,7 +470,7 @@ def test_the_keys_page_offers_the_pin_as_a_secret_setting_before_it_is_set():
     client.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN
     row = client.get("/api/env").json()["HERMES_PROXY_TOKEN"]
     assert (row["is_set"], row["is_password"], row["category"]) == (False, True, "setting")
-    assert "hermes proxy" in row["description"]
+    assert "eva proxy" in row["description"]
 
 
 def test_published_proxy_token_is_protected_by_credential_file_guards(tmp_path, monkeypatch):

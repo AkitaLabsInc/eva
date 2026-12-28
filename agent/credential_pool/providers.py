@@ -87,7 +87,7 @@ def custom_provider_pool_key_candidates(
     base_url: Optional[str], provider_name: Optional[str] = None, config: Optional[dict] = None,
 ) -> list[str]:
     """Return pool keys to try for a custom endpoint: the durable ``providers.<key>`` slug
-    (``hermes auth add <key>``), then legacy ``custom:<display-name>``, so a populated pool is not
+    (``eva auth add <key>``), then legacy ``custom:<display-name>``, so a populated pool is not
     skipped for the ``no-key-required`` placeholder. ``config`` is a frozen route's config: ITS
     entry owns the endpoint, so a live edit of that entry's URL neither drops nor redirects the pool.
     """

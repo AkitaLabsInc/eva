@@ -8,7 +8,7 @@ import { parse } from 'yaml';
 import { docs } from '../source.config.ts';
 import { documentPageMetadata } from '../src/lib/document-metadata.ts';
 import { siteMetadata } from '../src/lib/metadata-defaults.ts';
-import { publicHref } from '../src/lib/urls.ts';
+import { SITE_URL, publicHref } from '../src/lib/urls.ts';
 
 function pageMetadata(page) {
   return documentPageMetadata(page, { en: page, 'zh-Hans': page });
@@ -23,8 +23,8 @@ test('the official home-page SEO title survives the content schema and overrides
   assert.deepEqual(metadata.title, { absolute: officialTitle });
   assert.equal(metadata.openGraph.title, officialTitle);
   assert.equal(data.title, 'Eva Documentation', 'SEO must not change the visible/sidebar title');
-  assert.equal(metadata.alternates.canonical, 'https://hermesagent.com/docs');
-  assert.equal(metadata.alternates.languages['x-default'], 'https://hermesagent.com/docs');
+  assert.equal(metadata.alternates.canonical, `${SITE_URL}/docs`);
+  assert.equal(metadata.alternates.languages['x-default'], `${SITE_URL}/docs`);
 });
 
 test('description fallback reaches the actual content schema and page metadata', (t) => {
@@ -48,7 +48,7 @@ test('ordinary documents retain their templated title and locale URL', () => {
   assert.equal(metadata.title, 'CLI');
   assert.equal(metadata.openGraph.title, 'CLI');
   assert.equal(metadata.description, 'CLI reference');
-  assert.equal(metadata.alternates.canonical, 'https://hermesagent.com/docs/zh-Hans/user-guide/cli');
+  assert.equal(metadata.alternates.canonical, `${SITE_URL}/docs/zh-Hans/user-guide/cli`);
   assert.equal(metadata.alternates.languages['x-default'], metadata.alternates.languages.en);
 });
 
@@ -57,8 +57,8 @@ test('the default-language alternate follows the English page without inventing 
   const chinese = { url: '/zh-Hans/guide', data: { title: '指南' } };
   for (const page of [english, chinese]) {
     const metadata = documentPageMetadata(page, { en: english, 'zh-Hans': chinese });
-    assert.equal(metadata.alternates.languages['x-default'], 'https://hermesagent.com/docs/guide');
-    assert.equal(metadata.alternates.languages['zh-Hans'], 'https://hermesagent.com/docs/zh-Hans/guide');
+    assert.equal(metadata.alternates.languages['x-default'], `${SITE_URL}/docs/guide`);
+    assert.equal(metadata.alternates.languages['zh-Hans'], `${SITE_URL}/docs/zh-Hans/guide`);
   }
   const localeOnly = documentPageMetadata(chinese, { 'zh-Hans': chinese });
   assert.equal(localeOnly.alternates.languages['x-default'], localeOnly.alternates.canonical);
@@ -76,11 +76,11 @@ test('page-level OpenGraph keeps the site card and name the root layout set', ()
   assert.deepEqual(metadata.openGraph.images, [{ url: publicHref('/img/og/docs.png'), width: 1200, height: 630 }]);
   assert.deepEqual(metadata.openGraph.videos, root.openGraph.videos);
   assert.equal(metadata.openGraph.title, '指南');
-  assert.equal(metadata.openGraph.url, 'https://hermesagent.com/docs/zh-Hans/guide');
+  assert.equal(metadata.openGraph.url, `${SITE_URL}/docs/zh-Hans/guide`);
 });
 
 test('an English page points og:image at its own card; the docs home keeps the site card', () => {
-  const guide = pageMetadata({ url: '/user-guide/desktop', data: { title: 'Hermes Desktop' } });
+  const guide = pageMetadata({ url: '/user-guide/desktop', data: { title: 'Eva Desktop' } });
   assert.deepEqual(guide.openGraph.images, [{ url: '/docs/og/user-guide/desktop/image.png', width: 1200, height: 630 }]);
   assert.equal(guide.openGraph.siteName, 'Eva');
   const home = pageMetadata({ url: '/', data: { title: 'Eva Documentation' } });
@@ -90,5 +90,5 @@ test('an English page points og:image at its own card; the docs home keeps the s
 test('the site share video has an absolute URL', () => {
   const root = siteMetadata('en');
   // Next prints og:video as given (no metadataBase), and crawlers need an absolute URL.
-  assert.equal(root.openGraph.videos[0].url, 'https://hermesagent.com/docs/img/og/docs.mp4?v=3');
+  assert.equal(root.openGraph.videos[0].url, `${SITE_URL}/docs/img/og/docs.mp4?v=3`);
 });

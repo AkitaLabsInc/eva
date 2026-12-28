@@ -1,3 +1,4 @@
+import { SITE_URL } from '../src/lib/urls.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { evaluate } from '@mdx-js/mdx';
@@ -57,11 +58,11 @@ test('Chinese Markdown links to translated headings on native and fallback pages
     path: 'content/en/developer-guide/codebase-ownership.md',
     value: '[check](/developer-guide/contributing#before-submitting) [commands](/developer-guide/contributing#developer-commands)',
   }, { ...options, ...runtime, format: 'md' });
-  const commands = '[commands](https://hermesagent.com/docs/developer-guide/contributing#developer-commands)';
+  const commands = `[commands](${SITE_URL}/docs/developer-guide/contributing#developer-commands)`;
   assert.equal(fallback._markdown.trim(),
-    `[check](https://hermesagent.com/docs/developer-guide/contributing#before-submitting) ${commands}`);
+    `[check](${SITE_URL}/docs/developer-guide/contributing#before-submitting) ${commands}`);
   assert.equal(decodeURIComponent(fallback._markdownZh ?? fallback._markdown).trim(),
-    `[check](https://hermesagent.com/docs/zh-Hans/developer-guide/contributing#提交前检查) ${commands}`);
+    `[check](${SITE_URL}/docs/zh-Hans/developer-guide/contributing#提交前检查) ${commands}`);
 });
 
 test('unrecognized code languages stay readable rather than breaking the page', async () => {

@@ -1,4 +1,4 @@
-"""``hermes connectors`` subcommand parser."""
+"""``eva connectors`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def build_connectors_parser(subparsers) -> None:
     """Attach the ``connectors`` subcommand to ``subparsers``."""
     parser = subparsers.add_parser(
         "connectors", help="Manage hosted app connectors and their accounts",
-        description="List, connect, rename and remove the app accounts Hermes uses through Nous Portal, "
+        description="List, connect, rename and remove the app accounts Eva uses through Nous Portal, "
                     "and choose which apps each agent (profile) may use.")
     actions = parser.add_subparsers(dest="connectors_action")
 

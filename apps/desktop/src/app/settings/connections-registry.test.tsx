@@ -33,7 +33,7 @@ const fleetCheck = (_force: boolean, owner?: { connectionId: null | string }) =>
     message: null,
     source_version: '1.0.3',
     update_available: owner?.connectionId === 'homelab',
-    update_command: 'hermes update'
+    update_command: 'eva update'
   })
 
 const checkHermesUpdate = vi.fn(fleetCheck)
@@ -279,7 +279,7 @@ describe('ConnectionsRegistrySection', () => {
     expect(save.mock.calls[0][0].token).toBeUndefined()
   })
 
-  it('saves a custom remote Hermes path for SSH connections', async () => {
+  it('saves a custom remote Eva path for SSH connections', async () => {
     render(<ConnectionsRegistrySection />)
 
     await waitFor(() => expect(screen.getByText('Homelab')).toBeTruthy())
@@ -301,7 +301,7 @@ describe('ConnectionsRegistrySection', () => {
     })
   })
 
-  it('clears a saved remote Hermes path back to auto-detect', async () => {
+  it('clears a saved remote Eva path back to auto-detect', async () => {
     const sshRegistry: DesktopConnectionsRegistry = {
       ...registry,
       connections: [
@@ -603,7 +603,7 @@ describe.each([
         message: null,
         source_version: '1.0.3',
         update_available: false,
-        update_command: 'hermes update'
+        update_command: 'eva update'
       })
     )
     const updateAll = vi.fn().mockResolvedValue({ ok: true, results: [] })

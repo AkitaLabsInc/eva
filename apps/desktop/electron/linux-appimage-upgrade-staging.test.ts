@@ -61,7 +61,7 @@ function makeDeps(overrides: Partial<LinuxAppImageGuardDeps> = {}) {
 
   const deps: LinuxAppImageGuardDeps = {
     dialog,
-    appName: 'Hermes Agent',
+    appName: 'Eva',
     isPackaged: true,
     installStamp: makeStableStamp('v0.25.0'),
     execPath: `${appDir}/hermes-desktop`,
@@ -135,7 +135,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
 
     const attempt1 = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: showMessageBox1 },
-      appName: 'Hermes',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
       execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -162,7 +162,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     const relaunched: string[] = []
     const attempt2 = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: showMessageBox2 },
-      appName: 'Hermes',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
       execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -186,7 +186,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     const showMessageBox3 = vi.fn()
     const attempt3 = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: showMessageBox3 },
-      appName: 'Hermes',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
       execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -318,7 +318,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     // 1. Primary launch (NOT secondary handoff): stop fails -> returns continue/upgrade-stop-failed.
     const primaryAttempt = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn().mockResolvedValue({ response: 0 }) },
-      appName: 'Hermes',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
       execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -346,7 +346,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     const relaunched: string[] = []
     const retryAttempt = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn().mockResolvedValue({ response: 0 }) },
-      appName: 'Hermes',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
       execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -376,7 +376,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
     const logs: string[] = []
     const adoptFail = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn() },
-      appName: 'Hermes',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
       execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -399,7 +399,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
 
     const adoptOk = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn() },
-      appName: 'Hermes',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
       execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -497,7 +497,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
       const prune1 = vi.fn()
       const attempt1 = await guardLinuxAppImageLaunch({
         dialog: { showMessageBox: vi.fn().mockResolvedValue({ response: 0 }) },
-        appName: 'Hermes',
+        appName: 'Eva',
         isPackaged: true,
         installStamp: makeStableStamp('v0.25.0'),
         execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -533,7 +533,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
       const prune2 = vi.fn()
       const attempt2 = await guardLinuxAppImageLaunch({
         dialog: { showMessageBox: vi.fn() },
-        appName: 'Hermes',
+        appName: 'Eva',
         isPackaged: true,
         installStamp: makeStableStamp('v0.25.0'),
         execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -566,7 +566,7 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
       const prune3 = vi.fn()
       const attempt3 = await guardLinuxAppImageLaunch({
         dialog: { showMessageBox: vi.fn() },
-        appName: 'Hermes',
+        appName: 'Eva',
         isPackaged: true,
         installStamp: makeStableStamp('v0.25.0'),
         execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -625,13 +625,13 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
       stopClass: 'incompatible_saved_state' as const,
       status: 'incompatible_upgrade',
       reason: 'default (incompatible_upgrade: retired)',
-      explanation: { message: 'Hermes kept your install', detail: 'detail' },
+      explanation: { message: 'Eva kept your install', detail: 'detail' },
       blockedProfiles: []
     }))
 
     const result = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn(async () => ({ response: 0, checkboxChecked: false })) },
-      appName: 'Hermes',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
       execPath: '/tmp/.mount_Hermes25/hermes-desktop',
@@ -685,13 +685,13 @@ describe('guardLinuxAppImageLaunch staged upgrades', () => {
       stopClass: 'state_compat_unverified' as const,
       status: 'unverified',
       reason: 'cannot verify',
-      explanation: { message: 'Hermes kept your install', detail: 'detail' },
+      explanation: { message: 'Eva kept your install', detail: 'detail' },
       blockedProfiles: []
     }))
 
     const result = await guardLinuxAppImageLaunch({
       dialog: { showMessageBox: vi.fn(async () => ({ response: 0, checkboxChecked: false })) },
-      appName: 'Hermes',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: makeStableStamp('v0.25.0'),
       execPath: '/tmp/.mount_Hermes25/hermes-desktop',

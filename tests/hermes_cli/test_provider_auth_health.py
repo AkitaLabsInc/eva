@@ -158,7 +158,7 @@ def test_property_cli_notice_freshness_and_profile_isolation(events):
             "status": status,
             "reason": "api_rejected_401" if status == "stale" else None,
             "detail": "expired" if status == "stale" else "",
-            "cli_command": f"hermes auth add {provider}",
+            "cli_command": f"eva auth add {provider}",
             "checked_at": float(ts),
         }
         changed, restored = apply_provider_auth_event(track, payload)
@@ -176,7 +176,7 @@ def test_property_cli_notice_freshness_and_profile_isolation(events):
                 if prev_status == "stale" and status == "healthy":
                     assert restored is not None and "reconnected" in format_restored_cli_notice(restored)
         if status == "stale":
-            assert provider in format_stale_cli_notice(payload) or "hermes auth add" in format_stale_cli_notice(payload)
+            assert provider in format_stale_cli_notice(payload) or "eva auth add" in format_stale_cli_notice(payload)
 
 
 @pytest.mark.parametrize(

@@ -597,7 +597,7 @@ def probe_listener_owner_eligible(
         return None, _blocked("unsupported", profile, pid, "isolated Webapp listener replacement is only supported on Linux",
                               needs_full_restart=True)
     if not home_raw:
-        return None, _blocked("failed", profile, pid, "gateway Hermes home is unknown")
+        return None, _blocked("failed", profile, pid, "gateway Eva home is unknown")
     if pid is None:
         return None, _blocked("failed", profile, None, "gateway PID is unknown")
     expected_ct = entry.get("ct")
@@ -841,7 +841,7 @@ def format_listener_switch_status(result: ListenerSwitchResult) -> str:
             "(deferred runtime restart remains pending until idle)."
         )
     profile_arg = result.profile.strip() if isinstance(result.profile, str) and result.profile.strip() else "default"
-    prefix = f"hermes -p {profile_arg}"
+    prefix = f"eva -p {profile_arg}"
     cmd = f"{prefix} gateway restart" if result.needs_full_restart else f"{prefix} gateway restart --listener-only"
     pid_text = f"gateway PID {result.gateway_pid}" if result.gateway_pid is not None else "gateway PID unknown"
     if result.indeterminate:

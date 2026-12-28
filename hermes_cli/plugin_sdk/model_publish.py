@@ -51,7 +51,7 @@ def publish_profiles(
 
     *host* answers the package's host facts; by default the profile scope of each calling thread does.
     *installed* is the package's installed directory when *module* was imported from a copy.
-    *manifest* is the one Hermes loaded the package with; by default it is read from disk.
+    *manifest* is the one Eva loaded the package with; by default it is read from disk.
     """
     declaration = _declaration(module)
     if declaration is None:

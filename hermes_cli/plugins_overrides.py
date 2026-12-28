@@ -1,9 +1,9 @@
 """User copies that override a bundled plugin, made visible (#125437 R).
 
 A same-named copy under the profile's ``plugins/`` overrides the bundled plugin by design. If such a copy fails
-to load, it is simply off, exactly as before, and Hermes never switches copies on its own. Nothing is stored.
+to load, it is simply off, exactly as before, and Eva never switches copies on its own. Nothing is stored.
 At the place the load fails (the agent loader and the dashboard API mount), ONE warning names the copy's path
-as discovered and its error, and says what to do. `hermes doctor` lists, for the active profile, every
+as discovered and its error, and says what to do. `eva doctor` lists, for the active profile, every
 override that discovery accepts.
 """
 

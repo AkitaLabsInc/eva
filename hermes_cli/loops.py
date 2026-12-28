@@ -545,7 +545,7 @@ class LoopManager:
 
     def abandon_tick(self, *, keep_due: bool = False) -> None:
         """Roll back a fired tick whose injection failed (nothing ran); a loop changed since is left alone.
-        ``keep_due``: the tick never started (held back by ``hermes pause``), so it stays due instead of
+        ``keep_due``: the tick never started (held back by ``eva pause``), so it stays due instead of
         waiting out the interval ``fire_tick`` scheduled provisionally."""
         s = self._state
         if s is None or not s.awaiting_response:

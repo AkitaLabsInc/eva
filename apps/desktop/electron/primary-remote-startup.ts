@@ -155,7 +155,7 @@ export async function connectPrimaryRemote<State extends object>(
 ) {
   options.signal?.throwIfAborted()
   options.assertCurrentAttempt()
-  await options.advanceBootProgress('backend.remote', `Connecting to remote Hermes backend at ${remote.baseUrl}`, 24)
+  await options.advanceBootProgress('backend.remote', `Connecting to remote Eva backend at ${remote.baseUrl}`, 24)
   await options.waitForRemote(remote)
   options.signal?.throwIfAborted()
   options.assertCurrentAttempt()
@@ -178,7 +178,7 @@ export async function connectPrimaryRemote<State extends object>(
     const [listing, status] = await Promise.all([
       options.readProfiles(remote).catch(error => {
         if (verifyToken && isAuthRejectionError(error)) {
-          throw Object.assign(new Error('The remote Hermes gateway rejected access. Check the session token and permissions.'), {
+          throw Object.assign(new Error('The remote Eva gateway rejected access. Check the session token and permissions.'), {
             isReauthRequired: true
           })
         }
@@ -209,7 +209,7 @@ export async function connectPrimaryRemote<State extends object>(
 
   options.updateBootProgress({
     phase: 'backend.ready',
-    message: 'Remote Hermes backend is ready',
+    message: 'Remote Eva backend is ready',
     progress: 94,
     running: true,
     error: null

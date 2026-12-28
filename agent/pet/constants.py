@@ -2,7 +2,7 @@
 
 Common petdex/Codex pet geometry. ``pet.json`` usually only carries
 ``id``/``displayName``/``description``/``spritesheetPath``; row taxonomy is
-inferred from the atlas shape so Hermes renders both legacy 8-row sheets and
+inferred from the atlas shape so Eva renders both legacy 8-row sheets and
 current 9-row Codex sheets.
 """
 

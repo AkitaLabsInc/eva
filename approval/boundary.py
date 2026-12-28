@@ -2,7 +2,7 @@
 
 ``runs_on`` names the backend; that alone cannot tell the person whether the command acts on the
 agent's tool host or on their own computer, whether that backend is reachable, what it can see on
-disk, or whether it has network. :func:`boundary_facts` answers those from what Hermes actually
+disk, or whether it has network. :func:`boundary_facts` answers those from what Eva actually
 knows, and labels each fact by how it knows it:
 
 * ``verified``: checked live for this call (the Desktop device route is connected; the local

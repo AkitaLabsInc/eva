@@ -8,7 +8,7 @@ retroactively extend earlier test receipts.
 
 For current implementation contracts, use [Package management](../reference/package-management.md),
 [shared bundle builds](shared-bundle-builds.md), [stable releases](stable-releases.md),
-and [bundled update acceptance](https://github.com/NousResearch/hermes-agent/blob/main/tests/install/BUNDLED_UPDATES.md).
+and [bundled update acceptance](https://github.com/sh4un-dot-com/hermes-agent/blob/main/tests/install/BUNDLED_UPDATES.md).
 
 This change integrates repairs from the aggregate branch audit. It is not a
 release certificate. The audit compared `49945b14029e09fef608db9ede899377cdb54e11`
@@ -106,7 +106,7 @@ in `pm/environments.py`.
 
 - A separate fresh bundled MSIX was produced from payload tree `60c9fb44...`.
   The unpacked artifact's own CLI ran, imports resolved inside its payload,
-  and `hermes serve` answered HTTP 200. The Sandbox deployment attempt failed
+  and `eva serve` answered HTTP 200. The Sandbox deployment attempt failed
   on an incorrect unpacked path. It does not prove bundled installation.
 - Plugin checks now run from the first housekeeping tick, with the configured
   interval gate controlling network checks. A real isolated gateway wrote two

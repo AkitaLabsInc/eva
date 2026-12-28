@@ -1,4 +1,4 @@
-"""Hermes Desktop (Chat GUI) uninstaller: removes only GUI state — built Electron artifacts, the packaged
+"""Eva Desktop (Chat GUI) uninstaller: removes only GUI state — built Electron artifacts, the packaged
 app, and the desktop's own ``userData`` — never agent source, venv, config, sessions or .env."""
 
 import os
@@ -25,17 +25,20 @@ def _env_dir(var: str, fallback: Path) -> Path:
 
 
 def desktop_userdata_dir() -> Path:
-    """Electron ``app.getPath('userData')`` for an app named "Hermes" on each platform (GUI-only state)."""
+    """Mirror the stable desktop's profile selection without moving user data."""
     home = Path.home()
     if sys.platform == "darwin":
-        return home / "Library" / "Application Support" / "Hermes"
-    if sys.platform == "win32":
-        return _env_dir("APPDATA", home / "AppData" / "Roaming") / "Hermes"
-    return _env_dir("XDG_CONFIG_HOME", home / ".config") / "Hermes"
+        base = home / "Library" / "Application Support"
+    elif sys.platform == "win32":
+        base = _env_dir("APPDATA", home / "AppData" / "Roaming")
+    else:
+        base = _env_dir("XDG_CONFIG_HOME", home / ".config")
+    legacy = base / "Hermes"
+    return legacy if legacy.exists() else base / "Eva"
 
 
 def source_built_gui_artifacts(hermes_home: Path) -> list[Path]:
-    """GUI build artifacts produced by ``hermes desktop`` inside the checkout (same ``hermes-agent/`` layout
+    """GUI build artifacts produced by ``eva desktop`` inside the checkout (same ``hermes-agent/`` layout
     install.sh uses). The workspace-root node_modules is shared with the TUI, dashboard and other
     workspaces, so only the desktop workspace's own dependencies belong to GUI removal."""
     agent_root = hermes_home / "hermes-agent"
@@ -45,7 +48,7 @@ def source_built_gui_artifacts(hermes_home: Path) -> list[Path]:
 
 
 def desktop_install_record() -> Path:
-    """Where ``hermes update`` records the installed ``Hermes.app`` copies it keeps current. The apps
+    """Where ``eva update`` records the installed ``Hermes.app`` copies it keeps current. The apps
     are machine-wide, so the record sits under the default root whichever profile runs; deleting it
     is what stops an uninstalled app from being put back by the next update."""
     from hermes_constants import get_default_hermes_root
@@ -55,16 +58,19 @@ def desktop_install_record() -> Path:
 def packaged_gui_app_paths() -> list[Path]:
     """Standard install locations of the packaged desktop distributable for the current OS. Every candidate
     is returned; the caller filters to those that exist. Never globs system-wide — only the well-known
-    electron-builder output locations for the "Hermes" product."""
+    electron-builder output locations for the "Eva" product."""
     home = Path.home()
     if sys.platform == "darwin":
-        return [Path("/Applications/Hermes.app"), home / "Applications" / "Hermes.app"]
+        return [directory / name for name in ("Eva.app", "Hermes.app")
+                for directory in (Path("/Applications"), home / "Applications")]
     if sys.platform == "win32":
         local_base = _env_dir("LOCALAPPDATA", home / "AppData" / "Local")
         # NSIS per-user install (perMachine=false), an older/alternate layout, NSIS per-machine (needs admin).
         program_files = os.environ.get("ProgramFiles")
-        return [local_base / "Programs" / "Hermes", local_base / "hermes-desktop"] + (
-            [Path(program_files) / "Hermes"] if program_files else [])
+        roots = [local_base / "Programs"]
+        if program_files:
+            roots.append(Path(program_files))
+        return [root / name for root in roots for name in ("Eva", "Hermes")] + [local_base / "hermes-desktop"]
     # Linux: an AppImage lives wherever the user put it and deb/rpm files belong to the package manager
     # (see the hint in ``uninstall_gui``), so only the desktop entry + hicolor icons are cleaned here.
     from hermes_cli.linux_desktop_entry import LEGACY_DESKTOP_ENTRY_NAME, desktop_entry_path

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 11
 title: "Cron Internals"
-description: "How Hermes stores, schedules, edits, pauses, skill-loads, and delivers cron jobs"
+description: "How Eva stores, schedules, edits, pauses, skill-loads, and delivers cron jobs"
 ---
 
 # Cron Internals
@@ -17,7 +17,7 @@ The cron subsystem provides scheduled task execution — from simple one-shot de
 | `cron/scheduler.py` | Scheduler loop — due-job detection, execution, repeat tracking |
 | `tools/cronjob_tools.py` | Model-facing `cronjob_manage` tool registration and handler |
 | `gateway/run.py` | Gateway integration — cron ticking in the long-running loop |
-| `hermes_cli/cron.py` | CLI `hermes cron` subcommands |
+| `hermes_cli/cron.py` | CLI `eva cron` subcommands |
 
 ## Scheduling Model
 
@@ -90,7 +90,7 @@ Jobs are stored in `~/.hermes/cron/jobs.json` with atomic write semantics (write
 
 `last_status` is written by `cron.jobs.mark_job_run` when a run finishes and, for a
 queued delivery, rewritten once by the delivery write-back below. Every renderer
-(`hermes cron list`/`doctor`, the `cronjob_manage` tool, the web dashboard badge, the
+(`eva cron list`/`doctor`, the `cronjob_manage` tool, the web dashboard badge, the
 Desktop routine inspector) maps each literal explicitly — a consumer must never test
 `== "ok"` for "the user got their result":
 
@@ -127,7 +127,7 @@ its own bookkeeping, because a drain can finish before the run's `mark_job_run` 
 Every write is fenced on the `execution_id` (it must still be the job's latest ledger
 attempt and latest recorded completion), so the call is idempotent and never rewrites a
 later run's status; the ledger only ever moves `queued` to a terminal outcome. Until a
-gateway drains the row, `last_status` stays `delivery_queued` and `hermes cron list`
+gateway drains the row, `last_status` stays `delivery_queued` and `eva cron list`
 shows "finished; delivery is still in progress".
 
 ### Job Lifecycle States
@@ -216,7 +216,7 @@ dropped silently. The mechanics, in the order the due scan applies them
    resume applies rules 3–5 to it — one late/catch-up run, or a logged skip.
    One-shots and future instants recompute from now on resume.
 
-The same store fields drive every topology: a standalone `hermes -p X gateway
+The same store fields drive every topology: a standalone `eva -p X gateway
 run` and an agent served by the host gateway (`_start_multiplex` ticks each
 home under `_profile_cron_scope`) evaluate the identical record. One gateway
 process per host ticks *every* agent's store — `gateway.multiplex_profiles`
@@ -268,10 +268,10 @@ A ticker whose checkout was updated under it (boot revision ≠ disk revision) y
 only to a gateway that can actually take it over: the runtime-lock holder must be a live gateway
 whose `gateway_state.json` heartbeat is fresh and whose stamped `code_sha` is the on-disk revision.
 A lock held by a process that is itself still running the pre-update code — the common case right
-after `hermes update` with a single gateway — never counts as a fresh gateway, so the ticker keeps
+after `eva update` with a single gateway — never counts as a fresh gateway, so the ticker keeps
 dispatching instead of yielding every tick to nobody.
 
-In CLI mode, cron jobs only fire when `hermes cron` commands are run or during active CLI sessions.
+In CLI mode, cron jobs only fire when `eva cron` commands are run or during active CLI sessions.
 
 Upgrade notes for the gateway-owned runtime (the retired
 `cron.bot_chat_delivery_timeout_seconds` key, legacy `cron/bot_chat_pending/` records,
@@ -315,7 +315,7 @@ end of its run, so a shutdown drain waits for a fire that is still being
 claimed.
 
 Config (all non-secret; on hosted agents Nous sets these at provision time, in the root
-Hermes home's `config.yaml`, and every agent reads the `cron.chronos.*` keys from there):
+Eva home's `config.yaml`, and every agent reads the `cron.chronos.*` keys from there):
 
 | key | meaning |
 |---|---|
@@ -457,24 +457,24 @@ Cron-run sessions have the `cronjob` toolset disabled. This prevents:
 
 ## Locking
 
-The scheduler uses cross-process file-based locking (`fcntl.flock` on Unix, `msvcrt.locking` on Windows) to prevent overlapping ticks from executing the same due-job batch twice — even between the gateway's in-process ticker and a standalone `hermes cron` / manual `tick()` call. If the lock cannot be acquired, `tick()` returns 0 immediately.
+The scheduler uses cross-process file-based locking (`fcntl.flock` on Unix, `msvcrt.locking` on Windows) to prevent overlapping ticks from executing the same due-job batch twice — even between the gateway's in-process ticker and a standalone `eva cron` / manual `tick()` call. If the lock cannot be acquired, `tick()` returns 0 immediately.
 
 ### Stale-code yield
 
-Before the tick lock, a gateway whose checkout was updated under it (boot revision ≠ disk revision) yields the tick when another process holds the gateway runtime lock — a fresher gateway's ticker dispatches instead, and the stale one must not race it with mixed `sys.modules`. The yield is raised (`CronTickYielded`) and persisted as the ticker's last error, so `hermes cron status` reports **"Gateway is running STALE code — its cron ticker yields every tick and fires NOTHING"** with both revisions and the restart command, even though the liveness heartbeat keeps refreshing. `hermes update` closes the loop: a gateway the post-update fleet version matrix proves stale is handed to the drain-first `request_restart` path (SIGUSR1) instead of being left running; a supervised gateway respawns on the new code, a bare `gateway run` is stopped and listed under "Restart manually".
+Before the tick lock, a gateway whose checkout was updated under it (boot revision ≠ disk revision) yields the tick when another process holds the gateway runtime lock — a fresher gateway's ticker dispatches instead, and the stale one must not race it with mixed `sys.modules`. The yield is raised (`CronTickYielded`) and persisted as the ticker's last error, so `eva cron status` reports **"Gateway is running STALE code — its cron ticker yields every tick and fires NOTHING"** with both revisions and the restart command, even though the liveness heartbeat keeps refreshing. `eva update` closes the loop: a gateway the post-update fleet version matrix proves stale is handed to the drain-first `request_restart` path (SIGUSR1) instead of being left running; a supervised gateway respawns on the new code, a bare `gateway run` is stopped and listed under "Restart manually".
 
 ## CLI Interface
 
-The `hermes cron` CLI provides direct job management:
+The `eva cron` CLI provides direct job management:
 
 ```bash
-hermes cron list                    # Show all jobs
-hermes cron create                  # Interactive job creation (alias: add)
-hermes cron edit <job_id>           # Edit job configuration
-hermes cron pause <job_id>          # Pause a running job
-hermes cron resume <job_id>         # Resume a paused job
-hermes cron run <job_id>            # Trigger immediate execution
-hermes cron remove <job_id>         # Delete a job
+eva cron list                    # Show all jobs
+eva cron create                  # Interactive job creation (alias: add)
+eva cron edit <job_id>           # Edit job configuration
+eva cron pause <job_id>          # Pause a running job
+eva cron resume <job_id>         # Resume a paused job
+eva cron run <job_id>            # Trigger immediate execution
+eva cron remove <job_id>         # Delete a job
 ```
 
 ## Related Docs

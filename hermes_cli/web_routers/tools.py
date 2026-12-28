@@ -90,7 +90,7 @@ def _probe_docker_backend(_cfg) -> tuple:
     # an engine only exists if the host's socket was mounted in when the container was created.
     return (
         "unavailable",
-        "Hermes runs inside a container with no Docker engine attached, so it cannot start Docker "
+        "Eva runs inside a container with no Docker engine attached, so it cannot start Docker "
         "sandboxes. Run the container with the host's Docker socket mounted to use this backend.",
     )
 
@@ -318,7 +318,7 @@ async def toggle_toolset(name: str, body: ToolsetToggle, profile: Optional[str] 
 
     # Install-on-enable: a provider whose post_setup install predicate is
     # UNSATISFIED (cua-driver binary missing, etc.) gets the same background
-    # install `hermes tools` runs — otherwise the toggle "saves" but the tool
+    # install `eva tools` runs — otherwise the toggle "saves" but the tool
     # never appears.  Best-effort: a spawn failure never fails the toggle.
     post_setup_started: Optional[str] = None
     if body.enabled and name not in _CONFIG_ONLY_TOOLSETS:
@@ -544,7 +544,7 @@ async def select_toolset_model(
 async def select_toolset_provider(
     name: str, body: ToolsetProviderSelect, profile: Optional[str] = None):
     """Persist a provider selection via ``apply_provider_selection`` (shared with
-    ``hermes tools``, so both write identical keys).
+    ``eva tools``, so both write identical keys).
 
     ``web`` only: ``capability`` ('search' | 'extract') writes
     ``web.<capability>_backend`` (the override the dispatchers resolve first);
@@ -690,7 +690,7 @@ async def save_toolset_env(name: str, body: ToolsetEnvUpdate, profile: Optional[
 @router.post("/api/tools/toolsets/{name}/post-setup")
 async def run_toolset_post_setup(
     name: str, body: ToolsetPostSetup, profile: Optional[str] = None):
-    """Spawn ``hermes tools post-setup <key>`` (long-running installs) as a
+    """Spawn ``eva tools post-setup <key>`` (long-running installs) as a
     background action tailed via ``GET /api/actions/tools-post-setup/status``;
     ``profile`` is threaded so hooks see the drawer's HERMES_HOME."""
     from hermes_cli.tools_config import valid_post_setup_keys
@@ -769,7 +769,7 @@ async def get_browser_real_profile(profile: Optional[str] = None):
 
     Read-only discovery (see ``list_real_profile_candidates``): no credential is copied, no
     browser launched. Runs inside ``_profile_scope`` so the resolved browser/profile reflect
-    the scoped profile's own ``config.yaml`` — a Hermes profile driving Brave/Profile 2 and
+    the scoped profile's own ``config.yaml`` — an Eva profile driving Brave/Profile 2 and
     another driving Chrome/Default report different answers from the same gateway. The
     picker WRITES through ``PUT /api/config`` like every other browser setting; this endpoint
     only tells it what exists and what a launch would resolve to right now.
@@ -790,7 +790,7 @@ async def get_computer_use_status(profile: Optional[str] = None):
 
 @router.post("/api/tools/computer-use/permissions/grant")
 async def grant_computer_use_permissions(profile: Optional[str] = None):
-    """Spawn ``hermes computer-use permissions grant`` (macOS-only: launches
+    """Spawn ``eva computer-use permissions grant`` (macOS-only: launches
     CuaDriver via LaunchServices so the TCC dialog is attributed correctly).
     The frontend polls ``GET /api/actions/computer-use-grant/status``."""
     if sys.platform != "darwin":

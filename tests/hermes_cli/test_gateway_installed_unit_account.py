@@ -195,7 +195,7 @@ def _generated_root_unit(tmp_path, monkeypatch, extra: str = "") -> Path:
 
 # The last f98b5d00a49-era template (RestartMaxDelaySec=/RestartSteps=, no ExecStop=), without User=/Group=.
 _OLD_GENERATED_ROOT_UNIT = """[Unit]
-Description=Hermes Agent Gateway - Messaging Platform Integration
+Description=Eva Gateway - Messaging Platform Integration
 After=network-online.target
 Wants=network-online.target
 StartLimitIntervalSec=0
@@ -289,7 +289,7 @@ def test_repair_command_selects_the_refused_unit_after_sudo_clears_home(tmp_path
         key, value = command[1].split("=", 1)
         monkeypatch.setenv(key, value)
         command = command[2:]
-    assert command == ["hermes", "gateway", "install", "--system", "--force", "--run-as-user", "daemon"]
+    assert command == ["eva", "gateway", "install", "--system", "--force", "--run-as-user", "daemon"]
     assert gw.get_systemd_unit_path(system=True) == unit
 
 

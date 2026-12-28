@@ -1,4 +1,4 @@
-"""``hermes machines`` subcommand parser."""
+"""``eva machines`` subcommand parser."""
 
 from __future__ import annotations
 

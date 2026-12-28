@@ -605,7 +605,7 @@ describe('defaultRunStateCompatCommand real subprocesses', () => {
     10_000
   )
 
-  it('runs real hermes update --check-state-compat via HERMES_PYTHON against compatible and incompatible state.db', async () => {
+  it('runs real eva update --check-state-compat via HERMES_PYTHON against compatible and incompatible state.db', async () => {
     const python = process.env.HERMES_PYTHON
 
     if (!python || !fs.existsSync(python)) {
@@ -754,13 +754,13 @@ with zipfile.ZipFile(zip_path, "w") as zf:
     const stamp = JSON.stringify({ payload: 'bundled', runtime: { repoDir: 'hermes-agent' } })
     const okZip = path.join(work, 'ok.zip')
     buildZip(okZip, [
-      { name: 'Hermes Agent.app/Contents/Resources/install-stamp.json', content: stamp },
+      { name: 'Eva.app/Contents/Resources/install-stamp.json', content: stamp },
       {
-        name: 'Hermes Agent.app/Contents/Resources/agent-payload/hermes-agent/session_rules/state_compat.py',
+        name: 'Eva.app/Contents/Resources/agent-payload/hermes-agent/session_rules/state_compat.py',
         content: 'STATE_FEATURES = frozenset({"worker_execution"})\n'
       },
       {
-        name: 'Hermes Agent.app/Contents/Resources/agent-payload/hermes-agent/persistence/sqlite/_schema_ddl.py',
+        name: 'Eva.app/Contents/Resources/agent-payload/hermes-agent/persistence/sqlite/_schema_ddl.py',
         content: 'SCHEMA_VERSION = 40\n'
       }
     ])
@@ -768,13 +768,13 @@ with zipfile.ZipFile(zip_path, "w") as zf:
 
     const badZip = path.join(work, 'bad.zip')
     buildZip(badZip, [
-      { name: 'Hermes Agent.app/Contents/Resources/install-stamp.json', content: stamp },
+      { name: 'Eva.app/Contents/Resources/install-stamp.json', content: stamp },
       {
-        name: 'Hermes Agent.app/Contents/Resources/agent-payload/hermes-agent/session_rules/state_compat.py',
+        name: 'Eva.app/Contents/Resources/agent-payload/hermes-agent/session_rules/state_compat.py',
         content: 'STATE_FEATURES = frozenset()\n'
       },
       {
-        name: 'Hermes Agent.app/Contents/Resources/agent-payload/hermes-agent/persistence/sqlite/_schema_ddl.py',
+        name: 'Eva.app/Contents/Resources/agent-payload/hermes-agent/persistence/sqlite/_schema_ddl.py',
         content: 'SCHEMA_VERSION = 1\n'
       }
     ])
@@ -788,8 +788,8 @@ with zipfile.ZipFile(zip_path, "w") as zf:
 
     const dupZip = path.join(work, 'dup.zip')
     buildZip(dupZip, [
-      { name: 'Hermes Agent.app/Contents/Resources/install-stamp.json', content: stamp },
-      { name: 'Hermes Agent.app/Contents/Resources/install-stamp.json', content: stamp }
+      { name: 'Eva.app/Contents/Resources/install-stamp.json', content: stamp },
+      { name: 'Eva.app/Contents/Resources/install-stamp.json', content: stamp }
     ])
     const dupRes = await checkMacZipArchiveStateCompat({ archivePath: dupZip, payload, hermesHome })
     expect(dupRes.ok).toBe(false)
@@ -800,9 +800,9 @@ with zipfile.ZipFile(zip_path, "w") as zf:
 
     const symZip = path.join(work, 'sym.zip')
     buildZip(symZip, [
-      { name: 'Hermes Agent.app/Contents/Resources/install-stamp.json', content: stamp },
+      { name: 'Eva.app/Contents/Resources/install-stamp.json', content: stamp },
       {
-        name: 'Hermes Agent.app/Contents/Resources/agent-payload/hermes-agent/session_rules/state_compat.py',
+        name: 'Eva.app/Contents/Resources/agent-payload/hermes-agent/session_rules/state_compat.py',
         content: '/etc/passwd',
         mode: 0o120777
       }

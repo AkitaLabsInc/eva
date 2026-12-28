@@ -4,7 +4,7 @@ A Microsoft Store (MSIX) update replaces the versioned ``WindowsApps`` package f
 gateway keeps running from the old, deleted one. Its recorded interpreter is gone, so spawning the
 restart watcher fails and the gateway stops with nothing left to bring it back. Both the
 preflight (before any teardown starts) and the watcher spawn ask this module for a plan that
-points at a copy of Hermes that still exists on disk.
+points at a copy of Eva that still exists on disk.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 logger = logging.getLogger("gateway.run")
 
 # Windows has no bash/setsid chain: a tiny detached Python watcher waits for the gateway PID to
-# exit (bounded), then spawns ``hermes gateway restart``.
+# exit (bounded), then spawns ``eva gateway restart``.
 _WINDOWS_RESTART_WATCHER = """
 import os, subprocess, sys, time
 from hermes_cli._subprocess_compat import windows_detach_flags_without_breakaway
@@ -83,7 +83,7 @@ class DetachedRestart:
 
 def windows_restart_plan(hermes_cmd, *, python: str | None = None,
                          project_root: str | None = None, environ=None) -> DetachedRestart | None:
-    """A runnable Windows restart plan, or ``None`` when no live copy of Hermes is reachable.
+    """A runnable Windows restart plan, or ``None`` when no live copy of Eva is reachable.
 
     The respawn argv is rebuilt from the live checkout (never from the deleted package), and it
     always points at an interpreter that exists. A bare launcher command (an installer's
@@ -146,7 +146,7 @@ def spawn_windows_restart_watcher(hermes_cmd, current_pid: int, restart_after_s:
         # gateway keeps running; its interpreter is gone. Stopping here would stop the
         # gateway permanently, so report the failed plan instead of spawning a dead argv.
         logger.warning(
-            "Detached restart watcher not started: no live Hermes interpreter and checkout "
+            "Detached restart watcher not started: no live Eva interpreter and checkout "
             "are reachable (the install was likely updated or moved while the gateway was "
             "running); this gateway will not be respawned by this restart attempt.")
         return False
@@ -160,7 +160,7 @@ def spawn_windows_restart_watcher(hermes_cmd, current_pid: int, restart_after_s:
 
     watcher_python = plan.watcher_python
     # Console python (NOT pythonw.exe) under CREATE_NO_WINDOW: the watcher owns one hidden console its
-    # `hermes gateway restart` child inherits; a console-less watcher makes every descendant allocate a
+    # `eva gateway restart` child inherits; a console-less watcher makes every descendant allocate a
     # visible conhost (#54220/#56747).
     watcher_argv = runtime_command(Path(plan.project_root),
         [str(current_pid), str(restart_after_s), *plan.command, "gateway", "restart"],
@@ -194,8 +194,8 @@ def spawn_windows_restart_watcher(hermes_cmd, current_pid: int, restart_after_s:
 def restart_abort_message(command_name: str = "hermes") -> str:
     """Public reason a detached ``/restart`` was refused, with the manual remedy."""
     return (
-        "⚠️ /restart was not started: this install can no longer find a working copy of Hermes "
+        "⚠️ /restart was not started: this install can no longer find a working copy of Eva "
         "to relaunch itself with — the app was probably updated or moved while the gateway kept "
-        "running. The gateway is still up and serving. Reopen Hermes Desktop, or run "
+        "running. The gateway is still up and serving. Reopen Eva Desktop, or run "
         f"`{command_name} gateway restart` from a terminal."
     )

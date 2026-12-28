@@ -82,7 +82,7 @@ def _is_python(node) -> bool:
 
 
 def _record_as_the_old_install(proc: subprocess.Popen, source_root: Path, hermes_home: Path) -> int:
-    """The entry every `hermes dashboard` writes for itself after binding (web_server → register_self):
+    """The entry every `eva dashboard` writes for itself after binding (web_server → register_self):
     this pid, its exact create time, its checkout's install id and its home. Returns the recorded pid."""
     from hermes_constants import hermes_home_key
     from hermes_cli import process_identity
@@ -124,7 +124,7 @@ def test_the_switch_waits_for_the_old_update_and_stops_only_the_recorded_old_das
     recorded = psutil.Process(_record_as_the_old_install(dashboard, source_root, hermes_home))
     unrecorded = _published_launcher(source_root, hermes_home, "dashboard")  # no record: never signalled
     sleep = "import sys, time\n"
-    bystanders = [  # nothing here is a recorded Hermes process, whatever its command line says
+    bystanders = [  # nothing here is a recorded Eva process, whatever its command line says
         _start([sys.executable, str(worker), entry_point, "dashboard"], str(worker), env=env),
         _start([sys.executable, "-", entry_point, "dashboard"], entry_point, env=env, program=sleep + "time.sleep(120)\n"),
         _start([sys.executable, "-c", sleep + f"sys.path.insert(0, {str(source_root)!r})\ntime.sleep(120)\n"],
@@ -133,7 +133,7 @@ def test_the_switch_waits_for_the_old_update_and_stops_only_the_recorded_old_das
     lock = ("import sys, time\nfrom hermes_cli.update_lock import UpdateLock\n"
             "lock = UpdateLock(install_root=sys.argv[1])\nassert lock.acquire_checkout(sys.argv[1])\n"
             "print('held', flush=True)\ntime.sleep(120)\n")
-    # The old install's `hermes update`, by its own record: it holds the checkout's updater lock.
+    # The old install's `eva update`, by its own record: it holds the checkout's updater lock.
     update = subprocess.Popen([sys.executable, "-c", lock, str(source_root)], stdout=subprocess.PIPE, text=True,
                               cwd=Path(__file__).resolve().parents[2])
 

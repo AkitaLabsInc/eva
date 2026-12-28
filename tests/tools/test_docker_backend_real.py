@@ -188,7 +188,7 @@ def test_a_removed_container_takes_the_volumes_docker_made_for_it(image_with_a_v
         if removal == "replaced":  # the configured image changed, so the old container is removed
             env = _env(_IMAGE)
             assert env._container_id != cid
-        if removal == "reaped":  # it died with a Hermes that never came back for it
+        if removal == "reaped":  # it died with an Eva that never came back for it
             assert _docker("stop", "-t", "0", cid).returncode == 0
             assert reap_orphan_containers(max_age_seconds=0, profile_filter=_container_identity(key)) == 1
         assert DockerEnvironment.wait_for_all_teardowns(timeout=60)

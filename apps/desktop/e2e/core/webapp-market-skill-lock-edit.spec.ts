@@ -269,7 +269,7 @@ async function verifyAgentSkillsAndClassicList(page: Page, configPath: string) {
   expect(classicBox!.y + classicBox!.height).toBeLessThanOrEqual(860)
 }
 
-test('Hermes Market skill detail toggles lock and opens SKILL.md editor visibly across themes, Agent Settings, and Classic', async () => {
+test('Eva Market skill detail toggles lock and opens SKILL.md editor visibly across themes, Agent Settings, and Classic', async () => {
   test.setTimeout(180_000)
 
   await withWebapp('market-skill-lock-edit', async (sandbox, _provider, browser) => {

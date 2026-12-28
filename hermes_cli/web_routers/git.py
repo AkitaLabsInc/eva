@@ -47,7 +47,7 @@ async def _git_op(fn, *args):
         # The request's profile scope rides the hop: worktree_add reads that profile's config.
         return await asyncio.to_thread(fn, *args)
     except ConfigBackendUnavailable as exc:  # a SystemExit: no `except Exception` stops it
-        raise HTTPException(status_code=503, detail=f"Hermes could not read its settings: {exc}") from None
+        raise HTTPException(status_code=503, detail=f"Eva could not read its settings: {exc}") from None
     except _web_git.WorktreeLowDisk as exc:
         raise HTTPException(status_code=507, detail={
             "code": "worktree_low_disk",

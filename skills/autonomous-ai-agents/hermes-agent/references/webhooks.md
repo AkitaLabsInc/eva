@@ -1,19 +1,19 @@
 # Webhook Subscriptions
 
-Create dynamic webhook subscriptions so external services (GitHub, GitLab, Stripe, CI/CD, IoT sensors, monitoring tools) can trigger Hermes agent runs by POSTing events to a URL.
+Create dynamic webhook subscriptions so external services (GitHub, GitLab, Stripe, CI/CD, IoT sensors, monitoring tools) can trigger Eva agent runs by POSTing events to a URL.
 
 ## Setup (Required First)
 
 The webhook platform must be enabled before subscriptions can be created. Check with:
 ```bash
-hermes webhook list
+eva webhook list
 ```
 
 If it says "Webhook platform is not enabled", set it up:
 
 ### Option 1: Setup wizard
 ```bash
-hermes gateway setup
+eva gateway setup
 ```
 Follow the prompts to enable webhooks, set the port, and set a global HMAC secret.
 
@@ -41,7 +41,7 @@ WEBHOOK_SECRET=your-webhook-secret-here
 
 After configuration, start (or restart) the gateway:
 ```bash
-hermes gateway run
+eva gateway run
 # Or if using systemd:
 systemctl --user restart hermes-gateway
 ```
@@ -53,11 +53,11 @@ curl http://localhost:8644/health
 
 ## Commands
 
-All management is via the `hermes webhook` CLI command:
+All management is via the `eva webhook` CLI command:
 
 ### Create a subscription
 ```bash
-hermes webhook subscribe <name> \
+eva webhook subscribe <name> \
   --prompt "Prompt template with {payload.fields}" \
   --events "event1,event2" \
   --description "What this does" \
@@ -70,7 +70,7 @@ hermes webhook subscribe <name> \
 
 `--signature` pins the scheme the route accepts: `generic` (default for new routes; `X-Webhook-Signature-V2` + `X-Webhook-Timestamp` or Standard Webhooks), `github`, `gitlab` or `linear`. GitHub, GitLab and Linear senders need their provider value or every delivery is rejected with 404 (the same answer as an unknown route).
 
-Returns the webhook URL and a masked HMAC secret (the full value is in `webhook_subscriptions.json` under the Hermes home). The user configures their service to POST to that URL.
+Returns the webhook URL and a masked HMAC secret (the full value is in `webhook_subscriptions.json` under the Eva home). The user configures their service to POST to that URL.
 
 ### Filter or transform payloads before the agent runs
 
@@ -80,28 +80,28 @@ Two mechanisms narrow broad event streams (e.g. Todoist/GitHub fire on every upd
 - **Route scripts** (`--script` on subscribe, or `script:` on a config route): a script under `~/.hermes/scripts/` receives the payload as JSON on stdin. JSON stdout replaces the payload before prompt templating; empty stdout, `[SILENT]`, or a nonzero exit ignores the webhook. `.sh`/`.bash` run with bash, everything else with Python. Scripts cannot live outside `~/.hermes/scripts/` (path traversal is blocked).
 
 ```bash
-hermes webhook subscribe todoist-hermes \
+eva webhook subscribe todoist-hermes \
   --prompt "Task changed: {payload.content}" \
   --script "todoist-hermes-label.py" \
   --deliver telegram --deliver-chat-id "12345"
 ```
 
-Full filter syntax: https://hermesagent.com/docs/user-guide/messaging/webhooks#payload-filters
+Full filter syntax: https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/messaging/webhooks.mdx#payload-filters
 
 ### List subscriptions
 ```bash
-hermes webhook list
+eva webhook list
 ```
 
 ### Remove a subscription
 ```bash
-hermes webhook remove <name>
+eva webhook remove <name>
 ```
 
 ### Test a subscription
 ```bash
-hermes webhook test <name>
-hermes webhook test <name> --payload '{"key": "value"}'
+eva webhook test <name>
+eva webhook test <name> --payload '{"key": "value"}'
 ```
 
 ## Prompt Templates
@@ -119,7 +119,7 @@ If no prompt is specified, the full JSON payload is dumped into the agent prompt
 
 ### GitHub: new issues
 ```bash
-hermes webhook subscribe github-issues \
+eva webhook subscribe github-issues \
   --events "issues" \
   --signature github \
   --prompt "New GitHub issue #{issue.number}: {issue.title}\n\nAction: {action}\nAuthor: {issue.user.login}\nBody:\n{issue.body}\n\nPlease triage this issue." \
@@ -135,7 +135,7 @@ Then in GitHub repo Settings → Webhooks → Add webhook:
 
 ### GitHub: PR reviews
 ```bash
-hermes webhook subscribe github-prs \
+eva webhook subscribe github-prs \
   --events "pull_request" \
   --signature github \
   --prompt "PR #{pull_request.number} {action}: {pull_request.title}\nBy: {pull_request.user.login}\nBranch: {pull_request.head.ref}\n\n{pull_request.body}" \
@@ -145,7 +145,7 @@ hermes webhook subscribe github-prs \
 
 ### Stripe: payment events
 ```bash
-hermes webhook subscribe stripe-payments \
+eva webhook subscribe stripe-payments \
   --events "payment_intent.succeeded,payment_intent.payment_failed" \
   --prompt "Payment {data.object.status}: {data.object.amount} cents from {data.object.receipt_email}" \
   --deliver telegram \
@@ -154,7 +154,7 @@ hermes webhook subscribe stripe-payments \
 
 ### CI/CD: build notifications
 ```bash
-hermes webhook subscribe ci-builds \
+eva webhook subscribe ci-builds \
   --events "pipeline" \
   --signature gitlab \
   --prompt "Build {object_attributes.status} on {project.name} branch {object_attributes.ref}\nCommit: {commit.message}" \
@@ -164,7 +164,7 @@ hermes webhook subscribe ci-builds \
 
 ### Generic monitoring alert
 ```bash
-hermes webhook subscribe alerts \
+eva webhook subscribe alerts \
   --prompt "Alert: {alert.name}\nSeverity: {alert.severity}\nMessage: {alert.message}\n\nPlease investigate and suggest remediation." \
   --deliver origin
 ```
@@ -180,7 +180,7 @@ Use this for:
 - Any webhook where an LLM round trip would be wasted effort
 
 ```bash
-hermes webhook subscribe antenna-matches \
+eva webhook subscribe antenna-matches \
   --deliver telegram \
   --deliver-chat-id "123456789" \
   --deliver-only \
@@ -205,7 +205,7 @@ Each event runs in its own session, so by default the agent in the target chat h
 
 ## How It Works
 
-1. `hermes webhook subscribe` writes to `~/.hermes/webhook_subscriptions.json`
+1. `eva webhook subscribe` writes to `~/.hermes/webhook_subscriptions.json`
 2. The webhook adapter hot-reloads this file on each incoming request (mtime-gated, negligible overhead)
 3. When a POST arrives matching a route, the adapter formats the prompt and triggers an agent run
 4. The agent's response is delivered to the configured target (Telegram, Discord, GitHub comment, etc.)
@@ -219,4 +219,4 @@ If webhooks aren't working:
 3. **Check gateway logs:** `search_files` for `webhook` in `~/.hermes/logs/gateway.log` (oldest first, 50 at a time: for the newest, repeat with `offset` 50, 100, … until a call returns fewer than 50), or `read_file` its last page
 4. **Signature mismatch?** Verify the secret in your service matches the route's `secret` in `webhook_subscriptions.json` (or the value passed with `--secret`). GitHub sends `X-Hub-Signature-256`, GitLab sends `X-Gitlab-Token`. A route pinned with `--signature` rejects every other scheme: re-run `subscribe` with the `--signature` matching the sender.
 5. **Firewall/NAT?** The webhook URL must be reachable from the service. For local development, use a tunnel (ngrok, cloudflared).
-6. **Wrong event type?** Check `--events` filter matches what the service sends. Use `hermes webhook test <name>` to verify the route works.
+6. **Wrong event type?** Check `--events` filter matches what the service sends. Use `eva webhook test <name>` to verify the route works.

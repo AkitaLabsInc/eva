@@ -1,4 +1,4 @@
-"""Base class for all Hermes execution environment backends.
+"""Base class for all Eva execution environment backends.
 
 Unified spawn-per-call model: every command spawns a fresh ``bash -c`` process.
 A session snapshot (env vars, functions, aliases) is captured once at init and
@@ -214,7 +214,7 @@ def _accepts_cwd_fallback(wrap_command: Callable[..., str]) -> bool:
 
 
 class BaseEnvironment(LongLivedProcessMixin, ABC):
-    """Common interface and unified execution flow for all Hermes backends. Subclasses
+    """Common interface and unified execution flow for all Eva backends. Subclasses
     implement ``_run_bash()`` and ``cleanup()``; the base provides ``execute()`` with
     snapshot sourcing, CWD tracking, interrupt handling and timeout enforcement, and the
     long-lived process surface (``start_process`` / ``attach_process`` / ``stop_process``,

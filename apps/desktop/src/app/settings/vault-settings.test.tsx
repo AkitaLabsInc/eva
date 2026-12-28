@@ -77,7 +77,7 @@ describe('VaultSettings in the redesign while the gateway is closed', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText('Hermes is offline. Saved credentials appear once it reconnects.')).toBeTruthy()
+    expect(screen.getByText('Eva is offline. Saved credentials appear once it reconnects.')).toBeTruthy()
     expect(screen.getByText('Advanced')).toBeTruthy()
     expect(requestGateway).not.toHaveBeenCalled()
   })
@@ -289,7 +289,7 @@ describe('VaultSettings', () => {
     await waitFor(() =>
       expect(
         screen.getByText(
-          'This Hermes version can’t edit saved items yet. Update Hermes, or delete this item and add it again.'
+          'This Eva version can’t edit saved items yet. Update Eva, or delete this item and add it again.'
         )
       ).toBeTruthy()
     )
@@ -408,7 +408,7 @@ describe('VaultSettings', () => {
     await waitFor(() => expect(screen.getByText('Unlocked')).toBeTruthy())
     expect(screen.queryByPlaceholderText('Master password')).toBeNull()
     expect(screen.getByRole('button', { name: 'Lock' })).toBeTruthy()
-    expect(screen.getByText(/until you select Lock or Hermes stops running.*1Password sessions can expire sooner/)).toBeTruthy()
+    expect(screen.getByText(/until you select Lock or Eva stops running.*1Password sessions can expire sooner/)).toBeTruthy()
     await waitFor(() => expect(screen.getByText('GitHub via 1Password')).toBeTruthy())
     expect(screen.queryByRole('button', { name: 'Remove saved item' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Edit saved item' })).toBeNull()

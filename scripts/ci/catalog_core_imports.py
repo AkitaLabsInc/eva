@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Which pinned catalog plugins a change to core breaks, from a committed index of their core imports.
 
-Catalog plugins live in their own repositories, pinned by sha, and many import Hermes modules that are
+Catalog plugins live in their own repositories, pinned by sha, and many import Eva modules that are
 not on the published plugin API. A core PR that removes or renames such a module or name breaks the
 plugin on the next release, and nothing in this repository's CI sees it (the plugin's code is not here).
 
-``catalog_core_imports/*.json`` records, per catalog entry at its pinned sha, every Hermes import the
+``catalog_core_imports/*.json`` records, per catalog entry at its pinned sha, every Eva import the
 plugin makes (``hermes_cli.plugin_validate_private_imports.hermes_import_sites``, the parser
-``hermes plugins validate`` uses). Two commands:
+``eva plugins validate`` uses). Two commands:
 
 ``build [NAME ...]``  fetches the ``.py`` files of each entry at its pin (only the entries whose pin
                       changed, unless ``--all``) and rewrites the index. Network; the scheduled
@@ -380,9 +380,9 @@ def _sites(branch: ImportBranch) -> list[ImportSite]:
 
 
 def _lost_sites(choice: ImportChoice, before: Resolver, after: Resolver) -> list[ImportSite]:
-    """The sites to report when no branch of ``choice`` that reaches Hermes runs on ``after`` while one did on
-    ``before``: what those branches no longer resolve. A ``try`` that still runs without Hermes (a handler
-    with no Hermes import) has lost the feature, so it is reported too. When a branch still runs on both
+    """The sites to report when no branch of ``choice`` that reaches Eva runs on ``after`` while one did on
+    ``before``: what those branches no longer resolve. A ``try`` that still runs without Eva (a handler
+    with no Eva import) has lost the feature, so it is reported too. When a branch still runs on both
     trees, a ``try`` nested in it can still lose its own feature: only that branch is looked into, since an
     unused handler can resolve too."""
     surviving = [branch for branch in choice.branches if _runs_on_hermes(after, branch)]

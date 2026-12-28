@@ -52,7 +52,7 @@ def publish_plugin(staged: Path, target: Path, old_metadata: dict, new_metadata:
 def consent_turning_on(target: Path, staged: Path, manifest: dict, *, interactive: bool) -> None:
     """An update that turns the inactive installed plugin *target* on (*staged* declares
     ``kind: model-provider``, which loads without a ``plugins.enabled`` entry) asks first in a terminal,
-    like ``hermes plugins enable``; with nobody to ask it is refused. A *staged* declaring Python
+    like ``eva plugins enable``; with nobody to ask it is refused. A *staged* declaring Python
     requirements gets this answer from the dependency question instead, which covers every requirement
     of a plugin turning on."""
     from hermes_cli import plugins_cmd as pc
@@ -72,7 +72,7 @@ def consent_turning_on(target: Path, staged: Path, manifest: dict, *, interactiv
     if not (interactive and pc._is_tty()):
         raise pc.PluginOperationError(
             f"The new version of '{name}' declares kind: model-provider, which turns the plugin on; "
-            f"run `hermes plugins update {target.name}` in a terminal to review it.")
+            f"run `eva plugins update {target.name}` in a terminal to review it.")
     pc._console().print(f"\n[bold]{name}[/bold] is not enabled. Its new version declares kind: model-provider, "
                         "so it would load without an entry in plugins.enabled.")
     if not pc._ask_yes("  Update it and turn it on? [y/N]: "):
@@ -115,7 +115,7 @@ def _refresh_declared_dependencies(
                 f"Node dependencies could not be refreshed: {reason}. "
                 "The installed plugin and active environment are unchanged.")
     if not staged_plugin_active(staged, target):
-        return  # a disabled plugin's deps are admitted (and consented) by `hermes plugins enable`
+        return  # a disabled plugin's deps are admitted (and consented) by `eva plugins enable`
     before, after = read_python_declaration(target), read_python_declaration(staged)
     after_needs = needs_workspace_member(after)
     if not after_needs:
@@ -136,7 +136,7 @@ def _refresh_declared_dependencies(
     if not interactive:
         raise pc.PluginOperationError(
             f"The update declares new Python dependencies ({', '.join(added) or 'in its pyproject.toml'}); "
-            f"run `hermes plugins update {target.name}` in a terminal to review them.",
+            f"run `eva plugins update {target.name}` in a terminal to review them.",
             failure_class="deps_declined")
     consented, reason = pc._consent_python_deps(manifest.get("name", target.name), added, pc._console())
     if not consented:

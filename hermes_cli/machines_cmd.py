@@ -1,4 +1,4 @@
-"""``hermes machines`` CLI: manage saved machines in the shared gateway-connections registry.
+"""``eva machines`` CLI: manage saved machines in the shared gateway-connections registry.
 
 Writes ``<root>/gateway-connections.json`` via :mod:`hermes_cli.gateway_connections`, so machines
 added here appear in Desktop and Webapp (Settings -> Machines) and SSH machines with agent access
@@ -259,7 +259,7 @@ def _cmd_test(args) -> int:
         entries = [_resolve_entry(args.name)]
         if entries[0]["kind"] != "ssh":
             raise ConnectionStoreError(f'Machine "{entries[0]["label"]}" is {entries[0]["kind"]}; '
-                                       "`hermes machines test` probes SSH machines.")
+                                       "`eva machines test` probes SSH machines.")
     else:
         entries = [c for c in store.read_registry()["connections"] if c.get("kind") == "ssh"]
         if not entries:
@@ -275,7 +275,7 @@ def _cmd_test(args) -> int:
 
 
 def register_cli(parser) -> None:
-    """Attach ``hermes machines`` subcommands to *parser*."""
+    """Attach ``eva machines`` subcommands to *parser*."""
     from hermes_cli.subcommands._shared import add_json_flag
 
     subs = parser.add_subparsers(dest="machines_action")
@@ -289,7 +289,7 @@ def register_cli(parser) -> None:
     p_add.add_argument("--key", default="", help="Path to an SSH private key")
     p_add.add_argument("--port", type=int, default=None, help="SSH port (overrides port in target)")
     p_add.add_argument("--hermes-path", default="", help="Path to hermes on the remote machine")
-    p_add.add_argument("--remote-profile", dest="remote_profile", default="", help="Remote Hermes profile name")
+    p_add.add_argument("--remote-profile", dest="remote_profile", default="", help="Remote Eva profile name")
     p_add.add_argument("--no-agent", action="store_true", help="Save without enabling agent tool access")
     p_add.add_argument("--no-test", action="store_true", help="Skip the SSH reachability probe after saving")
     add_json_flag(p_add, "Output JSON")
@@ -325,7 +325,7 @@ _ACTION_HANDLERS = {
 
 
 def machines_command(args) -> None:
-    """Dispatch ``hermes machines <action>``."""
+    """Dispatch ``eva machines <action>``."""
     action = getattr(args, "machines_action", None) or "list"
     if not hasattr(args, "json"):
         args.json = False

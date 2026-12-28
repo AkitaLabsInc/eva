@@ -442,7 +442,7 @@ class TestVoiceChannelCommands:
         mock_adapter._voice_input_callback = None
         event = self._make_discord_event()
         event.source.chat_type = "group"
-        event.source.chat_name = "Hermes Server / #general"
+        event.source.chat_name = "Eva Server / #general"
         runner.adapters[event.source.platform] = mock_adapter
         result = await runner._handle_voice_channel_join(event)
         assert "General" in result
@@ -589,7 +589,7 @@ class TestVoiceChannelCommands:
 
         bound_source = SessionSource(
             chat_id="123",
-            chat_name="Hermes Server / #general",
+            chat_name="Eva Server / #general",
             chat_type="group",
             user_id="user1",
             user_name="user1",
@@ -611,7 +611,7 @@ class TestVoiceChannelCommands:
         event = mock_adapter.handle_message.call_args[0][0]
         assert event.source.chat_id == "123"
         assert event.source.chat_type == "group"
-        assert event.source.chat_name == "Hermes Server / #general"
+        assert event.source.chat_name == "Eva Server / #general"
         assert event.source.user_id == "42"
 
     @pytest.mark.asyncio
@@ -622,7 +622,7 @@ class TestVoiceChannelCommands:
         from gateway.session import build_session_key
 
         bound_source = SessionSource(
-            chat_id="123", chat_name="Hermes Server / #general", chat_type="group",
+            chat_id="123", chat_name="Eva Server / #general", chat_type="group",
             user_id="user1", user_name="user1", platform=Platform.DISCORD,
         )
         mock_adapter = AsyncMock()
@@ -650,7 +650,7 @@ class TestVoiceChannelCommands:
         and repeating the same task is not an STT duplicate."""
         from gateway.config import Platform
         bound_source = SessionSource(
-            chat_id="123", chat_name="Hermes Server / #general", chat_type="group",
+            chat_id="123", chat_name="Eva Server / #general", chat_type="group",
             user_id="user1", user_name="user1", platform=Platform.DISCORD,
         )
         mock_adapter = AsyncMock()

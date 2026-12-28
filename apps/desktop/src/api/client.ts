@@ -120,7 +120,7 @@ function resumedOwnerKey(sessionId: string, profile: unknown): string {
   return JSON.stringify([typeof profile === 'string' && profile ? profile : '', sessionId])
 }
 
-// Canonical-only keys. The legacy `hermes serve` contract refuses an unknown key as version skew
+// Canonical-only keys. The legacy `eva serve` contract refuses an unknown key as version skew
 // (4000), so they are stripped on a non-canonical dial. `prompt.submit` keeps its `submission_id`
 // on purpose: the submit path retries identityless on that exact refusal and records the send as
 // legacy-attempted, which a silent strip here would hide. `attachments` is stripped on legacy
@@ -681,7 +681,7 @@ export class HermesGateway extends JsonRpcGatewayClient {
 
       if (generation === this.connectionGeneration) {
         const detail = error instanceof Error ? `: ${errorKind(error)}` : ''
-        this.invalidate('Hermes gateway protocol negotiation failed', `protocol negotiation failed${detail}`)
+        this.invalidate('Eva gateway protocol negotiation failed', `protocol negotiation failed${detail}`)
       }
 
       throw error
@@ -1163,7 +1163,7 @@ export class HermesGateway extends JsonRpcGatewayClient {
 
   private requireConnectionGeneration(generation: number): void {
     if (generation !== this.connectionGeneration) {
-      throw new GatewayTransportError('connection_changed', 'Hermes gateway connection changed; reopen the session')
+      throw new GatewayTransportError('connection_changed', 'Eva gateway connection changed; reopen the session')
     }
   }
 
@@ -1370,8 +1370,8 @@ export class HermesGateway extends JsonRpcGatewayClient {
     super({
       ...options,
       replySurface: 'desktop',
-      closedErrorMessage: 'Hermes gateway connection closed',
-      connectErrorMessage: 'Could not connect to Hermes gateway',
+      closedErrorMessage: 'Eva gateway connection closed',
+      connectErrorMessage: 'Could not connect to Eva gateway',
       createRequestId: nextId => nextId,
       notConnectedErrorMessage: GATEWAY_NOT_CONNECTED_MESSAGE,
       // The channel already answered -32603; surface the crash in devtools like the dial-failure sink.
@@ -1390,7 +1390,7 @@ export class HermesGateway extends JsonRpcGatewayClient {
         console.error(`[gateway] error frame with no request id (code ${error.code ?? 'none'}): ${error.message}`),
       // The channel already answered -32601; note the missing registry in devtools.
       onUnhandledRequest: request =>
-        console.warn(`[gateway] Hermes Desktop has no server-request registry for ${request.method} (${request.id})`),
+        console.warn(`[gateway] Eva Desktop has no server-request registry for ${request.method} (${request.id})`),
       requestTimeoutMs: DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS,
       socketFactory: openGatewaySocket
     })

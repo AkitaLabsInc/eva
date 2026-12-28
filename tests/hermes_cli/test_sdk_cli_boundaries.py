@@ -62,7 +62,7 @@ def _run(capsys, monkeypatch, *argv: str) -> str:
 def test_an_alias_never_takes_a_hermes_command(activate, monkeypatch, capsys, caplog, taken):
     manager = activate(desk=_commands(desk=(taken, "dsk"), extra=()))
     assert set(manager._cli_commands) == {"desk", "dsk", "extra"}
-    assert f"skipped alias {taken} of hermes desk; the name belongs to Hermes" in caplog.text
+    assert f"skipped alias {taken} of hermes desk; the name belongs to Eva" in caplog.text
     assert _run(capsys, monkeypatch, "desk") == _run(capsys, monkeypatch, "dsk") == "desk desk"
     assert _run(capsys, monkeypatch, "extra") == "desk extra"
 
@@ -129,7 +129,7 @@ def test_disposing_a_command_releases_its_aliases(activate, monkeypatch, capsys)
 
 @pytest.mark.parametrize("alias", ["-h", "-p", "-c", "-r", "--help", "--profile", "--continue", "--resume"])
 def test_an_option_alias_cannot_be_one_hermes_reads_first(alias):
-    with pytest.raises(ValueError, match=f"Hermes reads {alias} itself"):
+    with pytest.raises(ValueError, match=f"Eva reads {alias} itself"):
         CliArgument("--account", aliases=(alias,))
 
 

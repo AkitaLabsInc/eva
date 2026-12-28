@@ -109,7 +109,7 @@ def host_needs_start(owner) -> bool:
     if _direct_spawn_host() or _host_service_installed(owner.home):
         return True
     print("ℹ The running host gateway serves dashboard sessions only, and no gateway service is installed "
-          "to replace it. Install one (hermes gateway install) or run the full gateway (hermes gateway run).")
+          "to replace it. Install one (eva gateway install) or run the full gateway (eva gateway run).")
     return False
 
 
@@ -247,7 +247,7 @@ def profile_lifecycle(command: str, args) -> bool:
         answer = unserve_profile(host_home, name)
         if ack_confirmed(answer, "unserved", name):
             print(f"Profile '{name}' parked; its bots and cron are stopped. "
-                  f"Start again with: hermes -p {name} gateway start")
+                  f"Start again with: eva -p {name} gateway start")
         else:
             print(f"Profile '{name}' parked, but immediate stop was not confirmed: {ack_failure(answer)}.")
             print("The host drops it on its next rescan (within 30s).")
@@ -271,7 +271,7 @@ def print_parked_status() -> bool:
     from hermes_cli import gateway as gw
     name = gw._current_profile_name()
     if name and name != "default" and profile_is_parked(get_hermes_home()):
-        print(f"Profile '{name}': parked (hermes -p {name} gateway start)")
+        print(f"Profile '{name}': parked (eva -p {name} gateway start)")
         return True
     if not name or name == "default":
         parked = [profile for profile, home in profiles_to_serve(True, include_parked=True)
@@ -281,7 +281,7 @@ def print_parked_status() -> bool:
             if owner is not None:
                 print(f"Served profiles: {', '.join(owner.profiles)}")
             for profile in parked:
-                print(f"Profile '{profile}': parked (hermes -p {profile} gateway start)")
+                print(f"Profile '{profile}': parked (eva -p {profile} gateway start)")
     return False
 
 
@@ -383,4 +383,4 @@ def _print_host_hint() -> None:
         return
     if pid is not None and record is not None and record.pid == pid:
         print(f"  PID {pid} is the host gateway serving this profile; stopping it would take every "
-              f"served profile offline. Stop the host instead: hermes gateway stop --all")
+              f"served profile offline. Stop the host instead: eva gateway stop --all")

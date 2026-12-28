@@ -157,7 +157,7 @@ def _expand_in(raw: str, environ: dict[str, str], home: str) -> Path:
 
 def read_root_copy() -> dict | None:
     """The NixOS module's root-owned routing file (``_startup_fast.ROOT_CONTAINER_MODE``) parsed, when it
-    is there and this command's Hermes home, as resolved now or as the launch environment names it, is the
+    is there and this command's Eva home, as resolved now or as the launch environment names it, is the
     module's home (its ``hermes_home=`` line) or a profile in it; else None. A copy that is not a regular
     file owned by root that only root can write (a symlink is not followed), or that has no absolute
     ``hermes_home=``, stops the command: it neither falls back to the home's copy nor runs natively."""
@@ -275,7 +275,7 @@ def exec_in_container(container_info: dict, cli_args: list, *, explicit_profile:
         if not sudo_path:
             print(
                 f"Error: container '{container_name}' not found via {backend}.\n"
-                f"The container may be running under root. Try: sudo hermes {' '.join(cli_args)}",
+                f"The container may be running under root. Try: sudo eva {' '.join(cli_args)}",
                 file=sys.stderr,
             )
             sys.exit(1)
@@ -296,7 +296,7 @@ def exec_in_container(container_info: dict, cli_args: list, *, explicit_profile:
                 f'    commands = [{{ command = "{runtime}"; options = [ "NOPASSWD" ]; }}];\n'
                 f"  }}];\n"
                 f"\n"
-                f"Or run: sudo hermes {' '.join(cli_args)}",
+                f"Or run: sudo eva {' '.join(cli_args)}",
                 file=sys.stderr,
             )
             sys.exit(1)

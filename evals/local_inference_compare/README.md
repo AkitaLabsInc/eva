@@ -1,11 +1,11 @@
 # Local inference comparison (opt-in)
 
-Compare two or more local OpenAI-compatible servers, for example Hermes'
+Compare two or more local OpenAI-compatible servers, for example Eva'
 managed llama-server and an MLX server you started yourself, on the **same
 machine with the same model, quantization and sampling settings**. The harness
 answers one question: on this hardware and this case set, does the other
 server give a useful improvement without losing quality? It never installs
-anything and never changes Hermes defaults.
+anything and never changes Eva defaults.
 
 ## What it measures
 

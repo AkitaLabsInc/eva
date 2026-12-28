@@ -1,4 +1,4 @@
-"""Who owns ``hermes <name>`` when a plugin command's alias spells a name something else uses."""
+"""Who owns ``eva <name>`` when a plugin command's alias spells a name something else uses."""
 
 import logging
 from collections.abc import Callable, Mapping
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# ``hermes pm`` runs before any parser exists.
+# ``eva pm`` runs before any parser exists.
 _RESERVED = BUILTIN_SUBCOMMANDS | {"pm"}
 
 
@@ -50,9 +50,9 @@ def register_with_aliases(ctx: "PluginContext", name: str, root: Mapping[str, An
 
 
 def _other_owner(ctx: "PluginContext", alias: str, command: str) -> str | None:
-    """What else ``hermes <alias>`` runs. Registering *command* again may replace its own earlier alias."""
+    """What else ``eva <alias>`` runs. Registering *command* again may replace its own earlier alias."""
     if alias in _RESERVED:
-        return "Hermes"
+        return "Eva"
     held = ctx._manager._cli_commands.get(alias)
     if held is None:
         return None

@@ -47,7 +47,7 @@ vi.mock('./local-models-settings', () => ({ LocalModelsSettings: () => <div /> }
 const { ProvidersSettings } = await import('./providers-settings')
 
 const provider: OAuthProvider = {
-  cli_command: 'hermes auth add nous',
+  cli_command: 'eva auth add nous',
   disconnectable: true,
   docs_url: '',
   flow: 'device_code',

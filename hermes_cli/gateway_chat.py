@@ -26,16 +26,16 @@ _POLICY = ("model", "provider", "reasoning", "toolsets", "max_turns", "base_url"
            "yolo", "safe_mode", "ignore_user_config", "skills", "checkpoints", "accept_hooks", "pass_session_id")
 # Where each refused option lives now; the refusal names it so the user is not left guessing.
 _RELOCATED = {
-    "image": "`hermes --tui` or the Desktop app to attach the image",
-    "worktree": "`hermes --tui -w`",
-    "w": "`hermes --tui -w`",
+    "image": "`eva --tui` or the Desktop app to attach the image",
+    "worktree": "`eva --tui -w`",
+    "w": "`eva --tui -w`",
     "no_restore_cwd": "`--in <dir>` (the gateway keeps the session's frozen cwd)",
     "run_budget": "`agent.run_budget_seconds` in config.yaml",
-    "verbose": "`hermes logs --follow`, or `hermes chat --tui -v`",
+    "verbose": "`eva logs --follow`, or `eva chat --tui -v`",
     "compact": "`display.compact: true` in config.yaml",
     "create-if-missing without -c <name>": "`-c <name> --create-if-missing`",
 }
-_SAFE_MODE_EXAMPLE = 'hermes chat --safe-mode --provider openrouter --model anthropic/claude-sonnet-4 -q "hello"'
+_SAFE_MODE_EXAMPLE = 'eva chat --safe-mode --provider openrouter --model anthropic/claude-sonnet-4 -q "hello"'
 
 
 # The documented environment equivalents of creation flags (the set Ink's localCreationOptions
@@ -179,7 +179,7 @@ async def _resume_latest(client, args):
         if str(exc) != "not_found":
             raise
         raise GatewayClientError("No previous CLI session to continue. Start a new one with `hermes`, "
-                                 "or list sessions with `hermes sessions list`.") from None
+                                 "or list sessions with `eva sessions list`.") from None
 
 
 async def run_gateway_chat(args, emitter=None):
@@ -215,7 +215,7 @@ async def run_gateway_chat(args, emitter=None):
                     if str(exc) != "not_found":
                         raise
                     raise GatewayClientError(
-                        f"No session found matching '{name}'. Use 'hermes sessions list' to see available "
+                        f"No session found matching '{name}'. Use 'eva sessions list' to see available "
                         "sessions, or pass -c <name> --create-if-missing to start a new session with that title.")
             check_resume_policy(args, snapshot)
         else:
@@ -418,7 +418,7 @@ def launch_from_args(args) -> int:
         from storage_user_copy import disk_full_notice, out_of_space, says_disk_full  # failure path only
         # A gateway that cannot start or store a session says neither why; one that went away mid-turn is not this.
         if code == 1 and (out_of_space if isinstance(exc, GatewayUnavailableError) else says_disk_full)(exc):
-            message = disk_full_notice("Hermes could not start this chat.")
+            message = disk_full_notice("Eva could not start this chat.")
         return failed(message, code)
     except KeyboardInterrupt:
         print("Detached; accepted work continues at the gateway.", file=sys.stderr)

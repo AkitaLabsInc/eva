@@ -320,7 +320,7 @@ describe('MessagingView setup-guide link', () => {
   })
 
   it('opens a real docs URL through the validated external opener', async () => {
-    const docsUrl = 'https://hermes-agent.nousresearch.com/docs/user-guide/messaging/teams'
+    const docsUrl = 'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/messaging/teams.md'
     getMessagingPlatforms.mockResolvedValue({ platforms: [platform({ docs_url: docsUrl })] })
 
     await renderMessaging()
@@ -830,7 +830,7 @@ describe('MessagingView catalog platforms', () => {
     blocked: '',
     blocked_reason: '',
     disclosure: 'Messages travel between QQ servers and your gateway.',
-    install_command: 'hermes plugins install qqbot',
+    install_command: 'eva plugins install qqbot',
     name: 'qqbot',
     summary: 'QQ Bot messaging platform.',
     title: 'qqbot'
@@ -875,7 +875,7 @@ describe('MessagingView catalog platforms', () => {
 
   it('shows restart advice instead of requesting credentials when no card registered', async () => {
     $settingsScopeOverride.set(null)
-    const message = 'Restart Hermes to load qqbot.'
+    const message = 'Restart Eva to load qqbot.'
     getMessagingPlatforms.mockResolvedValue({ available: [qqbot], platforms: [platform()] })
     installMessagingCatalogPlatform.mockResolvedValue({
       ok: true,
@@ -975,7 +975,7 @@ describe('MessagingView catalog platforms', () => {
     await renderMessaging()
     fireEvent.click(await screen.findByRole('button', { name: /qqbot.*Official/i }))
     expect(await screen.findByText(/security\.allow_lazy_installs/)).toBeTruthy()
-    expect(screen.getByText('hermes plugins install qqbot')).toBeTruthy()
+    expect(screen.getByText('eva plugins install qqbot')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /^Install$/ })).toBeNull()
   })
 })

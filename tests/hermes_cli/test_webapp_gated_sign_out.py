@@ -2,7 +2,7 @@
 
 On a LAN or own-URL Webapp a browser signs in with the dashboard's sign-in (a password, or an OAuth
 provider) and keeps that login in cookies. Each login on the Webapp is bound to the gateway's browser
-credential, so ``hermes webapp --sign-out``, which replaces that credential, ends every one of them:
+credential, so ``eva webapp --sign-out``, which replaces that credential, ends every one of them:
 the login's requests get 401 and the sign-in view, the sockets and host terminals it opened close with
 4401, tickets it minted open nothing, and its cookies replayed from anywhere get nothing. The provider
 tokens those cookies hold work only as those cookies: the Webapp's listener refuses them as a bearer
@@ -599,9 +599,9 @@ MOBILE_BODY = {"access_token", "refresh_token", "token_type", "expires_at", "pro
 
 
 @pytest.mark.parametrize("headers", [
-    {}, {"User-Agent": "Hermes/54 CFNetwork/3860.200.71 Darwin/25.1.0"}, {"User-Agent": "ktor-client"},
+    {}, {"User-Agent": "Eva/54 CFNetwork/3860.200.71 Darwin/25.1.0"}, {"User-Agent": "ktor-client"},
     {"User-Agent": "okhttp/4.12.0"}, {"User-Agent": "curl/8.7.1"}, {"User-Agent": "Amazon CloudFront"},
-    {"User-Agent": "Mozilla/5.0 Hermes/1.1.0 Chrome/140.0 Electron/38.0 Safari/537.36"},
+    {"User-Agent": "Mozilla/5.0 Eva/1.1.0 Chrome/140.0 Electron/38.0 Safari/537.36"},
     {"User-Agent": "acme python-httpx/0.28.1"}, {"X-Hermes-Session-Token": "a-token"}], ids=str)
 def test_native_answers_name_the_login_in_a_header_alone(gated, monkeypatch, headers):
     app = _app(gated, headers)

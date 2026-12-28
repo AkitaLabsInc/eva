@@ -175,7 +175,7 @@ describe('ProfilesView', () => {
   it('names a profile whose delete did not finish, with the commands that finish or keep it', async () => {
     const message =
       "Deletion of profile 'gone' did not finish: /home/user/.hermes/profiles/gone still holds its files. " +
-      'Finish it with `hermes profile delete gone`, or keep it with `hermes profile rename gone <new-name>`.'
+      'Finish it with `eva profile delete gone`, or keep it with `eva profile rename gone <new-name>`.'
 
     vi.mocked(refreshProfiles).mockResolvedValue([makeProfile('default', true)])
     $unfinishedProfileDeletes.set([{ message, name: 'gone', path: '/home/user/.hermes/profiles/gone' }])
@@ -193,7 +193,7 @@ describe('ProfilesView', () => {
   })
 
   it('keeps the unfinished-delete notice on an empty profile list', async () => {
-    const message = "Deletion of profile 'worker' did not finish. Finish it with `hermes profile delete worker`."
+    const message = "Deletion of profile 'worker' did not finish. Finish it with `eva profile delete worker`."
 
     // An isolated `-p worker serve` backend lists no profiles but still reports the tombstone.
     vi.mocked(refreshProfiles).mockResolvedValue([])

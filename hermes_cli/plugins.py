@@ -1,4 +1,4 @@
-"""Hermes Plugin System — discovers, loads, and manages plugins.
+"""Eva Plugin System — discovers, loads, and manages plugins.
 
 Sources, later overriding earlier on key collision: bundled ``<repo>/plugins/<name>/`` (``memory/``
 and ``context_engine/`` have their own discovery), user ``~/.hermes/plugins/<name>/``, project
@@ -392,21 +392,21 @@ class PluginManager(PluginLoaderMixin, PluginDispatchMixin, PluginLedgerMixin):
         self._persistent_carryover: list[PluginRegistration] = []
         # Deferred platforms whose client tools registered at discovery (see
         # _register_deferred_platform_tools): imported package (don't re-execute on materialize)
-        # and contributed tool names (so `hermes plugins list` still attributes them).
+        # and contributed tool names (so `eva plugins list` still attributes them).
         self._predeclared_modules: dict[str, types.ModuleType] = {}
         self._predeclared_tools: dict[str, list[str]] = {}
 
     @property
     def owner_home(self) -> Path:
         """The home this manager's code runs under (discovery, a plugin's calls, the plugin host): the profile's
-        name, because a marked profile whose directory is a link out of the Hermes root is found by that name
+        name, because a marked profile whose directory is a link out of the Eva root is found by that name
         only. That is the name it was opened by while it still leads to this manager's directory; after a
         rename, the name beside it that does. With no such name left, :class:`PluginHomeMoved`: the directory
         alone reads as an unmarked profile. ``home_path`` stays the registries' key."""
         home = self._name_leading_here()
         if home is None:
             raise PluginHomeMoved(f"no profile name leads to {self.home_path} any more ({self._named_home} was "
-                                  "repointed, renamed or removed): restart Hermes to run this profile's plugins")
+                                  "repointed, renamed or removed): restart Eva to run this profile's plugins")
         return home
 
     def _name_leading_here(self) -> Optional[Path]:
@@ -659,7 +659,7 @@ class PluginManager(PluginLoaderMixin, PluginDispatchMixin, PluginLedgerMixin):
         enabled = _get_enabled_plugins()  # None = opt-in default (nothing enabled)
         stale_relay_keys = legacy_relay_plugin_keys(enabled)
         if stale_relay_keys:
-            logger.warning("Removed Hermes plugin %s is still listed in plugins.enabled; "
+            logger.warning("Removed Eva plugin %s is still listed in plugins.enabled; "
                            "remove it and configure a standard user or system Relay plugins.toml, or use %s "
                            "for an explicit user-file override",
                            ", ".join(stale_relay_keys), RELAY_PLUGINS_CONFIG_ENV)
@@ -879,7 +879,7 @@ _published_tui_host_lock = threading.Lock()
 
 
 def _plugin_home_key() -> str:
-    """The active Hermes home's remembered key (``hermes_home_key``): the key for per-profile plugin managers
+    """The active Eva home's remembered key (``hermes_home_key``): the key for per-profile plugin managers
     (plugins capture the home at registration, so a process serving several profiles cannot share one manager).
     Not the link's live target: a name repointed while the process runs finds the manager it was opened by, never
     the manager of the directory it now leads to. That manager runs under whichever profile name still leads to its
@@ -975,7 +975,7 @@ def _attach_published_tui_host(manager: PluginManager) -> None:
 
 
 def get_plugin_manager() -> PluginManager:
-    """Return the plugin manager for the active Hermes profile/home (cached per resolved home; a
+    """Return the plugin manager for the active Eva profile/home (cached per resolved home; a
     profile switch gets its own manager and plugin submodules)."""
     global _plugin_manager
     current_home = _plugin_home_key()
@@ -1152,7 +1152,7 @@ def _cached_toolset_view(blob: dict) -> tuple[set[str], dict[str, frozenset[str]
     keys = _cached_str_set(blob.get("toolset_keys"))
     if keys is None:
         return None
-    if "toolset_default_platforms" not in blob:  # a Hermes before default_platforms: none of its keys had a rule
+    if "toolset_default_platforms" not in blob:  # an Eva before default_platforms: none of its keys had a rule
         return keys, {}
     scoped = _cached_platform_map(blob["toolset_default_platforms"])
     return None if scoped is None else (keys, scoped)
@@ -1639,7 +1639,7 @@ def get_plugin_toolset_default_platforms() -> dict[str, frozenset[str]]:
 
 
 def get_plugin_toolsets() -> list[tuple]:
-    """Plugin toolsets as ``(key, label, description)`` tuples for the ``hermes tools`` TUI."""
+    """Plugin toolsets as ``(key, label, description)`` tuples for the ``eva tools`` TUI."""
     manager = get_plugin_manager()
     if not manager._plugin_tool_names:
         return []

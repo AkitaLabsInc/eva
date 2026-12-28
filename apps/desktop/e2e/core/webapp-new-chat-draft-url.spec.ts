@@ -233,7 +233,7 @@ test('New chat picker syncs local ?profile= and remote #/?connection=...&profile
 
     // 2. Pick local `Hermes` (default) while saved local default is `work` -> URL becomes ?profile=default#/,
     //    survives reload, and sends to Hub `default`.
-    await pickNewChatAgent(page, 'Hermes · This device')
+    await pickNewChatAgent(page, 'Eva · This device')
     await expect
       .poll(() => {
         const u = new URL(page.url())
@@ -275,7 +275,7 @@ test('New chat picker syncs local ?profile= and remote #/?connection=...&profile
     await expect(page.getByRole('group', { name: 'reviewer · Mini' }).locator('[data-active-agent]')).toBeVisible({
       timeout: 30_000
     })
-    await expect(page.getByRole('group', { name: 'Hermes · This device' }).locator('[data-active-agent]')).toHaveCount(
+    await expect(page.getByRole('group', { name: 'Eva · This device' }).locator('[data-active-agent]')).toHaveCount(
       0
     )
     await expect
@@ -307,7 +307,7 @@ test('New chat picker syncs local ?profile= and remote #/?connection=...&profile
       timeout: 30_000
     })
     await expect(
-      coldTab.getByRole('group', { name: 'Hermes · This device' }).locator('[data-active-agent]')
+      coldTab.getByRole('group', { name: 'Eva · This device' }).locator('[data-active-agent]')
     ).toHaveCount(0)
     const coldUrl = new URL(coldTab.url())
     expect(coldUrl.search).toBe('')

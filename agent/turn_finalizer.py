@@ -929,7 +929,7 @@ def finalize_turn(
         result["error"] = final_response or (
             render_exit_explanation(agent, _turn_exit_reason) if result["tools_may_have_run"] else
             "session storage could not be written — check the state database "
-            f"health (`hermes {profile_cli_selector()}doctor`), then send your message again"
+            f"health (`eva {profile_cli_selector()}doctor`), then send your message again"
         )
         _cause = getattr(agent, "_last_persistence_error_cause", None)
         result["failure_reason"] = "session_persistence_failed:" + (_cause or "unknown")

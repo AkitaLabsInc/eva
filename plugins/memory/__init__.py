@@ -151,7 +151,7 @@ def find_provider_dir(name: str) -> Optional[Path]:
     """Provider name -> directory: bundled, user, project, then a pip entry point's
     package dir. The entry-point case matters because ``config_schema.py`` and
     ``cli.py`` are read from disk, not imported; without a directory a pip-installed
-    provider silently loses its dashboard panel and ``hermes <provider>`` commands."""
+    provider silently loses its dashboard panel and ``eva <provider>`` commands."""
     bundled = _loader.plugin_child_dir(_MEMORY_PLUGINS_DIR, name)
     if bundled is not None:
         if bundled.is_dir() and (bundled / "__init__.py").exists():
@@ -236,7 +236,7 @@ def load_memory_provider(name: str, *, register_skills: Optional[bool] = None,
         logger.debug("Memory provider '%s' not found in bundled, user plugins, or entry points", name)
         return None
     if provider_dir is not None and _explicitly_disabled(name, provider_dir):
-        # The Plugins hub / `hermes plugins disable` (or an update that could not install it) park a
+        # The Plugins hub / `eva plugins disable` (or an update that could not install it) park a
         # user-installed provider in ``plugins.disabled``; the loader must honour it or "disabled" is a lie.
         logger.warning("%s", parked_provider_notice(name))
         return None
@@ -257,7 +257,7 @@ def load_memory_provider(name: str, *, register_skills: Optional[bool] = None,
 def import_memory_provider_module(name: Optional[str] = None) -> bool:
     """Import the provider's module (default: the configured ``memory.provider``) WITHOUT
     constructing a provider — the later ``load_memory_provider`` then hits ``sys.modules``
-    instead of a fresh native extension load. Exists so ``hermes acp`` can pay the heavy
+    instead of a fresh native extension load. Exists so ``eva acp`` can pay the heavy
     import (numpy / ML stack) on the main thread before any other thread starts: on Windows
     a first-time native import racing another thread's import chain deadlocked
     ``session/new`` (#58083). False when no provider is configured, the provider is
@@ -593,7 +593,7 @@ def _get_active_memory_provider() -> Optional[str]:
 
 
 def active_memory_provider_commands() -> set[str]:
-    """The ``hermes <name>`` command the active memory provider registers, as a set: empty when none is
+    """The ``eva <name>`` command the active memory provider registers, as a set: empty when none is
     selected or it ships no ``cli.py`` (the file :func:`discover_plugin_cli_commands` imports).
     Never raises (config read errors count as no provider)."""
     name = _get_active_memory_provider()
@@ -623,9 +623,9 @@ def parked_provider_notice(name: str) -> Optional[str]:
 
 def missing_dependencies_notice(name: str) -> str:
     """How to restore a provider in the user plugins dir whose declared Python dependencies the
-    environment Hermes runs in cannot import (an update or repair rebuilt it without them, #134469),
+    environment Eva runs in cannot import (an update or repair rebuilt it without them, #134469),
     or "". Only those are PM members (``pm.plugins_state.enabled_selection`` adds the active
-    provider of the home's plugins dir), so only for them does ``hermes pm repair`` restore the
+    provider of the home's plugins dir), so only for them does ``eva pm repair`` restore the
     packages; bundled, project-local and pip providers keep the generic notice."""
     from hermes_cli.plugins_loader import installed_in_selected_environment, missing_dependencies_in
     provider_dir, user_dir = find_provider_dir(name), _get_user_plugins_dir()
@@ -638,12 +638,12 @@ def missing_dependencies_notice(name: str) -> str:
     deps = ", ".join(missing)
     if unfit := _hermes_fit_error(provider_dir):  # PM's build leaves it out; no repair installs them
         return (f"Its Python dependencies ({deps}) are left out of the environment because it does not support "
-                f"this Hermes ({unfit}): update Hermes, or install a version of the provider that supports this one.")
+                f"this Eva ({unfit}): update Eva, or install a version of the provider that supports this one.")
     if installed_in_selected_environment(missing):  # activation is a boot decision
         return (f"Its Python dependencies ({deps}) were installed after this process started, and a running "
-                "process never switches dependency environments: restart Hermes to load them.")
-    return (f"Its Python dependencies are missing from the environment Hermes runs in ({deps}): "
-            "run `hermes pm repair`, then restart Hermes.")
+                "process never switches dependency environments: restart Eva to load them.")
+    return (f"Its Python dependencies are missing from the environment Eva runs in ({deps}): "
+            "run `eva pm repair`, then restart Eva.")
 
 
 def _hermes_fit_error(provider_dir: Path) -> Optional[str]:

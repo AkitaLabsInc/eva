@@ -690,7 +690,7 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
     def _sync_entry_from_auth_store(self, entry: PooledCredential) -> PooledCredential:
         """Sync a Codex / xAI device_code entry from auth.json ``providers.<id>.tokens``.
 
-        A fresh ``hermes model`` / ``hermes auth`` login writes new tokens
+        A fresh ``eva model`` / ``eva auth`` login writes new tokens
         under ``_auth_store_lock`` while the pool entry may sit frozen behind
         a ``last_error_reset_at`` hours in the future; without this sync every
         request fails with "no available entries" despite fresh credentials on
@@ -1182,7 +1182,7 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
             # CLI's credentials file here — only Hermes' own row goes DEAD.
             logger.warning(
                 "Anthropic OAuth refresh token for %s is terminally invalid (%s); the credential "
-                "leaves rotation. Re-run 'hermes auth add anthropic' to sign in again.",
+                "leaves rotation. Re-run 'eva auth add anthropic' to sign in again.",
                 entry.label or entry.id[:8], exc)
             self._mark_dead_refresh_grant(entry, exc)
             return None
@@ -1213,7 +1213,7 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
                 # silent quarantine looked like "I logged in once and Hermes keeps failing" (#113023).
                 logger.warning(
                     "%s OAuth refresh token is terminally invalid (%s); clearing local token state. "
-                    "Re-run 'hermes auth add %s' to sign in again.", display, exc, self.provider)
+                    "Re-run 'eva auth add %s' to sign in again.", display, exc, self.provider)
                 # A source label is not a grant (#120741): drop the singleton-seeded rows only when the singleton
                 # held this rejected grant; an independent ``manual:device_code`` login leaves them alone.
                 if self._clear_terminal_tokens_state(entry, exc):
@@ -1235,7 +1235,7 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
             if auth_mod._is_terminal_nous_refresh_error(exc):
                 logger.warning(
                     "Nous refresh token is terminally invalid (%s); clearing local token state. "
-                    "Re-run 'hermes auth add nous' to sign in again.", exc)
+                    "Re-run 'eva auth add nous' to sign in again.", exc)
                 self._clear_terminal_nous_state(entry, exc)
                 self._quarantine_sources(
                     entry,
@@ -1253,7 +1253,7 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
     def _mark_dead_refresh_grant(self, entry: PooledCredential, exc: Exception) -> None:
         """Mark a row whose refresh token was terminally rejected DEAD, if the quarantine kept it.
 
-        ``_quarantine_sources`` drops only singleton-seeded rows; an independent ``manual:*`` login (``hermes auth
+        ``_quarantine_sources`` drops only singleton-seeded rows; an independent ``manual:*`` login (``eva auth
         add``) survives, and an unmarked survivor re-enters rotation and re-fires the terminal WARNING on every
         later refresh. DEAD leaves rotation until a write-side re-auth sync clears it (never via TTL).
         """
@@ -1366,7 +1366,7 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
                 self._refresh_entry(entry, force=False)
 
     def _reset_cleared_after(self, entry: PooledCredential) -> Optional[dict[str, Any]]:
-        """The health a ``hermes auth reset`` persisted by another process AFTER *entry*'s status left (its marker
+        """The health a ``eva auth reset`` persisted by another process AFTER *entry*'s status left (its marker
         and the model cooldowns it kept), else None. The two come as one: a marker adopted without them makes a
         later reconcile read the reset as already seen and keep the model cooldowns it cleared (#148937)."""
         try:
@@ -1382,9 +1382,9 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
     def _resync_stale_entry(self, entry: PooledCredential, *, new_selection: bool = False) -> PooledCredential:
         """Re-read an exhausted/DEAD singleton-seeded entry from its token authority.
 
-        The user may have re-authed (``hermes model`` / ``hermes auth``, the
+        The user may have re-authed (``eva model`` / ``eva auth``, the
         Claude Code CLI, another profile) leaving fresh tokens on disk while
-        the pool entry is frozen behind ``last_error_reset_at``. A ``hermes auth
+        the pool entry is frozen behind ``last_error_reset_at``. A ``eva auth
         reset`` run from another process while this pool is live is honoured the
         same way (#89415): the in-memory cooldown would otherwise outlive it.
         """
@@ -1457,7 +1457,7 @@ class CredentialPool(CredentialPoolSelectionMixin, CredentialPoolAdminMixin, Cre
                     if dead_at and now - dead_at > DEAD_MANUAL_PRUNE_TTL_SECONDS:
                         logger.warning(
                             "credential pool: pruning DEAD manual entry %s "
-                            "(reason=%s, age=%.1fh) — re-add via `hermes auth add %s`",
+                            "(reason=%s, age=%.1fh) — re-add via `eva auth add %s`",
                             entry.label or entry.id[:8],
                             entry.last_error_reason or "unknown",
                             (now - dead_at) / 3600.0,

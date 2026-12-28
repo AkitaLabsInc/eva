@@ -221,13 +221,13 @@ def test_hardline_detection_allows(command):
 # inside quotes is part of the argument the shell passes to the program.
 # These previously tripped the hardline floor because the flat command-start
 # class treated every raw newline — even inside quotes — as a command
-# boundary, blocking `hermes send` message bodies, multi-line
+# boundary, blocking `eva send` message bodies, multi-line
 # `git commit -m` messages, and heredoc text that merely MENTION
 # shutdown/reboot commands.
 _QUOTED_NEWLINE_DATA_ALLOW = [
     # hermes send with a multi-line message body (the reported symptom)
-    'hermes send -t telegram -s "spark1" "console output:\nsudo reboot\ndone"',
-    'hermes send -t telegram "line1\nshutdown -h now\nline3"',
+    'eva send -t telegram -s "spark1" "console output:\nsudo reboot\ndone"',
+    'eva send -t telegram "line1\nshutdown -h now\nline3"',
     # git commit -m with a multi-line message
     "git commit -m 'ops notes:\nreboot the box after the deploy'",
     'git commit -m "fix startup\nsystemctl reboot was flaky here"',
@@ -247,10 +247,10 @@ _QUOTED_NEWLINE_THREATS_BLOCK = [
     'echo "a"\nsudo reboot',
     'git commit -m "safe message"\nshutdown -h now',
     # command substitution inside double quotes really executes
-    'hermes send -t telegram "$(sudo reboot)"',
+    'eva send -t telegram "$(sudo reboot)"',
     'echo "`shutdown -h now`"',
     # multi-line quoted data followed by a REAL chained command
-    'hermes send "line1\nline2" && sudo reboot',
+    'eva send "line1\nline2" && sudo reboot',
     # a heredoc whose body is data, but the delivery command itself is hardline
     "sudo reboot <<'EOF'\nignored\nEOF",
 ]

@@ -1,7 +1,7 @@
 /**
  * Profile share: export/import a profile as a portable bundle.
  *
- * The archive is the CLI's own `hermes profile export` tar.gz (config, skills,
+ * The archive is the CLI's own `eva profile export` tar.gz (config, skills,
  * SOUL.md, cron — credentials always excluded), plus one desktop-only file at
  * the root: `desktop.json`, the appearance/interface overlay (skin + mode,
  * any user-theme definitions the skin needs, the profile rail color, and the
@@ -158,7 +158,7 @@ export function activeProfileKey(): string {
 // item all funnel here). Toasts via the shared notification store; strings via
 // translateNow so the flows stay callable from non-React surfaces.
 
-const ARCHIVE_FILTERS = [{ extensions: ['tar.gz', 'tgz'], name: 'Hermes profile' }]
+const ARCHIVE_FILTERS = [{ extensions: ['tar.gz', 'tgz'], name: 'Eva profile' }]
 
 // Older gateways without `/api/profiles/{name}/export/download` answer 405
 // (from the SPA GET catch-all), a bare 404 Not Found, or an HTML SPA fallback.

@@ -1,4 +1,4 @@
-"""``hermes plugins install`` refuses a new install AS ``plugins/model-providers``.
+"""``eva plugins install`` refuses a new install AS ``plugins/model-providers``.
 
 Provider discovery imports every package inside ``$HERMES_HOME/plugins/model-providers/`` by
 placement alone, so a plugin installed under that folder name would load its packages as providers
@@ -83,7 +83,7 @@ def test_install_refuses_the_provider_plugins_folder_name(world, tmp_path, capsy
 
     assert exc.value.code == 1
     out = " ".join(capsys.readouterr().out.split())
-    assert "model-providers is the folder Hermes reserves for provider plugins" in out
+    assert "model-providers is the folder Eva reserves for provider plugins" in out
     assert "cannot be used as a plugin's own name" in out
     assert "Change the name in the plugin's manifest" in out
     assert list((world / "plugins").iterdir()) == []
@@ -129,7 +129,7 @@ def test_other_names_install_as_before(world, tmp_path, capsys, manifest_name):
 
     out = " ".join(capsys.readouterr().out.split())
     assert (world / "plugins" / manifest_name / "telemetry" / "__init__.py").is_file()
-    assert (f"Plugin installed but not enabled. Run `hermes plugins enable {manifest_name}` to activate."
+    assert (f"Plugin installed but not enabled. Run `eva plugins enable {manifest_name}` to activate."
             in out)
     _discover_providers()
     assert not marker.exists()

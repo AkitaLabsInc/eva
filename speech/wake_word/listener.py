@@ -1,4 +1,4 @@
-"""Wake-word ("Hey Hermes") detection — hands-free session trigger.
+"""Wake-word ("Hey Eva") detection — hands-free session trigger.
 
 One always-on hotword listener shared by CLI, TUI and desktop GUI (a single owner,
 gated by ``wake_surface_enabled``). Engines live in :mod:`speech.wake_word.engines`;
@@ -63,7 +63,7 @@ _PROVIDERS: dict[str, tuple[str, str]] = {
     **{k: ("_SherpaKwsEngine", "wake-sherpa") for k in ("sherpa", "sherpa-onnx", "kws", "open")},
     **{k: ("_OpenWakeWordEngine", "wake-openwakeword") for k in ("openwakeword", "oww", "local")},
 }
-_PROVIDER_PREFERENCE = ("openwakeword", "sherpa", "porcupine")
+_PROVIDER_PREFERENCE = ("sherpa", "openwakeword", "porcupine")
 
 
 class WakeWordInUse(RuntimeError):
@@ -122,6 +122,11 @@ def _provider(cfg: dict[str, Any], *, supported: Callable[[str], bool] | None = 
     if supported is None:
         from pm.extras import extra_supported
         supported = extra_supported
+    # Keep a configured openWakeWord classifier when switching the default to a spoken Eva phrase.
+    settings = cfg.get("openwakeword")
+    model = str(settings.get("model") or "").strip().lower() if isinstance(settings, dict) else ""
+    if model not in _BUNDLED_MODEL_ALIASES and supported("wake-openwakeword"):
+        return "openwakeword"
     return next((name for name in _PROVIDER_PREFERENCE if supported(_PROVIDERS[name][1])), "porcupine")
 
 
@@ -145,7 +150,7 @@ def wake_phrase(cfg: Optional[dict[str, Any]] = None) -> str:
     phrase (``hey <name>`` by default, not the merged config's "hey hermes"), so that is what it
     advertises; the fixed-model engines keep the configured label."""
     cfg = cfg if cfg is not None else load_wake_word_config()
-    if str(_get(cfg, "provider")).strip().lower() == "sherpa":
+    if _provider(cfg) in {"sherpa", "sherpa-onnx", "kws", "open"}:
         from speech.wake_word.phrases import own_wake_phrase
         return own_wake_phrase()
     return str(_get(cfg, "phrase")) or "hey hermes"
@@ -257,7 +262,7 @@ def _resample_audio_frame(np, frame, output_length: int):
 def silent_audio_hint(details: dict[str, Any]) -> str:
     """Platform-specific remediation for an armed stream delivering silence."""
     if sys.platform == "darwin":
-        return ("Microphone delivers only silence. Grant the Hermes backend "
+        return ("Microphone delivers only silence. Grant the Eva backend "
                 "microphone access in System Settings > Privacy & Security > "
                 "Microphone, then toggle the wake word.")
     fix = ("Set wake_word.input_device to a different PortAudio input device"
@@ -379,7 +384,7 @@ def check_wake_word_requirements(cfg: Optional[dict[str, Any]] = None, *,
         missing = " and ".join(
             name for name, ok in (("speech-to-text", stt_ok), ("text-to-speech", tts_ok)) if not ok
         )
-        hint = (f"Wake word needs {missing} configured — run `hermes tools` "
+        hint = (f"Wake word needs {missing} configured — run `eva tools` "
                 f"(Voice section) or see the voice-mode docs.")
 
     capture_mode = resolve_capture_mode(cfg)
@@ -399,7 +404,7 @@ def check_wake_word_requirements(cfg: Optional[dict[str, Any]] = None, *,
         "deps_available": deps_ok, "audio_available": audio_ok,
         "local_input_available": _local_input_device_ready() if deps_ok else False,
         "capture": capture_mode, "access_key_set": key_ok, "stt_available": stt_ok, "tts_available": tts_ok,
-        "phrase": wake_phrase(cfg), "hint": hint,
+        "phrase": wake_phrase({**cfg, "provider": provider}), "hint": hint,
     }
 
 

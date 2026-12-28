@@ -1110,7 +1110,7 @@ def npm_env(cache_dir: Path, base_env: Optional[dict] = None) -> dict[str, str]:
 
 def pnpm_env(base_env: Optional[dict] = None) -> dict[str, str]:
     """pnpm's store, metadata cache and state default to the user's XDG dirs. Keep them
-    Hermes-owned beside the uv cache: shared by every profile, gone with the Hermes root."""
+    Eva-owned beside the uv cache: shared by every profile, gone with the Eva root."""
     from hermes_constants import get_default_hermes_root
 
     env = dict(os.environ if base_env is None else base_env)
@@ -1239,7 +1239,7 @@ class Pnpm(BinaryPackage):
     flatten = False
     # pnpm names its Termux build after the OS, not the libc: a bionic-linked executable.
     exe_platforms = {"linux-arm64-bionic": "android-arm64"}
-    on_demand = {"linux-arm64-bionic": "the Termux .deb ships a prebuilt TUI; `hermes dashboard` fetches pnpm to build the web UI"}
+    on_demand = {"linux-arm64-bionic": "the Termux .deb ships a prebuilt TUI; `eva dashboard` fetches pnpm to build the web UI"}
     build_only = True  # only the image's frontend build stages run it; the runtime ships prebuilt UIs
 
     def fetch_urls(self, version: str, target: str) -> list[str]:
@@ -1385,7 +1385,7 @@ class Gh(BinaryPackage):
 class Ffmpeg(_BionicDebArm, BinaryPackage, DebPackage):
     """FFmpeg builds for supported targets; BtbN Linux archives require glibc.
     optional=False: ffmpeg is a required runtime tool where supported. Sealed bundles ship
-    it baked into the payload; every `hermes update` and `hermes pm install`
+    it baked into the payload; every `eva update` and `eva pm install`
     re-ensures it from the new lockfile before the venv sync
     (pm.client.ensure_tools_for_sync), so a pin bump lands. Windows + Linux:
     BtbN/FFmpeg-Builds (month-end autobuild tag, kept two years; ships ffprobe too).
@@ -1610,7 +1610,7 @@ class Chromium(Package):
     target downloads that Chrome build from the Chrome-for-Testing CDN.
     The revision only names the store directory (`chromium-<revision>`),
     which is all Playwright's resolver reads. It has to be the revision
-    of the Playwright release Hermes pins, even when the Chrome build is
+    of the Playwright release Eva pins, even when the Chrome build is
     a later patch of that same milestone."""
 
     name = "chromium"

@@ -4,7 +4,7 @@ Two invariants, each of which has been broken before:
 
 1. IMPORT WEIGHT: _startup_fast must stay stdlib-only. The whole point of
    the module is to run before main.py's heavy import wall; one careless
-   ``from hermes_cli.config import ...`` silently makes `hermes --version`
+   ``from hermes_cli.config import ...`` silently makes `eva --version`
    slow again for everyone (the regression would be invisible — everything
    still works, just 40x slower).
 
@@ -69,7 +69,7 @@ def test_cli_starts_from_a_deleted_cwd(tmp_path):
     finally:
         os.close(fd)
     assert result.returncode == 0, result.stderr
-    assert "Hermes Agent v" in result.stdout
+    assert "Eva v" in result.stdout
     assert "FileNotFoundError" not in result.stderr
 
 
@@ -139,7 +139,7 @@ def test_fast_version_parity_on_termux(tmp_path):
         {"HERMES_HOME": str(home), "TERMUX_VERSION": "0.118"}
     )
     assert result.returncode == 0, result.stderr
-    assert "Hermes Agent v" in result.stdout
+    assert "Eva v" in result.stdout
     assert "Traceback" not in result.stderr
 
 
@@ -238,7 +238,7 @@ def test_fast_version_parity(tmp_path):
     result = _run_version({"HERMES_HOME": str(home)})
     assert result.returncode == 0, result.stderr
     out = result.stdout
-    for field in ("Hermes Agent v", "Install directory:", "Python:", "OpenAI SDK:"):
+    for field in ("Eva v", "Install directory:", "Python:", "OpenAI SDK:"):
         assert field in out, f"fast --version output missing {field!r}:\n{out}"
     assert "Traceback" not in result.stderr
 

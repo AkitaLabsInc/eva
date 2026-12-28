@@ -282,11 +282,11 @@ describe('AboutSettings', (): void => {
       expect(screen.queryByRole('link', { name: about.downloadCanary })).toBeNull()
       const storeCanaryLink = screen.getByRole('link', { name: about.aboutCanary })
       expect(storeCanaryLink.getAttribute('href')).toBe(
-        'https://hermesagent.com/docs/getting-started/updating#canary-nightly-builds'
+        'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
       )
       fireEvent.click(storeCanaryLink)
       expect(openExternal).toHaveBeenCalledWith(
-        'https://hermesagent.com/docs/getting-started/updating#canary-nightly-builds'
+        'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
       )
 
       $desktopVersion.set({

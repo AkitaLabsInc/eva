@@ -75,7 +75,7 @@ _DESCRIPTION_HEAD = (
     "- Children know nothing of this conversation: pass everything needed via 'context', including any required "
     "output language, tone, or style (e.g. \"respond in Chinese\").\n"
     "- Trust a child's finished work: never redo or re-test it. Results list the checks it ran, recorded by "
-    "Hermes; run only what is missing, failed or stale. Exception: external side effects (uploads, remote "
+    "Eva; run only what is missing, failed or stale. Exception: external side effects (uploads, remote "
     "writes, publishing) need a verifiable handle (URL, ID, absolute path) that you confirm before reporting "
     "success.\n"
     "- Children cannot close tracked work: a child asked to close it returns findings instead; "

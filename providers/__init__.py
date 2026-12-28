@@ -95,7 +95,7 @@ class _HomeLayer:
     its own plugins, so user plugins are keyed by the home bound at lookup time instead of the home
     that happened to be bound at first discovery — that made a plugin installed in a secondary
     profile ``Unknown provider`` in Desktop while the same profile worked in a terminal (#88143).
-    ``stamps`` are the plugin dirs' mtimes: a directory added by ``hermes plugins install`` while the
+    ``stamps`` are the plugin dirs' mtimes: a directory added by ``eva plugins install`` while the
     process runs changes them, and the next lookup imports it without a restart.
     """
     registry: dict[str, ProviderProfile] = field(default_factory=dict)
@@ -591,7 +591,7 @@ def _user_plugins_dir() -> Path | None:
 def _installed_plugins_dir() -> Path | None:
     """Return ``$HERMES_HOME/plugins/`` if it exists.
 
-    This is where ``hermes plugins install`` clones a plugin — flat, one
+    This is where ``eva plugins install`` clones a plugin — flat, one
     directory per plugin, NOT under ``model-providers/``. See
     :func:`_discover_installed_provider_plugins`.
     """
@@ -648,7 +648,7 @@ def _scan_home_layer(layer: _HomeLayer, key: str) -> None:
     """Import the bound home's not-yet-imported provider plugins into *layer*.
 
     ``$HERMES_HOME/plugins/model-providers/<name>/`` first, then plugins cloned flat by
-    ``hermes plugins install`` into ``$HERMES_HOME/plugins/<name>/`` that declare
+    ``eva plugins install`` into ``$HERMES_HOME/plugins/<name>/`` that declare
     ``kind: model-provider`` (PluginManager owns every other kind there), and the packages such a plugin
     lists under ``provides_model_providers``. Per-home module names let two profiles carry the same plugin
     without aliasing each other's registrations. A package this scan no longer loads is disposed of.
@@ -776,8 +776,8 @@ def _plugin_recalled(plugin_dir: Path) -> bool:
     removed = installed_plugin_removal(name, plugin_dir)
     if removed is None:
         return False
-    error = f"removed from the Hermes plugin catalog: {removed.reason or 'no reason recorded'}"
-    logger.warning("Refusing to load provider plugin '%s' — %s; run `hermes plugins remove`", name, error)
+    error = f"removed from the Eva plugin catalog: {removed.reason or 'no reason recorded'}"
+    logger.warning("Refusing to load provider plugin '%s' — %s; run `eva plugins remove`", name, error)
     layer = _REGISTRATION_TARGET.get()
     if layer is not None:
         layer.errors[plugin_dir.name] = error

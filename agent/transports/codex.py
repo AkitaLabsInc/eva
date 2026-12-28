@@ -215,7 +215,7 @@ def _openai_prefers_native_web_search() -> bool:
 
     Same contract as :func:`_xai_prefers_native_web_search` with one deliberate
     difference: it fails CLOSED (False). A resolution failure must leave the client-side
-    Hermes tool in place rather than swap in a built-in the endpoint might reject.
+    Eva tool in place rather than swap in a built-in the endpoint might reject.
 
     Only consulted for the Codex backend (``chatgpt.com/backend-api/codex``); a custom
     OpenAI-compatible endpoint does not implement the server-side tool.
@@ -240,7 +240,7 @@ def _alias_wire_tools(
     """Apply provider-reserved tool-name aliasing; returns ``(tools, {alias: original})`` for THIS request.
 
     xAI: a client ``web_search`` collides with Grok's native search — native mode
-    swaps it 1:1 for the built-in, client mode keeps Hermes dispatch under an alias.
+    swaps it 1:1 for the built-in, client mode keeps Eva dispatch under an alias.
 
     OpenAI Codex: the Responses endpoint carries the same collision, so the backend
     selection drives the same 1:1 swap (``web.search_backend: openai-native``).
@@ -972,7 +972,7 @@ class ResponsesApiTransport(ProviderTransport):
             not is_codex_backend and _is_openai_api_origin(params.get("base_url")) and model_reads_video(wire_model)
         )
         kwargs: dict[str, Any] = {
-            # ``-900k`` picker variants are Hermes-side aliases; the backend knows only the base slug.
+            # ``-900k`` picker variants are Eva-side aliases; the backend knows only the base slug.
             "model": wire_model,
             "instructions": instructions,
             "input": self.convert_messages(

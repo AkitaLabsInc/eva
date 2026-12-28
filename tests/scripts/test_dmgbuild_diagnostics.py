@@ -16,7 +16,7 @@ def test_detach_diagnostics_run_before_cleanup_and_preserve_results():
     events = []
     attachment = {"system-entities": [
         {"dev-entry": "/dev/disk24"},
-        {"dev-entry": "/dev/disk25s1", "mount-point": "/Volumes/Install Hermes Agent"},
+        {"dev-entry": "/dev/disk25s1", "mount-point": "/Volumes/Install Eva"},
     ]}
     failure = (16, "hdiutil: couldn't eject disk25 - Resource busy")
 
@@ -113,7 +113,7 @@ def test_diagnostic_entrypoint_preserves_cli_arguments_and_failure(tmp_path):
         '    result = core.hdiutil("detach", "/dev/hermes-dmg-fixture-not-a-device", plist=False)\n'
         '    core.hdiutil("detach", "-force", "/dev/hermes-dmg-fixture-not-a-device", plist=False)\n'
         '    raise SystemExit(result[0])\n', encoding="utf-8")
-    args = ["-s", "settings with spaces.json", "Install Hermes Agent", "output.dmg"]
+    args = ["-s", "settings with spaces.json", "Install Eva", "output.dmg"]
     result = subprocess.run([sys.executable, str(Path(diagnostics.__file__)), *args],
                             cwd=tmp_path, env={**os.environ, "PYTHONPATH": str(tmp_path)},
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -128,7 +128,7 @@ def test_native_busy_image_reports_the_process_holding_its_file(tmp_path):
     image, mount = tmp_path.resolve() / "held.dmg", tmp_path.resolve() / "mount"
     mount.mkdir()
     subprocess.run(["/usr/bin/hdiutil", "create", "-size", "16m", "-fs", "HFS+",
-                    "-volname", "Hermes diagnostic fixture", str(image)],
+                    "-volname", "Eva diagnostic fixture", str(image)],
                    check=True, capture_output=True, timeout=60)
 
     def native(command, *args, plist=True):

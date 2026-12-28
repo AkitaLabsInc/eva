@@ -176,7 +176,7 @@ def test_the_gateway_install_output_is_shown_only_when_it_fails(capfd):
     from hermes_cli.gateway_migrate_backends_host import run_quietly
 
     def noisy(fail):
-        print("Next steps: hermes gateway start")
+        print("Next steps: eva gateway start")
         subprocess.run([sys.executable, "-c", "print('Created symlink from a child')"], check=True)
         if fail:
             raise RuntimeError("install failed")
@@ -225,7 +225,7 @@ def test_detach_hands_restore_and_an_interrupted_rollback_to_the_background_run(
     assert engine.cmd_apply(host, _args(detach=True, json=True)) == engine.EXIT_OK
     assert engine.cmd_restore(host, _args(apply=False, restore=True, detach=True)) == engine.EXIT_OK
 
-    # Each background run names this home's profile: a sticky `hermes profile use` cannot redirect it.
+    # Each background run names this home's profile: a sticky `eva profile use` cannot redirect it.
     assert host.spawned == [["-p", "default", "gateway", "migrate", "--backends", "--apply", "--yes", "--detached-run"],
                             ["-p", "default", "gateway", "migrate", "--backends", "--restore", "--yes",
                              "--detached-run"]]
@@ -337,7 +337,7 @@ def test_the_webapp_page_check_needs_this_bundle_served(home, tmp_path, answer, 
             if self.path == "/" and answer == "index":
                 body, code, extra = index.encode(), 200, {}
             elif self.path == "/" and answer == "unavailable":
-                body, code, extra = b"<h1>Hermes is unavailable</h1>", 404, {}
+                body, code, extra = b"<h1>Eva is unavailable</h1>", 404, {}
             elif self.path == "/":
                 body, code, extra = b"", 302, {"Location": "/login?next=%2F"}
             elif self.path == "/assets/index-abc.js":
@@ -386,7 +386,7 @@ def test_the_old_unit_gets_a_restart_guard_and_the_update_marker_follows_every_s
     manifest = json.loads(engine.manifest_path(home).read_text(encoding="utf-8"))
     dropin = Path(manifest["old_unit_dropin"])
     assert dropin.parent == host.user_unit_dir() / "hermes-dashboard.service.d"
-    if ending == "restore":  # migrated: the guard is in place and `hermes update` keeps the unit down
+    if ending == "restore":  # migrated: the guard is in place and `eva update` keeps the unit down
         assert "[Service]\nRestartPreventExitStatus=78\n" in dropin.read_text(encoding="utf-8")
         assert "daemon_reload_user" in host.calls
         assert manifest["state"] == "done" and backend_retired_by_migration(home) is True
@@ -762,7 +762,7 @@ def test_the_background_run_keeps_this_profile_over_a_sticky_one(tmp_path, monke
     root = tmp_path / "root"
     (root / "profiles" / "coder").mkdir(parents=True)
     (root / "config.yaml").write_text("model:\n  default: fake-model\n", encoding="utf-8")
-    (root / "active_profile").write_text("coder\n", encoding="utf-8")  # `hermes profile use coder`
+    (root / "active_profile").write_text("coder\n", encoding="utf-8")  # `eva profile use coder`
     monkeypatch.setenv("HERMES_HOME", str(root))
     launched: list[list[str]] = []
 
@@ -1347,7 +1347,7 @@ def test_a_gateway_unit_of_another_home_is_refused_before_any_change(home, capsy
 
     assert engine.cmd_apply(host, _args(dry_run=dry_run)) == engine.EXIT_BLOCKED
 
-    assert "belongs to another Hermes home (it runs HERMES_HOME=/srv/team/profiles/work)" in capsys.readouterr().out
+    assert "belongs to another Eva home (it runs HERMES_HOME=/srv/team/profiles/work)" in capsys.readouterr().out
     _nothing_applied(host, home, before)
 
 
@@ -1360,7 +1360,7 @@ def test_a_legacy_hermes_service_is_refused_before_the_gateway_install_could_del
     assert engine.cmd_apply(host, _args(dry_run=dry_run)) == engine.EXIT_BLOCKED
 
     out = capsys.readouterr().out
-    assert "legacy Hermes gateway unit (hermes.service)" in out and "gateway migrate-legacy` first" in out
+    assert "legacy Eva gateway unit (hermes.service)" in out and "gateway migrate-legacy` first" in out
     _nothing_applied(host, home, before)
 
 

@@ -226,7 +226,7 @@ const en: FirstTimeCopy = {
   },
   landing: {
     title: 'Welcome to Eva',
-    titlePortal: 'Welcome to Hermes Portal',
+    titlePortal: 'Welcome to Eva Portal',
     signUp: 'Sign up to start',
     placeholderIdeas: 'Give Eva a task',
     placeholderRetired: 'Give your agent a task',
@@ -389,7 +389,7 @@ const fr: FirstTimeCopy = {
   },
   landing: {
     title: 'Bienvenue dans Eva',
-    titlePortal: 'Bienvenue dans Hermes Portal',
+    titlePortal: 'Bienvenue dans Eva Portal',
     signUp: 'S’inscrire pour commencer',
     placeholderIdeas: 'Confiez une tâche à Eva',
     placeholderRetired: 'Confiez une tâche à votre agent',
@@ -552,7 +552,7 @@ const de: FirstTimeCopy = {
   },
   landing: {
     title: 'Willkommen bei Eva',
-    titlePortal: 'Willkommen bei Hermes Portal',
+    titlePortal: 'Willkommen bei Eva Portal',
     signUp: 'Registrieren und loslegen',
     placeholderIdeas: 'Gib Eva eine Aufgabe',
     placeholderRetired: 'Gib deinem Agenten eine Aufgabe',
@@ -625,7 +625,7 @@ const de: FirstTimeCopy = {
 const es: FirstTimeCopy = {
   splash: {
     eyebrow: 'Eva',
-    title: 'Te damos la bienvenida a Eva',
+    title: 'Te damos la bienvenida an Eva',
     subtitle: 'Dale una tarea. Aprende cómo trabajas y sigue mientras no estás.',
     listLabel: 'Qué hace Eva',
     placeNames: { connections: 'Conexiones' },
@@ -715,10 +715,10 @@ const es: FirstTimeCopy = {
     }
   },
   landing: {
-    title: 'Te damos la bienvenida a Eva',
-    titlePortal: 'Te damos la bienvenida a Hermes Portal',
+    title: 'Te damos la bienvenida an Eva',
+    titlePortal: 'Te damos la bienvenida an Eva Portal',
     signUp: 'Regístrate para empezar',
-    placeholderIdeas: 'Dale una tarea a Eva',
+    placeholderIdeas: 'Dale una tarea an Eva',
     placeholderRetired: 'Dale una tarea a tu agente',
     back: 'Hola de nuevo.',
     subtitleRetired: '¿En qué quieres que trabaje tu agente?',
@@ -879,7 +879,7 @@ const ja: FirstTimeCopy = {
   },
   landing: {
     title: 'Eva へようこそ',
-    titlePortal: 'Hermes Portal へようこそ',
+    titlePortal: 'Eva Portal へようこそ',
     signUp: '登録して始める',
     placeholderIdeas: 'Eva にタスクを任せる',
     placeholderRetired: 'エージェントにタスクを任せる',
@@ -1042,7 +1042,7 @@ const zh: FirstTimeCopy = {
   },
   landing: {
     title: '欢迎使用 Eva',
-    titlePortal: '欢迎使用 Hermes Portal',
+    titlePortal: '欢迎使用 Eva Portal',
     signUp: '注册并开始',
     placeholderIdeas: '给 Eva 布置任务',
     placeholderRetired: '给你的智能体布置任务',
@@ -1205,7 +1205,7 @@ const zhHant: FirstTimeCopy = {
   },
   landing: {
     title: '歡迎使用 Eva',
-    titlePortal: '歡迎使用 Hermes Portal',
+    titlePortal: '歡迎使用 Eva Portal',
     signUp: '註冊並開始',
     placeholderIdeas: '交辦任務給 Eva',
     placeholderRetired: '交辦任務給你的代理',
@@ -1368,7 +1368,7 @@ const ru: FirstTimeCopy = {
   },
   landing: {
     title: 'Добро пожаловать в Eva',
-    titlePortal: 'Добро пожаловать в Hermes Portal',
+    titlePortal: 'Добро пожаловать в Eva Portal',
     signUp: 'Зарегистрироваться',
     placeholderIdeas: 'Дайте Eva задачу',
     placeholderRetired: 'Дайте агенту задачу',
@@ -1531,7 +1531,7 @@ const ar: FirstTimeCopy = {
   },
   landing: {
     title: 'مرحبًا بك في Eva',
-    titlePortal: 'مرحبًا بك في Hermes Portal',
+    titlePortal: 'مرحبًا بك في Eva Portal',
     signUp: 'سجّل للبدء',
     placeholderIdeas: 'أعطِ Eva مهمة',
     placeholderRetired: 'أعطِ وكيلك مهمة',

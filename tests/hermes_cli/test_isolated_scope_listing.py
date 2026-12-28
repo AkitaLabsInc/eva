@@ -143,7 +143,7 @@ def test_profiles_endpoint_names_unfinished_deletes_like_profile_list(client, ho
     assert "gone" not in {p["name"] for p in body["profiles"]}
     [row] = body["unfinished_deletes"]
     assert row["name"] == "gone" and Path(row["path"]).resolve() == gone.resolve()
-    assert "`hermes profile delete gone`" in row["message"] and "`hermes profile rename gone" in row["message"]
+    assert "`eva profile delete gone`" in row["message"] and "`eva profile rename gone" in row["message"]
 
     assert _launch_in(monkeypatch, homes["worker"]) == "worker"
     assert client.get("/api/profiles").json()["unfinished_deletes"] == []

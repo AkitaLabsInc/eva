@@ -337,7 +337,7 @@ class HostPolicy:
 
     def host_setting(self, key: str) -> "HostSetting":
         """One `HOST_SETTINGS` value, or a setting named after this plugin, from this profile's config;
-        Hermes' default when unset. ``HERMES_LANGUAGE`` wins over ``display.language``, as in `agent.i18n`."""
+        Eva's default when unset. ``HERMES_LANGUAGE`` wins over ``display.language``, as in `agent.i18n`."""
         from agent.secret_scope import get_secret
         from hermes_cli.config_store import ConfigLayer, ConfigStore
 

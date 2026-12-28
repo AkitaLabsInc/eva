@@ -35,7 +35,7 @@ def _user_turn_indices(history: list) -> list[int]:
 
 def _tolerate_lost_stdout(print_summary):
     """Exit summaries print last, and a closed terminal (EIO after SIGHUP) or a reader that left
-    (EPIPE, ``hermes chat -q … | head``) means nobody can read them: drop the summary and point
+    (EPIPE, ``eva chat -q … | head``) means nobody can read them: drop the summary and point
     stdout at /dev/null so the shutdown flush cannot fail too. Raising made the exit a crash
     (``crash_class=os_error``) with exit code 120. Any other OSError still raises."""
 
@@ -516,7 +516,7 @@ class CLISessionMixin:
                 continue
 
             _cli_visible_print(
-                f"\n  {t('cli.session.history_assistant_header', agent_name='Hermes', index=visible_index)}{_ts_suffix(msg)}")
+                f"\n  {t('cli.session.history_assistant_header', agent_name='Eva', index=visible_index)}{_ts_suffix(msg)}")
             n_calls = len(msg.get("tool_calls") or [])
             if not content_text:
                 suffix = ""
@@ -948,7 +948,7 @@ class CLISessionMixin:
         return ""
 
     def _write_terminal_breadcrumb(self) -> None:
-        """Record this terminal's live session for bare ``hermes -c``. Called whenever
+        """Record this terminal's live session for bare ``eva -c``. Called whenever
         ``self.session_id`` is (re)assigned so a later bare ``-c`` in THIS terminal resumes
         this conversation's live tip. Best-effort; no-op without a terminal identity."""
         with contextlib.suppress(Exception):
@@ -1292,6 +1292,6 @@ def _print_resume_hint(cli, session_title):
     except Exception:  # health: allow BLE001 -- moved from _print_exit_summary: the epilogue never fails on it
         _active_profile = "default"
     profile_flag = "" if _active_profile in ("default", "custom") else f" -p {_active_profile}"
-    print(f"  hermes --resume {cli.session_id}{profile_flag}")
+    print(f"  eva --resume {cli.session_id}{profile_flag}")
     if session_title:
-        print(f"  hermes -c \"{session_title}\"{profile_flag}")
+        print(f"  eva -c \"{session_title}\"{profile_flag}")

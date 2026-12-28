@@ -184,12 +184,12 @@ class TestRefusalCopy:
         card = anon_auth.welcome_refusal_copy(refusal, model="gpt-5", in_chat=True, door=False)
         assert chat == f"{card} {anon_auth._SIGNIN_CHAT}"   # door=False drops exactly the tail
         terminal = anon_auth.welcome_refusal_copy(refusal, model="gpt-5", in_chat=False)
-        assert "`hermes auth upgrade`" in terminal and "/login" not in terminal
+        assert "`eva auth upgrade`" in terminal and "/login" not in terminal
 
     def test_a_spent_trial_says_so_without_promising_a_wait(self):
         chat = anon_auth.welcome_refusal_copy({"reason": "free_trial_used", "retry_after": 604800})
         assert chat.startswith(anon_auth.FREE_TRIAL_USED_COPY) and chat.endswith(anon_auth._SIGNIN_CHAT)
-        assert "hermes model" in chat and "days" not in chat and "try again" not in chat.lower()
+        assert "eva model" in chat and "days" not in chat and "try again" not in chat.lower()
 
 
     @pytest.mark.parametrize("copy_fn, args", [

@@ -18,9 +18,9 @@ inlined below until that module lands). Path-derived on purpose: an
 electron-updater update replaces the artifact (new stamp bytes) at the
 same path, and the channel opt-in must survive that.
 
-* Written by ``hermes update --set-channel <x>`` from inside an install
+* Written by ``eva update --set-channel <x>`` from inside an install
   (it knows its own id — the user never types a sha).
-* Shown by ``hermes update --install-id`` and the desktop About page.
+* Shown by ``eva update --install-id`` and the desktop About page.
 * Source installs select an R2 channel name, or use an explicit branch override.
   Unconfigured official checkouts track ``stable``; forks and mirrors keep ``main``.
   Bundles derive their channel from their baked identity, never these records.
@@ -49,7 +49,7 @@ CHANNEL_STABLE = "stable"
 CHANNEL_CANARY = "canary"
 
 _DESKTOP_CANARY_DOWNLOADS_URL = "https://hermes-assets.nousresearch.com/releases/canary/index.html"
-_DESKTOP_STORE_CANARY_DOCS_URL = "https://hermesagent.com/docs/getting-started/updating#canary-nightly-builds"
+_DESKTOP_STORE_CANARY_DOCS_URL = "https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds"
 _DESKTOP_STABLE_DOWNLOADS_URL = "https://hermesagent.com/"
 # Tuple (not set) so malformed non-hashable JSON stamp fields return False instead of TypeError.
 _DESKTOP_PACKAGE_MECHANISMS = ("electron-updater", "app-installer", "microsoft-store")
@@ -217,7 +217,7 @@ def install_id(project_root: Optional[Path] = None) -> str:
 
 
 def channel_config_path(home: Optional[Path] = None) -> Path:
-    """Root ``config.yaml`` owning ``update.installs`` records for *home*'s Hermes root.
+    """Root ``config.yaml`` owning ``update.installs`` records for *home*'s Eva root.
 
     Always forwards an explicit *home* into ``get_default_hermes_root`` so task-local
     ``_hermes_home_override`` scopes (multiplex gateway / REST) and isolated custom
@@ -331,21 +331,21 @@ def _packaged_channel_refusal_hint(stamp: dict) -> str | None:
             return (
                 "Microsoft Store manages updates for this Stable build. "
                 "Canary (nightly preview builds) is a separate app "
-                "(Hermes Agent Canary / hermes-canary) you can install side by side.\n"
+                "(Eva Canary / hermes-canary) you can install side by side.\n"
                 "Learn more:\n"
                 f"  {_DESKTOP_STORE_CANARY_DOCS_URL}"
             )
         return (
             "Packaged channels are separate side-by-side apps "
-            "(Hermes Agent vs Hermes Agent Canary / hermes-canary).\n"
+            "(Eva vs Eva Canary / hermes-canary).\n"
             "To try Canary (nightly preview builds), install it side by side from:\n"
             f"  {_DESKTOP_CANARY_DOWNLOADS_URL}"
         )
     if packaged_channel == CHANNEL_CANARY:
         return (
             "This package follows Canary (nightly preview builds) as a separate side-by-side app "
-            "(Hermes Agent Canary / hermes-canary).\n"
-            "To also use Stable releases, install Hermes Agent side by side on macOS/Windows "
+            "(Eva Canary / hermes-canary).\n"
+            "To also use Stable releases, install Eva side by side on macOS/Windows "
             "(or see Linux install options; Stable Linux AppImages are not always published):\n"
             f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
         )
@@ -353,21 +353,21 @@ def _packaged_channel_refusal_hint(stamp: dict) -> str | None:
     if branding == "separate":
         return (
             f"This package is built for the {packaged_channel} channel as a separate side-by-side app.\n"
-            "To also use Stable releases, install Hermes Agent side by side on macOS/Windows "
+            "To also use Stable releases, install Eva side by side on macOS/Windows "
             "(or see Linux install options; Stable Linux AppImages are not always published):\n"
             f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
         )
     if branding == "stable":
         return (
             f"This package is built for the {packaged_channel} channel and shares the Stable "
-            "Hermes Agent app identity.\n"
-            "To switch to regular Stable releases, install Hermes Agent on macOS/Windows "
+            "Eva app identity.\n"
+            "To switch to regular Stable releases, install Eva on macOS/Windows "
             "(or see Linux install options):\n"
             f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
         )
     return (
         f"This package is built for the {packaged_channel} channel.\n"
-        "To use regular Stable releases, install Hermes Agent on macOS/Windows "
+        "To use regular Stable releases, install Eva on macOS/Windows "
         "(or see Linux install options):\n"
         f"  {_DESKTOP_STABLE_DOWNLOADS_URL}"
     )
@@ -550,7 +550,7 @@ def _write_channel_record_locked(sha16: str, path: str, channel: str,
 
     Persists through the shared comment-preserving atomic writer
     (:func:`utils.atomic_roundtrip_yaml_update` — the same ruamel round-trip
-    path ``hermes config set`` uses), fail-closed via
+    path ``eva config set`` uses), fail-closed via
     :func:`hermes_cli.config.require_readable_config_before_write`. Malformed
     ``update`` / ``update.installs`` values are refused, never replaced —
     the dotted writer would otherwise turn a scalar into a mapping and

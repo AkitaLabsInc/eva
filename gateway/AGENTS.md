@@ -57,7 +57,7 @@ MagicMock adapters in older tests auto-create truthy attributes.
 
 ## No user content in INFO+ logs
 
-Logs reach `hermes debug share` uploads: never log bodies, subjects, display names, addresses or
+Logs reach `eva debug share` uploads: never log bodies, subjects, display names, addresses or
 phones at INFO+. Log `len(text)`, an id, `hash_for_log(chat_id)` or `redact_phone(...)`; the raw
 value goes to DEBUG (HX017).
 
@@ -89,7 +89,7 @@ services dormant while unclaimed. Share their startup with `gateway/pool_claim/a
 reruns neither gateway startup nor the HTTP lifespan. Extend the shared assertions in
 `tests/gateway/test_pool_claim_lifecycle.py` for cold boot, live claim and restart.
 
-**Desktop:** `hermes serve` dies with the app. Its `/api/gateway/*` endpoints spawn `gateway run`
+**Desktop:** `eva serve` dies with the app. Its `/api/gateway/*` endpoints spawn `gateway run`
 detached (`_spawn_hermes_action`: `start_new_session` / `DETACHED_PROCESS`) so bots survive
 `before-quit` SIGTERM. Never re-parent the gateway or widen the Windows update tree-kill
 (`taskkill /T /F` on venv-shim holders, #85265; replaced by `pause-for-update`, #92091).
@@ -218,7 +218,7 @@ detached (`_spawn_hermes_action`: `start_new_session` / `DETACHED_PROCESS`) so b
   with `hermes_constants.get_routing_process_hermes_home()` (`agent/secret_scope.py::
   serves_routed_profile`, `hermes_cli/profile_env.py::is_process_home`, `terminal_backends/local.py::_is_routed_home`,
   `hermes_cli/env_loader.py::_process_hermes_home`), never with `os.environ["HERMES_HOME"]` read
-  live: an embedding host that mirrors the served profile into the env var per turn (Hermes
+  live: an embedding host that mirrors the served profile into the env var per turn (Eva
   WebUI) pins its own home with `pin_process_hermes_home()`, and without a pin the resolver is
   `get_process_hermes_home()` unchanged. Do not add another routing decision that compares
   against `get_process_hermes_home()` directly; that resolver is for process-level assets.

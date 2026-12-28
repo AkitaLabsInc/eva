@@ -90,7 +90,7 @@ def test_bundled_node_cli_importing_an_oversized_chunk_is_allowed(tmp_path):
     (tmp_path / "node_modules" / ".bin" / "cli").symlink_to(entry)
     assert scan_gateway_lifecycle("node_modules/.bin/cli --help", cwd=str(tmp_path)) == (False, None)
 
-    (pkg / "dist" / "small.js").write_text('run("hermes gateway restart");\n', encoding="utf-8")
+    (pkg / "dist" / "small.js").write_text('run("eva gateway restart");\n', encoding="utf-8")
     assert scan_gateway_lifecycle("node_modules/.bin/cli --help", cwd=str(tmp_path))[0] is True
 
 

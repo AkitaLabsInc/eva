@@ -14,7 +14,17 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.update_cmd_git import UpstreamTargetBroken, _sync_with_upstream_if_needed
+from hermes_cli.update_cmd_git import UpstreamTargetBroken, _is_fork, _sync_with_upstream_if_needed
+
+
+@pytest.mark.parametrize("url", [
+    "https://github.com/sh4un-dot-com/hermes-agent",
+    "git@github.com:sh4un-dot-com/hermes-agent.git",
+    "ssh://git@github.com/sh4un-dot-com/hermes-agent.git",
+])
+def test_eva_origin_skips_automatic_upstream_sync(url):
+    assert not _is_fork(url)
+    assert _is_fork(url.replace("sh4un-dot-com", "third-party"))
 
 
 def _env(home: Path) -> dict:

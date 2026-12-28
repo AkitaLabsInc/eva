@@ -1,12 +1,12 @@
 ---
 sidebar_label: "Desktop Plugin SDK"
 title: "Desktop Plugin SDK (@hermes/plugin-sdk)"
-description: "Extend the native Hermes Desktop app — panes, pages, sidebar nav, status bar, palette commands, keybinds, themes, and a scoped backend namespace, with one import and no build step."
+description: "Extend the native Eva Desktop app — panes, pages, sidebar nav, status bar, palette commands, keybinds, themes, and a scoped backend namespace, with one import and no build step."
 ---
 
 # Desktop Plugin SDK
 
-The native [Hermes Desktop](../user-guide/desktop.md) app is contribution-driven: every
+The native [Eva Desktop](../user-guide/desktop.md) app is contribution-driven: every
 surface in the window — panes, routes, sidebar nav, status-bar items, palette
 entries, keybinds, themes — registers into one central registry. Core registers
 its surfaces exactly the way a plugin does, so the plugin story is the real one,
@@ -21,13 +21,13 @@ repo clone, no `pnpm run build`, no patching app source. Drop the file in
 and hot-reloads every save.
 
 :::warning[This is not the web-dashboard plugin SDK]
-"Plugin" means several unrelated things across Hermes. This page is the **native
-desktop app** (`hermes desktop`) SDK — the `@hermes/plugin-sdk` module and
-`$HERMES_HOME/desktop-plugins/`. The **web dashboard** (`hermes dashboard`) has
+"Plugin" means several unrelated things across Eva. This page is the **native
+desktop app** (`eva desktop`) SDK — the `@hermes/plugin-sdk` module and
+`$HERMES_HOME/desktop-plugins/`. The **web dashboard** (`eva dashboard`) has
 its own, unrelated plugin system on `window.__HERMES_PLUGIN_SDK__` with a
 `manifest.json` — documented at
 [Extending the Dashboard](../user-guide/features/extending-the-dashboard.md). Python
-CLI/gateway plugins are documented at [Build a Hermes Plugin](./plugins/index.md).
+CLI/gateway plugins are documented at [Build an Eva Plugin](./plugins/index.md).
 The three do not share code, APIs, or delivery. Only the backend `plugin_api.py`
 namespace (`/api/plugins/<id>`) is shared between the desktop and dashboard SDKs.
 :::
@@ -116,7 +116,7 @@ Contracts that do not change with the shell:
 - `host.state.viewport.narrow` is true below 640px in both.
 - `ctx.runAction` runs the same handlers; an action with nothing to act on in this
   shell (the status-bar toggle in the redesign) answers `{ ok: false, reason: 'unavailable' }`.
-- **Hermes Market → Plugins** (redesign; e.g., **Agents** for the Agents plugin) / **Capabilities → Plugins** (classic; **Bots** for the same plugin): one switch turns a package on or off whole — its
+- **Eva Market → Plugins** (redesign; e.g., **Agents** for the Agents plugin) / **Capabilities → Plugins** (classic; **Bots** for the same plugin): one switch turns a package on or off whole — its
   desktop half and its agent half for the selected agent (and Kanban's agent
   tools with its panel). In the redesign an agent's own
   settings page can switch the agent half for that agent alone.
@@ -145,7 +145,7 @@ function HelloPane() {
   return jsxs('div', {
     className: 'flex h-full flex-col gap-2 p-3 text-sm',
     children: [
-      jsx('div', { className: 'font-medium', children: 'Hello, Hermes' }),
+      jsx('div', { className: 'font-medium', children: 'Hello, Eva' }),
       jsx('div', {
         className: 'text-(--ui-text-tertiary)',
         children: `gateway: ${gateway}`
@@ -1733,7 +1733,7 @@ already connects to a remote host or runs through another plugin. It resolves
 - The app skips that home's desktop plugins only while the agent is routed
   to your backend or marked. After the switch back the home is this computer's
   again and is read like any other agent's: desktop plugins found in it are
-  copied out and loaded, and Hermes's own backend uses its `config.yaml`,
+  copied out and loaded, and Eva's own backend uses its `config.yaml`,
   hooks, cron jobs and skills. If your sandbox can write the home, grant
   `plugins/` and `desktop-plugins/` read-only inside it, and treat whatever
   else it can write there as input the user's own backend will trust.
@@ -1785,7 +1785,7 @@ is the registry routing identity;
 pair it with `profile` for keys and persistence. Endpoint, token, SSH host/key, and
 other raw connection fields never cross the plugin IPC boundary. `profile` is the
 source-local route used
-for requests; `targetProfile` is the backend Hermes agent served by that route.
+for requests; `targetProfile` is the backend Eva agent served by that route.
 They differ when a route explicitly maps to another backend agent (for example an
 SSH `remoteProfile` override or a legacy per-agent URL alias). This distinction
 preserves backend identity without exposing connection secrets.
@@ -1823,7 +1823,7 @@ rejection your `.catch()` sees, never an error-boundary crash.
 #### Live tool progress — `tool.progress` [#tool-progress-event]
 
 While a tool call runs, an MCP server that sends `notifications/progress` (the
-MCP spec's progress channel; Hermes opts in by sending `_meta.progressToken` on
+MCP spec's progress channel; Eva opts in by sending `_meta.progressToken` on
 every `tools/call`) reaches the renderer as a `tool.progress` event. The native
 tool row shows it as `42% · <message>` next to its timer; a plugin can render
 its own view:
@@ -1852,7 +1852,7 @@ transcript, so a reopened session shows only the finished row.
 `ctx.os` is the curated OS door — every way a plugin reaches outside the app
 window, in one namespace attributed to your plugin. `ctx.os.notify` posts a
 **native OS notification** — the same Electron pipeline the app's own
-approval/turn alerts use. It fires only while the user is away from Hermes
+approval/turn alerts use. It fires only while the user is away from Eva
 (backgrounded / unfocused); use `host.notify` for the in-app toast when
 they're looking at the app. Users can silence it per device under Settings ▸
 Notifications ▸ "Plugin notifications", and repeats from the same plugin are
@@ -1865,7 +1865,7 @@ ctx.os.notify({
   title: 'New match found',
   body: 'Someone matched your signal',
   icon: '/abs/path/to/icon.png', // Electron Notification icon
-  // Body click → focus Hermes + navigate. Same vocabulary as OS deep links:
+  // Body click → focus Eva + navigate. Same vocabulary as OS deep links:
   activate: 'hermes://index-network/intent/1',
   // or: activate: '/index-network/intent/1'
   // or: activate: { path: '/index-network/intent/1' }
@@ -1904,9 +1904,9 @@ computer running Desktop. A plugin reaches exactly two kinds of folder:
 Every call names a folder handle and a path **relative to that folder**. The
 app's main process checks each call: `..`, absolute paths, drive letters and
 symlinks that resolve outside the folder are refused, never normalized, and
-nothing inside Hermes' own data (the Hermes home with `config.yaml`, `.env`,
+nothing inside Eva's own data (the Eva home with `config.yaml`, `.env`,
 auth and agents; the app data folder with every plugin's data and the grants
-record) is reachable. A folder that holds or sits inside Hermes data (however
+record) is reachable. A folder that holds or sits inside Eva data (however
 it is spelled: a bind mount, a macOS firmlink, a WSL share or a
 `\\localhost\C$` share counts), a key folder such as `~/.ssh`, or a kernel
 filesystem such as `/proc` (wherever it is mounted) cannot be granted at all;
@@ -2354,7 +2354,7 @@ Where English has a **function** entry (``results: n => `${n} results` ``), a pa
 gives a plain string with POSITIONAL placeholders — `{0}`, `{1}` in argument
 order — and the merge wraps it into the same call shape. The full key set is
 published in `locales/_keys.desktop.json` (regenerate with `pnpm run i18n:keys`
-in `apps/desktop` and commit it; CI pins the file to `en.ts`), which is what `hermes plugins
+in `apps/desktop` and commit it; CI pins the file to `en.ts`), which is what `eva plugins
 validate` checks a pack's `<lang>.desktop.yaml` against.
 
 `host.i18n.registerAppLocale` is the same call for code with no `ctx` in reach;
@@ -2459,7 +2459,7 @@ package folder is copied as the desktop half (without `.git` and
 `__pycache__`). It must hold no symlinks and stay under 64 MB, or nothing is
 copied.
 Installing, sharing, or removing the feature is one folder: the app-root copy
-is refreshed when the source `plugin.js` changes (`hermes plugins update`, or
+is refreshed when the source `plugin.js` changes (`eva plugins update`, or
 **Rescan**) and removed when the package folder disappears. The copy is what
 makes the desktop half **app-level**: it exists once, however many agents
 carry the package, and it never appears or disappears when the user switches
@@ -2494,7 +2494,7 @@ mtime, so `git stash pop` counts) and hot-reloads the plugin. Catalog and Git
 installs compare the whole half the same way whenever a pass runs; only the
 live file watch stays linked-only.
 
-`hermes plugins doctor <path-or-id>` warns when the copy differs from your
+`eva plugins doctor <path-or-id>` warns when the copy differs from your
 source and names the copy it found:
 
 ```text
@@ -2527,7 +2527,7 @@ Ship your plugin repo (agent half, desktop half, or both) and link to it with
 the `hermes://` scheme — a plain anchor on your website or README:
 
 ```html
-<a href="hermes://plugin/install?repo=owner/repo&enable=1">Install in Hermes</a>
+<a href="hermes://plugin/install?repo=owner/repo&enable=1">Install in Eva</a>
 ```
 
 The user gets a confirmation dialog (repo id, source links, a probe of what
@@ -2539,7 +2539,7 @@ never auto-install. `force=1` replaces an existing install; dev builds use
 ### The Python side
 
 Desktop plugins reuse the dashboard plugin backend mount. Put the backend in a
-`dashboard/` subfolder of a regular Hermes plugin and declare it in a
+`dashboard/` subfolder of a regular Eva plugin and declare it in a
 `manifest.json`:
 
 ```
@@ -2584,7 +2584,7 @@ never auto-import Python. This is a security boundary, not an oversight
 A plugin TOOL sometimes needs its desktop half to act and report back (drive an
 embedded editor, read a pane the plugin draws). The Python half calls
 `ctx.request_client(session_id, name, payload, timeout=60)` (see "Asking your
-desktop half" in [Build a Hermes Plugin](./plugins/index.md)); the backend
+desktop half" in [Build an Eva Plugin](./plugins/index.md)); the backend
 asks the windows viewing that chat **one at a time** with a `plugin.request`
 for **your** plugin, and each routes it to the handler you registered:
 
@@ -2607,7 +2607,7 @@ register(ctx) {
   `PluginClientRequestError(reason="failed")` carrying the message.
 - One call runs your handler in at most one window: a window that returns
   `request.decline()` (or has no handler for the name: the desktop half is off
-  there) passes it to the next. A terminal running `hermes chat` always
+  there) passes it to the next. A terminal running `eva chat` always
   declines. Once every window declined, the Python side gets
   `reason="unanswered"` at once instead of waiting out its deadline. A window
   that disconnects AFTER receiving the request may still be running it, so the
@@ -2656,10 +2656,10 @@ your handler). Where it lands depends on the process the call runs in:
 
 | Caller runs in | Reaches |
 |---|---|
-| the process Desktop is connected to — the host gateway a local Desktop attaches to, or a remote `hermes serve`: `plugin_api.py` routers, plugin slash commands, tools and hooks in the agent turn | every Desktop window connected to that process |
+| the process Desktop is connected to — the host gateway a local Desktop attaches to, or a remote `eva serve`: `plugin_api.py` routers, plugin slash commands, tools and hooks in the agent turn | every Desktop window connected to that process |
 | the `dashboard.turn_isolation` compute-host child (tools/hooks of an isolated turn) | relayed over the host pipe to its parent process, then every connected window |
-| the stdio TUI (`hermes` in a terminal) | that terminal's client |
-| `hermes chat`, cron, `hermes plugins validate`, or a gateway with no Desktop window connected | nobody — no Desktop client is attached to that process; the call is a logged no-op |
+| the stdio TUI (`eva` in a terminal) | that terminal's client |
+| `eva chat`, cron, `eva plugins validate`, or a gateway with no Desktop window connected | nobody — no Desktop client is attached to that process; the call is a logged no-op |
 
 Use this instead of importing `tui_gateway.server` internals; for plugin-scoped frames
 with a payload tailored per connection, `ctx.socket('/events')` remains the
@@ -2858,7 +2858,7 @@ human/developer reference; the skill is the working checklist.
 **My plugin doesn't appear.** Confirm the file is at
 `$HERMES_HOME/desktop-plugins/<id>/plugin.js` and the folder name matches the
 export `id`. Run ⌘K → **Reload desktop plugins**. Check the app for an error
-toast naming the failure, and tail `hermes logs gui -f`.
+toast naming the failure, and tail `eva logs gui -f`.
 
 **"unsupported import" on load.** A disk plugin may only import
 `@hermes/plugin-sdk`, `react`, and `react/jsx-runtime`. Remove any other import.

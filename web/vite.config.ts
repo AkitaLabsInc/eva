@@ -60,7 +60,7 @@ function hermesDevToken(): Plugin {
       } catch (err) {
         console.warn(
           `[hermes] Dashboard at ${BACKEND} unreachable — ` +
-            `start it with \`hermes dashboard\` or set HERMES_DASHBOARD_URL. ` +
+            `start it with \`eva dashboard\` or set HERMES_DASHBOARD_URL. ` +
             `(${(err as Error).message})`,
         );
       }
@@ -92,7 +92,7 @@ const DEV_TICKET_TTL_MS = 60_000;
 // history), exchanges it once, and leaves the token where launch-session.ts reads it.
 const DEV_LAUNCH_PAGE =
   '<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer">' +
-  '<title>Opening Hermes</title><p id="status">Opening Hermes…</p><script>' +
+  '<title>Opening Eva</title><p id="status">Opening Eva…</p><script>' +
   "const ticket=new URLSearchParams(location.hash.slice(1)).get('ticket')||'';" +
   "history.replaceState(null,'',location.pathname);" +
   `fetch(${JSON.stringify(DEV_SESSION_PATH)},{method:'POST',headers:{'X-Hermes-Dev-Ticket':ticket}})` +
@@ -273,7 +273,7 @@ export default defineConfig({
         // upgrades arrive that way however BACKEND is reached (port forwards
         // included). The backend trusts no fixed dev port.
       },
-      // Same host as `hermes dashboard` must serve these; Vite has no
+      // Same host as `eva dashboard` must serve these; Vite has no
       // dashboard-plugins/* files, so without this, plugin scripts 404
       // or receive index.html in dev.
       "/dashboard-plugins": BACKEND,

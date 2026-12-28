@@ -50,7 +50,7 @@ describe('stopInstalledMacApp', () => {
     answerExec([`  1357 ${GATEWAY_PYTHON}\n`], true)
     const log = vi.fn()
 
-    await expect(stopInstalledMacApp(BUNDLE, 'Hermes Agent', log)).resolves.toEqual({ stopped: true })
+    await expect(stopInstalledMacApp(BUNDLE, 'Eva', log)).resolves.toEqual({ stopped: true })
 
     expect(kill).not.toHaveBeenCalled()
     expect(execFileMock.mock.calls.map(call => call[0])).not.toContain('/usr/bin/osascript')
@@ -62,7 +62,7 @@ describe('stopInstalledMacApp', () => {
     answerExec([withGui, withGui, `  1357 ${GATEWAY_PYTHON}\n`], true)
     const log = vi.fn()
 
-    await expect(stopInstalledMacApp(BUNDLE, 'Hermes Agent', log)).resolves.toEqual({ stopped: true })
+    await expect(stopInstalledMacApp(BUNDLE, 'Eva', log)).resolves.toEqual({ stopped: true })
 
     expect(kill.mock.calls).toEqual([
       [1476, 'SIGTERM'],

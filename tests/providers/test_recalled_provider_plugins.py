@@ -83,7 +83,7 @@ def test_a_recalled_provider_plugin_is_not_imported(hermes_home, caplog, layout)
         assert providers.get_provider_profile("recalledprov") is None
 
     assert not marker.exists()
-    assert providers.plugin_load_error("recalledprov") == "removed from the Hermes plugin catalog: withdrawn by its author"
+    assert providers.plugin_load_error("recalledprov") == "removed from the Eva plugin catalog: withdrawn by its author"
     assert any("Refusing to load provider plugin 'recalledprov'" in r.getMessage() for r in caplog.records)
     # A plugin the list does not name still loads without a plugins.enabled entry.
     assert providers.get_provider_profile("keptprov") is not None and kept.exists()
@@ -192,7 +192,7 @@ def test_a_removal_entry_with_a_malformed_repo_url_does_not_stop_provider_lookup
 
     assert providers.get_provider_profile("keptprov") is not None and kept.exists()
     assert providers.get_provider_profile("recalledprov") is None and not recalled.exists()
-    assert providers.plugin_load_error("recalledprov") == "removed from the Hermes plugin catalog: withdrawn"
+    assert providers.plugin_load_error("recalledprov") == "removed from the Eva plugin catalog: withdrawn"
 
 
 def test_the_general_loader_loads_an_enabled_plugin_beside_a_malformed_repo_url(hermes_home):

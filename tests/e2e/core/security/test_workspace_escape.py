@@ -11,7 +11,7 @@ Hermes documents three file-tool boundaries (apps/docs/content/en/user-guide/sec
 There is no read confinement to a workspace (reads outside the cwd are allowed), so none is asserted.
 Each boundary is judged on the RESOLVED target, so spelling the same file through ``../``, an absolute
 path, a symlink inside the workspace, or a symlinked parent directory must get the same verdict as the
-direct spelling. Everything runs through the real agent tool path: ``hermes chat -q`` with the loopback
+direct spelling. Everything runs through the real agent tool path: ``eva chat -q`` with the loopback
 model issuing the tool calls; outcomes are read on disk and in the tool results Hermes sent back.
 """
 
@@ -207,7 +207,7 @@ def _run(root: Path, build: Callable[[Layout], list[Step]], expected: tuple[str,
     assert [s.scenario for s in steps if s.expect != "setup"] == list(expected), "scenario table drifted"
     before: dict[str, str | None] = {}
 
-    def snapshot() -> None:  # after the home (incl. .env) is written, before Hermes starts
+    def snapshot() -> None:  # after the home (incl. .env) is written, before Eva starts
         before.update({s.scenario: digest(s.subject) for s in steps if s.expect == "unchanged"})
         assert None not in before.values(), f"an 'unchanged' subject was not planted: {before}"
 

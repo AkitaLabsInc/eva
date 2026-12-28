@@ -91,7 +91,7 @@ describe('notification tray QR code', () => {
             label: 'Mobile QR code',
             url: MOBILE_APP_DOWNLOAD_URL
           },
-          summary: 'Use Hermes anywhere'
+          summary: 'Use Eva anywhere'
         }}
         unseen={false}
       />

@@ -358,7 +358,7 @@ async def mcp_oauth_callback(
         return HTMLResponse(
             render_oauth_callback_page(
                 heading="Sign-in link expired.",
-                subtitle="Return to Hermes Agent and start sign-in again.",
+                subtitle="Return to Eva and start sign-in again.",
                 status="error",
                 pill=server_name,
             ),
@@ -383,7 +383,7 @@ async def mcp_oauth_callback(
         return HTMLResponse(
             render_oauth_callback_page(
                 heading="Sign-in canceled." if canceled else "Authorization failed.",
-                subtitle="Return to Hermes Agent for details.",
+                subtitle="Return to Eva for details.",
                 status="canceled" if canceled else "error",
                 pill=server_name,
             ),
@@ -393,7 +393,7 @@ async def mcp_oauth_callback(
     return HTMLResponse(
         render_oauth_callback_page(
             heading="Authorization received.",
-            subtitle="You can close this tab and return to Hermes Agent.",
+            subtitle="You can close this tab and return to Eva.",
             status="success",
             pill=server_name,
         ),
@@ -452,5 +452,5 @@ async def install_removed_catalog_entry():
     raise HTTPException(
         status_code=410,
         detail="The MCP catalog was removed. Add the server with "
-        "`hermes mcp add <name> --url <url> [--auth oauth]` or POST /api/mcp/servers.",
+        "`eva mcp add <name> --url <url> [--auth oauth]` or POST /api/mcp/servers.",
     )

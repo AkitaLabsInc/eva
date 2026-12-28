@@ -100,7 +100,7 @@ def _record_source_python(home: Path) -> Path:
 
 
 def _fake_bundle_root(tmp_path: Path) -> Path:
-    bundle = tmp_path / "Applications" / "Hermes Agent.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
+    bundle = tmp_path / "Applications" / "Eva.app" / "Contents" / "Resources" / "agent-payload" / "hermes-agent"
     bundle.mkdir(parents=True)
     (bundle / "install-stamp.json").write_text(
         json.dumps({"payload": "bundled", "distribution": "desktop-app", "updateMechanism": "electron-updater"}),

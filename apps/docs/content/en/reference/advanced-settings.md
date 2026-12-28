@@ -8,11 +8,11 @@ description: Look up configuration defaults for session recovery, automation, to
 Looking for the basics? Start with [configuration](../user-guide/configuration.mdx). For a setting below, check your active agent first. For example:
 
 ```bash
-hermes config get cron.output_retention
-hermes config set cron.output_retention 100
+eva config get cron.output_retention
+eva config set cron.output_retention 100
 ```
 
-The second command changes the number of saved output files per job. Use `hermes config unset cron.output_retention` to return to the inherited value. These tables show the **built-in defaults**, before overrides. Empty strings and `null` often let a platform or provider choose a value. A default does not enable the parent feature or install a plugin.
+The second command changes the number of saved output files per job. Use `eva config unset cron.output_retention` to return to the inherited value. These tables show the **built-in defaults**, before overrides. Empty strings and `null` often let a platform or provider choose a value. A default does not enable the parent feature or install a plugin.
 
 ## Turn limits and recovery
 
@@ -59,7 +59,7 @@ The second command changes the number of saved output files per job. Use `hermes
 | `desktop.auto_continue.enabled` | `true` | On recovery, allow a recent interrupted turn to resubmit its prompt. Disable if you prefer to review partial work first. |
 | `desktop.auto_continue.freshness_minutes` | `15` | Maximum age of an interruption eligible for automatic continuation, in minutes. |
 | `desktop.auto_continue.max_attempts` | `2` | Limit automatic attempts for the same interrupted turn to avoid a crash loop. |
-| `desktop.disable_gpu` | `"auto"` | Control hardware acceleration at launch. `true` disables GPU use; `auto` lets Hermes choose. |
+| `desktop.disable_gpu` | `"auto"` | Control hardware acceleration at launch. `true` disables GPU use; `auto` lets Eva choose. |
 | `desktop.password_store` | `"auto"` | Select the Linux desktop password store at startup. Ignored on other systems. |
 | `desktop.renderer_accessibility` | `true` | Expose the renderer accessibility tree. Disabling can interfere with assistive software. |
 | `computer_use.ax_max_elements` | `200` | Bound the number of accessibility elements in a capture. |
@@ -89,7 +89,7 @@ The second command changes the number of saved output files per job. Use `hermes
 | `display.resume_skip_tool_only` | `true` | Omit tool-only exchanges from the recap, not the saved history. |
 | `display.tui_agents_nudge` | `true` | Show a one-time hint about watching delegated work with `/agents`. |
 | `display.tui_auto_resume_recent` | `false` | Resume a recent conversation automatically on TUI startup. |
-| `display.tui_native` | `false` | Use native terminal scrollback without mouse tracking in the TUI. Try `hermes --native` for one launch. |
+| `display.tui_native` | `false` | Use native terminal scrollback without mouse tracking in the TUI. Try `eva --native` for one launch. |
 | `display.turn_completion_explainer` | `true` | Explain why a turn ended without a normal text reply. |
 | `display.user_message_preview.first_lines` | `2` | Lines retained at the beginning of a shortened user message. |
 | `display.user_message_preview.last_lines` | `2` | Lines retained at the end of a shortened user message. |
@@ -108,6 +108,12 @@ The second command changes the number of saved output files per job. Use `hermes
 | `telegram.extra.rich_messages` | `false` | Use rich message formatting on supported clients. |
 | `telegram.extra.rich_drafts` | `false` | Enable experimental rich draft previews in direct messages. |
 | `telegram.extra.allow_cjk_rich_messages` | `false` | Allow rich formatting for Chinese, Japanese and Korean text if your client renders it correctly. |
+| `gateway.unmanaged_idle_exit_seconds` | `600` | Seconds of inactivity before a gateway started by a client exits. Set to 0 to keep it running. |
+| `gateway.signal_interrupt_grace_timeout` | `1` | Seconds to let interrupted agents stop before the gateway shuts down on SIGTERM. |
+| `gateway.loop_watchdog_probe_timeout_s` | `10.0` | Seconds to wait for an event loop probe before counting a missed response. |
+| `gateway.media_delivery_allow_dirs` | `[]` | Additional directories that may supply files for media delivery. |
+| `gateway.trust_recent_files` | `true` | In strict mode, allow recently modified files outside the approved directories. Blocked system paths stay blocked. |
+| `gateway.trust_recent_files_seconds` | `600` | Maximum file age in seconds when strict mode trusts recently modified files. |
 | `gateway.restart_loop_guard.window_seconds` | `60` | Minimum window in seconds for grouping consecutive restarts. |
 | `gateway.restart_loop_guard.max_gap_seconds` | `300` | Maximum gap between chained restarts, floored by the window. Repeated restarts can suspend automatic resume, not inbound messages. |
 | `gateway.scale_to_zero.idle_timeout_minutes` | `2` | Minutes of inactivity before an eligible on-demand gateway exits. Nonpositive or non-finite values use the default. |
@@ -140,7 +146,7 @@ The second command changes the number of saved output files per job. Use `hermes
 | `context.memory_trim.log_every_n` | `1` | Log every Nth periodic trim; forced trims are separate. |
 | `database.journal_size_limit` | `null` | SQLite journal size limit in bytes. Null leaves the normal database policy in effect. |
 | `database.wal_autocheckpoint` | `null` | WAL page threshold for automatic checkpoints. Null leaves the normal policy in effect. |
-| `doctor.live_probe_timeout` | `10` | Seconds per real service probe with `hermes doctor --live`. |
+| `doctor.live_probe_timeout` | `10` | Seconds per real service probe with `eva doctor --live`. |
 | `logging.level` | `"INFO"` | Minimum severity for `agent.log`. |
 | `logging.max_size_mb` | `5` | Size per log file before rotation, in MiB. |
 | `logging.backup_count` | `3` | Number of rotated log files kept. |
@@ -151,7 +157,7 @@ The second command changes the number of saved output files per job. Use `hermes
 | `monitoring.gateway_health_export.logs_export_interval_seconds` | `5` | Seconds between log exports. |
 | `monitoring.gateway_health_export.resource_attributes.deployment.environment.name` | `"production"` | Deployment label. Under `resource_attributes`, use the literal key `deployment.environment.name`. |
 | `monitoring.gateway_health_export.resource_attributes.service.name` | `"hermes-gateway"` | Service label. Under `resource_attributes`, use the literal key `service.name`. |
-| `telemetry.shared_metrics.endpoint` | `"https://telemetry.nousresearch.com/v1/telemetry"` | Destination for shared metrics **if enabled**. Setting an endpoint is not consent to share metrics. |
+| `telemetry.shared_metrics.endpoint` | `""` | Destination for shared metrics **if enabled**. Setting an endpoint is not consent to share metrics. |
 
 ## Instruction files and vaults
 

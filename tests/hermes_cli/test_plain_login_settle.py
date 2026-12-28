@@ -2,7 +2,7 @@
 
 The guest handoff only moves apps; moving a config left on the free tier's route (the welcome model
 on the welcome host) to the account is each sign-in's own completion step, run once the auth-store
-locks are released. Driven against the fake portal ``hermes auth upgrade`` is tested with.
+locks are released. Driven against the fake portal ``eva auth upgrade`` is tested with.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ def _tool_login(monkeypatch):
 
 
 @pytest.mark.parametrize("surface", [_terminal_login, _auth_add, _step_up, _tool_login],
-                         ids=["hermes model / login", "auth add nous", "billing step-up", "tool setup login"])
+                         ids=["eva model / login", "auth add nous", "billing step-up", "tool setup login"])
 def test_the_sign_in_settles_the_config_once_after_its_locks_are_released(
         portal, free_account, monkeypatch, surface):
     from hermes_cli import auth
@@ -77,7 +77,7 @@ def test_the_sign_in_settles_the_config_once_after_its_locks_are_released(
 
 
 @pytest.mark.parametrize("surface", [_terminal_login, _auth_add, _tool_login],
-                         ids=["hermes model / login", "auth add nous", "tool setup login"])
+                         ids=["eva model / login", "auth add nous", "tool setup login"])
 def test_the_terminal_sign_in_prints_what_moved(portal, free_account, monkeypatch, capsys, surface):
     from hermes_cli import auth
     anon_auth.ensure_portal_identity(explicit=True)
@@ -93,7 +93,7 @@ def test_the_terminal_sign_in_prints_what_moved(portal, free_account, monkeypatc
 
 
 def test_auth_add_nous_forces_fresh_device_login_when_profile_already_signed_in(portal, monkeypatch):
-    """Running ``hermes auth add nous`` on a profile that already holds a Nous login must run a
+    """Running ``eva auth add nous`` on a profile that already holds a Nous login must run a
     fresh device-code login (for new consent such as ``cloud_agents:manage``) instead of offering
     to re-import the existing shared credential."""
     from hermes_cli import auth, auth_commands

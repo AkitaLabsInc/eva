@@ -6,7 +6,7 @@ export { sshGatewayAttachErrorKind, withSshGatewayAttachKind } from '../../share
 import { GATEWAY_TICKET_PURPOSES, type GatewayEndpoint, type GatewayTicketPurpose } from './local-gateway'
 /**
  * Desktop's SSH connection to the remote host's own Hermes gateway: the host commands
- * `hermes gateway tickets --probe|--serve --json` and `hermes gateway attach [--start] --json`
+ * `eva gateway tickets --probe|--serve --json` and `eva gateway attach [--start] --json`
  * (hermes_cli/gateway_runtime_tickets.py, hermes_cli/gateway_runtime_cli.py).
  *
  * - The probe runs once per connect. Only a definite answer that the host lacks it (the command
@@ -133,7 +133,7 @@ export const ATTACH_FOLLOW_UP_RESERVE_MS = 35_000
 const EXIT_MARKER = '__HERMES_DESKTOP_EXIT='
 
 export const SERVICE_SESSION_NOT_RUNNING =
-  "Hermes gateway is not running on that machine. Start Hermes from a normal (non-administrator) window on that machine's desktop."
+  "Eva gateway is not running on that machine. Start Eva from a normal (non-administrator) window on that machine's desktop."
 
 export interface GatewayTicketsProbe {
   protocol: number
@@ -199,7 +199,7 @@ function profileArgs(profile: string): string {
 
   // Leaving `--profile` off would also follow the saved active_profile: refuse a name that is not one.
   if (!pinned) {
-    throw attachError(`The remote Hermes profile '${String(profile).trim()}' is not a valid profile name. Select an existing remote profile.`, 'gateway-attach-refused', {}, { optOut: false })
+    throw attachError(`The remote Eva profile '${String(profile).trim()}' is not a valid profile name. Select an existing remote profile.`, 'gateway-attach-refused', {}, { optOut: false })
   }
 
   // backendProfileArg only passes a profile slug, so it needs no quoting.
@@ -252,7 +252,7 @@ export function probeCommand(hermes: RemoteHermesCommand, timeoutMs = PROBE_TIME
 }
 
 /**
- * `hermes gateway tickets --probe --json`: the probe for a usable host, null for a host whose
+ * `eva gateway tickets --probe --json`: the probe for a usable host, null for a host whose
  * Hermes definitely lacks it. A run that ends without an answer (timeout, dropped transport,
  * killed CLI) is retried; if every attempt is indeterminate this throws
  * `gateway-probe-indeterminate`, so a slow host never gets a private serve beside its gateway.
@@ -305,7 +305,7 @@ export async function probeSshGateway(
   }
 
   throw attachError(
-    `Could not tell whether Hermes on this host can attach Desktop to its gateway (${reason}). ` +
+    `Could not tell whether Eva on this host can attach Desktop to its gateway (${reason}). ` +
       'Desktop did not start a private session instead. Check the SSH connection and retry.',
     'gateway-probe-indeterminate'
   )
@@ -379,7 +379,7 @@ function attachable(payload: any): boolean {
 }
 
 /**
- * `hermes gateway attach [--start] --json`. Resolves the endpoint it attached to; rejects with the
+ * `eva gateway attach [--start] --json`. Resolves the endpoint it attached to; rejects with the
  * gateway's own message. `kind`: `gateway-not-running` (service session, nothing running),
  * `gateway-attach-retry` (still starting, going away, command could not finish: try again as a lost
  * connection), `gateway-attach-refused` (any other refusal: shown as is).
@@ -395,14 +395,14 @@ export async function attachSshGateway(
   try {
     stdout = await ssh.exec(command, { timeoutMs })
   } catch (cause: any) {
-    throw attachError(`Could not run hermes gateway attach: ${cause?.message || cause}`, 'gateway-attach-retry', { cause })
+    throw attachError(`Could not run eva gateway attach: ${cause?.message || cause}`, 'gateway-attach-retry', { cause })
   }
 
   const code = Number(/__HERMES_DESKTOP_EXIT=(\d+)/.exec(stdout)?.[1] ?? NaN)
   const payload = lastJsonLine(stdout.replace(/__HERMES_DESKTOP_EXIT=\d+/, ''))
 
   if (!payload) {
-    throw attachError(`hermes gateway attach gave no answer (exit ${Number.isNaN(code) ? 'unknown' : code}).`, 'gateway-attach-retry')
+    throw attachError(`eva gateway attach gave no answer (exit ${Number.isNaN(code) ? 'unknown' : code}).`, 'gateway-attach-retry')
   }
 
   if (code === 0 && attachable(payload) && payload.endpoint) {
@@ -548,7 +548,7 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
     deps.probe === undefined ? await probeSshGateway(deps.ssh, deps.hermes, { assertCurrent: deps.assertCurrent, deadlineAt, now }) : deps.probe
 
   if (!probe) {
-    log('host has no usable hermes gateway tickets; keeping the private serve path')
+    log('host has no usable eva gateway tickets; keeping the private serve path')
 
     return null
   }
@@ -564,7 +564,7 @@ export async function connectSshGateway(deps: ConnectSshGatewayDeps): Promise<nu
   const attachTimeoutMs = Math.min(deps.attachTimeoutMs ?? ATTACH_TIMEOUT_MS, deadlineAt - now() - ATTACH_FOLLOW_UP_RESERVE_MS)
 
   if (attachTimeoutMs < ATTACH_MIN_MS) {
-    const error = attachError('Hermes on this host took too long to answer before Desktop could attach. Retry the connection.', 'gateway-attach-retry')
+    const error = attachError('Eva on this host took too long to answer before Desktop could attach. Retry the connection.', 'gateway-attach-retry')
     retry.failed(error)
     throw error
   }

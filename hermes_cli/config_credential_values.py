@@ -3,7 +3,7 @@
 The agent only ever sees credentials through the redactor (``agent.redact``) and the display
 maskers (``mask_secret``): ``sk-pro...WXYZ``, ``***``, ``«redacted:sk-…»``. A writer that persists
 one of those as the credential turns a working key into a dead string and the next provider call
-fails with 401 (#42727). Recognising Hermes's own mask outputs at the write edge keeps a redacted
+fails with 401 (#42727). Recognising Eva's own mask outputs at the write edge keeps a redacted
 display value from ever becoming the stored secret. This is hardening at the edge of a heuristic
 (the redactor), not a boundary.
 """

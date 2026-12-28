@@ -319,6 +319,10 @@ stdenv.mkDerivation (finalAttrs: {
         print(shlex.join(["makeAgentWrapper", command["source"], command["destination"], *env]))
     PY
     source "$TMPDIR/agent-wrappers.sh"
+    ln -s hermes "$out/bin/eva"
+    if [ -x "$out/bin/hermes-acp" ]; then
+      ln -s hermes-acp "$out/bin/eva-acp"
+    fi
 
     ${lib.optionalString (extraPythonPackages != [ ]) ''
       echo "=== Checking for plugin/core package collisions ==="

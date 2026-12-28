@@ -35,7 +35,7 @@ def _owned(plugin_key: str, known: Iterable[Any]) -> set:
 def _env_owner(plugin_key: str, owned: set) -> Callable[[str], bool]:
     """Whether an env name belongs to the *owned* platforms: their prefixes and the names their entries or
     ``plugin_key``'s manifest declare, except one that a longer (or, for a declared name, any) prefix of
-    another platform or of Hermes claims, or, for a manifest's name, another plugin's entry. Call inside the profile's scope."""
+    another platform or of Eva claims, or, for a manifest's name, another plugin's entry. Call inside the profile's scope."""
     from gateway.platform_registry import platform_registry
     from hermes_cli.plugins import settled_plugin_registrations
     from hermes_cli.profile_channels import platform_env_prefixes

@@ -69,7 +69,7 @@ export interface PayloadCopyHost {
   freeBytes?: (dir: string) => Promise<number>
   /** Paths live processes run from or hold open (/proc/<pid>/exe and /proc/<pid>/fd). */
   livePaths?: () => Promise<string[]>
-  /** Where `hermes gateway install` writes systemd units (see gatewayUnitDirs). */
+  /** Where `eva gateway install` writes systemd units (see gatewayUnitDirs). */
   serviceUnitDirs?: string[]
   isAlive?: (pid: number) => boolean
   pid?: number
@@ -706,7 +706,7 @@ export async function removeSupersededPayloadCopy(host: CleanupHost, supersededK
 async function copyBuild(host: PayloadCopyHost, build: string, partial: string): Promise<void> {
   const { root, key, source } = host.plan
   const freeBytes = host.freeBytes ?? statfsFree
-  await host.progress?.('backend.payload', 'Preparing this Hermes version (first launch only)…', 28)
+  await host.progress?.('backend.payload', 'Preparing this Eva version (first launch only)…', 28)
   const expected: PayloadTally = await tallyTree(source)
   const needed: number = expected.bytes + expected.entries * BLOCK_SLACK_BYTES + RESERVE_BYTES
   let free: number = await freeBytes(root)
@@ -792,7 +792,7 @@ export async function preparePayloadCopy(host: PayloadCopyHost): Promise<string 
 
   try {
     if (fs.existsSync(build)) {
-      throw new Error(`${build} exists without a completion marker; remove it to let Hermes copy the payload again`)
+      throw new Error(`${build} exists without a completion marker; remove it to let Eva copy the payload again`)
     }
 
     await fs.promises.mkdir(partial, { recursive: true })

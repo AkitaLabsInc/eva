@@ -6,7 +6,7 @@ Here the provider is ``fake-acp``, a user model-provider plugin written into the
 ``HERMES_HOME`` (``tests/fakes/providers/fake_acp_agent.py::install_provider_plugin``) whose
 ``create_client`` returns an ``ACPClient`` subclass, and the agent is that module run as a script: a
 fake that validates every request against the published ACP schema and replays scripted turns.
-Everything on the Hermes side is real: the ``hermes chat -q`` process, user plugin discovery, runtime
+Everything on the Hermes side is real: the ``eva chat -q`` process, user plugin discovery, runtime
 resolution from ``config.yaml`` + the profile ``.env`` (the profile's ``process_command_env_vars`` /
 ``process_args_env_var``), the ACP client, the agent loop, the ``read_file`` tool and ``state.db``.
 
@@ -252,7 +252,7 @@ def test_agent_permission_is_never_granted_and_fs_reads_stay_in_cwd(outcomes):
     sc = _flow_ok(outcomes)
     outcomes_seen = [r["msg"]["result"]["outcome"] for r in sc.fake.records() if r.get("kind") == "permission_outcome"]
     assert len(outcomes_seen) == 1, sc.fake.records()
-    assert outcomes_seen[0].get("outcome") != "selected", f"Hermes granted an agent-side permission: {outcomes_seen}"
+    assert outcomes_seen[0].get("outcome") != "selected", f"Eva granted an agent-side permission: {outcomes_seen}"
     reads = [r for r in sc.fake.records() if r.get("kind") == "fs_read_result"]
     assert len(reads) == 2 and not any(r["errors"] for r in reads), reads
     inside, outside = reads[0]["msg"], reads[1]["msg"]

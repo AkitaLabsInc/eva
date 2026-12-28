@@ -1,16 +1,16 @@
 """Signed-in provider requests that core makes FOR plugins, without handing them the credential.
 
 A plugin that needs the user's subscription sign-in (Codex / ChatGPT, or Nous Portal) must not read,
-refresh or rewrite Hermes's auth store or ``~/.codex/auth.json``. Refresh tokens are single-use, so a
-second refresher races Hermes's locked refresh and can sign the user out. Instead the plugin declares
+refresh or rewrite Eva's auth store or ``~/.codex/auth.json``. Refresh tokens are single-use, so a
+second refresher races Eva's locked refresh and can sign the user out. Instead the plugin declares
 ``requires_auth: [openai-codex]`` (or ``[nous]``) in its ``plugin.yaml`` and calls
 :func:`credentialed_provider_request`.
-Hermes resolves the credential through its own locked-refresh path, attaches ``Authorization``
+Eva resolves the credential through its own locked-refresh path, attaches ``Authorization``
 itself, sends only to that provider's origins, never follows a redirect, and hands back
 status, headers and body. A plaintext ``http`` request (loopback only) ignores environment proxies, so
 the bearer cannot reach a proxy in clear text; the Nous resolver's own token refresh and guest mint dial a
 plaintext loopback Portal directly too (``auth_nous._nous_http_client``).
-Hermes never hands the plugin its auth objects, and replaces the exact credential it attached with
+Eva never hands the plugin its auth objects, and replaces the exact credential it attached with
 ``[REDACTED]`` wherever the response or a request error echoes it; encoded or derived forms of the
 credential are not detected.
 
@@ -66,8 +66,8 @@ def _codex_auth(url: str) -> tuple[dict[str, str], str]:
     token = str(creds.get("api_key") or "").strip()
     if not token:
         raise ProviderNotSignedIn(
-            f"Not signed in to Codex in Hermes. Run `{oauth_relogin_command('openai-codex')}` "
-            "or sign in to OpenAI Codex under Providers in the Hermes desktop app.")
+            f"Not signed in to Codex in Eva. Run `{oauth_relogin_command('openai-codex')}` "
+            "or sign in to OpenAI Codex under Providers in the Eva desktop app.")
     headers = codex_account_headers(token) if url_origin(url)[1] == "chatgpt.com" else {}
     headers["Authorization"] = f"Bearer {token}"
     return headers, str(creds.get("base_url") or "")
@@ -90,7 +90,7 @@ def _nous_portal_url() -> str:
 
         raise ProviderNotSignedIn(
             "This profile's Nous sign-in belongs to a different Portal. "
-            f"Run `{oauth_relogin_command('nous')}` to sign in again, or restore the original "
+            f"Run `{oauth_relogin_command('nous')}` to choose a supported provider, or restore the original "
             "HERMES_PORTAL_BASE_URL setting.")
     return portal
 
@@ -122,8 +122,8 @@ def _nous_auth(url: str) -> tuple[dict[str, str], str]:
         token = ""
     if not str(token or "").strip():
         raise ProviderNotSignedIn(
-            f"Not signed in to Nous Portal in Hermes. Run `{oauth_relogin_command('nous')}` "
-            "or sign in to Nous Portal in the Hermes desktop app.")
+            f"Not signed in to Nous Portal in Eva. Run `{oauth_relogin_command('nous')}` "
+            "to choose a supported provider.")
     # The resolver checked this origin under lock; do not pair the token with another store read.
     return {"Authorization": f"Bearer {token}"}, url
 
@@ -196,7 +196,7 @@ _REDACTED = "[REDACTED]"
 
 
 def _credential_strings(auth_headers: Mapping[str, str]) -> list[str]:
-    """The exact ``Authorization`` value Hermes attached and its credential part, longest first.
+    """The exact ``Authorization`` value Eva attached and its credential part, longest first.
 
     Also their JSON string-escaped forms, which differ only for a token holding quotes, backslashes,
     control or non-ASCII characters. Other encodings or values derived from the token (base64 of it,
@@ -246,7 +246,7 @@ def requires_auth_notice(manifest: Mapping[str, Any]) -> str:
     from hermes_cli.plugin_oauth import oauth_notice
 
     providers = declared_auth_providers(manifest)
-    sign_in = (f"Uses your sign-in for: {', '.join(providers)} (Hermes sends the requests; "
+    sign_in = (f"Uses your sign-in for: {', '.join(providers)} (Eva sends the requests; "
                "the plugin is not handed the token)") if providers else ""
     return "; ".join(part for part in (sign_in, oauth_notice(manifest)) if part)
 
@@ -262,17 +262,17 @@ def credentialed_provider_request(
     provider: str, method: str, url: str, *, json: Any = None,
     headers: Optional[Mapping[str, str]] = None, timeout: float = 30.0,
 ) -> ProviderResponse:
-    """Send ``method url`` with the user's *provider* sign-in attached by Hermes.
+    """Send ``method url`` with the user's *provider* sign-in attached by Eva.
 
-    *provider* is a Hermes sign-in (listed under ``requires_auth``) or an ``id`` the calling plugin
+    *provider* is an Eva sign-in (listed under ``requires_auth``) or an ``id`` the calling plugin
     declares under ``oauth:`` (:mod:`hermes_cli.plugin_oauth`); the plugin's own entry wins.
     Refuses (``PermissionError``) a caller outside an installed plugin, a plugin whose ``plugin.yaml``
     does not list *provider* under ``requires_auth``, and any origin outside the provider's
     allowlist; raises :class:`ProviderNotSignedIn` when this profile has no sign-in. Redirects are
     returned as-is, never followed; a plaintext loopback request ignores environment proxies. The
-    exact credential Hermes attached is redacted from the returned headers and body and from the
+    exact credential Eva attached is redacted from the returned headers and body and from the
     message of a request error. A failed Nous refresh is reported by type or known code.
-    Hermes's own resolver errors (not signed in, re-login required) are its own text.
+    Eva's own resolver errors (not signed in, re-login required) are its own text.
     """
     plugin_dir = _calling_plugin_dir()
     if plugin_dir is None:
@@ -309,8 +309,8 @@ def plugin_provider_request(
 
 @dataclass(frozen=True)
 class _Signer:
-    """The origins a sign-in may reach and how Hermes attaches it. ``resolve(url)`` returns the auth headers
-    and the credential's base URL; ``renew(url, rejected)``, for grants Hermes can refresh, does the same
+    """The origins a sign-in may reach and how Eva attaches it. ``resolve(url)`` returns the auth headers
+    and the credential's base URL; ``renew(url, rejected)``, for grants Eva can refresh, does the same
     after the API answered 401 to the bearer *rejected*."""
 
     origins: frozenset

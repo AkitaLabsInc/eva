@@ -474,7 +474,7 @@ class TestCreateProfile:
 # ===================================================================
 
 class TestNoSkillsOptOut:
-    """Tests for `hermes profile create --no-skills` and the opt-out marker."""
+    """Tests for `eva profile create --no-skills` and the opt-out marker."""
 
     def test_no_skills_writes_marker_and_skips_seeding(self, profile_env):
         profile_dir = create_profile("orchestrator", no_alias=True, no_skills=True)
@@ -499,7 +499,7 @@ class TestNoSkillsOptOut:
 # ===================================================================
 
 class TestBackfillProfileEnvs:
-    """Tests for backfill_profile_envs() — the `hermes update` pass that
+    """Tests for backfill_profile_envs() — the `eva update` pass that
     gives pre-#44792 profiles (created before .env seeding) their own
     .env: the placeholder header, never a copy of the default's secrets."""
 
@@ -632,7 +632,7 @@ class TestDeleteProfile:
         assert not ei.value.path.exists()
         assert isinstance(ei.value, RuntimeError)  # the CLI handler catches RuntimeError
 
-        assert "hermes profile purge-identity gone" in capsys.readouterr().err
+        assert "eva profile purge-identity gone" in capsys.readouterr().err
         check = open_persistence(profile_scope(home=tmp_path / ".hermes"))
         try:
             # The CLI left the identity alone rather than racing the live owner.
@@ -1084,6 +1084,15 @@ class TestWrapperScriptSecurity:
 class TestFindAliasForProfile:
     """Tests for find_alias_for_profile() and alias display in list/show."""
 
+    @pytest.mark.parametrize("command", ["eva", "hermes"])
+    def test_alias_can_use_either_launcher(self, profile_env, command):
+        from hermes_cli.profiles import _get_wrapper_dir, find_alias_for_profile, check_alias_collision
+        directory = _get_wrapper_dir()
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "workbot").write_text(f'exec /opt/bin/{command} -p work "$@"\n', encoding="utf-8")
+        assert find_alias_for_profile("work") == "workbot"
+        assert check_alias_collision(command) is not None
+
     def test_profile_named_alias(self, profile_env):
         from hermes_cli.profiles import create_wrapper_script, find_alias_for_profile
         create_wrapper_script("steve")
@@ -1229,7 +1238,7 @@ class TestRenameProfile:
 
 
     def test_migrate_identity_command_repairs_a_failed_live_migration(self, profile_env, capsys):
-        """The failed-live-migration end state must be recoverable: `hermes profile
+        """The failed-live-migration end state must be recoverable: `eva profile
         migrate-identity <old> <new>` rekeys the durable rows once no gateway holds the store, and
         is idempotent (a second run has nothing left to rekey but still succeeds)."""
         from hermes_cli.profile_cmd import cmd_profile
@@ -1260,7 +1269,7 @@ class TestRenameProfile:
              patch("hermes_cli.profiles._notify_multiplexer"), \
              patch("gateway.control_socket.migrate_gateway_profile_identity", return_value=None):
             rename_profile("oldname", "newname")
-        assert "hermes profile migrate-identity oldname newname" in capsys.readouterr().err
+        assert "eva profile migrate-identity oldname newname" in capsys.readouterr().err
 
         # Gateway restarted/stopped → the retry command repairs both stores.
         with patch("hermes_cli.profiles._live_default_multiplexer", return_value=False):
@@ -1571,7 +1580,7 @@ class TestEdgeCases:
         # runs the gateway with no profile flag).
         with patch("gateway.status.get_running_pid", return_value=None), patch(
             "gateway.status._read_process_cmdline",
-            return_value="hermes gateway run --replace",
+            return_value="eva gateway run --replace",
         ):
             assert _check_gateway_running(default_home) is True
 

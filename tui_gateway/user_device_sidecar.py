@@ -45,14 +45,14 @@ class SidecarDeviceRoute(SessionDeviceRoute):
         if self.withdrawn:
             raise DeviceRequestError(0, "the user turned off Execution on this computer")
         if not self.connected():
-            raise DeviceRequestError(0, "the Hermes Desktop app is not connected")
+            raise DeviceRequestError(0, "the Eva Desktop app is not connected")
         # An interrupt settles it through ``server_requests.cancel(sid)``; an error answer is a refusal.
         # A forgotten grant (4403) lets DeviceEnvironment ask again, unlike a timeout or cancellation.
         result = server_requests.send(
             method, self.session_id, dict(params), timeout=timeout, transport=self.transport, error_type=DeviceRequestError
         )
         if not isinstance(result, dict):
-            raise DeviceRequestError(0, "the Hermes Desktop app did not answer", outcome_unknown=True)
+            raise DeviceRequestError(0, "the Eva Desktop app did not answer", outcome_unknown=True)
         return result
 
 

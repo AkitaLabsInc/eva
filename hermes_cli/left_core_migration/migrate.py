@@ -1,4 +1,4 @@
-"""Installing a row's catalog plugin: per-home migration (``hermes update``: :func:`migrate_home`,
+"""Installing a row's catalog plugin: per-home migration (``eva update``: :func:`migrate_home`,
 :func:`migrate_all_homes`), the once-per-process retry at agent and gateway start (:func:`recover_at_startup`),
 and the provider, platform and command hooks that recover one row on first use.
 """
@@ -42,7 +42,7 @@ def recover_for_provider(name: Optional[str]) -> None:
     """Runtime resolution of *name*, a provider a left-core plugin supplies, in a home that uses it and lacks
     the plugin: run :func:`recover_at_startup` now. The CLI and Desktop resolve the provider before the agent
     (whose start runs the migration) exists, so they would otherwise stop at "unknown provider" on a home no
-    ``hermes update`` migrated. Outcomes print in a declared terminal front end (:func:`serve_notices_on_stderr`),
+    ``eva update`` migrated. Outcomes print in a declared terminal front end (:func:`serve_notices_on_stderr`),
     else wait for the home's next turn someone sees."""
     from agent.safe_worker_policy import worker_config_snapshot
     from hermes_constants import get_hermes_home, hermes_home_key
@@ -58,7 +58,7 @@ def recover_for_provider(name: Optional[str]) -> None:
         return
     # A terminal front end shows outcomes now, also those another process (the gateway this CLI started) kept;
     # otherwise (Desktop, gateway, a detached turn) the home's next watched turn in any process gets them. Never
-    # inferred from a TTY: a foreground `hermes gateway run` has one, and its resolutions serve the chat user.
+    # inferred from a TTY: a foreground `eva gateway run` has one, and its resolutions serve the chat user.
     say = (lambda message: print(message, file=sys.stderr)) if _terminal_front_end else None
     if feature is not None and say is not None:
         for message in _claim_notices(home):
@@ -85,7 +85,7 @@ _terminal_front_end = False
 
 def serve_notices_on_stderr() -> None:
     """This process is a terminal front end (the classic CLI, whose turns run in the gateway): outcomes of
-    :func:`recover_for_provider` print to its stderr, also when its output is piped (``hermes chat -q``),
+    :func:`recover_for_provider` print to its stderr, also when its output is piped (``eva chat -q``),
     since a resolution that fails before any agent exists (no credentials) leaves no agent to deliver them.
     Only a declaration counts: a foreground gateway has a TTY too, and its outcomes belong to the chat user."""
     global _terminal_front_end
@@ -142,7 +142,7 @@ def record_core_use(home: Path, config: dict, version: int, *, first_stamp: bool
 def _predates_split(home: Path, feature: LeftCoreFeature) -> bool:
     """*home* ran *feature* in core: its config is still below ``left_at`` (this pass ran before the
     config step), that step recorded the feature in use, or config.yaml is missing or unstamped. Every
-    config.yaml Hermes writes carries a stamp, and the first save that stamps one records the rows in use
+    config.yaml Eva writes carries a stamp, and the first save that stamps one records the rows in use
     (``config_version_stamp.note_first_stamp``), so only a home from before the split lacks it; core ran
     the feature there from its .env alone. A :attr:`~LeftCoreFeature.labs` row takes only the stamp as
     proof: a missing or unstamped config.yaml is also a new home whose setup wrote only .env."""
@@ -219,7 +219,7 @@ def _record_migration(home: Path, feature: LeftCoreFeature) -> None:
     conversion per home and row, independent of installation: a plugin installed before the update
     (it stays inert on a core that still ships the feature) still needs it. Completion is marked
     under ``_left_core_scoped`` so a later run never undoes a choice the user made since
-    (``hermes tools``). Raises when config.yaml cannot be read or written."""
+    (``eva tools``). Raises when config.yaml cannot be read or written."""
     from hermes_cli.config import atomic_config_write, read_user_config_raw
     from hermes_cli.config_backend import config_exists
     from hermes_cli.toolset_validation import parse_platform_toolsets_value
@@ -317,7 +317,7 @@ def _pending(home: Path, *, say: Callable[[str], None], process_env: bool = Fals
             state = "kept-off" if kept_off else "present" if present else "absent"  # a new state is said anew
             _say_once(home, feature, f"unscoped-{state}", say, f"  ⚠ {feature.label} moved out of core into the "
                       f"'{feature.plugin}' plugin: its per-platform toolset selection could not be kept ({exc}). "
-                      "Check `hermes tools`" + (f"; {kept_off_sentence(feature.plugin, home)}" if kept_off else
+                      "Check `eva tools`" + (f"; {kept_off_sentence(feature.plugin, home)}" if kept_off else
                                                 "." if present else
                                                 f" and run `{_install_command(feature.plugin, home)}`."))
             continue
@@ -335,7 +335,7 @@ def _pending(home: Path, *, say: Callable[[str], None], process_env: bool = Fals
                     f"profile has. {extra}")
             continue
         if backoff and _failed_recently(home, feature.plugin) and not _gateway_retries(home, feature, gateway_start):
-            logger.info("%s plugin install failed recently for %s; retrying later or on `hermes update`",
+            logger.info("%s plugin install failed recently for %s; retrying later or on `eva update`",
                         feature.label, home)
             if gateway_start:
                 _gateway_backoff(home, feature, say)
@@ -343,7 +343,7 @@ def _pending(home: Path, *, say: Callable[[str], None], process_env: bool = Fals
         if catalog_source(feature.plugin) is None:
             _note_failure(home, feature.plugin)
             say(_noticed(f"  ⚠ {feature.label} moved out of core into the '{feature.plugin}' plugin, which this "
-                         f"Hermes cannot find in the plugin catalog yet. Run "
+                         f"Eva cannot find in the plugin catalog yet. Run "
                          f"`{_install_command(feature.plugin, home)}` once it is listed.", home, feature, process_env))
             continue
         out.append(feature)
@@ -360,7 +360,7 @@ def _gateway_backoff(home: Path, feature: LeftCoreFeature, say: Callable[[str], 
     count = _failure_count(_failure_stamp(home, feature.plugin))
     _say_once(home, feature, f"backoff-{count}", say, _noticed(
         f"  ⚠ {feature.label} is off: the '{feature.plugin}' plugin failed to install {count} times in a row, so "
-        f"Hermes now waits longer between automatic tries instead of retrying at every gateway start. "
+        f"Eva now waits longer between automatic tries instead of retrying at every gateway start. "
         f"`{_install_command(feature.plugin, home)}` installs it now and shows the full error.",
         home, feature, True))
 
@@ -464,7 +464,7 @@ def _install_one(home: Path, feature: LeftCoreFeature, *, install: Callable[[str
     try:
         with installer_lock(wait):
             if _installed_for_good(home, feature.plugin):
-                logger.info("%s: the '%s' plugin was installed for %s by another Hermes process meanwhile",
+                logger.info("%s: the '%s' plugin was installed for %s by another Eva process meanwhile",
                             feature.label, feature.plugin, home)
                 _record_installed(home, feature)
                 # Loaded here as this process's own install would load it (its platform starts in this start).
@@ -486,8 +486,8 @@ def _install_one(home: Path, feature: LeftCoreFeature, *, install: Callable[[str
             say(_noticed(f"  ℹ {feature.label}: the '{feature.plugin}' plugin is being installed in the background "
                          f"now; {then}.", home, feature, process_env))
             return False
-        say(_noticed(f"  ⚠ {feature.label}: another Hermes process is still installing plugins, so the "
-                     f"'{feature.plugin}' plugin was not installed now. Hermes retries at the next start; "
+        say(_noticed(f"  ⚠ {feature.label}: another Eva process is still installing plugins, so the "
+                     f"'{feature.plugin}' plugin was not installed now. Eva retries at the next start; "
                      f"`{_install_command(feature.plugin, home)}` installs it now.", home, feature, process_env))
         return False
 
@@ -527,7 +527,7 @@ def _install_locked(home: Path, feature: LeftCoreFeature, *, install: Callable[[
     subject = (f"{feature.label} is set up in this profile, but its" if default
                else f"{feature.label} moved out of core and its")
     say(_noticed(f"  ⚠ {subject} '{feature.plugin}' plugin could not be installed automatically: {error}. "
-                 f"Hermes retries automatically, waiting longer after each failure; "
+                 f"Eva retries automatically, waiting longer after each failure; "
                  f"`{_install_command(feature.plugin, home)}` installs it now." if feature.platform else
                  f"  ⚠ {subject} '{feature.plugin}' plugin could not be installed automatically: {error}. "
                  f"Run `{_install_command(feature.plugin, home)}`.", home, feature, process_env))
@@ -545,7 +545,7 @@ def migrate_home(home: Path, *, install: Callable[[str], dict], say: Callable[[s
 
 
 def migrate_all_homes(*, say: Callable[[str], None] = print) -> list[str]:
-    """``hermes update`` hook: every profile home sharing this venv. Grouped by plugin and each home's
+    """``eva update`` hook: every profile home sharing this venv. Grouped by plugin and each home's
     unattended consent like the memory migration: homes of one group share dependency answers, and a
     failure names the rest of its group in one line instead of failing them one by one."""
     from hermes_cli.plugins_cmd_install import shared_dependency_answers
@@ -592,7 +592,7 @@ def migrate_all_homes(*, say: Callable[[str], None] = print) -> list[str]:
                     break
     except KeyboardInterrupt:
         say("  ⚠ Plugin migration cancelled. Profiles already migrated keep their plugin; run "
-            "`hermes plugins install <name>` (with `-p <profile>`) for the rest.")
+            "`eva plugins install <name>` (with `-p <profile>`) for the rest.")
     return installed
 
 
@@ -714,7 +714,7 @@ def _attempt(home: Path, *, deliver: Callable[[str], None], gateway_start: bool,
                 subject = (f"{feature.label} is set up in this profile, but its" if _ships_by_default(feature)
                            else f"{feature.label} moved out of core and its")
                 report(_noticed(f"⚠ {subject} '{feature.plugin}' plugin is not installed, so it is off. "
-                                f"security.allow_lazy_installs is off, so Hermes did not fetch it: run "
+                                f"security.allow_lazy_installs is off, so Eva did not fetch it: run "
                                 f"`{_install_command(feature.plugin, home)}`.", home, feature, True))
             return []
         installed = []
@@ -728,7 +728,7 @@ def _attempt(home: Path, *, deliver: Callable[[str], None], gateway_start: bool,
                 # A plugin the install kept off (plugins.disabled) is served by no restart: its notice said so.
                 if not gateway_start and feature.platform and not _plugin_lists(home, feature.plugin)[1] \
                         and _gateway_serves(home) and not _running_gateway_serves(home, feature.platform):
-                    report(f"Restart the gateway (`hermes gateway restart`) so it serves {feature.label}.")
+                    report(f"Restart the gateway (`eva gateway restart`) so it serves {feature.label}.")
         return installed
     except Exception as exc:  # never take agent/gateway start down
         logger.warning("left-core plugin migration failed: %s", exc, exc_info=True)
@@ -736,14 +736,14 @@ def _attempt(home: Path, *, deliver: Callable[[str], None], gateway_start: bool,
 
 
 def recover_for_platform(name: Optional[str]) -> None:
-    """``hermes send --to <name>``, a platform a left-core plugin ships, in a home that uses it: make that one
+    """``eva send --to <name>``, a platform a left-core plugin ships, in a home that uses it: make that one
     plugin ready in this invocation before the target resolves. Nothing waits for a plugin that is ready or
     disabled (a ready plugin outranks a leftover ``installing`` marker). One the default-plugin child is placing right
     now (its ``installing`` marker) is waited for on
     the installer lock (bounded, :func:`startup_lock_wait`), then rechecked; one still owed (:func:`_pending` for this row
     only: never over a removal) is installed through :func:`_install_one`, which takes the same lock and
     rechecks under it. Starts no adapter (the send resolves its config as before). Outcomes print to stderr,
-    an unreadable installer lock included, so ``hermes send --json`` still prints the send's own JSON result."""
+    an unreadable installer lock included, so ``eva send --json`` still prints the send's own JSON result."""
     from hermes_constants import get_hermes_home
     feature = _platform_feature(str(name or "").strip().lower())
     home = Path(get_hermes_home())
@@ -770,13 +770,13 @@ def _recover_platform_plugin(home: Path, feature: LeftCoreFeature, *, say: Calla
             with installer_lock(startup_lock_wait(gateway_start=False)):
                 pass  # the lock only says that installer stopped: the recheck below says whether it placed it
         except TimeoutError:
-            say("  ⚠ Another Hermes process is installing plugins right now; retry in a minute, once it finishes.")
+            say("  ⚠ Another Eva process is installing plugins right now; retry in a minute, once it finishes.")
             return
     if not _pending(home, say=say, process_env=True, backoff=True, rows=(feature,)):
         return  # ready, removed after its install, or backed off
     from pm.install import lazy_installs_allowed
     if not lazy_installs_allowed():
-        say(f"  ⚠ {feature.label}: security.allow_lazy_installs is off, so Hermes did not fetch its "
+        say(f"  ⚠ {feature.label}: security.allow_lazy_installs is off, so Eva did not fetch its "
             f"'{feature.plugin}' plugin: run `{_install_command(feature.plugin, home)}`.")
         return
     _install_one(home, feature, install=_install_into(home, consent=True), say=say, process_env=True,
@@ -784,11 +784,11 @@ def _recover_platform_plugin(home: Path, feature: LeftCoreFeature, *, say: Calla
 
 
 def recover_for_command(name: Optional[str]) -> None:
-    """``hermes <name>`` names a command a left-core plugin registers, and the active home uses that
+    """``eva <name>`` names a command a left-core plugin registers, and the active home uses that
     feature but lacks the plugin: run :func:`recover_at_startup` now, before plugin commands are
     discovered, so the command it installs runs in this same invocation. A home nothing migrated yet
-    (a Docker image swap runs no ``hermes update``) whose only Hermes process is a scheduled
-    ``hermes import-agent --sync`` never starts an agent or a gateway to do it."""
+    (a Docker image swap runs no ``eva update``) whose only Eva process is a scheduled
+    ``eva import-agent --sync`` never starts an agent or a gateway to do it."""
     from hermes_constants import get_hermes_home
     home = Path(get_hermes_home())
     if any(name and name in (f.cli, f.command, *f.old_cli) and not plugin_present(f.plugin, home)

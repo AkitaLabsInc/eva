@@ -1,4 +1,4 @@
-"""Whose gateway task the Windows move of ``hermes gateway migrate --backends`` may take.
+"""Whose gateway task the Windows move of ``eva gateway migrate --backends`` may take.
 
 A profile's gateway Scheduled Task is named after the profile only (``Hermes_Gateway_<name>``), so two
 installations or custom roots can share it. The move accepts a registered task as this home's sign-in
@@ -123,7 +123,7 @@ def test_a_move_beside_another_homes_task_is_refused_and_changes_nothing(moved_h
 
 @pytest.fixture
 def startup_entry(tmp_path, monkeypatch):
-    """No task; ``startup_entry(home)`` writes the profile's Startup-folder login item as ``hermes gateway
+    """No task; ``startup_entry(home)`` writes the profile's Startup-folder login item as ``eva gateway
     install`` writes it for *home* (its ``.vbs`` chains to that home's ``gateway-service`` launcher)."""
     entry = tmp_path / "Startup" / "Hermes_Gateway.vbs"
     entry.parent.mkdir()
@@ -188,7 +188,7 @@ def test_another_homes_task_is_never_ended(tmp_path, task, monkeypatch, verb):
     task["home"] = tmp_path / "other"
     monkeypatch.setattr(w, "_hermes_home", lambda: tmp_path / "mine")
     monkeypatch.setattr(w, "stop", lambda: pytest.fail("another home's task was ended"))
-    with pytest.raises(RuntimeError, match="another Hermes home"):
+    with pytest.raises(RuntimeError, match="another Eva home"):
         gw.gateway_verb(verb)
 
 

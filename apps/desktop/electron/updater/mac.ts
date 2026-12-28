@@ -35,8 +35,8 @@ export interface MacStrategyDeps {
 }
 
 const READ_ONLY_LOCATION =
-  'Hermes can not install updates while it runs from this location (its disk image, or a temporary copy macOS made). ' +
-  'Quit Hermes, drag Hermes into the Applications folder in Finder (if it is already there, drag it out and back in), ' +
+  'Eva can not install updates while it runs from this location (its disk image, or a temporary copy macOS made). ' +
+  'Quit Eva, drag Eva into the Applications folder in Finder (if it is already there, drag it out and back in), ' +
   'then open it and install the update again.'
 
 /**
@@ -198,7 +198,7 @@ export class MacStrategy implements UpdaterStrategy {
     this.applying = true
 
     const progress = ({ percent }: { percent: number }): void => {
-      this.deps.emitProgress({ stage: 'fetch', message: 'Downloading the Hermes update.', percent })
+      this.deps.emitProgress({ stage: 'fetch', message: 'Downloading the Eva update.', percent })
     }
 
     this.deps.updater.on('download-progress', progress)
@@ -281,7 +281,7 @@ export class MacStrategy implements UpdaterStrategy {
           await stop()
           this.deps.emitProgress({
             stage: 'restart',
-            message: 'Restarting Hermes to install the update.',
+            message: 'Restarting Eva to install the update.',
             percent: 100
           })
           this.deps.updater.quitAndInstall()

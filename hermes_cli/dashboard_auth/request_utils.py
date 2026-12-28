@@ -145,7 +145,7 @@ def keyed_identity(identity: _Identity, name: str) -> _Identity:
     """*identity* (a :class:`Session` or :class:`TokenPrincipal`) naming its provider by the registry
     key *name*. The ``provider`` field is written by the provider, which may report a name other than
     the one it registered under; the session cookie's hint, the native bearer payload, the audit trail
-    and every later dispatch use Hermes's key instead. The copy is ``dataclasses.replace``, which
+    and every later dispatch use Eva's key instead. The copy is ``dataclasses.replace``, which
     calls the concrete class's constructor: the supported returns are ``Session``/``TokenPrincipal``
     themselves, or subclasses whose constructor takes every field as a keyword."""
     # A str subclass can compare equal but serialize differently (e.g. a string enum in a cookie).

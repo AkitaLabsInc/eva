@@ -147,7 +147,7 @@ def load_env_file(env_path: Path, *, for_overwrite_check: bool = False) -> dict[
 
     A file in the home of a profile a plugin runs elsewhere (``hermes_cli.profiles_run_elsewhere``) also
     reads as ``{}`` and is not opened: that backend writes the file, so no reader on this host takes a
-    value from it. Hermes's own ``.env`` writers do not read through here and still write it.
+    value from it. Eva's own ``.env`` writers do not read through here and still write it.
     *for_overwrite_check* is for a writer that asks what a file holds before it replaces the file: it
     reads a marked home's file too, because "not read here" must not pass for "holds nothing".
 

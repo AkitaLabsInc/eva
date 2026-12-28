@@ -35,12 +35,12 @@ class Completions(Protocol):
 
 
 class AsyncCompletions(Completions, Protocol):
-    """Completions that serve both kinds of caller: Hermes calls ``create`` from synchronous code and awaits
+    """Completions that serve both kinds of caller: Eva calls ``create`` from synchronous code and awaits
     ``acreate`` from asynchronous code, so neither has to inspect its caller. ``acreate(stream=True)``
     returns an async iterator of chunks.
 
     Only an ``async def acreate`` opts in; a synchronous one is refused when the client is built. A client
-    without ``acreate`` reaches Hermes unchanged. Under ``plugins.isolation: host`` a client factory is
+    without ``acreate`` reaches Eva unchanged. Under ``plugins.isolation: host`` a client factory is
     refused, since a live client cannot cross the plugin host.
     """
 
@@ -114,7 +114,7 @@ class AcpOptions:
 class ExternalProcess:
     """A CLI transport. Command and argument overrides are resolved by the host at launch.
 
-    The client factory receives `env`: the serving profile's environment with Hermes' secrets removed.
+    The client factory receives `env`: the serving profile's environment with Eva' secrets removed.
     Names in `keep_env` carry that profile's own values. Each must
     be declared in `requires_env` or `optional_env`.
     """
@@ -145,7 +145,7 @@ class ExternalProcess:
 class ModelProvider:
     """A model provider. The optional hooks run in the plugin's process with plain data only.
 
-    `usage_cost(model, usage)` prices one call; None leaves the price to Hermes. `account_usage(options)`
+    `usage_cost(model, usage)` prices one call; None leaves the price to Eva. `account_usage(options)`
     reads the account's limits for `/usage` with the route's `api_key` and `base_url`. `request_options(request)`
     returns fields to add to each request: the endpoint's JSON body for an `ApiEndpoint`, the client's
     `create()` keywords for an `ExternalProcess`. A provider with `request_options` sends reasoning itself.
@@ -207,7 +207,7 @@ class ModelProvider:
         return profile
 
     def _hooked(self, base: type[_Profile]) -> type[_Profile]:
-        """*base* overriding only the profile methods whose hook is declared: Hermes treats an
+        """*base* overriding only the profile methods whose hook is declared: Eva treats an
         overridden method as the provider's own (a usage fetch, reasoning sent by the provider)."""
         namespace: dict[str, Any] = {}
         if (price := self.usage_cost) is not None:

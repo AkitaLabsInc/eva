@@ -71,7 +71,7 @@ export function showBootFailure(
   error: unknown,
   reload: (url?: string) => void = url => (url ? location.replace(url) : location.reload())
 ): void {
-  console.error('Hermes failed to load', error)
+  console.error('Eva failed to load', error)
 
   const root = document.getElementById('root')
 

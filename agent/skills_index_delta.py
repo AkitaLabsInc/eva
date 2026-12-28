@@ -103,7 +103,7 @@ def stage_skills_index_note(agent: Any, prompt: Any, conversation_history: Any) 
     """Stage a one-shot note when the skills this session can load differ from ``prompt``'s index
     by something the model has not been told yet. Returns whether it staged.
 
-    A prompt without an index is compared only when Hermes built it with no skills to list (it then
+    A prompt without an index is compared only when Eva built it with no skills to list (it then
     carries the no-skills help guidance): a seeded or embedder-supplied prompt has no baseline, and
     announcing the whole catalog there would only add noise. MoA and
     codex_app_server turns never stamp the ``api_content`` sidecar, so the note could not be read

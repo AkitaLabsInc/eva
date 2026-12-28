@@ -1,8 +1,8 @@
-"""``hermes codex-runtime`` — noninteractive counterpart of the ``/model --runtime`` slash command.
+"""``eva codex-runtime`` — noninteractive counterpart of the ``/model --runtime`` slash command.
 
-``hermes codex-runtime migrate [--dry-run] [--json]`` runs the same ``~/.codex/config.toml``
+``eva codex-runtime migrate [--dry-run] [--json]`` runs the same ``~/.codex/config.toml``
 migration the slash command triggers when the codex app-server runtime is enabled, on the
-selected profile home (``hermes -p NAME codex-runtime migrate``), so automation no longer has to
+selected profile home (``eva -p NAME codex-runtime migrate``), so automation no longer has to
 import ``hermes_cli.codex_runtime_plugin_migration`` directly (issue #79023).
 """
 
@@ -34,12 +34,12 @@ def build_codex_runtime_parser(subparsers) -> None:
         "codex-runtime", help="Manage the optional codex app-server runtime (migrate MCP config)",
         description="Noninteractive counterpart of the /model --runtime slash command. Toggling the "
             "runtime itself stays in the chat command (`/model --runtime on|off`); `migrate` "
-            "re-projects Hermes' mcp_servers + installed codex plugins into the managed block of "
+            "re-projects Eva' mcp_servers + installed codex plugins into the managed block of "
             "~/.codex/config.toml for the selected profile.")
     actions = parser.add_subparsers(dest="codex_runtime_action")
     migrate_parser = actions.add_parser(
         "migrate", help="Regenerate the hermes-managed block in codex's config.toml",
-        description="Idempotent: replaces the managed block, keeps user text verbatim, skips Hermes "
+        description="Idempotent: replaces the managed block, keeps user text verbatim, skips Eva "
             "servers whose name the user already declares outside the block, validates the result "
             "as TOML before writing atomically.")
     migrate_parser.add_argument(

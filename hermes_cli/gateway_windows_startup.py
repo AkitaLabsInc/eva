@@ -5,14 +5,14 @@ That launcher waits for the gateway and quits with its exit code. A gateway asks
 by exiting 75 (``GATEWAY_SERVICE_RESTART_EXIT_CODE``: the loop-liveness watchdog, a lost host lock,
 a dependency or runtime change), and systemd, s6 and launchd all relaunch it. The Startup folder has
 no supervisor, so the entry is one (#156780). It only waits, sleeps and launches; every decision is
-Hermes's own, asked once per launch through ``<task>.decide.vbs`` (``hermes gateway
+Eva's own, asked once per launch through ``<task>.decide.vbs`` (``eva gateway
 relaunch-decision``, :func:`decide`), which is rendered and repaired with the gateway launchers:
 
 * **A stop wins.** The entry reads the stop generation once, at logon, and passes it in.
-  ``hermes gateway stop`` bumps it (:func:`cancel_pending_relaunches`) under the same lock the
+  ``eva gateway stop`` bumps it (:func:`cancel_pending_relaunches`) under the same lock the
   decision holds, so a stop at any point after logon refuses every later launch. A stop only ever
   increments it, so at logon (the first question and every poll while an update holds the install)
-  Hermes stops only when two successful reads show it increased: the entry's copy, the value carried
+  Eva stops only when two successful reads show it increased: the entry's copy, the value carried
   from earlier polls and this read, parsed with one rule (:func:`_parse_generation`). A read that is
   absent, unreadable or damaged is ignored; without two successful reads the logon launches. After a
   75 the comparison is strict. A stop replaces a damaged record.
@@ -137,7 +137,7 @@ def cancel_pending_relaunches(script_path: Path) -> None:
 
 
 def cancel_login_item_relaunches() -> None:
-    """``hermes gateway stop``'s optional step: cancel the login item's pending relaunch. Nothing in
+    """``eva gateway stop``'s optional step: cancel the login item's pending relaunch. Nothing in
     it (the entry lookup, the launcher path, the record) may keep the stop from draining PIDs."""
     try:
         from hermes_cli import gateway_windows
@@ -254,7 +254,7 @@ def decide(script_path: Path, generation: str, phase: str) -> int:
 
 
 def cmd_relaunch_decision(args) -> None:
-    """``hermes gateway relaunch-decision <launcher.vbs> g<generation> <phase>``: the login item's one
+    """``eva gateway relaunch-decision <launcher.vbs> g<generation> <phase>``: the login item's one
     question about the launcher it chains (the ``g`` keeps an empty generation a real argument)."""
     raise SystemExit(decide(Path(args.script), args.generation.removeprefix("g"), args.phase))
 
@@ -278,7 +278,7 @@ def build_decision_launcher(settings: tuple[str, str, str, str], quote: Callable
     env = [("HERMES_HOME", hermes_home), *w._GATEWAY_ENV, ("VIRTUAL_ENV", w._preserve_hermes_home_path(venv_dir)),
            ("PYTHONPATH", os.pathsep.join(w._launcher_pythonpath_entries(extra)))]
     lines = [
-        "' Hermes gateway login item: asks Hermes whether to launch the gateway",
+        "' Eva gateway login item: asks Eva whether to launch the gateway",
         "Option Explicit",
         "Dim sh, env",
         'Set sh = CreateObject("WScript.Shell")',
@@ -314,7 +314,7 @@ def build_startup_launcher(script_path: Path, description: str, quote: Callable[
         # record) for Hermes to parse with the same rule as the record (_entry_generation).
         'gen = ""',
         f'If fso.FolderExists({generation}) Then',
-        '  gen = "=?"',  # a record that is a directory: damaged, as Hermes reads it
+        '  gen = "=?"',  # a record that is a directory: damaged, as Eva reads it
         f"ElseIf fso.FileExists({generation}) Then",
         "  On Error Resume Next",
         "  gen = Null",

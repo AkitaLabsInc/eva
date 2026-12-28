@@ -9,11 +9,11 @@ published with one no-replace rename (:func:`publish_new`), so a name taken mean
   and a second load proves none still would; a bot token answers on one machine at a time, and the
   computer it came from still runs it;
 - its scheduled jobs are paused (the transfer's ``_pause_store``), so a routine never runs twice;
-- its ``.env`` loses the host-owned names (Nous sign-in, Tool Gateway, Hermes' own switches,
+- its ``.env`` loses the host-owned names (Nous sign-in, Tool Gateway, Eva's own switches,
   ``messaging.host_env_key``): this machine provisions those itself;
 - a ``multiplex_profiles`` switch from a sender's default profile is dropped.
 
-Once published, the running gateway is asked to serve it now (as ``hermes profile create`` does);
+Once published, the running gateway is asked to serve it now (as ``eva profile create`` does);
 the gateway is never restarted. :func:`remove_profiles` is the undo: the safe profile delete, for
 exactly the names a transfer created.
 """
@@ -265,7 +265,7 @@ def publish_new(staging: Path, profile_dir: Path, exists_error: Callable[[], Exc
 def _own_chats(staged: Path, source: str, canon: str) -> None:
     """Stamp the copied chats with the agent's new name: a chat stays resumable only by the profile
     its ``profile_name`` names (or none), and the copy still names its source profile. The same rekey
-    ``hermes profile rename`` runs, on the staged copy's own store, which nothing serves yet.
+    ``eva profile rename`` runs, on the staged copy's own store, which nothing serves yet.
 
     Routing already under the new name's namespace is another source agent's (a multiplexed gateway
     records every agent it serves in one store: copying ``default`` as ``main`` finds the source's

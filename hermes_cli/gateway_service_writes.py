@@ -234,7 +234,7 @@ def refuse_unknown_unit_account(unit_path: Path) -> bool:
         return True
     print(f"✗ Not rewriting {unit_path}: its [Service] User= or DynamicUser= could not be read, so the "
           "account it runs as is "
-          f"unknown. Fix that line, or reinstall the unit for its account:\n  {prefix} hermes gateway install "
+          f"unknown. Fix that line, or reinstall the unit for its account:\n  {prefix} eva gateway install "
           f"--system --force --run-as-user {shlex.quote(named) if named else '<account>'}")
     return True
 

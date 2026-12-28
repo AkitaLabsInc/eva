@@ -146,7 +146,7 @@ describe('failureText', () => {
       '',
       '  Warnings (1 files skipped):',
       '  memories/MEMORY.md: [Errno 13] Permission denied',
-      'Running in Docker: start the gateway with hermes gateway run',
+      'Running in Docker: start the gateway with eva gateway run',
       'Import incomplete: 1 file(s) were not restored (see Warnings above). Fix the cause and re-run the import.'
     ]
 
@@ -161,7 +161,7 @@ describe('failureText', () => {
       "  _external/.honcho/config.json: left out because no memory provider installed when this import started declares this path",
       '',
       "Import incomplete: 2 file(s) were not restored (see Warnings above). This import installed memory provider plugin 'honcho'; running the same import again may restore 1 of them.",
-      '  hermes -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
+      '  eva -p default import --force --keep-host -- /cloud/backups/transfer-upload.zip',
       'Fix the cause for the other 1, then run the same import again; it may restore the 1 left out for now.'
     ]
 

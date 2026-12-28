@@ -98,7 +98,7 @@ def server_child_env(base_env: Mapping[str, str]) -> dict[str, str]:
     STATUS_HEAP_CORRUPTION during initialisation with one `*_API_KEY` present and loaded fine
     with only that variable removed (#116109, confirmed on a model-free libomp.dll probe).
     A name can hold one without looking like it (`AZURE_ANTHROPIC_KEY`, the `key_env` config.yaml
-    points a provider at), so the names Hermes itself reads a credential by go too, by the policy
+    points a provider at), so the names Eva itself reads a credential by go too, by the policy
     every other non-terminal child gets.
     Everything else (PATH, CUDA_*, HSA_*, OMP_*, TEMP, …) passes through untouched. Applied by
     the llama-server supervisor only: spawn_server is also the generic bounded-probe spawner

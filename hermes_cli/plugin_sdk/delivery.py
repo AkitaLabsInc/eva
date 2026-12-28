@@ -15,7 +15,7 @@ logger = logging.getLogger("hermes_cli.plugins")
 
 
 class UninspectableEvent(ValueError):
-    """Hermes could not build a hook's event, so the plugin never saw it. The text is the same on every
+    """Eva could not build a hook's event, so the plugin never saw it. The text is the same on every
     call, because repeated failures are logged once per message."""
 
 

@@ -108,7 +108,7 @@ def test_a_bare_pid_claim_keeps_the_hour_rule(tmp_path):
     lock = tmp_path / ".task.lock"
     gone = subprocess.Popen([sys.executable, "-c", "pass"])
     gone.wait(10)
-    lock.write_text(str(gone.pid))  # an older Hermes's claim: no start time to check the owner by
+    lock.write_text(str(gone.pid))  # an older Eva's claim: no start time to check the owner by
     assert claim_run(lock) is False
     _age(lock, CLAIM_STALE_SECONDS + 1)
     assert claim_run(lock) is True

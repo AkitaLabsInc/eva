@@ -10,7 +10,7 @@ teammate's owner through the same ``prompt.cancel`` a viewer's Stop uses. Only t
 may: the receipt records who sent it.
 
 The runner half (``run_fan_out``) is stdlib only: it runs as a background process whose stdout is
-the sender's completion notification, and each sub-runner boots Hermes itself.
+the sender's completion notification, and each sub-runner boots Eva itself.
 """
 
 from __future__ import annotations
@@ -132,7 +132,7 @@ def _start_combined(collected: list[dict], sender: Any) -> dict:
 
 def _runner_output(command: str) -> str:
     """How a sub-runner reports: the live lane (``--run-delivery query-file``) prints one JSON
-    payload; the relay waiter and the ``hermes peer dm`` transport print the reply as text."""
+    payload; the relay waiter and the ``eva peer dm`` transport print the reply as text."""
     from bots.dm_delivery import _runner_argv
 
     argv = shlex.split(command)

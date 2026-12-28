@@ -217,7 +217,7 @@ class FakeSecrets(_Guarded):
 
     def _require_writable(self, name: str) -> None:
         if not isinstance(name, str) or name.strip().upper() in _BLOCKED_SECRET_ENV_VARS:
-            raise ValueError(f"{name!r} is a reserved Hermes/runtime environment variable")
+            raise ValueError(f"{name!r} is a reserved Eva/runtime environment variable")
         self.get(name)
 
     def location(self) -> str:
@@ -773,7 +773,7 @@ class _Offline:
 class FakeServices:
     """Local profile and session with disposable storage. Supply external services explicitly.
 
-    Missing network, history, scheduler, inventory and routing operations raise instead of calling Hermes.
+    Missing network, history, scheduler, inventory and routing operations raise instead of calling Eva.
     Test code can examine the recorded posts, injected turns and model calls after an invocation.
     """
 
@@ -866,7 +866,7 @@ class FakeServices:
 
         def get_cli_prefix() -> str:
             self._check()
-            return "hermes" if profile == "default" else f"hermes -p {profile}"
+            return "hermes" if profile == "default" else f"eva -p {profile}"
 
         def get_process_role() -> ProcessRole:
             self._check()
@@ -908,7 +908,7 @@ class FakeServices:
     def data_dir(self) -> Path:
         """Temporary plugin-local data directory removed on ``dispose()``.
 
-        Like Hermes, this does not create it: call ``mkdir(parents=True, exist_ok=True)`` before writing.
+        Like Eva, this does not create it: call ``mkdir(parents=True, exist_ok=True)`` before writing.
         """
         self._check()
         return self._data_dir

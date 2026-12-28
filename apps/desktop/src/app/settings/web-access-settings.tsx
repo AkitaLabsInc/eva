@@ -33,14 +33,14 @@ import { SettingsCard, SettingsGroup, SettingsOverview, SettingsPageDescription 
 
 const RESTART_POLL_MS = 1500
 const RESTART_TIMEOUT_MS = 90_000
-// `hermes config set webapp.*` and a gateway restarted elsewhere change the status behind the pane's
+// `eva config set webapp.*` and a gateway restarted elsewhere change the status behind the pane's
 // back: re-read it when the window regains focus or comes back into view, and on a slow poll while
 // it is visible (react-query pauses the interval in the background).
 const STATUS_POLL_MS = 10_000
 // While a Start builds and registers, the status names its step: read it often enough to follow.
 const START_PROGRESS_POLL_MS = 1000
 // Hermes has one owner: why a sign-in that admits several accounts warrants a warning, and what to do instead.
-const ONE_OWNER_DOCS_URL = 'https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard#one-owner-per-hermes'
+const ONE_OWNER_DOCS_URL = 'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/web-dashboard.md#authentication-gated-mode'
 
 /**
  * The config says what the gateway serves from its next start; the gateway says what it serves now.
@@ -528,7 +528,7 @@ function pillLabel(phase: Phase, busy: Busy, w: WebAccessTranslations): string {
 
 function describe(phase: Phase, status: WebAccessStatus, w: WebAccessTranslations): string {
   const descriptions: Record<Phase, string> = {
-    off: status.password_configured ? w.notRunningDetail : 'Set a password on this host with hermes webapp password.',
+    off: status.password_configured ? w.notRunningDetail : 'Set a password on this host with eva webapp password.',
     pendingOff: w.pendingOff,
     pendingOn: w.pendingOn,
     serving: status.mode === 'public' ? w.runningPublic : status.mode === 'local' ? w.runningLocal : w.runningLan,

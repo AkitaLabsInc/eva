@@ -7,7 +7,7 @@
  * ACTIVE gateway's own, so on the usual setup the local default vanished
  * while the remote one stayed.
  *
- * Real app, real local backend, real second `hermes serve` registered as a
+ * Real app, real local backend, real second `eva serve` registered as a
  * remote connection; checked from both sides of a switch.
  */
 
@@ -104,7 +104,7 @@ test("the condensed fleet menu lists the active gateway's default on both sides 
     await waitForInteractive(app, page)
 
     await test.step('on This device: its default is listed beside the remote one', async () => {
-      const menu = await expectActiveDefault(page, 'Hermes')
+      const menu = await expectActiveDefault(page, 'Eva')
       await expect(menu.getByRole('menuitemradio', { name: LOCAL_NAMED[0], exact: true })).toBeVisible()
       const remoteDefault = menu
         .locator(`[data-slot="profile-dropdown-gateway"][data-connection-id="${REMOTE_ID}"]`)

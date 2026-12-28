@@ -1,4 +1,4 @@
-"""Gemini Live voice chat mode: full-duplex voice frontend that delegates to Hermes.
+"""Gemini Live voice chat mode: full-duplex voice frontend that delegates to Eva.
 
 ``voice.voice_chat_mode: gemini-live`` uses Google's Gemini Live API over a constrained
 WebSocket (``BidiGenerateContentConstrained``) authenticated by a single-use ephemeral token
@@ -12,7 +12,7 @@ Division of labour:
   inside ``bidiGenerateContentSetup``, and returns only the short-lived token + WebSocket URL;
 * the desktop renderer streams mic/speaker audio directly to Gemini Live and handles the
   client delegation tool calls (``ask_hermes``, ``steer_hermes``, ``cancel_hermes``) against
-  the active Hermes session on surface ``voice-live``.
+  the active Eva session on surface ``voice-live``.
 """
 
 from __future__ import annotations
@@ -61,7 +61,7 @@ WS_URL = (
     "google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained"
 )
 
-# The Gemini keys the Desktop Keys page and ``hermes setup`` manage (OPTIONAL_ENV_VARS).
+# The Gemini keys the Desktop Keys page and ``eva setup`` manage (OPTIONAL_ENV_VARS).
 KEY_ENV_NAMES = ("GEMINI_API_KEY", "GOOGLE_API_KEY")
 # Read last and never advertised: it was never settable from the Desktop, and a voice-only copy of
 # the Gemini key only diverges from the one Gemini chat/TTS use. Kept so a hand-written .env works.

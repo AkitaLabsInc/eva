@@ -110,7 +110,7 @@ def test_a_host_isolated_home_is_told_what_the_catalog_plugins_lose(tmp_path, mo
     meet = next(line for line in said if "Google Meet" in line)
     if isolation == "host":
         assert "msgraph_webhook" in teams and "set plugins.isolation: in_process" in teams
-        assert "`hermes meet` is not available" in meet and "set plugins.isolation: in_process" in meet
+        assert "`eva meet` is not available" in meet and "set plugins.isolation: in_process" in meet
     else:
         assert "plugins.isolation" not in teams + meet
 

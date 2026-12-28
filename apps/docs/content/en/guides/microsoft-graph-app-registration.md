@@ -29,7 +29,7 @@ You need **tenant admin rights** (or an admin to grant consent on your behalf) t
 2. Navigate to **Identity → Applications → App registrations**.
 3. Click **New registration**.
 4. Fill in:
-   - **Name:** `Hermes Teams Meeting Pipeline` (or any name you'll recognize).
+   - **Name:** `Eva Teams Meeting Pipeline` (or any name you'll recognize).
    - **Supported account types:** *Accounts in this organizational directory only (Single tenant)*.
    - **Redirect URI:** leave blank — app-only auth does not need one.
 5. Click **Register**.
@@ -95,11 +95,11 @@ Microsoft provides **Application Access Policies** for Teams exactly for this. T
 From an admin PowerShell with the MicrosoftTeams module installed and connected (`Connect-MicrosoftTeams`):
 
 ```powershell
-# Create a policy scoped to the Hermes app
+# Create a policy scoped to the Eva app
 New-CsApplicationAccessPolicy `
   -Identity "Hermes-Meeting-Pipeline-Policy" `
   -AppIds "<MSGRAPH_CLIENT_ID>" `
-  -Description "Restrict Hermes meeting pipeline to allow-listed users"
+  -Description "Restrict Eva meeting pipeline to allow-listed users"
 
 # Grant the policy to specific users whose meetings the pipeline may read
 Grant-CsApplicationAccessPolicy `
@@ -140,8 +140,8 @@ chmod 600 ~/.hermes/.env
 The Graph auth smoke-test ships with the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin. Install it, then force a token acquisition:
 
 ```bash
-hermes plugins install teams-pipeline --enable
-hermes teams-pipeline token-health --force-refresh
+eva plugins install teams-pipeline --enable
+eva teams-pipeline token-health --force-refresh
 ```
 
 A successful run prints a JSON health payload with `last_refresh_succeeded: true`, an `access_token_length`, and `expires_in_seconds` near 3600. On failure `last_refresh_succeeded` is `false` and `refresh_error` carries the Azure error code — the most common are:
@@ -159,7 +159,7 @@ Azure client secrets have a hard expiry. Before yours expires:
 
 1. Create a second client secret in step 2 without deleting the first one.
 2. Update `MSGRAPH_CLIENT_SECRET` in `~/.hermes/.env` with the new value.
-3. Restart the gateway so the new secret is picked up: `hermes gateway restart`.
+3. Restart the gateway so the new secret is picked up: `eva gateway restart`.
 4. Verify with the smoke test above.
 5. Delete the old secret from the Azure portal.
 

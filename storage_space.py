@@ -1,8 +1,8 @@
 """Whether the disk has room, and the emergency reserve that keeps a full disk recoverable.
 
-On a full disk Hermes cannot write a session row, a log line or a lock file, so it cannot start, say
+On a full disk Eva cannot write a session row, a log line or a lock file, so it cannot start, say
 why, or run the command that would free space. While there is room the gateway keeps one file of
-real bytes in the Hermes root. Deleting a file still works on a full disk, so releasing the reserve
+real bytes in the Eva root. Deleting a file still works on a full disk, so releasing the reserve
 gives back enough room to start, record what happened and clean up.
 
 Stdlib and ``hermes_constants`` only: every command runs ``release_reserve_if_full`` before anything else.

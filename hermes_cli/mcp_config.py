@@ -1,4 +1,4 @@
-"""MCP Server Management CLI — ``hermes mcp`` subcommand."""
+"""MCP Server Management CLI — ``eva mcp`` subcommand."""
 
 import asyncio
 import contextlib
@@ -934,10 +934,10 @@ def _choose_tools(name: str, tools: list[tuple[str, str]], server_config: dict[s
 
 
 def _add_probe_timeout(server_config: dict) -> Optional[float]:
-    """Connect bound for the probe ``hermes mcp add`` runs; None keeps the server's connect_timeout.
+    """Connect bound for the probe ``eva mcp add`` runs; None keeps the server's connect_timeout.
 
     An OAuth server's first connect IS the browser sign-in: the probe waits on the callback while the user
-    reads and approves the consent page. It gets the ``hermes mcp login`` window (login_connect_timeout:
+    reads and approves the consent page. It gets the ``eva mcp login`` window (login_connect_timeout:
     oauth.timeout + exchange headroom), not the 30 s connect_timeout default, which closed the loopback
     listener under people still on the consent page — the provider's redirect then hit
     ERR_CONNECTION_REFUSED, the code was lost, and "Save config anyway?" defaulted to No (#49759).
@@ -991,9 +991,9 @@ def cmd_mcp_add(args):
     if not url and not command:
         _error("Must specify --url <endpoint>, --command <cmd>, or --preset <name>")
         _info("Examples:")
-        _info('  hermes mcp add ink --url "https://mcp.ml.ink/mcp"')
-        _info('  hermes mcp add github --command npx --args @modelcontextprotocol/server-github')
-        _info('  hermes mcp add myserver --preset mypreset')
+        _info('  eva mcp add ink --url "https://mcp.ml.ink/mcp"')
+        _info('  eva mcp add github --command npx --args @modelcontextprotocol/server-github')
+        _info('  eva mcp add myserver --preset mypreset')
         return
 
     fresh = name not in _get_mcp_servers()
@@ -1036,7 +1036,7 @@ def cmd_mcp_add(args):
             saved = _save_mcp_server(name, server_config)
             if saved:
                 _success(f"Saved '{name}' to config (disabled)")
-                _info("Fix the issue, then: hermes mcp test " + name)
+                _info("Fix the issue, then: eva mcp test " + name)
         _record(saved, probe_failure_class(exc))
         return
 
@@ -1109,8 +1109,8 @@ def cmd_mcp_list(args=None):
         _info("No MCP servers configured.")
         print()
         _info("Add one with:")
-        _info('  hermes mcp add <name> --url <endpoint>')
-        _info('  hermes mcp add <name> --command <cmd> --args <args...>')
+        _info('  eva mcp add <name> --url <endpoint>')
+        _info('  eva mcp add <name> --command <cmd> --args <args...>')
         print()
         return
 
@@ -1151,7 +1151,7 @@ def cmd_mcp_list(args=None):
         status = color("✓ enabled", Colors.GREEN) if enabled else color("✗ disabled", Colors.DIM)
         if not enabled and mcp_server_enabled({k: v for k, v in cfg.items() if k != "disabled"}):
             escaped = str(name).replace(".", "\\.")
-            status += color(f" (legacy `disabled` key; `hermes config set mcp_servers.{escaped}.enabled true` "
+            status += color(f" (legacy `disabled` key; `eva config set mcp_servers.{escaped}.enabled true` "
                             "clears it)", Colors.DIM)
         print(f"  {name:<16} {transport:<30} {tools_str:<12} {status}")
     print()
@@ -1195,13 +1195,13 @@ def _probe_failure_next_step(name: str, exc: BaseException) -> str:
     from tools.mcp.errors import NodeAbiMismatchError
     root = _unwrap_exception_group(exc)
     if _is_auth_error(root) or getattr(getattr(root, "response", None), "status_code", None) in (401, 403):
-        return f"The server rejected the sign-in. Run: hermes mcp login {name}"
+        return f"The server rejected the sign-in. Run: eva mcp login {name}"
     if isinstance(root, NodeAbiMismatchError):
-        return f"After rebuilding it under Hermes's Node as above, run: hermes mcp test {name}"
+        return f"After rebuilding it under Eva's Node as above, run: eva mcp test {name}"
     if "missing executable" in _format_connect_error(exc):
         return (f"Install that command, or set mcp_servers.{name}.command in {display_hermes_home()}/config.yaml "
                 "to its full path.")
-    return f"Check the server is running and the URL/command in its config, then run: hermes mcp test {name}"
+    return f"Check the server is running and the URL/command in its config, then run: eva mcp test {name}"
 
 
 def cmd_mcp_test(args):
@@ -1281,11 +1281,11 @@ def _reauth_oauth_server(
     if server_config.get("auth") != "oauth":
         if server_config.get("headers") or server_config.get("auth"):
             _error(f"Server '{name}' is not configured for OAuth (auth={server_config.get('auth')})")
-            _info("Use `hermes mcp remove` + `hermes mcp add` to reconfigure auth.")
+            _info("Use `eva mcp remove` + `eva mcp add` to reconfigure auth.")
             return False
         if _app_published_token(name):
             _error(f"Server '{name}' gets its access token from its app at connect time — not an OAuth server")
-            _info("Restart the app (or reconnect it in Hermes) to refresh that token.")
+            _info("Restart the app (or reconnect it in Eva) to refresh that token.")
             return False
         adopt_oauth = True
         server_config = {**server_config, "auth": "oauth"}
@@ -1340,7 +1340,7 @@ def _reauth_oauth_server(
             ):
                 print(color(f"    {line}", Colors.DIM))
             print()
-            _info("Then re-run `hermes mcp login " + name + "`.")
+            _info("Then re-run `eva mcp login " + name + "`.")
             return False
         if tools:
             _success(f"Authenticated — {len(tools)} tool(s) available")
@@ -1403,7 +1403,7 @@ def cmd_mcp_reauth(args):
         return
     if not name:
         _error("Specify a server name, or use --all to re-auth every OAuth server.")
-        _info("Usage: hermes mcp reauth <name>   |   hermes mcp reauth --all")
+        _info("Usage: eva mcp reauth <name>   |   eva mcp reauth --all")
         return
     cfg = _lookup_server(name, servers)
     if cfg is not None:
@@ -1445,7 +1445,7 @@ def cmd_mcp_configure(args):
     """Reconfigure which tools are enabled for an existing MCP server."""
     import sys as _sys
     if not _sys.stdin.isatty():
-        print("Error: 'hermes mcp configure' requires an interactive terminal.", file=_sys.stderr)
+        print("Error: 'eva mcp configure' requires an interactive terminal.", file=_sys.stderr)
         _sys.exit(1)
     name = args.name
     cfg = _lookup_server(name, _get_mcp_servers(), "Available")
@@ -1608,16 +1608,16 @@ def cmd_mcp_disable(args):
 
 
 _MCP_USAGE = (
-    "hermes mcp                                    Open interactive MCP server picker",
-    "hermes mcp add <name> <url>                   Add an HTTP server (--auth oauth for OAuth)",
-    "hermes mcp add <name> -- <cmd> [args...]      Add a stdio server",
-    "hermes mcp list [--json]                      List configured servers",
-    "hermes mcp get <name> [--json] [--probe]      Inspect or probe a server",
-    "hermes mcp enable|disable <name>              Enable or disable a server (config or plugin)",
-    "hermes mcp remove <name>                      Remove a server",
-    "hermes mcp login <name> | --all               Authenticate OAuth server(s)",
-    "hermes mcp logout <name> | --all              Clear stored OAuth tokens",
-    "hermes mcp configure <name>                   Toggle tools",
+    "eva mcp                                    Open interactive MCP server picker",
+    "eva mcp add <name> <url>                   Add an HTTP server (--auth oauth for OAuth)",
+    "eva mcp add <name> -- <cmd> [args...]      Add a stdio server",
+    "eva mcp list [--json]                      List configured servers",
+    "eva mcp get <name> [--json] [--probe]      Inspect or probe a server",
+    "eva mcp enable|disable <name>              Enable or disable a server (config or plugin)",
+    "eva mcp remove <name>                      Remove a server",
+    "eva mcp login <name> | --all               Authenticate OAuth server(s)",
+    "eva mcp logout <name> | --all              Clear stored OAuth tokens",
+    "eva mcp configure <name>                   Toggle tools",
 )
 
 
@@ -1629,7 +1629,7 @@ def _print_mcp_usage():
 
 
 def mcp_command(args):
-    """Main dispatcher for ``hermes mcp`` subcommands."""
+    """Main dispatcher for ``eva mcp`` subcommands."""
     action = getattr(args, "mcp_action", None)
     if action == "login" and getattr(args, "all", False):
         return cmd_mcp_reauth(args)

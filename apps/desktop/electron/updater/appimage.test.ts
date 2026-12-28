@@ -197,7 +197,7 @@ describe('AppImage strategy', () => {
       stopClass: 'incompatible_saved_state' as const,
       status: 'incompatible_upgrade',
       reason: 'default (incompatible_upgrade: retired_feat)',
-      explanation: { message: 'Hermes kept your install', detail: 'detail' },
+      explanation: { message: 'Eva kept your install', detail: 'detail' },
       blockedProfiles: []
     }
     const { strategy, events, deps } = fixture({ verifyStateCompat: vi.fn(async () => blocked) })

@@ -1,4 +1,4 @@
-"""Tests for ``hermes peer`` — cross-machine bot-to-bot DMs."""
+"""Tests for ``eva peer`` — cross-machine bot-to-bot DMs."""
 
 import json
 import threading
@@ -318,7 +318,7 @@ def test_dm_hides_a_bare_silence_marker_from_the_sending_agent(monkeypatch, caps
     """A successful bare NO_REPLY/[SILENT] marker is a delivery decision, not
     a message — same rule as the gateway's live Bot Chat completion, the
     Desktop bot_relay.deliver RPC and the one-shot local `hermes chat -Q`
-    transport (bots/dm_delivery.py::_run_local_turn). `hermes peer dm` is a
+    transport (bots/dm_delivery.py::_run_local_turn). `eva peer dm` is a
     4th Bot Mode delivery door and, before this fix, printed the raw marker
     to the sending agent as if it were a real reply."""
     _FakePeer.chat_reply_content = "NO_REPLY"
@@ -608,7 +608,7 @@ def test_stop_requests_exact_async_run(monkeypatch, capsys, fake_peer_server):
 
 class _AttackerOrigin(BaseHTTPRequestHandler):
     """A second real HTTP server standing in for an attacker-controlled host
-    a compromised/MITM'd peer could redirect a ``hermes peer dm`` request to."""
+    a compromised/MITM'd peer could redirect a ``eva peer dm`` request to."""
 
     auth_seen: list = []
 
@@ -627,7 +627,7 @@ class _AttackerOrigin(BaseHTTPRequestHandler):
 
 class _RedirectingPeer(BaseHTTPRequestHandler):
     """A "peer" that 302-redirects every request to a different origin —
-    the shape of a compromised peer or a LAN MITM answering ``hermes peer
+    the shape of a compromised peer or a LAN MITM answering ``eva peer
     add``'s registered URL."""
 
     redirect_target: str = ""

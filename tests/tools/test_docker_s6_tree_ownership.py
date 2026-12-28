@@ -162,7 +162,7 @@ def test_static_supervise_trees_stay_root_owned(tmp_path: Path) -> None:
 
     assert proc.returncode == 0, proc.stderr
     chowns = _calls(log, "chown")
-    assert chowns, "static services were not made reachable for the hermes group"
+    assert chowns, "static services were not made reachable for the eva group"
     for args in chowns:
         owner = next(a for a in args if not a.startswith("-"))
         assert owner.split(":")[0] == "root", args
@@ -170,7 +170,7 @@ def test_static_supervise_trees_stay_root_owned(tmp_path: Path) -> None:
 
     sup = svc_root / "dashboard" / "supervise"
     assert _mode(sup) & 0o002 == 0 and _mode(sup) & 0o020 == 0  # nobody but root may create entries
-    assert _mode(sup / "control") & 0o020  # hermes group can s6-svc
+    assert _mode(sup / "control") & 0o020  # eva group can s6-svc
     assert _mode(sup / "status") & 0o040 and _mode(sup / "lock") & 0o040  # and s6-svstat
     assert _mode(svc_root / "dashboard" / "event") == 0o700  # event fifodir untouched
     assert _mode(svc_root / "s6rc-oneshot-runner" / "supervise") == 0o700

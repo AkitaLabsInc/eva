@@ -5,7 +5,7 @@
 [project]
 name = "hermes-agent"
 version = "1.0.6"
-description = "The self-improving AI agent — creates skills from experience, improves them during use, and runs anywhere"
+description = "Eva, a self-hosted AI agent for Linux, FreeBSD and NetBSD"
 readme = "README.md"
 # 3.14 is the newest python we know we have wheels for.
 # we *only* support 3.14, BUT we need to allow old hermes installs on <3.14
@@ -14,6 +14,7 @@ readme = "README.md"
 # See tests/compat/README.md for the updater contract this keeps.
 requires-python = ">=3.11,<3.15"
 authors = [{ name = "Nous Research" }]
+maintainers = [{ name = "Eva contributors" }]
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
@@ -613,7 +614,14 @@ test = [
 requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
+[project.urls]
+Homepage = "https://github.com/sh4un-dot-com/hermes-agent"
+Documentation = "https://github.com/sh4un-dot-com/hermes-agent/tree/main/apps/docs/content/en"
+
 [project.scripts]
+eva = "hermes_cli.main:main"
+eva-acp = "acp_adapter.entry:main"
+# Keep the old entry points for installed clients and service definitions.
 hermes = "hermes_cli.main:main"
 hermes-agent = "agent.legacy_cli:main"
 hermes-acp = "acp_adapter.entry:main"

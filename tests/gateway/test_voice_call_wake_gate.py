@@ -72,7 +72,7 @@ def test_crowded_room_ignores_a_hand_off_nobody_addressed():
 
 
 def test_wake_name_bot_name_or_a_one_person_call_lets_the_hand_off_through():
-    for humans, utterance in ((2, "Hermes, what's the weather like"), (2, "what's the weather like, Athena"),
+    for humans, utterance in ((2, "Eva, what's the weather like"), (2, "what's the weather like, Athena"),
                               (1, "what's the weather like")):
         fired, session, calls = _call(humans, utterance)
         assert fired == [("ask_hermes", "c1", "check the weather")]
@@ -91,7 +91,7 @@ class _Loop:
 
 
 def test_a_new_utterance_is_never_judged_by_the_previous_ones_wake_decision():
-    fired, session, calls = _call(2, "Hermes, what's the weather like")  # A: addressed, its ask ran
+    fired, session, calls = _call(2, "Eva, what's the weather like")  # A: addressed, its ask ran
     calls._on_speech_started(GUILD, _Loop())  # B starts: a side conversation
     calls._on_speech_stopped(GUILD, "item_2")
     calls._gate_function_call(GUILD, "ask_hermes", "c2", json.dumps({"request": "book it"}), loop=_Loop())
@@ -216,7 +216,7 @@ def test_one_speakers_late_wake_name_never_releases_another_speakers_hand_off():
         calls._on_speech_started(GUILD, _Loop())
         calls._on_speech_stopped(GUILD, f"item_{user}")
     calls._gate_function_call(GUILD, "ask_hermes", "c-bob", json.dumps({"request": "check the build"}), loop=_Loop())
-    asyncio.run(calls._on_transcript(GUILD, "Hermes, hello", "item_1001"))
+    asyncio.run(calls._on_transcript(GUILD, "Eva, hello", "item_1001"))
     assert fired == []  # Alice's wake name is Alice's, not a pass for Bob's request
     assert session.cancelled == 0  # nor does it cut the reply in flight
     asyncio.run(calls._on_transcript(GUILD, "check the build", "item_2002"))

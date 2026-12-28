@@ -92,7 +92,7 @@ function requireEmptyHermesHome(home: string): void {
   }
   const entries = fs.readdirSync(home)
   if (entries.length > 0) {
-    throw new Error(`Predicted Hermes home ${home} is not empty (${entries.length} entries); refusing to seed an existing profile`)
+    throw new Error(`Predicted Eva home ${home} is not empty (${entries.length} entries); refusing to seed an existing profile`)
   }
 }
 
@@ -105,7 +105,7 @@ export function admitPredictedHermesHome(home: string, phase: SmokeOptions['phas
     return
   }
   if (!runHomes.some((runHome: string): boolean => path.relative(runHome, home) === '')) {
-    throw new Error(`Predicted Hermes home ${home} is not one of this run's homes (${runHomes.join(', ')}); refusing to seed it after the update`)
+    throw new Error(`Predicted Eva home ${home} is not one of this run's homes (${runHomes.join(', ')}); refusing to seed it after the update`)
   }
 }
 
@@ -310,7 +310,7 @@ function assertResolvedIdentity(identity: ChatIdentity, options: SmokeOptions, p
   // (possibly real, pre-existing) profile.
   if (predictedHome) {
     if (!identity.hermesHome || fs.realpathSync(identity.hermesHome) !== fs.realpathSync(predictedHome)) {
-      throw new Error(`Desktop resolved Hermes home ${identity.hermesHome ?? '(unreported)'} instead of the predicted ${predictedHome}`)
+      throw new Error(`Desktop resolved Eva home ${identity.hermesHome ?? '(unreported)'} instead of the predicted ${predictedHome}`)
     }
   }
 }
@@ -459,7 +459,7 @@ export async function runInstalledDesktopSmoke(
     })(), readyDeadlineMs, (): string => stage)
     assertResolvedIdentity(identity, options, predictedHome)
     // The ordinary host-attach path may reuse the updater's relaunched app's
-    // backend, and `hermes gateway ensure` attaches to (or starts, detached) the
+    // backend, and `eva gateway ensure` attaches to (or starts, detached) the
     // canonical gateway. Observe the ledger and gateway_state.json the app's home
     // resolves to (its machine root), not an arbitrary listener, and retain the
     // OS listener + installed-tree proof below.

@@ -88,18 +88,18 @@ class TestDoctorPlatformHints:
         hint = doctor_platform._sqlite_upgrade_hint()
 
         assert "docker pull nousresearch/hermes-agent:latest" in hint
-        assert "hermes update" not in hint
+        assert "eva update" not in hint
 
 
     def test_sqlite_upgrade_hint_apt_stamp_names_termux_external_update(self):
         # The "apt" install method is Termux APT by contract (config.py
         # _UPDATE_COMMAND_BY_METHOD). Deployment kinds are first-class: doctor
         # reports the correct external update command instead of routing an
-        # out-of-place method through the in-place `hermes update` path.
+        # out-of-place method through the in-place `eva update` path.
         hint = doctor_platform._sqlite_upgrade_hint("apt")
 
         assert "run `pkg upgrade hermes-agent`" in hint
-        assert "hermes update" not in hint
+        assert "eva update" not in hint
 
     def test_sqlite_upgrade_hint_preserves_nix_guidance_as_prose(self):
         from hermes_cli.config import recommended_update_command_for_method
@@ -109,7 +109,7 @@ class TestDoctorPlatformHints:
 
         assert guidance in hint
         assert f"run `{guidance}`" not in hint
-        assert "hermes update" not in hint
+        assert "eva update" not in hint
 
 
 class TestDoctorToolAvailabilitySummary:
@@ -144,9 +144,9 @@ class TestDoctorToolAvailabilitySummary:
         out = buf.getvalue()
 
         image_line = next(line for line in out.splitlines() if "image_gen" in line)
-        assert "hermes tools" in image_line and "system dependency" not in image_line and "unavailable" in image_line
+        assert "eva tools" in image_line and "system dependency" not in image_line and "unavailable" in image_line
         assert "system dependency not met" in next(line for line in out.splitlines() if "homeassistant" in line)
-        assert any("hermes setup" in issue for issue in f.issues)
+        assert any("eva setup" in issue for issue in f.issues)
 
     def test_web_capability_rows_warn_when_selected_provider_not_ready(self, monkeypatch):
         """#78412: selected firecrawl with is_available=False must warn."""
@@ -192,7 +192,7 @@ class TestDoctorToolAvailabilitySummary:
 
 
 class TestDoctorEnvFileEncoding:
-    """Regression for #18637 (bug 3): `hermes doctor` crashed on Windows
+    """Regression for #18637 (bug 3): `eva doctor` crashed on Windows
     Chinese locale (GBK) because `.env` was read with Path.read_text(encoding="utf-8") which
     defaults to the system locale encoding, not UTF-8."""
 
@@ -380,7 +380,7 @@ def test_doctor_reads_the_default_home_under_any_spelling_the_same_way(monkeypat
 
 
 def _vercel_doctor_output(monkeypatch, default_cfg, profile_cfg, dotenv, env, mark=None):
-    """``hermes doctor`` output with the Vercel backend selected; ``mark(root, home)`` runs after the
+    """``eva doctor`` output with the Vercel backend selected; ``mark(root, home)`` runs after the
     profile is written."""
     monkeypatch.setenv("TERMINAL_ENV", "vercel_sandbox")
     for name in ("VERCEL_OIDC_TOKEN", *_VERCEL_TRIPLE, "GATEWAY_MULTIPLEX_PROFILES"):
@@ -908,7 +908,7 @@ def test_doctor_fix_does_not_claim_success_without_published_binary(monkeypatch,
     out = buf.getvalue()
 
     assert "Chromium not installed" in out
-    assert "hermes pm install chromium" in out
+    assert "eva pm install chromium" in out
 
 
 def test_doctor_fix_reports_pm_install_failure(monkeypatch, tmp_path):
@@ -952,7 +952,7 @@ def test_missing_chromium_is_info_when_config_needs_none(monkeypatch, tmp_path, 
     out = buf.getvalue()
 
     assert "not needed" in out and reason in out
-    assert "hermes pm install chromium" not in out
+    assert "eva pm install chromium" not in out
 
 
 def test_run_doctor_kimi_cn_env_is_detected_and_probe_is_null_safe(monkeypatch, tmp_path):
@@ -1505,7 +1505,7 @@ def test_run_doctor_warns_when_lightpanda_binary_missing(monkeypatch, tmp_path):
 
     monkeypatch.setattr("browser.lightpanda.using_lightpanda_engine", lambda: True, raising=False)
     monkeypatch.setattr("browser.lightpanda.lightpanda_engine_status",
-                        lambda: (True, "Hermes spawns `lightpanda serve`"), raising=False)
+                        lambda: (True, "Eva spawns `lightpanda serve`"), raising=False)
     monkeypatch.setattr("browser.lightpanda.find_lightpanda_binary", lambda: None)
     out = helper._run_doctor_and_capture(monkeypatch, tmp_path)
     assert "Lightpanda selected but binary not found" in out
@@ -1569,7 +1569,7 @@ class TestMacOSTCCGrants:
         doctor_platform.check_macos_tcc_grants()
         out = capsys.readouterr().out
         assert "TCC grants will reset after every update" in out
-        assert "hermes update" in out
+        assert "eva update" in out
         assert "signing identity is stable" not in out
 
     def test_identifier_dr_is_stable_with_upgrade_hint_and_repair_info(self, monkeypatch, capsys, tmp_path):
@@ -1787,7 +1787,7 @@ def test_env_check_reports_a_credential_exactly_where_a_turn_finds_one(
 ):
     """The credential row substring-scanned the .env text: commented template keys passed it, while
     a key in config.yaml or an OAuth login was reported missing and sent to 'hermes setup'. The
-    row asks the runtime's resolution, so a key for any registry provider, a `hermes auth add`
+    row asks the runtime's resolution, so a key for any registry provider, a `eva auth add`
     pool key and a keyless local endpoint all count, and another provider's key does not."""
     import json
     from hermes_cli import auth as auth_mod
@@ -1804,7 +1804,7 @@ def test_env_check_reports_a_credential_exactly_where_a_turn_finds_one(
     monkeypatch.setenv("HERMES_HOME", str(home))
     for name in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL", "XAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
         monkeypatch.delenv(name, raising=False)
-    for line in env_text.splitlines():  # `hermes doctor` loads the .env into the process at import
+    for line in env_text.splitlines():  # `eva doctor` loads the .env into the process at import
         if line and not line.startswith("#"):
             monkeypatch.setenv(*line.split("=", 1))
     monkeypatch.setattr(doctor_mod, "HERMES_HOME", home)
@@ -1816,4 +1816,4 @@ def test_env_check_reports_a_credential_exactly_where_a_turn_finds_one(
         finding = doctor_config._check_env_file(False)
 
     assert ("API key or custom endpoint configured" in buf.getvalue()) is configured
-    assert ("Run 'hermes setup' to configure API keys" in finding.issues) is not configured
+    assert ("Run 'eva setup' to configure API keys" in finding.issues) is not configured

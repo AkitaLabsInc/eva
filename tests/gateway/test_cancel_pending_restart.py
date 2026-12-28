@@ -130,7 +130,7 @@ async def test_store_cancel_undoes_only_its_own_pause_when_the_reply_is_lost(tmp
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr(update_lock, "update_marker_path", lambda: tmp_path / "marker")
-    monkeypatch.setattr(release, "package_full_name", lambda *args: "Hermes")
+    monkeypatch.setattr(release, "package_full_name", lambda *args: "Eva")
     monkeypatch.setattr(release, "_wait_for_release", lambda *args: [{"pid": os.getpid()}])
     monkeypatch.setattr(hermes_cli.gateway, "find_profile_gateway_processes",
                         lambda: [SimpleNamespace(pid=os.getpid(), profile="default", path=tmp_path)])

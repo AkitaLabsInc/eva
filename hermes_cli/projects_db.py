@@ -23,7 +23,7 @@ from hermes_constants import get_hermes_home, profile_layout_name, profile_layou
 
 
 def shared_projects_root(home: Path | str | None = None) -> tuple[Path, str]:
-    """``(host_root, profile_name)`` for *home* (the current Hermes home by default).
+    """``(host_root, profile_name)`` for *home* (the current Eva home by default).
 
     A profile home is ``<root>/profiles/<name>``; every profile on that host shares
     ``<root>/projects.db``. A plain home (the default profile, a standalone test home, or a
@@ -70,7 +70,7 @@ def _backfill_legacy_rows(conn: sqlite3.Connection) -> None:
     """Attach every pre-sharing project to ``default`` and seed its active pointer.
 
     Idempotent and additive: rows that already name an agent are never touched. Runs on every
-    open so a database written by an older Hermes (or a racing migrator) still converges.
+    open so a database written by an older Eva (or a racing migrator) still converges.
     """
     unattached = conn.execute(
         "SELECT 1 FROM projects p WHERE NOT EXISTS "
@@ -907,7 +907,7 @@ def _read_agent_projects(source: Path, keep_ids: bool):
 
     from hermes_cli.backup import _snapshot_db
 
-    def snapshot_of(db: Path, target: Path) -> None:  # ``hermes backup``'s deadline-bounded copy
+    def snapshot_of(db: Path, target: Path) -> None:  # ``eva backup``'s deadline-bounded copy
         if not _snapshot_db(db, target):
             raise OSError(f"Could not take a consistent copy of {db}")
 

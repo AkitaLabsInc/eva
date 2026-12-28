@@ -4,7 +4,7 @@ Runs at gateway start + the periodic tick when
 ``plugins.auto_update_check_hours`` (default 24, 0 disables) says it's
 due, writes a plugin-check receipt (pm.receipt, kind 'plugin-check'),
 and logs ONE actionable line when updates exist. ``plugins.auto_apply``
-(default on; ``hermes plugins auto-update off`` opts out) then applies
+(default on; ``eva plugins auto-update off`` opts out) then applies
 catalog and tracked git updates through cmd_update's scan/consent
 pipeline; anything that needs a decision is skipped and surfaced, and
 the user is told once what was updated or needs review.
@@ -208,7 +208,7 @@ def run_scheduled_check(
 def _auto_apply(updates: list, checked_installs: dict, apply_updates_fn: Callable[[str], Optional[bool]], log,
                 plugins_dir: Optional[Path] = None) -> list[dict]:
     """Apply each update row the tick may move; one ``{name, status, detail, current, latest}`` per row.
-    ``status`` is ``updated`` / ``current`` / ``held`` (left where the user or the running Hermes keeps it)
+    ``status`` is ``updated`` / ``current`` / ``held`` (left where the user or the running Eva keeps it)
     / ``needs_review`` (a widened plugin, new dependencies or a caution scan: never decided on the
     user's behalf) / ``failed``. A pending review is one line naming the command that walks it, no
     traceback every tick; other refusals are one line too."""
@@ -242,7 +242,7 @@ def _auto_apply(updates: list, checked_installs: dict, apply_updates_fn: Callabl
             log.info("plugin %s not auto-updated: %s", r.name, exc)
             outcomes.append({**row, "status": "held", "detail": str(exc)})
         except RepinConsentRequired as exc:
-            log.info("plugin %s has an update that needs your review: run `hermes plugins update %s`",
+            log.info("plugin %s has an update that needs your review: run `eva plugins update %s`",
                      r.name, r.name)
             outcomes.append({**row, "status": "needs_review", "detail": str(exc)})
         except PluginOperationError as exc:
@@ -277,7 +277,7 @@ def _notice_lines(outcomes: list[dict], already_told: dict) -> list[tuple[Option
         names = ", ".join(f"{o['name']} ({_short(o['current'])} → {_short(o['latest'])})"
                           if o["current"] and o["latest"] else o["name"] for o in updated)
         lines.append((None, f"✓ Plugins updated automatically: {names}. "
-                            "Turn this off with `hermes plugins auto-update off`."))
+                            "Turn this off with `eva plugins auto-update off`."))
     for o in pending:
         lines.append((o, _TOLD_ONCE[o["status"]].format(name=o["name"], detail=_clip(o["detail"]))))
     return lines
@@ -287,11 +287,11 @@ def _notice_lines(outcomes: list[dict], already_told: dict) -> list[tuple[Option
 # new tree is published (consent, scan, requires_hermes); a failure may have stopped after it.
 _TOLD_ONCE = {
     "needs_review": ("Plugin update for {name} needs your review; nothing was changed. "
-                     "Run `hermes plugins update {name}` in a terminal. ({detail})"),
-    "needs_hermes": ("Plugin update for {name} needs a newer Hermes; nothing was changed. "
-                     "Run `hermes update`, and it applies on the next check. ({detail})"),
+                     "Run `eva plugins update {name}` in a terminal. ({detail})"),
+    "needs_hermes": ("Plugin update for {name} needs a newer Eva; nothing was changed. "
+                     "Run `eva update`, and it applies on the next check. ({detail})"),
     "failed": ("Plugin update for {name} could not be applied automatically. "
-               "Run `hermes plugins update {name}` in a terminal to see why. ({detail})"),
+               "Run `eva plugins update {name}` in a terminal to see why. ({detail})"),
 }
 
 
@@ -370,19 +370,19 @@ def _run_check_locked(
     if updates:
         names = ", ".join(r.name for r in updates)
         log.info(
-            "plugin updates available: %s — run `hermes plugins check-updates` "
-            "and `hermes plugins update <name>`",
+            "plugin updates available: %s — run `eva plugins check-updates` "
+            "and `eva plugins update <name>`",
             names,
         )
     if needs_fixing:
         names = ", ".join(r.name for r in needs_fixing)
         log.warning(
             "plugin update_url mismatches need attention: %s — run "
-            "`hermes plugins trust-update-url <name>` after review",
+            "`eva plugins trust-update-url <name>` after review",
             names,
         )
 
-    # Unattended apply (default on): the classes `hermes plugins update` can move (catalog re-pins to
+    # Unattended apply (default on): the classes `eva plugins update` can move (catalog re-pins to
     # the reviewed sha, tracked git pulls), scan-gated by the update path itself, which also refuses a
     # widened plugin, new dependencies or a too-new requires_hermes without a terminal. Pinned/manual/
     # drift/pip are never auto-applied (their update_available is False/None or their class excludes it).
@@ -415,9 +415,9 @@ def maybe_run_gateway_check(
 
     Fills in the REAL seams ``run_scheduled_check`` leaves injectable:
     the same read-only ``plugins_updates.run_checks`` the manual
-    ``hermes plugins check-updates`` uses (urllib feed fetch, git
+    ``eva plugins check-updates`` uses (urllib feed fetch, git
     ls-remote, PyPI latest), the real plugins dir, and the manual
-    ``hermes plugins update <name>`` flow as the apply path —
+    ``eva plugins update <name>`` flow as the apply path —
     auto-apply rides the identical security/consent/scan pipeline.
 
     Returns the check results, or None when not due / disabled. Due-gated
@@ -431,7 +431,7 @@ def maybe_run_gateway_check(
     if run_checks_fn is None:
         # ONE shared network-default implementation — plugins_updates
         # owns default_fetch / default_ls_remote / _default_pypi_latest;
-        # the manual `hermes plugins check-updates` passes the same
+        # the manual `eva plugins check-updates` passes the same
         # defaults. No boilerplate re-derivation here.
         from hermes_cli.plugins_updates import run_checks
 

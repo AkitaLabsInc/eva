@@ -12,7 +12,7 @@ A sideloaded model's companions come from, in order:
 
        {"<model_id>": {"mmproj": "<name or absolute path>", "mtp_head": "<name or absolute path>"}}
 
-   Relative names live in ``models/assets/``. Hermes writes an entry when it fetches or links a
+   Relative names live in ``models/assets/``. Eva writes an entry when it fetches or links a
    companion for a model and never regenerates the file, so a hand edit survives restarts.
 2. A co-located file: beside the model's own file, beside the file a symlinked model points at,
    or in ``models/assets/``. A companion whose name names the model

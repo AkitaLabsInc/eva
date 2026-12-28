@@ -35,11 +35,11 @@ router = APIRouter(route_class=CatalogRoute)
 
 _config_profile_scope = late("_config_profile_scope", "hermes_cli.web_server_profiles")
 load_config = late("load_config", "hermes_cli.config")
-# Labels per searched hub source id (matches `hermes skills search` provenance); keep in
+# Labels per searched hub source id (matches `eva skills search` provenance); keep in
 # sync with create_source_router()'s source list.
 _SKILL_HUB_SOURCE_LABELS = {
     "official": "Official catalog",
-    "hermes-index": "Hermes Index",
+    "hermes-index": "Eva Index",
     "well-known": "Well-Known",
     "url": "Direct URL",
     "github": "GitHub",
@@ -211,7 +211,7 @@ async def list_skills_hub_sources(profile: Optional[str] = None):
 async def search_skills_hub(
     q: str = "", source: str = "all", limit: int = 20, profile: Optional[str] = None):
     """Search the skill hub across all configured sources (network-bound); 400 for a registry
-    Hermes does not search."""
+    Eva does not search."""
     from tools.skills_hub_search import unsearched_source_notice
 
     if notice := unsearched_source_notice(source or "all"):
@@ -555,7 +555,7 @@ def _resolve_managed_skill(name: str, path: Optional[str]):
 
 @router.put("/api/skills/lock")
 async def lock_skill(body: SkillLock, profile: Optional[str] = None):
-    """Lock/unlock a skill against AGENT edits (same record as ``hermes curator lock``).
+    """Lock/unlock a skill against AGENT edits (same record as ``eva curator lock``).
     The user's own edits (this dashboard's editor, their editor) stay allowed."""
     from tools import skill_usage
 

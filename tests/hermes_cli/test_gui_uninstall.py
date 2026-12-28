@@ -34,6 +34,15 @@ def _make_gui_build(hermes_home: Path) -> None:
     (hermes_home / "desktop-build-stamp.json").write_text("{}")
 
 
+@pytest.mark.platforms("linux")
+def test_desktop_uses_eva_for_fresh_profiles_and_keeps_existing_data(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    assert gu.desktop_userdata_dir() == tmp_path / "Eva"
+    legacy = tmp_path / "Hermes"
+    legacy.mkdir()
+    assert gu.desktop_userdata_dir() == legacy
+
+
 def test_gui_install_summary_shape(tmp_path, monkeypatch):
     hermes_home = tmp_path / ".hermes"
     _make_agent(hermes_home)

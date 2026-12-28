@@ -33,7 +33,7 @@ export const ruOnboarding: TranslationOverrides['onboarding'] = {
     local: {
       short: 'self-hosted',
       description:
-        'Укажите Hermes локальный или self-hosted OpenAI-совместимый endpoint (vLLM, llama.cpp, Ollama и т.д.).'
+        'Укажите Eva локальный или self-hosted OpenAI-совместимый endpoint (vLLM, llama.cpp, Ollama и т.д.).'
     }
   },
   backToSignIn: 'Назад ко входу',
@@ -46,7 +46,7 @@ export const ruOnboarding: TranslationOverrides['onboarding'] = {
   update: 'Обновить',
   flowSubtitles: {
     pkce: 'Откроет браузер для входа, затем продолжит здесь',
-    device_code: 'Откроет страницу подтверждения в браузере — Hermes подключится автоматически',
+    device_code: 'Откроет страницу подтверждения в браузере — Eva подключится автоматически',
     external: 'Войдите один раз в терминале, затем вернитесь в чат'
   },
   startingSignIn: provider => `Начинаем вход для ${provider}...`,
@@ -57,7 +57,7 @@ export const ruOnboarding: TranslationOverrides['onboarding'] = {
   pickDifferentProvider: 'Выбрать другого провайдера',
   signInWith: provider => `Войти через ${provider}`,
   openedBrowser: provider => `Мы открыли ${provider} в вашем браузере.`,
-  authorizeThere: 'Авторизуйте Hermes там.',
+  authorizeThere: 'Авторизуйте Eva там.',
   copyAuthCode: 'Если браузер не вернётся сюда автоматически, скопируйте код авторизации или полный адрес обратного вызова (callback URL) из адресной строки браузера и вставьте ниже.',
   pasteAuthCode: 'Вставьте код авторизации или callback URL',
   reopenAuthPage: 'Открыть страницу авторизации снова',
@@ -81,7 +81,7 @@ export const ruOnboarding: TranslationOverrides['onboarding'] = {
   startChatting: 'Начать',
   docs: provider => `Документация ${provider}`,
   cliSignIn: {
-    intro: 'Браузер откроет страницу входа. Подтвердите вход там — остальное Hermes сделает сам.',
+    intro: 'Браузер откроет страницу входа. Подтвердите вход там — остальное Eva сделает сам.',
     runYourself: 'Удобнее в терминале? Выполните команду сами',
     starting: 'Открываем страницу входа…',
     opened:
@@ -95,10 +95,10 @@ export const ruOnboarding: TranslationOverrides['onboarding'] = {
     accountAddedTitle: 'Аккаунт добавлен',
     signedInAgainTitle: 'Вход выполнен',
     accountAdded: provider =>
-      `Добавлен ещё один аккаунт ${provider}. Когда аккаунт достигает лимита тарифа, Hermes переходит к следующему.`,
+      `Добавлен ещё один аккаунт ${provider}. Когда аккаунт достигает лимита тарифа, Eva переходит к следующему.`,
     signedInAgain: provider => `Вход в аккаунт ${provider} выполнен снова.`,
     accountsTitle: 'Аккаунты',
-    accountsIntro: 'Hermes использует один аккаунт за раз и переходит к следующему, когда тот достигает лимита тарифа.',
+    accountsIntro: 'Eva использует один аккаунт за раз и переходит к следующему, когда тот достигает лимита тарифа.',
     addAccount: provider => `Добавить ещё один аккаунт ${provider}`,
     stateActive: 'Используется',
     stateReady: 'Готов',
@@ -107,6 +107,6 @@ export const ruOnboarding: TranslationOverrides['onboarding'] = {
     signInAgain: 'Войти снова',
     remove: label => `Удалить ${label}`,
     removeDetail:
-      'Hermes перестанет использовать этот аккаунт и забудет его вход на этом компьютере. Сам аккаунт не изменится.'
+      'Eva перестанет использовать этот аккаунт и забудет его вход на этом компьютере. Сам аккаунт не изменится.'
   }
 }

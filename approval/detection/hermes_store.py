@@ -1,4 +1,4 @@
-"""Shell-path patterns for the Hermes home and its protected stores (#109367).
+"""Shell-path patterns for the Eva home and its protected stores (#109367).
 
 The terminal approval gate (approval.detection.patterns) prompts before destructive verbs reach these
 targets; the store list is HERMES_PROTECTED_SUBPATHS, shared with agent.file_safety's write deny.

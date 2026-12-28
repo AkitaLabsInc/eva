@@ -1,4 +1,4 @@
-"""Implementation of the ``hermes bundles`` CLI subcommand."""
+"""Implementation of the ``eva bundles`` CLI subcommand."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def _cmd_list(args) -> None:
     if not bundles:
         c.print(
             f"[dim]No bundles installed yet. Create one with:\n"
-            f"  hermes bundles create <name> --skill skill1 --skill skill2[/]\n"
+            f"  eva bundles create <name> --skill skill1 --skill skill2[/]\n"
             f"Bundles directory: [bold]{_bundles_dir()}[/]")
         return
 
@@ -140,14 +140,14 @@ _HANDLERS = {
 
 
 def register_cli(subparser) -> None:
-    """Build the ``hermes bundles`` argparse tree."""
+    """Build the ``eva bundles`` argparse tree."""
     from hermes_cli.subcommands.bundles import attach_bundles_subcommands
 
     attach_bundles_subcommands(subparser)
 
 
 def bundles_command(args) -> None:
-    """Dispatch ``hermes bundles <subcommand>`` to the right handler."""
+    """Dispatch ``eva bundles <subcommand>`` to the right handler."""
     # Ensure a fresh scan when any bundles subcommand runs (never during parser construction).
     scan_bundles()
     handler = _HANDLERS.get(getattr(args, "bundles_action", None)) or _cmd_list

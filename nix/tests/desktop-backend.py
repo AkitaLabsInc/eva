@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix="hermes-desktop-backend-") as temporary:
         f"#!{sys.executable}\n"
         "import sys\n"
         "if '--version' in sys.argv:\n"
-        "    print('Hermes legacy fixture')\n"
+        "    print('Eva legacy fixture')\n"
         "    sys.exit(0)\n"
         "print('WRONG_BACKEND_SELECTED', flush=True)\n"
         "sys.exit(73)\n"
@@ -79,10 +79,10 @@ with tempfile.TemporaryDirectory(prefix="hermes-desktop-backend-") as temporary:
                     output += desktop_log.read_text()
                 assert "WRONG_BACKEND_SELECTED" not in output, output
                 assert child.poll() is None, output
-                # Desktop attaches to `hermes gateway ensure` (the daemon serves the dashboard), so
-                # readiness is Desktop's own attach line, not a spawned `hermes serve` sentinel.
-                if "[backend] Hermes gateway is ready" in output:
-                    assert f"[backend] using existing Hermes CLI at {expected}" in output, output
+                # Desktop attaches to `eva gateway ensure` (the daemon serves the dashboard), so
+                # readiness is Desktop's own attach line, not a spawned `eva serve` sentinel.
+                if "[backend] Eva gateway is ready" in output:
+                    assert f"[backend] using existing Eva CLI at {expected}" in output, output
                     print("PASS: packaged desktop selected its pinned backend over the mutable install")
                     break
                 time.sleep(0.1)

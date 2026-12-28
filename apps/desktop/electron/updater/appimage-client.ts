@@ -82,7 +82,7 @@ export function relaunchUpdatedAppImage(
   }
 
   if (!canRelaunch(target, 'not restarting', childEnv)) {
-    throw new Error(`Hermes was updated, but ${target} cannot be started. Start it yourself.`)
+    throw new Error(`Eva was updated, but ${target} cannot be started. Start it yourself.`)
   }
 
   const args = collectRelaunchArgs(host.argv.slice(1))

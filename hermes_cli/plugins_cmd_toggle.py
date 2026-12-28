@@ -1,4 +1,4 @@
-"""The interactive ``hermes plugins`` composite UI: general-plugin checkboxes (saved through the one
+"""The interactive ``eva plugins`` composite UI: general-plugin checkboxes (saved through the one
 admission authority) and the memory-provider / context-engine category pickers.
 
 Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
@@ -130,7 +130,7 @@ def _persist_plugin_selection(plugin_keys, chosen, disabled, initial, *, expecte
 
     Untouched rows are never persisted, so a never-ticked row is not mistaken for an explicit untick
     and list entries for plugins the picker didn't show survive. Canonical key only, with every alias
-    purged from the opposing list like ``hermes plugins enable/disable`` (#40190). An unticked plugin
+    purged from the opposing list like ``eva plugins enable/disable`` (#40190). An unticked plugin
     that runs a profile elsewhere raises ``PluginRunsProfile`` with nothing written, unless *force*.
     """
     turned_on = [plugin_keys[i] for i in sorted(chosen - initial)]
@@ -281,7 +281,7 @@ def _run_composite_ui(curses, plugin_keys, plugin_labels, plugin_selected, disab
         console.print(f"[red]✗[/red] Plugin selection refused, not saved: {exc}")
         console.print(
             "[dim]config.yaml and the active environment are unchanged. "
-            "Run `hermes pm install` to resolve, then retry.[/dim]"
+            "Run `eva pm install` to resolve, then retry.[/dim]"
         )
         return
     if turned_on or turned_off:

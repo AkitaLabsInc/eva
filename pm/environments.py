@@ -38,7 +38,7 @@ def installs_root() -> Path:
 def named_install_state_dir() -> Path | None:
     """The state folder a launcher named for this process (``HERMES_INSTALL_STATE_DIR``), else ``None``.
 
-    A launcher names one when it starts Hermes on an interpreter it prepared, where the install's own
+    A launcher names one when it starts Eva on an interpreter it prepared, where the install's own
     state cannot be used: a sandbox that may read the selected environment and nothing else of
     ``installs/<key>`` still sees that folder, cannot read or lock it, and would end at start on it.
     Such a process and its children keep their locks and markers in the named folder. Start-up reads
@@ -83,9 +83,9 @@ def refuse_dependency_change() -> None:
 
     raise InstallError(
         "venv",
-        "this Hermes runs on the Python environment its launcher chose (HERMES_INSTALL_STATE_DIR is set), "
+        "this Eva runs on the Python environment its launcher chose (HERMES_INSTALL_STATE_DIR is set), "
         "and an environment built from here would never be used",
-        "run the command from Hermes started outside that launcher",
+        "run the command from Eva started outside that launcher",
     )
 
 
@@ -292,7 +292,7 @@ def cli_launcher_names() -> frozenset[str]:
     channel build's qualified launcher (``hermes-canary.exe``), which a Microsoft Store install's
     sign-in launcher runs through its app execution alias (#154335). Read once per process."""
     name = own_cli_command_name().lower()
-    return frozenset({"hermes", "hermes.exe", name, f"{name}.exe"})
+    return frozenset({"eva", "eva.exe", "hermes", "hermes.exe", name, f"{name}.exe"})
 
 
 def base_venv(project_root: Path) -> Path:
@@ -661,7 +661,7 @@ def _skip_foreign_environment(project_root: Path, environment: Path, built: tupl
     import logging
 
     logging.getLogger(__name__).warning(
-        "%s; keeping this interpreter's own packages (start Hermes on Python %d.%d to use them)",
+        "%s; keeping this interpreter's own packages (start Eva on Python %d.%d to use them)",
         mismatch, *built)
 
 
@@ -677,7 +677,7 @@ def _warn_publication_recovery_failure(project_root: Path, exc: RuntimeError) ->
     import logging
 
     logging.getLogger(__name__).warning(
-        "%s; continuing on the last committed dependency environment (run `hermes pm repair` to resolve)",
+        "%s; continuing on the last committed dependency environment (run `eva pm repair` to resolve)",
         exc)
 
 
@@ -794,7 +794,7 @@ def remember_inherited_path() -> None:
 
 
 def inherited_path() -> str:
-    """PATH as this process inherited it, before startup put Hermes's own directories first: the
+    """PATH as this process inherited it, before startup put Eva's own directories first: the
     PATH a new terminal starts from. PATH itself when startup never changed it."""
     return os.environ.get("PATH", "") if _inherited_path is None else _inherited_path
 

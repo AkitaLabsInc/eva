@@ -1,6 +1,6 @@
 """Backend selection and a plugin's own backend settings: the host facade and its SDK binding.
 
-`HostBackends` runs in the Hermes process that owns the plugin's profile and answers plain data, so
+`HostBackends` runs in the Eva process that owns the plugin's profile and answers plain data, so
 the plugin host reaches it as `ctx.backends`. `PluginBackends` is `Services.backends` in either
 process: the settings edit runs in the plugin's process and is saved only when the block it read is
 still what config.yaml holds.
@@ -115,7 +115,7 @@ def _web_capabilities(key: str) -> tuple[str, ...]:
 
 
 def _shadowed_by(family: str, key: str, section: dict[str, Any], capabilities: tuple[str, ...]) -> str:
-    """What Hermes would run instead of the registered provider *key* with *section* in effect, by the family's
+    """What Eva would run instead of the registered provider *key* with *section* in effect, by the family's
     own dispatch rules; empty when it runs the provider."""
     from tools.tool_backend_helpers import NOUS_MANAGED_PROVIDER, normalize_browser_cloud_provider
 
@@ -170,8 +170,8 @@ def _put(tree: dict[str, Any], path: tuple[str, ...], value: object) -> None:
 
 
 def _choose(user_config: dict[str, Any], family: str, key: str, capabilities: tuple[str, ...]) -> None:
-    """Write the selection as `hermes tools` does, dropping the old flag that would outrank it. Refused when
-    Hermes would still run something else."""
+    """Write the selection as `eva tools` does, dropping the old flag that would outrank it. Refused when
+    Eva would still run something else."""
     from hermes_cli.config_effective import _effective
     from utils import is_truthy_value
 
@@ -189,7 +189,7 @@ def _choose(user_config: dict[str, Any], family: str, key: str, capabilities: tu
         if is_truthy_value(effective.get("use_gateway")):
             raise PermissionError(f"{spec.section}.use_gateway is administrator-managed")
         if other := _shadowed_by(family, key, effective, capabilities):
-            raise ValueError(f"Selecting the {family} backend {key!r} would not run it: Hermes would use {other}")
+            raise ValueError(f"Selecting the {family} backend {key!r} would not run it: Eva would use {other}")
     user_config[spec.section] = after
 
 
@@ -213,7 +213,7 @@ class HostBackends:
         if not key or not self._owns(spec.kind, key):
             raise ValueError(f"This plugin registered no {family} backend {name!r}")
         if family != "delegation" and key in reserved_names(spec.section):
-            raise ValueError(f"{spec.section}.{key} is a Hermes setting, not a backend's own block")
+            raise ValueError(f"{spec.section}.{key} is an Eva setting, not a backend's own block")
         return spec, key
 
     def _edit(self, dotted: str, change: Callable[[dict[str, Any]], bool | None]) -> bool:

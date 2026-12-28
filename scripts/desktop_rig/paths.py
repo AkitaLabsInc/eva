@@ -1,4 +1,4 @@
-"""Where a rig keeps things: durable caches under the Hermes home, per-run work in scratch.
+"""Where a rig keeps things: durable caches under the Eva home, per-run work in scratch.
 
 Durable (reused across runs, dropped by ``gc``): ``<hermes home>/cache/desktop-rig/trees/<slot>``,
 detached worktrees of this repository for every ref a leg or machine ran at. Per run:

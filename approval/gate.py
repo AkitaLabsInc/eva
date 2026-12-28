@@ -71,7 +71,7 @@ _lock = threading.RLock()  # re-entrant: a card settle checks and resolves under
 _allowlist_write_lock = threading.RLock()
 _session_approved: dict[str | tuple[str, str], set] = {}
 _session_yolo: set[str] = set()
-# Session keys whose launch YOLO (`hermes chat --yolo` session policy) was already seeded by
+# Session keys whose launch YOLO (`eva chat --yolo` session policy) was already seeded by
 # ``approval.yolo.apply_launch_yolo``: once per boundary, so a later `/yolo` off sticks.
 _launch_yolo_applied: set[str] = set()
 _permanent_approved: set = set()
@@ -383,7 +383,7 @@ def approve_session(session_key: str, pattern_key: str):
 
 
 def _release_permission_mode_dependents(session_key: str) -> None:
-    """Drop resources whose immutable mode derives from Hermes YOLO. Lazy import so approval-only
+    """Drop resources whose immutable mode derives from Eva YOLO. Lazy import so approval-only
     sessions never load computer-use; releasing on BOTH edges makes enabling YOLO replace a
     standard backend and disabling it revoke a private unrestricted daemon immediately."""
     try:
@@ -916,7 +916,7 @@ def _scan_incomplete_block(why: str) -> dict:
 
 _NO_REVIEWER_BYPASS = "approvals are bypassed (--yolo, /yolo or approvals.mode: off)"
 _NO_REVIEWER_PRESENT = "no human is present to review it"
-_NO_REVIEWER_PRECONFIRMED = "Hermes pre-confirmed it without a human reviewing it"
+_NO_REVIEWER_PRECONFIRMED = "Eva pre-confirmed it without a human reviewing it"
 
 
 def _user_approved(session_key: str, description: str) -> dict:
@@ -1011,7 +1011,7 @@ _SINGLE_QUERY_CTX = _Unattended(
 # background process or delegate ran, or a Kanban worker, is that turn's request, not theirs.
 _HERMES_LAUNCHED_SINGLE_QUERY_CTX = _Unattended(
     "single_query", "single_query_mode",
-    "this single-query run (-q) was started by a Hermes turn, not by a user present to approve it",
+    "this single-query run (-q) was started by an Eva turn, not by a user present to approve it",
     "in single-query mode", "this single-query run is intentionally trusted",
 )
 _CRON_CTX = _Unattended(
@@ -1021,7 +1021,7 @@ _CRON_CTX = _Unattended(
 
 
 def _unattended_contexts() -> list[_Unattended]:
-    """Active unattended contexts. Single-query is first (``hermes chat -q`` exports
+    """Active unattended contexts. Single-query is first (``eva chat -q`` exports
     HERMES_INTERACTIVE=1 but nobody answers); cron beats a platform marker because cron
     binds the platform for delivery routing only. Callers block on any deny; this order
     only chooses which denial is reported."""
@@ -1039,7 +1039,7 @@ def _unattended_contexts() -> list[_Unattended]:
     elif _is_unattended_turn_approval_context():
         contexts.append(_Unattended(
             "unattended", "unattended_mode", _unattended_clause(),
-            "in unattended turns", "turns Hermes starts on this profile are intentionally trusted",
+            "in unattended turns", "turns Eva starts on this profile are intentionally trusted",
         ))
     return contexts
 
@@ -1566,7 +1566,7 @@ def _ask_human(spec: _GateSpec, *, command: str, description: str,
 def _presence(approval_callback=None) -> tuple:
     """``(approval_callback, is_cli, is_gateway, is_ask)`` for the current context.
 
-    Single-query ``-q`` and cron clear the presence trio: ``hermes chat -q`` exports
+    Single-query ``-q`` and cron clear the presence trio: ``eva chat -q`` exports
     HERMES_INTERACTIVE=1 for sudo prompts, and a gateway sets HERMES_EXEC_ASK=1 at startup and
     passes its environ to every external cron worker (#110932) — in neither can a human answer
     the card, so the gate must resolve from ``approvals.<ctx>_mode`` instead of parking on a

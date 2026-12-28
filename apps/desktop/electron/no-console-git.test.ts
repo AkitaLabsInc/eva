@@ -184,7 +184,7 @@ test('non-windows git spawn keeps the git binary and argv', () => {
   assert.equal(plan.creationFlags, 0)
 })
 
-test('bundled Git uses the stamped console Python even with a separate Hermes venv', () => {
+test('bundled Git uses the stamped console Python even with a separate Eva venv', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-git-pair-'))
   const toolsDir = path.join(dir, 'WindowsApps', 'Hermes', 'agent-payload', 'binary-store')
   const storePython = path.join(toolsDir, 'custom-runtime', 'python.exe')

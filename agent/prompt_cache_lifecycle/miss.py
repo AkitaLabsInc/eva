@@ -12,12 +12,12 @@ the previous answered request and the result is folded into a :class:`MissLedger
   is smaller, e.g. after compaction), ``first`` (nothing to compare with yet) or
   ``unreported`` (the reply named no cache counter at all, so a hit cannot be told from a miss; an
   explicit zero is a reported cold read).
-- For a miss, the cause and how sure Hermes is, in this order: ``expected`` when Hermes rewrote the
+- For a miss, the cause and how sure Eva is, in this order: ``expected`` when Eva rewrote the
   prefix itself (compaction, a model or route switch, a new session: the clock already says so);
   ``likely`` when this request differs from the previous one (another upstream served it, a changed
   cache scope, tool list, system prompt, earlier message, reasoning effort or thinking mode);
   ``possible`` when nothing changed but the clock had already passed the entry's end; ``unknown``
-  otherwise: nothing on Hermes' side changed, which says nothing about why the provider missed.
+  otherwise: nothing on Eva' side changed, which says nothing about why the provider missed.
 
 Expiry is never blamed without the clock's own proof, and an unreported cache is never counted as a
 miss. A subagent keeps its own ledger and also folds its misses into its root chat's ``children``
@@ -81,7 +81,7 @@ class RequestFacts:
     scope: str = "main"  # main | child: whose cache this request reads
     cache_key: str = ""  # digest of the cache key and the tier/retention the request asks for
     upstream: Optional[str] = None  # who served the reply, when the wire names it (set on the reply)
-    route: str = ""  # digest of the provider, base URL and model it was sent to: Hermes' own route-change witness
+    route: str = ""  # digest of the provider, base URL and model it was sent to: Eva's own route-change witness
 
 
 @dataclass(frozen=True)
@@ -157,7 +157,7 @@ def _session_key(agent: Any) -> Optional[tuple[str, str]]:
 
 
 def _detached_fork(agent: Any) -> bool:
-    """A Hermes-owned fork that borrows the chat's session id but persists nothing (background review,
+    """A Eva-owned fork that borrows the chat's session id but persists nothing (background review,
     ``/btw``, plugin side runs): its requests are not the chat's."""
     return bool(getattr(agent, "_persist_disabled", False))
 
@@ -722,7 +722,7 @@ def follow_published_compaction(home: str, session_ids: Any, target: str) -> Non
     """Owner side: a compaction this owner published outside any agent turn (canonical ``/compress``, in place
     or rotating). The chat's ledger (held under the first of ``session_ids`` that has one) stays the chat's under
     ``target``, the transcript it now lives in, and it records the rewrite: the next reported reply's miss is the
-    one rebuild Hermes caused, whether an in-process agent or a managed worker (which never sees this owner's
+    one rebuild Eva caused, whether an in-process agent or a managed worker (which never sees this owner's
     compaction count) sends it. Never replaces a ledger ``target`` already has. Never raises."""
     with _suppress_debug("prompt-cache miss: published compaction not followed"), _BY_SESSION_LOCK:
         found = (_BY_SESSION.get((str(home), str(s))) for s in session_ids if s)

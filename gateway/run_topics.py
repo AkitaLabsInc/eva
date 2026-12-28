@@ -162,7 +162,7 @@ class GatewayTopicThreadsMixin:
         self, source: SessionSource, session_entry, *, expected_session_id: Optional[str] = None,
         move_session: bool = False,
     ) -> None:
-        """Persist the Telegram topic -> Hermes session binding for topic lanes (off-loop).
+        """Persist the Telegram topic -> Eva session binding for topic lanes (off-loop).
         ``expected_session_id`` and ``move_session``: see ``bind_telegram_topic``."""
         session_db = self._sync_session_db()
         if session_db is None or not source.chat_id or not source.thread_id:
@@ -179,7 +179,7 @@ class GatewayTopicThreadsMixin:
         compression rotation reloads the oversized parent next message, retriggering compression.
 
         Telegram topic lanes persist a (chat_id, thread_id) -> session_id row so reopening a topic in a
-        fresh process resumes the right Hermes session. See #20470, #29712, #33414.
+        fresh process resumes the right Eva session. See #20470, #29712, #33414.
         """
         if not self._is_telegram_topic_lane(source):
             return

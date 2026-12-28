@@ -1,4 +1,4 @@
-"""``hermes webapp`` opens the browser-hosted Desktop that the gateway serves.
+"""``eva webapp`` opens the browser-hosted Desktop that the gateway serves.
 
 It builds the Webapp bundle when stale, starts the gateway that serves the current profile (the default
 gateway for a profile it serves, else the profile's own), asks that gateway for a one-use launch link
@@ -129,10 +129,10 @@ def test_a_webapp_the_gateway_could_not_serve_reports_why_and_how_to_retry(world
                                                                "reason": reason}}
     assert launcher.cmd_webapp(_args()) == 1
     out = capsys.readouterr().out
-    assert reason in out and "hermes gateway restart" in out
+    assert reason in out and "eva gateway restart" in out
     assert launcher.cmd_webapp(_args(status=True)) == 0
     out = capsys.readouterr().out
-    assert reason in out and "hermes gateway restart" in out
+    assert reason in out and "eva gateway restart" in out
 
 
 def test_a_launch_refused_for_a_stale_bundle_asks_for_a_build_not_a_restart(world, capsys):
@@ -145,7 +145,7 @@ def test_a_launch_refused_for_a_stale_bundle_asks_for_a_build_not_a_restart(worl
                                                                "reason": NOT_REBUILT}}
     assert launcher.cmd_webapp(_args(skip_build=True)) == 1
     out = capsys.readouterr().out
-    assert "Run hermes webapp to rebuild it." in out and launcher.RESTART_COMMAND not in out
+    assert "Run eva webapp to rebuild it." in out and launcher.RESTART_COMMAND not in out
 
 
 SERVING = {"ok": True, "result": {"state": "serving", "url": "http://127.0.0.1:9120", "reason": None}}
@@ -247,7 +247,7 @@ def test_status_with_no_gateway_running_and_the_webapp_off_says_how_to_turn_it_o
     assert launcher.cmd_webapp(_args(status=True)) == 1
     out = capsys.readouterr().out
     assert "webapp.enabled: true" in out and str(world["root"] / "config.yaml") in out
-    assert "Run hermes webapp" not in out
+    assert "Run eva webapp" not in out
 
 
 def test_sign_out_replaces_the_browser_credential_on_the_running_gateway(world, capsys):
@@ -395,7 +395,7 @@ def test_a_hermes_home_at_a_deleted_profile_is_refused_like_its_profile_flag(wor
     refused = capsys.readouterr()
     # A tombstoned home that still holds its files is a delete that did not finish (#141466).
     expected = (f"Error: Deletion of profile 'gone' did not finish: {gone}" if deleted == "tombstoned"
-                else "Error: Profile 'gone' does not exist. Create it with: hermes profile create gone")
+                else "Error: Profile 'gone' does not exist. Create it with: eva profile create gone")
     assert expected in refused.err
     assert "Signed out" not in refused.out
     assert (world["calls"]["control"], world["calls"]["ensure"], world["calls"]["build"]) == ([], [], 0)

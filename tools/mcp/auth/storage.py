@@ -554,7 +554,7 @@ class HermesTokenStorage:
                 _write_json(self._client_binding_path(), {"client_id": client_id, "issuer": issuer})
 
     def record_configured_client_evidence(self) -> None:
-        """A client signed in by a Hermes from before bindings existed has no binding, but its sign-in left a
+        """A client signed in by an Eva from before bindings existed has no binding, but its sign-in left a
         record of the server: its tokens' ``hermes_issuer``, else the metadata saved with them (a device
         sign-in from back then stamped no ``hermes_issuer``). That holds whether or not the client record
         still carries the ``issuer`` a device login stamped on it. Keep that as evidence

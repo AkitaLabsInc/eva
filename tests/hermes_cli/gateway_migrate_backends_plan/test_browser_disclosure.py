@@ -8,8 +8,8 @@ from hermes_cli import gateway_migrate_backends_browser as browser
 from hermes_cli import gateway_migrate_backends_plan as plan_mod
 from tests.hermes_cli.test_gateway_migrate_backends_apply import FakeHost
 
-_LAUNCH = "run `hermes -p default webapp` on this computer"
-_RESTORE = "`hermes -p default gateway migrate --backends --restore` puts the old backend back on its address."
+_LAUNCH = "run `eva -p default webapp` on this computer"
+_RESTORE = "`eva -p default gateway migrate --backends --restore` puts the old backend back on its address."
 
 
 def _text(host) -> str:
@@ -23,7 +23,7 @@ def test_a_loopback_backend_without_sign_in_names_the_webapp_command(home, monke
     text = _text(host)
 
     assert "  sign-in:       not required" in text
-    assert ("127.0.0.1:9119 serves the Webapp (the browser version of Hermes Desktop); the Web Dashboard's "
+    assert ("127.0.0.1:9119 serves the Webapp (the browser version of Eva Desktop); the Web Dashboard's "
             "pages (") in text
     assert "are not served at that address." in text and "no longer" not in text
     assert f"No sign-in is set up on this loopback address, so typing or reloading it does not open the Webapp: {_LAUNCH}" in text

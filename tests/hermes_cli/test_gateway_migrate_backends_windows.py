@@ -1,4 +1,4 @@
-"""Windows facts for ``hermes gateway migrate --backends``: which Task Scheduler task or Startup-folder
+"""Windows facts for ``eva gateway migrate --backends``: which Task Scheduler task or Startup-folder
 entry starts an old backend, the ``hermes.exe`` launcher collapsed into its backend child, and printed
 steps that run as typed in PowerShell and Command Prompt. Pure inputs only (a ``schtasks /Query /XML``
 dump, a process table, files in a temporary Startup folder); nothing here needs Windows."""
@@ -24,7 +24,7 @@ from tests.hermes_cli.test_gateway_migrate_backends_apply import (
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
-    """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
+    """The homes here stand for the user's standard Hermes root, so steps say `eva -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
     monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
@@ -87,11 +87,11 @@ _ARGS = "dashboard --no-open --host 0.0.0.0 --port 9119"
 
 
 def test_startup_folder_entries_are_found_by_the_exact_command_they_start(tmp_path):
-    lnk = tmp_path / "Hermes dashboard.lnk"
+    lnk = tmp_path / "Eva dashboard.lnk"
     lnk.write_bytes(_lnk(_EXE, _ARGS))
     (tmp_path / "other port.lnk").write_bytes(_lnk(_EXE, "dashboard --no-open --host 0.0.0.0 --port 9200"))
     (tmp_path / "fewer args.lnk").write_bytes(_lnk(_EXE, "dashboard"))
-    (tmp_path / "gateway.vbs").write_text('CreateObject("WScript.Shell").Run "hermes gateway run", 0')
+    (tmp_path / "gateway.vbs").write_text('CreateObject("WScript.Shell").Run "eva gateway run", 0')
     (tmp_path / "notes.txt").write_text(f"hermes {_ARGS}")
     assert gw.lnk_command(lnk.read_bytes()) == [_EXE, *_ARGS.split()]
     assert gw.startup_entries_running(_BACKEND, dirs=[tmp_path, tmp_path / "missing"]) == [lnk]
@@ -121,7 +121,7 @@ def test_two_matching_startup_entries_name_none_and_the_steps_ask_the_operator(t
     assert not any(s.startswith("move ") for s in steps)
 
 
-_H = "hermes -p default"  # a bare `hermes` would follow a sticky `hermes profile use` choice
+_H = "eva -p default"  # a bare `hermes` would follow a sticky `eva profile use` choice
 _TAIL = [f"{_H} gateway status", f"# then by what it prints: 'Gateway is not running' (no service installed) -> "
          f"{_H} gateway install; 'No gateway process detected' -> {_H} gateway start; 'Gateway process running' or "
          f"'Running manually' -> {_H} gateway restart", "# the gateway takes a few seconds to serve the address: if the next line prints 'The gateway is "
@@ -133,8 +133,8 @@ def test_windows_steps_name_the_profile_and_copy_an_accepted_public_url(tmp_path
     steps = gw.manual_steps("127.0.0.1", 9120, _item(pid=42), home=str(profile),
                             public_url=("https://dash.example", None))
     assert not any("dash.example" in s for s in steps)
-    assert any("into webapp.public_url: open config.yaml with hermes -p work config edit" in s for s in steps)
-    assert all(s.startswith(("hermes -p work ", "taskkill", "#")) for s in steps)
+    assert any("into webapp.public_url: open config.yaml with eva -p work config edit" in s for s in steps)
+    assert all(s.startswith(("eva -p work ", "taskkill", "#")) for s in steps)
     refused = gw.manual_steps("127.0.0.1", 9120, _item(pid=42), public_url=(None, "The old backend's public URL"))
     assert any("not a URL the gateway accepts" in s for s in refused)
 
@@ -162,7 +162,7 @@ def test_steps_for_a_scheduled_task_end_and_disable_it_before_the_gateway_is_ins
 
 
 def test_steps_never_use_posix_only_syntax_and_name_env_keys_without_values(tmp_path):
-    entry = tmp_path / "Hermes dashboard.lnk"
+    entry = tmp_path / "Eva dashboard.lnk"
     for item in (_item(supervisor="startup-folder", unit=entry.name, unit_path=str(entry), pid=42),
                  _item(supervisor="scheduled-task"), _item(pid=42), _item()):
         steps = gw.manual_steps("127.0.0.1", 9120, item, env_keys=["HERMES_DASHBOARD_BASIC_AUTH_PASSWORD"],
@@ -170,7 +170,7 @@ def test_steps_never_use_posix_only_syntax_and_name_env_keys_without_values(tmp_
         joined = "\n".join(steps)
         assert "&&" not in joined and "chmod" not in joined and "sudo" not in joined
         assert steps[0].startswith("# these lines set HERMES_HOME")  # a home that is no profile: pinned per line
-        pinned = plan_mod.pin_hermes_home(str(tmp_path), "hermes", powershell=True)
+        pinned = plan_mod.pin_hermes_home(str(tmp_path), "eva", powershell=True)
         assert steps[-len(_TAIL):] == [s.replace(_H, pinned) for s in _TAIL]
         assert f"HERMES_DASHBOARD_BASIC_AUTH_PASSWORD from the old backend's environment into {tmp_path / '.env'}" \
             in joined
@@ -362,7 +362,7 @@ def test_a_task_of_another_install_with_the_same_arguments_is_not_named():
 
 def test_a_backend_found_without_wmic_gets_its_profile_home_from_its_exact_argv(tmp_path, monkeypatch):
     """The no-wmic scan reads exact args with psutil, but the shared home resolver re-read argv with the
-    dashboard reader, which has no Windows implementation: `hermes -p work serve` under a root-pinned
+    dashboard reader, which has no Windows implementation: `eva -p work serve` under a root-pinned
     environment resolved to the root, not profiles/work."""
     from hermes_cli import dashboard_procs, main_dashboard
     from hermes_cli import gateway_migrate_backends as gmb
@@ -390,7 +390,7 @@ def test_a_startup_shortcut_is_moved_out_of_the_startup_folder_with_its_undo():
     """A renamed `.lnk.disabled` left in Startup makes Windows ask which app opens it at every sign-in."""
     startup = r"C:\Users\u\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup"
     entry, home = startup + r"\Hermes dashboard.lnk", r"C:\Users\u\.hermes"
-    item = _item(supervisor="startup-folder", unit="Hermes dashboard.lnk", unit_path=entry, pid=42)
+    item = _item(supervisor="startup-folder", unit="Eva dashboard.lnk", unit_path=entry, pid=42)
 
     steps = gw.manual_steps("127.0.0.1", 9120, item, home=home)
 
@@ -625,7 +625,7 @@ def test_rollback_removes_only_the_gateway_login_item_files_the_move_wrote(tmp_p
 
 
 def test_the_gateway_is_started_without_touching_a_registered_gateway_task(monkeypatch):
-    """`hermes gateway start` re-registers a drifted task first; an old task an administrator made cannot be
+    """`eva gateway start` re-registers a drifted task first; an old task an administrator made cannot be
     re-registered (or put back) by this user, so the move starts the process directly."""
     from hermes_cli import gateway_windows as w
     calls = []
@@ -848,7 +848,7 @@ def test_hidden_listeners_lists_only_unreadable_processes_inside_the_install(mon
     ([], ("manual", None, None)),
 ])
 def test_a_backend_relaunched_outside_its_task_still_names_the_task(monkeypatch, tasks, expected):
-    """``hermes update`` stops a task-started backend and relaunches it from its argv: Task Scheduler is no
+    """``eva update`` stops a task-started backend and relaunches it from its argv: Task Scheduler is no
     longer its ancestor, but the task still starts it at the next sign-in, so the move must disable it."""
     monkeypatch.setattr(gw, "_schedule_service_pid", lambda: 700)
     monkeypatch.setattr(gw, "_ancestors", lambda pid: [(10, "python.exe")])
@@ -941,4 +941,4 @@ def test_a_listener_that_only_shares_the_python_is_not_called_hermes(monkeypatch
     row = {"pid": 7, "exe": r"C:\Python314\python.exe", "host": "127.0.0.1", "port": 7777, "session": 0}
     text = gw.hidden_listener_blocker([{**row, "hermes": False}])
     assert text.startswith("An unidentified process") and "taskkill" not in text
-    assert gw.hidden_listener_blocker([{**row, "hermes": True}]).startswith("A Hermes process")
+    assert gw.hidden_listener_blocker([{**row, "hermes": True}]).startswith("An Eva process")

@@ -1,4 +1,4 @@
-"""Pure, immutable store-path layout for one Hermes home (#151791 Step 10).
+"""Pure, immutable store-path layout for one Eva home (#151791 Step 10).
 
 Declares config, credential/platform-store, durable data, evictable cache/scratch, runtime, and
 root-shared paths on one value object (:class:`HomeLayout`). Callers migrate onto it incrementally

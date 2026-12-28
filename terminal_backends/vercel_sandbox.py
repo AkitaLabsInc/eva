@@ -159,7 +159,7 @@ def _sandbox_status_type() -> type[SandboxStatus]:
 
 
 def _sandbox_resources(cpu: float, memory: int) -> Any:
-    """The SDK resource request for Hermes' ``container_cpu``/``container_memory``.
+    """The SDK resource request for Eva' ``container_cpu``/``container_memory``.
 
     Vercel sizes memory from the vCPU count (2048 MB each) and offers 1 or an even number of vCPUs
     up to 32; the SDK rejects odd counts and the 0.7.2 SDK does not enforce the maximum, so with a
@@ -185,7 +185,7 @@ class RoutedCredentialsMissing(ValueError):
         super().__init__(
             f"VERCEL_TOKEN, VERCEL_PROJECT_ID and VERCEL_TEAM_ID are not all set for this profile (missing "
             f"{', '.join(missing)}): add them to this profile's .env (or its secret source). Another profile's "
-            "Vercel credentials are never used for it, and VERCEL_OIDC_TOKEN serves only a single-profile Hermes.")
+            "Vercel credentials are never used for it, and VERCEL_OIDC_TOKEN serves only a single-profile Eva.")
 
 
 def _routed_credentials() -> dict[str, str]:
@@ -211,7 +211,7 @@ def _routed_credentials() -> dict[str, str]:
 
 def multiplexed_gateway_credentials(home: Path) -> dict[str, str]:
     """``_routed_credentials()`` for profile *home* as the default profile's multi-profile gateway runs it, for a
-    process that is not that gateway (``hermes doctor``, ``hermes status``). Raises ``RoutedCredentialsMissing``.
+    process that is not that gateway (``eva doctor``, ``eva status``). Raises ``RoutedCredentialsMissing``.
 
     That gateway binds ``owner_secret_scope`` as seen from ITS process: the default profile's ``.env`` and
     secret sources over the gateway's launch env (this process's env stands in for it), and any other

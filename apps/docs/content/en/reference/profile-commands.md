@@ -4,15 +4,15 @@ sidebar_position: 7
 
 # Agent Commands Reference [#profile-commands-reference]
 
-This page covers all commands related to [Hermes agents](../user-guide/profiles.md). For general CLI commands, see [CLI Commands Reference](./cli-commands.md).
+This page covers all commands related to [Eva agents](../user-guide/profiles.md). For general CLI commands, see [CLI Commands Reference](./cli-commands.md).
 
-## `hermes profile`
+## `eva profile`
 
 ```bash
-hermes profile <subcommand>
+eva profile <subcommand>
 ```
 
-Top-level command for managing agents. Running `hermes profile` without a subcommand shows help.
+Top-level command for managing agents. Running `eva profile` without a subcommand shows help.
 
 | Subcommand | Description |
 |------------|-------------|
@@ -30,10 +30,10 @@ Top-level command for managing agents. Running `hermes profile` without a subcom
 | `update` | Re-pull a distribution-managed agent and re-apply its bundle. |
 | `info` | Show distribution metadata for an agent (origin URL, commit, last update). |
 
-## `hermes profile list`
+## `eva profile list`
 
 ```bash
-hermes profile list
+eva profile list
 ```
 
 Lists all agents. The currently active agent is marked with `*`.
@@ -41,7 +41,7 @@ Lists all agents. The currently active agent is marked with `*`.
 **Example:**
 
 ```bash
-$ hermes profile list
+$ eva profile list
   default
 * work
   dev
@@ -50,13 +50,13 @@ $ hermes profile list
 
 No options.
 
-## `hermes profile use`
+## `eva profile use`
 
 ```bash
-hermes profile use <name>
+eva profile use <name>
 ```
 
-Sets `<name>` as the active agent. All subsequent `hermes` commands (without `-p`) will use this agent.
+Sets `<name>` as the active agent. All subsequent `eva` commands (without `-p`) will use this agent.
 
 | Argument | Description |
 |----------|-------------|
@@ -65,14 +65,14 @@ Sets `<name>` as the active agent. All subsequent `hermes` commands (without `-p
 **Example:**
 
 ```bash
-hermes profile use work
-hermes profile use default
+eva profile use work
+eva profile use default
 ```
 
-## `hermes profile create`
+## `eva profile create`
 
 ```bash
-hermes profile create <name> [options]
+eva profile create <name> [options]
 ```
 
 Creates a new agent.
@@ -81,15 +81,15 @@ Creates a new agent.
 |-------------------|-------------|
 | `<name>` | Name for the new agent. Must be a valid directory name (alphanumeric, hyphens, underscores). |
 | `--clone` | Copy `config.yaml`, `.env`, `SOUL.md`, skills, the curated `memories/MEMORY.md` / `memories/USER.md`, and the active `memory.provider`'s own config (`<provider>/` or `<provider>.json`, e.g. `hindsight/config.json`) from the current agent. Sessions, `state.db` and cron jobs are not copied. Messaging bot tokens and allowlists are left behind unless you add `--clone-channels`. |
-| `--clone-all` | Copy everything (config, memories, skills, plugins) from the current agent. Excludes per-agent history: sessions, `state.db`, backups, state-snapshots, checkpoints — and cron jobs, which stay bound to the source agent (a clone that inherited them would fire every job twice). When the source is the default agent, the machine-scoped local-model trees (`models/`, `runtimes/`, `node/`) are also skipped — the same trees `hermes backup` excludes — and so are the host's own `portal-recovery/` and `lost+found/` at the root of `~/.hermes` (Hermes Cloud's recovery snapshots and the volume's `lost+found/`, often unreadable by the agent). |
+| `--clone-all` | Copy everything (config, memories, skills, plugins) from the current agent. Excludes per-agent history: sessions, `state.db`, backups, state-snapshots, checkpoints — and cron jobs, which stay bound to the source agent (a clone that inherited them would fire every job twice). When the source is the default agent, the machine-scoped local-model trees (`models/`, `runtimes/`, `node/`) are also skipped — the same trees `eva backup` excludes — and so are the host's own `portal-recovery/` and `lost+found/` at the root of `~/.hermes` (Hermes Cloud's recovery snapshots and the volume's `lost+found/`, often unreadable by the agent). |
 | `--clone-from <profile>` | Clone config/skills/SOUL from a specific agent instead of the current one. Implies `--clone` unless paired with `--clone-all`. |
 | `--clone-channels` | Also copy the source agent's messaging channels (bot tokens, allowlists, platform sections). Two agents holding one bot token collide, so this is refused while a running multiplexed gateway serves the source. See [Messaging channels are never cloned](../user-guide/profiles.md#messaging-channels-are-never-cloned---clone-channels-to-opt-in). |
-| `--sync-imports` | With `--clone` / `--clone-from`: also carry over the [`hermes import-agent`](../user-guide/import-from-other-agents.md) sync manifest, so the new agent stays registered against the same Claude Code / Codex trees (`hermes -p <name> import-agent --sync`). Config is never synced from the source agent. |
+| `--sync-imports` | With `--clone` / `--clone-from`: also carry over the [`eva import-agent`](../user-guide/import-from-other-agents.md) sync manifest, so the new agent stays registered against the same Claude Code / Codex trees (`eva -p <name> import-agent --sync`). Config is never synced from the source agent. |
 | `--isolated-auth` | Copy the logins (`auth.json`) once instead of sharing the default agent's. Single-use OAuth logins are left out of the copy and read from the default agent, unless the copy kept another credential for that provider (an API key, or for Nous an agent key). Cloning from a named agent always copies its logins this way. |
 | `--no-credentials` | Copy no API keys, logins or model from the launch agent; run `<name> setup` afterwards. Not combinable with `--clone*`, which copies the source's keys. The default agent's logins stay readable for any provider the new agent has not signed in to. |
 | `--no-alias` | Skip wrapper script creation. |
-| `--description "<text>"` | One- or two-sentence description of what this agent is good at. Used by the kanban orchestrator to route tasks based on role instead of agent name alone. Skip and add later via `hermes profile describe`. Persisted in `<profile_dir>/profile.yaml`. |
-| `--no-skills` | Create an **empty** agent with zero bundled skills enabled. Writes a `.no-bundled-skills` marker into the agent so future `hermes update` runs won't re-seed the bundled set, and refuses to combine with `--clone`, `--clone-from`, or `--clone-all` (which would copy skills in anyway). Useful for narrow orchestrator agents or sandbox agents that should not inherit the full skill catalog. To toggle this on an already-created agent (including the default `~/.hermes`), use `hermes skills opt-out` / `hermes skills opt-in`. |
+| `--description "<text>"` | One- or two-sentence description of what this agent is good at. Used by the kanban orchestrator to route tasks based on role instead of agent name alone. Skip and add later via `eva profile describe`. Persisted in `<profile_dir>/profile.yaml`. |
+| `--no-skills` | Create an **empty** agent with zero bundled skills enabled. Writes a `.no-bundled-skills` marker into the agent so future `eva update` runs won't re-seed the bundled set, and refuses to combine with `--clone`, `--clone-from`, or `--clone-all` (which would copy skills in anyway). Useful for narrow orchestrator agents or sandbox agents that should not inherit the full skill catalog. To toggle this on an already-created agent (including the default `~/.hermes`), use `eva skills opt-out` / `eva skills opt-in`. |
 
 Creating an agent does **not** make that agent directory the default project/workspace directory for terminal commands. If you want an agent to start in a specific project, set `terminal.cwd` in that agent's `config.yaml`.
 
@@ -97,25 +97,25 @@ Creating an agent does **not** make that agent directory the default project/wor
 
 ```bash
 # Blank profile — needs full setup
-hermes profile create mybot
+eva profile create mybot
 
 # Clone config only from current profile
-hermes profile create work --clone
+eva profile create work --clone
 
 # Clone everything from current profile
-hermes profile create backup --clone-all
+eva profile create backup --clone-all
 
 # Clone config from a specific profile
-hermes profile create work2 --clone-from work
+eva profile create work2 --clone-from work
 
 # Clone everything from a specific profile
-hermes profile create work2-backup --clone-from work --clone-all
+eva profile create work2-backup --clone-from work --clone-all
 ```
 
-## `hermes profile describe`
+## `eva profile describe`
 
 ```bash
-hermes profile describe [<name>] [options]
+eva profile describe [<name>] [options]
 ```
 
 Read or set an agent's description. The description is consumed by the kanban orchestrator to route tasks based on what each agent is good at, rather than guessing from the agent name alone. Persisted in `<profile_dir>/profile.yaml` so it survives reboots and is shared with the gateway.
@@ -134,22 +134,22 @@ With no flags, prints the current description (or `(no description set for '<nam
 
 ```bash
 # Read the current description
-hermes profile describe researcher
+eva profile describe researcher
 
 # Set it explicitly
-hermes profile describe researcher --text "Reads source code and writes findings."
+eva profile describe researcher --text "Reads source code and writes findings."
 
 # Let the LLM generate one
-hermes profile describe researcher --auto
+eva profile describe researcher --auto
 
 # Fill in descriptions for every profile that doesn't have one
-hermes profile describe --all --auto
+eva profile describe --all --auto
 ```
 
-## `hermes profile delete`
+## `eva profile delete`
 
 ```bash
-hermes profile delete <name> [options]
+eva profile delete <name> [options]
 ```
 
 Deletes an agent and removes its shell alias.
@@ -162,25 +162,25 @@ Deletes an agent and removes its shell alias.
 **Example:**
 
 ```bash
-hermes profile delete mybot
-hermes profile delete mybot --yes
+eva profile delete mybot
+eva profile delete mybot --yes
 ```
 
 :::warning
-This permanently deletes the agent's entire directory including all config, memories, sessions, and skills. The `default` agent (`~/.hermes`) cannot be deleted — use `hermes uninstall` to remove everything.
+This permanently deletes the agent's entire directory including all config, memories, sessions, and skills. The `default` agent (`~/.hermes`) cannot be deleted — use `eva uninstall` to remove everything.
 :::
 
-## `hermes profile show`
+## `eva profile show`
 
 ```bash
-hermes profile show <name>
+eva profile show <name>
 ```
 
 Displays details about an agent including its home directory, configured model, gateway status, skills count, and configuration file status.
 
-The skills count here (and in `hermes profile list`) is counted on the spot. The Desktop and dashboard agent lists are polled every few seconds, so they show the last known count instead and refresh it in the background — a freshly started backend may briefly show `0` skills for an agent until the first background count lands, and a skill you just installed appears in those lists within about a minute.
+The skills count here (and in `eva profile list`) is counted on the spot. The Desktop and dashboard agent lists are polled every few seconds, so they show the last known count instead and refresh it in the background — a freshly started backend may briefly show `0` skills for an agent until the first background count lands, and a skill you just installed appears in those lists within about a minute.
 
-This shows the agent's Hermes home directory, not the terminal working directory. Terminal commands start from `terminal.cwd` (or the launch directory on the local backend when `cwd: "."`).
+This shows the agent's Eva home directory, not the terminal working directory. Terminal commands start from `terminal.cwd` (or the launch directory on the local backend when `cwd: "."`).
 
 | Argument | Description |
 |----------|-------------|
@@ -189,7 +189,7 @@ This shows the agent's Hermes home directory, not the terminal working directory
 **Example:**
 
 ```bash
-$ hermes profile show work
+$ eva profile show work
 Profile: work
 Path:    ~/.hermes/profiles/work
 Model:   anthropic/claude-sonnet-4 (anthropic)
@@ -200,43 +200,43 @@ SOUL.md: exists
 Alias:   ~/.local/bin/work
 ```
 
-## `hermes profile alias`
+## `eva profile alias`
 
 ```bash
-hermes profile alias <name> [options]
+eva profile alias <name> [options]
 ```
 
-Regenerates the shell alias script at `~/.local/bin/<name>` (`<name>.bat` on Windows). Useful if the alias was accidentally deleted or if you need to update it after moving your Hermes installation.
+Regenerates the shell alias script at `~/.local/bin/<name>` (`<name>.bat` on Windows). Useful if the alias was accidentally deleted or if you need to update it after moving your Eva installation.
 
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<name>` | Agent to create/update the alias for. |
-| `--remove` | Remove the wrapper script instead of creating it. Also removes an orphan alias whose agent was deleted: pass the alias name (`hermes doctor` lists them). |
+| `--remove` | Remove the wrapper script instead of creating it. Also removes an orphan alias whose agent was deleted: pass the alias name (`eva doctor` lists them). |
 | `--name <alias>` | Custom alias name (default: agent name). |
 
 **Example:**
 
 ```bash
-hermes profile alias work
+eva profile alias work
 # Creates/updates ~/.local/bin/work
 
-hermes profile alias work --name mywork
+eva profile alias work --name mywork
 # Creates ~/.local/bin/mywork
 
-hermes profile alias work --remove
+eva profile alias work --remove
 # Removes the wrapper script
 ```
 
-## `hermes profile rename`
+## `eva profile rename`
 
 ```bash
-hermes profile rename <old-name> <new-name>
+eva profile rename <old-name> <new-name>
 ```
 
 Renames an agent. Updates the directory and shell alias. A gateway service installed under the
-old name (`hermes -p <old-name> gateway install`) is removed, whether or not the gateway is
+old name (`eva -p <old-name> gateway install`) is removed, whether or not the gateway is
 running, because it would start the old name at the next login; reinstall it with
-`hermes -p <new-name> gateway install`. Inside the Docker image the s6 gateway slot moves to the
+`eva -p <new-name> gateway install`. Inside the Docker image the s6 gateway slot moves to the
 new name.
 
 | Argument | Description |
@@ -247,7 +247,7 @@ new name.
 **Example:**
 
 ```bash
-hermes profile rename mybot assistant
+eva profile rename mybot assistant
 # ~/.hermes/profiles/mybot → ~/.hermes/profiles/assistant
 # ~/.local/bin/mybot → ~/.local/bin/assistant
 ```
@@ -257,16 +257,16 @@ The rename also migrates the agent's persisted session/routing identity — sess
 name. A live multiplexed gateway owns that migration (it holds the routing index in memory), so
 when it is running the CLI delegates to it. Checkpoint (`/rollback`) history of workspaces that
 live inside the agent directory is rekeyed to their new path as well, so it stays reachable
-after the rename; `hermes profile migrate-identity` retries that step too if it was reported as
+after the rename; `eva profile migrate-identity` retries that step too if it was reported as
 failed.
 
-## `hermes profile migrate-identity`
+## `eva profile migrate-identity`
 
 ```bash
-hermes profile migrate-identity <old-name> <new-name>
+eva profile migrate-identity <old-name> <new-name>
 ```
 
-Retries the identity migration of a rename that already completed. Run it if `hermes profile
+Retries the identity migration of a rename that already completed. Run it if `eva profile
 rename` warned that the live gateway could not migrate session identity: restart the gateway
 (it reloads the routing index from the database, so the migration lands), or stop it — with no
 gateway holding the store the command performs the durable rewrite itself.
@@ -280,22 +280,22 @@ while the other succeeds), naming the database and error.
 **Example:**
 
 ```bash
-hermes profile rename mybot assistant
+eva profile rename mybot assistant
 # ⚠ Profile was renamed, but the live gateway could not migrate session identity (…).
 #   Restart the gateway, then run:
-#     hermes profile migrate-identity mybot assistant
+#     eva profile migrate-identity mybot assistant
 
-hermes profile migrate-identity mybot assistant
+eva profile migrate-identity mybot assistant
 # ✓ Session/routing identity migrated: mybot → assistant
 ```
 
-## `hermes profile purge-identity`
+## `eva profile purge-identity`
 
 ```bash
-hermes profile purge-identity <name>
+eva profile purge-identity <name>
 ```
 
-Retries the identity purge of a delete that already completed. Run it if `hermes profile delete`
+Retries the identity purge of a delete that already completed. Run it if `eva profile delete`
 reported that its session/routing identity settlement is still pending: restart the gateway (it
 reloads the routing index from the database, so the purge lands), or stop it — with no gateway
 holding the store the command performs the durable delete itself.
@@ -306,7 +306,7 @@ the new agent's routing with it. Routing keys (`agent:<name>:*`), heartbeat rows
 Telegram topic bindings/mode rows are deleted; `delivery_obligations` rows are marked `abandoned`
 rather than dropped, so pending delivery state is not lost silently. Session rows are not deleted by
 the purge itself — it settles identity, not history; whether a conversation record outlives a delete
-is decided by `hermes profile delete`, which removes the agent's own `profiles/<name>/`, its
+is decided by `eva profile delete`, which removes the agent's own `profiles/<name>/`, its
 `state.db` included. Idempotent — re-running a completed purge succeeds with nothing left to purge.
 Exits non-zero when the name is a live agent again, when a live gateway refuses the purge, or when
 a database rejects the delete (a lock, or a partial failure).
@@ -314,19 +314,19 @@ a database rejects the delete (a lock, or a partial failure).
 **Example:**
 
 ```bash
-hermes profile delete mybot
+eva profile delete mybot
 # ⚠ Profile was deleted, but the live gateway could not purge its session identity (…).
 #   Restart the gateway, then run:
-#     hermes profile purge-identity mybot
+#     eva profile purge-identity mybot
 
-hermes profile purge-identity mybot
+eva profile purge-identity mybot
 # ✓ Session/routing identity purged: mybot
 ```
 
-## `hermes profile export`
+## `eva profile export`
 
 ```bash
-hermes profile export <name> [options]
+eva profile export <name> [options]
 ```
 
 Exports an agent as a compressed tar.gz archive — a portable snapshot you can back up, move to another machine, or hand to someone else. `auth.json`, `.env` and the other credential stores are always excluded; see [what an export file contains](../user-guide/profile-distributions.md#what-an-export-file-contains).
@@ -336,23 +336,23 @@ Also available in chat as [`/backup export`](./slash-commands.md), and in the de
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<name>` | Agent to export. |
-| `-o`, `--output <path>` | Output file path. Default: `~/.hermes/profile-exports/<name>-<timestamp>.tar.gz` (under the default Hermes home, never the current directory). If that directory sits inside a Git checkout, Hermes uses `~/.hermes-profile-exports/` or a per-user temp directory instead, and refuses with an error if every candidate is inside a checkout; pass `-o` in that case. |
+| `-o`, `--output <path>` | Output file path. Default: `~/.hermes/profile-exports/<name>-<timestamp>.tar.gz` (under the default Eva home, never the current directory). If that directory sits inside a Git checkout, Eva uses `~/.hermes-profile-exports/` or a per-user temp directory instead, and refuses with an error if every candidate is inside a checkout; pass `-o` in that case. |
 
 **Example:**
 
 ```bash
-hermes profile export work
+eva profile export work
 # Creates ~/.hermes/profile-exports/work-<timestamp>.tar.gz and prints the path
 
-hermes profile export work -o ./work-2026-03-29.tar.gz
+eva profile export work -o ./work-2026-03-29.tar.gz
 ```
 
 See [Export and import an agent file](../user-guide/profile-distributions.md#export-and-import-a-profile-file) for exactly what lands in the archive and what to check before sending one to someone else.
 
-## `hermes profile import`
+## `eva profile import`
 
 ```bash
-hermes profile import <archive> [options]
+eva profile import <archive> [options]
 ```
 
 Imports an agent from a tar.gz archive, as a new agent. Refuses to overwrite an existing agent, and cannot import as `default` (the built-in root agent) — pass `--name` in either case. A shell wrapper is created when the name doesn't collide with an existing command.
@@ -367,10 +367,10 @@ Also available in chat as [`/backup import`](./slash-commands.md), and in the de
 **Example:**
 
 ```bash
-hermes profile import ./work-2026-03-29.tar.gz
+eva profile import ./work-2026-03-29.tar.gz
 # Infers profile name from the archive
 
-hermes profile import ./work-2026-03-29.tar.gz --name work-restored
+eva profile import ./work-2026-03-29.tar.gz --name work-restored
 ```
 
 ## Distribution commands
@@ -392,13 +392,13 @@ The recipient's user data (memories, sessions, auth, their own edits to
 updates.
 
 :::info
-Two ways to share an agent, and they complement each other. `hermes profile export` / `import` (also `/backup export` and `/backup import` in chat) produce a **single file** — no repo, no manifest, and a desktop export carries your theme and layout too. Distribution (`install` / `update` / `info`) publishes an agent as a **git repo** so recipients can pull versioned updates later. Backup and restore is the export file's other job. See [Two ways to share an agent](../user-guide/profile-distributions.md#two-ways-to-share-a-profile).
+Two ways to share an agent, and they complement each other. `eva profile export` / `import` (also `/backup export` and `/backup import` in chat) produce a **single file** — no repo, no manifest, and a desktop export carries your theme and layout too. Distribution (`install` / `update` / `info`) publishes an agent as a **git repo** so recipients can pull versioned updates later. Backup and restore is the export file's other job. See [Two ways to share an agent](../user-guide/profile-distributions.md#two-ways-to-share-a-profile).
 :::
 
-### `hermes profile install`
+### `eva profile install`
 
 ```bash
-hermes profile install <source> [--name <name>] [--alias] [--force] [--yes]
+eva profile install <source> [--name <name>] [--alias] [--force] [--yes]
 ```
 
 Installs an agent distribution from a git URL or a local directory.
@@ -407,7 +407,7 @@ Installs an agent distribution from a git URL or a local directory.
 |--------|-------------|
 | `<source>` | Git URL (`github.com/user/repo`, `https://...`, `git@...`, `ssh://`, `git://`) or a local directory containing `distribution.yaml` at its root. |
 | `--name NAME` | Override the agent name from the manifest. |
-| `--alias` | Also create a shell wrapper (e.g. `telemetry` → `hermes -p telemetry`). |
+| `--alias` | Also create a shell wrapper (e.g. `telemetry` → `eva -p telemetry`). |
 | `--force` | Overwrite an existing agent of the same name. User data is still preserved. |
 | `-y`, `--yes` | Skip the manifest-preview confirmation prompt. |
 
@@ -419,22 +419,22 @@ cron jobs before asking for confirmation. Required env vars go into a
 
 ```bash
 # Install from a GitHub repo (shorthand)
-hermes profile install github.com/kyle/telemetry-distribution --alias
+eva profile install github.com/kyle/telemetry-distribution --alias
 
 # Install from a full HTTPS git URL
-hermes profile install https://github.com/kyle/telemetry-distribution.git
+eva profile install https://github.com/kyle/telemetry-distribution.git
 
 # Install from SSH
-hermes profile install git@github.com:kyle/telemetry-distribution.git
+eva profile install git@github.com:kyle/telemetry-distribution.git
 
 # Install from a local directory during development
-hermes profile install ./telemetry/
+eva profile install ./telemetry/
 ```
 
-### `hermes profile update`
+### `eva profile update`
 
 ```bash
-hermes profile update <name> [--force-config] [--yes]
+eva profile update <name> [--force-config] [--yes]
 ```
 
 Re-clones the distribution from its recorded source and applies updates.
@@ -448,21 +448,21 @@ directory and re-run.
 `config.yaml` is preserved by default to keep your local overrides.
 Pass `--force-config` to reset it to the distribution's shipped config.
 
-### `hermes profile info`
+### `eva profile info`
 
 ```bash
-hermes profile info <name>
+eva profile info <name>
 ```
 
 Prints the agent's distribution manifest — name, version, required
-Hermes version, author, env var requirements, the source URL/path, and
+Eva version, author, env var requirements, the source URL/path, and
 the `Installed:` timestamp recorded when the distribution was last
 `install`-ed or `update`-d. Useful for checking what a shared agent
 needs before installing it, and for spotting "this agent was installed
 6 months ago and hasn't been updated."
 
-`hermes profile list` also shows the distribution name and version in a
-`Distribution` column, and `hermes profile show <name>` / `delete <name>`
+`eva profile list` also shows the distribution name and version in a
+`Distribution` column, and `eva profile show <name>` / `delete <name>`
 surface the source URL so you can tell at a glance which agents came
 from a git repo vs. were created locally.
 
@@ -476,10 +476,10 @@ transparently.
 
 ```bash
 # Uses your SSH key, the same as any other `git clone`
-hermes profile install git@github.com:your-org/internal-assistant.git
+eva profile install git@github.com:your-org/internal-assistant.git
 
 # Uses your git credential helper
-hermes profile install https://github.com/your-org/internal-assistant.git
+eva profile install https://github.com/your-org/internal-assistant.git
 ```
 
 If a clone prompts for credentials interactively in your terminal during
@@ -514,7 +514,7 @@ distribution_owned:   # optional; defaults to SOUL.md, config.yaml,
 
 `hermes_requires` supports `>=`, `<=`, `==`, `!=`, `>`, `<`, or a bare
 version (treated as `>=`). Install fails with a clear error if the current
-Hermes version doesn't satisfy the spec.
+Eva version doesn't satisfy the spec.
 
 `distribution_owned` is optional. If set, only those paths are updated;
 anything else in the agent stays user-owned. A directory of skills, such as
@@ -530,20 +530,20 @@ Authoring a distribution is just a git push:
 1. In your agent directory, create `distribution.yaml` with at least `name`
    and `version`.
 2. Initialize a git repo (or use an existing one) and push to GitHub /
-   GitLab / any host Hermes can clone from.
-3. Tell recipients to run `hermes profile install <your-repo-url>`.
+   GitLab / any host Eva can clone from.
+3. Tell recipients to run `eva profile install <your-repo-url>`.
 
 Use git tags for versioned releases — recipients who clone `HEAD` get your
 latest state, and you can always bump `version:` in the manifest.
 
-## `hermes -p` / `hermes --profile`
+## `eva -p` / `eva --profile`
 
 ```bash
-hermes -p <name> <command> [options]
-hermes --profile <name> <command> [options]
+eva -p <name> <command> [options]
+eva --profile <name> <command> [options]
 ```
 
-Global flag to run any Hermes command under a specific agent without changing the sticky default. This overrides the active agent for the duration of the command.
+Global flag to run any Eva command under a specific agent without changing the sticky default. This overrides the active agent for the duration of the command.
 
 | Option | Description |
 |--------|-------------|
@@ -552,16 +552,16 @@ Global flag to run any Hermes command under a specific agent without changing th
 **Examples:**
 
 ```bash
-hermes -p work chat -q "Check the server status"
-hermes --profile dev gateway start
-hermes -p personal skills list
-hermes -p work config edit
+eva -p work chat -q "Check the server status"
+eva --profile dev gateway start
+eva -p personal skills list
+eva -p work config edit
 ```
 
-## `hermes completion`
+## `eva completion`
 
 ```bash
-hermes completion <shell>
+eva completion <shell>
 ```
 
 Generates shell completion scripts. Includes completions for agent names and agent subcommands.
@@ -574,18 +574,18 @@ Generates shell completion scripts. Includes completions for agent names and age
 
 ```bash
 # Install completions
-hermes completion bash >> ~/.bashrc
-hermes completion zsh >> ~/.zshrc
-hermes completion fish > ~/.config/fish/completions/hermes.fish
+eva completion bash >> ~/.bashrc
+eva completion zsh >> ~/.zshrc
+eva completion fish > ~/.config/fish/completions/hermes.fish
 
 # Reload shell
 source ~/.bashrc
 ```
 
 After installation, tab completion works for:
-- `hermes profile <TAB>` — subcommands (list, use, create, etc.)
-- `hermes profile use <TAB>` — agent names
-- `hermes -p <TAB>` — agent names
+- `eva profile <TAB>` — subcommands (list, use, create, etc.)
+- `eva profile use <TAB>` — agent names
+- `eva -p <TAB>` — agent names
 
 ## See also
 

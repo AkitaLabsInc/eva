@@ -443,7 +443,7 @@ class Shell:
     def quote_native(self, arg: str) -> str:
 
         """Quote a path for a NATIVE Windows binary (rg, node, git ...): those don't
-        understand the MSYS ``/c/...`` form and Hermes disables MSYS argument
+        understand the MSYS ``/c/...`` form and Eva disables MSYS argument
         conversion, so nothing translates it back (→ ``os error 3``). ``C:/Users/x``
         is accepted by every layer. The device running the binary can differ from the gateway."""
         if getattr(self.env, "uses_windows_native_paths", _IS_WINDOWS) and arg:

@@ -3,7 +3,7 @@
 ``page_list()`` is the page in reading order: its text, and each control on a short line with a ref (``kfdqw12``). ``click_ref`` and
 ``fill_ref`` act on a ref with real mouse and keyboard input and return what changed, so the next step can be
 chosen without reading the page again. Loaded by file path inside the harness process
-(``tools/browser_use_shot.py``), so it imports nothing from Hermes.
+(``tools/browser_use_shot.py``), so it imports nothing from Eva.
 
 Refs and the last list live in an isolated world of the page: they outlast one browser_exec call, end with the
 document, and the page's own scripts can neither see nor change them.

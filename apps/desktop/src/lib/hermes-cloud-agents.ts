@@ -17,7 +17,7 @@ function bridge() {
   const desktop = typeof window === 'undefined' ? undefined : window.hermesDesktop
 
   if (!desktop?.api) {
-    throw new Error('Hermes desktop bridge unavailable')
+    throw new Error('Eva desktop bridge unavailable')
   }
 
   return desktop
@@ -25,7 +25,7 @@ function bridge() {
 
 export const transferAvailable = (): boolean => Boolean(window.hermesDesktop?.cloud)
 
-/** `hermes backup` of the whole Hermes home on `owner`, then a save of the archive. */
+/** `eva backup` of the whole Hermes home on `owner`, then a save of the archive. */
 export async function backup(owner: TransferEndpoint, onLine?: (line: string) => void): Promise<BackupResult> {
   const archive = await runBackup(transferRequest, owner, onLine)
   const save = bridge().saveGatewayFile

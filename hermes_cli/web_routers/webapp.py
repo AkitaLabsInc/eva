@@ -105,7 +105,7 @@ def launch_url(state, origin: str, query: str = "", *, checked: bool) -> str:
 def mint_printed_launch_ticket(state) -> str:
     """Ticket for a launch link the user opens by hand where nothing identifies the redeeming
     connection's owner (macOS, the BSDs, WSL): it spends without that check, as a window ticket does, so
-    ``hermes webapp`` prints it and never passes it to a browser launcher."""
+    ``eva webapp`` prints it and never passes it to a browser launcher."""
     return _mint_handoff_ticket(state, LAUNCH_TICKET_TTL_SECONDS, launch=False)
 
 
@@ -118,7 +118,7 @@ def _peer_is_server_user(request: Request, platform: str = sys.platform) -> bool
     launcher's command line, which only its own user, SYSTEM and elevated administrators can read.
     Elsewhere (macOS, the BSDs) every local user can read the launcher's argv and nothing here
     identifies the connection's owner, so an argv-carried launch ticket cannot be redeemed; WSL
-    never mints one. Authenticated child-window tickets and the launch tickets ``hermes webapp``
+    never mints one. Authenticated child-window tickets and the launch tickets ``eva webapp``
     prints for the user to open by hand (``mint_printed_launch_ticket``) do not use this launcher
     channel.
     """
@@ -448,7 +448,7 @@ if (!/^[A-Za-z0-9_-]{43}$/.test(ticket)) {
     try {
       sessionStorage.setItem(`hermes.webapp.session.v1:${JSON.stringify([location.origin, basePath])}`, token);
     } catch {
-      show('This browser does not let Hermes keep its sign-in in this tab. Allow site data for this '
+      show('This browser does not let Eva keep its sign-in in this tab. Allow site data for this '
         + 'address, then run __COMMAND__ again.');
       return;
     }
@@ -487,8 +487,8 @@ async def launch_page(request: Request):
     from hermes_cli.web_server_surface import surface
 
     _require_private_webapp(request)
-    command = "hermes webapp" if surface(request.app.state) == "webapp" else "hermes dashboard"
-    return _handoff_page(request, "Opening Hermes", "Opening Hermes…", _LAUNCH_SCRIPT.replace("__COMMAND__", command))
+    command = "eva webapp" if surface(request.app.state) == "webapp" else "eva dashboard"
+    return _handoff_page(request, "Opening Eva", "Opening Eva…", _LAUNCH_SCRIPT.replace("__COMMAND__", command))
 
 
 # No credential appears in this public page or in its URL. The fragment
@@ -500,7 +500,7 @@ history.replaceState(null, '', location.pathname);
 const id = params.get('channel') || '';
 const status = document.getElementById('status');
 if (!/^[a-f0-9-]{36}$/.test(id)) {
-  status.textContent = 'Open this window from an authorized Hermes Webapp tab.';
+  status.textContent = 'Open this window from an authorized Eva Webapp tab.';
 } else {
   const channel = new BroadcastChannel(`hermes.webapp.window:${id}`);
   let receiving = false;
@@ -550,4 +550,4 @@ if (!/^[a-f0-9-]{36}$/.test(id)) {
 @router.get("/webapp/window")
 async def child_window_page(request: Request):
     _require_private_webapp(request)
-    return _handoff_page(request, "Opening Hermes", "Authorizing this Hermes window…", _WINDOW_SCRIPT)
+    return _handoff_page(request, "Opening Eva", "Authorizing this Eva window…", _WINDOW_SCRIPT)

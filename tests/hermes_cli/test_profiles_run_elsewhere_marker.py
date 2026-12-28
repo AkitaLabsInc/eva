@@ -120,8 +120,8 @@ def test_the_refusal_names_the_marker_file_when_it_names_a_plugin(root):
 
     message = pre.run_elsewhere("ops", root=root).message()
 
-    as_before = ("Profile 'ops' runs elsewhere: the 'plugin-that-is-gone' plugin runs its backend, so Hermes "
-                 "does not run it on this host. Use the profile from the Hermes desktop app, or turn this off "
+    as_before = ("Profile 'ops' runs elsewhere: the 'plugin-that-is-gone' plugin runs its backend, so Eva "
+                 "does not run it on this host. Use the profile from the Eva desktop app, or turn this off "
                  "in the 'plugin-that-is-gone' plugin to run it here.")
     assert message.startswith(as_before + " "), message
     added = message[len(as_before):]
@@ -150,10 +150,10 @@ def test_a_file_where_the_marker_folder_belongs_runs_no_profile(root):
 
 
 def test_the_line_for_a_listed_backend_says_what_the_marker_tells(root):
-    """The lists of ``hermes serve`` / ``hermes dashboard`` backends say why a backend of a marked home is
+    """The lists of ``eva serve`` / ``eva dashboard`` backends say why a backend of a marked home is
     not one to move: the plugin by name, "a plugin" when the marker cannot be read, and that Hermes cannot
     tell when the marker folder cannot be read."""
-    not_moved = "Hermes does not move this backend to the gateway on this host."
+    not_moved = "Eva does not move this backend to the gateway on this host."
     named = pre.mark_profile_run_elsewhere("ops", "sandbox-plugin", root=root)
     assert named.backend_note() == (
         f"Profile 'ops' runs elsewhere (the 'sandbox-plugin' plugin runs its backend): {not_moved}")
@@ -170,7 +170,7 @@ def test_the_line_for_a_listed_backend_says_what_the_marker_tells(root):
     cannot_tell = pre.run_elsewhere("ops", root=root)
     assert cannot_tell.folder_error
     assert cannot_tell.backend_note() == (
-        f"Hermes cannot read {folder}, so it cannot tell whether a plugin runs profile 'ops' elsewhere: it does "
+        f"Eva cannot read {folder}, so it cannot tell whether a plugin runs profile 'ops' elsewhere: it does "
         "not move this backend to the gateway on this host.")
 
 
@@ -296,7 +296,7 @@ def test_mark_leaves_the_marker_folder_listable_by_other_local_users(root):
 
 
 def test_the_documented_marker_functions_are_public_plugin_api(tmp_path):
-    """The user guide tells host-side plugin code to call these, so ``hermes plugins validate`` must
+    """The user guide tells host-side plugin code to call these, so ``eva plugins validate`` must
     not call them private. The rest of the module stays internal."""
     assert _private_import_warnings(tmp_path, "documented", (
         "from hermes_cli.profiles_run_elsewhere import (\n"

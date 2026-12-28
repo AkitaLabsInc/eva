@@ -1,6 +1,6 @@
 """The cloud agent's authority over its imports, for the routes that start one or ask about one.
 
-``hermes import`` replaces the whole agent, so two at once, or a client's retry of one whose reply
+``eva import`` replaces the whole agent, so two at once, or a client's retry of one whose reply
 it lost, would replace it twice. The routes that start one (``/api/ops/import``,
 ``/api/ops/import-upload``, ``/api/ops/transfer/restore``) go through :func:`start_import`:
 
@@ -86,7 +86,7 @@ def _refuse_while_running(home: Path) -> None:
 
 def start_import(args: list[str], profile: Optional[str], request_key: Optional[str], *,
                  undo_archive: Optional[str] = None) -> dict:
-    """Spawn ``hermes <args>`` (an import) under the rules above."""
+    """Spawn ``eva <args>`` (an import) under the rules above."""
     if request_key is not None and not 0 < len(request_key) <= REQUEST_KEY_MAX:
         raise HTTPException(status_code=400, detail=f"request_key must be 1 to {REQUEST_KEY_MAX} characters")
     home = profile_home(profile)

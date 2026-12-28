@@ -199,7 +199,7 @@ class TestAnthropicSummaryThinkingBinding:
     rejected-thinking suppression, and it also keeps the loop's tool_choice and prompt-cache parts
     so that it reads the loop's cached prefix."""
 
-    _STATIC = "You are Hermes.\n\nStable instructions."
+    _STATIC = "You are Eva.\n\nStable instructions."
     _VOLATILE = "\n\nSession details."
     _SCAFFOLD = "[Skill: triage]\n\nInspect the report carefully.\n\n"
     _TAIL = "ticket=42"

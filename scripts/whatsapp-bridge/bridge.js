@@ -165,7 +165,7 @@ const ALLOWED_USERS = parseAllowedUsers(process.env.WHATSAPP_ALLOWED_USERS || ''
 // Group authorization is by group JID, not by every participant's JID.  The
 // Python adapter still applies group policy and mention rules after intake.
 const GROUP_ALLOWED_USERS = parseAllowedUsers(process.env.WHATSAPP_GROUP_ALLOWED_USERS || '');
-const DEFAULT_REPLY_PREFIX = '☤ *Hermes Agent*\n────────────\n';
+const DEFAULT_REPLY_PREFIX = '☤ *Eva*\n────────────\n';
 const REPLY_PREFIX = process.env.WHATSAPP_REPLY_PREFIX === undefined
   ? DEFAULT_REPLY_PREFIX
   : process.env.WHATSAPP_REPLY_PREFIX.replace(/\\n/g, '\n');
@@ -490,7 +490,7 @@ async function startSocket() {
     auth: state,
     logger,
     printQRInTerminal: false,
-    browser: ['Hermes Agent', 'Chrome', '120.0'],
+    browser: ['Eva', 'Chrome', '120.0'],
     syncFullHistory: false,
     markOnlineOnConnect: false,
     // Successes are counted where libsignal decrypts, not from upserts (Baileys also upserts local notices).
@@ -574,7 +574,7 @@ async function startSocket() {
             if (hint) {
               console.log('   The session is kept: a 405 is not a logout, so do not re-pair. ' + (WA_VERSION_OVERRIDE
                 ? 'This build is pinned by whatsapp.web_version in config.yaml: update or remove the pin, then restart the gateway.'
-                : 'Run `hermes update`, or pin a current build with whatsapp.web_version in config.yaml and restart the gateway.'));
+                : 'Run `eva update`, or pin a current build with whatsapp.web_version in config.yaml and restart the gateway.'));
             }
           } else {
             console.log(`⚠️  Connection closed (reason: ${reason}). Reconnecting in ${Math.round(delayMs / 1000)}s...`);
@@ -1328,7 +1328,7 @@ if (PAIR_ONLY) {
 } else {
   if (!BRIDGE_TOKEN) {
     // Refusing beats serving: without a secret every local process could read and send as the user.
-    console.error('HERMES_WHATSAPP_BRIDGE_TOKEN is required; start the bridge through `hermes gateway`.');
+    console.error('HERMES_WHATSAPP_BRIDGE_TOKEN is required; start the bridge through `eva gateway`.');
     process.exit(1);
   }
   const server = app.listen(PORT, '127.0.0.1', () => {

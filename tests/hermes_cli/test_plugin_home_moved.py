@@ -469,7 +469,7 @@ def test_a_provider_extraction_for_a_home_whose_link_was_repointed_runs_no_launc
     link.unlink()
     link.symlink_to(new, target_is_directory=True)
     monkeypatch.setenv("HERMES_HOME", str(link))
-    with pytest.raises(PluginHostUnavailable, match="restart Hermes"):
+    with pytest.raises(PluginHostUnavailable, match="restart Eva"):
         load_hosted_profiles(link / "plugins" / "model-providers" / "hostmodel", "hostmodel")
     assert not ran.exists()
 
@@ -500,7 +500,7 @@ def test_a_provider_extraction_whose_link_is_repointed_while_it_picks_its_launch
         return launcher
 
     monkeypatch.setattr(plugin_isolation, "extraction_launcher", repointed_while_picking)
-    with pytest.raises(PluginHostUnavailable, match="restart Hermes"):
+    with pytest.raises(PluginHostUnavailable, match="restart Eva"):
         load_hosted_profiles(link / "plugins" / "model-providers" / "hostmodel", "hostmodel")
     assert not ran.exists()
 

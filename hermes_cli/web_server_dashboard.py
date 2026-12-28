@@ -97,8 +97,8 @@ def _render_active_theme_bootstrap_css() -> str:
 _IMMUTABLE_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable"
 _NO_STORE = {"Cache-Control": "no-store, no-cache, must-revalidate"}
 _HEADLESS_MSG = (
-    "Headless backend (hermes serve): web UI disabled — use "
-    "`hermes dashboard` for the browser UI."
+    "Headless backend (eva serve): web UI disabled — use "
+    "`eva dashboard` for the browser UI."
 )
 
 
@@ -115,20 +115,20 @@ def _bundle_unavailable(request: Request, message: str, status_code: int) -> Res
     html = (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        "<title>Hermes is unavailable</title><style>"
+        "<title>Eva is unavailable</title><style>"
         "body{font-family:system-ui,sans-serif;max-width:36rem;margin:15vh auto;padding:0 1rem;"
         "line-height:1.5;color:#1c1c1c;background:#fafafa}"
         "@media (prefers-color-scheme:dark){body{color:#e8e8e8;background:#141414}}"
-        "</style></head><body><h1>Hermes is unavailable</h1>"
+        "</style></head><body><h1>Eva is unavailable</h1>"
         f"<p>{escape(message)}</p>"
-        "<p>Ask whoever runs this Hermes host to run that command, then reload this page.</p>"
+        "<p>Ask whoever runs this Eva host to run that command, then reload this page.</p>"
         "</body></html>"
     )
     return HTMLResponse(html, status_code=status_code, headers=page_headers(request, html, _NO_STORE))
 
 
 def _should_mount_headless(application: FastAPI) -> bool:
-    """Headless mode applies to ``hermes serve``, never to the gateway's Webapp surface (#158262)."""
+    """Headless mode applies to ``eva serve``, never to the gateway's Webapp surface (#158262)."""
     if getattr(application.state, "ui_surface", None) == "webapp":
         return False
     return os.environ.get("HERMES_SERVE_HEADLESS") == "1"
@@ -169,7 +169,7 @@ def mount_spa(application: FastAPI):
         NO_STORE_STATIC_FILES, is_static_asset_path, public_font_file,
     )
 
-    # `hermes serve` is the headless backend: it must NEVER serve the browser SPA, even if a
+    # `eva serve` is the headless backend: it must NEVER serve the browser SPA, even if a
     # dist is lying around, so only the JSON-RPC/WS/API surface is reachable.
     if _should_mount_headless(application):
 
@@ -204,14 +204,14 @@ def mount_spa(application: FastAPI):
             html = (web_dist() / "index.html").read_text(encoding="utf-8-sig")
         except OSError:
             # Partial build / wiped dist / permissions: same JSON 404 as a fully-missing dist. The
-            # Webapp's bundle is built by `hermes webapp`, not by the dashboard's web project.
+            # Webapp's bundle is built by `eva webapp`, not by the dashboard's web project.
             webapp = getattr(application.state, "ui_surface", "dashboard") == "webapp"
-            missing = ("The Webapp is not built. Run: hermes webapp" if webapp
+            missing = ("The Webapp is not built. Run: eva webapp" if webapp
                        else "Frontend not built. Run: pnpm --dir web run build")
             return _bundle_unavailable(request, missing, 404)
         if getattr(application.state, "ui_surface", "dashboard") == "webapp":
-            # A bundle `hermes update` could not rebuild was built for the code before the update:
-            # refuse it until `hermes webapp` rebuilds it.
+            # A bundle `eva update` could not rebuild was built for the code before the update:
+            # refuse it until `eva webapp` rebuilds it.
             from gateway.webapp_listener import bundle_stale_reason
             stale = bundle_stale_reason(web_dist())
             if stale:
@@ -350,8 +350,8 @@ def mount_spa(application: FastAPI):
 # Built-in themes — label + description only; colors live in web/src/themes/presets.ts.
 _BUILTIN_DASHBOARD_THEMES = [
     {"name": "default",       "label": "Platinum",          "description": "Black glass, platinum text and baby blue accents"},
-    {"name": "teal",          "label": "Hermes Teal",         "description": "Classic dark teal with cream text"},
-    {"name": "default-large", "label": "Hermes Teal (Large)", "description": "Hermes Teal with bigger fonts and roomier spacing"},
+    {"name": "teal",          "label": "Eva Teal",         "description": "Classic dark teal with cream text"},
+    {"name": "default-large", "label": "Eva Teal (Large)", "description": "Eva Teal with bigger fonts and roomier spacing"},
     {"name": "midnight",      "label": "Midnight",            "description": "Deep blue-violet with cool accents"},
     {"name": "ember",     "label": "Ember",          "description": "Warm crimson and bronze — forge vibes"},
     {"name": "mono",      "label": "Mono",           "description": "Clean grayscale — minimal and focused"},
@@ -821,7 +821,7 @@ def _discover_dashboard_plugins(search_dirs: Optional[list] = None) -> list:
 
 def _warn_if_override(plugin: dict[str, Any]) -> None:
     """A user copy of a bundled dashboard plugin whose API failed: one extra line with its path and the remedy
-    (#125437 R), after the warning above. Hermes never switches copies; nothing is stored."""
+    (#125437 R), after the warning above. Eva never switches copies; nothing is stored."""
     from hermes_cli.plugins_overrides import warn_if_dashboard_override
 
     warn_if_dashboard_override(plugin)
@@ -878,9 +878,9 @@ def _schedule_check_fn_probe(fn) -> Optional[threading.Thread]:
 
 
 def _plugin_login_command(name: str) -> str:
-    """A plugin that left core with its own login command (``hermes spotify login``), else ``hermes auth <name>``."""
+    """A plugin that left core with its own login command (``eva spotify login``), else ``eva auth <name>``."""
     from hermes_cli.left_core_migration import LEFT_CORE
-    return next((f"hermes {f.cli} login" for f in LEFT_CORE if f.plugin == name and f.cli), f"hermes auth {name}")
+    return next((f"eva {f.cli} login" for f in LEFT_CORE if f.plugin == name and f.cli), f"eva auth {name}")
 
 
 def _plugin_auth_hint(name: str, provides_tools: list) -> tuple:
@@ -962,7 +962,7 @@ def _merged_plugins_hub(force_refresh: bool = False) -> dict[str, Any]:
     entries = _discover_all_plugins()
     keys = {entry[5] for entry in entries}
     for name, version, description, source, dir_str, key in entries:
-        # Same verdict as `hermes plugins list` / the TUI hub: name+key aliases for the lists, bundled
+        # Same verdict as `eva plugins list` / the TUI hub: name+key aliases for the lists, bundled
         # backends/platforms/providers and the live memory provider count as enabled without a list
         # entry (#73131, #82898).
         runtime_status = _plugin_status(

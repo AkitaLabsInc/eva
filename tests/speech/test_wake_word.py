@@ -63,13 +63,18 @@ def test_looks_like_path():
     assert not _looks_like_path("hey_jarvis")
 
 
+def test_auto_respects_an_installed_custom_classifier():
+    cfg = {"provider": "auto", "openwakeword": {"model": "custom.tflite"}}
+    assert ww._provider(cfg, supported=lambda feature: True) == "openwakeword"
+
+
 @pytest.mark.parametrize("system,machine,expected", [
     ("win32", "ARM64", "sherpa"),
-    ("win32", "AMD64", "openwakeword"),
+    ("win32", "AMD64", "sherpa"),
     ("darwin", "x86_64", "sherpa"),
-    ("darwin", "arm64", "openwakeword"),
-    ("linux", "x86_64", "openwakeword"),
-    ("linux", "aarch64", "openwakeword"),
+    ("darwin", "arm64", "sherpa"),
+    ("linux", "x86_64", "sherpa"),
+    ("linux", "aarch64", "sherpa"),
 ])
 @pytest.mark.parametrize("saved", [None, "wake_word: {}\n", "wake_word:\n  provider: auto\n"])
 def test_loaded_wake_defaults_resolve_supported_provider(tmp_path, monkeypatch, system, machine, expected, saved):
@@ -359,7 +364,7 @@ def test_requirements_lazy_disabled_returns_remedy_not_nameerror(monkeypatch):
     r = ww.check_wake_word_requirements({"provider": "openwakeword"})
     assert r["available"] is False
     assert r["deps_available"] is False
-    assert "hermes pm install --extra wake-openwakeword" in r["hint"]
+    assert "eva pm install --extra wake-openwakeword" in r["hint"]
 
 
 def test_requirements_deps_present_but_no_audio_hint(monkeypatch):

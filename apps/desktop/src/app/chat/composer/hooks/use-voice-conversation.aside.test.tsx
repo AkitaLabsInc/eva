@@ -214,7 +214,7 @@ describe('chained Voice Chat: speech while a turn runs', () => {
           onSubmit: vi.fn(async () => markBusy()),
           onTranscribeAudio: async () => heard.shift() ?? '',
           pendingResponse: () => null,
-          voicePrompts: { answer, pending: () => pending, speech: p => `Hermes wants to ${p.question}. Say yes or no.` }
+          voicePrompts: { answer, pending: () => pending, speech: p => `Eva wants to ${p.question}. Say yes or no.` }
         }),
       { initialProps: { busy: false } }
     )
@@ -232,7 +232,7 @@ describe('chained Voice Chat: speech while a turn runs', () => {
 
     pending = prompt
     await waitFor(() =>
-      expect(mocks.playSpeechText.mock.calls.map(([text]) => text)).toContain('Hermes wants to run rm -rf build. Say yes or no.')
+      expect(mocks.playSpeechText.mock.calls.map(([text]) => text)).toContain('Eva wants to run rm -rf build. Say yes or no.')
     )
     await act(async () => {
       mocks.barge[0].onSpeech(false)

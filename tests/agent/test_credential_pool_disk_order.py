@@ -2,7 +2,7 @@
 
 Every pool flush rewrites each row it holds, ``priority`` included. A process that loaded the
 pool before another runtime rotated it (round robin) or before the operator reordered it
-(``hermes auth priority``) would otherwise put its stale order back on its next cooldown write.
+(``eva auth priority``) would otherwise put its stale order back on its next cooldown write.
 Deliberate reorders (``move_entry``, a round-robin pick) stay authoritative.
 """
 
@@ -58,7 +58,7 @@ def test_stale_cooldown_write_keeps_operator_reorder(root, monkeypatch, stale_ho
     monkeypatch.setenv("HERMES_HOME", str(root / stale_home))
     stale = load_pool("anthropic")  # a long-running gateway, loaded before the reorder
     monkeypatch.setenv("HERMES_HOME", str(root))
-    load_pool("anthropic").move_entry("gamma", 0)  # `hermes auth priority anthropic gamma 1`
+    load_pool("anthropic").move_entry("gamma", 0)  # `eva auth priority anthropic gamma 1`
     monkeypatch.setenv("HERMES_HOME", str(root / stale_home))
 
     next_entry = stale.mark_exhausted_and_rotate(status_code=429, credential_id="alpha")
@@ -122,7 +122,7 @@ def _jwt(account: str, expires_in: float) -> str:
 
 
 def _operator_moves_gamma_first(home, provider: str) -> None:
-    """Another process's `hermes auth priority <provider> gamma 1`, written straight to the store."""
+    """Another process's `eva auth priority <provider> gamma 1`, written straight to the store."""
     store = json.loads((home / "auth.json").read_text())
     order = dict(OPERATOR_ORDER)
     for row in store["credential_pool"][provider]:

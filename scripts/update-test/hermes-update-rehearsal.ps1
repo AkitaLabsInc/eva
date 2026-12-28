@@ -312,8 +312,8 @@ function Invoke-Pre {
   Step 'before we start (nothing here is pass/fail, just read it)'
   $procs = @(Get-Process -Name 'Hermes', 'hermes' -ErrorAction SilentlyContinue)
   if ($procs.Count) {
-    Warn 'Hermes looks like it is running -- close the desktop app and the gateway'
-    Warn "before you run 'hermes update', or the dependency sync may fail:"
+    Warn 'Eva looks like it is running -- close the desktop app and the gateway'
+    Warn "before you run 'eva update', or the dependency sync may fail:"
     $procs | ForEach-Object { Write-Host "    $($_.ProcessName) (pid $($_.Id))" }
   }
   else { Ok 'no Hermes processes running' }
@@ -347,11 +347,11 @@ function Invoke-Pre {
   $elapsed = [int]((Get-Date) - $started).TotalSeconds
   if ($code -eq 1 -and (Test-Path -LiteralPath $zip)) {
     $out | ForEach-Object { Write-Host "    $_" }
-    Warn "hermes backup finished INCOMPLETE (${elapsed}s): the files listed above are not in $zip"
+    Warn "eva backup finished INCOMPLETE (${elapsed}s): the files listed above are not in $zip"
   }
   elseif ($code -ne 0 -or -not (Test-Path -LiteralPath $zip)) {
     $out | ForEach-Object { Write-Host "    $_" }
-    Fail "hermes backup failed (exit $code) -- nothing else was done"
+    Fail "eva backup failed (exit $code) -- nothing else was done"
   }
   else { Ok "hermes-backup.zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB, ${elapsed}s)" }
 
@@ -500,10 +500,10 @@ function Invoke-Post {
     Say 'Nothing was changed. An exact rollback is no longer possible, but your data is'
     Say "backed up in $zip. To put your config, keys, sessions, memories and"
     Say 'skills back, either:'
-    Say "  hermes import `"$zip`""
+    Say "  eva import `"$zip`""
     Say 'or, if hermes itself no longer starts, extract the zip over your home:'
     Say "  tar -xf `"$zip`" -C `"$($P.Home)`""
-    Say 'then reinstall Hermes to get the program back.'
+    Say 'then reinstall Eva to get the program back.'
     Restore-ShadowStorage
     Fail 'the disk snapshot is gone'
   }
@@ -555,7 +555,7 @@ function Invoke-Post {
 
   Step 'done'
   Say "Your HERMES_HOME and the desktop app's data are back exactly as they were."
-  Say "Open the desktop app once and run 'hermes doctor' to confirm."
+  Say "Open the desktop app once and run 'eva doctor' to confirm."
   Say "Nothing was judged or changed by this script; the backup at $($script:Snap)"
   Say 'is yours to keep or delete.'
 }
@@ -575,7 +575,7 @@ switch ($Command) {
       Get-Help $PSCommandPath -Detailed | Out-String | Write-Host
     }
     else {
-      Write-Host 'hermes-update-rehearsal.ps1 -- run against an EXISTING Hermes install.'
+      Write-Host 'hermes-update-rehearsal.ps1 -- run against an EXISTING Eva install.'
       Write-Host ''
       Write-Host '  pre     back up your data, snapshot the disk, point the update source at a fork'
       Write-Host '  post    restore both trees exactly as they were at the snapshot'

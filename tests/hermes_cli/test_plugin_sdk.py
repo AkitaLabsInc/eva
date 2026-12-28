@@ -152,7 +152,7 @@ plugin.tool(label_box, available=ready)
                 "notes.a: Input should be a valid integer; got bool True",
             ),
             ({"size": ["xl"]}, "size.0: Input should be 's' or 'm'; got str 'xl'"),
-            ({"ctx": "spoof"}, "ctx: supplied by Hermes"),
+            ({"ctx": "spoof"}, "ctx: supplied by Eva"),
         ):
             failed = json.loads(
                 handle_function_call("pack_items", {"size": ["m"], **bad})

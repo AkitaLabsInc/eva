@@ -11,7 +11,7 @@ vi.mock('./mac-applications-guard', async importOriginal => {
   return {
     ...actual,
     guardMacApplicationsLaunch: async (deps: { dialog: { showMessageBox: (o: object) => Promise<unknown> } }) => {
-      await deps.dialog.showMessageBox({ message: 'Update installed Hermes from 1.0.2 to 1.0.3?' })
+      await deps.dialog.showMessageBox({ message: 'Update installed Eva from 1.0.2 to 1.0.3?' })
 
       return { action: 'continue' }
     }
@@ -86,7 +86,7 @@ function macSession() {
         return true
       }
 
-      deliverSecondInstance(['Hermes Agent'])
+      deliverSecondInstance(['Eva'])
 
       return false
     }
@@ -144,7 +144,7 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
     await runSecondaryBundleHandoff({
       app: handoffApp as never,
       dialog: dialog as never,
-      appName: 'Hermes Agent',
+      appName: 'Eva',
       isPackaged: true,
       installStamp: stamp,
       hermesHome: USER_DATA,
@@ -162,7 +162,7 @@ describe('macOS DMG upgrade prompt stays in front of the running older app', () 
     const { screen, deliverSecondInstance } = macSession()
 
     screen.frontmost = 'handoff'
-    deliverSecondInstance(['Hermes Agent'])
+    deliverSecondInstance(['Eva'])
 
     expect(screen.activations).toBe(1)
     expect(screen.frontmost).toBe('primary')

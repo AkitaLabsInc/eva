@@ -1,6 +1,6 @@
 """First-use consent: the per-profile allowlist of ``(event, command)`` pairs, the TTY prompt, the
 opt-in channels (``--accept-hooks`` / ``HERMES_ACCEPT_HOOKS`` / ``hooks_auto_accept``) and the
-script facts ``hermes hooks`` reports."""
+script facts ``eva hooks`` reports."""
 
 from __future__ import annotations
 
@@ -138,7 +138,7 @@ def _prompt_and_record(event: str, command: str, *, accept_hooks: bool, wakes: b
         return False
     from hermes_cli.cli_typeahead import ask_startup_question
     print(
-        f"\n⚠ Hermes is about to register a shell hook that will run a\n  command on your behalf.\n\n"
+        f"\n⚠ Eva is about to register a shell hook that will run a\n  command on your behalf.\n\n"
         f"    Event:   {event}\n    Command: {command}\n"
         + ("    Mode:    async_rewake (runs in the background and can start\n"
            "             a new turn in this session when it exits 2)\n" if wakes else "")
@@ -193,7 +193,7 @@ def _resolve_effective_accept(cfg: dict[str, Any], accept_hooks_arg: bool) -> bo
 
 
 def accept_for_process() -> None:
-    """This process's own ``--accept-hooks`` (``hermes gateway run --accept-hooks``): an opt-in in
+    """This process's own ``--accept-hooks`` (``eva gateway run --accept-hooks``): an opt-in in
     force for its lifetime, as ``HERMES_ACCEPT_HOOKS`` would be, without exporting that variable to
     every tool subprocess."""
     global _process_accept

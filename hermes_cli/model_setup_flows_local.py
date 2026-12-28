@@ -31,7 +31,7 @@ def _model_flow_ollama(config, current_model=""):
             print("Could not reach Ollama at 127.0.0.1:11434. Start it with `ollama serve`.")
         else:
             print("No models installed. Run `ollama pull <model>` on this host first.")
-        print("Run `hermes model` to try again. No change.")
+        print("Run `eva model` to try again. No change.")
         return
     selected = _prompt_model_selection(
         models, current_model=current_model if current_model in models else "",
@@ -106,7 +106,7 @@ def _follow_job(lm, job_id: str) -> str:
         deadline = time.monotonic() + _PAUSE_WAIT_S
         while time.monotonic() < deadline and lm._JOBS[job_id]["status"] == "running":
             time.sleep(_POLL_S)
-        print("  Paused. Run `hermes model` → Local models again to resume; finished bytes are kept.")
+        print("  Paused. Run `eva model` → Local models again to resume; finished bytes are kept.")
         return "paused"
     if shown_phase is not None:
         print()

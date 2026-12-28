@@ -374,7 +374,7 @@ def _resolve_family(explicit: Optional[str]) -> tuple[str, dict[str, Any]]:
     fid = _normalize_family_key(selected)
     if not fid:
         raise ValueError(f"Unknown FAL video family {selected!r} selected by {source}. "
-                         f"Known families: {', '.join(FAL_FAMILIES)}. Choose one in `hermes tools` → Video Generation.")
+                         f"Known families: {', '.join(FAL_FAMILIES)}. Choose one in `eva tools` → Video Generation.")
     return fid, FAL_FAMILIES[fid]
 
 
@@ -433,7 +433,7 @@ def _input_refusal(family_id: str, family: dict[str, Any], *, image_url: Optiona
     if end_image_url and not _takes_end_image(family, managed=managed):
         takes = ", ".join(fid for fid, meta in FAL_FAMILIES.items() if _takes_end_image(meta, managed=managed))
         return (f"FAL family {family_id} does not take an end frame (end_image_url). Leave it out, or pick a family that does in "
-                f"`hermes tools` → Video Generation: {takes}.", "end_image_unsupported")
+                f"`eva tools` → Video Generation: {takes}.", "end_image_unsupported")
     if end_image_url and not image_url:
         return "end_image_url needs image_url: an end frame pins the last frame of an image-to-video job.", "end_image_without_start"
     motions = family["camera_motions"]
@@ -576,7 +576,7 @@ def _submit_fal_video_request(endpoint: str, arguments: dict[str, Any]):
                 raise ValueError(f"Nous Subscription gateway rejected the request to '{endpoint}' (HTTP {status}): {detail}") from exc
             raise ValueError(f"Nous Subscription gateway rejected endpoint '{endpoint}' (HTTP {status}). This model may not yet be enabled "
                              f"on the Nous Portal's FAL proxy. Either:\n  • Set FAL_KEY in your environment to use FAL.ai directly, or\n"
-                             f"  • Pick a different model via `hermes tools` → Video Generation.") from exc
+                             f"  • Pick a different model via `eva tools` → Video Generation.") from exc
         raise
 
 
@@ -615,10 +615,10 @@ def _upscale_video(video_url: str, source_request_id: Optional[str] = None) -> O
     return upscaled
 
 
-_NO_BACKEND_MSG = ("No FAL backend available. Either set FAL_KEY (run `hermes tools` → Video Generation → FAL to configure) "
-                   "or sign in to Nous (`hermes setup`) for managed gateway access.")
+_NO_BACKEND_MSG = ("No FAL backend available. Either set FAL_KEY (run `eva tools` → Video Generation → FAL to configure) "
+                   "or sign in to Nous (`eva setup`) for managed gateway access.")
 _MODALITY_MISSING_MSG = {
-    "image": "FAL family {fid} has no image-to-video endpoint. Pick a family with image-to-video support via `hermes tools` → Video Generation.",
+    "image": "FAL family {fid} has no image-to-video endpoint. Pick a family with image-to-video support via `eva tools` → Video Generation.",
     "text": "FAL family {fid} has no text-to-video endpoint. Pass an image_url to use its image-to-video endpoint, or pick a different family.",
 }
 
@@ -952,7 +952,7 @@ class FALVideoGenProvider(VideoGenProvider):
                 able = sorted(fid for fid, meta in FAL_FAMILIES.items() if _media_spec(meta, kind))
                 what = "edit a source video (video_url)" if kind == "video" else "take driving audio (audio_url)"
                 return _fal_error(f"FAL family {family_id} cannot {what}. Families that can: {', '.join(able)} "
-                                  f"(set via `hermes tools` → Video Generation).", "modality_unsupported", prompt, model=family_id)
+                                  f"(set via `eva tools` → Video Generation).", "modality_unsupported", prompt, model=family_id)
             return _fal_error(f"FAL family {family_id}: {error}.", "invalid_request", prompt, model=family_id)
         spec = _media_spec(family, "video" if "video_url" in checked else "audio")
         if spec is None:  # check_media_request only passes inputs the family declares

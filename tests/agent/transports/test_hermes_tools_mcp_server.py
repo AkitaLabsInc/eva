@@ -201,7 +201,7 @@ class TestMain:
         assert rc == 1
 
 
-@pytest.mark.parametrize("disabled", ["[web]", "web"])  # a YAML list, and the scalar string `hermes config set` may store
+@pytest.mark.parametrize("disabled", ["[web]", "web"])  # a YAML list, and the scalar string `eva config set` may store
 def test_disabled_toolsets_are_neither_listed_nor_callable(disabled, tmp_path, monkeypatch):
     """#165766: agent.disabled_toolsets applies to the hermes-tools server's tools/list and tools/call."""
     import tools.calls

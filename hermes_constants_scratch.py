@@ -5,9 +5,9 @@ headless browsers whose cwd was inside the tree (they survived for days with a `
 cwd), and a repo whose linked worktree lived in the tree keeps a dangling registration until
 someone runs ``git worktree prune``. Both are reaped here, right before ``rmtree``.
 
-A process Hermes itself started is never an orphan, though: an idle entry a registered live
+A process Eva itself started is never an orphan, though: an idle entry a registered live
 process still works inside is kept, not reaped (#132401). Ownership comes from the two
-registries Hermes writes, not from a marker file a lane must remember to drop.
+registries Eva writes, not from a marker file a lane must remember to drop.
 """
 from __future__ import annotations
 
@@ -261,7 +261,7 @@ def _own_lineage() -> set[int] | None:
 
 
 def _registered_live_pids(home: Path) -> set[int]:
-    """Live pids Hermes registered for *home*: the machine spawn ledger (every long-lived entry
+    """Live pids Eva registered for *home*: the machine spawn ledger (every long-lived entry
     point and MCP helper, ``hermes_cli.process_identity``) and the background-process checkpoint
     (``terminal_backends.process_registry``, ``processes.json``). A recorded start time that no longer
     matches is a reused pid, not ownership."""
@@ -325,7 +325,7 @@ def reap_processes_rooted_in(scratch_root: Path, doomed: list[Path], audit: logg
     editor, a log tail) is not ours to kill, but one *living* in a directory we are
     about to delete, or in one already gone, has nothing left to run for.
 
-    A process Hermes owns (:func:`_owned_by_hermes`) is never signalled; each doomed entry it
+    A process Eva owns (:func:`_owned_by_hermes`) is never signalled; each doomed entry it
     works inside is dropped from *doomed* in place and recorded as kept.
     """
     import psutil
@@ -365,7 +365,7 @@ def reap_processes_rooted_in(scratch_root: Path, doomed: list[Path], audit: logg
                 name = proc.name()
             except (psutil.Error, OSError):
                 name = "?"
-            audit.info("scratch prune: kept %r — live Hermes process pid=%d (%r) works inside",
+            audit.info("scratch prune: kept %r — live Eva process pid=%d (%r) works inside",
                        os.fspath(entry), proc.pid, name)
     # Re-filter against the shrunk *doomed*: an orphan in a kept entry is spared with it (the
     # reap only exists to clear the way for rmtree); one whose entry is already gone still goes.

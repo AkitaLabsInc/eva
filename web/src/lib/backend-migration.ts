@@ -1,5 +1,5 @@
 /**
- * The System page's "move to a single Hermes" card: `/api/gateway/migrate/backends/*` (hermes gateway
+ * The System page's "move to a single Eva" card: `/api/gateway/migrate/backends/*` (hermes gateway
  * migrate --backends). The backend owns every fact; this module turns its JSON into plain words for a
  * non-technical reader and reads one status poll into one of the card's phases.
  *
@@ -35,13 +35,13 @@ export interface BackendMigrationStatus {
   reason?: string | null;
   log_tail?: string[];
   served_by?: string;
-  /** The profile the answer is about (the name `hermes -p` takes), when the home is a profile's. */
+  /** The profile the answer is about (the name `eva -p` takes), when the home is a profile's. */
   profile?: string | null;
   /** The engine's own spelling of the commands the card shows (with its root pin). */
   commands?: MigrateCommands;
 }
 
-/** `hermes [-p NAME] gateway migrate --backends --status|--restore` and `hermes [-p NAME] webapp`, as the
+/** `eva [-p NAME] gateway migrate --backends --status|--restore` and `eva [-p NAME] webapp`, as the
  *  server spells them for this home: a profile outside the standard root needs `HERMES_HOME=ROOT` pinned,
  *  which only the engine knows. */
 export interface MigrateCommands {
@@ -147,11 +147,11 @@ export function cardVisible(plan: BackendMigrationPlanResponse | null): boolean 
  *  another one. Commands that already name a profile, paths and unit names are left alone. */
 export function qualifyCommands(text: string, profile: string | null | undefined): string {
   if (!profile) return text;
-  return text.replace(/(^|[^\w./-])hermes (?!-p |--profile)/g, `$1hermes -p ${profile} `);
+  return text.replace(/(^|[^\w./-])(eva|hermes) (?!-p |--profile)/g, `$1$2 -p ${profile} `);
 }
 
-/** `hermes -p <profile> gateway migrate --backends <flag>`. `-p` is given whenever the profile is known:
- *  without it a sticky `hermes profile use` choice would pick another home. */
+/** `eva -p <profile> gateway migrate --backends <flag>`. `-p` is given whenever the profile is known:
+ *  without it a sticky `eva profile use` choice would pick another home. */
 export function migrateCommand(
   profile: string | null | undefined,
   flag: "--restore" | "--status",
@@ -159,14 +159,14 @@ export function migrateCommand(
 ): string {
   const given = commands?.[flag === "--status" ? "status" : "restore"];
   if (given) return given;
-  return `hermes ${profile ? `-p ${profile} ` : ""}gateway migrate --backends ${flag}`;
+  return `eva ${profile ? `-p ${profile} ` : ""}gateway migrate --backends ${flag}`;
 }
 
 /** The finding, in plain words. */
 export function findingSentence(plan: BackendMigrationPlan): string {
   const port = portOf(plan.old_address);
   const where = port ? `on port ${port}` : "on this computer";
-  return `An older Hermes server is running ${where}. Phones and browsers that use it talk to a second copy of Hermes.`;
+  return `An older Eva server is running ${where}. Phones and browsers that use it talk to a second copy of Eva.`;
 }
 
 /** The dashboard's main pages, as its navigation labels them: named before a move, because the moved
@@ -174,16 +174,16 @@ export function findingSentence(plan: BackendMigrationPlan): string {
 export const DASHBOARD_PAGES = "Sessions, Analytics, Logs, Cron, Skills, Plugins, MCP, Channels, Pairing, Config, Keys, System";
 const PAGES = `this dashboard's pages (${DASHBOARD_PAGES} and its other pages)`;
 
-/** The server's own spelling of `hermes webapp` (a profile outside the standard root keeps its
+/** The server's own spelling of `eva webapp` (a profile outside the standard root keeps its
  *  `HERMES_HOME` pin). A server from before it sent one, such as an old backend not restarted since the
  *  update, sends only the migrate commands: its spelling cannot change any more, so the same prefix is read
- *  off its restore command. With no commands at all: `hermes -p <profile> webapp`. */
+ *  off its restore command. With no commands at all: `eva -p <profile> webapp`. */
 export function webappCommand(profile: string | null | undefined, commands?: MigrateCommands | null): string {
   if (commands?.webapp) return commands.webapp;
   const tail = " gateway migrate --backends --restore";
   const older = commands?.restore;
   if (older?.endsWith(tail)) return `${older.slice(0, -tail.length)} webapp`;
-  return `hermes ${profile ? `-p ${profile} ` : ""}webapp`;
+  return `eva ${profile ? `-p ${profile} ` : ""}webapp`;
 }
 
 // The binds the gateway's sign-in gate leaves open as local-only.
@@ -221,9 +221,9 @@ export function impactLines(
   const at = plan.new_address ? ` ${plan.new_address}` : " its address";
   lines.push(
     same
-      ? `Hermes itself takes over the same address (${plan.old_address}); nothing becomes reachable from anywhere new.`
-      : `Hermes itself takes over${at}.`,
-    `${plan.new_address ?? plan.old_address ?? "This address"} then serves the Hermes web app (the browser version of Hermes Desktop), `
+      ? `Eva itself takes over the same address (${plan.old_address}); nothing becomes reachable from anywhere new.`
+      : `Eva itself takes over${at}.`,
+    `${plan.new_address ?? plan.old_address ?? "This address"} then serves the Eva web app (the browser version of Eva Desktop), `
       + `not this dashboard: ${PAGES} are not served there.`,
   );
   if (accessAfterMove(plan) === "launch") {
@@ -240,7 +240,7 @@ export function impactLines(
     lines.push("The web app is built first; this can take a few minutes.");
   }
   if (!plan.gateway.installed) {
-    lines.push("Hermes is set up to start by itself when this computer starts.");
+    lines.push("Eva is set up to start by itself when this computer starts.");
   }
   lines.push("The address is unavailable for a few seconds during the switch.");
   // Putting things back, and the undo command, are promised only for a move Hermes carries out and records,
@@ -496,9 +496,9 @@ const STEP_WORDS: Record<string, string> = {
   manifest: "Saving how things are now",
   webapp_bundle: "Building the web app",
   write_config: "Writing the settings",
-  gateway_service: "Setting Hermes up to start by itself",
+  gateway_service: "Setting Eva up to start by itself",
   stop_old_backend: "Switching off the older server",
-  start_gateway: "Starting Hermes on the same address",
+  start_gateway: "Starting Eva on the same address",
   verify: "Checking the address answers",
 };
 

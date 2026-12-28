@@ -1,4 +1,4 @@
-"""The free-space gate in front of every fresh Hermes worktree, and the ways past it.
+"""The free-space gate in front of every fresh Eva worktree, and the ways past it.
 
 A new checkout is refused while the disk holding ``<repo>/.worktrees`` has less free than
 ``worktree_min_free_gb`` (the margin sessions and tools need to keep writing) plus twice the
@@ -129,8 +129,8 @@ def _size(n: int) -> str:
 
 def shortfall_summary(s: WorktreeSpaceShortfall) -> str:
     """What happened, without any command: for every surface."""
-    checkout = (f"A new worktree of this repo needs about {_size(s.checkout_bytes)}, and Hermes keeps"
-                if s.checkout_bytes else "Hermes keeps")
+    checkout = (f"A new worktree of this repo needs about {_size(s.checkout_bytes)}, and Eva keeps"
+                if s.checkout_bytes else "Eva keeps")
     return (f"Not creating a worktree: {s.path} is on a disk with {_size(s.free_bytes)} free. {checkout} "
             f"{_size(s.floor_bytes)} free so sessions and tools can still write.")
 
@@ -143,9 +143,9 @@ def shortfall_message(s: WorktreeSpaceShortfall, *, anyway: str = "run hermes wi
     return "\n".join([
         shortfall_summary(s),
         "To get past this:",
-        f"  - free space: hermes {sel}worktree prune --emergency  (deletes dependency folders and idle worktrees"
-        " Hermes made; no work is lost)",
-        f"  - lower or turn off the margin: hermes {sel}config set worktree_min_free_gb 0",
+        f"  - free space: eva {sel}worktree prune --emergency  (deletes dependency folders and idle worktrees"
+        " Eva made; no work is lost)",
+        f"  - lower or turn off the margin: eva {sel}config set worktree_min_free_gb 0",
         f"  - or {anyway}",
     ])
 
@@ -158,12 +158,12 @@ def _wrapped(text: str) -> str:
 
 
 def _free_space_now(repo_root: str) -> None:
-    """The same reclaim as ``hermes worktree prune --emergency``, run in this process."""
+    """The same reclaim as ``eva worktree prune --emergency``, run in this process."""
     from hermes_cli.worktree_cmd import cmd_worktree
     cmd_worktree(argparse.Namespace(repo=repo_root, emergency=True, dry_run=False))
 
 
-_CHOICES = ["Free space now (hermes worktree prune --emergency)",
+_CHOICES = ["Free space now (eva worktree prune --emergency)",
             "Create the worktree anyway (this time only)",
             "Cancel"]
 _FREE, _ANYWAY, _CANCEL = range(3)

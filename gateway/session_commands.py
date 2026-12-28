@@ -123,15 +123,15 @@ _REFUSED_ARGUMENTS = {
 # with the client. Rides the ``unsupported_command`` refusal as ``data.detail`` (the reason stays the
 # same, so shipped clients keep working); Ink and Desktop print it under the refusal.
 REFUSAL_HINTS = {
-    'backup export': 'Run `hermes profile export [name] -o <file>` in a terminal.',
-    'backup import': 'Run `hermes profile import <archive> [--name <name>]` in a terminal.',
-    'backup snapshot': 'Run `hermes backup --quick` in a terminal (restore: `hermes --cli`, then /backup snapshot restore).',
-    'backup': 'Run `hermes backup --quick` or `hermes profile export|import` in a terminal.',
+    'backup export': 'Run `eva profile export [name] -o <file>` in a terminal.',
+    'backup import': 'Run `eva profile import <archive> [--name <name>]` in a terminal.',
+    'backup snapshot': 'Run `eva backup --quick` in a terminal (restore: `eva --cli`, then /backup snapshot restore).',
+    'backup': 'Run `eva backup --quick` or `eva profile export|import` in a terminal.',
     'platforms pause': 'Send `/platforms pause <name>` from a messaging chat: it acts on the running gateway.',
     'platforms resume': 'Send `/platforms resume <name>` from a messaging chat: it acts on the running gateway.',
-    'handoff': 'Hand off from the classic CLI: `hermes --cli --resume <session>`, then /handoff <platform>.',
-    'pet hatch': 'Generate a pet from the classic CLI (`hermes --cli`, then /pet hatch), or use /pet to pick one.',
-    'worktree': 'Start in a fresh worktree with `hermes -w`, or use the classic CLI (`hermes --cli`).',
+    'handoff': 'Hand off from the classic CLI: `eva --cli --resume <session>`, then /handoff <platform>.',
+    'pet hatch': 'Generate a pet from the classic CLI (`eva --cli`, then /pet hatch), or use /pet to pick one.',
+    'worktree': 'Start in a fresh worktree with `eva -w`, or use the classic CLI (`eva --cli`).',
     'palette': 'Type / to search commands (the composer completes and filters them).',
 }
 

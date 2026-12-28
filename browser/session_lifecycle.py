@@ -37,7 +37,7 @@ _TAB_CDP_TIMEOUT_S = 3.0
 _tab_state_lock = threading.Lock()
 _shared_tab_activity: dict[str, dict[str, float]] = {}  # launcher_key -> {hermes_target_id: last_active_monotonic}
 _session_targets: dict[str, set[str]] = {}  # cache_key -> page target_ids attributed to this session
-_hermes_created_tabs: dict[str, set[str]] = {}  # launcher_key -> page target_ids positively created by Hermes
+_hermes_created_tabs: dict[str, set[str]] = {}  # launcher_key -> page target_ids positively created by Eva
 _browser_prune_locks: dict[str, threading.Lock] = {}  # cdp_url/launcher_key -> per-browser CDP prune lock
 
 
@@ -125,7 +125,7 @@ def update_session_activity(cache_key: str) -> None:
 
 @contextlib.contextmanager
 def _session_owner_scope(cache_key: Optional[str], *, home: Optional[str] = None):
-    """Run under the Hermes home + secret scope owning ``cache_key``'s session (no-op when unrecorded), or
+    """Run under the Eva home + secret scope owning ``cache_key``'s session (no-op when unrecorded), or
     ``home``'s when ``cache_key`` is None (a daemon's own profile); the janitor is process-global, so each
     teardown re-enters ITS profile, never ``os.environ``."""
     owner_home = home if cache_key is None else _bs()._session_owner_homes.get(cache_key)
@@ -474,7 +474,7 @@ def _release_shared_session_tabs(cache_key: str, session_info: dict[str, Any]) -
     current = _daemon_current_targets(daemons)
     if _stop_session_daemons(cache_key, session_info, daemons):
         driven.update(current)
-    with _tab_state_lock:  # a driven tab closes only if Hermes created it, never a pre-existing (human) page
+    with _tab_state_lock:  # a driven tab closes only if Eva created it, never a pre-existing (human) page
         close_ids.update(driven & _hermes_created_tabs.get(launcher_key, set()))
     other_owned.update(tid for k, info in siblings for tid in _live_session_targets(k, info))
     to_close = close_ids - other_owned
@@ -637,7 +637,7 @@ def cleanup_all_browsers() -> None:
 
 
 def emergency_cleanup_all_sessions() -> None:
-    """atexit: close this process's browsers, then reap orphans left by crashed Hermes processes (every
+    """atexit: close this process's browsers, then reap orphans left by crashed Eva processes (every
     clean exit sweeps accumulated orphans). Idempotent."""
     bs = _bs()
     if bs._cleanup_done:
@@ -660,7 +660,7 @@ def emergency_cleanup_all_sessions() -> None:
 
 
 def reap_orphaned_browser_sessions() -> int:
-    """Stop Chromium / ``lightpanda serve`` processes whose owning Hermes process is gone (Chromium: in every
+    """Stop Chromium / ``lightpanda serve`` processes whose owning Eva process is gone (Chromium: in every
     profile this process serves, incl. each live session's owning home)."""
     from browser.launcher import reap_orphaned_browsers
     from browser.lightpanda import reap_orphaned_lightpanda

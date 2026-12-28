@@ -1,4 +1,4 @@
-"""Git plumbing for ``hermes update``: fork/upstream sync, trampoline-git detection, lockfile/EOL churn cleanup, orphan rescue refs, parked-branch assessment, fetch-failure classification.
+"""Git plumbing for ``eva update``: fork/upstream sync, trampoline-git detection, lockfile/EOL churn cleanup, orphan rescue refs, parked-branch assessment, fetch-failure classification.
 
 Split out of ``update_cmd.py``, which re-imports every name so ``hermes_cli.update_cmd.<name>``
 still resolves/monkeypatches. Origin helpers are imported lazily per function (no cycle;
@@ -251,7 +251,7 @@ def _print_parked_branch_skip_warning(git_cmd: list[str], cwd: Path, current_bra
     print(
         f"\n  To resolve, inspect the branch and switch back yourself:\n"
         f"    git -C {cwd} status\n"
-        f"    git -C {cwd} checkout {target_branch} && hermes update\n"
+        f"    git -C {cwd} checkout {target_branch} && eva update\n"
         f"  (commit or stash your work on the branch first if you want to keep it)\n{_BAR}"
     )
 
@@ -271,7 +271,11 @@ def _print_parked_branch_kept_notice(current_branch: str, target_branch: str, un
     )
 
 
+# Eva follows its own origin. A separate upstream remote is for manual imports.
 OFFICIAL_REPO_URLS = {
+    "https://github.com/sh4un-dot-com/hermes-agent.git",
+    "git@github.com:sh4un-dot-com/hermes-agent.git",
+    "ssh://git@github.com/sh4un-dot-com/hermes-agent.git",
     "https://github.com/NousResearch/hermes-agent.git",
     "git@github.com:NousResearch/hermes-agent.git",
     "https://github.com/NousResearch/hermes-agent",
@@ -341,7 +345,7 @@ def _offer_upstream_remote(git_cmd: list[str], cwd: Path, *, assume_yes: bool, i
     ``--yes`` means "don't block", not "mutate my remotes", so a non-interactive skip is NOT persisted."""
     from hermes_cli.update_cmd import _add_upstream_remote, _mark_skip_upstream_prompt
     print(
-        "\nℹ Your fork is not tracking the official Hermes repository.\n"
+        "\nℹ Your fork is not tracking the official Eva repository.\n"
         "  This means you may miss updates from NousResearch/hermes-agent.\n"
     )
     if assume_yes or (input_fn is None and not (sys.stdin.isatty() and sys.stdout.isatty())):
@@ -502,7 +506,7 @@ def _run_branch_switch_attempts(
             print(f"  ✗ The branch moved to {landed[:10]} after {target[:10]} was selected.")
             _settle_switch_failure(root, pre)
             return subprocess.CompletedProcess(_REF_MOVED, 1, result.stdout, (
-                f"'{branch}' moved to {landed[:10]} during the switch; re-run `hermes update`"))
+                f"'{branch}' moved to {landed[:10]} during the switch; re-run `eva update`"))
         if result.returncode == 0:
             interrupted_pull_marker(root).unlink(missing_ok=True)  # git exited 0: whole at *target*
             if detach_target:
@@ -880,11 +884,11 @@ def _damaged_checkout_message(root: Path) -> str:
     would rebuild the default directory and leave a ``--dir`` install broken)."""
     if sys.platform == "win32":
         quoted = "'" + str(root).replace("'", "''") + "'"
-        repair = ("& ([scriptblock]::Create((irm https://hermes-agent.nousresearch.com/install.ps1)))"
+        repair = ("& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sh4un-dot-com/hermes-agent/main/scripts/install.ps1)))"
                   f" -InstallDir {quoted}")
     else:
-        repair = f"curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --dir {shlex.quote(str(root))}"
-    return (f"✗ This Hermes checkout's git data is damaged (git no longer recognizes {root / '.git'}),"
+        repair = f"curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/hermes-agent/main/scripts/install.sh | bash -s -- --dir {shlex.quote(str(root))}"
+    return (f"✗ This Eva checkout's git data is damaged (git no longer recognizes {root / '.git'}),"
             " so it cannot be updated in place.\n"
             "  Run the installer again to repair it; it moves the damaged checkout aside and keeps"
             f" your config and chats:\n    {repair}")
@@ -994,7 +998,7 @@ def _portable_git_candidates() -> list:
     the pm store entries ``<store>/git-<version>-<target>/`` newest first, each under every MSYS2 prefix.
 
     Pre-pm trees lived under the SHARED root (``<root>/git/...``), not the profile-scoped HERMES_HOME
-    (``<root>/profiles/<name>``), so a profile-scoped ``hermes update`` must look there (monerostar
+    (``<root>/profiles/<name>``), so a profile-scoped ``eva update`` must look there (monerostar
     review, #87876). install.ps1 (``Get-PinnedGit``) and pm stage the managed tree in the store.
     """
     from hermes_constants import get_default_hermes_root, get_hermes_home
@@ -1079,14 +1083,14 @@ def _normalize_managed_eol(git_cmd, repo_root, *, checkout_move=None):
     """Take a managed checkout off ``core.autocrlf=true`` without leaving it dirty.
 
     Git for Windows sets ``autocrlf=true`` system-wide, turning LF files CRLF and breaking ``git checkout``
-    on update; install.ps1 pins ``false`` but older checkouts never got it and only ``hermes update`` can
+    on update; install.ps1 pins ``false`` but older checkouts never got it and only ``eva update`` can
     fix them. Pin and cleanup are one operation: under ``autocrlf=true`` a CRLF tree reads clean, so pinning
     alone would expose every file as modified (whole-tree autostash). Pin only after the tree verifies clean
     under it; a checkout we can't fully normalize is left as-is. Only ``true`` rewrites LF->CRLF
     (unset/false/input leave the tree alone). Best-effort.
 
     Checkouts created before that landed never got the pin and cannot receive it — the bootstrap installer
-    reuses its build-pinned ``install.ps1`` forever — so ``hermes update``, which ships with the checkout
+    reuses its build-pinned ``install.ps1`` forever — so ``eva update``, which ships with the checkout
     itself, is the only path left that can fix them. See #67730.
     """
     from hermes_cli.update_cmd_git import _git_run

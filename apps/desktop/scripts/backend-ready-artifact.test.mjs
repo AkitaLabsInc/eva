@@ -43,7 +43,7 @@ it('resolves the asar path per platform, including the branded macOS bundle', ()
   expect(resolvePackagedAsarPath({
     appOutDir: '/out/mac',
     electronPlatformName: 'darwin',
-    packager: { appInfo: { productFilename: 'Hermes Preview' } }
+    packager: { appInfo: { productFilename: 'Eva Preview' } }
   })).toBe(path.join('/out/mac', 'Hermes Preview.app', 'Contents', 'Resources', 'app.asar'))
   expect(() => resolvePackagedAsarPath({ electronPlatformName: 'linux' }))
     .toThrow('missing appOutDir')

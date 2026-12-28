@@ -334,12 +334,12 @@ class TestExposeCli:
         assert _launchers.expose_cli(create=False) == {"ok": True, "written": []}
 
     @posix_only
-    def test_writes_all_three_wrappers_fresh(self, fake_install):
+    def test_writes_public_and_legacy_wrappers_fresh(self, fake_install):
         home, root = fake_install
         result = _launchers.expose_cli()
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["hermes", "hermes-acp", "hermes-agent"]
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
+        assert sorted(result["written"]) == ["eva", "eva-acp", "hermes", "hermes-acp", "hermes-agent"]
+        for name in ("eva", "eva-acp", "hermes", "hermes-agent", "hermes-acp"):
             wrapper = home / ".local" / "bin" / name
             body = wrapper.read_text(encoding="utf-8-sig")
             assert str(root) in body
@@ -356,11 +356,12 @@ class TestExposeCli:
         wrapper_dir.mkdir(parents=True)
         foreign = f'#!/bin/sh\nexec "{other}/venv/bin/python" "{other}/hermes" "$@"\n'
         (wrapper_dir / "hermes").write_text(foreign, encoding="utf-8")
+        (wrapper_dir / "eva").write_text(foreign, encoding="utf-8")
         result = _launchers.expose_cli()
+        assert (wrapper_dir / "eva").read_text(encoding="utf-8") == foreign
         assert (wrapper_dir / "hermes").read_text(encoding="utf-8-sig") == foreign
         assert "hermes" not in result["written"]
-        # The other two had no file at all — those ARE written.
-        assert sorted(result["written"]) == ["hermes-acp", "hermes-agent"]
+        assert sorted(result["written"]) == ["eva-acp", "hermes-acp", "hermes-agent"]
 
     @posix_only
     def test_config_gate_disables(self, fake_install, monkeypatch):
@@ -480,11 +481,11 @@ class TestSymlinkSealedLaunchers:
             (payload_bin / name).write_text("fake mach-o shim\n", encoding="utf-8")
         return home, payload_bin
 
-    def test_links_all_three_fresh(self, payload):
+    def test_links_eva_and_legacy_names_fresh(self, payload):
         home, payload_bin = payload
         result = _launchers._symlink_sealed_launchers(payload_bin)
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["hermes", "hermes-acp", "hermes-agent"]
+        assert sorted(result["written"]) == ["eva", "eva-acp", "hermes", "hermes-acp", "hermes-agent"]
         for name in ("hermes", "hermes-agent", "hermes-acp"):
             link = home / ".local" / "bin" / name
             assert link.is_symlink()
@@ -521,4 +522,4 @@ class TestSymlinkSealedLaunchers:
         result = _launchers._symlink_sealed_launchers(payload_bin)
         assert (link_dir / "hermes").read_text(encoding="utf-8-sig") == "#!/bin/sh\n# pipx launcher\n"
         assert os.readlink(link_dir / "hermes-agent") == str(other)
-        assert sorted(result["written"]) == ["hermes-acp"]
+        assert sorted(result["written"]) == ["eva", "eva-acp", "hermes-acp"]

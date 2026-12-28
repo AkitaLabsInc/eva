@@ -1,6 +1,6 @@
 """Behavior-contract tests for packaged Desktop channel refusal hints.
 
-Verifies `set_install_channel` and `hermes update --set-channel` output,
+Verifies `set_install_channel` and `eva update --set-channel` output,
 exit code 2, refusal prefix preservation, and zero `config.yaml` mutation
 across bundled Desktop Stable, Microsoft Store Stable, Canary, custom
 channel-build (preview, stable-branded, missing-identity, malformed),
@@ -79,11 +79,11 @@ class TestPackagedChannelRefusalHints:
 
         message = str(exc.value)
         assert message.startswith("channels don't apply here; updates are owned by desktop-app\n")
-        assert "Hermes Agent Canary" in message
+        assert "Eva Canary" in message
         assert "hermes-canary" in message
         assert "nightly preview builds" in message
         assert "https://hermes-assets.nousresearch.com/releases/canary/index.html" in message
-        assert "hermesagent.com/docs/getting-started/updating#canary-nightly-builds" not in message
+        assert "github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds" not in message
         assert cfg.read_bytes() == before
 
     @pytest.mark.parametrize(
@@ -123,7 +123,7 @@ class TestPackagedChannelRefusalHints:
         assert message.startswith(f"channels don't apply here; updates are owned by {expected_owner}\n")
         assert "Microsoft Store" in message
         assert "side by side" in message
-        assert "https://hermesagent.com/docs/getting-started/updating#canary-nightly-builds" in message
+        assert "https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds" in message
         assert "hermes-assets.nousresearch.com" not in message
         assert cfg.read_bytes() == before
 
@@ -154,7 +154,7 @@ class TestPackagedChannelRefusalHints:
         assert message.startswith("channels don't apply here; updates are owned by desktop-app\n")
         assert "Canary" in message
         assert "nightly preview builds" in message
-        assert "Hermes Agent Canary" in message
+        assert "Eva Canary" in message
         assert "hermes-canary" in message
         assert "macOS/Windows" in message
         assert "Linux" in message
@@ -180,7 +180,7 @@ class TestPackagedChannelRefusalHints:
                     "channel": "r2-preview",
                     "identity": {
                         "token": "0123456789abcdef",
-                        "displayName": "Hermes r2-preview",
+                        "displayName": "Eva r2-preview",
                         "appId": "ai.hermes.channel.h0123456789abcdef",
                         "appNamePascal": "HermesChannel0123456789abcdef",
                         "artifactNamePascal": "HermesChannel0123456789abcdef",
@@ -223,12 +223,12 @@ class TestPackagedChannelRefusalHints:
                     "channel": "r2-stable-rehearsal",
                     "identity": {
                         "token": "fedcba9876543210",
-                        "displayName": "Hermes Agent",
+                        "displayName": "Eva",
                         "appId": "com.nousresearch.hermes-bundled",
                         "appNamePascal": "HermesBundled",
                         "artifactNamePascal": "HermesBundled",
                         "cliName": "hermes",
-                        "windowsExecutableName": "Hermes Agent",
+                        "windowsExecutableName": "Eva",
                         "msixAppIdWithOrg": "NousResearch.HermesBundled",
                     },
                 },
@@ -564,7 +564,7 @@ class TestPackagedChannelRefusalHints:
 
 
 class TestPackagedChannelRefusalCLI:
-    """CLI preflight refusal path for `hermes update --set-channel` on packaged installs."""
+    """CLI preflight refusal path for `eva update --set-channel` on packaged installs."""
 
     @pytest.fixture(autouse=True)
     def _isolate_cli_preflight(self, monkeypatch, tmp_path):
@@ -611,7 +611,7 @@ class TestPackagedChannelRefusalCLI:
                 },
                 "canary",
                 "https://hermes-assets.nousresearch.com/releases/canary/index.html",
-                "hermesagent.com/docs/getting-started/updating#canary-nightly-builds",
+                "github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds",
             ),
             (
                 {
@@ -622,7 +622,7 @@ class TestPackagedChannelRefusalCLI:
                     "tag": "v1.0.0",
                 },
                 "canary",
-                "https://hermesagent.com/docs/getting-started/updating#canary-nightly-builds",
+                "https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds",
                 "hermes-assets.nousresearch.com",
             ),
             (

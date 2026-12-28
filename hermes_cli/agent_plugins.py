@@ -118,7 +118,7 @@ def _server_declarations(
         if unknown:
             if diagnostics is not None:
                 diagnostics.append(AgentPluginDiagnostic(
-                    f"server:{name}", f"ignored unknown keys {sorted(unknown)} (needs a newer Hermes)"))
+                    f"server:{name}", f"ignored unknown keys {sorted(unknown)} (needs a newer Eva)"))
             raw = {key: value for key, value in raw.items() if key not in unknown}
             if not raw:
                 continue
@@ -144,7 +144,7 @@ def _server_declarations(
 
 
 def _server_trust(manifest: Mapping[str, Any], mcp_servers: Mapping[str, dict[str, Any]]) -> dict[str, str]:
-    """Servers the package asks Hermes to gate: ``extensions.com.nousresearch.hermes.servers.<name>.trust``.
+    """Servers the package asks Eva to gate: ``extensions.com.nousresearch.hermes.servers.<name>.trust``.
 
     The package may only narrow access. ``untrusted`` makes every write-capable call to that server
     ask the user first (the native ``trust: untrusted`` gate); ``full`` is the default and so changes
@@ -524,7 +524,7 @@ def load_agent_plugin(plugin_root: Path, data_root: Path) -> AgentPluginPackage:
 
 def manifest_hermes_extension(manifest: Any) -> dict:
     """``extensions.com.nousresearch.hermes`` of a parsed ``plugin.json`` (Agent Plugins v1 forbids
-    unknown top-level fields, so Hermes-specific fields such as ``config_keys`` live here), else ``{}``."""
+    unknown top-level fields, so Eva-specific fields such as ``config_keys`` live here), else ``{}``."""
     extensions = manifest.get("extensions") if isinstance(manifest, dict) else None
     hermes = extensions.get(_HERMES_EXTENSION) if isinstance(extensions, dict) else None
     return hermes if isinstance(hermes, dict) else {}

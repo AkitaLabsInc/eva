@@ -60,7 +60,7 @@ def load_secret_store(name: str) -> SecretStoreProvider | None:
         if removed is not None:
             reason = removed.reason or "no reason recorded"
             raise SecretStoreRefused(
-                f"secret store provider {name!r} is removed from the Hermes plugin catalog: {reason}"
+                f"secret store provider {name!r} is removed from the Eva plugin catalog: {reason}"
             )
         refusal = in_process_import_refusal(f"secret store provider {name!r}")
         if refusal:

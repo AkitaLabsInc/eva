@@ -1,9 +1,9 @@
-"""Keep Hermes's own auto-thread title rename out of the pinned session-context prompt.
+"""Keep Eva's own auto-thread title rename out of the pinned session-context prompt.
 
 ``chat_name`` keys the pinned prompt, and the title lane renames a new auto-thread between its
-first and second turns. While the thread carries Hermes's title, its chat name keeps the name the
+first and second turns. While the thread carries Eva's title, its chat name keeps the name the
 title replaced. Any other observed name retires the record: equal text is not edit provenance, so
-a moderator who later restores Hermes's title sees it as itself. Records live in memory; after a
+a moderator who later restores Eva's title sees it as itself. Records live in memory; after a
 restart each renamed thread re-renders once.
 """
 from __future__ import annotations

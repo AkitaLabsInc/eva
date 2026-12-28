@@ -299,7 +299,7 @@ def test_permissions_grant_on_a_bundled_only_mac_runs_the_bundled_permission_hos
     monkeypatch.setattr(permissions.sys, "platform", "darwin")
     darwin_temp = tmp_path / "var-folders-T"
     darwin_temp.mkdir()
-    monkeypatch.setenv("TMPDIR", str(tmp_path))  # Hermes' own TMPDIR differs from the host's
+    monkeypatch.setenv("TMPDIR", str(tmp_path))  # Eva's own TMPDIR differs from the host's
     driver, app = _pinned_driver(tmp_path)
     monkeypatch.setattr("tools.computer_use.cua_backend_driver.resolve_cua_driver_cmd", lambda cmd=None: driver)
     fake = _FakeDriver(running=True)

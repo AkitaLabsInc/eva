@@ -107,7 +107,7 @@ def test_rescue_retention_uses_real_refs(tmp_path, monkeypatch, mode):
 
 
 @pytest.mark.parametrize('fault,body,modules,message', [
-    ('syntax', '<<<<<<< Updated upstream\nVALUE = 2\n', (), 'made the Hermes agent unexecutable'),
+    ('syntax', '<<<<<<< Updated upstream\nVALUE = 2\n', (), 'made the Eva agent unexecutable'),
     ('import', "raise RuntimeError('restored local failure')\n", ('consumer',), 'restored local failure'),
     ('preexisting', 'VALUE = 2\n', ('first',), None),
     ('later', "raise RuntimeError('restored later failure')\n", ('first', 'consumer'), 'restored later failure'),
@@ -243,7 +243,7 @@ def test_update_parser_accepts_keep_stash():
 
 def test_bootstrap_marker_not_autostashed_by_update(tmp_path):
     """#38529: the Desktop bootstrap marker must be git-ignored so that
-    ``hermes update``'s ``git stash push --include-untracked`` does not sweep it
+    ``eva update``'s ``git stash push --include-untracked`` does not sweep it
     into an autostash on every run.
 
     Behavioral + hermetic: build a throwaway repo that adopts the project's real
@@ -432,7 +432,7 @@ def test_gateway_restore_prompt_defaults_to_keep_stash(tmp_path, capsys):
 def test_autostash_survives_intent_to_add_entries(tmp_path):
     """An index entry from `git add -N` must not block the update autostash.
 
-    Reported: `hermes update` aborted with "Entry 'tests/...' not uptodate. Cannot merge." because
+    Reported: `eva update` aborted with "Entry 'tests/...' not uptodate. Cannot merge." because
     `git add -N` records a path with the empty blob and zeroed stat data, which `git stash push`
     refuses outright. Editors that show new files in diffs leave exactly that state behind, and the
     update must not require the user to repair their index by hand.

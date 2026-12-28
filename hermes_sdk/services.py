@@ -114,7 +114,7 @@ class Profiles:
 
 
 ProcessRole = Literal["gateway", "tui", "cli", "worker", "serve"]
-"""What the Hermes parent process is running as. `serve`: a `hermes serve` or `hermes dashboard` backend."""
+"""What the Hermes parent process is running as. `serve`: a `eva serve` or `eva dashboard` backend."""
 
 CuratedMemory = Literal["user", "memory"]
 """`user`: the profile's `USER.md`. `memory`: the agent's own notes in `MEMORY.md`."""
@@ -131,12 +131,12 @@ def is_default_soul(text: str) -> bool:
 
 
 def configure_sqlite(conn: "sqlite3.Connection", *, label: str = "plugin.db") -> str:
-    """Put a plugin's own database in the journal mode Hermes uses, and return that mode.
+    """Put a plugin's own database in the journal mode Eva uses, and return that mode.
 
-    WAL where it is safe, else `delete`: Hermes avoids WAL on SQLite builds and filesystems that can
+    WAL where it is safe, else `delete`: Eva avoids WAL on SQLite builds and filesystems that can
     corrupt it, and follows the active profile's `database.journal_mode`. A database already in WAL
     stays there. Call it right after connecting, before creating tables. `label` names the database in
-    Hermes' log. Raises `sqlite3.OperationalError` when the mode cannot be set. It runs where the plugin
+    Eva' log. Raises `sqlite3.OperationalError` when the mode cannot be set. It runs where the plugin
     runs, so the connection never leaves that process.
     """
     from sqlite_support import apply_wal_with_fallback
@@ -154,7 +154,7 @@ class ToolsService(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class McpResult:
-    """One MCP tool answer. `ok` False carries the error Hermes or the server reported.
+    """One MCP tool answer. `ok` False carries the error Eva or the server reported.
 
     `structured` is the tool's `structuredContent` when it sent one. `truncated` marks a
     text answer cut at 100,000 characters; a JSON answer is never cut.
@@ -173,7 +173,7 @@ class McpService(Protocol):
     def call(
         self, server: str, tool: str, args: Mapping[str, object] | None = None, *, timeout: float = 30.0
     ) -> McpResult:
-        """Call *tool* on *server* through Hermes' own connection, trust checks and circuit breaker.
+        """Call *tool* on *server* through Eva's own connection, trust checks and circuit breaker.
 
         Raises `PermissionError` unless `plugins.entries.<plugin>.mcp_allowlist` names *server*.
         `timeout` is clamped to 1-600 seconds.
@@ -204,7 +204,7 @@ class HostSettings(Protocol):
     """Hermes' own choices in the serving profile, read-only, from a list Hermes keeps."""
 
     def get(self, key: str) -> HostSetting:
-        """One setting as config.yaml has it, or Hermes' default. `None` when unset or not a scalar.
+        """One setting as config.yaml has it, or Eva's default. `None` when unset or not a scalar.
 
         - `display.language`
         - `terminal`: `backend`, `cwd`, `home_mode`
@@ -262,7 +262,7 @@ class EventService(Protocol):
     def emit(self, event: str, payload: Mapping[str, object] | None = None) -> bool:
         """Broadcast `plugin.<plugin id>.<event>` with a JSON object to every connected client.
 
-        `True` means Hermes accepted the event, not that a client was connected. Raises
+        `True` means Eva accepted the event, not that a client was connected. Raises
         `ValueError` for an event name or plugin ID that cannot form one, and `TypeError` for a
         payload that is not JSON.
         """
@@ -317,7 +317,7 @@ class SettingsService(Protocol):
         """The `platforms.<name>` settings of a platform this plugin declared, read fresh each time.
 
         Raises `ValueError` for any other platform, and in `@plugin.setup`, which runs before
-        Hermes registers the platform.
+        Eva registers the platform.
         """
         ...
 
@@ -340,7 +340,7 @@ class SecretsService(SecretsReader, Protocol):
     def set(self, name: str, value: str) -> None:
         """Save a `requires_env` or `optional_env` value to the active profile's environment file.
 
-        Raises `ValueError` for any other name, a name Hermes reads, one that another installed
+        Raises `ValueError` for any other name, a name Eva reads, one that another installed
         plugin requires (`requires_env`, or a required `config_schema` secret), and one the
         administrator pins. Plugins that all list a name as optional share it.
         """
@@ -360,7 +360,7 @@ Image = tuple[str, bytes]
 class Completion:
     """One structured answer. `data` is the parsed JSON value when the answer is one, else None.
 
-    `provider` and `model` name the route that answered. `cost` is Hermes' price for the call.
+    `provider` and `model` name the route that answered. `cost` is Eva' price for the call.
     """
 
     text: str
@@ -461,7 +461,7 @@ class RedactionService(Protocol):
 
         Keys that become equal once masked are numbered, as in `*** (2)`, so no entry is lost.
 
-        Tuples become lists. A structure Hermes cannot verify comes back as a placeholder. Raises
+        Tuples become lists. A structure Eva cannot verify comes back as a placeholder. Raises
         `TypeError` or `ValueError` for a value that is not JSON or is too large.
         """
         ...
@@ -509,7 +509,7 @@ class PolicyService(Protocol):
         ...
 
     def check_fetch(self, url: str) -> str | None:
-        """Return why Hermes would not fetch this URL server-side, or None.
+        """Return why Eva would not fetch this URL server-side, or None.
 
         Applies the secret-in-URL, site blocklist and private-address checks that `Services.http`
         applies before it sends. Redirect targets need their own check.
@@ -530,7 +530,7 @@ class PolicyService(Protocol):
     def protected_paths(self, home: str | Path | None = None) -> tuple[str, ...]:
         """Credential files and directories `check_write` refuses, sorted; a directory ends in a separator.
 
-        `home` selects the user home to list. By default it covers each home Hermes guards.
+        `home` selects the user home to list. By default it covers each home Eva guards.
         """
         ...
 
@@ -576,13 +576,13 @@ class MediaService(Protocol):
     ) -> "Attachment":
         """Store a received file in this profile's media cache for an `Inbound` message.
 
-        Hermes classifies it by name and type as the built-in platforms do; `kind` decides only
-        when those are ambiguous. Raises `ValueError` for an image Hermes cannot read.
+        Eva classifies it by name and type as the built-in platforms do; `kind` decides only
+        when those are ambiguous. Raises `ValueError` for an image Eva cannot read.
         """
         ...
 
     def max_inbound_bytes(self) -> int:
-        """The largest received file the user lets Hermes hold in memory. `0` means no limit.
+        """The largest received file the user lets Eva hold in memory. `0` means no limit.
 
         Check a file's announced size before downloading it.
         """
@@ -680,7 +680,7 @@ class HttpService(Protocol):
 
         Without `auth`, the URL must pass `PolicyService.check_fetch` and every address the host
         resolves at connect time must be public. `auth` names an `oauth:` client of this plugin or a
-        Hermes sign-in listed under `requires_auth`; Hermes attaches that credential only for the
+        Eva sign-in listed under `requires_auth`; Eva attaches that credential only for the
         client's or sign-in's own hosts. Raises `HttpError`, or `OAuthError` for an `oauth:` client.
         """
         ...
@@ -689,7 +689,7 @@ class HttpService(Protocol):
 class OAuthService(Protocol):
     """Sign-ins for the OAuth clients this plugin declares under `oauth:` in `plugin.yaml`.
 
-    Hermes runs the browser sign-in, stores the grant in the active profile, refreshes it under a
+    Eva runs the browser sign-in, stores the grant in the active profile, refreshes it under a
     lock and attaches the token to requests for the declared hosts. The plugin never receives a
     token. Each call raises `OAuthError` when it cannot complete.
     """
@@ -711,7 +711,7 @@ class OAuthService(Protocol):
     ) -> OAuthResponse:
         """Send to a declared host with the token attached; redirects are returned, not followed.
 
-        A `401` answer makes Hermes refresh the grant once and send the same request again, unless
+        A `401` answer makes Eva refresh the grant once and send the same request again, unless
         another request already replaced the rejected token.
         """
         ...
@@ -724,7 +724,7 @@ class OAuthService(Protocol):
 
         `redirect_uri` replaces the declared one for this sign-in, for a user whose own OAuth app
         lists another. It must be `http` or `https` on `127.0.0.1` or `localhost` with a port; for
-        `https` Hermes serves a temporary self-signed certificate that the browser warns about.
+        `https` Eva serves a temporary self-signed certificate that the browser warns about.
         `scopes` asks for fewer of the declared scopes, never for others.
         """
         ...
@@ -879,7 +879,7 @@ class SessionReader(Protocol):
     def delete(self, session_id: str) -> tuple[str, ...]:
         """Delete a session with its compression lineage and delegated children; return the removed IDs.
 
-        Hermes refuses with `PermissionError` while a turn or compression holds the session, and
+        Eva refuses with `PermissionError` while a turn or compression holds the session, and
         runs the usual cleanup and `hooks.session.deleted` subscribers after the delete.
         """
         ...
@@ -889,7 +889,7 @@ class SessionReader(Protocol):
 class CronJob:
     """A scheduled job this plugin created, as the serving profile stores it now.
 
-    `schedule` is the form Hermes displays (`every 30m`, `0 9 * * *`). `state` is `scheduled`,
+    `schedule` is the form Eva displays (`every 30m`, `0 9 * * *`). `state` is `scheduled`,
     `paused`, `completed` or `error`. Times are ISO 8601 in the profile's time zone.
     """
 
@@ -917,7 +917,7 @@ class CronAmbiguousError(RuntimeError):
 class CronService(Protocol):
     """Scheduled jobs of the serving profile that this plugin created.
 
-    Jobs run through the profile's scheduler like `hermes cron` jobs, with the same prompt checks
+    Jobs run through the profile's scheduler like `eva cron` jobs, with the same prompt checks
     and scheduler registration. Another plugin's or the user's job reads as unknown: changing one
     raises `LookupError`. A refused value raises `ValueError` before anything is saved.
     """
@@ -972,11 +972,11 @@ class CronService(Protocol):
     ) -> CronJob:
         """This plugin's job named exactly `name`, created under the rules of `create` when it has none.
 
-        A paused or finished job counts while Hermes keeps it, and an existing one is returned as stored:
-        the other arguments do not change it. Hermes removes a finished one-time job
+        A paused or finished job counts while Eva keeps it, and an existing one is returned as stored:
+        the other arguments do not change it. Eva removes a finished one-time job
         `cron.completed_retention_days` (7 by default) after its run; the next call then creates and
         schedules it again, so a plugin that wants it once must record that itself. An active job is
-        registered with the scheduler again. More than one match raises `CronAmbiguousError`. Threads of one Hermes process cannot create a job twice; separate
+        registered with the scheduler again. More than one match raises `CronAmbiguousError`. Threads of one Eva process cannot create a job twice; separate
         processes that may race need their own lock.
         """
         ...
@@ -1069,7 +1069,7 @@ class ClientPresence:
     idle_seconds: float | None = None
     """Seconds since the user's last input there, or `None` when none was seen."""
     basis: str | None = None
-    """What `idle_seconds` measures: `system` (the device), `page` (the Hermes window) or `input`
+    """What `idle_seconds` measures: `system` (the device), `page` (the Eva window) or `input`
     (what the gateway received)."""
     can_alert: bool | None = None
     """Whether the client can get the user's attention itself, `None` when it has not said."""
@@ -1133,7 +1133,7 @@ class PostedMessage:
     def edit(self, text: str) -> "PostedMessage":
         """Replace the text in place, or post it again where the chat cannot edit.
 
-        Hermes edits only in the chat of the session the current call serves.
+        Eva edits only in the chat of the session the current call serves.
         """
         if not self.ok or self.message_id is None:
             return self
@@ -1142,7 +1142,7 @@ class PostedMessage:
 
 @dataclass(frozen=True, slots=True)
 class BackendInfo:
-    """One selectable backend of a family: Hermes' own or an enabled plugin's.
+    """One selectable backend of a family: Eva's own or an enabled plugin's.
 
     `available` False carries the `reason` it cannot run (the user-facing fix). `route_keys` are a
     delegation backend's own route-entry keys an editor may write.
@@ -1174,13 +1174,13 @@ class Backends(Protocol):
     """
 
     def list(self, family: str) -> tuple[BackendInfo, ...]:
-        """Hermes' own backends first (`default` for delegation), then every enabled plugin's,
+        """Eva's own backends first (`default` for delegation), then every enabled plugin's,
         unavailable ones included with their reason."""
         ...
 
     def selected(self, family: str) -> str:
         """The family's saved choice. Unset is `default` for `delegation` and empty for the others,
-        where Hermes picks one itself."""
+        where Eva picks one itself."""
         ...
 
     def select(self, family: str, name: str, *, now: "CommandContext | None" = None) -> None:
@@ -1192,7 +1192,7 @@ class Backends(Protocol):
         that cannot run, before anything is written, and when `now` names no conversation.
 
         Outside `delegation`, *name* must be a provider this plugin registered (a web provider's
-        keyless tier counts as able to run), and `now` raises `ValueError`, as does a name Hermes
+        keyless tier counts as able to run), and `now` raises `ValueError`, as does a name Eva
         would not resolve to that provider (a command provider of the same name, for example).
         A call during a model's turn or tool call raises `PermissionError`, and under
         `plugins.isolation: host` so does one from a background thread or task: only the user's
@@ -1230,7 +1230,7 @@ class Backends(Protocol):
 class SessionService:
     """The session a call serves: its identity, workspace and chat.
 
-    Every chat operation reaches only this session, as Hermes bound it for the current call.
+    Every chat operation reaches only this session, as Eva bound it for the current call.
     """
 
     session_id: str
@@ -1299,24 +1299,24 @@ class SessionService:
     @property
     def source(self) -> str:
         """The label a local session was created with: `cli`, `tui`, `gui`, `acp`, `tool`, `oneshot` or
-        one Hermes gives a session it starts. Empty for a messaging chat, cron, or outside a session."""
+        one Eva gives a session it starts. Empty for a messaging chat, cron, or outside a session."""
         return self._facts.source()
 
     @property
     def platform(self) -> str:
-        """The platform the session is bound to: `local` for a gateway session opened in a Hermes client,
+        """The platform the session is bound to: `local` for a gateway session opened in an Eva client,
         else the messaging platform. Empty outside a session. `surface` names the client instead."""
         return self._facts.platform()
 
     @property
     def fork_origin(self) -> str:
-        """`background_review`, `side_question` or `plugin_fork:<plugin id>` in an agent Hermes forked
+        """`background_review`, `side_question` or `plugin_fork:<plugin id>` in an agent Eva forked
         from the conversation, else empty."""
         return self._facts.fork_origin()
 
     @property
     def turn_origin(self) -> str | None:
-        """What inside Hermes started this turn: `process_notification`, `delegation_result` or
+        """What inside Eva started this turn: `process_notification`, `delegation_result` or
         `kanban_wake`. `None` for every other turn; later releases may add values."""
         return self._facts.turn_origin()
 
@@ -1365,7 +1365,7 @@ class ModelServices:
     def login_dir(self) -> Path:
         """The serving profile's folder for this package's CLI sign-ins, `<profile>/cli-logins/<package>`.
 
-        Not created. Hermes' own Sign in adds pooled accounts in folders inside it.
+        Not created. Eva's own Sign in adds pooled accounts in folders inside it.
         """
         return self._host.login_dir()
 
@@ -1373,7 +1373,7 @@ class ModelServices:
     def cli_prefix(self) -> str:
         """How a command for the serving profile starts, for instructions a user copies.
 
-        `hermes` for the default profile, `hermes -p <name>` for a named one. Also `hermes -p default` while
+        `hermes` for the default profile, `eva -p <name>` for a named one. Also `eva -p default` while
         another profile is the user's active one, since a bare `hermes` would open that profile.
         """
         return self._host.cli_prefix()
@@ -1381,18 +1381,18 @@ class ModelServices:
     def owner_setting(self, key: str) -> tuple[object, ...]:
         """This package's setting *key* as the install owner set it, for guards a served profile must not lift.
 
-        One value from each owner config that sets it: the profile this Hermes process started for, then
+        One value from each owner config that sets it: the profile this Eva process started for, then
         the install's default profile. The serving profile's own config never counts. Raises
         `PermissionError` when an owner config cannot be read, so a guard can refuse.
         """
         return self._host.owner_setting(key)
 
     def process_env(self, keep: Sequence[str] = ()) -> dict[str, str]:
-        """A new environment for a process this package starts, with Hermes' secrets removed.
+        """A new environment for a process this package starts, with Eva' secrets removed.
 
-        Built by Hermes for the serving profile. Each name in *keep* carries that profile's own value.
-        Hermes passes basic runtime variables such as PATH and HOME. Each additional name
-        needs `requires_env` or `optional_env`. Names Hermes never passes to a child raise `ValueError`.
+        Built by Eva for the serving profile. Each name in *keep* carries that profile's own value.
+        Eva passes basic runtime variables such as PATH and HOME. Each additional name
+        needs `requires_env` or `optional_env`. Names Eva never passes to a child raise `ValueError`.
         """
         return self._host.process_env(tuple(keep))
 
@@ -1455,7 +1455,7 @@ class Services:
     def cli_prefix(self) -> str:
         """How a command for the serving profile starts, for instructions a user copies.
 
-        `hermes` for the default profile, `hermes -p <name>` for a named one. Also `hermes -p default` while
+        `hermes` for the default profile, `eva -p <name>` for a named one. Also `eva -p default` while
         another profile is the user's active one, since a bare `hermes` would open that profile.
         """
         return self._cli_prefix()

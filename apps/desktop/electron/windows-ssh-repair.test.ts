@@ -78,7 +78,7 @@ test('the complete connect path keeps atomic spawn off argv and delivers the exp
   const ssh = { exec: async (command: string, options: { stdinData?: string } = {}) => {
     const script = decodePowerShellCommand(command) || ''
 
-    if (script.includes('Get-Command hermes -CommandType Application')) {return JSON.stringify(runtime)}
+    if (script.includes('Get-Command eva -CommandType Application')) {return JSON.stringify(runtime)}
 
     if (script.includes("'spawn'")) {
       assert.ok(command.length < 8191, "Connect's atomic spawn command must fit cmd.exe's limit")

@@ -1,6 +1,6 @@
-"""``hermes update`` refreshes the installed macOS ``Hermes.app`` from the rebuilt bundle (#52339).
+"""``eva update`` refreshes the installed macOS ``Hermes.app`` from the rebuilt bundle (#52339).
 
-``hermes desktop --build-only`` only packages into ``apps/desktop/release/``; Finder launches the
+``eva desktop --build-only`` only packages into ``apps/desktop/release/``; Finder launches the
 copy in ``/Applications``. These pin the contract of ``_install_rebuilt_macos_bundles``: a stale
 or missing installed copy is (re)installed, a current one and a running one are never touched, and
 a failed swap leaves the previous bundle launchable. Which paths count as installed is decided by
@@ -19,7 +19,7 @@ from hermes_cli import main_desktop
 def _bundle(root: Path, asar: bytes) -> Path:
     app = root / "Hermes.app"
     (app / "Contents" / "MacOS").mkdir(parents=True)
-    (app / "Contents" / "MacOS" / "Hermes").write_bytes(b"\xcf\xfa\xed\xfe")
+    (app / "Contents" / "MacOS" / "Eva").write_bytes(b"\xcf\xfa\xed\xfe")
     (app / "Contents" / "Resources").mkdir()
     (app / "Contents" / "Resources" / "app.asar").write_bytes(asar)
     return app
@@ -192,7 +192,7 @@ def test_recorded_app_that_went_missing_comes_back_until_gui_uninstall(rebuilt, 
     monkeypatch.setattr(gui_uninstall, "packaged_gui_app_paths", lambda: [app, user_app])
     monkeypatch.setattr(gui_uninstall, "desktop_userdata_dir", lambda: tmp_path / "userdata")
     monkeypatch.setattr(main_desktop, "_desktop_packaged_executable",
-                        lambda _d: rebuilt / "Contents" / "MacOS" / "Hermes")
+                        lambda _d: rebuilt / "Contents" / "MacOS" / "Eva")
     monkeypatch.setattr(main_desktop, "_running_macos_app_bundles", set)
 
     main_desktop._refresh_installed_desktop_apps(tmp_path)  # current copy: recorded, untouched

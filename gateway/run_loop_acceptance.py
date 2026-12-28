@@ -40,9 +40,9 @@ def claim_of_identity(identity: Any) -> Optional[str]:
 
 async def loop_tick_is_current(runner: Any, event: Any, session_id: str) -> bool:
     """False when *event* is a loop tick whose loop no longer holds its claim (stopped, replaced, paused),
-    or one that reaches its turn under ``hermes pause``: it was queued before the pause, and as an
+    or one that reaches its turn under ``eva pause``: it was queued before the pause, and as an
     internal turn it skips the inbound estop gate. That claim is released without spending a run, so
-    the tick stays due for the watcher after ``hermes resume``."""
+    the tick stays due for the watcher after ``eva resume``."""
     tick = loop_tick_id(event)
     if tick is None:
         return True

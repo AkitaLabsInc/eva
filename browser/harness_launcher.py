@@ -1,5 +1,5 @@
 """The interpreter browser_exec runs the harness in: it holds the harness to the workspace files a person approved,
-installs Hermes's screenshot and tab helpers, then runs ``browser_harness.run``.
+installs Eva's screenshot and tab helpers, then runs ``browser_harness.run``.
 
 Two entry points, both called through :func:`bootstrap`:
 
@@ -7,9 +7,9 @@ Two entry points, both called through :func:`bootstrap`:
 - :func:`daemon`, the harness daemon that run spawns on a session's first call. It is a separate interpreter that
   reads the workspace ``.env`` again itself, so it gets the same ``.env`` pin.
 
-This file runs in the harness interpreter, which has no Hermes checkout on sys.path, so it imports nothing from
-Hermes. :func:`bootstrap` loads it by absolute path and compiles it from its source: no sys.path lookup (a module in
-the cwd cannot stand in for it) and no cached bytecode. Hermes imports it only to call :func:`bootstrap`.
+This file runs in the harness interpreter, which has no Eva checkout on sys.path, so it imports nothing from
+Eva. :func:`bootstrap` loads it by absolute path and compiles it from its source: no sys.path lookup (a module in
+the cwd cannot stand in for it) and no cached bytecode. Eva imports it only to call :func:`bootstrap`.
 """
 
 from __future__ import annotations
@@ -150,7 +150,7 @@ def _pin_env(as_approved: Callable[[str, bytes], bytes], harness_only: bool) -> 
 def _pin_daemon(pins: dict[str, Optional[str]]) -> None:
     """Start the harness daemon through :func:`daemon`, holding it to the approved ``.env`` too. The harness spawns
     it as ``[sys.executable, "-m", "browser_harness.daemon"]`` (``admin.ensure_daemon``); the argv keeps that tail,
-    which Hermes's ``_own_harness_daemon`` and the harness's own pid checks identify the daemon by."""
+    which Eva's ``_own_harness_daemon`` and the harness's own pid checks identify the daemon by."""
     source = bootstrap("daemon", {".env": pins[".env"]})
 
     class PinnedDaemonPopen(subprocess.Popen):

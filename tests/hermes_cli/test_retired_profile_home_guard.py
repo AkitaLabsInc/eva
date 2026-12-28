@@ -121,7 +121,7 @@ def _try(fn, errors):
 
 def test_the_refusal_names_the_command_that_brings_the_name_back(root):
     home = _retire("worker", "delete")
-    with pytest.raises(FileNotFoundError, match="hermes profile create worker"):
+    with pytest.raises(FileNotFoundError, match="eva profile create worker"):
         (home / "cache").mkdir(parents=True)
 
 

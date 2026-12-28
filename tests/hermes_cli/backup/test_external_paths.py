@@ -215,7 +215,7 @@ class TestMemoryProviderExternalPaths:
                 "started declares this path; this import installed memory provider plugin 'declaring', so running "
                 "the same import again may restore this file") in out
         assert "install the provider" not in out
-        assert out.splitlines()[-2:] == [f"  hermes -p default import --force -- {zip_path}",
+        assert out.splitlines()[-2:] == [f"  eva -p default import --force -- {zip_path}",
                                          "Run the same import again; it may restore them."]
         assert revived == []  # a gateway started now would refuse the run that restores the rest
         assert "The gateway service was not started" in out
@@ -517,7 +517,7 @@ class TestMemoryProviderExternalPaths:
         assert run_import(Namespace(zipfile="--profile=work.zip", force=True, keep_host=False)) == 1
 
         argv = shlex.split(capsys.readouterr().out.splitlines()[-2])
-        assert argv == ["hermes", "-p", profile, "import", "--force", "--", str(tmp_path.resolve() / "--profile=work.zip")]
+        assert argv == ["eva", "-p", profile, "import", "--force", "--", str(tmp_path.resolve() / "--profile=work.zip")]
         assert scan_profile_flag(argv[1:])[0] == profile
 
     @pytest.mark.platforms("posix")
@@ -539,9 +539,9 @@ class TestMemoryProviderExternalPaths:
         assert run_import(Namespace(zipfile=str(zip_path), force=True)) == 1
 
         out = capsys.readouterr().out
-        assert "hermes -p" not in out
+        assert "eva -p" not in out
         assert out.splitlines()[-3:] == [
-            "  the same `hermes import` command again, adding --force; the archive:",
+            "  the same `eva import` command again, adding --force; the archive:",
             f"  {zip_path}", "Run the same import again; it may restore them."]
 
     @pytest.mark.platforms("posix")
@@ -570,6 +570,6 @@ class TestMemoryProviderExternalPaths:
                 "when this import started declares this path; this import installed memory provider plugins "
                 "'m\\x1b[2Jem', 'mem'") in out
         assert out.splitlines()[-3:] == [
-            "  the same `hermes import` command again, adding --force; the archive:",
+            "  the same `eva import` command again, adding --force; the archive:",
             f"  {tmp_path.resolve()}/back\\tup\\u202e.zip",
             "Fix the cause for the other 1, then run the same import again; it may restore the 2 left out for now."]

@@ -164,7 +164,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
         from hermes_cli.config_env_routing import is_env_owned_elsewhere
 
         if not isinstance(name, str) or name.strip().upper() in _BLOCKED_SECRET_ENV_VARS:
-            raise ValueError(f"{self.plugin_id}: {name!r} is a reserved Hermes/runtime environment variable")
+            raise ValueError(f"{self.plugin_id}: {name!r} is a reserved Eva/runtime environment variable")
         validate_env_var_name_for_write(name)
         declared = (*self.manifest.requires_env, *self.manifest.optional_env)
         if not any(name == (v.get("name") if isinstance(v, dict) else v) for v in declared):
@@ -172,11 +172,11 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
                              f"{name!r} is not one")
         # Upper-cased: Windows environment names ignore case.
         if is_env_owned_elsewhere(name.strip().upper(), Path(self.manifest.path) if self.manifest.path else None):
-            raise ValueError(f"{self.plugin_id}: {name!r} is a Hermes provider or platform credential; "
-                             "change it with `hermes setup` or `hermes config set`")
+            raise ValueError(f"{self.plugin_id}: {name!r} is an Eva provider or platform credential; "
+                             "change it with `eva setup` or `eva config set`")
         if owner := self._other_plugin_requiring(name):
             raise ValueError(f"{self.plugin_id}: plugin {owner!r} requires {name!r}; "
-                             "change it with `hermes config set`")
+                             "change it with `eva config set`")
         require_env_writable(name, action)
 
     def _other_plugin_requiring(self, name: str) -> str | None:
@@ -197,7 +197,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
 
     def set_declared_secret(self, name: str, value: str) -> None:
         """Save a ``requires_env`` or ``optional_env`` value to this plugin's profile ``.env``. Refuses any
-        other name, reserved Hermes/runtime env vars, names core or a platform or provider plugin reads, names
+        other name, reserved Eva/runtime env vars, names core or a platform or provider plugin reads, names
         another installed plugin requires, and names the administrator pins (``ValueError``)."""
         from hermes_cli.config import save_env_value
         from hermes_cli.plugins_loader import _plugin_home_scope
@@ -282,7 +282,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
 
     @cached_property
     def oauth(self) -> PluginOAuth:
-        """Sign-ins for this plugin's ``oauth:`` entries, run by Hermes in this manager's profile
+        """Sign-ins for this plugin's ``oauth:`` entries, run by Eva in this manager's profile
         (:class:`hermes_cli.plugin_oauth.PluginOAuth`); a host remote facade on the owner process."""
         from hermes_cli.plugin_oauth import PluginOAuth
 
@@ -291,7 +291,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
 
     @cached_property
     def http(self) -> PluginHttp:
-        """Requests Hermes sends for this plugin in this manager's profile
+        """Requests Eva sends for this plugin in this manager's profile
         (:class:`hermes_cli.plugin_sdk.http.PluginHttp`); a host remote facade on the owner process."""
         from hermes_cli.plugin_sdk.http import PluginHttp
 
@@ -565,7 +565,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
         validate_args: Callable[[dict], None] | None = None,
     ) -> Optional[PluginRegistration]:
         """Register a tool in the global registry and track it as plugin-provided. ``default_platforms``
-        names the platforms the tool's toolset is on for until the user saves a choice in ``hermes tools``
+        names the platforms the tool's toolset is on for until the user saves a choice in ``eva tools``
         (empty: every platform, which keeps the whole toolset on everywhere — a toolset is scoped only when
         every tool in it names platforms, to their union); a tool that only works on one platform should not
         ride along elsewhere.
@@ -717,7 +717,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
         return turn_client()
 
     def turn_origin(self) -> str | None:
-        """The Hermes producer of the running turn (``plugin_session.turn_origin``).
+        """The Eva producer of the running turn (``plugin_session.turn_origin``).
         Under ``plugins.isolation: host`` this runs in the gateway, in the calling hook's context."""
         from hermes_cli.plugin_session import turn_origin
         return turn_origin()
@@ -789,7 +789,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
     @_serialized_replacement
     def register_cli_action(self, name: str, actions: Sequence[Mapping[str, Any]]) -> PluginRegistration:
         """Keep the parser local: only declared option values may reach a hosted command. Each action is one
-        command ``path`` below ``hermes <name>`` with its ``description``, ``fields`` and ``handler``."""
+        command ``path`` below ``eva <name>`` with its ``description``, ``fields`` and ``handler``."""
         import argparse
 
         from hermes_cli.plugin_sdk.cli import add_actions, literal_description, literal_help, run_action
@@ -809,7 +809,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
         self, name: str, help: str, setup_fn: Callable, handler_fn: Callable | None = None,
         description: str = "",
     ) -> PluginRegistration:
-        """Register a CLI subcommand (``hermes <name> ...``). *setup_fn* receives the argparse
+        """Register a CLI subcommand (``eva <name> ...``). *setup_fn* receives the argparse
         subparser; *handler_fn* becomes ``set_defaults(func=...)``."""
         entry = {
             "name": name, "help": help, "description": description, "setup_fn": setup_fn,
@@ -1143,7 +1143,7 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
         return count
 
     def redact_text(self, text: str, *, force: bool = False) -> str:
-        """Return *text* with credentials replaced by Hermes's non-reusable sentinel (``«redacted:sk-…»``,
+        """Return *text* with credentials replaced by Eva's non-reusable sentinel (``«redacted:sk-…»``,
         no key characters), credential assignments masked, and URL credentials (userinfo and
         credential-named query params) removed, since a stored or uploaded link would otherwise still
         work. Honours ``security.redact_secrets`` unless ``force``; use ``force=True`` for text that

@@ -89,7 +89,7 @@ export const defaultTheme: DashboardTheme = {
 
 export const tealTheme: DashboardTheme = {
   name: "teal",
-  label: "Hermes Teal",
+  label: "Eva Teal",
   description: "Classic dark teal with cream text",
   palette: {
     background: { hex: "#041c1c", alpha: 1 },
@@ -251,8 +251,8 @@ export const nousBlueTheme: DashboardTheme = {
  */
 export const defaultLargeTheme: DashboardTheme = {
   name: "default-large",
-  label: "Hermes Teal (Large)",
-  description: "Hermes Teal with bigger fonts and roomier spacing",
+  label: "Eva Teal (Large)",
+  description: "Eva Teal with bigger fonts and roomier spacing",
   palette: tealTheme.palette,
   typography: {
     ...DEFAULT_TYPOGRAPHY,

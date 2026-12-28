@@ -1,4 +1,4 @@
-"""Windows rollback and ``--restore`` of ``hermes gateway migrate --backends``: what puts the old backend back
+"""Windows rollback and ``--restore`` of ``eva gateway migrate --backends``: what puts the old backend back
 (its task, its Startup-folder entry, its by-hand steps) and the runs that may not. Task Scheduler and the
 process table are fakes passed in as data; nothing here changes the machine.
 """

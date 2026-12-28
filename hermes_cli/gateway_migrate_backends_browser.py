@@ -1,8 +1,8 @@
 """Browser access for a backend move.
 
-After a move the old backend's address is served by the gateway's Webapp (the browser version of Hermes
+After a move the old backend's address is served by the gateway's Webapp (the browser version of Eva
 Desktop), so the Web Dashboard's own pages are not served there. On a loopback address that asks for no
-sign-in the Webapp opens only through the one-use link ``hermes webapp`` hands the browser. Each line says
+sign-in the Webapp opens only through the one-use link ``eva webapp`` hands the browser. Each line says
 only what the plan's fields make certain for this plan.
 """
 
@@ -19,7 +19,7 @@ DASHBOARD_PAGES = ("Sessions", "Analytics", "Logs", "Cron", "Skills", "Plugins",
 
 
 def launch_link_only(plan) -> bool:
-    """Whether the address the Webapp takes will open only through ``hermes webapp``: that bind (with the
+    """Whether the address the Webapp takes will open only through ``eva webapp``: that bind (with the
     public URL the move copies, if any) leaves the gateway's sign-in gate off. Decided from the address
     the Webapp will serve, never from the old backend's sign-in state. False without an address."""
     from hermes_cli.web_server_boundary import public_hosts_engage_gate, public_url_hosts, should_require_auth
@@ -44,7 +44,7 @@ def after_move_lines(plan, hermes: str, old: str) -> list[str]:
     *old* the address the Webapp takes. The restore command is named only for a
     move this command carries out and records, never beside steps to follow by hand."""
     pages = f"the Web Dashboard's pages ({', '.join(DASHBOARD_PAGES)} and its other pages)"
-    first = (f"{old} serves the Webapp (the browser version of Hermes Desktop); {pages} are not served at "
+    first = (f"{old} serves the Webapp (the browser version of Eva Desktop); {pages} are not served at "
              f"that address.")
     if plan.unsupported:
         keep = "To keep the Web Dashboard at this address, do not carry out the move."
@@ -57,4 +57,4 @@ def after_move_lines(plan, hermes: str, old: str) -> list[str]:
 
 
 def register_sign_in(home: Path, callback: str) -> str:
-    return "Use hermes webapp password to set up local sign-in."
+    return "Use eva webapp password to set up local sign-in."

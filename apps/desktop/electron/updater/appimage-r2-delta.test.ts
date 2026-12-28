@@ -103,7 +103,7 @@ let servedImage: SyntheticImage
 function createAppAdapter(currentVersion: string, resourcesDir: string, cacheDir: string): AppAdapter {
   return {
     version: currentVersion,
-    name: 'Hermes',
+    name: 'Eva',
     isPackaged: true,
     appUpdateConfigPath: path.join(resourcesDir, 'app-update.yml'),
     userDataPath: cacheDir,

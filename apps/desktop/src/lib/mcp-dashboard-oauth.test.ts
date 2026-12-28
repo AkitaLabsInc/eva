@@ -132,7 +132,7 @@ describe('Desktop MCP client callback lifecycle', () => {
     if (outcome === 'cancel') {
       await expect(action).rejects.toBeInstanceOf(McpOAuthCancelled)
     } else {
-      await expect(action).rejects.toThrow('Update the Hermes backend')
+      await expect(action).rejects.toThrow('Update the Eva backend')
     }
 
     expect(openExternal).not.toHaveBeenCalled()
@@ -230,7 +230,7 @@ describe('Desktop MCP client callback lifecycle', () => {
 
       const action = completeMcpDesktopOAuth({ serverName: 'reports', sleep: async () => {} })
 
-      await expect(action).rejects.toThrow('Run `hermes --profile research mcp login reports` on that machine')
+      await expect(action).rejects.toThrow('Run `eva --profile research mcp login reports` on that machine')
       expect(openExternal).not.toHaveBeenCalled()
       expect(bridge.cancel).toHaveBeenCalledWith('listener-1')
       expect(rpc).toHaveBeenCalledWith(
@@ -248,7 +248,7 @@ describe('Desktop MCP client callback lifecycle', () => {
     setApiRequestConnection('remote-gateway')
 
     await expect(completeMcpDesktopOAuth({ serverName: 'reports', sleep: async () => {} })).rejects.toThrow(
-      'Update Hermes Desktop to support MCP OAuth callbacks.'
+      'Update Eva Desktop to support MCP OAuth callbacks.'
     )
 
     document.documentElement.dataset.hermesDesktopHost = 'browser'

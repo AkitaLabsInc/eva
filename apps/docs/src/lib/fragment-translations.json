@@ -7,7 +7,7 @@
     "config-settings-configyaml": "config-配置项configyaml"
   },
   "/developer-guide/gateway-internals": {
-    "hermes-gateway-attach": null,
+    "eva-gateway-attach": null,
     "multiplexed-profiles": null
   },
   "/developer-guide/plugins": {
@@ -17,7 +17,7 @@
   },
   "/getting-started/installation": {
     "desktop-packages-on-macos-windows-and-linux": null,
-    "linux--macos--wsl2": "一行安装命令linux--macos--wsl2"
+    "linux--macos--wsl2": "linux--macos--wsl2"
   },
   "/getting-started/learning-path": {
     "by-experience-level": "按经验水平",
@@ -69,8 +69,8 @@
   },
   "/reference/cli-commands": {
     "--keep-host-replace-an-agent-but-keep-its-hosts-setup": null,
-    "hermes-connectors": null,
-    "hermes-webapp-password": null
+    "eva-connectors": null,
+    "eva-webapp-password": null
   },
   "/reference/environment-variables": {
     "microsoft-graph-teams-meetings": "microsoft-graphteams-会议",
@@ -207,7 +207,7 @@
   "/user-guide/features/web-dashboard": {
     "authentication-gated-mode": null,
     "chat": "chat聊天",
-    "connecting-hermes-desktop-to-a-remote-backend": null
+    "connecting-eva-desktop-to-a-remote-backend": null
   },
   "/user-guide/features/web-search": {
     "option-a--self-host-with-docker-recommended": "方案-a--使用-docker-自托管推荐"

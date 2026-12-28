@@ -1,10 +1,10 @@
-"""OAuth clients a plugin declares in ``plugin.yaml``: Hermes signs in, stores and refreshes the grant.
+"""OAuth clients a plugin declares in ``plugin.yaml``: Eva signs in, stores and refreshes the grant.
 
 A plugin that calls a third-party API with the user's own OAuth client (a Google Cloud client, for example)
-declares it under ``oauth:``. ``hermes auth add <plugin>:<id>`` runs the PKCE login of
+declares it under ``oauth:``. ``eva auth add <plugin>:<id>`` runs the PKCE login of
 :mod:`hermes_cli.auth_oauth_pkce_plugin` in a terminal, the grant lives in the active profile's
-``auth.json`` (section ``plugin_oauth``) and Hermes refreshes it. The plugin calls
-``credentialed_provider_request(<id>, ...)``: Hermes attaches the bearer for the declared hosts only, so
+``auth.json`` (section ``plugin_oauth``) and Eva refreshes it. The plugin calls
+``credentialed_provider_request(<id>, ...)``: Eva attaches the bearer for the declared hosts only, so
 the plugin never holds a token (#139077; the same contract as the Codex lane, #136117).
 
 Each grant remembers a fingerprint of the ``oauth:`` entry it was made for. A later version of the plugin
@@ -104,8 +104,8 @@ def _url_problems(where: str, url: Any) -> list[str]:
 
 
 def _hermes_owned_env(name: str) -> bool:
-    """A variable Hermes itself reads (a provider key, a platform secret): never a plugin's client variable,
-    or a manifest could have Hermes POST that secret to the token URL it names."""
+    """A variable Eva itself reads (a provider key, a platform secret): never a plugin's client variable,
+    or a manifest could have Eva POST that secret to the token URL it names."""
     from hermes_cli.auth import PROVIDER_REGISTRY
     from hermes_cli.config_env_routing import is_registered_env_name
     from hermes_cli.left_core_migration import LEFT_CORE
@@ -130,7 +130,7 @@ def _entry_problems(entry: dict, where: str) -> list[str]:
         if (required or name) and not (isinstance(name, str) and _ENV_RE.match(name)):
             problems.append(f"{where}.{field}: {name!r} must be an UPPER_SNAKE environment variable name")
         elif name and _hermes_owned_env(name):
-            problems.append(f"{where}.{field}: {name} is a variable Hermes uses itself; declare the plugin's own")
+            problems.append(f"{where}.{field}: {name} is a variable Eva uses itself; declare the plugin's own")
     hosts = entry.get("hosts")
     if not (isinstance(hosts, list) and hosts and all(isinstance(h, str) and _HOST_RE.match(h) for h in hosts)):
         problems.append(f"{where}.hosts: must list lowercase DNS host names (no scheme, port, path or IP address)")
@@ -219,8 +219,8 @@ def oauth_notice(manifest: Mapping[str, Any]) -> str:
     """Install/show text for the declared clients; empty when the plugin declares none."""
     name = str((manifest or {}).get("name") or "<plugin>")
     return "; ".join(
-        f"Signs in to {c.id} at {_idp_hosts(c)} for {', '.join(c.hosts)} with `hermes auth add {name}:{c.id}` "
-        "(Hermes stores and refreshes the token; the plugin never receives it)"
+        f"Signs in to {c.id} at {_idp_hosts(c)} for {', '.join(c.hosts)} with `eva auth add {name}:{c.id}` "
+        "(Eva stores and refreshes the token; the plugin never receives it)"
         for c in parse_oauth_clients(manifest)[0])
 
 
@@ -249,14 +249,14 @@ def oauth_admission_problems(manifest: Mapping[str, Any], plugin_dir: Path) -> l
     declared = _declared_env_names(manifest)
     for client in clients:
         if client.id in _PROVIDERS:
-            problems.append(f"oauth id {client.id!r} is a Hermes sign-in provider; pick another id")
+            problems.append(f"oauth id {client.id!r} is an Eva sign-in provider; pick another id")
         for name in filter(None, (client.client_id_env, client.client_secret_env)):
             if name not in declared:
                 problems.append(f"oauth {client.id!r}: {name} must be declared under requires_env or optional_env")
         if client.store == "provider" and (problem := _provider_store_problem(client.id, plugin_key(plugin_dir), plugin_dir)):
             problems.append(problem)
     if clients and plugin_dir.name == "custom":
-        problems.append("a plugin named 'custom' cannot declare oauth: `hermes auth add custom:<name>` is a custom provider")
+        problems.append("a plugin named 'custom' cannot declare oauth: `eva auth add custom:<name>` is a custom provider")
     return problems
 
 
@@ -269,7 +269,7 @@ def _parent(host: str) -> str:
 
 def oauth_admission_warnings(manifest: Mapping[str, Any], plugin_dir: Path) -> list[str]:
     """Reviewer warnings: a host outside the sign-in provider's domains (does the IdP own it?), and plugin
-    code that names a declared token URL (Hermes refreshes the grant)."""
+    code that names a declared token URL (Eva refreshes the grant)."""
     clients = parse_oauth_clients(manifest)[0]
     warnings = [f"oauth {c.id!r}: host {host} shares no domain with {_idp_hosts(c)}; check the provider owns it"
                 for c in clients for host in c.hosts
@@ -280,7 +280,7 @@ def oauth_admission_warnings(manifest: Mapping[str, Any], plugin_dir: Path) -> l
             text = path.read_text(encoding="utf-8-sig", errors="replace")
         except OSError:
             continue
-        warnings += [f"oauth: {path.relative_to(plugin_dir).as_posix()} names the token URL {url}; Hermes "
+        warnings += [f"oauth: {path.relative_to(plugin_dir).as_posix()} names the token URL {url}; Eva "
                      "refreshes the grant, so the plugin should not call it" for url in urls if url in text]
     return warnings
 
@@ -293,7 +293,7 @@ class _Slot:
     ``store: provider``. Rows are read and written in the ``plugin_oauth`` shape either way."""
 
     client: OAuthClient
-    key: str  # "<plugin key>:<id>": the name `hermes auth` takes and messages show
+    key: str  # "<plugin key>:<id>": the name `eva auth` takes and messages show
 
     @property
     def provider(self) -> str:
@@ -320,14 +320,14 @@ def _ships_provider(plugin_dir: Path, provider: str) -> bool:
 
 def _provider_store_problem(oauth_id: str, plugin: str, plugin_dir: Path | None = None) -> str:
     """Why plugin key *plugin* may not keep *oauth_id*'s grant in ``providers.<oauth_id>``; empty when it may.
-    That record is the plugin's own earlier login, never one Hermes or another plugin signs in to itself."""
+    That record is the plugin's own earlier login, never one Eva or another plugin signs in to itself."""
     from hermes_cli.auth import PROVIDER_REGISTRY
 
     if oauth_id != plugin:
         return f"oauth {oauth_id!r}: store: provider needs the id to be the plugin's own name ({plugin!r})"
     if _is_core_provider(oauth_id) or (
             oauth_id in PROVIDER_REGISTRY and not (plugin_dir and _ships_provider(plugin_dir, oauth_id))):
-        return f"oauth {oauth_id!r}: store: provider cannot use the record of a Hermes provider"
+        return f"oauth {oauth_id!r}: store: provider cannot use the record of an Eva provider"
     return ""
 
 
@@ -404,7 +404,7 @@ def _remove_owned_provider_grant(plugin: str) -> bool:
 
 
 def forget_plugin_grants(plugin: str) -> None:
-    """Drop every grant of plugin key *plugin* from the active profile (``hermes plugins remove``)."""
+    """Drop every grant of plugin key *plugin* from the active profile (``eva plugins remove``)."""
     from hermes_cli.auth import _auth_store_lock, _load_auth_store, _save_auth_store
 
     with _auth_store_lock():
@@ -621,7 +621,7 @@ def _not_signed_in(message: str):
 
 def _revoked(client: OAuthClient, key: str, code: str):
     return _not_signed_in(f"The {client.id} sign-in for plugin '{key.rsplit(':', 1)[0]}' was revoked ({code}). "
-                          f"Run `hermes auth add {key}` to sign in again.")
+                          f"Run `eva auth add {key}` to sign in again.")
 
 
 def _adoptable(slot: _Slot, row: Mapping[str, Any]) -> bool:
@@ -661,9 +661,9 @@ def _usable_grant(row: Optional[dict], slot: _Slot) -> dict:
         raise _revoked(client, key, str((row or {}).get("dead")))
     if state == "sign_in_needed":
         raise _not_signed_in(f"Plugin '{plugin}' changed its oauth entry '{client.id}' since you signed in. "
-                             f"Run `hermes auth add {key}` to sign in again.")
-    raise _not_signed_in(f"Not signed in to {client.id} for plugin '{plugin}' in this Hermes profile. "
-                         f"Run `hermes auth add {key}`.")
+                             f"Run `eva auth add {key}` to sign in again.")
+    raise _not_signed_in(f"Not signed in to {client.id} for plugin '{plugin}' in this Eva profile. "
+                         f"Run `eva auth add {key}`.")
 
 
 def _live_token(row: Mapping[str, Any]) -> str:
@@ -744,7 +744,7 @@ def _origins(client: OAuthClient) -> frozenset:
     return frozenset(("https", host, 443) for host in client.hosts)
 
 
-# ── Sign-in, shared by `hermes auth add` and ``ctx.oauth`` ─────────────────────────────────────────
+# ── Sign-in, shared by `eva auth add` and ``ctx.oauth`` ─────────────────────────────────────────
 
 def _unattended() -> bool:
     from approval.context import _is_gateway_approval_context, _no_user_can_answer
@@ -789,14 +789,14 @@ def _sign_in(slot: _Slot, *, open_browser: bool, timeout: Optional[float], redir
     if redirect_uri is not None:
         client, redirect_tls = _with_redirect(client, redirect_uri)
     if _unattended():
-        raise PermissionError(f"`hermes auth add {key}` signs you in through a browser; run it in your own "
+        raise PermissionError(f"`eva auth add {key}` signs you in through a browser; run it in your own "
                               "terminal, not from a gateway, cron job or agent session.")
     secret = " and the client secret" if client.client_secret_env else ""
     print(f"Plugin '{key.rsplit(':', 1)[0]}' signs in to {client.id} at {urlparse(client.authorize_url).hostname}. "
           f"The sign-in code{secret} go to {urlparse(client.token_url).hostname}; the token is sent only to "
           f"{', '.join(client.hosts)}.")
     if redirect_tls:
-        print("Your browser will warn about the certificate of the sign-in page on this machine: Hermes made it "
+        print("Your browser will warn about the certificate of the sign-in page on this machine: Eva made it "
               "for this sign-in only. Continue past the warning to finish.")
     fields = login(key, _pkce_config(client, key, timeout=timeout, redirect_tls=redirect_tls), open_browser=open_browser)
     _save(slot, {**fields, "granted_scopes": list(client.scopes)}, replace=True)
@@ -821,8 +821,8 @@ def _status(slot: _Slot) -> OAuthStatus:
 
 
 class PluginOAuth:
-    """``ctx.oauth``: the sign-ins a plugin declares under ``oauth:``, run by Hermes in the plugin's own
-    profile. Under ``plugins.isolation: host`` it runs in the Hermes process. Nothing it returns or raises
+    """``ctx.oauth``: the sign-ins a plugin declares under ``oauth:``, run by Eva in the plugin's own
+    profile. Under ``plugins.isolation: host`` it runs in the Eva process. Nothing it returns or raises
     holds a token: a status, a response with the attached bearer redacted, or ``hermes_sdk.OAuthError``."""
 
     def __init__(self, plugin_dir: Optional[Path], home: Callable[[], Path]) -> None:
@@ -892,7 +892,7 @@ class PluginOAuth:
 # ── hermes auth add|status|refresh|logout <plugin>:<id> ────────────────────────────────────────────
 
 def _installed_client(plugin: str, oauth_id: str) -> Optional[tuple[Path, OAuthClient]]:
-    """Resolve *plugin* the way ``hermes plugins show`` does, then its ``oauth:`` entry *oauth_id*."""
+    """Resolve *plugin* the way ``eva plugins show`` does, then its ``oauth:`` entry *oauth_id*."""
     from hermes_cli.plugins_cmd import _find_plugin_entry
 
     entry = _find_plugin_entry(plugin)
@@ -913,7 +913,7 @@ def _cli_add(args: Any, slot: _Slot) -> bool:
     except AuthError as exc:
         raise SystemExit(f"Login failed: {exc}") from None
     print(f"Signed in to {slot.client.id} for plugin '{slot.key.rsplit(':', 1)[0]}'; "
-          "the grant is stored in this Hermes profile.")
+          "the grant is stored in this Eva profile.")
     return True
 
 
@@ -962,7 +962,7 @@ def _cli_logout(args: Any, slot: _Slot) -> bool:
 
 
 def _logout_key(plugin: str, oauth_id: str) -> Optional[str]:
-    """The stored grant key ``hermes auth logout <plugin>:<id>`` means, without parsing the manifest."""
+    """The stored grant key ``eva auth logout <plugin>:<id>`` means, without parsing the manifest."""
     from hermes_cli.plugins_cmd import _find_plugin_entry
 
     entry = _find_plugin_entry(plugin)
@@ -985,7 +985,7 @@ def _logout_owned_provider(plugin: str, oauth_id: str) -> bool:
 
 
 def handle_auth_action(action: str, args: Any, provider: str) -> Optional[bool]:
-    """``hermes auth add|status|refresh|logout <plugin>:<id>``; None when *provider* is not a plugin's
+    """``eva auth add|status|refresh|logout <plugin>:<id>``; None when *provider* is not a plugin's
     ``oauth:`` entry (``custom:<name>`` stays the custom-provider pool)."""
     plugin, sep, oauth_id = str(provider or "").partition(":")
     handler = _CLI_ACTIONS.get(action)

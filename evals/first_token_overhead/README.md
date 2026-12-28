@@ -1,12 +1,12 @@
-# First-token overhead: Hermes vs a direct call with the same bytes
+# First-token overhead: Eva vs a direct call with the same bytes
 
-`overhead.py` measures how much time Hermes adds before the first reply character appears, on three
-surfaces: the classic CLI (`hermes chat` in tmux), the TUI (`hermes chat --tui` in tmux) and native
+`overhead.py` measures how much time Eva adds before the first reply character appears, on three
+surfaces: the classic CLI (`eva chat` in tmux), the TUI (`eva chat --tui` in tmux) and native
 Desktop (Electron, driven over CDP by `desktop_driver.py`).
 
     overhead = (Enter -> first reply character drawn) - (direct POST of the byte-identical body -> first output byte)
 
-After each Hermes turn, the harness replays the request body that turn put on the wire. It sends the
+After each Eva turn, the harness replays the request body that turn put on the wire. It sends the
 captured bytes with the same headers on one warm keep-alive connection, `--replays` times (default 2).
 The two legs run back to back, so provider drift affects both. Provider time to first token on
 Opus 5.5 varies by several seconds from call to call, so the e2e-minus-direct difference stays noisy
@@ -47,13 +47,13 @@ matched by time order. `first_output` comes from a buffered SSE decoder, shared 
 Use the Python env the gateway runs on (needs httpx and websockets; Desktop also needs node/pnpm deps
 in the worktree, see `desktop_driver.py`).
 
-    PY=<hermes env python>; RUN=<private scratch dir>
+    PY=<eva env python>; RUN=<private scratch dir>
     $PY overhead.py home --run $RUN                  # probe home; key read read-only from ~/.hermes/auth.json
     $PY overhead.py gateway start --run $RUN --python $PY
     $PY overhead.py run --run $RUN --surface cli     --label cli-quiet     --n 10
     $PY overhead.py run --run $RUN --surface tui     --label tui-quiet     --n 10 --boot 25
     $PY overhead.py run --run $RUN --surface desktop --label desktop-quiet --n 10
-    $PY overhead.py load start --run $RUN --sessions 8    # 8 looping `hermes -z` essays on a cheap model
+    $PY overhead.py load start --run $RUN --sessions 8    # 8 looping `eva -z` essays on a cheap model
     ...same three runs with *-loaded labels...
     $PY overhead.py load stop --run $RUN             # (`load status` only reports; `load start` refuses a live batch)
     $PY overhead.py report $RUN/runs/*.jsonl --out $RUN/report.md
@@ -73,7 +73,7 @@ rebuilds rows from the witness after a matcher change.
   `overhead.py`: toolsets, agent, display, streaming, skills, memory, compression, prompt_caching,
   context, tool_output, platform_toolsets), plus its own `model:` block pointing at Nous. Aliases are
   resolved and comments are dropped. `agent.reasoning_effort` is set to `none` by default
-  (`home --reasoning keep` keeps yours). Both legs send whatever Hermes sent, so the comparison holds
+  (`home --reasoning keep` keeps yours). Both legs send whatever Eva sent, so the comparison holds
   either way, but no reasoning means less provider variance.
 - **Source home.** `auth.json` and `config.yaml` are read from `get_hermes_home()`, so `HERMES_HOME`
   and profiles are honoured. Below, `~/.hermes` means that home.
@@ -85,7 +85,7 @@ rebuilds rows from the witness after a matcher change.
   `fto-<pid>` socket dir, `--desktop-scratch`). Hidden files are included and every file is streamed
   whole, with no size limit. It reports any file holding a copied key, including one that has since
   rotated out of `auth.json`.
-- **Tools.** `HERMES_RUNTIME_DIR` is `<run>/tools`, so Hermes provisions its own runtime there. Your
+- **Tools.** `HERMES_RUNTIME_DIR` is `<run>/tools`, so Eva provisions its own runtime there. Your
   `~/.hermes/tools` is never used. Warm-up: the first `gateway start` of a new run fills `<run>/tools`
   (a Python runtime and uv, a few hundred MB, from the network or the package cache). That makes the
   first start and the first turn slow. Let the warm-up turn (`--warmup`, default 1) absorb it, and
@@ -109,4 +109,4 @@ rebuilds rows from the witness after a matcher change.
   `first_delta->client_recv` can read slightly negative.
 - Desktop uses the worktree's Vite dev renderer (dev React). `screen` is when the frame was sampled
   in the page, not when it was presented on the display.
-- The replay uses HTTP/1.1 keep-alive (the env has no `h2`), the same protocol Hermes uses.
+- The replay uses HTTP/1.1 keep-alive (the env has no `h2`), the same protocol Eva uses.

@@ -3,8 +3,8 @@
 Installs go to a Hermes-owned staging dir, ``<HERMES_HOME>/lsp/bin/``, so the
 user's global toolchain stays untouched.  Strategies: ``manual`` / ``off`` (the
 default: probe the staging dir and PATH only; a missing binary skips the server
-and ``hermes lsp status`` reports it), ``auto`` (install with the best available
-package manager the first time a server is needed).  ``hermes lsp install``
+and ``eva lsp status`` reports it), ``auto`` (install with the best available
+package manager the first time a server is needed).  ``eva lsp install``
 always installs.  Installs are serialized per profile and package; every failure
 path returns ``None`` so the tool layer falls back to its other linters.
 """
@@ -77,7 +77,7 @@ INSTALL_RECIPES: dict[str, dict[str, Any]] = {
     # laravel-lsp ships via composer (`composer global require laravel/lsp`), not npm.
     "laravel-lsp": _manual("laravel-lsp"),
     # PowerShellEditorServices is a release-zip bundle driven by pwsh; we probe
-    # the host so `hermes lsp status` reports its presence.
+    # the host so `eva lsp status` reports its presence.
     "powershell": _manual("pwsh"),
 }
 
@@ -337,7 +337,7 @@ _INSTALLERS: dict[str, Callable[[dict[str, Any], str], Optional[str]]] = {
 
 
 def detect_status(pkg: str) -> str:
-    """Return ``installed``, ``missing``, or ``manual-only`` (for ``hermes lsp status``; spawns nothing)."""
+    """Return ``installed``, ``missing``, or ``manual-only`` (for ``eva lsp status``; spawns nothing)."""
     recipe = INSTALL_RECIPES.get(pkg)
     if _existing_binary(recipe.get("bin", pkg) if recipe else pkg):
         return "installed"

@@ -65,7 +65,7 @@ def watch():
 
 shell._tui_shutdown = lambda: os._exit(0)
 threading.Thread(target=watch, daemon=True).start()
-if os.environ["START"] == "seeded":  # hermes chat -q hello
+if os.environ["START"] == "seeded":  # eva chat -q hello
     _run_single_query_mode(shell, "hello", None, False, False)
 else:
     shell.run()

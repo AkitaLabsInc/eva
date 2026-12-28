@@ -1,4 +1,4 @@
-"""hermes hooks — inspect and manage shell-script hooks."""
+"""eva hooks — inspect and manage shell-script hooks."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from typing import Any, Dict, List
 
 
 def hooks_command(args) -> None:
-    """Entry point for ``hermes hooks`` — dispatches to the requested action."""
+    """Entry point for ``eva hooks`` — dispatches to the requested action."""
     sub = getattr(args, "hooks_action", None)
     if not sub:
-        print("Usage: hermes hooks {list|test|revoke|doctor}")
-        print("Run 'hermes hooks --help' for details.")
+        print("Usage: eva hooks {list|test|revoke|doctor}")
+        print("Run 'eva hooks --help' for details.")
         return
     handler = _ACTIONS.get(sub)
     if handler is None:
@@ -35,7 +35,7 @@ def _cmd_list(_args) -> None:
 
     if not specs and not outbound:
         print("No shell hooks or outbound webhooks configured in ~/.hermes/config.yaml.")
-        print("See `hermes hooks --help` or")
+        print("See `eva hooks --help` or")
         print("    apps/docs/content/en/user-guide/features/hooks.md")
         print("for the config schema and worked examples.")
         return
@@ -63,7 +63,7 @@ def _cmd_list(_args) -> None:
                         print(
                             f"      ⚠ script modified since approval "
                             f"(was {mtime_at}, now {mtime_now}) — "
-                            f"run `hermes hooks doctor` to re-validate"
+                            f"run `eva hooks doctor` to re-validate"
                         )
             print()
 
@@ -265,7 +265,7 @@ def _print_run_result(result: dict[str, Any]) -> None:
         print(f"      wake (async_rewake, exit 2): {_truncate(wake, 400) or '<no output>'}" if wake is not None
               else "      wake: <none; an async_rewake hook wakes its session only on exit 2>")
     elif parsed:
-        print(f"      parsed (Hermes wire shape): {json.dumps(parsed)}")
+        print(f"      parsed (Eva wire shape): {json.dumps(parsed)}")
     else:
         print("      parsed: <none — hook contributed nothing to the dispatcher>")
 
@@ -334,7 +334,7 @@ def _doctor_one(spec, shell_hooks) -> int:
             problems += 1
             print(f"      ⚠ script modified since approval "
                   f"(was {mtime_at}, now {mtime_now}) — review changes, "
-                  f"then `hermes hooks revoke` + re-approve to refresh")
+                  f"then `eva hooks revoke` + re-approve to refresh")
         elif drift is False:
             print("      ✓ script unchanged since approval")
     # 4. JSON smoke test on a synthetic payload — ONLY when already allowlisted. Otherwise doctor
@@ -343,11 +343,11 @@ def _doctor_one(spec, shell_hooks) -> int:
     if not entry:
         print("      ℹ skipped JSON smoke test — not allowlisted yet. "
               "Approve the hook first (via TTY prompt or --accept-hooks), "
-              "then re-run `hermes hooks doctor`.")
+              "then re-run `eva hooks doctor`.")
     elif spec.async_rewake:
         # It may wait for hours by design, and a synthetic firing would reach whatever it waits on.
         print(f"      ℹ skipped smoke test: async_rewake hook (runs in the background, up to {spec.timeout}s). "
-              f"Fire it with `hermes hooks test {spec.event}` to see the wake it would deliver.")
+              f"Fire it with `eva hooks test {spec.event}` to see the wake it would deliver.")
     elif shell_hooks.script_is_executable(spec.command):
         result = shell_hooks.run_once(spec, _DEFAULT_PAYLOADS.get(spec.event, {"extra": {}}))
         if result.get("timed_out"):

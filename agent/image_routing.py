@@ -361,7 +361,7 @@ def _probe_models_dev(provider: str, model: str, cfg: Optional[dict[str, Any]]) 
     raw = _clean_str(provider)
     canonical = _canonical_provider(provider)
     if canonical == "openai-codex":
-        # A Codex ``-900k`` id is a Hermes-side alias of its base slug; the catalog only knows the
+        # A Codex ``-900k`` id is a Eva-side alias of its base slug; the catalog only knows the
         # base, so look that up. The runtime model id stays untouched (the transport owns wire
         # normalization); only the context budget needs evidence that the base extends (#102189).
         from agent.model_metadata import strip_codex_context_variant_suffix
@@ -425,7 +425,7 @@ _NOUS_PROVIDER_ALIASES = frozenset({"nous", "nous-portal", "nousresearch"})
 
 def _canonical_provider(provider: str) -> str:
     """Resolve config/CLI provider aliases (``claude-oauth``, ``aws-bedrock``, ``google-vertex``,
-    ``commandcode-claude``, ``nous-portal``, mixed case) to the canonical Hermes provider id so
+    ``commandcode-claude``, ``nous-portal``, mixed case) to the canonical Eva provider id so
     downstream capability probes do not silently return unknown."""
     clean = _clean_str(provider)
     if not clean:
@@ -573,7 +573,7 @@ def _transcode_to_png(raw: bytes) -> Optional[bytes]:
     except ImportError:
         logger.info(
             "image_routing: Pillow not installed; cannot transcode "
-            "non-standard image format to PNG. Run `hermes pm repair` to restore Pillow, "
+            "non-standard image format to PNG. Run `eva pm repair` to restore Pillow, "
             "or convert the image to PNG before sending it."
         )
         return None

@@ -1,4 +1,4 @@
-# tests/ — how Hermes tests are written and run
+# tests/ — how Eva tests are written and run
 
 Applies on top of the root `AGENTS.md`. Read it before adding or changing any test.
 
@@ -75,7 +75,7 @@ just test tests/agent/test_foo.py -k test_x             # same runner; refuses t
 ## Property-based and stateful tests (Hypothesis)
 
 `hypothesis` is installed in the `dev` dependency group (`pyproject.toml`). `tests/conftest.py`
-registers and loads the `hermes` profile (`database=None`, `deadline=None`) and redirects
+registers and loads the `eva` profile (`database=None`, `deadline=None`) and redirects
 Hypothesis storage into `basetemp / "hypothesis"` (honoring `HYPOTHESIS_STORAGE_DIRECTORY`), so
 tests never create `.hypothesis/` in the checkout. Reference guides:
 `https://hypothesis.readthedocs.io/en/latest/how-to/index.html`.

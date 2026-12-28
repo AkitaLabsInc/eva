@@ -134,16 +134,16 @@ def _try_lazy_install_stt() -> bool:
             transcriber._HAS_FASTER_WHISPER = True
             _install_failure = None
             return True
-        reason = "faster-whisper installed, but this process can't load it yet; restart Hermes"
+        reason = "faster-whisper installed, but this process can't load it yet; restart Eva"
         logger.warning("faster-whisper was installed but importlib still cannot find it (may require Python restart)")
     except Exception as exc:  # health: allow BLE001 -- any install failure is reported to the user, not raised
         reason = getattr(exc, "cause", None) or str(exc)
         logger.warning(
             "Lazy install of faster-whisper failed: %s. "
             "When the message names a restart, this process selected its dependency generation at "
-            "boot and a new one cannot take effect in-flight; otherwise the Hermes process user "
-            "may not be able to write to the dependency environment. Run `hermes tools` as the "
-            "Hermes installation owner and select Local Whisper under Speech-to-Text.",
+            "boot and a new one cannot take effect in-flight; otherwise the Eva process user "
+            "may not be able to write to the dependency environment. Run `eva tools` as the "
+            "Eva installation owner and select Local Whisper under Speech-to-Text.",
             exc)
     _install_failure = (time.monotonic(), reason)
     return False

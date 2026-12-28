@@ -35,7 +35,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
     local: {
       short: 'セルフホスト',
       description:
-        'ローカルまたはセルフホストの OpenAI 互換エンドポイント（vLLM、llama.cpp、Ollama など）に Hermes を接続。'
+        'ローカルまたはセルフホストの OpenAI 互換エンドポイント（vLLM、llama.cpp、Ollama など）に Eva を接続。'
     }
   },
   backToSignIn: 'サインインに戻る',
@@ -47,7 +47,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   update: '更新',
   flowSubtitles: {
     pkce: 'ブラウザーを開いてサインインし、ここに戻ります',
-    device_code: 'ブラウザーで確認ページを開きます — Hermes が自動接続します',
+    device_code: 'ブラウザーで確認ページを開きます — Eva が自動接続します',
     external: 'ターミナルで一度サインインして、チャットに戻ります'
   },
   startingSignIn: provider => `${provider} のサインインを開始中...`,
@@ -60,7 +60,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   pickDifferentProvider: '別のプロバイダーを選択',
   signInWith: provider => `${provider} でサインイン`,
   openedBrowser: provider => `${provider} をブラウザーで開きました。`,
-  authorizeThere: 'そこで Hermes を承認してください。',
+  authorizeThere: 'そこで Eva を承認してください。',
   copyAuthCode: 'ブラウザが自動的に戻らない場合は、ブラウザのアドレスバーから認証コードまたはコールバック URL 全体をコピーして以下に貼り付けてください。',
   pasteAuthCode: '認証コードまたはコールバック URL を貼り付け',
   reopenAuthPage: '認証ページを再度開く',
@@ -84,7 +84,7 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
   startChatting: '始める',
   docs: provider => `${provider} ドキュメント`,
   cliSignIn: {
-    intro: 'ブラウザでサインインページが開きます。そこで承認すれば、残りは Hermes が行います。',
+    intro: 'ブラウザでサインインページが開きます。そこで承認すれば、残りは Eva が行います。',
     runYourself: 'ターミナルを使う場合は、コマンドを自分で実行',
     starting: 'サインインページを開いています…',
     opened:
@@ -98,10 +98,10 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
     accountAddedTitle: 'アカウントを追加しました',
     signedInAgainTitle: 'サインインしました',
     accountAdded: provider =>
-      `${provider} のアカウントをもう 1 つ追加しました。プランの上限に達すると、Hermes は次のアカウントに切り替えます。`,
+      `${provider} のアカウントをもう 1 つ追加しました。プランの上限に達すると、Eva は次のアカウントに切り替えます。`,
     signedInAgain: provider => `${provider} のアカウントに再度サインインしました。`,
     accountsTitle: 'アカウント',
-    accountsIntro: 'Hermes は一度に 1 つのアカウントを使い、プランの上限に達すると次に切り替えます。',
+    accountsIntro: 'Eva は一度に 1 つのアカウントを使い、プランの上限に達すると次に切り替えます。',
     addAccount: provider => `${provider} のアカウントを追加`,
     stateActive: '使用中',
     stateReady: '待機中',
@@ -110,6 +110,6 @@ export const jaOnboarding: TranslationOverrides['onboarding'] = {
     signInAgain: '再度サインイン',
     remove: label => `${label} を削除`,
     removeDetail:
-      'Hermes はこのアカウントの使用をやめ、このコンピューター上のサインイン情報を削除します。アカウント自体は変更されません。'
+      'Eva はこのアカウントの使用をやめ、このコンピューター上のサインイン情報を削除します。アカウント自体は変更されません。'
   }
 }

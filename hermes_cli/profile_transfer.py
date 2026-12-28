@@ -1,7 +1,7 @@
 """Pack this computer's agents (profiles) for a Hermes Cloud machine, which adds them beside its own.
 
 The transfer archive is an uncompressed tar holding ``manifest.json`` and one ``<root>.tar.gz`` per
-profile, where ``<root>`` is the profile's id here. Each inner archive holds what ``hermes profile
+profile, where ``<root>`` is the profile's id here. Each inner archive holds what ``eva profile
 export`` stages (the same exclusions: universal ones, credential stores, package-manager runtime
 dirs; the default profile keeps only its root allow-list), as the user has it: no secret scrub,
 because the archive goes to the user's own cloud machine over an authenticated channel, like a
@@ -66,7 +66,7 @@ class LocalProfile:
 
 
 def read_env_text(path: Path) -> str:
-    """A ``.env``'s text, decoded the way Hermes loads it (``dotenv_text_for_load``: a BOM, UTF-16,
+    """A ``.env``'s text, decoded the way Eva loads it (``dotenv_text_for_load``: a BOM, UTF-16,
     a legacy code page), so a file the agent reads fine never aborts its transfer."""
     from hermes_cli.env_loader import dotenv_text_for_load
     return dotenv_text_for_load(path.read_bytes())
@@ -74,7 +74,7 @@ def read_env_text(path: Path) -> str:
 
 def without_host_env(text: str) -> str:
     """*text* (a ``.env``) without the names the receiving machine provisions itself (the Nous
-    sign-in, Tool Gateway, Hermes' own switches: ``backup_keep_host.messaging.host_env_key``). The
+    sign-in, Tool Gateway, Eva's own switches: ``backup_keep_host.messaging.host_env_key``). The
     pack leaves them out and the receiver drops them again, by this one rule."""
     from hermes_cli.backup_keep_host.messaging import merge_env
     return merge_env(text, "")  # an empty host side: every host-owned line is dropped
@@ -165,7 +165,7 @@ def _named_ignore(profile_dir: Path):
 
 
 def backup_database(source: Path, target: Path) -> None:
-    """Snapshot a SQLite store through the shared backup path (``hermes backup``'s: the store admin's
+    """Snapshot a SQLite store through the shared backup path (``eva backup``'s: the store admin's
     ``backup_to``, with its deadline and cleanup); a pack never ships a torn or missing copy."""
     from hermes_cli.backup import _snapshot_db
     if not _snapshot_db(source, target):
@@ -179,7 +179,7 @@ MEDIA_ROOT_DIRS = ("images", "attachments", "media")
 
 def media_dirs() -> tuple[str, ...]:
     """Every durable chat-media directory of a profile, relative to its home: :data:`MEDIA_ROOT_DIRS`
-    and the media the gateway delivered or received under ``cache/`` (the subdirs ``hermes backup``
+    and the media the gateway delivered or received under ``cache/`` (the subdirs ``eva backup``
     keeps, ``backup._KEPT_CACHE_SUBDIRS``; the rest of ``cache/`` is regenerable)."""
     from hermes_cli.backup import _KEPT_CACHE_SUBDIRS
     return (*MEDIA_ROOT_DIRS, *(f"cache/{sub}" for sub in sorted(_KEPT_CACHE_SUBDIRS)))

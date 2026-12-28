@@ -2,7 +2,7 @@
 
 A provider's ``create_environment`` returns ``sandbox.open(...)``. A ``HostSandbox`` (this host's files) and a
 ``ShellBackend`` (a sandbox reached through a local command) work in both plugin isolation modes: under
-``plugins.isolation: host`` Hermes runs the shell and calls the sandbox in the plugin host. A
+``plugins.isolation: host`` Eva runs the shell and calls the sandbox in the plugin host. A
 ``ScriptBackend`` streams a live process handle, so it runs in-process only.
 """
 

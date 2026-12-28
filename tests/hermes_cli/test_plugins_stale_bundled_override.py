@@ -2,7 +2,7 @@
 
 Overriding a bundled plugin with a same-named copy stays allowed. A copy that fails to load is simply off, as
 before, and Hermes never switches copies on its own; nothing is stored. The failure is made visible: ONE
-warning where the load fails names the copy's path as discovered and what to do, and `hermes doctor` lists
+warning where the load fails names the copy's path as discovered and what to do, and `eva doctor` lists
 every override that discovery accepts for the active profile (a linked checkout and a plugins dir shared by
 profiles included), with the same failure line for an agent plugin that fails to load.
 main's own failure warning is never suppressed; the remedy line is added beside it on every attempt path.
@@ -166,7 +166,7 @@ def test_a_failing_override_keeps_mains_warning_and_adds_one_line_naming_its_pat
     copy = _kanban_copy(home) if kind == "dashboard" else _agent_copy(home, key, body, linked=case == "linked-stale")
     if case == "noreg-skipped":  # noreg.py: imports fine, has no register()
         (copy / "__init__.py").write_text("pass\n", encoding="utf-8")
-    if case == "gate-skipped":  # gate.py: needs a newer Hermes
+    if case == "gate-skipped":  # gate.py: needs a newer Eva
         monkeypatch.setattr("hermes_cli.plugins_manifest.running_hermes_version", lambda: "1.0.0")  # a parseable one
         (copy / "plugin.yaml").write_text('name: disk-cleanup\nversion: 1.0.0\nrequires_hermes: ">=9999.0.0"\n',
                                          encoding="utf-8")

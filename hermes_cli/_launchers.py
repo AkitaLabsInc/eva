@@ -128,6 +128,9 @@ def publishes_service_launcher(repo_root: Path) -> bool:
 #: Publish-UserCommand and hermes_cli/_install_repair.py.
 WINDOWS_BIN_LAUNCHERS = ("hermes", "hermes-acp")
 
+# Keep one durable launcher per entry point so both spellings follow Python repins.
+PUBLIC_COMMANDS = {"eva": "hermes", "eva-acp": "hermes-acp"}
+
 #: command name -> (entry module, callable) — mirrors pyproject.toml
 #: [project.scripts].
 ENTRY_POINTS = {
@@ -791,7 +794,7 @@ def _publish_conveniences(root: Path, out_dir: Path, names, *, create: bool = Tr
             continue
         before = target.lstat().st_mtime_ns if target.exists() or target.is_symlink() else None
         command = ([str(root / ".hermes/bin/hermes"), "--run-module", "run_agent"]
-                   if name == "hermes-agent" else [str(root / ".hermes/bin" / name)])
+                   if name == "hermes-agent" else [str(root / ".hermes/bin" / PUBLIC_COMMANDS.get(name, name))])
         if _write_shell(target, command) is None:
             raise OSError(f"could not publish launcher {target}")
         published[target] = before != target.lstat().st_mtime_ns
@@ -1070,6 +1073,21 @@ def _kept_shared_launcher(name: str, local: Path, store: Path, own: Path | None)
     return None
 
 
+def _publish_windows_aliases(directory: Path) -> None:
+    """Keep aliases beside the native commands as the installer repins Python."""
+    for name, launcher in PUBLIC_COMMANDS.items():
+        target = directory / f"{name}.cmd"
+        # A pre-existing command belongs to the user. The forwarder stays
+        # valid whether the installer published distlib's .exe or a .cmd.
+        if any((directory / f"{name}{ext}").exists() for ext in (".cmd", ".exe", ".bat")):
+            continue
+        if target.is_symlink():
+            continue
+        body = f'@"%~dp0{launcher}" %*\r\n'
+        if _write_atomic(target, lambda path: path.write_bytes(body.encode("ascii"))) is None:
+            raise OSError(f"could not publish launcher {target}")
+
+
 def ensure_install_launchers(repo_root: Path, out_dir: Path) -> list[str]:
     """Publish exact-install commands; conveniences follow them across Python repins."""
     root = Path(repo_root).resolve()
@@ -1096,10 +1114,14 @@ def ensure_install_launchers(repo_root: Path, out_dir: Path) -> list[str]:
     if len(written) != len(WINDOWS_BIN_LAUNCHERS):
         return []
     if not _is_windows():
+        _publish_conveniences(root, Path(out_dir), PUBLIC_COMMANDS)
         return [str(path) for path in _publish_conveniences(root, Path(out_dir), WINDOWS_BIN_LAUNCHERS)]
     Path(out_dir).mkdir(parents=True, exist_ok=True)
-    return [str(path) for name in WINDOWS_BIN_LAUNCHERS
-            if (path := stage_launcher(name, root, Path(out_dir))) is not None]
+    published = [str(path) for name in WINDOWS_BIN_LAUNCHERS
+                 if (path := stage_launcher(name, root, Path(out_dir))) is not None]
+    if len(published) == len(WINDOWS_BIN_LAUNCHERS):
+        _publish_windows_aliases(Path(out_dir))
+    return published
 
 
 def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict:
@@ -1156,7 +1178,7 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
                 dirs.append(directory)
         written = []
         for directory in dirs:
-            published = _publish_conveniences(root, directory, (*WINDOWS_BIN_LAUNCHERS, "hermes-agent"), create=create)
+            published = _publish_conveniences(root, directory, (*PUBLIC_COMMANDS, *WINDOWS_BIN_LAUNCHERS, "hermes-agent"), create=create)
             written.extend(path.name for path, changed in published.items() if changed)
         return {"ok": True, "written": written}
     except OSError as exc:
@@ -1376,8 +1398,8 @@ def _symlink_sealed_launchers(payload_bin) -> dict:
     written: list[str] = []
     try:
         link_dir.mkdir(parents=True, exist_ok=True)
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
-            source = payload_bin / name
+        for name in (*PUBLIC_COMMANDS, "hermes", "hermes-agent", "hermes-acp"):
+            source = payload_bin / PUBLIC_COMMANDS.get(name, name)
             if not source.is_file():
                 continue
             target = link_dir / name
@@ -1413,9 +1435,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     repo_root = Path(__file__).resolve().parents[1]
     if resolve_store_python(repo_root, publication=True) is None:
-        parser.exit(1, "hermes: store interpreter is missing; finish pm install before publishing launchers\n")
+        parser.exit(1, "eva: store interpreter is missing; finish pm install before publishing launchers\n")
     args.out_dir.mkdir(parents=True, exist_ok=True)
     written = ensure_install_launchers(repo_root, args.out_dir)
     if len(written) != len(ENTRY_POINTS):
-        parser.exit(1, "hermes: launcher publication failed\n")
+        parser.exit(1, "eva: launcher publication failed\n")
     print("\n".join(written))

@@ -15,7 +15,7 @@ afterEach(() => $shellChoice.set(null))
 // (`display.skin: default`): the CLI's classic gold skin, by name `default`.
 const stockDefaultSkin = {
   name: 'default',
-  description: 'Classic Hermes — gold and kawaii',
+  description: 'Classic Eva — gold and kawaii',
   colors: { banner_text: '#FFF8DC', status_bar_bg: '#1a1a2e', ui_accent: '#FFBF00', banner_border: '#CD7F32' }
 }
 
@@ -64,7 +64,7 @@ async function launch(localSkin: typeof stockDefaultSkin | null) {
   return { api, bootPaint, connect }
 }
 
-describe('Classic Hermes is an explicit Desktop pick, never inferred from stock config (#76579)', () => {
+describe('Classic Eva is an explicit Desktop pick, never inferred from stock config (#76579)', () => {
   // Each launch reloads the modules, so the classic shell is pinned in storage.
   beforeEach(() => {
     window.localStorage.clear()
@@ -97,7 +97,7 @@ describe('Classic Hermes is an explicit Desktop pick, never inferred from stock 
 
   it('a Classic pick paints gold/navy (dark mode) and survives connect, reconnect and relaunch; a later GitHub pick sticks', async () => {
     let run = await launch(stockDefaultSkin)
-    expect(run.api.theme?.availableThemes.find(t => t.name === 'classic')?.label).toBe('Classic Hermes')
+    expect(run.api.theme?.availableThemes.find(t => t.name === 'classic')?.label).toBe('Classic Eva')
 
     act(() => run.api.theme?.setMode('dark'))
     act(() => run.api.theme?.setTheme('classic'))
@@ -136,7 +136,7 @@ describe('Classic Hermes is an explicit Desktop pick, never inferred from stock 
     expect(run.api.theme?.themeName).toBe('platinum')
   })
 
-  it('a cache left by the reverted #130015 build (CLI `default` as "Classic Hermes") shows ONE Classic and is purged', async () => {
+  it('a cache left by the reverted #130015 build (CLI `default` as "Classic Eva") shows ONE Classic and is purged', async () => {
     // Exactly what that build wrote: the converted CLI `default` skin, relabelled.
     window.localStorage.setItem(
       BACKEND_THEMES_KEY,
@@ -144,7 +144,7 @@ describe('Classic Hermes is an explicit Desktop pick, never inferred from stock 
         default: {
           ...skinToDesktopTheme(stockDefaultSkin),
           description: stockDefaultSkin.description,
-          label: 'Classic Hermes'
+          label: 'Classic Eva'
         }
       })
     )
@@ -153,9 +153,9 @@ describe('Classic Hermes is an explicit Desktop pick, never inferred from stock 
     run.connect()
 
     const themes = run.api.theme?.availableThemes ?? []
-    expect(themes.filter(t => t.label === 'Classic Hermes').map(t => t.name)).toEqual(['classic'])
+    expect(themes.filter(t => t.label === 'Classic Eva').map(t => t.name)).toEqual(['classic'])
     expect(themes.some(t => t.name === 'default')).toBe(false)
-    expect(run.api.skin?.('list').match(/Classic Hermes/g)).toHaveLength(1)
+    expect(run.api.skin?.('list').match(/Classic Eva/g)).toHaveLength(1)
     expect(JSON.parse(window.localStorage.getItem(BACKEND_THEMES_KEY) ?? '{}')).not.toHaveProperty('default')
   })
 

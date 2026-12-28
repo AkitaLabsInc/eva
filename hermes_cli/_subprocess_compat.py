@@ -142,7 +142,7 @@ def restore_ambient_pythonpath(env: Mapping[str, str]) -> dict:
 
     No-boot-through-venv: the boot interpreter is the pm STORE python, whose
     imports arrive via ``PYTHONPATH=<repo>;<venv>/site-packages`` (it has no
-    editable install). The subprocess-env factories strip Hermes-owned
+    editable install). The subprocess-env factories strip Eva-owned
     PYTHONPATH entries so agent-run children on DIFFERENT interpreter
     versions never load the backend's C extensions — but a child that
     re-execs THIS interpreter (``sys.executable -m hermes_cli.main``) runs
@@ -240,13 +240,13 @@ _AGENT_JOB_NICE = 10
 
 def agent_job_prefix(command: str = "", *, program: str = "") -> list[str]:
     """argv prefix running an agent's own command (terminal, execute_code, cron script) at a lower
-    CPU priority than the Hermes process that started it, so a busy build cannot keep that process
+    CPU priority than the Eva process that started it, so a busy build cannot keep that process
     from answering chats. It is a share, not a cap: an idle core is still used in full.
 
     ``nice`` execs in place (same pid, exit code, stdio) and the whole process tree inherits it.
     Not ``preexec_fn``, unsafe in a threaded process. Not ``SCHED_IDLE``: a job holding the
-    state.db write lock would then be descheduled for long. Hermes's own processes are never
-    lowered, nor is a shell ``command`` that starts a Hermes server: it serves every chat, and an
+    state.db write lock would then be descheduled for long. Eva's own processes are never
+    lowered, nor is a shell ``command`` that starts an Eva server: it serves every chat, and an
     unprivileged process can never raise its own priority again. Empty on Windows, without
     ``nice``, and for a missing ``program``, so that the spawn itself fails and names it.
     """
@@ -547,7 +547,7 @@ def expose_pm_git(project_root: Path) -> None:
 
     install.ps1 stages the pinned Git for Windows into PM's store for its own
     process only, and PM's facts never record it, so every later bare ``git``
-    (``hermes update``, the source-completion stamp, plugin installs, doctor)
+    (``eva update``, the source-completion stamp, plugin installs, doctor)
     died with ``[WinError 2]``. A git found under PM's store is that unrecorded
     copy inherited from the installer, so it is recorded too. Callers are
     explicit user actions (like ``ensure_tools_for_sync``), so acquire PM's git
@@ -578,7 +578,7 @@ def noninteractive_git_env(base: Mapping[str, str] | None = None) -> dict[str, s
     prompting), ``GCM_INTERACTIVE=Never`` (no Git Credential Manager dialog), and isolated git
     config: inherited ``GIT_CONFIG_*`` injection, global/system config, pagers, editors, fsmonitor,
     external diff and hooks are all disabled so a user's repo/global config cannot hang or mutate
-    Hermes's plumbing calls. ``core.sshCommand`` is pinned to ``ssh -o BatchMode=yes`` so the ssh
+    Eva's plumbing calls. ``core.sshCommand`` is pinned to ``ssh -o BatchMode=yes`` so the ssh
     child of a fetch/ls-remote fails instead of prompting — ssh bypasses ``stdin=DEVNULL`` and
     opens ``/dev/tty`` directly (#104591); an agent-authenticated ssh still succeeds, and an
     explicit user ``GIT_SSH_COMMAND`` env var still takes precedence over this config-layer pin.
@@ -588,7 +588,7 @@ def noninteractive_git_env(base: Mapping[str, str] | None = None) -> dict[str, s
     ``stdin=subprocess.DEVNULL``. Internal plumbing only — the agent-facing terminal tool has its
     own policy layer and visible PTY.
 
-    Hermes shells out to git from many non-interactive contexts — plugin install/update, profile
+    Eva shells out to git from many non-interactive contexts — plugin install/update, profile
     distribution staging, worktree base fetches, desktop review-pane fetch/push.
     When the remote is private, misconfigured, or requires auth, git's default behavior is to prompt on the
     inherited terminal (or via an askpass helper), which silently hangs the operation until its timeout — or
@@ -1159,7 +1159,7 @@ def _process_start_time(pid: int) -> int | None:
 
 
 def _text_names_hermes(text: str) -> bool:
-    r"""True when *text* names Hermes at a path-segment / token boundary.
+    r"""True when *text* names Eva at a path-segment / token boundary.
 
     A bare ``"hermes" in text`` substring test would also match unrelated processes whose paths
     merely contain the letters (``...\shermesa\...``) — the false-positive class this prevents.
@@ -1184,7 +1184,7 @@ def _process_command_is_hermes(pid: int) -> bool:
 def pid_is_hermes(pid: int, *, expected_start_time: int | None = None) -> bool:
     """Whether it is safe to use ``taskkill`` for *pid*.
 
-    The PID must be valid, currently exist, and identify a Hermes process. When the caller captured
+    The PID must be valid, currently exist, and identify an Eva process. When the caller captured
     a start-time fingerprint before the destructive action, the live process must still have the
     same ``(pid, start_time)`` identity. Any ambiguity fails closed.
     """
@@ -1319,7 +1319,7 @@ def bounded_probe_run(
     ``communicate()`` after killing the direct child. Killing it can leave a descendant (``git.exe`` under a
     launcher shim, ``conhost.exe`` under wmic/powershell) holding duplicates of the captured stdout/stderr
     handles, so the pipes never reach EOF and the reader-thread join blocks forever. The wmic /
-    ``Get-CimInstance Win32_Process`` gateway scan hit exactly this during ``hermes update`` on slow-WMI
+    ``Get-CimInstance Win32_Process`` gateway scan hit exactly this during ``eva update`` on slow-WMI
     machines (#87134); the git probes hit it first (#68609 / #66037).
     """
     if _git_argv0_unusable(argv, env, cwd=cwd):

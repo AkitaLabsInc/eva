@@ -52,7 +52,7 @@ function LocationProbe() {
 /** The header for one listed machine, as the sidebar hands it over. */
 function Header({
   connectionId = null,
-  label = 'Hermes host',
+  label = 'Eva host',
   selected = true,
   open = true,
   agentCount = 0,
@@ -92,9 +92,9 @@ function mount(props: Mounted = {}) {
   )
 }
 
-const heading = (label = 'Hermes host') => screen.getByRole('group', { name: label })
-const statusButton = (label = 'Hermes host') => screen.getByRole('button', { name: copy.deviceActions(label) })
-const toggleLabel = (label = 'Hermes host', open = true) =>
+const heading = (label = 'Eva host') => screen.getByRole('group', { name: label })
+const statusButton = (label = 'Eva host') => screen.getByRole('button', { name: copy.deviceActions(label) })
+const toggleLabel = (label = 'Eva host', open = true) =>
   open ? copy.collapseAgentsFor(label) : copy.expandAgentsFor(label)
 const popover = () => screen.queryByRole('dialog')
 
@@ -177,7 +177,7 @@ describe('the device row’s resting and folded states', () => {
                 agentCount={1}
                 machine={{
                   connectionId: 'local',
-                  label: 'Hermes host',
+                  label: 'Eva host',
                   owner: { connectionId: 'local', profile: 'default' },
                   selected: true,
                   state: 'open',
@@ -228,7 +228,7 @@ describe('the device row’s resting and folded states', () => {
     cleanup()
     onToggle.mockReset()
     mount({ open: false })
-    const [collapsedRow, collapsedCaret] = screen.getAllByRole('button', { name: toggleLabel('Hermes host', false) })
+    const [collapsedRow, collapsedCaret] = screen.getAllByRole('button', { name: toggleLabel('Eva host', false) })
     expect(collapsedRow!.getAttribute('aria-expanded')).toBe('false')
     expect(collapsedCaret!.getAttribute('aria-expanded')).toBe('false')
   })
@@ -243,7 +243,7 @@ describe('the device row’s resting and folded states', () => {
       expect(button.querySelector('button')).toBeNull()
     }
 
-    fireEvent.click(screen.getByRole('button', { name: `${en.profiles.newProfile}: Hermes host` }))
+    fireEvent.click(screen.getByRole('button', { name: `${en.profiles.newProfile}: Eva host` }))
     expect(onNewAgent).toHaveBeenCalledWith({ connectionId: 'local', profile: 'default' })
     expect(onToggle).not.toHaveBeenCalled()
   })

@@ -90,9 +90,9 @@ def missing_command_message(profile, provider_id: str) -> str:
                 else "Install it, then try again.")
     if stale:
         var, value = stale
-        return (f"{var} points at {value}, which isn't there, and Hermes can't find `{default}` either. "
+        return (f"{var} points at {value}, which isn't there, and Eva can't find `{default}` either. "
                 f"Remove {var} from {display_hermes_home()}/.env (or point it at the new path). {hint}")
-    return f"{label} needs the `{default}` command, and Hermes can't find it. {hint}"
+    return f"{label} needs the `{default}` command, and Eva can't find it. {hint}"
 
 
 def external_process_launch_env_names() -> frozenset[str]:

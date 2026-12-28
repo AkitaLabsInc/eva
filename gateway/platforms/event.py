@@ -280,7 +280,7 @@ class MessageEvent:
 
     def clear_turn_origin(self) -> None:
         """A person's input joined this turn (an accepted steer or redirect): it no longer runs only
-        what a Hermes producer started, so ``turn_origin`` is ``None`` from now on, for this event and
+        what an Eva producer started, so ``turn_origin`` is ``None`` from now on, for this event and
         every event it was rewritten from. Execution trust and what the model sees are untouched."""
         event: Optional[MessageEvent] = self
         while event is not None:

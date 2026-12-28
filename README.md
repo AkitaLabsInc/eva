@@ -16,33 +16,18 @@
 
 <p align="center" dir="ltr"><strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ur-pk.md">اردو</a></p>
 
-Hermes runs commands, manages files and schedules jobs on the host. Choose OpenRouter for hosted inference or Ollama for a model running on this machine.
+Eva runs commands, manages files and schedules jobs on the host. Choose OpenRouter for hosted inference or Ollama for a model running on this machine.
 
-<details>
-<summary><strong>What can Hermes do?</strong></summary>
-
-Setup offers **OpenRouter** first and **local Ollama** second. Use `hermes model` to switch providers. OpenRouter sends model requests off the host. Choose a locally installed Ollama model to run inference on the host.
-
-<table>
-<tr><td><b>A real terminal interface</b></td><td>Full TUI with multiline editing, slash-command autocomplete, conversation history, interrupt-and-redirect, and streaming tool output.</td></tr>
-<tr><td><b>Lives where you do</b></td><td>Telegram, Discord, Slack, WhatsApp, Signal, and CLI — all from a single gateway process. Voice memo transcription, cross-platform conversation continuity.</td></tr>
-<tr><td><b>A closed learning loop</b></td><td>Agent-curated memory with periodic nudges. Autonomous skill creation after complex tasks. Skills self-improve during use. FTS5 session search with LLM summarization for cross-session recall. <a href="https://github.com/plastic-labs/honcho">Honcho</a> dialectic user modeling. Compatible with the <a href="https://agentskills.io">agentskills.io</a> open standard.</td></tr>
-<tr><td><b>Scheduled automations</b></td><td>Built-in cron scheduler with delivery to any platform. Daily reports, nightly backups, weekly audits — all in natural language, running unattended.</td></tr>
-<tr><td><b>Delegates and parallelizes</b></td><td>Spawn isolated subagents for parallel workstreams. In Desktop, choose their provider, model, and limits under Settings → Model → Subagents, then Apply the complete route. Write Python scripts that call tools via RPC, collapsing multi-step pipelines into zero-context-cost turns.</td></tr>
-<tr><td><b>Runs anywhere, not just your laptop</b></td><td>Six built-in terminal backends — local, Docker, SSH, Modal, Daytona, and Vercel Sandbox — plus plugin backends such as Singularity/Apptainer. Daytona and Modal offer serverless persistence — your agent's environment hibernates when idle and wakes on demand, costing nearly nothing between sessions. Run it on a $5 VPS or a GPU cluster.</td></tr>
-<tr><td><b>Research-ready</b></td><td>Batch trajectory generation, trajectory compression for training the next generation of tool-calling models.</td></tr>
-</table>
-
-</details>
+Use the same profile in the terminal, dashboard, Desktop and messaging gateway.
+Eva can search previous sessions, turn a workflow into a reusable skill and deliver
+scheduled reports to a chat. [Explore the documentation](apps/docs/content/en/index.mdx).
 
 ## Quick Install
 
-### Hermes CLI
+### Eva CLI
 
-#### Linux, macOS, WSL2
-
-Run these stages from the root of this checkout to install the code here
-and keep the current branch. Install Git, Bash and curl first.
+On Linux, macOS or WSL2, install Git, Bash and curl. Run these commands from
+the root of your Eva checkout. They install the current branch in place.
 
 ```sh
 (
@@ -54,108 +39,35 @@ and keep the current branch. Install Git, Bash and curl first.
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Continue with [dedicated host setup](#dedicated-host-setup) or run
-`hermes setup` for the interactive wizard. The upstream desktop and
-mobile downloads follow separate release schedules.
+Run `eva setup` for guided configuration or use [dedicated host setup](#dedicated-host-setup).
+On Windows, run `.\scripts\install.ps1` in PowerShell from this checkout.
 
 #### FreeBSD and NetBSD
 
-Follow the [native BSD installation guide](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)
-to install Python 3.14, uv and the build dependencies with `pkg` or pkgsrc.
-The source install includes the CLI and gateway with optional `rc.d` startup.
-Build the portable UI from the same revision for the TUI, dashboard and
-browser-based Desktop.
-
-#### Windows (native, PowerShell)
-
-> **Heads up:** Native Windows runs Hermes without WSL — CLI, gateway, TUI, and tools all work natively. If you'd rather use WSL2, the Linux/macOS one-liner above works there too. Found a bug? Please [file issues](https://github.com/NousResearch/hermes-agent/issues).
-
-Run this in PowerShell:
-
-```powershell
-iex (irm https://hermesagent.com/install.ps1)
-```
-
-The source installer delegates Python 3.14, Node.js, npm, pnpm, ripgrep, FFmpeg,
-and Python dependencies to PM. If Git is absent, it stages the verified Git
-for Windows archive in Hermes' tool store. It does not replace your system Git.
-See [installation methods](https://hermesagent.com/docs/getting-started/installation)
-for the separate MSIX/App Installer package and its update ownership.
-
-> **Android / Termux:** A signed APT repository is available for aarch64 devices, with a `stable` channel (tagged releases) and a prerelease `canary` channel. The package includes Python, Node.js, and the TUI. Use the [Termux guide](https://hermesagent.com/docs/getting-started/termux), not the desktop/server installer script.
->
-> **Windows:** Native Windows is fully supported — the PowerShell one-liner above installs everything. If you'd rather use WSL2, the Linux command works there too. Native Windows install lives under `%LOCALAPPDATA%\hermes`; WSL2 installs under `~/.hermes` as on Linux.
-
-After installation:
-
-```bash
-source ~/.bashrc    # reload shell (or: source ~/.zshrc)
-hermes              # start chatting!
-```
-
-### Troubleshooting
-
-#### Windows Defender or antivirus flags `uv.exe` as malware
-
-If your antivirus (Bitdefender, Windows Defender, etc.) quarantines `uv.exe` from the Hermes `bin` folder (`%LOCALAPPDATA%\hermes\bin\uv.exe`), this is a **false positive**. The file is Astral's `uv` — the Rust Python package manager Hermes bundles to manage its Python environment. ML-based antivirus engines commonly flag unsigned Rust binaries that download and install packages.
-
-**To verify your copy is authentic:**
-
-```powershell
-# Install GitHub CLI if needed
-winget install --id GitHub.cli
-
-# Login to GitHub
-gh auth login
-
-# Run verification
-$uv = "$env:LOCALAPPDATA\hermes\bin\uv.exe"
-$ver = (& $uv --version).Split(' ')[1]
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$zip = "$env:TEMP\uv.zip"
-Invoke-WebRequest "https://github.com/astral-sh/uv/releases/download/$ver/uv-x86_64-pc-windows-msvc.zip" -OutFile $zip -UseBasicParsing
-gh attestation verify $zip --repo astral-sh/uv
-Expand-Archive $zip "$env:TEMP\uv_x" -Force
-(Get-FileHash "$env:TEMP\uv_x\uv.exe").Hash -eq (Get-FileHash $uv).Hash
-```
-
-If attestation says "Verification succeeded" and the last line prints `True`, you're good.
-
-**To whitelist Hermes:**
-- **Windows Defender:** Run PowerShell as Admin → `Add-MpPreference -ExclusionPath "$env:LOCALAPPDATA\hermes\bin"`
-- **Bitdefender:** Add an exception in the Bitdefender console (Protection > Antivirus > Settings > Manage Exceptions)
-- Whitelist the **folder**, not the file hash — Hermes updates `uv` and the hash changes every version
-
-For more context, see the upstream Astral reports: [astral-sh/uv#13553](https://github.com/astral-sh/uv/issues/13553), [astral-sh/uv#15011](https://github.com/astral-sh/uv/issues/15011), [astral-sh/uv#10079](https://github.com/astral-sh/uv/issues/10079).
-
----
+Start with the [native BSD installation guide](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd).
+It covers Python 3.14, uv, packages, `rc.d` registration and portable UI builds for both systems.
 
 ## Getting Started
 
-```bash
-hermes              # Interactive CLI — start a conversation
-hermes model        # Choose your LLM provider and model
-hermes tools        # Configure which tools are enabled
-hermes config set   # Set individual config values
-hermes config get   # Print individual config values
-hermes gateway      # Start the messaging gateway (Telegram, Discord, etc.)
-hermes setup        # Run the full setup wizard (configures everything at once)
-hermes update       # Update to the latest version
-hermes doctor       # Diagnose any issues
-```
-
-📖 **[Full documentation →](https://hermesagent.com/docs/)**
-
----
+| Command | What it opens |
+| --- | --- |
+| `eva` | Interactive chat |
+| `eva --tui` | Terminal UI with history, multiline editing and streaming output |
+| `eva dashboard` | Local dashboard |
+| `eva desktop` | Desktop workspace |
+| `eva model` | Provider and model selection |
+| `eva tools` | Tool configuration |
+| `eva gateway setup` | Messaging connections |
+| `eva doctor` | Installation and configuration checks |
 
 ## Dedicated host setup
 
-Use a private profile on a machine you administer. Run **one** of these commands under the account that will operate Hermes.
+Use a private profile on a machine you administer. Run **one** of these commands under the account that will operate Eva.
 
 ```sh
-hermes setup --standalone                  # OpenRouter, requires OPENROUTER_API_KEY for chat
-hermes setup --standalone ollama           # Selects the only model installed locally
-hermes setup --standalone ollama --model mymodel:7b  # Use your installed tag
+eva setup --standalone                  # OpenRouter, requires OPENROUTER_API_KEY for chat
+eva setup --standalone ollama           # Selects the only model installed locally
+eva setup --standalone ollama --model mymodel:7b  # Use your installed tag
 ```
 
 This configures local execution and automatic command approval for local single queries and scheduled jobs. Commands inherit the service account's operating system permissions. A root-owned service can change the entire machine. Read the [host administration guide](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host) before enabling boot startup.
@@ -164,19 +76,22 @@ The CLI, TUI, dashboard and Desktop use **Platinum** by default. It pairs a blac
 
 ### Moving an existing host
 
-Run `hermes model` to choose OpenRouter or a local Ollama model. The standalone build no longer registers a Nous account, discovers hosted machines, sends shared metrics or uploads diagnostic logs to Nous. It leaves credentials in existing profiles untouched. To inspect a report locally, run `hermes debug share --local`.
+Existing installations keep their profiles, credentials, conversations and scheduled
+jobs. The `hermes` and `hermes-acp` commands remain available to existing scripts.
+Keep `~/.hermes`, `HERMES_HOME` and existing service names as they are.
+Use `eva model` to change providers or `eva debug share --local` to inspect a report locally.
 
-Use `hermes webapp password` before enabling Web Access, then restart the gateway. The host stores the password hash locally. Anyone who signs in can use the gateway's operating system privileges. Use the local listener or a trusted network with HTTPS.
+Use `eva webapp password` before enabling Web Access, then restart the gateway. The host stores the password hash locally. Anyone who signs in can use the gateway's operating system privileges. Use the local listener or a trusted network with HTTPS.
 
 ---
 
 ## CLI vs Messaging Quick Reference
 
-Hermes has two entry points: start the terminal UI with `hermes`, or run the gateway and talk to it from Telegram, Discord, Slack, WhatsApp, Signal, or Email. Once you're in a conversation, many slash commands are shared across both interfaces.
+Type `eva` to chat in the terminal. The gateway connects the same profile to messaging platforms.
 
 | Action                         | CLI                                           | Messaging platforms                                                              |
 | ------------------------------ | --------------------------------------------- | -------------------------------------------------------------------------------- |
-| Start chatting                 | `hermes`                                      | Run `hermes gateway setup` + `hermes gateway start`, then send the bot a message |
+| Start chatting                 | `eva`                                         | Run `eva gateway setup` + `eva gateway start`, then send the bot a message |
 | Start fresh conversation       | `/new` or `/reset`                            | `/new` or `/reset`                                                               |
 | Change model                   | `/model [provider:model]`                     | `/model [provider:model]`                                                        |
 | Set a personality              | `/personality [name]`                         | `/personality [name]`                                                            |
@@ -186,51 +101,47 @@ Hermes has two entry points: start the terminal UI with `hermes`, or run the gat
 | Interrupt current work         | `Ctrl+C` or send a new message                | `/stop` or send a new message                                                    |
 | Platform-specific status       | `/platforms`                                  | `/status`, `/sethome`                                                            |
 
-For the full command lists, see the [CLI guide](https://hermesagent.com/docs/user-guide/cli) and the [Messaging Gateway guide](https://hermesagent.com/docs/user-guide/messaging).
-
----
-
 ## Documentation
 
-All documentation lives at **[hermesagent.com/docs](https://hermesagent.com/docs/)**:
+Browse the [Eva guides](apps/docs/content/en/index.mdx) or jump to a topic below.
 
-| Section                                                                                             | What's Covered                                             |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [Quickstart](https://hermesagent.com/docs/getting-started/quickstart)                 | Install → setup → first conversation in 2 minutes          |
-| [CLI Usage](https://hermesagent.com/docs/user-guide/cli)                              | Commands, keybindings, personalities, sessions             |
-| [Configuration](https://hermesagent.com/docs/user-guide/configuration)                | Config file, providers, models, all options                |
-| [Messaging Gateway](https://hermesagent.com/docs/user-guide/messaging)                | Telegram, Discord, Slack, WhatsApp, Signal, Home Assistant |
-| [Security](https://hermesagent.com/docs/user-guide/security)                          | Command approval, DM pairing, container isolation          |
-| [Tools & Toolsets](https://hermesagent.com/docs/user-guide/features/tools)            | 40+ tools, toolset system, terminal backends               |
-| [Skills System](https://hermesagent.com/docs/user-guide/features/skills)              | Procedural memory, Skills Hub, creating skills             |
-| [Memory](https://hermesagent.com/docs/user-guide/features/memory)                     | Persistent memory, user profiles, best practices           |
-| [MCP Integration](https://hermesagent.com/docs/user-guide/features/mcp)               | Connect any MCP server for extended capabilities           |
-| [Cron Scheduling](https://hermesagent.com/docs/user-guide/features/cron)              | Scheduled tasks with platform delivery                     |
-| [Context Files](https://hermesagent.com/docs/user-guide/features/context-files)       | Project context that shapes every conversation             |
-| [Architecture](https://hermesagent.com/docs/developer-guide/architecture)             | Project structure, agent loop, key classes                 |
-| [Contributing](https://hermesagent.com/docs/developer-guide/contributing)             | Development setup, PR process, code style                  |
-| [CLI Reference](https://hermesagent.com/docs/reference/cli-commands)                  | All commands and flags                                     |
-| [Environment Variables](https://hermesagent.com/docs/reference/environment-variables) | Complete env var reference                                 |
+| Section | What's Covered |
+| --- | --- |
+| [Quickstart](apps/docs/content/en/getting-started/quickstart.mdx) | Install → setup → first conversation in 2 minutes |
+| [CLI Usage](apps/docs/content/en/user-guide/cli.mdx) | Commands, keybindings, personalities, sessions |
+| [Configuration](apps/docs/content/en/user-guide/configuration.mdx) | Config file, providers, models, all options |
+| [Messaging Gateway](apps/docs/content/en/user-guide/messaging/index.md) | Telegram, Discord, Slack, WhatsApp, Signal, Home Assistant |
+| [Security](apps/docs/content/en/user-guide/security.md) | Command approval, DM pairing, container isolation |
+| [Tools & Toolsets](apps/docs/content/en/user-guide/features/tools.md) | 40+ tools, toolset system, terminal backends |
+| [Skills System](apps/docs/content/en/user-guide/features/skills.md) | Procedural memory, Skills Hub, creating skills |
+| [Memory](apps/docs/content/en/user-guide/features/memory.md) | Persistent memory, user profiles, best practices |
+| [MCP Integration](apps/docs/content/en/user-guide/features/mcp.md) | Connect any MCP server for extended capabilities |
+| [Cron Scheduling](apps/docs/content/en/user-guide/features/cron.md) | Scheduled tasks with platform delivery |
+| [Context Files](apps/docs/content/en/user-guide/features/context-files.md) | Project context that shapes every conversation |
+| [Architecture](apps/docs/content/en/developer-guide/architecture.md) | Project structure, agent loop, key classes |
+| [Contributing](apps/docs/content/en/developer-guide/contributing.md) | Development setup, PR process, code style |
+| [CLI Reference](apps/docs/content/en/reference/cli-commands.md) | All commands and flags |
+| [Environment Variables](apps/docs/content/en/reference/environment-variables.md) | Complete env var reference |
 
 ---
 
 ## Migrating from OpenClaw or another agent
 
-If you're coming from OpenClaw, Claude Code, Codex CLI or Cursor, Hermes can import your settings, memories and skills (and, for OpenClaw, API keys when you ask for them).
+If you're coming from OpenClaw, Claude Code, Codex CLI or Cursor, Eva can import your settings, memories and skills (and, for OpenClaw, API keys when you ask for them).
 
-**During setup:** `hermes setup` asks whether to import from another agent, pre-selects the ones it finds (`~/.openclaw`, `~/.claude`, `~/.codex`, `~/.cursor`), installs the official `agent-importers` plugin and runs the import with a preview first.
+During setup, `eva setup` asks whether to import from another agent, pre-selects the ones it finds (`~/.openclaw`, `~/.claude`, `~/.codex`, `~/.cursor`), installs the official `agent-importers` plugin and runs the import with a preview first.
 
-**Anytime after install:**
+You can also run the import later.
 
 ```bash
-hermes plugins install agent-importers          # once per profile
-hermes import-agent openclaw                    # interactive migration (full preset)
-hermes import-agent openclaw --dry-run          # preview what would be migrated
-hermes import-agent openclaw --migrate-secrets  # also bring allowlisted API keys
-hermes import-agent claude-code                 # or codex / cursor
+eva plugins install agent-importers          # once per profile
+eva import-agent openclaw                    # interactive migration (full preset)
+eva import-agent openclaw --dry-run          # preview what would be migrated
+eva import-agent openclaw --migrate-secrets  # also bring allowlisted API keys
+eva import-agent claude-code                 # or codex / cursor
 ```
 
-What gets imported from OpenClaw:
+The OpenClaw import supports the following data.
 
 - **SOUL.md** — persona file
 - **Memories** — MEMORY.md and USER.md entries
@@ -241,13 +152,13 @@ What gets imported from OpenClaw:
 - **TTS assets** — workspace audio files
 - **Workspace instructions** — AGENTS.md (with `--workspace-target`)
 
-`hermes claw migrate` still works as the older spelling. See the [OpenClaw migration guide](https://hermesagent.com/docs/guides/migrate-from-openclaw) and [Import from Other Agents](https://hermesagent.com/docs/user-guide/import-from-other-agents).
+`eva claw migrate` still works as the older spelling. See the [OpenClaw migration guide](apps/docs/content/en/guides/migrate-from-openclaw.md) and [Import from Other Agents](apps/docs/content/en/user-guide/import-from-other-agents.md).
 
 ---
 
 ## Contributing
 
-We welcome contributions! See the [Contributing Guide](https://hermesagent.com/docs/developer-guide/contributing) for development setup, code style, and PR process.
+We welcome contributions! See the [Contributing Guide](apps/docs/content/en/developer-guide/contributing.md) for development setup, code style, and PR process.
 
 Start with the [PM developer workflow](apps/docs/content/en/reference/package-management.md#developer-workflow)
 for activation, daily use, dependency changes, and leaving the environment.
@@ -255,18 +166,8 @@ for activation, daily use, dependency changes, and leaving the environment.
 
 ---
 
-## Community
-
-- 📚 [Skills Hub](https://agentskills.io)
-- 🔌 [computer-use-linux](https://github.com/avifenesh/computer-use-linux) — Linux desktop-control MCP server for Hermes and other MCP hosts, with AT-SPI accessibility trees, Wayland/X11 input, screenshots, and compositor window targeting.
-- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Community WeChat bridge: Run Hermes Agent and OpenClaw on the same WeChat account.
-
----
-
 ## License
 
-MIT — see [LICENSE](LICENSE).
-
-**Forks & third-party credentials:** Open-source forks and redistributions of Hermes Agent need their own Google Cloud OAuth client and must not reuse Nous Research's Client ID. A fork's own client will not get Connect with Gemini access unless Google approves it.
-
-Based on Hermes Agent by [Nous Research](https://nousresearch.com).
+Eva is a fork of [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research.
+See the [MIT license](LICENSE) for copyright and redistribution terms.
+Use your own OAuth client credentials when distributing a build.

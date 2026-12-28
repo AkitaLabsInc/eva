@@ -14,7 +14,7 @@ export interface GatewayServiceRunResult {
   stderr: string
 }
 
-/** Runs one bounded `hermes <args>` client against this machine's Hermes. */
+/** Runs one bounded `eva <args>` client against this machine's Hermes. */
 export type GatewayServiceRunner = (
   args: string[],
   options: { label: string; timeoutMs: number }
@@ -49,9 +49,9 @@ const DISABLE_ARGS = [...PROFILE_ARGS, 'uninstall', '--decline', '--keep-running
 const STATUS_TIMEOUT_MS = 20_000
 const CHANGE_TIMEOUT_MS = 90_000
 
-const HERMES_NOT_INSTALLED = 'Hermes is not installed on this computer'
+const HERMES_NOT_INSTALLED = 'Eva is not installed on this computer'
 // The CLI's answer (exit 2) when it predates `gateway service-status`: Hermes' parser prints
-// "hermes gateway: 'service-status' is not a `hermes gateway` command."; stock argparse wording is kept
+// "hermes gateway: 'service-status' is not a `eva gateway` command."; stock argparse wording is kept
 // for builds older than that parser.
 const OLDER_CLI_STDERR = /'service-status' is not a `[^`]*` command|invalid choice|unrecognized arguments/i
 
@@ -144,7 +144,7 @@ export function createGatewayService(options: Options) {
   /** Only a missing local Hermes or a CLI without `service-status` reads as unsupported. Timeouts,
    *  spawn errors, other exits and malformed output throw, so Settings can offer Retry. */
   async function readStatus(): Promise<GatewayServiceStatus> {
-    const label = 'hermes gateway service-status'
+    const label = 'eva gateway service-status'
     let result: GatewayServiceRunResult
 
     try {
@@ -195,14 +195,14 @@ export function createGatewayService(options: Options) {
 
   async function apply(enabled: boolean): Promise<GatewayServiceStatus> {
     if (enabled) {
-      await change(ENABLE_ARGS, 'hermes gateway install')
+      await change(ENABLE_ARGS, 'eva gateway install')
     } else {
       const current = await readStatus()
 
       if (current.installed || current.enabled) {
-        await change(DISABLE_ARGS, 'hermes gateway uninstall --keep-running')
+        await change(DISABLE_ARGS, 'eva gateway uninstall --keep-running')
       } else {
-        await change(DECLINE_ARGS, 'hermes gateway install --decline')
+        await change(DECLINE_ARGS, 'eva gateway install --decline')
       }
     }
 

@@ -46,7 +46,7 @@ _ROLLOUT_REASONS = {
 }
 # fal publishes no price for these reference endpoints, so the gateway refuses them before billing (FAL_PRICE_UNKNOWN).
 _UNPRICED = ("fal publishes no price for this reference-to-video endpoint, so the Nous managed route refuses it. Pick a "
-             "priced tier, or set FAL_KEY and select FAL in `hermes tools` to run it on direct FAL")
+             "priced tier, or set FAL_KEY and select FAL in `eva tools` to run it on direct FAL")
 
 
 def rollout_enabled(key: Optional[str]) -> bool:
@@ -54,7 +54,7 @@ def rollout_enabled(key: Optional[str]) -> bool:
 
 
 def rollout_reason(key: str) -> str:
-    return f"{_ROLLOUT_REASONS[key]}. Leave it out, or set FAL_KEY and select FAL in `hermes tools` to run it on direct FAL"
+    return f"{_ROLLOUT_REASONS[key]}. Leave it out, or set FAL_KEY and select FAL in `eva tools` to run it on direct FAL"
 
 
 @dataclass(frozen=True)
@@ -226,7 +226,7 @@ def refusal(family_id: str, refs: dict[str, list[str]], *, managed: bool, image_
                 return f"FAL family {family_id}: {TOOL_KEYS[kind]} — {reason}.", held
             takes = ", ".join(families_taking(kind, managed=managed, catalog=catalog)) or "none"
             return (f"FAL family {family_id} does not take {TOOL_KEYS[kind]} on {route}. Leave it out, or pick a family that "
-                    f"does in `hermes tools` → Video Generation: {takes}.", "reference_unsupported")
+                    f"does in `eva tools` → Video Generation: {takes}.", "reference_unsupported")
         if len(items) > allowed:
             return (f"{TOOL_KEYS[kind]} takes at most {allowed} items for {family_id} on {route}; got {len(items)}. "
                     f"Pass {allowed} or fewer.", "too_many_references")

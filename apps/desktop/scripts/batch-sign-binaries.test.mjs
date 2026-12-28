@@ -110,7 +110,7 @@ test('getBinaries tolerates a missing directory', () => {
 test('customSign skips Store- submission packages (Partner Center signs)', async () => {
   const result = await customSign(
     { path: 'C:/out/Store-HermesBundled-0.28.0-win-x64.msix' },
-    { appInfo: { productFilename: 'Hermes' } },
+    { appInfo: { productFilename: 'Eva' } },
     { signMsix: async () => { throw new Error('must not be called') } }
   )
   assert.equal(result, true)

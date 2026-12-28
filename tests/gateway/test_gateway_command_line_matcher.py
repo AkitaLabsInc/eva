@@ -30,6 +30,9 @@ ACCEPT = [
     "hermes-gateway.exe",
     "hermes gateway",          # bare `hermes gateway` defaults to run
     "hermes gateway run",
+    "eva gateway run",
+    "eva --profile work gateway run --replace",
+    "eva.exe gateway run",
     # profile selector AFTER the `gateway` token (argv is profile-position
     # agnostic — _apply_profile_override strips --profile/-p anywhere)
     "hermes gateway --profile work run",
@@ -48,6 +51,9 @@ ACCEPT = [
 ]
 
 REJECT = [
+    "eva gateway status",
+    "eva gateway restart",
+    "other-eva gateway run",
     "python -m tui_gateway",                              # unrelated module
     "python -m hermes_cli.main gateway status",           # other subcommand
     "python -m hermes_cli.main gateway restart",

@@ -110,7 +110,7 @@ _DEFAULT_MAX_RESPONSE_BYTES = 10 * 1024 * 1024
 
 
 class PluginHttp:
-    """``ctx.http``: runs in the Hermes process for the plugin's profile; a host remote facade.
+    """``ctx.http``: runs in the Eva process for the plugin's profile; a host remote facade.
 
     A plain request passes ``HostPolicy.check_fetch`` and dials only addresses the connect-time SSRF
     guard accepts; ``max_response_bytes`` applies only to plain (non-OAuth) ``_fetch`` requests,

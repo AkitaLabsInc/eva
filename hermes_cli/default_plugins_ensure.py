@@ -269,7 +269,7 @@ def _ensure_child_work(run_id: str, home: Optional[Path], *, say: Callable[[str]
             _note_failure(root, _dp._BACKOFF)
             if pending:
                 say("  ⚠ Default plugins not installed: the plugin catalog is unreachable (offline?). "
-                    "Hermes retries at a later start.")
+                    "Eva retries at a later start.")
             outcome = {"installed": [], "owed": ["live catalog", *dependencies_owed, *unreadable_homes, *pending]}
         else:
             # Nothing a start waits for is pending: answer now, before waiting out another installer's lock.

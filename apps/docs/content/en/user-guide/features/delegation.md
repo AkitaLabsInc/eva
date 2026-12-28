@@ -8,7 +8,7 @@ description: "Spawn isolated child agents for parallel workstreams with delegate
 
 The `delegate_task` tool spawns child AIAgent instances with isolated context, inherited tool access, and their own terminal sessions. Each child gets a fresh conversation and works independently — only its final summary enters the parent's context.
 
-Top-level model calls run in the background wherever the session can receive a later message. Hermes returns a handle immediately so the conversation can continue, then posts the result back as a new message. One-shot runs, cron jobs, Kanban workers, stateless API requests and [inline gateway chats](#messaging-chats-without-interim-messages) wait for their children inside the call, as does a call made while the background pool is full. An orchestrator subagent waits for its own workers so it can synthesize their results before returning.
+Top-level model calls run in the background wherever the session can receive a later message. Eva returns a handle immediately so the conversation can continue, then posts the result back as a new message. One-shot runs, cron jobs, Kanban workers, stateless API requests and [inline gateway chats](#messaging-chats-without-interim-messages) wait for their children inside the call, as does a call made while the background pool is full. An orchestrator subagent waits for its own workers so it can synthesize their results before returning.
 
 ## Completion delivery
 
@@ -114,7 +114,7 @@ The subagent's first message is your context followed by the goal. Its system pr
 
 ### Check receipts: what the subagent actually ran
 
-A subagent's summary is its own account. Alongside it, the result carries a `checks` record that Hermes builds from the subagent's tool results, so the parent does not have to choose between believing "all tests pass" and running the suite again:
+A subagent's summary is its own account. Alongside it, the result carries a `checks` record that Eva builds from the subagent's tool results, so the parent does not have to choose between believing "all tests pass" and running the suite again:
 
 - **`runs`** (at most 6): each test, lint, type-check or build command the subagent ran in the foreground, with its `exit_code`, the verdict line from its output (for example `371 passed in 50.43s`), `passed`, `current`, and `cwd` when the command named a directory.
 - **`passed`** is `true` for one command shape only: checks, optionally after `cd` steps, joined by nothing but `&&` (`cd repo && pytest tests/a && ruff check .`, with `2>&1` allowed), exiting 0. Any other shell syntax can put a different command's status in the exit code, so a pipe (`pytest | tail`), `|| true`, `;`, a multi-line script, a comment, a redirect or a trailing `&& echo ok` is reported as unverified (`passed: null`) even when the output looks green. A non-zero exit is a failure in every shape, and a verdict line that reports failures makes the run failed whatever the exit code. A flag that tells the runner to ignore failures or rewrite files (`--exit-zero`, `make -i`, `--if-present`, `--fix`) or an `*OPTS=` environment prefix also makes the run unverified. A command that only mentions a runner or only lists (`pip install pytest`, `pytest --version`, `pytest --collect-only`, `ruff format` without `--check`) is not recorded. Beyond that the runner's own exit code is trusted: `go test -run NoSuchTest` passes.
@@ -125,7 +125,7 @@ Background completion notices show the same record as a `Checks it ran` block. T
 
 After `action="continue"`, checks from the earlier run are reported as stale: the parent or another subagent may have changed files in between.
 
-What the record cannot see: background commands and commands still running have no exit code and are left out; a check wrapped in a subshell, `bash -c`, a loop, or a runner Hermes does not recognise is not recorded; edits made through shell commands (`sed -i`, `git stash`) do not mark an earlier run stale; edits by the parent itself, or by subagents that report separately (a different group, a separate call, `delegation.independent_completions`, a continued subagent), are not known to the record, so the note tells the parent to run the check itself after it or another subagent changes files; a check run in a different directory than the files changed is shown with its directory but still counts as current. A tool result that was compacted away before the subagent returned counts against trust: an unreadable edit makes earlier runs stale, and an unreadable check is reported as unverified.
+What the record cannot see: background commands and commands still running have no exit code and are left out; a check wrapped in a subshell, `bash -c`, a loop, or a runner Eva does not recognise is not recorded; edits made through shell commands (`sed -i`, `git stash`) do not mark an earlier run stale; edits by the parent itself, or by subagents that report separately (a different group, a separate call, `delegation.independent_completions`, a continued subagent), are not known to the record, so the note tells the parent to run the check itself after it or another subagent changes files; a check run in a different directory than the files changed is shown with its directory but still counts as current. A tool result that was compacted away before the subagent returned counts against trust: an unreadable edit makes earlier runs stale, and an unreadable check is reported as unverified.
 
 ### Forwarding Images to a Subagent
 
@@ -206,7 +206,7 @@ delegate_task(
 
 ## Batch Mode Details
 
-When a top-level agent provides a `tasks` array in a session that can receive a later message, Hermes returns one background handle and runs the subagents in parallel. By default the call returns **one** consolidated message once every task has finished. Results are delivered only between the parent's turns: the parent should finish anything that does not depend on the children, then end its turn rather than polling transcripts, artifacts, or CI while it waits.
+When a top-level agent provides a `tasks` array in a session that can receive a later message, Eva returns one background handle and runs the subagents in parallel. By default the call returns **one** consolidated message once every task has finished. Results are delivered only between the parent's turns: the parent should finish anything that does not depend on the children, then end its turn rather than polling transcripts, artifacts, or CI while it waits.
 
 ### Independent completions (opt-in)
 
@@ -242,9 +242,9 @@ Synchronous single-task delegation from an orchestrator runs directly without th
 
 ### Durable background completions
 
-When a background delegation finishes, Hermes stores its completion event in
+When a background delegation finishes, Eva stores its completion event in
 the active agent's `state.db` before publishing it to the normal fresh-turn
-queue. If Hermes restarts after completion but before delivery, the pending
+queue. If Eva restarts after completion but before delivery, the pending
 event is restored and routed through the same ownership checks. Competing
 consumers use a durable claim, so only the consumer that successfully accepts
 the synthetic turn acknowledges delivery; failed attempts release the claim for
@@ -252,7 +252,7 @@ retry.
 
 This does not resume child execution after a crash; resuming a child is `delegation.auto_resume`, off by default. A delegation whose owner
 process disappears while it is still running is recorded as `unknown`, because
-Hermes cannot prove whether its external side effects happened. Pending and
+Eva cannot prove whether its external side effects happened. Pending and
 delivered records are bounded and agent-local.
 
 ### Child background-process notifications
@@ -321,10 +321,10 @@ Note that the pin is global: with the default strategy `delegate_task` has no pe
 
 `delegation.backend` selects how each task becomes a subagent. `default` (the default) is everything above. Strategy plugins can let the model choose per task, from options you define:
 
-- an **agent per subagent** (`profile_routes`): each child runs as one of your Hermes agents, with that agent's model, credentials, skills and persona;
+- an **agent per subagent** (`profile_routes`): each child runs as one of your Eva agents, with that agent's model, credentials, skills and persona;
 - a **named model map** (`model_map`): you list titled options (`fast`, `deep`, ...) with a description and a provider/model each, and the model picks one per task.
 
-Both come from the official `advanced-delegation` plugin, which also adds `hermes delegation config` (create, edit and delete model routes, pick agents) and the `/delegation` slash command. While `model_map` or `profile_routes` is active, `delegation.model` / `delegation.provider` are inactive: the routes decide.
+Both come from the official `advanced-delegation` plugin, which also adds `eva delegation config` (create, edit and delete model routes, pick agents) and the `/delegation` slash command. While `model_map` or `profile_routes` is active, `delegation.model` / `delegation.provider` are inactive: the routes decide.
 
 Each strategy's settings live under `delegation.backends.<backend name>`:
 
@@ -364,9 +364,9 @@ The model only ever sees the names and descriptions you configured, never raw pr
 
 **Failures are explicit, never a silent switch.** If the selected backend is missing (plugin not installed or disabled) or reports it cannot run, `delegate_task` returns a tool error naming the backend and the fix, and no subagent starts; it never quietly runs the children on the default route. Within a batch, a task its backend cannot route (an unknown option, a parameter the selected backend does not take, an agent that does not exist, a `service_tier` the route does not offer, an unknown `reasoning_effort`, missing credentials) is refused alone: its result entry has `status: "error"`, the reason, and `route.refused: true`, while the other tasks run. A model route without its own `fallback_providers` uses `delegation.fallback_providers`; `fallback_providers: []` on the route disables fallback for it. An agent route uses that agent's own fallback chain.
 
-If a named provider has no usable sign-in when a child starts, Hermes tries the route's configured backups in order, using the backup's model and endpoint. With no usable backup, the task reports the error. Having an OpenRouter key in the environment does not make it a backup for a named subscription. Leave the child route unset to follow the parent's active provider.
+If a named provider has no usable sign-in when a child starts, Eva tries the route's configured backups in order, using the backup's model and endpoint. With no usable backup, the task reports the error. Having an OpenRouter key in the environment does not make it a backup for a named subscription. Leave the child route unset to follow the parent's active provider.
 
-**Switching back.** `/delegation default` (from the `advanced-delegation` plugin) saves `delegation.backend` to `config.yaml` and applies from the next session (`/new`): a running chat keeps routing on the backend it started with, because the per-task choices the model sees (option or agent names) are part of the cached tool list and the two switch together. A hand edit of `delegation.backend` behaves the same. `/delegation <backend> --now` also rebuilds the current chat's tools at its next turn, so it routes on and offers the new backend from there, at the cost of one prompt-cache miss (context compression, which rebuilds the tools anyway, picks up the saved backend too). A task that sends a parameter its chat's backend does not take is refused with a message naming the backend, the parameter and the fix (`/delegation <backend> --now`, or `/new`); it never runs on the backend's default route. Without the plugin, `hermes config set delegation.backend default` restores the default.
+**Switching back.** `/delegation default` (from the `advanced-delegation` plugin) saves `delegation.backend` to `config.yaml` and applies from the next session (`/new`): a running chat keeps routing on the backend it started with, because the per-task choices the model sees (option or agent names) are part of the cached tool list and the two switch together. A hand edit of `delegation.backend` behaves the same. `/delegation <backend> --now` also rebuilds the current chat's tools at its next turn, so it routes on and offers the new backend from there, at the cost of one prompt-cache miss (context compression, which rebuilds the tools anyway, picks up the saved backend too). A task that sends a parameter its chat's backend does not take is refused with a message naming the backend, the parameter and the fix (`/delegation <backend> --now`, or `/new`); it never runs on the backend's default route. Without the plugin, `eva config set delegation.backend default` restores the default.
 
 :::note[Agent routes share credentials]
 Listing an agent in `delegation.backends.profile_routes` lets this agent's subagents use that agent's credentials, credential pool, `SOUL.md` and terminal policy. Only list agents whose keys and terminal access you are happy for this agent to use.
@@ -445,7 +445,7 @@ A capped child that exhausts its budget returns with `exit_reason: max_iteration
 
 By default there is **no wall-clock timeout** on subagents, and no iteration cap either. Children fail only from what they're actually doing — API errors, tool errors, or an iteration cap you configured — never from a delegation-level stopwatch. Earlier releases shipped a hard cap (300s, later 600s), which kept killing legitimately busy children mid-task: deep code reviews, large research fan-outs, and slow reasoning models routinely need more than 10 minutes while making steady progress the whole time.
 
-Genuinely stuck children are still detected on every runtime, with or without a configured cap: the heartbeat staleness monitor watches each child's progress signals (API calls, tool starts, activity-timestamp ticks). A child whose progress is completely frozen past the stale threshold — 450s idle between turns, 1200s while inside a tool — is interrupted and its wait is **abandoned**: the parent gets a `status: "timeout"` entry whose error reads `Subagent stopped making progress after N API call(s) — no activity for 450s (heartbeat stale threshold); the pending worker was abandoned.` The wait ends even in one-shot runs (`hermes chat -Q`, Bot Chat one-shot, cron) that have no gateway inactivity watchdog behind them, so a wedged child can no longer hold the turn or its session lease forever. An in-flight model wait still counts as progress — subagents refresh the activity clock while waiting on the provider, so a slow local / long-prefill completion is not treated as stalled.
+Genuinely stuck children are still detected on every runtime, with or without a configured cap: the heartbeat staleness monitor watches each child's progress signals (API calls, tool starts, activity-timestamp ticks). A child whose progress is completely frozen past the stale threshold — 450s idle between turns, 1200s while inside a tool — is interrupted and its wait is **abandoned**: the parent gets a `status: "timeout"` entry whose error reads `Subagent stopped making progress after N API call(s) — no activity for 450s (heartbeat stale threshold); the pending worker was abandoned.` The wait ends even in one-shot runs (`eva chat -Q`, Bot Chat one-shot, cron) that have no gateway inactivity watchdog behind them, so a wedged child can no longer hold the turn or its session lease forever. An in-flight model wait still counts as progress — subagents refresh the activity clock while waiting on the provider, so a slow local / long-prefill completion is not treated as stalled.
 
 If you want a cap anyway (e.g. cost control on unattended cron-driven delegation), opt in per-install:
 
@@ -619,7 +619,7 @@ With `delegation.auto_resume: true` the gateway continues stopped background chi
 - **No duplicate of a waiting child.** A spawn whose goal is exactly (ignoring surrounding whitespace) the goal of one of the parent's children that is waiting to resume is refused with a tool error naming that `subagent_id`, when it resumes, and the two ways forward: wait for it, or `delegate_task(action='stop', subagent_id=...)` first and then re-dispatch. In a batch only that task is refused; its siblings run. The guard is off when `auto_resume` is off, and it stops refusing once that child is past its deadline or out of attempts, even before the scheduler has delivered its give-up.
 - **Unconfirmed side effects.** The resume message tells the child: if its last tool call has no recorded result and it cannot establish whether that call ran, it must not repeat it and must finish with a result that starts with `BLOCKED:` naming that call. Repeating such a call identically is refused. If the resumed child tried one, its result entry reports `status: "blocked"`, `exit_reason: "blocked_by_effect_fence"` and `effect_fence.refused_tools` (tool names only, never arguments), even when the child's own summary reads as a success.
   A parent stopped by the same limit is simply woken by the resumed children's results (the usual unattended-wake limit applies).
-- **Lost spawn replies.** Re-sending a `delegate_task` call under the same tool call id returns the original receipt (`replayed: true`) and starts nothing new. If Hermes crashed while that call was being admitted, the delegation ledger decides. A run the ledger recorded is replayed. A call whose process died before any child could start runs again. Anything else is refused as unconfirmed. Internal callers that pass no tool call id, such as `/review`, are not covered. Receipts are retained for 7 days.
+- **Lost spawn replies.** Re-sending a `delegate_task` call under the same tool call id returns the original receipt (`replayed: true`) and starts nothing new. If Eva crashed while that call was being admitted, the delegation ledger decides. A run the ledger recorded is replayed. A call whose process died before any child could start runs again. Anything else is refused as unconfirmed. Internal callers that pass no tool call id, such as `/review`, are not covered. Receipts are retained for 7 days.
 - **Bounded:** at most 2 automatic attempts per child, counted before each attempt runs, so a child whose resume crashes the gateway every time stops after two boots; the record says why. A resume that hits the limit again goes back to waiting with its attempt counted. Resumes stay within the agent's own `delegation.max_concurrent_children` (counting that agent's running background units only), wait while delegation spawning is paused, run on the parent conversation's own model route (its `/model` choice, channel override or launch policy), and children waiting on the same reset are started one per provider endpoint per pass (15 s apart) rather than all at once.
 - **Cost:** a resumed child spends tokens with nobody watching, and so does the parent turn its result starts. Leave it off where unattended spend is not wanted.
 
@@ -674,7 +674,7 @@ delegation:
 
 **Cost warning:** With `max_spawn_depth: 3` and `max_concurrent_children: 3`, the tree can reach 3×3×3 = 27 concurrent leaf agents. Each extra level multiplies spend — raise `max_spawn_depth` intentionally.
 
-**One-shot runs are capped separately.** `hermes chat -q` / `--oneshot` sessions may spawn at most `delegation.oneshot_max_children` subagents in total (default `2`, `0` = unlimited). A one-shot run has no later turn to receive results, and in benchmark trajectories most of its spawns were "independently review my own work" rather than parallel work — each such child re-pays a cold system prompt and re-reads the repo. Interactive and gateway sessions are unaffected. Because a one-shot joins its children inside the `delegate_task` call, its schema leaves out the live-control parameters (`action` list/steer/stop, `subagent_id`, `message`).
+**One-shot runs are capped separately.** `eva chat -q` / `--oneshot` sessions may spawn at most `delegation.oneshot_max_children` subagents in total (default `2`, `0` = unlimited). A one-shot run has no later turn to receive results, and in benchmark trajectories most of its spawns were "independently review my own work" rather than parallel work — each such child re-pays a cold system prompt and re-reads the repo. Interactive and gateway sessions are unaffected. Because a one-shot joins its children inside the `delegate_task` call, its schema leaves out the live-control parameters (`action` list/steer/stop, `subagent_id`, `message`).
 
 ## Finite chat runs
 
@@ -691,7 +691,7 @@ final response before the CLI exits.
   including when resuming an interactive session. It does not change that session's
   creation policy, sibling viewers, or the daemon environment.
 - **Existing safeguards:** delegation limits, timeouts, cancellation, and
-  `approvals.single_query_mode` (`-q` turns; `hermes -z` turns are unattended) still apply.
+  `approvals.single_query_mode` (`-q` turns; `eva -z` turns are unattended) still apply.
   Joining does not auto-approve commands or guarantee successful child outcomes.
   Inspect results and verify artifacts. Managed/safe workers still reject child
   delegation until their child-registration contract is available.
@@ -751,7 +751,7 @@ change to `gateway_mode` or to `interim_assistant_messages` applies from the nex
 (`/new`). A running chat keeps the mode it started with across gateway restarts, agent
 cache evictions, context compaction and `/reload mcp`. A scheduled heartbeat turn mutes
 interim messages only for itself and does not change the chat's mode. One exception: the
-first turn after a Hermes update rebuilds the session's tool definitions from the new
+first turn after an Eva update rebuilds the session's tool definitions from the new
 code, so the chat adopts the current setting at that turn.
 
 Listing `delegate_task` in `tools.tool_search.defer` turns inline off for that session:
@@ -761,15 +761,15 @@ and delegation follows the schema the model sees.
 ## Lifetime and Durability
 
 :::warning[Background completion durability is not durable execution]
-Top-level model-facing `delegate_task` calls run in the background automatically where the session supports later delivery. Hermes returns a handle immediately, and the result re-enters the conversation after the child or batch finishes. Orchestrator subagents wait for their workers in the current turn because they must synthesize those results before returning. Stateless request/response endpoints fall back to synchronous execution when they cannot deliver a detached result later.
+Top-level model-facing `delegate_task` calls run in the background automatically where the session supports later delivery. Eva returns a handle immediately, and the result re-enters the conversation after the child or batch finishes. Orchestrator subagents wait for their workers in the current turn because they must synthesize those results before returning. Stateless request/response endpoints fall back to synchronous execution when they cannot deliver a detached result later.
 
 - Normal follow-up messages do not cancel background children, and neither does stopping the current turn: Ctrl+C, Esc, the Desktop/TUI Stop button and an ACP cancel end only the turn. The `/stop` command (gateway `/stop` — also when the session is idle after the dispatching turn ended — or CLI `/stop`) ends the session's running background delegations, and closing or resetting the owning session does the same.
 - Explicit session close/reset interrupts that session's background children. When the CLI or TUI connects to a gateway, the gateway owns the session. When the last viewer exits or runs `/new` (a TUI resume switch counts too), the gateway interrupts that session's background children at once and blocks new ones while the session is closing. A plain detach cancels nothing: closing Desktop, a dropped connection, or exiting while another viewer is still attached leaves the work running. Background processes (`terminal(background=true)`) end when their session ends, unless they were started with `persist_on_release=true`.
 - **Stop one child** with `delegate_task(action="stop", subagent_id=...)`. Its synchronous workers are interrupted first. An interrupted child returns `status="interrupted"` and `exit_reason="interrupted"`. If the child produced text, `summary` keeps its last message and the interrupt placeholder goes in `error`. The unit reports under the normal delivery rules once its other children finish.
-- **Stop the session.** When the gateway records an explicit stop (`/stop`, including from a connected CLI or TUI, `/new`, `/reset`, or the last viewer closing the session), it suppresses delivery for each still-running completion unit with at least one child registered in durable storage. Hermes saves the **whole unit's** late result without queuing a turn or note, even after a restart. A standalone CLI `/stop` interrupts children without suppressing delivery.
-- **Normal delivery.** A background completion or a `notify_on_complete` process exit can start a parent turn in a CLI, TUI, Desktop or web session even when no viewer is attached. If the chat has closed, results still eligible for delivery (for example, a completion queued before the close) become notes for the next turn to read after `hermes chat --resume`. A watch-pattern notice, the early per-task failure notice and a manual cron run's result (`cronjob_manage(action='run')`) are also notes while no viewer is attached. Messaging chats have no viewers: eligible completions start a turn.
+- **Stop the session.** When the gateway records an explicit stop (`/stop`, including from a connected CLI or TUI, `/new`, `/reset`, or the last viewer closing the session), it suppresses delivery for each still-running completion unit with at least one child registered in durable storage. Eva saves the **whole unit's** late result without queuing a turn or note, even after a restart. A standalone CLI `/stop` interrupts children without suppressing delivery.
+- **Normal delivery.** A background completion or a `notify_on_complete` process exit can start a parent turn in a CLI, TUI, Desktop or web session even when no viewer is attached. If the chat has closed, results still eligible for delivery (for example, a completion queued before the close) become notes for the next turn to read after `eva chat --resume`. A watch-pattern notice, the early per-task failure notice and a manual cron run's result (`cronjob_manage(action='run')`) are also notes while no viewer is attached. Messaging chats have no viewers: eligible completions start a turn.
 - A result with a failed child (an error, a timeout, a provider refusal, a stuck child a stall watchdog had to stop, or an unknown outcome after a restart) wakes the parent at most three times in a row while nobody is watching: a further failure is written as a note until you attach or send a message, so a parent that keeps re-dispatching into the same failure cannot loop. Successful results and `notify_on_complete` process exits (whatever their exit code) have no such limit. When a child failed for a reason that repeats on the same model (a safety-filter refusal `content_policy_blocked`, billing, authentication, an unknown model), the result tells the parent not to re-dispatch it unchanged: use a different model, or report it.
-- A Hermes process restart does **not** resume a running child unless `delegation.auto_resume` is on. Its attempt becomes `unknown` because Hermes cannot prove which side effects happened. The child stays continuable with `action="continue"` for `delegation.resumable_ttl_hours`.
+- An Eva process restart does **not** resume a running child unless `delegation.auto_resume` is on. Its attempt becomes `unknown` because Eva cannot prove which side effects happened. The child stays continuable with `action="continue"` for `delegation.resumable_ttl_hours`.
 - A child that completed before restart and whose result is still pending delivery is restored and routed back through the owning session's normal checks.
 
 For **durable execution** that must survive session closure or process restart, use:
@@ -814,7 +814,7 @@ With isolation on:
 - A worktree left with **no commits and a clean tree is pruned automatically**
   (`pruned: true`). A worktree holding commits or uncommitted edits is
   archived to a `refs/hermes/archive/…` ref and removed, with its branch kept;
-  the entry's `note` gives the `hermes worktree restore` command. With
+  the entry's `note` gives the `eva worktree restore` command. With
   `worktrees.archive_dirty: false` such a worktree stays on disk.
 - Pruning requires proof. If a git inspection probe fails — or finalization
   itself errors — the worktree and branch are kept and the entry carries

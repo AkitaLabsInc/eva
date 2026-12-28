@@ -92,7 +92,7 @@ class TestTranscriptWritePatience:
             holder.join(timeout=10.0)
         assert not holder.is_alive()
         text = str(excinfo.value)
-        assert "another Hermes process" in text
+        assert "another Eva process" in text
         assert "healthy" in text
 
 

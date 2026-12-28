@@ -191,7 +191,7 @@ def wire_result(attr: str, value: Any) -> Any:
 
 def native_result(attr: str, value: Any, profile: str = "") -> Any:
     """The price, usage snapshot or request-field pair *attr* of *profile* returned in the host, as the type
-    Hermes' callers read."""
+    Eva' callers read."""
     from decimal import Decimal
     from agent.account_usage import AccountUsageSnapshot, AccountUsageWindow
     from agent.usage_pricing import CostResult
@@ -232,7 +232,7 @@ def _host_call(plugin_dir: str, module_name: str, profile: str, attr: str,
         from hermes_cli.plugin_isolation import user_plugin_host
         host = user_plugin_host()
         if host is None:
-            raise PluginHostUnavailable("plugins.isolation is no longer 'host'; restart Hermes")
+            raise PluginHostUnavailable("plugins.isolation is no longer 'host'; restart Eva")
         value = host.profile_call(plugin_dir, module_name, profile, attr, args, kwargs, manifest)
         return native_result(attr, value, profile)
     return call

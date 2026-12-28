@@ -1,7 +1,7 @@
 """Delegation Provider ABC.
 
 A delegation provider decides HOW one ``delegate_task`` task becomes a child run: which model,
-provider, endpoint and reasoning effort the child uses, or which Hermes profile it runs as. It may
+provider, endpoint and reasoning effort the child uses, or which Eva profile it runs as. It may
 also add per-task parameters to the ``delegate_task`` schema (an enum of profile names, of titled
 model options, ...). Providers register via :meth:`PluginContext.register_delegation_provider`;
 ``delegation.backend`` in config.yaml selects the active one (unset = ``default``, today's
@@ -72,7 +72,7 @@ class DelegationRouteError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class RouteContext:
-    """The delegating turn as Hermes sees it where the turn runs, also for a provider in the plugin host.
+    """The delegating turn as Eva sees it where the turn runs, also for a provider in the plugin host.
 
     ``source`` is the session source (``cli``, ``tui``, ``desktop``, ``telegram``, ``cron``, ...).
     ``owner_chat`` is the gateway's verdict that the turn serves the owner's own chat: ``None`` when

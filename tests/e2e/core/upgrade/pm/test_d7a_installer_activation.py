@@ -1,7 +1,7 @@
 """Real-installer D7a activation, downgrade refusal, dependency change, locking, and cleanup (HACORE-893).
 
 Runs inside the PM bwrap sandbox using HEAD's own ``scripts/install.sh``, a local bare origin, and
-real ``hermes update`` / ``hermes update --check-state-compat`` subprocesses. Covers:
+real ``eva update`` / ``eva update --check-state-compat`` subprocesses. Covers:
 
 * compatible upgrade activation with live ``state.db`` preservation and staging cleanup;
 * changed-dependency generation switching (distinct ``environments/<gen>``);
@@ -62,7 +62,7 @@ def _assert_clean_install(sb: I.Sandbox) -> None:
 def _stop_sandbox_gateway(sb: I.Sandbox, *, timeout: float = 30.0) -> None:
     """Stop any client-auto-started gateway lingering under ``sb.hermes_home`` when bwrap is absent.
 
-    ``hermes -z`` auto-starts a detached gateway for ``gateway.unmanaged_idle_exit_seconds``; bwrap
+    ``eva -z`` auto-starts a detached gateway for ``gateway.unmanaged_idle_exit_seconds``; bwrap
     reaps its PID namespace on exit, whereas bwrap-less runs leave that daemon holding ``state.db``
     open in WAL mode and blocking ``PRAGMA journal_mode=DELETE``.
     """
@@ -371,7 +371,7 @@ def test_live_isolated_listener_switches_on_accept_only_update_and_preserves_con
         "        up = subprocess.Popen([hermes, 'update', '--yes', '--branch', 'main'], stdout=fout, stderr=ferr)\n"
         "        up_deadline = time.monotonic() + 600.0\n"
         "        while up.poll() is None:\n"
-        "            assert time.monotonic() < up_deadline, 'hermes update timed out'\n"
+        "            assert time.monotonic() < up_deadline, 'eva update timed out'\n"
         "            time.sleep(1.0)\n"
         "            _ping(conn, local_port, sock_fd); pings += 1\n"
         "        rc = up.wait(timeout=30)\n"

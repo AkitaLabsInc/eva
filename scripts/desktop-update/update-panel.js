@@ -60,7 +60,7 @@ function run (argv) {
   const closeButton = win.standardWindowButton($.NSWindowCloseButton)
   closeButton.enabled = false
 
-  win.title = 'Hermes'
+  win.title = 'Eva'
   win.center
   win.releasedWhenClosed = false
   const config = $.WKWebViewConfiguration.alloc.init

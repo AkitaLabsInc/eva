@@ -1,6 +1,6 @@
 """Full backups leave the proxy caller token out, and import never recreates it.
 
-``hermes proxy start`` publishes its token to ``proxy_token`` (staged as
+``eva proxy start`` publishes its token to ``proxy_token`` (staged as
 ``.proxy_token.<random>.tmp``) in each profile home. It is valid only for the proxy that
 wrote it, and import writes restored files with the ordinary new-file mode, so neither name
 may enter a backup or come back out of an older one.
@@ -70,7 +70,7 @@ def test_full_backup_leaves_the_proxy_token_out_of_an_active_provider_s_external
 def _import(tmp_path, monkeypatch, members: dict[str, str], user_home: Path | None = None, *,
             active: str = ".hermes", damaged: str | None = None, install=None, declared: tuple[str, ...] = (),
             ) -> tuple[Path, int | None]:
-    """Run a real ``hermes import`` of a ZIP holding ``members`` into ``<tmp>/<active>``, with
+    """Run a real ``eva import`` of a ZIP holding ``members`` into ``<tmp>/<active>``, with
     ``user_home`` (default ``tmp_path``) as the user's home; the ``damaged`` member fails its CRC.
     ``install`` (the ``install_memory_provider`` fixture) installs a memory provider declaring the
     home-relative ``declared`` paths first. Return the Hermes home and the command's exit status."""
@@ -125,7 +125,7 @@ def test_import_never_restores_the_proxy_token_through_an_external_member(tmp_pa
 
     assert status is None
     assert (tmp_path / ".honcho/config.json").read_text() == "{}\n"
-    assert (tmp_path / ".hermes-notes/proxy_token").read_text() == "user\n"  # outside the Hermes home
+    assert (tmp_path / ".hermes-notes/proxy_token").read_text() == "user\n"  # outside the Eva home
     assert [rel for rel in tokens if (tmp_path / rel).exists()] == []
 
 
@@ -221,7 +221,7 @@ def test_a_damaged_external_member_the_restore_writes_still_blocks_it(tmp_path, 
 
 
 def test_a_profile_import_leaves_the_installation_s_other_proxy_tokens_alone(tmp_path, monkeypatch, install_memory_provider):
-    """``hermes -p work import`` restores into the work profile, but an ``_external/`` member can
+    """``eva -p work import`` restores into the work profile, but an ``_external/`` member can
     still name the default profile's (or another profile's) published token under the same root."""
     root = tmp_path / ".hermes"
     (root / "profiles/other").mkdir(parents=True)

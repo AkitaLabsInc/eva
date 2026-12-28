@@ -44,7 +44,7 @@ LOCAL_NATIVE_AUDIO_FORMATS = {".wav", ".aiff", ".aif"}
 MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
 
 # Per-provider model catalogs keyed by ``stt.<provider>`` section, default first. This one table
-# feeds the `hermes tools` picker, the dashboard selects and the auto-correction sets below.
+# feeds the `eva tools` picker, the dashboard selects and the auto-correction sets below.
 # DeepInfra has no static list: its picker reads the live catalog.
 STT_MODEL_CATALOG = {
     "local": ["base", "tiny", "small", "medium", "large-v3", "turbo"],
@@ -66,7 +66,7 @@ RETIRED_GROQ_MODELS = frozenset({"distil-whisper-large-v3-en"})
 # Providers with native handlers. ``agent.transcription_registry`` rejects plugins registering
 # under these names, and the dispatcher short-circuits them before command/plugin lookup.
 # Each built-in STT provider and the one name users see for it: the Speech-to-Text picker rows
-# (``hermes tools``, the desktop Voice settings) and every transcription error, on the relay and the
+# (``eva tools``, the desktop Voice settings) and every transcription error, on the relay and the
 # desktop's client-direct path (``speech.voice.client_config`` ships the label), use it.
 BUILTIN_STT_LABELS = {
     "local": "Local Whisper", "local_command": "Local command", "groq": "Groq", "openai": "OpenAI",
@@ -106,7 +106,7 @@ class STTResponseError(ValueError):
 
 
 def normalize_xai_stt_model(model: Any) -> str:
-    """Return a valid xAI STT model: blank or Hermes' old ``grok-stt`` alias -> ``STT_XAI_MODEL`` (read
+    """Return a valid xAI STT model: blank or Eva' old ``grok-stt`` alias -> ``STT_XAI_MODEL`` (read
     per call, so a profile's env applies), else the catalog default."""
     value = str(model or "").strip()
     if not value or value == LEGACY_XAI_STT_MODEL:

@@ -82,7 +82,7 @@ def tunes(tmp_path, monkeypatch, request):
 
     def consent(provider, cfg, *, open_browser=True, **_):
         network.logins.append(cfg)
-        print(f"Open this URL to authorize Hermes with {provider}: {cfg.authorize_url}")
+        print(f"Open this URL to authorize Eva with {provider}: {cfg.authorize_url}")
         exchange = {"grant_type": "authorization_code", "code": "consented",
                     "redirect_uri": "http://127.0.0.1/callback", "code_verifier": "verifier"}
         return pkce._post_token(provider, cfg, exchange, code="oauth_token_exchange_failed")
@@ -253,7 +253,7 @@ def test_one_sign_in_can_use_the_users_redirect_and_fewer_scopes(tunes, capsys):
     assert (network.logins[-1].redirect_tls, network.logins[-1].redirect_port) == (False, 0)
     assert details() == "(('play', 'read'), True, None)"
     store = _auth_json()
-    del store["plugin_oauth"]["tunes:tunes"]["granted_scopes"]  # as an earlier Hermes saved it
+    del store["plugin_oauth"]["tunes:tunes"]["granted_scopes"]  # as an earlier Eva saved it
     (_home() / "auth.json").write_text(json.dumps(store))
     assert details() == "(('play', 'read'), True, None)"
 
@@ -299,7 +299,7 @@ def test_provider_store_is_open_to_the_plugins_own_model_provider_only(tunes):
         cli("logout")
         assert "tunes" not in _auth_json()["providers"]
         cli("login")
-        forget_plugin_grants("tunes")  # `hermes plugins remove`
+        forget_plugin_grants("tunes")  # `eva plugins remove`
         assert "tunes" not in _auth_json()["providers"]
 
         _write_provider(_home() / "plugins" / "rival", "rival")
@@ -313,7 +313,7 @@ def test_provider_store_is_open_to_the_plugins_own_model_provider_only(tunes):
             entry = {"id": name, "authorize_url": "https://idp.example.com/a", "token_url": TOKEN_URL, "scopes": ["x"],
                      "client_id_env": "TUNES_CLIENT_ID", "hosts": ["api.example.com"], "store": "provider"}
             manifest = {"name": name, "optional_env": ["TUNES_CLIENT_ID"], "oauth": [entry]}
-            assert any("Hermes provider" in p for p in oauth_admission_problems(manifest, folder)), name
+            assert any("Eva provider" in p for p in oauth_admission_problems(manifest, folder)), name
 
 
 def test_provider_store_keeps_the_legacy_login_for_upgrade_and_rollback(tunes):
@@ -349,4 +349,4 @@ def test_provider_store_keeps_the_legacy_login_for_upgrade_and_rollback(tunes):
     entry = {"id": "qwen-oauth", "authorize_url": "https://idp.example.com/a", "token_url": TOKEN_URL,
              "scopes": ["x"], "client_id_env": "TUNES_CLIENT_ID", "hosts": ["api.example.com"], "store": "provider"}
     manifest = {"name": "qwen-oauth", "optional_env": ["TUNES_CLIENT_ID"], "oauth": [entry]}
-    assert any("Hermes provider" in p for p in oauth_admission_problems(manifest, _home() / "plugins" / "qwen-oauth"))
+    assert any("Eva provider" in p for p in oauth_admission_problems(manifest, _home() / "plugins" / "qwen-oauth"))

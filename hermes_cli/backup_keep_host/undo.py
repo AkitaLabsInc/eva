@@ -33,7 +33,7 @@ class KeepHostRefused(RuntimeError):
 
 def create_undo_point(root: Path, external_targets: Mapping[str, Path], before: set[str],
                       pending: dict[str, str]) -> Optional[Path]:
-    """A full backup of ``root`` as ``hermes backup`` collects it (the memory provider's files outside
+    """A full backup of ``root`` as ``eva backup`` collects it (the memory provider's files outside
     the home included), plus the existing files at ``external_targets``, the paths the archive's
     ``_external/`` members are written to, each under the name it maps from (one that restores to it).
     None when it could not be written whole."""

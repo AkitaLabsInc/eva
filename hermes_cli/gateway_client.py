@@ -70,8 +70,8 @@ DISCONNECTED = ("Gateway disconnected; turn outcome is unknown. "
                 "Resume the printed session ID to check whether it completed or was interrupted; do not resend the work.")
 # A request refused before it reached any socket: nothing is in doubt, so never DISCONNECTED.
 NOT_SENT = "Gateway disconnected before the request was sent; nothing was sent."
-NO_ANSWER = ("Hermes is taking too long to answer; it may be busy, and it may still finish this. "
-            "Wait a moment before trying again; if it keeps happening, run `hermes gateway restart`.")
+NO_ANSWER = ("Eva is taking too long to answer; it may be busy, and it may still finish this. "
+            "Wait a moment before trying again; if it keeps happening, run `eva gateway restart`.")
 
 
 class GatewayRPCError(GatewayClientError):
@@ -354,7 +354,7 @@ def _session_ticket(home: Path, endpoint, *, purpose="interactive", scope=None, 
 
 # A restart's after-turn wait admits clients so a human can answer a parked prompt (#139041). A machine
 # poller held in it (a Kanban worker reading its card's receipt) keeps the turn the wait is waiting
-# on alive, so the restart, and ``hermes update`` behind it, is held until its cap.
+# on alive, so the restart, and ``eva update`` behind it, is held until its cap.
 _REFUSE_RESTART_WAIT: contextvars.ContextVar[bool] = contextvars.ContextVar("refuse_restart_wait", default=False)
 
 

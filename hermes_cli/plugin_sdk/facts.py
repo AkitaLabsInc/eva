@@ -25,7 +25,7 @@ def _count(usage: Mapping[str, object], name: str) -> int:
 
 
 def usage_cost(model: str, usage: Mapping[str, object], provider: str, base_url: str | None) -> "UsageCost":
-    """Price *usage* (`CanonicalUsage` buckets) as Hermes prices its own calls.
+    """Price *usage* (`CanonicalUsage` buckets) as Eva prices its own calls.
 
     No key is passed on: the price lookup itself uses the one configured for exactly *base_url*.
     """

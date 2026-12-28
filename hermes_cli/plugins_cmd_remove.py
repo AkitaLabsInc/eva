@@ -1,4 +1,4 @@
-"""``hermes plugins remove``: tree + install-metadata removal kept consistent, config bookkeeping, and the
+"""``eva plugins remove``: tree + install-metadata removal kept consistent, config bookkeeping, and the
 dashboard/TUI remove path.
 
 Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
@@ -121,7 +121,7 @@ def cmd_remove(name: str, *, force: bool = False) -> None:
     console.print("[red]✗[/red] Plugin", _literal(name, "bold"), "removed from", _literal(plugins_dir))
     if result.get("cleared_memory_provider"):
         console.print("[yellow]memory.provider pointed at this plugin and was reset; "
-                      "run `hermes memory setup` to pick another.[/yellow]")
+                      "run `eva memory setup` to pick another.[/yellow]")
     console.print()
 
 
@@ -171,7 +171,7 @@ def _goes_with(entry: tuple, path: Path) -> bool:
 
 def _project_keys(manifests: list, removed: Path | None = None) -> set:
     """Keys of the project plugins, which the inventory does not list, but for those that go with the tree at
-    *removed*: in the folder that holds the Hermes home, the project plugins are the user's own."""
+    *removed*: in the folder that holds the Eva home, the project plugins are the user's own."""
     from hermes_cli.plugins_manifest import manifest_key
     return {manifest_key(m) for m in manifests if m.source == "project" and m.path
             and not (removed and _deleted_with(Path(m.path), removed))}

@@ -134,7 +134,7 @@ def _unlink_guard(lock: Path):
 def claim_run(lock: Path, stale_seconds: float = CLAIM_STALE_SECONDS) -> bool:
     """One run at a time across processes: the O_EXCL create of ``lock`` wins the claim. The claim
     records its owner (pid, process start, machine); a claim whose owner is provably dead is taken
-    over at once, one whose owner cannot be checked (another machine, an older Hermes's bare pid)
+    over at once, one whose owner cannot be checked (another machine, an older Eva's bare pid)
     once it is older than ``stale_seconds``. When the lock dir cannot be created, run anyway."""
     try:
         lock.parent.mkdir(parents=True, exist_ok=True)

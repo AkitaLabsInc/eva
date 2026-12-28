@@ -1,8 +1,8 @@
-"""After ``hermes update``: a notice when this home still runs an old ``hermes dashboard`` / ``hermes serve``
+"""After ``eva update``: a notice when this home still runs an old ``eva dashboard`` / ``eva serve``
 backend, unless a backend migration retired it.
 
 The notice looks only when the update's own inventory or restart phase saw such a backend, and then reuses
-the ``hermes gateway migrate --backends`` report, so a real old backend is started in a temp home and the
+the ``eva gateway migrate --backends`` report, so a real old backend is started in a temp home and the
 notice is read from a child process of that home. It changes nothing, and a failing detection never fails
 the update. (An update that saw no such backend: ``test_update_verify_without_old_backend.py``.)
 """
@@ -53,7 +53,7 @@ def _home(tmp_path):
     env = child_env()
     env.update(HOME=str(user), USERPROFILE=str(user), HERMES_HOME=str(home), PYTHONPATH=str(REPO_ROOT),
                PYTHONUNBUFFERED="1", HERMES_DISABLE_LAZY_INSTALLS="1",
-               PYTHONDONTWRITEBYTECODE="1")  # the write audit below must see only what Hermes writes
+               PYTHONDONTWRITEBYTECODE="1")  # the write audit below must see only what Eva writes
     return home, env
 
 
@@ -95,11 +95,11 @@ def test_an_old_backend_of_this_home_gets_one_paragraph_with_the_plan_command_an
             backend.wait(timeout=5)
     out = result.stdout
     assert result.returncode == 0, out + result.stderr
-    assert out.startswith("\nFound an old Hermes backend for this profile: `hermes serve` ("), out
+    assert out.startswith("\nFound an old Eva backend for this profile: `eva serve` ("), out
     assert f"PID {backend.pid}" in out and f"port {port}" in out
     assert "already run in the gateway: this old backend only passes them through" in out  # the relay default
     # HERMES_HOME is a root of its own (not HOME's default), so the command pins it.
-    assert out.endswith(f"would do (this changes nothing): HERMES_HOME={shlex.quote(str(home))} hermes -p default "
+    assert out.endswith(f"would do (this changes nothing): HERMES_HOME={shlex.quote(str(home))} eva -p default "
                         f"{PLAN}\n"), out
     assert len([line for line in out.splitlines() if line.strip()]) == 1  # one paragraph
     assert _audit(result, "WRITE") == []  # no file written, moved, removed or created
@@ -166,10 +166,10 @@ def _standard_root(tmp_path, monkeypatch):
     return root
 
 
-@pytest.mark.parametrize("profile,command", [("default", "hermes -p default"), ("work", "hermes -p work")])
+@pytest.mark.parametrize("profile,command", [("default", "eva -p default"), ("work", "eva -p work")])
 def test_the_plan_command_names_the_profile_the_way_the_migration_prints_its_steps(
         profile, command, tmp_path, monkeypatch):
-    """A bare `hermes` would follow a sticky `hermes profile use` choice, not the profile that was updated."""
+    """A bare `hermes` would follow a sticky `eva profile use` choice, not the profile that was updated."""
     root = _standard_root(tmp_path, monkeypatch)
     home = root if profile == "default" else root / "profiles" / profile
     assert _notice_for(home, monkeypatch) == f"{command} {PLAN}"
@@ -179,7 +179,7 @@ def test_the_plan_command_names_the_profile_the_way_the_migration_prints_its_ste
 @pytest.mark.parametrize("profile", ["default", "work"])
 def test_a_root_other_than_the_default_is_pinned_and_the_printed_line_runs_as_one_command(
         profile, tmp_path, monkeypatch):
-    """`hermes -p NAME` resolves against the shell's own HERMES_HOME (the platform default when unset): a home
+    """`eva -p NAME` resolves against the shell's own HERMES_HOME (the platform default when unset): a home
     under another root (HERMES_HOME=/srv/team-hermes) is named with that root, quoted for the shell."""
     _standard_root(tmp_path / "account", monkeypatch)
     root = tmp_path / "srv" / "team hermes's root"
@@ -187,10 +187,10 @@ def test_a_root_other_than_the_default_is_pinned_and_the_printed_line_runs_as_on
     (root / "config.yaml").parent.mkdir(parents=True)
     (root / "config.yaml").write_text("{}", encoding="utf-8")
     line = _notice_for(root if profile == "default" else root / "profiles" / profile, monkeypatch)
-    assert line.startswith("HERMES_HOME=") and line.endswith(f" hermes -p {profile} {PLAN}"), line
+    assert line.startswith("HERMES_HOME=") and line.endswith(f" eva -p {profile} {PLAN}"), line
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    fake = bin_dir / "hermes"  # records what the shell hands `hermes`
+    fake = bin_dir / "eva"  # records what the shell hands `hermes`
     fake.write_text('#!/bin/sh\nprintf "%s\\n" "$HERMES_HOME" "$@"\n', encoding="utf-8")
     fake.chmod(0o755)
     env = {"PATH": f"{bin_dir}:/usr/bin:/bin"}  # the shell that types it has no HERMES_HOME of its own
@@ -206,7 +206,7 @@ def test_a_root_other_than_the_default_is_pinned_for_powershell(tmp_path, monkey
     root.mkdir()
     (root / "config.yaml").write_text("{}", encoding="utf-8")
     line = _notice_for(root, monkeypatch)
-    assert line.startswith("$env:HERMES_HOME='") and line.endswith(f"'; hermes -p default {PLAN}"), line
+    assert line.startswith("$env:HERMES_HOME='") and line.endswith(f"'; eva -p default {PLAN}"), line
     script = "function hermes { [Console]::Out.WriteLine($env:HERMES_HOME); $args | ForEach-Object { " \
              "[Console]::Out.WriteLine($_) } }; " + line
     ran = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
@@ -302,7 +302,7 @@ def test_a_notice_that_raises_never_fails_the_update(broken, monkeypatch, capsys
         fleet_verify._verify_fleet_after_update(
             _restart(["hermes-gateway"]), _pre_update_plan=plan, _windows_gateway_resume=None, update_complete=True)
     out = capsys.readouterr().out
-    assert "default (pid 1234)" in out and "old Hermes backend" not in out
+    assert "default (pid 1234)" in out and "old Eva backend" not in out
     assert cleared == [True]
 
 
@@ -576,7 +576,7 @@ def test_notice_runs_after_clearing_restart_marker_and_still_prints_when_restart
 
     def fake_notice():
         order.append("notice")
-        return "Found an old Hermes backend for this profile: stub."
+        return "Found an old Eva backend for this profile: stub."
 
     monkeypatch.setattr(update_backend_notice, "old_backend_notice", fake_notice)
     plan = UpdatePlan(profiles=["default"], runtimes=[RuntimeRecord("gateway", "default", 1234, "systemd"),
@@ -588,7 +588,7 @@ def test_notice_runs_after_clearing_restart_marker_and_still_prints_when_restart
             _restart(["hermes-gateway"]), _pre_update_plan=plan, _windows_gateway_resume=None, update_complete=True)
     out = capsys.readouterr().out
     assert order == ["clear", "migrate", "notice"]
-    assert "Found an old Hermes backend for this profile: stub." in out
+    assert "Found an old Eva backend for this profile: stub." in out
 
     order.clear()
     incomplete = _GatewayRestartOutcome(
@@ -602,7 +602,7 @@ def test_notice_runs_after_clearing_restart_marker_and_still_prints_when_restart
             incomplete, _pre_update_plan=plan, _windows_gateway_resume=None, update_complete=True)
     out = capsys.readouterr().out
     assert order == ["notice"]
-    assert "Found an old Hermes backend for this profile: stub." in out
+    assert "Found an old Eva backend for this profile: stub." in out
 
 
 def test_keyboard_interrupt_in_notice_leaves_every_required_step_done(monkeypatch):
@@ -685,7 +685,7 @@ def test_a_hanging_scan_times_out_at_the_deadline_and_prints_nothing(monkeypatch
         release.set()
 
 
-_OWN_CHATS = ("Phones and browsers connected to it use a second copy of Hermes that runs its own chats, apart "
+_OWN_CHATS = ("Phones and browsers connected to it use a second copy of Eva that runs its own chats, apart "
               "from the gateway. Moving it to the gateway makes its address serve the Webapp")
 _RELAYED_CHATS = ("Chats from phones and browsers connected to it already run in the gateway: this old backend "
                   "only passes them through, so moving it mainly changes which address serves what. Moving it to "
@@ -711,7 +711,7 @@ def _notice_of_home_with_config(tmp_path, monkeypatch, config_text) -> str:
         BackendItem("manual", True, pid=7, argv=["hermes", "dashboard", "--port", "9119"], this_home=True)])
     notice = old_backend_notice(home)
     assert notice is not None
-    assert notice.startswith("Found an old Hermes backend for this profile: `hermes dashboard` (") and PLAN in notice
+    assert notice.startswith("Found an old Eva backend for this profile: `eva dashboard` (") and PLAN in notice
     return notice
 
 

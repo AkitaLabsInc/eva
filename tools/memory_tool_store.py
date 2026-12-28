@@ -187,7 +187,7 @@ def _provider_hint() -> str:
     from tools.memory_tool import get_builtin_memory_config  # config read failures already return {}
     provider = get_builtin_memory_config().get("provider")
     if not isinstance(provider, str) or is_core_memory_provider(provider):
-        return "`hermes memory setup` can add a memory provider that stores long notes outside the prompt."
+        return "`eva memory setup` can add a memory provider that stores long notes outside the prompt."
     # Configured is all the config proves: the provider may have failed to start.
     return (f"Memory provider '{provider.strip()}' is configured; if its tools are available in this session, "
             f"they may hold the full text.")

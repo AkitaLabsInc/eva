@@ -24,7 +24,7 @@ _STATE_DB_GUARD_BYPASS_ENV = "HERMES_STATE_DB_GUARD_BYPASS"
 
 
 def _real_platform_state_root() -> Optional[Path]:
-    """The REAL platform-default Hermes root. Avoids ``Path.home()`` /
+    """The REAL platform-default Eva root. Avoids ``Path.home()`` /
     ``hermes_constants`` (tests monkeypatch Path.home to a tempdir); ``expanduser``
     reads HOME/passwd, which the conftest never rewrites."""
     try:
@@ -66,7 +66,7 @@ _PYTEST_LAUNCHER_NAMES = frozenset({"pytest", "py.test", "pytest.exe", "py.test.
 #: The repo's test runner: under its fork server (HERMES_TEST_FORKSERVER) a test
 #: process has no ``python -m pytest`` ancestor, only ``python .../run_tests_parallel.py``.
 #: It counts only as the script a Python interpreter runs: a prompt or an editor
-#: naming the file (``hermes chat -q "fix scripts/run_tests_parallel.py"``) is no test.
+#: naming the file (``eva chat -q "fix scripts/run_tests_parallel.py"``) is no test.
 _TEST_RUNNER_SCRIPT = "run_tests_parallel.py"
 
 #: Memoised ancestry answer: the tree above us doesn't change; keep the hot path free.

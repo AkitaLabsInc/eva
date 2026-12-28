@@ -300,7 +300,7 @@ _TIME = (rf"(?:{_CADENCE}|{_AT}|(?:(?:at|on|by|around|before|after|until|from|fo
 # Before the command: courtesy, a time ("tomorrow at 9,"), and a question or wish put to Hermes itself. "You"
 # alone is no such frame: "you remind me every day" describes, "can you remind me" asks.
 _LEAD = re.compile(
-    rf"(?:(?:please|pls|plz|hey|hi|hello|hermes|ok|okay|so|and|also|then|oh|por\s+favor|bitte|s'il\s+te\s+pla[iî]t"
+    rf"(?:(?:please|pls|plz|hey|hi|hello|eva|hermes|ok|okay|so|and|also|then|oh|por\s+favor|bitte|s'il\s+te\s+pla[iî]t"
     rf"|(?P<time>{_TIME})|today|(?P<frame>(?:can|could|will|would)\s+(?:you|u)"
     r"|(?:i\s+(?:want|need|would\s+like)|i'd\s+like)\s+you\s+to))(?!\w)[\s,:]*)*+", re.IGNORECASE)
 _EVENT = r"(?:before|after|once|until|whenever|as\s+soon\s+as)(?!\w)"
@@ -374,7 +374,7 @@ def _clauses_around(message: str, start: int, end: int) -> list[str]:
 
 def _own_words(message: str) -> str:
     """*message* with anything in quotation marks blanked, same length: a quoted sentence is someone's words
-    being shown to Hermes ("my boss wrote ..."), not the user asking."""
+    being shown to Eva ("my boss wrote ..."), not the user asking."""
     return re.sub(r'"[^"]*(?:"|$)', lambda m: '"' * len(m.group()), message)
 
 
@@ -410,7 +410,7 @@ def _quoted_request(answer: str, user_message: str) -> bool:
 
 def _could_approve(user_message: str) -> bool:
     """The code-side half of an APPROVE, checked before any model call: nothing in the turn negates,
-    takes back or hedges, and some clause of it asks Hermes for something at a time. ``_quoted_request``
+    takes back or hedges, and some clause of it asks Eva for something at a time. ``_quoted_request``
     needs both, so a turn failing here (a trip mentioned, nobody asking) could never pass the review."""
     message = _normalized(user_message)
     if _NEGATED.search(message) or _SUPERSEDED.search(message):

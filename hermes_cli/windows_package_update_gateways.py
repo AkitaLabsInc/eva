@@ -5,7 +5,7 @@ ERROR_PACKAGES_IN_USE (0x80073D02) while a process from the old package's folder
 desktop app starts its gateway with ``gateway ensure`` from the payload inside the package, and that
 gateway outlives the app by design, so an in-app update could never finish while it ran.
 
-This sends each such gateway the same ``pause-for-update`` request ``hermes update`` sends on
+This sends each such gateway the same ``pause-for-update`` request ``eva update`` sends on
 Windows: restart when idle, so in-flight turns, cron runs and messaging drain instead of being
 killed, and the gateway then exits by its own graceful path. Nothing supervises a desktop-started
 gateway, so it stays down; the new version's first launch starts it again (``gateway ensure``).
@@ -48,7 +48,7 @@ class PackageGateway:
 def package_gateways(processes: Iterable, own_package: str, exe_of: Callable[[int], str | None],
                      environ: Mapping[str, str]) -> list[PackageGateway]:
     """The profile gateways whose executable lies in ``own_package``'s folder. A gateway of another
-    install (a CLI checkout sharing this Hermes home) does not hold this package and keeps running."""
+    install (a CLI checkout sharing this Eva home) does not hold this package and keeps running."""
     selected = []
     for proc in processes:
         exe = exe_of(int(proc.pid))

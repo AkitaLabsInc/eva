@@ -1,4 +1,4 @@
-"""Read-only presentation: ``hermes plugins list``, ``show`` and ``compat``.
+"""Read-only presentation: ``eva plugins list``, ``show`` and ``compat``.
 
 Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
 imported late here, never at module level).
@@ -21,7 +21,7 @@ def _pc():
 
 
 def _filter_plugin_entries(entries: list, args: Any, enabled: set, disabled: set) -> list:
-    """Apply ``hermes plugins list`` CLI filters."""
+    """Apply ``eva plugins list`` CLI filters."""
     filtered = entries
     if getattr(args, "no_bundled", False) or getattr(args, "user", False):
         filtered = [entry for entry in filtered if entry[3] != "bundled"]
@@ -87,7 +87,7 @@ def _list(args: Any | None) -> None:
     entries = _pc()._discover_all_plugins()
     if not entries:
         console.print("[dim]No plugins installed.[/dim]")
-        console.print("[dim]Install with:[/dim] hermes plugins install owner/repo")
+        console.print("[dim]Install with:[/dim] eva plugins install owner/repo")
         return
 
     enabled = _pc()._get_enabled_set()
@@ -166,9 +166,9 @@ def _list(args: Any | None) -> None:
     for name, error in manifest_errors:
         console.print(_literal(f"✗ {name}", "red"), "is enabled but does not load:", _literal(error))
     console.print()
-    console.print("[dim]Compact view:[/dim] hermes plugins list --plain --no-bundled")
-    console.print("[dim]Interactive toggle:[/dim] hermes plugins")
-    console.print("[dim]Enable/disable:[/dim] hermes plugins enable/disable <name>")
+    console.print("[dim]Compact view:[/dim] eva plugins list --plain --no-bundled")
+    console.print("[dim]Interactive toggle:[/dim] eva plugins")
+    console.print("[dim]Enable/disable:[/dim] eva plugins enable/disable <name>")
     console.print("[dim]Plugins are opt-in by default — only 'enabled' plugins load.[/dim]")
 
 
@@ -207,7 +207,7 @@ def cmd_show(name: str) -> None:
         audit = audit_plugin_dir(Path(dir_path), manifest)
         runs_in = ("plugin host" if isolation_mode() == ISOLATION_HOST and audit.host_ready
                    else "refused (plugins.isolation: host)" if isolation_mode() == ISOLATION_HOST
-                   else "Hermes process")
+                   else "Eva process")
         console.print(f"[dim]Runs in:[/dim] {runs_in}", _literal(f"— {audit.summary()}", "dim"))
     from hermes_cli.plugin_provider_requests import requires_auth_notice
     if notice := requires_auth_notice(manifest):
@@ -217,5 +217,5 @@ def cmd_show(name: str) -> None:
         console.print(f"[dim]{label}:[/dim]", _literal(values) if events else "[dim](none)[/dim]")
     from hermes_cli.plugins_settings.cli import collect_fields
     if dir_path and (fields := collect_fields(key, Path(dir_path), manifest)):
-        console.print(f"[dim]Settings:[/dim] {len(fields)} — edit with", _literal(f"hermes plugins config {pname}", "bold"))
+        console.print(f"[dim]Settings:[/dim] {len(fields)} — edit with", _literal(f"eva plugins config {pname}", "bold"))
     console.print()

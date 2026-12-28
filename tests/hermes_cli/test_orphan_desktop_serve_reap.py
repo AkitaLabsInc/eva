@@ -1,4 +1,4 @@
-"""Orphan Desktop-local ``hermes serve`` reap at backend start.
+"""Orphan Desktop-local ``eva serve`` reap at backend start.
 
 When Desktop dies uncleanly, local ``serve --host 127.0.0.1 --port 0``
 children can be reparented to pid 1 and keep full MCP trees alive. The next
@@ -22,7 +22,7 @@ def test_desktop_local_serve_shape_matches_ephemeral_loopback():
         "python -m hermes_cli.main serve --host 127.0.0.1 --port 0"
     )
     assert _is_desktop_local_serve_cmdline(
-        "hermes serve --isolated --host 127.0.0.1 --port 0 --ssh-owner-nonce abc"
+        "eva serve --isolated --host 127.0.0.1 --port 0 --ssh-owner-nonce abc"
     )
     assert _is_desktop_local_serve_cmdline(
         "/venv/bin/hermes serve --host=127.0.0.1 --port=0"
@@ -31,24 +31,24 @@ def test_desktop_local_serve_shape_matches_ephemeral_loopback():
 
 def test_desktop_local_serve_shape_spares_fixed_port_and_non_serve():
     assert not _is_desktop_local_serve_cmdline(
-        "hermes serve --host 100.106.105.2 --port 9119 --skip-build"
+        "eva serve --host 100.106.105.2 --port 9119 --skip-build"
     )
     assert not _is_desktop_local_serve_cmdline(
-        "hermes serve --host 127.0.0.1 --port 9119"
+        "eva serve --host 127.0.0.1 --port 9119"
     )
     assert not _is_desktop_local_serve_cmdline("hermes gateway run --replace")
     # "serve" inside another token is not the serve subcommand (token matcher, not substring).
     assert not _is_desktop_local_serve_cmdline(
-        "hermes kanban --preserve-cache --host 127.0.0.1 --port 0"
+        "eva kanban --preserve-cache --host 127.0.0.1 --port 0"
     )
 
 
 def test_reap_only_kills_ppid1_local_serves():
     scanned = [
-        (111, "hermes serve --host 127.0.0.1 --port 0"),  # orphan local
-        (222, "hermes serve --host 127.0.0.1 --port 0"),  # still has parent
-        (333, "hermes serve --host 100.1.2.3 --port 9119"),  # fixed remote
-        (444, "hermes serve --isolated --host 127.0.0.1 --port 0"),  # orphan isolated
+        (111, "eva serve --host 127.0.0.1 --port 0"),  # orphan local
+        (222, "eva serve --host 127.0.0.1 --port 0"),  # still has parent
+        (333, "eva serve --host 100.1.2.3 --port 9119"),  # fixed remote
+        (444, "eva serve --isolated --host 127.0.0.1 --port 0"),  # orphan isolated
     ]
     ppids = {111: 1, 222: 50, 333: 1, 444: 1}
     terms: list[int] = []
@@ -211,7 +211,7 @@ def test_valid_lockfile_payload_rejects_wrong_owner_and_shape():
 
 def test_reap_spares_young_backend_until_desktop_can_write_lock():
     """A concurrently-starting sibling has no lock yet but is not an orphan."""
-    scanned = [(777, "hermes serve --isolated --host 127.0.0.1 --port 0")]
+    scanned = [(777, "eva serve --isolated --host 127.0.0.1 --port 0")]
     terms: list[int] = []
 
     def fake_kill(pid, sig):
@@ -242,7 +242,7 @@ def test_reap_spares_young_backend_until_desktop_can_write_lock():
 
 
 def test_reap_spares_backend_when_process_age_is_unknown():
-    scanned = [(778, "hermes serve --isolated --host 127.0.0.1 --port 0")]
+    scanned = [(778, "eva serve --isolated --host 127.0.0.1 --port 0")]
     terms: list[int] = []
 
     def fake_age(_pid):
@@ -270,8 +270,8 @@ def test_reap_spares_backend_when_process_age_is_unknown():
 
 def test_reap_age_boundary_makes_180_second_orphan_eligible():
     scanned = [
-        (779, "hermes serve --isolated --host 127.0.0.1 --port 0"),
-        (780, "hermes serve --isolated --host 127.0.0.1 --port 0"),
+        (779, "eva serve --isolated --host 127.0.0.1 --port 0"),
+        (780, "eva serve --isolated --host 127.0.0.1 --port 0"),
     ]
     terms: list[int] = []
     live = {779, 780}
@@ -319,7 +319,7 @@ def test_reap_spare_lock_owned_backend_even_without_exclude_match(tmp_path):
         json.dumps(_valid_lock_payload(4242, oid, nonce))
     )
 
-    scanned = [(4242, "hermes serve --host 127.0.0.1 --port 0")]
+    scanned = [(4242, "eva serve --host 127.0.0.1 --port 0")]
     terms: list[int] = []
 
     def fake_kill(pid, sig):
@@ -355,8 +355,8 @@ def test_reap_kills_descendants_of_killed_roots_but_spares_a_failed_roots_subtre
     surviving hosted-TUI children — but only for roots it actually killed. A root whose own kill
     raised (EPERM: not ours) keeps its subtree intact instead of being orphaned half-way."""
     scanned = [
-        (111, "hermes serve --host 127.0.0.1 --port 0"),  # ours: killed, child 1111 swept
-        (444, "hermes serve --host 127.0.0.1 --port 0"),  # not ours: EPERM, child 4444 spared
+        (111, "eva serve --host 127.0.0.1 --port 0"),  # ours: killed, child 1111 swept
+        (444, "eva serve --host 127.0.0.1 --port 0"),  # not ours: EPERM, child 4444 spared
     ]
     descendants = {1111: (111, 5.0), 4444: (444, 6.0)}
     start_times = {1111: 5.0, 4444: 6.0}

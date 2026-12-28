@@ -3,7 +3,7 @@
 beside the receiving machine's own agents (``hermes_cli.profile_transfer_receive``), then undone.
 
 Two real Hermes homes in one process: the routes, the pack, the import and the delete all run for
-real; only the spawned ``hermes import`` of a replace is recorded, not run.
+real; only the spawned ``eva import`` of a replace is recorded, not run.
 """
 
 import base64
@@ -189,7 +189,7 @@ def test_a_retried_request_answers_with_the_run_it_started_and_a_replace_waits_f
 
 def test_an_older_cloud_agent_is_refused_never_replaced(homes):
     from hermes_cli.cloud_agents import transfer, transfer_profiles
-    with pytest.raises(transfer.TransferError, match="needs a Hermes update to receive agents side by side"):
+    with pytest.raises(transfer.TransferError, match="needs an Eva update to receive agents side by side"):
         transfer_profiles.check_receivable({"import_keep_host": 1, "import_operations": 1}, "Old")
 
 
@@ -382,7 +382,7 @@ def test_undo_finds_an_agent_published_by_a_run_that_died_before_noting_it(homes
 
 
 def test_a_direct_cli_import_waits_for_a_copy_running_here(homes, monkeypatch):
-    """``hermes import --keep-host`` run by hand takes the same reservation: refused while the
+    """``eva import --keep-host`` run by hand takes the same reservation: refused while the
     dashboard is still adding agents, so it never mixes files with the copy."""
     from argparse import Namespace
 

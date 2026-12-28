@@ -125,7 +125,7 @@ def test_cmd_status_memory_tool_gate_enabled(capsys, monkeypatch):
 
 
 def _setup_pressing_enter(tmp_path, monkeypatch, memory_cfg: dict) -> dict:
-    """Run ``hermes memory setup`` against a real config.yaml, accepting the picker's cursor.
+    """Run ``eva memory setup`` against a real config.yaml, accepting the picker's cursor.
 
     While the picker is open another writer saves an unrelated key; the wizard must not
     clobber it with the snapshot it read before the picker.
@@ -177,4 +177,4 @@ def test_post_setup_skips_a_process_that_could_not_adopt_the_new_generation(tmp_
 
     post_setup.assert_not_called()
     out = capsys.readouterr().out
-    assert "hermes memory setup honcho" in out
+    assert "eva memory setup honcho" in out

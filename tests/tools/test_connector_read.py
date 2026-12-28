@@ -1,4 +1,4 @@
-"""``hermes connectors call``: only a labelled read runs, and a script can tell why nothing ran.
+"""``eva connectors call``: only a labelled read runs, and a script can tell why nothing ran.
 
 The MCP cases drive the real command against a real stdio server. No hosted answer is faked: the hosted
 cases stop before any request, and the Portal label gate is checked on the listing's own row type.
@@ -71,7 +71,7 @@ def test_signed_out_has_its_own_exit_code(capsys):
     rc, out = _run(capsys, "gmail", "GMAIL_FETCH_EMAILS")
 
     assert rc == EXIT_SIGN_IN
-    assert "hermes auth upgrade" in out["error"]["message"]
+    assert "eva auth upgrade" in out["error"]["message"]
 
 
 def test_an_app_turned_off_for_this_agent_stays_off(capsys):

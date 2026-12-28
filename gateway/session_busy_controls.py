@@ -264,7 +264,7 @@ def adopts_owner_agent(authority, ref):
 
 def person_input_joined(authority, ref, *, client=None):
     """An accepted ``session.steer``/``session.redirect``/``prompt.steer_queued`` joined the running
-    turn: its event no longer answers only a Hermes producer, so ``turn_origin()`` reads ``None``
+    turn: its event no longer answers only an Eva producer, so ``turn_origin()`` reads ``None``
     for the rest of it. When *client* is supplied, ``turn_client()`` reflects it as well."""
     from gateway.session_detached import running_key
     live = authority.sessions.get(ref.session_id)

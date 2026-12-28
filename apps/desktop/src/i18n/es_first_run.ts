@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const esFirstRun: FirstRunCopy = {
   guide: {
-    title: 'Configura Hermes',
+    title: 'Configura Eva',
     resume: 'Reanudar la configuración',
     upgradeRequired:
-      'Hermes en esta máquina necesita una actualización para configurar sin sesión. Ejecuta hermes update en esa máquina, reinicia Hermes y vuelve a intentarlo. Tus chats no han cambiado.',
+      'Eva en esta máquina necesita una actualización para configurar sin sesión. Ejecuta eva update en esa máquina, reinicia Eva y vuelve a intentarlo. Tus chats no han cambiado.',
     intro: 'Unas preferencias opcionales y luego tu chat habitual. La configuración nunca crea una conversación.',
     appearance: 'Apariencia',
     model: 'Elige un modelo',
@@ -58,7 +58,7 @@ export const esFirstRun: FirstRunCopy = {
     notNow: 'Ahora no'
   },
   intro: {
-    greeting: 'Hola, soy Hermes.',
+    greeting: 'Hola, soy Eva.',
     plan: 'Vamos a dejarlo todo listo para ti. Luego haremos algo genial.'
   },
   rerun: {

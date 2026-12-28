@@ -39,11 +39,11 @@ def test_dedupe_drain_heartbeat_lines_keeps_only_latest_block_and_preserves_cont
         "  ⏳ still waiting for idle — 1855s left of this wait (live work is never interrupted)",
         "     waiting on 2 active work unit(s):",
         "       • chat turn agent:dev:local:dm:local-1 pid 10, running 10m00s",
-        "     finish or kill the work above to restart now, or `hermes update --force` to stop it now",
+        "     finish or kill the work above to restart now, or `eva update --force` to stop it now",
         "  ⏳ still waiting for idle — 1825s left of this wait (live work is never interrupted)",
         "     waiting on 1 active work unit(s):",
         "       • chat turn agent:dev:local:dm:local-1 pid 10, running 10m30s",
-        "     finish or kill the work above to restart now, or `hermes update --force` to stop it now",
+        "     finish or kill the work above to restart now, or `eva update --force` to stop it now",
     ]
     deduped = update_wait.dedupe_drain_heartbeat_lines(lines)
     assert "→ Fetching updates..." in deduped
@@ -197,7 +197,7 @@ async def test_update_force_and_cancel_endpoints_respect_wait_and_commit_boundar
 
     monkeypatch.setattr(actions, "_spawn_hermes_action", _fake_spawn)
 
-    # 1) Cold force start spawns `hermes update --force`.
+    # 1) Cold force start spawns `eva update --force`.
     res = await actions.update_hermes(_FakeRequest({"force": True}))
     assert res["ok"] is True
     assert res["forced"] is True

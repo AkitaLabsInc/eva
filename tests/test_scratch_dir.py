@@ -130,7 +130,7 @@ wait_until(lambda: not child_states(), timeout=15, what="the completed prune chi
 
 @pytest.mark.platforms("posix")
 def test_a_launcher_that_replaces_itself_right_after_a_boot_pass_keeps_no_zombie(tmp_path):
-    """The container case: `hermes gateway run` starts the boot-time pass and at once replaces
+    """The container case: `eva gateway run` starts the boot-time pass and at once replaces
     itself with `sleep infinity`. A thread cannot wait across that replacement and `sleep` never
     collects a child, so the pass must not be this process's child when it ends."""
     scratch = get_scratch_dir(tmp_path, prune=False)
@@ -189,7 +189,7 @@ def test_a_short_lived_process_still_completes_its_due_prune(tmp_path):
         assert not doomed.exists() and kept.exists() and shell_entry.exists()
         assert user_shell.poll() is None, "the user's shell was signalled"
         log = log_file.read_text(encoding="utf-8-sig")
-        assert f"kept {str(shell_entry)!r} — live Hermes process pid={user_shell.pid}" in log, log
+        assert f"kept {str(shell_entry)!r} — live Eva process pid={user_shell.pid}" in log, log
     finally:
         user_shell.kill()
         user_shell.wait(timeout=30)
@@ -424,7 +424,7 @@ class TestScratchDirPermissionPolicy:
 
     def test_effective_home_marker_does_not_govern_another_homes_scratch(self, tmp_path, monkeypatch):
         # The caller's home decides the policy. A boot caller (``export_scratch_tmp_env``) and
-        # ``hermes doctor`` have already resolved theirs, so the marker lookup must not fall back
+        # ``eva doctor`` have already resolved theirs, so the marker lookup must not fall back
         # to ``get_hermes_home()``: for a sticky profile with HERMES_HOME unset that lookup warns
         # about the default profile on every command, and it is the wrong home to judge by anyway.
         selected = tmp_path / "home"
@@ -893,7 +893,7 @@ def test_prune_keeps_entry_a_registered_hermes_process_works_in_but_reaps_orphan
                 return True
         wait_until(_orphan_gone, timeout=10, what="orphan reaped")
         log = (tmp_path / "logs" / "scratch-prune.log").read_text(encoding="utf-8-sig")
-        assert f"kept {str(owned_dir)!r} — live Hermes process pid=" in log, log
+        assert f"kept {str(owned_dir)!r} — live Eva process pid=" in log, log
     finally:
         registry.kill_process(worker.id)
         with contextlib.suppress(psutil.Error):

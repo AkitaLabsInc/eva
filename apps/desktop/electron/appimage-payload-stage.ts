@@ -75,7 +75,7 @@ async function unpackUpdate(appimage: string, host: PayloadStageHost): Promise<v
 
   // Started without FUSE, the update will be too, and then it runs its payload in place.
   if (!servedFromFuse(host.resourcesPath ?? process.resourcesPath, await readMountinfo())) {
-    log('[payload] not unpacking the update ahead of its restart: Hermes was started without FUSE')
+    log('[payload] not unpacking the update ahead of its restart: Eva was started without FUSE')
 
     return
   }

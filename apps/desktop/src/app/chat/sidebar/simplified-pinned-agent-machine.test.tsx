@@ -14,7 +14,7 @@ import { sessionAgentLabeler, type SimplifiedAgent } from './use-simplified-agen
 
 const noop = () => {}
 
-const agent = (connectionId: string, gateway: string, label = 'Hermes'): SimplifiedAgent => ({
+const agent = (connectionId: string, gateway: string, label = 'Eva'): SimplifiedAgent => ({
   connectionId,
   gateway,
   id: JSON.stringify([connectionId, 'default']),
@@ -60,13 +60,13 @@ it('names the machine of each pinned chat once the agents span several machines'
   const agents = [agent('laptop', 'Laptop'), agent('server', 'Build server')]
 
   expect(pinnedAgentText(agents, [chat('a', 'laptop'), chat('b', 'server')])).toEqual([
-    'Hermes · Laptop',
-    'Hermes · Build server'
+    'Eva · Laptop',
+    'Eva · Build server'
   ])
 })
 
 it('keeps the plain profile label on a single machine', () => {
-  expect(pinnedAgentText([agent('laptop', 'Laptop', 'Coder')], [chat('a', 'laptop')])).toEqual(['Hermes'])
+  expect(pinnedAgentText([agent('laptop', 'Laptop', 'Coder')], [chat('a', 'laptop')])).toEqual(['Eva'])
 })
 
 it('keeps a single Cloud machine’s default agent named after its machine', () => {

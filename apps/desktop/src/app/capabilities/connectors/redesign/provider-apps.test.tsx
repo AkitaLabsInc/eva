@@ -31,7 +31,7 @@ const OWNER = { connectionId: 'machine-a', profile: 'work' }
 
 function codexRow(loggedIn: boolean): OAuthProvider {
   return {
-    cli_command: 'hermes auth add openai-codex',
+    cli_command: 'eva auth add openai-codex',
     docs_url: 'https://platform.openai.com/docs',
     flow: 'device_code',
     id: 'openai-codex',

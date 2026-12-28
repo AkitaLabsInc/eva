@@ -103,7 +103,7 @@ def test_automation_cli_examples_parse_without_dispatch():
         for guide in ("user-guide/features/cron.md", "guides/pipe-script-output.md"):
             page = CONTENT / lang / guide
             text = page.read_text(encoding="utf-8").replace("\\\n", " ")
-            examples = re.findall(r"^hermes ((?:cron|send) .+)$", text, re.MULTILINE)
+            examples = re.findall(r"^(?:eva|hermes) ((?:cron|send) .+)$", text, re.MULTILINE)
             assert examples, page
             for line in examples:
                 if "[..." in line:
@@ -122,4 +122,4 @@ def test_automation_cli_examples_parse_without_dispatch():
                     if args[:2] == ["cron", "create"]:
                         parse_schedule(parsed.schedule)
                 except (SystemExit, ValueError) as exc:
-                    pytest.fail(f"{page}: invalid CLI example: hermes {line} ({exc})")
+                    pytest.fail(f"{page}: invalid CLI example: eva {line} ({exc})")

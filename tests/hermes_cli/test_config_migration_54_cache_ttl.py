@@ -41,7 +41,7 @@ def test_template_seeded_5m_is_dropped_and_follows_auto(tmp_path):
 
     home = tmp_path / "seeded"
     text = _run(home, TEMPLATE_SEEDED)
-    assert "cache_ttl" not in _ttl_section(text), "the template's line is Hermes' copy, not a choice"
+    assert "cache_ttl" not in _ttl_section(text), "the template's line is Eva' copy, not a choice"
     assert "# Hand comment the migration must keep" in text and "# pinned for evals" in text
     with patch.dict(os.environ, {"HERMES_HOME": str(home)}):
         assert load_config()["prompt_caching"]["cache_ttl"] == "auto"

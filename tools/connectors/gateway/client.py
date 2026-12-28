@@ -168,7 +168,7 @@ class _Attempts:
     def concluded(self, settled: bool) -> None:
         """The latest transmission's failure answer was read whole and ends the request. Unless it
         *settled* the call (:func:`~tools.connectors.gateway.wire.failure_settles_call`), it says only
-        that no upstream outcome reached Hermes (a 504, a ``PROVIDER_TIMEOUT``, a redirect): the call
+        that no upstream outcome reached Eva (a 504, a ``PROVIDER_TIMEOUT``, a redirect): the call
         may have run, as if that answer had been lost."""
         if not settled:
             self.maybe_ran = True

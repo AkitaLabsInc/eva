@@ -66,8 +66,8 @@ _RATE_MIN_ELAPSED = 0.5  # below this a two-sample slope is noise, not a rate
 _SERVER_START_FAILED = "The local server could not start — check the local runtime logs"
 _RESCAN_ENGINE_MISSING = (
     "The running local server does not list this model yet, and the selected llama.cpp runtime is missing. "
-    "Choose Install runtime in the Hermes desktop app under Local models, or run "
-    "`hermes model` → Local models in a terminal."
+    "Choose Install runtime in the Eva desktop app under Local models, or run "
+    "`eva model` → Local models in a terminal."
 )
 
 
@@ -1024,7 +1024,7 @@ def _terminate_state_pid() -> None:
 
     if not stop_recorded_orphan():
         raise HTTPException(status_code=409, detail=(
-            "Another Hermes process owns this server, or its ownership could not be verified"))
+            "Another Eva process owns this server, or its ownership could not be verified"))
 
 
 @_server_control()

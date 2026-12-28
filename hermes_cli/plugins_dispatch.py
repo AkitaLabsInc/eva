@@ -234,7 +234,7 @@ class _QueuedPluginEvent:
 # ``plugins.hook_callback_timeout``. Shell hooks enforce their own subprocess timeout.
 _HOOK_CALLBACK_TIMEOUT_SECS = 30.0
 _MAX_HOOK_CALLBACK_TIMEOUT_SECS = 600.0
-_SLOW_DELIVERY = "Hermes could not deliver the event in time"
+_SLOW_DELIVERY = "Eva could not deliver the event in time"
 _HOOK_SKIPPED = object()  # returned by _run_hook_callback_bounded on skip/timeout
 
 
@@ -571,7 +571,7 @@ class PluginDispatchMixin:
     def _refuse_behind_slow_delivery(
         self, suppression_key: tuple, gate_key: tuple, suppressed_until: Optional[float]
     ) -> None:
-        """Raise, rather than skip, when what stands in the way is an event Hermes is still delivering, or
+        """Raise, rather than skip, when what stands in the way is an event Eva is still delivering, or
         delivered too late: the plugin did nothing wrong, so its guard must not be passed over. Call with
         the timeout lock held."""
         if suppressed_until is not None and suppressed_until > time.monotonic():

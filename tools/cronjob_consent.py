@@ -396,12 +396,12 @@ def turn_user_steered() -> bool:
 
 def why_offered(reach: list[str]) -> str:
     """The card lines of a job Hermes offers after a finished task: why, and what it can do beyond messaging."""
-    return "Why: you just had this done once; Hermes can repeat it for you" + (f"\nNote: {'; '.join(reach)}" if reach else "")
+    return "Why: you just had this done once; Eva can repeat it for you" + (f"\nNote: {'; '.join(reach)}" if reach else "")
 
 
 def _why(request: Optional[str]) -> str:
     if not request:
-        return "Why: Hermes suggested it; you did not ask for a job this turn"
+        return "Why: Eva suggested it; you did not ask for a job this turn"
     quoted = " ".join(request.split())
     return f"Why: you said \"{quoted[:157] + '...' if len(quoted) > 160 else quoted}\""
 
@@ -541,7 +541,7 @@ class NewJobConsent:
             # The code its card showed, by content (taken when the turn-end card was drawn).
             _require_as_shown(job, shown.get(turn_proposals.SCRIPTS_SEEN, ()))
         outward = outward_reasons(job)
-        if offering():  # Hermes' own offer after a finished task: one card, after the reply, whatever it reaches
+        if offering():  # Eva's own offer after a finished task: one card, after the reply, whatever it reaches
             self.tier = "proposed"
             if _skip_reason(CREATE_KEY) or not turn_proposals.defer(self.args, job):
                 raise _declined("Nobody could answer the card; nothing was saved.")

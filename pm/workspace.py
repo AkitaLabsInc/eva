@@ -285,7 +285,7 @@ def _without_release_age(text: str) -> str:
     """Drop ``[tool.uv] exclude-newer`` from a generated root's pyproject text.
 
     The lock already holds checked versions; on the user's machine the cutoff only gates the
-    build tools uv fetches for source builds (setuptools for Hermes itself), and a mirror that
+    build tools uv fetches for source builds (setuptools for Eva itself), and a mirror that
     serves no upload times rejects all of them (#135589). Text-level so the pre-3.11 bootstrap
     python, which has no tomllib, can run it.
     """
@@ -505,7 +505,7 @@ def enabled_member_dirs(*, proposed_home=None, enabled=None, disabled=None,
                         target_env: Mapping[str, str] | None = None) -> list[Path]:
     """Keep every selected member or refuse an incompatible selection.
 
-    A member that does not accept the running Hermes (``hermes_fit_error``) sits out instead:
+    A member that does not accept the running Eva (``hermes_fit_error``) sits out instead:
     the verdict is only as good as our version identity (an untagged source checkout reads
     as an older release), the loader skips that plugin anyway, and the member rejoins as
     soon as the verdict flips. Enabling one is still refused at admission. Judged with no
@@ -527,7 +527,7 @@ def enabled_member_dirs(*, proposed_home=None, enabled=None, disabled=None,
 
 def build_member_dirs(extras: Iterable[str], python: Path | None = None) -> list[Path]:
     """``enabled_member_dirs`` for a build selecting core *extras*: a plugin extra they select
-    can add a ``hermes-agent`` requirement the running Hermes misses, which sits out too.
+    can add a ``hermes-agent`` requirement the running Eva misses, which sits out too.
     A build passes its interpreter *python*, whose markers the generation (and so the loader)
     sees; PM itself may run under a bootstrap Python."""
     extras = list(extras)
@@ -696,7 +696,7 @@ def _recorded_extras() -> list[str]:
 
 def core_requirement_error(declaration, extras: Iterable[str] | None = None,
                            target: Mapping[str, str] | None = None) -> Optional[str]:
-    """Why the plugin's applicable requirement on ``hermes-agent`` rejects the running Hermes.
+    """Why the plugin's applicable requirement on ``hermes-agent`` rejects the running Eva.
 
     PM satisfies ``hermes-agent`` from the checkout itself: a runtime requirement naming it is
     dropped, and a selected extra naming it binds to the workspace root, where uv ignores the
@@ -739,7 +739,7 @@ def core_requirement_error(declaration, extras: Iterable[str] | None = None,
 
 
 def hermes_fit_error(declaration, extras: Iterable[str] | None = None) -> Optional[str]:
-    """Why this Hermes is not one the plugin accepts: its ``requires_hermes`` or an applicable
+    """Why this Eva is not one the plugin accepts: its ``requires_hermes`` or an applicable
     ``hermes-agent`` requirement rejects the running version. Either verdict is only as good as
     our version identity, so a selected misfit sits out of the build (config untouched) and
     rejoins once it flips; admission refuses it."""
@@ -975,7 +975,7 @@ def install_node_sidecar(
 
     # Tool availability does not authorize mutation of the sidecar itself.
     if not explicit and not lazy_installs_allowed():
-        return "lazy installs are disabled — run `hermes plugins install` and approve Node dependencies"
+        return "lazy installs are disabled — run `eva plugins install` and approve Node dependencies"
 
     # a lockfile means reproducible `npm ci`; plain `npm install` otherwise
     install_cmd = ["ci"] if (plugin_dir / "package-lock.json").is_file() else ["install"]

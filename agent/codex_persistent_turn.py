@@ -11,7 +11,7 @@ sections current in the conversation (``core/src/context/world_state/persistent_
   first request at least ``refresh_interval_seconds`` after the start/last renewal renews it
   (deadline-only update); leaving Persistent says the budget no longer applies.
 
-Codex records those updates into history once. Hermes rebuilds ``input`` from its transcript on
+Codex records those updates into history once. Eva rebuilds ``input`` from its transcript on
 every request, so this module keeps a per-session ledger of the update items and the position they
 were first sent at, replays them byte-identically (prompt cache stays warm), and appends only the
 diff for this request. The ledger is durable session data (``state_meta`` key
@@ -98,7 +98,7 @@ def _tool_names(kwargs: dict[str, Any]) -> set[str]:
 
 
 def render_persistent_instructions(template: str, kwargs: dict[str, Any]) -> str:
-    """Codex ``PersistentModeState::new`` substitutions, mapped to Hermes' own tools (the live catalog
+    """Codex ``PersistentModeState::new`` substitutions, mapped to Eva's own tools (the live catalog
     text has no placeholders; the bundled fallback does)."""
     tools = _tool_names(kwargs)
     approval = " via clarify" if "clarify" in tools else ""

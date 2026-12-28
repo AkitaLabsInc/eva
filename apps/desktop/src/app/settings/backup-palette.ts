@@ -46,7 +46,7 @@ export function backupPaletteEntries(t: Translations): BackupPaletteEntry[] {
           {
             icon: CloudUpload,
             id: 'transfer-to-cloud',
-            keywords: ['move', 'migrate', 'cloud', 'hermes cloud', 'upload', 'transfer', 'replace', 'settings'],
+            keywords: ['move', 'migrate', 'cloud', 'eva cloud', 'upload', 'transfer', 'replace', 'settings'],
             label: copy.transferCommand
           }
         ])

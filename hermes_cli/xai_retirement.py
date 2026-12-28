@@ -50,7 +50,7 @@ def _looks_like_xai(model_id: Optional[str]) -> bool:
 
 
 def find_retired_xai_refs(config: dict[str, Any]) -> list[RetirementIssue]:
-    """Walk all model slots in a Hermes config and return retirement issues.
+    """Walk all model slots in an Eva config and return retirement issues.
 
     Slots scanned: the main model (``model.default``, or its ``model.model`` alias when default is
     unset, or a bare root ``model: <id>`` string; runtime_provider._get_model_config's order),

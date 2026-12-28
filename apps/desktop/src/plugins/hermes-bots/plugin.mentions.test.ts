@@ -530,7 +530,7 @@ describe('the mention middleware', () => {
   })
 })
 
-describe('the local default when a real hermes profile exists', () => {
+describe('the local default when a real eva profile exists', () => {
   const RAW = ['default', 'hermes', 'researcher'].map(name => ({
     connectionId: 'local',
     connectionKind: 'local',

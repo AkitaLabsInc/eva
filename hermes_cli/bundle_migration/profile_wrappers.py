@@ -1,11 +1,11 @@
 """Repoint generated named-profile CLI wrappers off a source checkout during an accepted switch.
 
-``hermes profile create`` writes ``~/.local/bin/<alias>`` as the exact two-line script
+``eva profile create`` writes ``~/.local/bin/<alias>`` as the exact two-line script
 ``#!/bin/sh`` / ``exec <hermes> -p <profile> "$@"`` with ``<hermes>`` frozen to whatever
 ``hermes`` resolved to at the time. That can be a checkout launcher or the stable shim
 itself. If the switch removed that shim, restore the link without rewriting its aliases.
 
-Only a wrapper that has a valid alias filename, is byte-for-byte what Hermes generates, is a
+Only a wrapper that has a valid alias filename, is byte-for-byte what Eva generates, is a
 regular file (never a symlink), names an existing profile, and execs the inspected checkout's
 own ``hermes`` launcher (``.hermes/bin``, ``venv/bin`` or ``.venv/bin`` directly under the
 source root) is touched. It is rewritten (atomically, in place) to exec the stable per-user
@@ -41,7 +41,7 @@ def _render(exe: str, profile: str) -> str:
 
 
 def _parse_generated(text: str) -> tuple[str, str] | None:
-    """``(exe, profile)`` when *text* is exactly a Hermes-generated POSIX wrapper, else ``None``."""
+    """``(exe, profile)`` when *text* is exactly an Eva-generated POSIX wrapper, else ``None``."""
     match = _WRAPPER_RE.fullmatch(text)
     if not match:
         return None

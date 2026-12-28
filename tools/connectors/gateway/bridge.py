@@ -334,7 +334,7 @@ def _refused(planned: list, exc: SendRefused, *, reported: bool = False,
              ) -> tuple[list[dict[str, Any]], list[CallTrace]]:
     """The refused transmission never left the client. A refused first send never ran. After a
     transmission with an unknown outcome only the replay or fallback was stopped, so it must not read
-    as "never ran", nor blame an account that is unchanged. The message is Hermes's own and already
+    as "never ran", nor blame an account that is unchanged. The message is Eva's own and already
     safe, so its trace is fresh: :func:`settle` keeps it.
 
     The account axis: a guard refusal (a first send, or a replay stopped because the record changed)

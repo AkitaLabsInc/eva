@@ -22,7 +22,7 @@ def gated_webapp(monkeypatch, tmp_path):
     """The gateway's Webapp behind the sign-in gate, serving a renderer dist with the worker."""
     dist = tmp_path / "dist-webapp"
     dist.mkdir()
-    (dist / "index.html").write_text("<!doctype html><title>Hermes</title>", encoding="utf-8")
+    (dist / "index.html").write_text("<!doctype html><title>Eva</title>", encoding="utf-8")
     (dist / "notification-worker.js").write_bytes(WORKER)
     clear_providers()
     register_provider(StubAuthProvider())

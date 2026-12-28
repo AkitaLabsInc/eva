@@ -22,7 +22,7 @@ export const enBackupTransfer: BackupTransferTranslations = {
   signInHelp: 'Use the Nous account your cloud agents belong to.',
   signIn: 'Sign in',
   allowAccessTitle: 'Allow access to your Hermes Cloud machines',
-  allowAccessHelp: 'You are signed in to Nous Portal. Allow this Hermes to open your Hermes Cloud machines once, and they show here.',
+  allowAccessHelp: 'You are signed in to Nous Portal. Allow this Eva to open your Hermes Cloud machines once, and they show here.',
   allowAccess: 'Allow access to your Hermes Cloud machines',
   signInWebappHelp: 'Sign in to Nous Portal under Settings ▸ Providers, then come back here.',
   openProviders: 'Open Providers',

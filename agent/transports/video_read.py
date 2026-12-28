@@ -4,7 +4,7 @@ On api.openai.com the Responses converter replaces each labelled video group of 
 (``agent.media_input.prepare_video``: label text, sampled frames, optional soundtrack) with one
 ``input_video_reference`` and declares ``{"type": "video_read", "execution": "client"}``. The model
 then asks for metadata (``video_metadata_call``) or a segment (``video_read_call``: time range,
-fps, frame size, optional crop, modalities). Those items become Hermes tool calls under the
+fps, frame size, optional crop, modalities). Those items become Eva tool calls under the
 reserved name :data:`VIDEO_READ_TOOL`, served here from the local file with ffmpeg; the converter
 turns each call + result back into the original item + ``*_call_output`` on every replay.
 

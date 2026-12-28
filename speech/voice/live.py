@@ -1,8 +1,8 @@
-"""GPT-Live voice chat mode: the full-duplex voice frontend that delegates to Hermes.
+"""GPT-Live voice chat mode: the full-duplex voice frontend that delegates to Eva.
 
 ``voice.voice_chat_mode: gpt-live`` replaces the chained STT → turn → TTS loop with ONE
 full-duplex voice model (OpenAI GPT-Live) that owns the microphone and the speaker and
-delegates every real request to Hermes as its *client-delegation* backend. Hermes stays the
+delegates every real request to Eva as its *client-delegation* backend. Eva stays the
 agent: whatever model/provider the session has selected answers, with the full toolset.
 
 Division of labour (the Live API has no tools of its own in client mode):
@@ -22,18 +22,18 @@ Division of labour (the Live API has no tools of its own in client mode):
   sign-in alone still makes GPT-Live ready);
 * the renderer turns each ``session.delegation.created`` into a normal ``prompt.submit`` on the
   active session (surface ``voice-live``) and streams the reply back as
-  ``session.commentary.append`` — Hermes' answer is what the voice speaks.
+  ``session.commentary.append`` — Eva' answer is what the voice speaks.
 
 One row of the engine table in ``speech.voice.live_engines``; the persona and delegation policy
 every engine shares are in ``speech.voice.live_policy``.
 
 Vendor contract: https://developers.openai.com/api/docs/guides/live (+ live-delegation,
-voice-webrtc). On an OpenAI key billing is $0.05/min of session time, separate from the Hermes
+voice-webrtc). On an OpenAI key billing is $0.05/min of session time, separate from the Eva
 turn; on the ChatGPT sign-in it counts against the plan's voice allowance instead; on Nous credits
 the gateway bills per second. The Nous-managed *audio* proxy (``openai-audio``, speech-to-text and
 text-to-speech) does not carry ``/live/sessions``; the separate ``openai-live`` route does. The
 subscription call shape is OpenAI Codex's (``codex-rs/codex-api/src/endpoint/realtime_call.rs``),
-first mapped for Hermes by dr3007 in #166296 (the API's ``/v1/live/sessions`` refuses the sign-in:
+first mapped for Eva by dr3007 in #166296 (the API's ``/v1/live/sessions`` refuses the sign-in:
 403 "Session access denied").
 """
 
@@ -113,11 +113,11 @@ SOURCE_CHATGPT = "ChatGPT subscription"
 SOURCE_NOUS = "Nous subscription"
 # The Nous tool gateway route for GPT-Live (``tool-gateway.<TOOL_GATEWAY_DOMAIN>/api/passthrough/openai-live``).
 NOUS_GATEWAY_VENDOR = "openai-live"
-NO_CREDENTIAL_REASON = ("Sign in to a paid Nous account (hermes auth add nous), sign in with ChatGPT, "
-                        "or add an OpenAI API key (hermes auth add openai-codex, OPENAI_API_KEY or "
+NO_CREDENTIAL_REASON = ("Sign in to a paid Nous account (eva auth add nous), sign in with ChatGPT, "
+                        "or add an OpenAI API key (eva auth add openai-codex, OPENAI_API_KEY or "
                         "voice.gpt_live.api_key)")
 ACCESS = live_auth.EngineAccess(engine="GPT-Live", account="ChatGPT", vendor="OpenAI",
-                                config_key="voice.gpt_live.auth", sign_in="hermes auth add openai-codex",
+                                config_key="voice.gpt_live.auth", sign_in="eva auth add openai-codex",
                                 nous=True)
 # Gateway sessions this process opened on Nous credits and has not closed yet, newest last: the
 # profile home that opened each and the credential it was opened with. Hang-up closes with that
@@ -177,7 +177,7 @@ def _nous_refusal(account: Any) -> str:
                 "Upgrade your Nous plan, or add an OpenAI API key.")
     return (nous_account.format_nous_portal_entitlement_message(account, capability="GPT-Live on Nous credits",
                                                                 in_chat=True)
-            or "GPT-Live could not verify your Nous login: sign in again (hermes auth add nous).")
+            or "GPT-Live could not verify your Nous login: sign in again (eva auth add nous).")
 
 
 def _nous_login(read_only: bool) -> _NousLogin:

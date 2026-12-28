@@ -1,7 +1,7 @@
 """`Services.cron`: its host side, served as the `ctx.cron` facade, and its SDK adapter.
 
 Every call binds the plugin's owning profile and its cron store, then runs the `cronjob` tool's own
-action, so prompt checks, delivery resolution and scheduler registration match `hermes cron`. A job
+action, so prompt checks, delivery resolution and scheduler registration match `eva cron`. A job
 belongs to the plugin whose ID it stores under `OWNER`; every other job reads as unknown.
 """
 

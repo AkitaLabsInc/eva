@@ -1,7 +1,7 @@
-"""``hermes gateway migrate --backends --apply / --restore / --status``: move this home from the old
-``hermes dashboard`` / ``hermes serve`` backend to the gateway's Webapp on the same address.
+"""``eva gateway migrate --backends --apply / --restore / --status``: move this home from the old
+``eva dashboard`` / ``eva serve`` backend to the gateway's Webapp on the same address.
 
-Shape copied from ``hermes gateway migrate --multiplex`` (``gateway_migrate.py``): plan + preflight that
+Shape copied from ``eva gateway migrate --multiplex`` (``gateway_migrate.py``): plan + preflight that
 change nothing, a manifest written before the first change, apply, verify, and a compensator that puts
 everything back. The manifest (``backend_migration.json`` in the home) is the single record of the
 host's prior state and of where a run got to (``step``); ``--status`` reads it, ``--restore`` undoes a
@@ -168,7 +168,7 @@ class Run:
 
     def finish(self, state: str, message: str) -> None:
         if self.data.get("registration_retry"):
-            warning = "Warning: could not restore the Nous sign-in callback. Run `hermes webapp register` when online."
+            warning = "Warning: could not restore the Nous sign-in callback. Run `eva webapp register` when online."
             print(f"⚠ {warning}")
             message += f". {warning}"
         self.data.update(state=state, message=message, finished_at=self.host.now())
@@ -384,7 +384,7 @@ def _apply_steps(run: Run, plan: BackendPlan, *, force_interrupt: bool) -> float
     run.step("manifest", "done")
     run.step("webapp_bundle")
     if not plan.is_serve and plan.bundle_missing:
-        print("→ Building the Webapp bundle (hermes webapp --build-only)...")
+        print("→ Building the Webapp bundle (eva webapp --build-only)...")
         host.build_bundle()
         if (reason := host.bundle_missing()) is not None:
             raise StepFailed(f"the Webapp bundle is still missing after the build: {reason}")
@@ -722,7 +722,7 @@ def _file_digest(path: Path) -> Optional[str]:
 def _register_after_verify(run: Run, callback: str) -> str:
     home, written = Path(run.host.home), run.data["files_after_apply"]
     if not written.get(REGISTRATION) or _file_digest(home / REGISTRATION) != written[REGISTRATION]:
-        return "The Nous registration changed. Check sign-in and run `hermes webapp register`."
+        return "The Nous registration changed. Check sign-in and run `eva webapp register`."
     written[REGISTRATION] = "writing"
     run.save()
     warning = register_sign_in(home, callback)
@@ -793,14 +793,14 @@ def _replayed_multiplex_write(data: bytes) -> Optional[str]:
 
     The gateway's own writer (``gateway_migrate.set_multiplex_flag``) on a copy in a fresh temporary
     directory, published with ``atomic_config_replace`` instead of ``_write_user_config`` (no Hermes-home
-    skeleton or metrics side effects): nothing is created in any Hermes home. A copy that cannot be read,
+    skeleton or metrics side effects): nothing is created in any Eva home. A copy that cannot be read,
     parsed or written proves nothing (None)."""
     try:
         with tempfile.TemporaryDirectory(prefix="hermes-multiplex-replay-") as scratch:
             copy = Path(scratch) / "config.yaml"
             copy.write_bytes(data)
             set_multiplex_flag(copy, True, atomic_config_replace)
-            return hashlib.sha256(copy.read_bytes()).hexdigest()  # config-reader: ok — a private scratch copy, no Hermes home's config
+            return hashlib.sha256(copy.read_bytes()).hexdigest()  # config-reader: ok — a private scratch copy, no Eva home's config
     except (OSError, RuntimeError, ValueError, TypeError):  # a refused read or write, an unwritable copy
         logger.debug("could not replay the gateway's multiplex write", exc_info=True)
         return None
@@ -881,7 +881,7 @@ def _relative_path(word: str) -> bool:
 def _launch_needs_cwd(argv: list) -> Optional[str]:
     """What in *argv* depends on the working directory it was started in, else None: a relative launcher
     path, or after a Python interpreter ``-m`` (module mode imports from it) or a relative script. A word
-    after a non-Python launcher (``hermes -m MODEL``) is that program's own option; after ``-c`` the words
+    after a non-Python launcher (``eva -m MODEL``) is that program's own option; after ``-c`` the words
     are the inline code's arguments (code that itself uses the working directory is not detected)."""
     from hermes_cli.gateway_migrate_backends_plan import _PYTHON_EXE, _SHORT_C_CLUSTER
     if _relative_path(str(argv[0])):
@@ -1254,11 +1254,11 @@ def _manual_close_step(m: dict, hermes: str, raw_home: Optional[str]) -> str:
 
 def _manual_rollback_steps(m: dict, *, home: Optional[Path] = None) -> list[str]:
     """The numbered-by-the-caller steps that finish a rollback by hand, from the recorded state. Every
-    ``hermes`` command names this run's profile (``hermes -p NAME``), so it acts on this home."""
+    ``hermes`` command names this run's profile (``eva -p NAME``), so it acts on this home."""
     from hermes_cli.gateway_migrate_backends_plan import hermes_command
     rec = m["old_backend"]
     raw_home = m.get("home") or (str(home) if home is not None else None)
-    home_text = raw_home or "the Hermes home"
+    home_text = raw_home or "the Eva home"
     hermes = hermes_command(raw_home, powershell=os.name == 'nt')
     steps = [f"{hermes} gateway stop", *(_file_step(m, home_text, key, name) for key, name in _restored_files(m))]
     if not m["gateway"]["installed"]:
@@ -1642,12 +1642,12 @@ def _gateway_service_blockers(host, plan: BackendPlan) -> None:
     from hermes_cli.gateway_migrate_backends_plan import hermes_command
     if (other := host.foreign_gateway_home()) is not None:
         unit = (plan.gateway or {}).get("unit") or "the gateway service"
-        plan.blockers.append(f"{unit} belongs to another Hermes home (it runs HERMES_HOME={other}): the move "
+        plan.blockers.append(f"{unit} belongs to another Eva home (it runs HERMES_HOME={other}): the move "
                              f"would restart, stop or remove that home's gateway. Run the migration from that "
                              f"home, or remove its service there first, then run this again. Nothing changed.")
     # An automatic move replaces the legacy units it can (plan._legacy, which blocks on the others).
     if host.legacy_gateway_units() and not (plan.rec and (plan.legacy_units or any("legacy" in b for b in plan.blockers))):
-        plan.blockers.append("A legacy Hermes gateway unit (hermes.service) is installed: installing the gateway "
+        plan.blockers.append("A legacy Eva gateway unit (hermes.service) is installed: installing the gateway "
                              "would stop, disable and delete it, and a rollback or --restore could not bring it "
                              f"back. Run `{hermes_command(host.home, powershell=os.name == 'nt')} gateway "
                              "migrate-legacy` first, then run this again. Nothing changed.")

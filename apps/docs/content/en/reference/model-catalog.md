@@ -6,7 +6,7 @@ description: Bundled model lists and optional remote catalog refresh.
 
 # Model Catalog
 
-Hermes ships with model lists for **OpenRouter** and **Nous Portal**.
+Eva ships with model lists for **OpenRouter** and **Nous Portal**.
 Remote catalog refresh is off by default. Set `model_catalog.enabled` to
 `true` to fetch a manifest, including when using a custom catalog URL.
 The picker can still query configured providers for available models.
@@ -47,10 +47,10 @@ https://hermes-assets.nousresearch.com/api/model-catalog.json
 
 Field notes:
 
-- **`version`** — integer schema version. Future schemas bump this; Hermes refuses manifests with versions it doesn't understand and falls back to the hardcoded snapshot.
-- **`metadata`** — free-form dict at the manifest, provider, and model level. Any keys. Hermes ignores unknown fields, so you can annotate entries (`"tier": "paid"`, `"tags": [...]`, etc.) without coordinating a schema change.
+- **`version`** — integer schema version. Future schemas bump this; Eva refuses manifests with versions it doesn't understand and falls back to the hardcoded snapshot.
+- **`metadata`** — free-form dict at the manifest, provider, and model level. Any keys. Eva ignores unknown fields, so you can annotate entries (`"tier": "paid"`, `"tags": [...]`, etc.) without coordinating a schema change.
 - **`description`** — OpenRouter-only. Drives picker badge text (`"recommended"`, `"free"`, `"default"`, or empty). Nous Portal doesn't use this.
-- **`default`** — exactly one entry per provider may carry `"default": true`. That model is the **silent default**: what Hermes lands on when the user never selected a model (GUI onboarding confirm card, `provider` configured with no `model`, empty `model.default`). Read cache-only at runtime (`get_default_model_from_cache`) so hot resolution paths never hit the network; when no cached manifest exists, Hermes falls back to the in-repo `PREFERRED_SILENT_DEFAULT_MODEL` constant, which must match the labeled entry. This lets maintainers rotate the silent default without shipping a release. It is deliberately a capable low-cost model, never the priciest flagship.
+- **`default`** — exactly one entry per provider may carry `"default": true`. That model is the **silent default**: what Eva lands on when the user never selected a model (GUI onboarding confirm card, `provider` configured with no `model`, empty `model.default`). Read cache-only at runtime (`get_default_model_from_cache`) so hot resolution paths never hit the network; when no cached manifest exists, Eva falls back to the in-repo `PREFERRED_SILENT_DEFAULT_MODEL` constant, which must match the labeled entry. This lets maintainers rotate the silent default without shipping a release. It is deliberately a capable low-cost model, never the priciest flagship.
 - **Pricing and context length** are NOT in the manifest. Those come from live provider APIs (`/v1/models` endpoints, models.dev) at fetch time.
 
 ## Fetch behavior when enabled
@@ -61,12 +61,12 @@ Field notes:
 | Picker opened, disk cache fresh (younger than `ttl_minutes`, default 20) | No manifest request. Provider lists refresh separately |
 | Picker opened, disk cache stale | The saved list shows at once and one conditional request (`If-None-Match`) asks whether it changed. A `304` or a `200` with the same content restarts the TTL without replacing the list. Only a changed list wakes open pickers |
 | A replaced list lands while a picker is open | The TUI and Desktop pickers update in place and keep the highlighted model. OpenRouter's row follows a moment later, once its list is re-filtered against OpenRouter's live catalog in the background. The classic CLI `/model` waits up to 1.5 s for the answer before it draws. Messaging pickers (Telegram, Discord, Slack) show the new list on the next open |
-| `/model --refresh`, `hermes model --refresh`, **Refresh models** | Revalidates the manifest now and re-probes every provider |
+| `/model --refresh`, `eva model --refresh`, **Refresh models** | Revalidates the manifest now and re-probes every provider |
 | Network failure with cache | Silent fallback to cache, one log line; that URL is not retried for 5 minutes |
 | Network failure, no cache | Silent fallback to in-repo snapshot |
 | Manifest fails schema validation | Treated as unreachable |
 
-Hermes saves the list in `~/.hermes/cache/model_catalog.json`. The adjacent `model_catalog.confirmed.json` records the source URL, ETag, confirmation time and a hash of the list. Hermes only uses that record if the hash matches the saved list.
+Eva saves the list in `~/.hermes/cache/model_catalog.json`. The adjacent `model_catalog.confirmed.json` records the source URL, ETag, confirmation time and a hash of the list. Eva only uses that record if the hash matches the saved list.
 
 ### Per-provider model lists in the GUI picker
 
@@ -110,7 +110,7 @@ model_catalog:
     - openai
 ```
 
-The exclusion is matched case-insensitively against every key a provider can surface under — the Hermes id and models.dev id (built-in mapped providers), the overlay pid and resolved Hermes slug (overlay providers), and the canonical slug (canonical providers) — so a single entry like `copilot` hides the provider regardless of which section emits it. It is honored by every `/model` picker surface: the gateway interactive/text pickers, the TUI picker, and the interactive `hermes model` CLI picker. An empty list (or omitting the key) has no effect.
+The exclusion is matched case-insensitively against every key a provider can surface under — the Eva id and models.dev id (built-in mapped providers), the overlay pid and resolved Eva slug (overlay providers), and the canonical slug (canonical providers) — so a single entry like `copilot` hides the provider regardless of which section emits it. It is honored by every `/model` picker surface: the gateway interactive/text pickers, the TUI picker, and the interactive `eva model` CLI picker. An empty list (or omitting the key) has no effect.
 
 ## Updating the manifest
 

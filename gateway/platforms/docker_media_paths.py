@@ -96,7 +96,7 @@ def _docker_persistent_sandbox_roots(
 def _mounted_workspace_cwd(workspace_cwd: str = "") -> list[Path]:
     """The host dir the cwd bind mounts at ``/workspace``, or nothing.
 
-    The terminal does not bind a cwd that ``host_cwd_mount_refusal`` refuses (a home, a Hermes home
+    The terminal does not bind a cwd that ``host_cwd_mount_refusal`` refuses (a home, an Eva home
     or state inside one); that container's ``/workspace`` is its own sandbox directory, so the
     refused dir is never the host side of ``/workspace``.
     """
@@ -238,7 +238,7 @@ def docker_media_mounts(
     """Explicit and inferred host-to-container mounts, in lookup order."""
     from gateway.platforms.base import _cache_dir_container_mounts, _parse_docker_volume_mounts
 
-    # In-process gateways (Desktop, `hermes serve`) may not have bridged terminal.* config into
+    # In-process gateways (Desktop, `eva serve`) may not have bridged terminal.* config into
     # TERMINAL_* env yet; the bridge is idempotent.
     with contextlib.suppress(Exception):
         from tools.terminal_tool import _ensure_terminal_env_bridged

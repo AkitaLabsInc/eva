@@ -98,7 +98,7 @@ describe('Web Access (Portal shell)', () => {
     expect(await screen.findByRole('link', { name: /192\.168\.1\.50:9120/ })).toBeTruthy()
 
     const description = container.querySelector('[data-slot="page-description"]')
-    expect(description?.textContent).toContain('Open Hermes on this computer from your phone')
+    expect(description?.textContent).toContain('Open Eva on this computer from your phone')
 
     expect(screen.getByText('Running')).toBeTruthy()
   })
@@ -120,7 +120,7 @@ describe('WebAccessSettings', () => {
     renderPane({ ...SERVING, gateway: { ...SERVING.gateway, multi_account_sign_in: ['self-hosted'] } })
 
     expect(await screen.findByText(/Sign-in through self-hosted can let in more than one account/)).toBeTruthy()
-    const link = screen.getByRole('link', { name: /One owner per Hermes/ })
+    const link = screen.getByRole('link', { name: /One owner per Eva/ })
     expect(link.getAttribute('href')).toContain('#one-owner-per-hermes')
   })
 
@@ -158,7 +158,7 @@ describe('WebAccessSettings', () => {
   })
 
   it('shows a web app served on this computer only as local, never as your own URL', async () => {
-    // `webapp.enabled: true` on loopback (the `hermes webapp` setup): reachable from this computer only.
+    // `webapp.enabled: true` on loopback (the `eva webapp` setup): reachable from this computer only.
     renderPane({
       ...OFF,
       enabled: true,
@@ -211,7 +211,7 @@ describe('WebAccessSettings', () => {
     expect(JSON.stringify(toast)).not.toMatch(/Refusing|interrupt|Couldn't change/)
   })
 
-  // `hermes config set webapp.*` (or another window) changes the status while the pane is open.
+  // `eva config set webapp.*` (or another window) changes the status while the pane is open.
   const EDITED_ELSEWHERE: WebAccessStatus = {
     ...OFF,
     enabled: true,
@@ -383,14 +383,14 @@ describe('WebAccessSettings', () => {
     const start = await screen.findByRole('button', { name: 'Start' })
     mocked.getWebAccessStatus
       .mockResolvedValueOnce({ ...pending, restart_failure: failure(1111, 'an older restart') })
-      .mockResolvedValue({ ...pending, restart_failure: failure(4242, 'run `hermes pm repair`') })
+      .mockResolvedValue({ ...pending, restart_failure: failure(4242, 'run `eva pm repair`') })
 
     fireEvent.click(start)
 
     await waitFor(() => expect($notifications.get()).toHaveLength(1), { timeout: 8000 })
     const [toast] = $notifications.get()
     expect(toast.kind).toBe('error')
-    expect(toast.message).toContain('run `hermes pm repair`')
+    expect(toast.message).toContain('run `eva pm repair`')
   }, 15_000)
 
   it('names the cause when a Stop restart fails while the gateway could not serve the web app', async () => {
@@ -406,7 +406,7 @@ describe('WebAccessSettings', () => {
     const stop = await screen.findByRole('button', { name: 'Stop' })
     mocked.getWebAccessStatus.mockResolvedValue({
       ...unavailable,
-      restart_failure: { exit_code: 1, pid: 7, reason: 'run `hermes pm repair`' }
+      restart_failure: { exit_code: 1, pid: 7, reason: 'run `eva pm repair`' }
     })
 
     fireEvent.click(stop)
@@ -414,7 +414,7 @@ describe('WebAccessSettings', () => {
     await waitFor(() => expect($notifications.get()).toHaveLength(1), { timeout: 8000 })
     expect($notifications.get()[0]).toMatchObject({
       kind: 'error',
-      message: expect.stringContaining('run `hermes pm repair`')
+      message: expect.stringContaining('run `eva pm repair`')
     })
   }, 15_000)
 

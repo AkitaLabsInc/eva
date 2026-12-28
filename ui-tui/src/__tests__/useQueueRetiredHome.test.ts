@@ -125,7 +125,7 @@ it('keeps unsaved pre-session input when another session resumes', async () => {
 it('lets the disk decide once an unsaved item is saved later', async () => {
   const queue = useQueue()
   const home = await drainUnsaved(queue)
-  mkdirSync(home) // `hermes profile create coder` again
+  mkdirSync(home) // `eva profile create coder` again
   const [, second] = queue.queueRef.current
   savePendingInput(second!) // as /queue move's restamp does
   resumeElsewhere('w1')
@@ -199,7 +199,7 @@ it("places an unsaved row by the records' stamps, not this client's stale copies
 it('keeps a newer unsaved item after an older one the disk holds', async () => {
   const queue = useQueue()
   const home = await drainUnsaved(queue)
-  mkdirSync(home) // `hermes profile create coder` again
+  mkdirSync(home) // `eva profile create coder` again
   const [early] = queue.queueRef.current
   savePendingInput(early!)
 
@@ -346,7 +346,7 @@ it.each([
 ])('drops an unsaved item that %s saved once another client removes its record', async (command, saved) => {
   const queue = useQueue()
   const home = await drainUnsaved(queue)
-  mkdirSync(home) // `hermes profile create coder` again
+  mkdirSync(home) // `eva profile create coder` again
   const [, second] = queue.queueRef.current
 
   slash(queue, command)

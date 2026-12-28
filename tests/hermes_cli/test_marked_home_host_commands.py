@@ -262,7 +262,7 @@ def test_a_marked_profiles_password_manager_binary_is_not_run(home, tmp_path):
     assert ran.exists()
 
 
-# -- `hermes secrets <source> <verb>` -----------------------------------------------------------------
+# -- `eva secrets <source> <verb>` -----------------------------------------------------------------
 
 def _secrets_verb(*argv: str) -> argparse.Namespace:
     from hermes_cli.subcommands.secrets import build_secrets_parser

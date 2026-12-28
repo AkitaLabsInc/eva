@@ -159,7 +159,7 @@ def test_repair_budget_grants_startup_paths_first_and_bounds_every_stage(monkeyp
     if case.startswith("owed"):  # never certified: the step fails and stays owed, on either exit
         outside = tmp_path / "outside"
         outside.mkdir()
-        (outside / "gateway.log").write_text("not Hermes's")
+        (outside / "gateway.log").write_text("not Eva's")
         if "linked" in case:
             (home / "logs").symlink_to(outside, target_is_directory=True)  # never granted through
         elif "hard link" in case:
@@ -172,7 +172,7 @@ def test_repair_budget_grants_startup_paths_first_and_bounds_every_stage(monkeyp
                 monotonic=lambda: 0.0 if len(granted) < 2 else float("inf")))
         with pytest.raises(RuntimeError, match="may not be able to use"):
             maint.repair_windows_home_acl(budget_s=60 if "budget" in case else 0)
-        assert "Hermes needs to start" in capsys.readouterr().err
+        assert "Eva needs to start" in capsys.readouterr().err
         assert not any("outside" in p for p in granted)
         return
     budget = len(named)

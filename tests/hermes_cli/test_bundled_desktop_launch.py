@@ -1,4 +1,4 @@
-"""``hermes desktop`` from inside a BUNDLED desktop payload.
+"""``eva desktop`` from inside a BUNDLED desktop payload.
 
 A bundled artifact ships the CLI inside ``<app>/resources/agent-payload``
 and the desktop app is the artifact itself — there is no source tree to
@@ -66,7 +66,7 @@ def _payload(app_root: Path, *, resources_name: str = "resources") -> Path:
 def _linux_bundle(tmp_path: Path) -> Path:
     app = tmp_path / "linux-unpacked"
     repo = _payload(app)
-    _exe(app / "Hermes")
+    _exe(app / "Eva")
     # The helpers a Linux Electron tree ships beside its launcher.
     _exe(app / "chrome-sandbox")
     _exe(app / "chrome_crashpad_handler")
@@ -76,17 +76,17 @@ def _linux_bundle(tmp_path: Path) -> Path:
 
 
 def _windows_bundle(tmp_path: Path) -> Path:
-    app = tmp_path / "Hermes"
+    app = tmp_path / "Eva"
     repo = _payload(app)
-    _exe(app / "Hermes.exe")
-    _exe(app / "Uninstall Hermes.exe")
+    _exe(app / "Eva.exe")
+    _exe(app / "Uninstall Eva.exe")
     return repo
 
 
 def _macos_bundle(tmp_path: Path) -> Path:
-    app = tmp_path / "Hermes.app"
+    app = tmp_path / "Eva.app"
     repo = _payload(app / "Contents", resources_name="Resources")
-    _exe(app / "Contents" / "MacOS" / "Hermes")
+    _exe(app / "Contents" / "MacOS" / "Eva")
     return repo
 
 
@@ -99,11 +99,11 @@ def _host_bundle(tmp_path: Path) -> tuple[Path, Path]:
     """
     if sys.platform == "win32":
         repo = _windows_bundle(tmp_path)
-        return repo, tmp_path / "Hermes" / "Hermes.exe"
+        return repo, tmp_path / "Eva" / "Eva.exe"
     if sys.platform == "darwin":
-        return _macos_bundle(tmp_path), tmp_path / "Hermes.app/Contents/MacOS/Hermes"
+        return _macos_bundle(tmp_path), tmp_path / "Eva.app/Contents/MacOS/Eva"
     repo = _linux_bundle(tmp_path)
-    return repo, tmp_path / "linux-unpacked" / "Hermes"
+    return repo, tmp_path / "linux-unpacked" / "Eva"
 
 
 class TestResolveBundleLayout:
@@ -113,19 +113,19 @@ class TestResolveBundleLayout:
         layout = resolve_bundle_layout(repo, platform="linux")
         assert layout.app_root == tmp_path / "linux-unpacked"
         assert layout.payload.name == "agent-payload"
-        assert layout.launcher == tmp_path / "linux-unpacked" / "Hermes"
+        assert layout.launcher == tmp_path / "linux-unpacked" / "Eva"
 
     def test_windows_launcher_is_never_the_uninstaller(self, tmp_path):
         repo = _windows_bundle(tmp_path)
         layout = resolve_bundle_layout(repo, platform="win32")
-        assert layout.launcher == tmp_path / "Hermes" / "Hermes.exe"
+        assert layout.launcher == tmp_path / "Eva" / "Eva.exe"
 
     def test_macos_app_root_climbs_out_of_contents_resources(self, tmp_path):
         repo = _macos_bundle(tmp_path)
         layout = resolve_bundle_layout(repo, platform="darwin")
-        assert layout.app_root == tmp_path / "Hermes.app"
-        assert layout.resources == tmp_path / "Hermes.app" / "Contents" / "Resources"
-        assert layout.launcher == tmp_path / "Hermes.app" / "Contents" / "MacOS" / "Hermes"
+        assert layout.app_root == tmp_path / "Eva.app"
+        assert layout.resources == tmp_path / "Eva.app" / "Contents" / "Resources"
+        assert layout.launcher == tmp_path / "Eva.app" / "Contents" / "MacOS" / "Eva"
 
     def test_ambiguous_launcher_reports_none_rather_than_guessing(self, tmp_path):
         repo = _windows_bundle(tmp_path)
@@ -279,7 +279,7 @@ class TestCmdGuiOnABundle:
         assert launches == [[str(launcher), "--disable-setuid-sandbox"]]
 
     def test_explicit_profile_reaches_the_bundled_launcher(self, tmp_path, monkeypatch):
-        """`hermes -p work desktop` on a bundle hands Electron --profile work."""
+        """`eva -p work desktop` on a bundle hands Electron --profile work."""
         repo, launcher = _host_bundle(tmp_path / "app")
         # HERMES_HOME outside the platform home is the root itself on every OS.
         root = tmp_path / "hermes-root"
@@ -332,7 +332,7 @@ class TestCmdGuiOnABundle:
     def test_a_bundle_with_no_resolvable_launcher_reports_damage(self, tmp_path, monkeypatch):
         app = tmp_path / "linux-unpacked"
         repo = _payload(app)
-        _exe(app / "Hermes")
+        _exe(app / "Eva")
         _exe(app / "Hermes-Other")
         code, builds, launches = self._run(monkeypatch, repo, self._args())
 
@@ -368,7 +368,7 @@ def _store_copy(store: Path, key: str, *, marker: dict | None, stamp: dict | Non
 
 @pytest.mark.platforms("linux")
 class TestAppImagePayloadCopy:
-    """`hermes desktop` from an AppImage's unpacked payload copy launches that AppImage."""
+    """`eva desktop` from an AppImage's unpacked payload copy launches that AppImage."""
 
     def test_missing_marker_never_selects_a_store_executable(self, tmp_path):
         store = tmp_path / "hermes" / "bundles"
@@ -398,7 +398,7 @@ class TestAppImagePayloadCopy:
     def test_unpacked_app_with_a_store_named_root_still_uses_its_launcher(self, tmp_path):
         app = tmp_path / "hermes" / "bundles"
         repo = _payload(app)
-        launcher = _exe(app / "Hermes")
+        launcher = _exe(app / "Eva")
         assert resolve_bundle_layout(repo).launcher == launcher
 
     def test_launcher_is_the_appimage_named_by_the_copy_marker(self, tmp_path):

@@ -284,8 +284,8 @@ describe('useGatewayBoot primary request recovery', () => {
 
     act(() => {
       FakeWebSocket.instances[0].drop()
-      inFlightA.reject(new Error('Hermes gateway connection closed'))
-      inFlightB.reject(new Error('Hermes gateway connection closed'))
+      inFlightA.reject(new Error('Eva gateway connection closed'))
+      inFlightB.reject(new Error('Eva gateway connection closed'))
     })
     await flushAsync()
 

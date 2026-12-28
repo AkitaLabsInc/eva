@@ -717,7 +717,7 @@ test('a settled preflight is not paid again by later starts in the same app run 
   await boot() // owed (offline): the next start retries
   await boot() // settles
   await boot() // a reconnect re-running the boot: no second preflight
-  await boot(true) // a gateway that outlived `hermes update` is restarted
+  await boot(true) // a gateway that outlived `eva update` is restarted
 
   expect(order).toEqual([
     'before', 'preflight:2', 'after', 'ensure',

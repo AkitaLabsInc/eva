@@ -1,4 +1,4 @@
-"""Real-profile local browsing: snapshot the user's default Chromium profile into a Hermes-owned copy and
+"""Real-profile local browsing: snapshot the user's default Chromium profile into a Eva-owned copy and
 launch the user's REAL browser binary on it through the launcher.
 
 The real binary (not the packaged Chromium, and never ``--password-store=basic``/``--use-mock-keychain``)
@@ -112,7 +112,7 @@ def _snapshot_error(err: str) -> str:
     from hermes_cli.browser_connect import _PROFILE_LOCKED_PREFIX
     if err and err.startswith(_PROFILE_LOCKED_PREFIX):
         return (err[len(_PROFILE_LOCKED_PREFIX):] + " To close it (only after the user approves — it "
-                "quits their browser and loses unsaved tabs), run: `hermes browser close-profile`; the next "
+                "quits their browser and loses unsaved tabs), run: `eva browser close-profile`; the next "
                 "browser session then uses the profile.")
     return f"{_RP}{err}"
 
@@ -211,7 +211,7 @@ def _purged_copy_error(browser_name: str, copy_dir: str, copied: int, live: int)
 
 def _drop_stale_snapshots(browser_name: str, source: str, choice: RealProfileChoice) -> None:
     """Delete the copied logins of browsers/profiles no longer chosen. Never under a live browser: another
-    Hermes process may still drive one, and its copy goes on a later launch instead. Never raises: the browser
+    Eva process may still drive one, and its copy goes on a later launch instead. Never raises: the browser
     just launched is good, whatever is left behind. Nor when ``choice`` is no longer what config.yaml says: the
     copies left over may be the ones now chosen."""
     from browser.launcher import unused_profile
@@ -256,7 +256,7 @@ def running_real_profile(choice: RealProfileChoice) -> Optional[tuple[str, str]]
 
 
 def superseded_copy_endpoints() -> set[str]:
-    """``host:port`` of browsers still running on copies of profiles this process does not use now (another Hermes
+    """``host:port`` of browsers still running on copies of profiles this process does not use now (another Eva
     process keeps one alive): a harness daemon left on one refuses every call for the browser now chosen."""
     from browser.launcher import _read_devtools_file
     from hermes_cli.browser_connect import (
@@ -320,9 +320,9 @@ def _launch(browser_name: str, source: str) -> tuple[Optional[str], Optional[str
     except OSError as exc:
         terminate_real_profile_browser()
         return None, f"{_RP}{_unknown_copy_error(exc)}"
-    if holds != source:  # attached to the one dir an older Hermes keeps, now another profile's
+    if holds != source:  # attached to the one dir an older Eva keeps, now another profile's
         terminate_real_profile_browser()
-        return None, f"{_RP}another Hermes process is using the copy in {copy_dir} for a different profile. Retry."
+        return None, f"{_RP}another Eva process is using the copy in {copy_dir} for a different profile. Retry."
     logger.info("real-profile browser ready for %s at %s (%s)", browser_name, launched.http_url, launched.user_data_dir)
     return launched.cdp_url, None
 
@@ -351,7 +351,7 @@ def real_profile_cdp() -> tuple[Optional[str], Optional[str]]:
     lock = _home_lock()
     if not lock.acquire(timeout=_LOCK_TIMEOUT_S):
         return None, (_RP + "the real-profile browser is already being prepared by another call that has not "
-                      "finished. Retry after that call completes, or restart Hermes if it was abandoned.")
+                      "finished. Retry after that call completes, or restart Eva if it was abandoned.")
     try:
         from browser.launcher import get_browser
         # Switch and choice from one read: a file emptied since the check above would name the default profile.

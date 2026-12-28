@@ -1,7 +1,7 @@
-"""Whether a shell command starts, relaunches or updates a Hermes server.
+"""Whether a shell command starts, relaunches or updates an Eva server.
 
 Nothing is parsed here. ``cron.lifecycle_guard`` splits the shell text and finds the program each
-segment runs; ``_hermes_holder_subcommand`` and ``looks_like_gateway_command_line`` identify Hermes.
+segment runs; ``_hermes_holder_subcommand`` and ``looks_like_gateway_command_line`` identify Eva.
 """
 
 import logging
@@ -25,8 +25,8 @@ _MULTIPLEXERS = frozenset({"tmux", "screen"})
 
 
 def starts_hermes_server(command: str) -> bool:
-    """True when *command* itself runs a Hermes server command, by any name Hermes gives it. Text
-    that only mentions one (``rg 'hermes gateway'``) does not count, and scripts are not opened.
+    """True when *command* itself runs an Eva server command, by any name Eva gives it. Text
+    that only mentions one (``rg 'eva gateway'``) does not count, and scripts are not opened.
     Never raises: a command this cannot read is an ordinary command."""
     try:
         return lifecycle_scan_root_within_budget(command) and _runs_server(command, 0)

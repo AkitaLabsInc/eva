@@ -1,4 +1,4 @@
-"""Gateway restart/drain, Hermes update and background-action status dashboard routes.
+"""Gateway restart/drain, Eva update and background-action status dashboard routes.
 
 Extracted from ``hermes_cli.web_server``; helpers/state that tests monkeypatch on
 ``web_server`` stay there and are late-bound (cycle-safe).
@@ -72,7 +72,7 @@ _ACTION_LOG_TAIL_MAX_CHUNK_BYTES = 64 * 1024
 _UPDATE_ACTION_COMPLETED_RE = re.compile(r"^=== hermes-update completed ([0-9a-f]{32}) ===$")
 _UPDATE_ACTION_STARTED_RE = re.compile(r"^=== hermes-update started .* ([0-9a-f]{32}) ===$")
 
-_MANAGED_EXTERNALLY_MESSAGE = "Hermes updates are managed outside this dashboard in containerized environments."
+_MANAGED_EXTERNALLY_MESSAGE = "Eva updates are managed outside this dashboard in containerized environments."
 
 # Per-kind dashboard error codes the UI keys on, by admission-refusal code.
 _UPDATE_REFUSAL_ERROR_CODES = {
@@ -176,7 +176,7 @@ def _persisted_action_id(log_dir: Path, name: str) -> Optional[str]:
 
 @router.post("/api/gateway/restart")
 async def restart_gateway(profile: Optional[str] = None):
-    """Kick off a ``hermes gateway restart --interrupt`` in the background: the user-commanded force
+    """Kick off a ``eva gateway restart --interrupt`` in the background: the user-commanded force
     path that supersedes a drain (D6, 19b26244046), so live sessions do not refuse it."""
     with http_failure("Failed to spawn gateway restart", 500, "Failed to restart gateway"):
         proc, _reused = _spawn_gateway_restart(profile, interrupt=True)
@@ -193,7 +193,7 @@ async def gateway_migrate_plan():
 
 @router.post("/api/gateway/migrate")
 async def gateway_migrate():
-    """Run ``hermes gateway migrate --multiplex --yes`` detached; the CLI re-runs the preflight and
+    """Run ``eva gateway migrate --multiplex --yes`` detached; the CLI re-runs the preflight and
     refuses (exit 1 into the action log) when blocked, so the UI should gate on the plan first."""
     from hermes_cli.web_server_gateway import _spawn_hermes_action
     with http_failure("Failed to spawn gateway migrate", 500, "Failed to start gateway migration"):
@@ -201,7 +201,7 @@ async def gateway_migrate():
     return {"ok": True, "pid": proc.pid, "name": "gateway-migrate"}
 
 
-# ``hermes gateway migrate --backends`` (old dashboard/serve -> the gateway's Webapp): same gate as above.
+# ``eva gateway migrate --backends`` (old dashboard/serve -> the gateway's Webapp): same gate as above.
 from hermes_cli.web_routers import backend_migration as _backend_migration
 
 router.include_router(_backend_migration.router)
@@ -260,7 +260,7 @@ def _update_refused(error: str, message: str, update_command: str) -> dict[str, 
 
 @status_router.get("/api/hermes/update/active-work")
 async def get_update_active_work():
-    """Active work units that would hold an in-place ``hermes update`` pause."""
+    """Active work units that would hold an in-place ``eva update`` pause."""
     from hermes_cli.web_routers.update_wait import collect_update_active_work
 
     active_work = await asyncio.to_thread(collect_update_active_work)
@@ -310,7 +310,7 @@ def _finalize_observed_update_exit(action_id: str, log_path: Path, tail_lines: O
 
 @router.post("/api/hermes/update")
 async def update_hermes(request: Request):
-    """Kick off ``hermes update`` or escalate an already-waiting update when ``escalate: true``."""
+    """Kick off ``eva update`` or escalate an already-waiting update when ``escalate: true``."""
     body = await _read_json_dict(request)
     force = body.get("force") is True
     escalate = body.get("escalate") is True
@@ -378,7 +378,7 @@ async def update_hermes(request: Request):
                     )
             action_id = secrets.token_hex(16)
             subcommand = ["update", "--force"] if force else ["update"]
-            with http_failure("Failed to spawn hermes update", 500, "Failed to start update"):
+            with http_failure("Failed to spawn eva update", 500, "Failed to start update"):
                 proc = _spawn_hermes_action(subcommand, "hermes-update", env_overrides={"HERMES_ACTION_ID": action_id})
             payload: dict[str, Any] = {"ok": True, "pid": proc.pid, "name": "hermes-update", "action_id": action_id}
             if force:
@@ -402,7 +402,7 @@ async def update_hermes(request: Request):
 
 @router.post("/api/hermes/update/cancel")
 async def cancel_hermes_update(request: Request):
-    """Cancel an in-flight ``hermes update`` through the atomic pre-commit cancel gate."""
+    """Cancel an in-flight ``eva update`` through the atomic pre-commit cancel gate."""
     from hermes_cli.update_cancel_gate import CancelGateError, clear_gate, record_cancelled_action
     from hermes_cli.web_routers.update_wait import append_cancel_log, claim_action_cancel
 
@@ -455,7 +455,7 @@ async def cancel_hermes_update(request: Request):
 
 _NON_APPLYABLE_MESSAGES = {
     "docker": format_docker_update_message,
-    "apt": lambda: "Hermes is managed by Termux APT; run `pkg upgrade hermes-agent`.",
+    "apt": lambda: "Eva is managed by Termux APT; run `pkg upgrade hermes-agent`.",
 }
 
 
@@ -594,7 +594,7 @@ async def _build_update_check_payload(*, force: bool, profile: Optional[str]) ->
 
 @router.get("/api/hermes/update/check")
 async def check_hermes_update(force: bool = False, profile: Optional[str] = None):
-    """Report whether a Hermes update is available, without applying it.
+    """Report whether an Eva update is available, without applying it.
 
     Returns install_method ('apt'|'git'|'docker'|'nix'|'nixos'|'unknown'),
     current_version, behind (commits behind, 0 = up to date, -1 = unknown count,
@@ -777,7 +777,7 @@ async def get_action_status(name: str, lines: int = 200, action_id: Optional[str
     action_log_tail: list[str] = tail
     update_receipt_summary = action_receipt_summary = None
     if name == "hermes-update":
-        # ``hermes update`` mirrors to the ROOT home's update.log (main_dashboard), never this
+        # ``eva update`` mirrors to the ROOT home's update.log (main_dashboard), never this
         # dashboard's profile home: read it where it is written.
         from hermes_cli.logs import log_file_path
 
@@ -911,11 +911,11 @@ def _read_latest_receipt() -> Optional[dict[str, Any]]:
 
 def _latest_update_receipt_summary(action_id: Optional[str] = None) -> Optional[dict[str, Any]]:
     """Compact summary of dashboard action ``action_id``'s receipt when one exists, else of the
-    latest receipt (written by EVERY ``hermes update`` run, incl. refused/failed), or None; never
+    latest receipt (written by EVERY ``eva update`` run, incl. refused/failed), or None; never
     raises. Steps/skips stay in the full endpoint. ``action_id`` names the writer so a client
     never credits another action's run.
 
-    Phase-1 bullet 3 (#91277): the receipt (written by EVERY ``hermes update`` run since #91283, including
+    Phase-1 bullet 3 (#91277): the receipt (written by EVERY ``eva update`` run since #91283, including
     refused and failed ones, with a ``latest.json`` pointer) is the durable success signal the Desktop and
     dashboard should read instead of inferring outcomes from liveness probes across the update's stop/start
     gap (#81193, #87359).
@@ -955,5 +955,5 @@ async def get_update_receipt():
     """
     receipt = _read_latest_receipt()
     if not receipt:
-        raise HTTPException(status_code=404, detail="No update receipt found (no `hermes update` run recorded).")
+        raise HTTPException(status_code=404, detail="No update receipt found (no `eva update` run recorded).")
     return {"receipt": receipt, "summary": _latest_update_receipt_summary()}

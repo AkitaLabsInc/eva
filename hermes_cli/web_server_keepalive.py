@@ -366,7 +366,7 @@ def _make_drain_guard_protocol(base: type) -> type:
 
 
 def listener_ws_protocol(ws_ping: tuple[Optional[float], Optional[float]]) -> Any:
-    """The ``uvicorn.Config(ws=...)`` value for every Hermes listener: the transport the keepalive
+    """The ``uvicorn.Config(ws=...)`` value for every Eva listener: the transport the keepalive
     policy picks (``strike_keepalive_protocol``), with the drain guard on top. ``"auto"`` only when
     this uvicorn has no WebSocket transport at all.
     """

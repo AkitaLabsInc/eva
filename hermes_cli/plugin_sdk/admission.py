@@ -203,7 +203,7 @@ def _sdk_dependencies(root: Path) -> Iterator[str]:
         if rel in files:
             yield f"{rel.as_posix()}:{line} {target}: only public hermes_sdk imports are allowed"
     for site in private_attributes(list(files.items())):
-        yield f"private Hermes attribute: {site}"
+        yield f"private Eva attribute: {site}"
 
 
 def declares_sdk(plugin_dir: Path) -> bool:

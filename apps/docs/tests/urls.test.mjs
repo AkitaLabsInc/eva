@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { localizedHref, publicHref, canonicalUrl, splitLocalePath } from '../src/lib/urls.ts';
+import { SITE_URL, localizedHref, publicHref, canonicalUrl, splitLocalePath } from '../src/lib/urls.ts';
 
 test('framework links include the docs mount and one locale', () => {
   assert.equal(localizedHref('/getting-started/quickstart', 'en'), '/docs/getting-started/quickstart');
@@ -13,12 +13,12 @@ test('public files and canonical URLs carry exactly one docs mount', () => {
   assert.equal(publicHref('/api/model-catalog.json'), '/docs/api/model-catalog.json');
   assert.equal(publicHref('/docs/api/model-catalog.json'), '/docs/api/model-catalog.json');
   assert.equal(publicHref('/'), '/docs/');
-  assert.equal(canonicalUrl('/zh-Hans/user-guide/cli'), 'https://hermesagent.com/docs/zh-Hans/user-guide/cli');
-  assert.equal(canonicalUrl('/docs/zh-Hans/user-guide/cli/'), 'https://hermesagent.com/docs/zh-Hans/user-guide/cli');
+  assert.equal(canonicalUrl('/zh-Hans/user-guide/cli'), `${SITE_URL}/docs/zh-Hans/user-guide/cli`);
+  assert.equal(canonicalUrl('/docs/zh-Hans/user-guide/cli/'), `${SITE_URL}/docs/zh-Hans/user-guide/cli`);
   // Production serves the slashless form; /x/ answers 308 -> /x at the edge.
-  assert.equal(canonicalUrl('/'), 'https://hermesagent.com/docs');
-  assert.equal(canonicalUrl('/zh-Hans'), 'https://hermesagent.com/docs/zh-Hans');
-  assert.equal(canonicalUrl('/plugins?view=all#install'), 'https://hermesagent.com/docs/plugins?view=all#install');
+  assert.equal(canonicalUrl('/'), `${SITE_URL}/docs`);
+  assert.equal(canonicalUrl('/zh-Hans'), `${SITE_URL}/docs/zh-Hans`);
+  assert.equal(canonicalUrl('/plugins?view=all#install'), `${SITE_URL}/docs/plugins?view=all#install`);
 });
 
 test('outside URLs and document-local fragments are not localized', () => {

@@ -209,6 +209,6 @@ def load_completed_results(prefix: str = "") -> dict:
     if withheld:
         # Withheld, not dropped: without proof of the parent the receipts stay on disk for the next read.
         logger.warning("Could not verify access to %d retained process result(s) (%s): %s. Retry once the config "
-                       "backend and session store answer; if state.db is missing or corrupt, run `hermes doctor`.",
+                       "backend and session store answer; if state.db is missing or corrupt, run `eva doctor`.",
                        len(withheld), failure, ", ".join(withheld))
     return results

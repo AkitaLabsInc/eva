@@ -48,7 +48,7 @@ the feature.
 The location can be relocated with the `HERMES_MANAGED_DIR` environment variable
 (for containers or non-`/etc` deployments). This is a deployment/bootstrap path
 knob — like `HERMES_HOME` — set by the same administrator who owns the managed
-files. Hermes ignores the variable (in any letter case) in every `.env`, secret
+files. Eva ignores the variable (in any letter case) in every `.env`, secret
 source and top-level `config.yaml` key, and logs a warning when it skips one: set
 it in the launch environment (service unit `Environment=`, container image), not
 in `~/.hermes/.env`. On NixOS, `services.hermes-agent.environment` is written to
@@ -69,12 +69,12 @@ on macOS.
 export HERMES_MANAGED_DIR=/opt/org/hermes-policy
 ```
 
-On native Windows, Hermes does not probe a default directory. There `/etc/hermes`
+On native Windows, Eva does not probe a default directory. There `/etc/hermes`
 is rooted but has no drive, so it would resolve to `\etc\hermes` on the current
 drive (for example `C:\etc\hermes`), a folder that a standard account can
 ordinarily create under the usual root-folder permissions. Set
 `HERMES_MANAGED_DIR` to an absolute path in the environment of the
-administrator-controlled launcher or service that starts Hermes, pointing at a
+administrator-controlled launcher or service that starts Eva, pointing at a
 folder where only administrators can create, change or replace the folder, its
 files and its parent folders. Check that folder's permissions instead of relying
 on inherited defaults: on a typical install, folders created under
@@ -90,7 +90,7 @@ name takes precedence when Windows builds that user's environment.
 A user who can set `HERMES_MANAGED_DIR` can repoint managed scope at a directory
 they control, defeating it. In a real deployment this variable should be fixed
 by the administrator (e.g. baked into the service unit / container image), not
-left user-settable. `hermes doctor` reports the *resolved* managed directory so
+left user-settable. `eva doctor` reports the *resolved* managed directory so
 a redirect is visible.
 :::
 
@@ -125,24 +125,24 @@ to the specific keys the managed layer specifies.
 When the managed `config.yaml` pins a non-empty `terminal.backend`, an agent
 `.env` or `.op.env` that exists but cannot be read (a sandbox launcher withholds
 them and passes the keys as environment) loads as absent with a warning; without
-that pin the read error still stops Hermes.
+that pin the read error still stops Eva.
 
 ## Seeing what's managed
 
 ```bash
-hermes config        # shows a header naming the managed source + the pinned keys
-hermes doctor        # reports the resolved managed dir + pinned key counts
+eva config        # shows a header naming the managed source + the pinned keys
+eva doctor        # reports the resolved managed dir + pinned key counts
 ```
 
-If you try to change a managed value, Hermes refuses and names the source:
+If you try to change a managed value, Eva refuses and names the source:
 
 ```bash
-$ hermes config set model.default my/model
+$ eva config set model.default my/model
 Cannot set 'model.default': it is managed by your administrator
 (/etc/hermes/config.yaml) and cannot be changed.
 ```
 
-The same applies to managed secrets — `hermes config set` / setup will not write
+The same applies to managed secrets — `eva config set` / setup will not write
 a user value for an env key pinned by the managed `.env`.
 
 ## Setting up a managed scope (administrators)
@@ -167,14 +167,14 @@ sudo chmod 0755 /etc/hermes
 sudo chmod 0644 /etc/hermes/config.yaml /etc/hermes/.env
 ```
 
-Changes take effect on the next Hermes start (a malformed managed file is logged
+Changes take effect on the next Eva start (a malformed managed file is logged
 loudly and ignored — it never blocks startup, but the admin should check
-`hermes doctor` to confirm the policy is being applied).
+`eva doctor` to confirm the policy is being applied).
 
 ## Security model and limitations (v1)
 
 - **Enforcement is filesystem permissions only.** If a user has write access to
-  the managed directory (or runs Hermes as `root`), managed scope is advisory.
+  the managed directory (or runs Eva as `root`), managed scope is advisory.
 - **The managed `.env` is world-readable** (`0644`), so any local user can read
   secrets pushed through it. Use it for shared, non-sensitive values (an org API
   base URL, feature defaults) rather than high-sensitivity secrets.

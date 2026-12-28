@@ -647,7 +647,7 @@ def rollback_entry(entry_id: str) -> tuple[bool, str]:
     # Only the committed rollback delta includes files that were absent at
     # safety capture and must be removed again. Retention can trim either ID.
     if undo_id and get_entry(undo_id):
-        undo = f"Undo this rollback: hermes {profile_cli_selector()}curator rollback {undo_id}"
+        undo = f"Undo this rollback: eva {profile_cli_selector()}curator rollback {undo_id}"
     elif get_entry(safety_id):
         undo = (f"No complete undo entry was retained. Safety entry {safety_id} can restore previously "
                 "existing files but cannot remove files brought back by this rollback.")

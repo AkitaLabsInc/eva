@@ -94,7 +94,7 @@ def test_clean_official_source_full_migration_preserves_data_and_local_bin_path(
     )
 
     # Electron userData must survive untouched.
-    userdata = fake_home / ".config" / "Hermes"
+    userdata = fake_home / ".config" / "Eva"
     userdata.mkdir(parents=True)
     (userdata / "connections.json").write_text('{"keep": true}\n', encoding="utf-8")
 
@@ -472,7 +472,7 @@ def test_cli_migrate_from_source_bypasses_bundled_steward_refusal(
     assert data["can_delete_checkout"] is True
     assert Path(data["source_root"]).resolve() == source_root.resolve()
 
-    # Now exercise `hermes uninstall --migrate-from-source <path> --yes --json` via hermes_cli.main
+    # Now exercise `eva uninstall --migrate-from-source <path> --yes --json` via hermes_cli.main
     # even while the active runtime is a sealed bundled install (where plain `uninstall` refuses).
     from hermes_cli import uninstall as uninstall_mod
 
@@ -873,7 +873,7 @@ def test_macos_unidentified_hermes_app_is_never_deleted(
     user_apps.mkdir()
     unrelated_app = user_apps / "Hermes.app"
     (unrelated_app / "Contents" / "MacOS").mkdir(parents=True)
-    (unrelated_app / "Contents" / "MacOS" / "Hermes").write_text("#!/bin/sh\n", encoding="utf-8")
+    (unrelated_app / "Contents" / "MacOS" / "Eva").write_text("#!/bin/sh\n", encoding="utf-8")
 
     leftovers = launchers_mod.find_source_gui_leftovers(
         source_root,

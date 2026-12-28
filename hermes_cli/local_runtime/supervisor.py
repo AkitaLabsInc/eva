@@ -44,7 +44,7 @@ _DEFAULT_PORT = 18434
 
 
 def state_path() -> Path:
-    """Endpoint state for other Hermes processes (provider resolution routes llamacpp-alias
+    """Endpoint state for other Eva processes (provider resolution routes llamacpp-alias
     requests at the managed server from this)."""
     return runtimes_root() / "server.json"
 

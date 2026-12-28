@@ -1,7 +1,7 @@
 """A child spawned FOR a served profile carries that profile's env, never the launch profile's.
 
 Under ``gateway.multiplex_profiles`` one process serves several profiles and ``os.environ`` holds the
-LAUNCH profile's ``.env``. Every ``hermes -p X`` / helper child (slash worker, relay delivery, A2A
+LAUNCH profile's ``.env``. Every ``eva -p X`` / helper child (slash worker, relay delivery, A2A
 forward, ``key_cmd`` helper, browser driver) must start from X's env: X's home pinned, X's own
 secrets, and none of the launch profile's residue. The same build reaches every site through
 ``served_profile_child_env``; the slash worker is spawned through its production class here.
@@ -190,7 +190,7 @@ def test_a_dashboard_chat_for_another_profile_starts_with_none_of_the_launch_pro
         (home / "home").mkdir(exist_ok=True)
         (home / "config.yaml").write_text("terminal:\n  home_mode: profile\n", encoding="utf-8")
     launch_scratch = str(get_scratch_dir(a))
-    for name in ("TMPDIR", "HERMES_SCRATCH_DIR"):  # what Hermes exports for the launch home
+    for name in ("TMPDIR", "HERMES_SCRATCH_DIR"):  # what Eva exports for the launch home
         monkeypatch.setenv(name, launch_scratch)
     for name in ("TMP", "TEMP"):
         monkeypatch.delenv(name, raising=False)

@@ -25,8 +25,8 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-OWED_MESSAGE = ("Plugins' Python packages were not rebuilt after the app update (%s). Run `hermes pm install`, "
-                "then restart Hermes.")
+OWED_MESSAGE = ("Plugins' Python packages were not rebuilt after the app update (%s). Run `eva pm install`, "
+                "then restart Eva.")
 _RETRY_SECONDS = 3600.0
 _RETRY_MAX_SECONDS = 7 * 24 * 3600.0
 
@@ -133,7 +133,7 @@ def rebuild() -> dict:
             return {"ok": True, "skipped": "backoff", "error": record.get("error")}
         if not pm.venv_is_current():
             try:
-                # Not explicit: a deliberate `hermes pm install` holding PM's lock is waited for a bounded time,
+                # Not explicit: a deliberate `eva pm install` holding PM's lock is waited for a bounded time,
                 # never indefinitely; that refusal is a failure like any other and stays owed.
                 pm.sync_venv(explicit=False)
             except Exception as exc:  # health: allow BLE001 -- a detached child records and reports, never raises
@@ -143,7 +143,7 @@ def rebuild() -> dict:
         _write_record(state="done")
     finally:
         os.close(fd)
-    logger.info("Rebuilt plugins' Python packages for this app version; restart Hermes to load them.")
+    logger.info("Rebuilt plugins' Python packages for this app version; restart Eva to load them.")
     _reclaim_previous_installs()
     return {"ok": True}
 

@@ -64,7 +64,7 @@ def test_missing_engine_needs_install_not_a_retry(llamacpp_home, monkeypatch):
     exc = _resolution_error()
     assert readiness_failure(exc)["error_code"] == "local_runtime_unavailable"
     assert not exc.retryable
-    assert "Install runtime" in str(exc) and "hermes model" in str(exc)
+    assert "Install runtime" in str(exc) and "eva model" in str(exc)
 
 
 @pytest.fixture
@@ -138,6 +138,6 @@ def test_chat_text_suggests_retry_only_while_the_server_can_come_up(llamacpp_hom
 
     assert ("/retry" in hint) is enabled
     if not enabled:
-        assert "hermes model" in hint and "/model" in hint
+        assert "eva model" in hint and "/model" in hint
         # Surface-neutral: the backend sentence names the terminal path too, not only the Desktop app.
-        assert "hermes model" in str(exc)
+        assert "eva model" in str(exc)

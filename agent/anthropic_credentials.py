@@ -1,9 +1,9 @@
 """Anthropic credential sources, OAuth flows, and token resolution.
 
 ``resolve_anthropic_token()`` order: ``ANTHROPIC_TOKEN`` / ``CLAUDE_CODE_OAUTH_TOKEN``,
-``ANTHROPIC_API_KEY``, Hermes-owned OAuth grants in the ``auth.json`` credential
+``ANTHROPIC_API_KEY``, Eva-owned OAuth grants in the ``auth.json`` credential
 pool, then ``~/.claude/.credentials.json`` / macOS Keychain as a borrowed fallback.
-``~/.hermes/.anthropic_oauth.json`` (Hermes PKCE) and
+``~/.hermes/.anthropic_oauth.json`` (Eva PKCE) and
 the Claude Code file are *singletons*: ``credential_pool._seed_from_singletons()``
 re-reads them on every ``load_pool()``, so a failed write here is a failed refresh
 (``CredentialPersistError``), not a cache miss.
@@ -230,7 +230,7 @@ def capture_claude_code_refusal():
 
 
 class KeychainUnreadableError(RuntimeError):
-    """The ``Claude Code-credentials`` Keychain item exists (or may exist) but Hermes could not read it, so it
+    """The ``Claude Code-credentials`` Keychain item exists (or may exist) but Eva could not read it, so it
     cannot tell whether a refresh would spend the token Claude Code signs in with."""
 
 
@@ -271,7 +271,7 @@ _SPENT_ROTATION_FINGERPRINTS: OrderedDict[str, None] = OrderedDict()
 _SPENT_ROTATION_MAX_TRACKED = 64
 _SPENT_ROTATION_SIDECAR_COMMENT = (
     "Non-secret one-way fingerprints of Anthropic OAuth credentials whose rotation was "
-    "consumed server-side but never durably committed. Written by Hermes so sibling "
+    "consumed server-side but never durably committed. Written by Eva so sibling "
     "processes sharing this credential source fail closed instead of replaying a spent "
     "single-use refresh token."
 )
@@ -677,7 +677,7 @@ def _refresh_oauth_token(creds: dict[str, Any]) -> Optional[str]:
             # Another process may have spent this token and lost the commit; its sidecar verdict is authoritative.
             if is_rotation_consumed_uncommitted(refresh_token, source_path=cred_path):
                 logger.debug("Refresh token was already consumed by an uncommitted rotation "
-                             "- refusing to replay it; run 'hermes auth add anthropic'")
+                             "- refusing to replay it; run 'eva auth add anthropic'")
                 return None
             fingerprint = hashlib.sha256(refresh_token.encode("utf-8")).hexdigest()[:32]
             if fingerprint in _DEAD_REFRESH_TOKEN_FINGERPRINTS:
@@ -700,8 +700,8 @@ def _refresh_oauth_token(creds: dict[str, Any]) -> Optional[str]:
                 if is_terminal_anthropic_refresh_error(e):
                     _DEAD_REFRESH_TOKEN_FINGERPRINTS.add(fingerprint)
                     logger.warning(
-                        "Claude Code OAuth refresh token is terminally invalid (%s); Hermes cannot use this "
-                        "login. Run 'hermes auth add anthropic' to give Hermes its own login.", e)
+                        "Claude Code OAuth refresh token is terminally invalid (%s); Eva cannot use this "
+                        "login. Run 'eva auth add anthropic' to give Eva its own login.", e)
                 else:
                     logger.debug("Failed to refresh Claude Code token: %s", e)
                 return None
@@ -716,7 +716,7 @@ def _refresh_oauth_token(creds: dict[str, Any]) -> Optional[str]:
                 logger.error(
                     "Anthropic OAuth refresh rotated the single-use token but could not "
                     "commit it to %s (%s) — treating the refresh as failed; "
-                    "run 'hermes auth add anthropic' to give Hermes its own login",
+                    "run 'eva auth add anthropic' to give Eva its own login",
                     getattr(e, "path", cred_path), e,
                 )
                 mark_rotation_consumed_uncommitted(
@@ -841,8 +841,8 @@ def _check_claude_code_keychain_refresh(refresh_token: str) -> None:
 
     Checked BEFORE the refresh POST (#123184): the item holds *refresh_token* but is too big for one
     ``security -i`` update line, or the item exists but cannot be read while *refresh_token* is Claude Code's
-    login (it may sit in that item too; Hermes's own login never does). Refusing keeps Claude Code's login
-    whole; Hermes adopts the token once Claude Code rotates it itself."""
+    login (it may sit in that item too; Eva's own login never does). Refusing keeps Claude Code's login
+    whole; Eva adopts the token once Claude Code rotates it itself."""
     try:
         item = _keychain_item_holding(refresh_token)
     except KeychainUnreadableError as e:
@@ -850,14 +850,14 @@ def _check_claude_code_keychain_refresh(refresh_token: str) -> None:
             return
         logger.warning(
             "Not refreshing the Claude Code login: its macOS Keychain item could not be read (%s), so a refresh "
-            "might sign Claude Code out. Run 'hermes auth add anthropic' to give Hermes its own login.", e)
+            "might sign Claude Code out. Run 'eva auth add anthropic' to give Eva its own login.", e)
         raise ValueError("Claude Code Keychain item cannot take the rotated token; refresh refused") from e
     if item is None or _keychain_line_length(*item) + _KEYCHAIN_ROTATION_HEADROOM <= _SECURITY_I_LINE_LIMIT:
         return
     logger.warning(
         "Not refreshing the Claude Code login: its macOS Keychain item is too large to update safely "
         "(security -i line limit %d bytes), and refreshing without updating it would sign Claude Code out. "
-        "Renew it in Claude Code and retry, or run 'hermes auth add anthropic' for a separate login.",
+        "Renew it in Claude Code and retry, or run 'eva auth add anthropic' for a separate login.",
         _SECURITY_I_LINE_LIMIT)
     raise ClaudeCodeKeychainTooLarge(item[0], item[1]["claudeAiOauth"])
 
@@ -878,7 +878,7 @@ def _mirror_claude_code_credentials_to_keychain(
     access_token: str, refresh_token: str, expires_at_ms: int, *, spent_refresh_token: str,
     scopes: Optional[list] = None,
 ) -> None:
-    """After a Hermes refresh, write the rotated pair into the Claude Code Keychain item too (#98334).
+    """After an Eva refresh, write the rotated pair into the Claude Code Keychain item too (#98334).
 
     Claude Code on macOS reads the login Keychain first. Refresh tokens are single-use, so a refresh
     that only updates the file leaves the Keychain holding a spent token and Claude Code logs itself
@@ -938,12 +938,12 @@ def _resolve_claude_code_token_from_credentials(creds: Optional[dict[str, Any]] 
     logger.debug("Claude Code credentials expired — attempting refresh")
     refreshed = _refresh_oauth_token(creds)
     if not refreshed:
-        logger.debug("Token refresh failed — run 'hermes auth add anthropic' to give Hermes its own login")
+        logger.debug("Token refresh failed — run 'eva auth add anthropic' to give Eva its own login")
     return refreshed or None
 
 
 def _prefer_refreshable_claude_code_token(env_token: str, creds: Optional[dict[str, Any]], claude_token) -> Optional[str]:
-    """Prefer refreshable Claude Code creds over a static env OAuth token: Hermes historically persisted setup tokens
+    """Prefer refreshable Claude Code creds over a static env OAuth token: Eva historically persisted setup tokens
     into ANTHROPIC_TOKEN, and that static token would otherwise win before the refreshable file is inspected."""
     if not (env_token and _is_oauth_token(env_token) and isinstance(creds, dict) and creds.get("refreshToken")):
         return None
@@ -956,7 +956,7 @@ def _prefer_refreshable_claude_code_token(env_token: str, creds: Optional[dict[s
 
 def _resolve_anthropic_pool_token(*, skip_borrowed: bool = False) -> Optional[str]:
     """First available Anthropic OAuth token from credential_pool, read-only: enumerates with ``clear_expired=False,
-    refresh=False`` (never ``select()``) so diagnostic call sites (account_usage, ``hermes models``) never mutate
+    refresh=False`` (never ``select()``) so diagnostic call sites (account_usage, ``eva models``) never mutate
     auth.json or hit the network; refresh-on-expiry belongs to the API call path's pool recovery."""
     try:
         from agent.credential_pool import load_pool
@@ -1075,7 +1075,7 @@ def run_oauth_setup_token() -> Optional[str]:
     return _first_env("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_TOKEN") or None
 
 
-# ── Hermes-native PKCE OAuth flow (~/.hermes/.anthropic_oauth.json); mirrors Claude Code / pi-ai / OpenCode ──
+# ── Eva-native PKCE OAuth flow (~/.hermes/.anthropic_oauth.json); mirrors Claude Code / pi-ai / OpenCode ──
 
 
 def _get_hermes_oauth_file() -> Path:
@@ -1101,7 +1101,7 @@ def _generate_pkce() -> tuple:
 
 
 def run_hermes_oauth_login_pure() -> Optional[dict[str, Any]]:
-    """Run Hermes-native OAuth PKCE flow and return credential state."""
+    """Run Eva-native OAuth PKCE flow and return credential state."""
     import webbrowser
     from urllib.parse import urlencode
     verifier, challenge = _generate_pkce()
@@ -1112,7 +1112,7 @@ def run_hermes_oauth_login_pure() -> Optional[dict[str, Any]]:
     }
     auth_url = f"https://claude.ai/oauth/authorize?{urlencode(params)}"
     print("\n".join([
-        "", "Authorize Hermes with your Claude Pro/Max subscription.", "",
+        "", "Authorize Eva with your Claude Pro/Max subscription.", "",
         "╭─ Claude Pro/Max Authorization ────────────────────╮",
         "│                                                   │",
         "│  Open this link in your browser:                  │",
@@ -1156,8 +1156,8 @@ def run_hermes_oauth_login_pure() -> Optional[dict[str, Any]]:
 
 
 def read_hermes_oauth_credentials() -> Optional[dict[str, Any]]:
-    """Read Hermes-managed OAuth credentials from ~/.hermes/.anthropic_oauth.json."""
-    data = _load_json_if_exists(_get_hermes_oauth_file(), "Hermes OAuth credentials")
+    """Read Eva-managed OAuth credentials from ~/.hermes/.anthropic_oauth.json."""
+    data = _load_json_if_exists(_get_hermes_oauth_file(), "Eva OAuth credentials")
     return data if data is not None and data.get("accessToken") else None
 
 
@@ -1171,5 +1171,5 @@ def _write_hermes_oauth_credentials(
     _commit_private_json(
         target if target is not None else _get_hermes_oauth_file(),
         {"accessToken": access_token, "refreshToken": refresh_token, "expiresAt": expires_at_ms},
-        "Hermes OAuth credentials",
+        "Eva OAuth credentials",
     )

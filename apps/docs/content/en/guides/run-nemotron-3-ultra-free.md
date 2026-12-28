@@ -1,12 +1,12 @@
 ---
 sidebar_position: 0
-title: "Run Nemotron 3 Ultra in Hermes Agent"
-description: "Use NVIDIA Nemotron 3 Ultra in Hermes Agent through OpenRouter's free variant or NVIDIA Build"
+title: "Run Nemotron 3 Ultra in Eva"
+description: "Use NVIDIA Nemotron 3 Ultra in Eva through OpenRouter's free variant or NVIDIA Build"
 ---
 
-# Run Nemotron 3 Ultra in Hermes Agent
+# Run Nemotron 3 Ultra in Eva
 
-**Nemotron 3 Ultra** is NVIDIA's open frontier model, and Hermes Agent supports it out of the box.
+**Nemotron 3 Ultra** is NVIDIA's open frontier model, and Eva supports it out of the box.
 
 :::note[The Nous Portal free promotion has ended]
 Nemotron 3 Ultra was free on [Nous Portal](https://portal.nousresearch.com) for a limited time (June 4–18, 2026). That offer is over, and the `:free` variant is not part of the Nous Portal model list. Use one of the routes below instead.
@@ -19,25 +19,25 @@ Nemotron 3 Ultra was free on [Nous Portal](https://portal.nousresearch.com) for 
 
 ## Option A — OpenRouter (free variant)
 
-### 1. Install Hermes Agent
+### 1. Install Eva
 
 On macOS/Linux/WSL2/Android, run
 
 ```bash
-curl -fsSL https://hermesagent.com/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/hermes-agent/main/scripts/install.sh | bash
 ```
 
 On Windows, run
 
 ```powershell
-iex (irm https://hermesagent.com/install.ps1)
+iex (irm https://raw.githubusercontent.com/sh4un-dot-com/hermes-agent/main/scripts/install.ps1)
 ```
 
-Prefer to review first? Download [`install.sh`](https://hermesagent.com/install.sh), inspect it, then run it. You can also use the [Desktop App](../user-guide/desktop.md) and pick OpenRouter during its setup.
+Prefer to review first? Download [`install.sh`](https://raw.githubusercontent.com/sh4un-dot-com/hermes-agent/main/scripts/install.sh), inspect it, then run it. You can also use the [Desktop App](../user-guide/desktop.md) and pick OpenRouter during its setup.
 
 ### 2. Add your OpenRouter key
 
-Create a key at [openrouter.ai/keys](https://openrouter.ai/keys), then run `hermes model`, choose **OpenRouter**, and paste the key when prompted. You can also add it to `~/.hermes/.env` yourself:
+Create a key at [openrouter.ai/keys](https://openrouter.ai/keys), then run `eva model`, choose **OpenRouter**, and paste the key when prompted. You can also add it to `~/.hermes/.env` yourself:
 
 ```bash
 OPENROUTER_API_KEY=sk-or-...
@@ -45,7 +45,7 @@ OPENROUTER_API_KEY=sk-or-...
 
 ### 3. Select the free variant
 
-In `hermes model`, pick:
+In `eva model`, pick:
 
 ```
 nvidia/nemotron-3-ultra-550b-a55b:free
@@ -56,7 +56,7 @@ The `:free` suffix selects OpenRouter's no-cost variant; without it you use the 
 ### 4. Start chatting
 
 ```bash
-hermes
+eva
 ```
 
 ## Option B — NVIDIA Build
@@ -70,10 +70,10 @@ NVIDIA_API_KEY=nvapi-...
 Then run:
 
 ```bash
-hermes chat --provider nvidia --model nvidia/nemotron-3-ultra-550b-a55b
+eva chat --provider nvidia --model nvidia/nemotron-3-ultra-550b-a55b
 ```
 
-To make it your default, run `hermes model`, choose **NVIDIA NIM**, and select the model. See [NVIDIA NIM](../integrations/providers.md#nvidia-nim) for local and on-premises NIM endpoints.
+To make it your default, run `eva model`, choose **NVIDIA NIM**, and select the model. See [NVIDIA NIM](../integrations/providers.md#nvidia-nim) for local and on-premises NIM endpoints.
 
 ## Switching to it later
 
@@ -82,11 +82,11 @@ To make it your default, run `hermes model`, choose **NVIDIA NIM**, and select t
 
 ## Troubleshooting
 
-- **Don't see the model in the list?** Check that the matching key (`OPENROUTER_API_KEY` or `NVIDIA_API_KEY`) is set, then run `hermes model` again.
+- **Don't see the model in the list?** Check that the matching key (`OPENROUTER_API_KEY` or `NVIDIA_API_KEY`) is set, then run `eva model` again.
 - **Being billed on OpenRouter?** Re-select the ID ending in `:free`.
 
 ## See also
 
 - **[AI Providers](../integrations/providers.md)** — Every supported provider and its setup
-- **[Run Hermes Agent with Nous Portal](./run-hermes-with-nous-portal.md)** — Portal models, Tool Gateway, and verification
+- **[Run Eva with Nous Portal](./run-hermes-with-nous-portal.md)** — Portal models, Tool Gateway, and verification
 - **[Quickstart](../getting-started/quickstart.mdx)** — Install-to-chat in under 5 minutes

@@ -11,12 +11,12 @@ The supply-chain half of the plugin-catalog admission gate. For every entry path
 * a subdir with no ``plugin.yaml``/``plugin.yml``/``plugin.json``;
 * with ``--require-sdk-for-added``, a new native Python package, or a model-provider package it
   declares, without public SDK declarations (``--warn-sdk-for-added`` warns loudly instead);
-* a failing ``hermes plugins validate --install-deps --catalog-entry <entry>``: the entry's
+* a failing ``eva plugins validate --install-deps --catalog-entry <entry>``: the entry's
   maintainer-reviewed ``reviewed_scan_findings`` leave the scan verdict at this pin exactly as they
   do for a catalog install, each one printed with its reason; one that no longer occurs warns.
   When the entry's own ``requires_hermes``
   excludes the core it is validated against (an entry capped below this core loads on the older
-  Hermes it names, not on this one), only the capability probe, the one check that imports the
+  Eva it names, not on this one), only the capability probe, the one check that imports the
   pin on this core, may fail; every other admission check must pass, and the PASS line names the
   reason;
 * an ``attested_binaries`` path that is not a regular file, or has no build-provenance attestation
@@ -25,7 +25,7 @@ The supply-chain half of the plugin-catalog admission gate. For every entry path
 * a self-updater (README rule 3).
 
 Entries arrive in the environment, not on stdin, and every child runs with stdin closed:
-``hermes plugins validate`` executes plugin-declared install code that could otherwise read stdin
+``eva plugins validate`` executes plugin-declared install code that could otherwise read stdin
 and silently drain the remaining entry list. Run it with ``python3 -I``: cwd is the PR tree.
 
 Exit 0 = every entry passed, 1 = at least one failed (one ``::error file=<entry>::`` line each).
@@ -287,7 +287,7 @@ def core_version() -> str:
 
 
 # The admission check that imports the pin and runs register() on this core. Every other check in
-# `hermes plugins validate` reads the pinned files (manifest, scanner, core overrides, Desktop SDK use).
+# `eva plugins validate` reads the pinned files (manifest, scanner, core overrides, Desktop SDK use).
 _LOAD_CHECKS = frozenset({"capability probe"})
 
 
@@ -339,7 +339,7 @@ def _warn_sdk_required_soon(name: str, issues: list[str]) -> None:
     name, *lines = [_report_line(text).strip() for text in (name, *issues)]
     rest = (
         f"is not on hermes_sdk yet ({len(issues)} issue(s)). This is warn-only during the 1-week grace period "
-        "while users wait for a Hermes release shipping hermes_sdk; enforcement flips to --require-sdk-for-added "
+        "while users wait for an Eva release shipping hermes_sdk; enforcement flips to --require-sdk-for-added "
         "next week. See apps/docs/content/en/developer-guide/plugins/sdk-guide.md. If you adopt hermes_sdk before "
         "the next release, set requires_hermes in your manifest so older installs do not load it."
     )
@@ -398,7 +398,7 @@ def _requires_sdk(plugin_dir: Path, repo: str, subdir: str, base: Callable[[], _
 
 
 def _validate_without_load(plugin_dir: str, entry: str) -> None:
-    """``hermes plugins validate`` for a pin capped below this core: only the load may fail."""
+    """``eva plugins validate`` for a pin capped below this core: only the load may fail."""
     run = _run(["hermes", "plugins", "validate", "--json", "--install-deps", "--catalog-entry", entry, plugin_dir],
                timeout=_VALIDATE_SECONDS, stdout=subprocess.PIPE)
     out = os.fsdecode(run.stdout or b"")
@@ -408,7 +408,7 @@ def _validate_without_load(plugin_dir: str, entry: str) -> None:
         checks, warnings = report["checks"], report.get("warnings") or []
         failed = [check["name"] for check in checks if not check["ok"]]
     except (ValueError, KeyError, TypeError, AttributeError):
-        raise EntryRejected("hermes plugins validate gave no readable report") from None
+        raise EntryRejected("eva plugins validate gave no readable report") from None
     # The report the plain run prints, for the reviewer: caution scan findings pass admission and
     # are read here. Details are plugin-controlled (_report_line neutralises them).
     for check in checks:
@@ -417,9 +417,9 @@ def _validate_without_load(plugin_dir: str, entry: str) -> None:
         print(_report_line(f"⚠ {warning}"))
     static = [str(name).replace("\n", " ") for name in failed if name not in _LOAD_CHECKS]
     if static:
-        raise EntryRejected(f"hermes plugins validate failed: {', '.join(static)}")
+        raise EntryRejected(f"eva plugins validate failed: {', '.join(static)}")
     if run.returncode != 0 and not failed:
-        raise EntryRejected("hermes plugins validate failed")
+        raise EntryRejected("eva plugins validate failed")
 
 
 def core_excluded(requires_hermes: str, version: str) -> str:
@@ -532,7 +532,7 @@ def validate_entry(entry: str, workroot: str, *, core_version: str,
         if strict:
             validate.append("--require-sdk")
         if _run([*validate, plugin_dir], timeout=_VALIDATE_SECONDS).returncode != 0:
-            raise EntryRejected("hermes plugins validate failed")
+            raise EntryRejected("eva plugins validate failed")
     _check_self_updater(plugin_dir, repo, sha)
     _check_attested(fields["ATTESTED"], plugin_dir, repo, sha)
     _check_payloads(plugin_dir)

@@ -455,7 +455,7 @@ describe('pages opened from a shared folder load only themselves', () => {
     expect(await load(at('later', 'attachments', 'other-chat.txt'), 'xhr', guest)).toBe(false)
   })
 
-  it('a profile home linked from outside the Hermes home', async context => {
+  it('a profile home linked from outside the Eva home', async context => {
     if (!linked) {
       context.skip('Windows symlinks require Developer Mode or elevation')
     }

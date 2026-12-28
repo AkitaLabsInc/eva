@@ -3,7 +3,7 @@
 Each entry pairs canonical command names/aliases with one explicit typed
 registration function ``(subparsers, parser, handlers) -> None`` that lazily
 imports only its own subcommand module. Registration order is the exact
-``hermes --help`` order; plugin CLI commands attach immediately after
+``eva --help`` order; plugin CLI commands attach immediately after
 ``plugins`` during full parser builds.
 """
 
@@ -501,7 +501,7 @@ SUBCOMMAND_ENTRIES: tuple[SubcommandEntry, ...] = (
     SubcommandEntry(("worktree",), _reg_worktree),
     SubcommandEntry(("browser",), _reg_browser),
     SubcommandEntry(("secrets",), _reg_secrets),
-    # OUTBOUND egress firewall; ``hermes proxy`` (gateway group) is the INBOUND one.
+    # OUTBOUND egress firewall; ``eva proxy`` (gateway group) is the INBOUND one.
     SubcommandEntry(("egress",), _reg_egress),
     SubcommandEntry(("migrate",), _reg_migrate),
     SubcommandEntry(("codex-runtime",), _reg_codex_runtime),

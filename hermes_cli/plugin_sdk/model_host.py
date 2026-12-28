@@ -74,7 +74,7 @@ class ProfileModelHost:
     def cli_prefix(self) -> str:
         from hermes_constants import profile_cli_selector
 
-        return f"hermes {profile_cli_selector()}".rstrip()
+        return f"eva {profile_cli_selector()}".rstrip()
 
     def owner_setting(self, key: str) -> tuple[object, ...]:
         return owner_setting(self._manifest.key, key)
@@ -109,9 +109,9 @@ def owner_setting(package: str, key: str) -> tuple[object, ...]:
 
 
 def process_env(keep: Sequence[str], manifest: "PluginManifest | None") -> dict[str, str]:
-    """The serving profile's environment for a child process, scrubbed by Hermes' spawn policy.
+    """The serving profile's environment for a child process, scrubbed by Eva' spawn policy.
 
-    Each name in *keep* carries the serving profile's own value. A name Hermes never passes to a child is
+    Each name in *keep* carries the serving profile's own value. A name Eva never passes to a child is
     refused; each additional name needs a declaration in *manifest*.
     """
     from agent.secret_scope import get_secret
@@ -121,7 +121,7 @@ def process_env(keep: Sequence[str], manifest: "PluginManifest | None") -> dict[
     names = tuple(dict.fromkeys(keep))
     sealed = set(names) - _scrub_credentials(dict.fromkeys(names, ""), inherit_credentials=True).keys()
     if sealed:
-        raise ValueError(f"Hermes never passes {', '.join(sorted(sealed))} to a child process")
+        raise ValueError(f"Eva never passes {', '.join(sorted(sealed))} to a child process")
     for name in names:
         if manifest is None:
             raise ValueError(f"Declare {name} in requires_env or optional_env to keep it")

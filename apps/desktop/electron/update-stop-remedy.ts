@@ -6,7 +6,7 @@ import path from 'node:path'
 /** The closed token set `hermes_cli.update_receipt.record_stop_reason` records. */
 const STOP_CLASS_TOKEN = /^[a-z][a-z0-9_]{0,39}$/
 
-const UPDATES_GUIDE = 'https://hermes-agent.nousresearch.com/docs/getting-started/updating'
+const UPDATES_GUIDE = 'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md'
 const ROLLBACK_GUIDE = `${UPDATES_GUIDE}#rolling-back-to-an-older-release`
 
 export interface UpdateStop {
@@ -22,7 +22,7 @@ export interface UpdateStopExplanation {
 }
 
 /**
- * Receipts live under the ROOT home: `hermes -p <name> update` files its receipt
+ * Receipts live under the ROOT home: `eva -p <name> update` files its receipt
  * in `<root>/logs/update_receipts/`, and the hand-off script resolves the same
  * root before it reads the receipt back (scripts/desktop-update/posix.sh,
  * `update_committed_after_exit`). A profile home passed here therefore still
@@ -125,16 +125,16 @@ export function readGatewayMigrationBlocker(hermesHome: string, correlationId: s
  */
 const STOP_EXPLANATIONS: Record<string, UpdateStopExplanation> = {
   downgrade_refused: {
-    message: 'Hermes kept your install: the offered release is older than it',
+    message: 'Eva kept your install: the offered release is older than it',
     detail:
       'The updater refused to move this install back to the release it offered, because that release predates the ' +
       'gateway runtime your session stores already use. Downgrading is unsupported, and nothing was changed: you are ' +
       'still on the version you had.\n\n' +
-      'To follow this checkout instead of the release channel, run `hermes update --set-channel main`, or pick a ' +
+      'To follow this checkout instead of the release channel, run `eva update --set-channel main`, or pick a ' +
       `channel in About ▸ Updates.\n\n${UPDATES_GUIDE}`
   },
   incompatible_saved_state: {
-    message: 'Hermes kept your install: the target release cannot read saved state',
+    message: 'Eva kept your install: the target release cannot read saved state',
     detail:
       'The updater refused to move this install because at least one profile holds saved-state features the target ' +
       'release does not support. Nothing was changed: you are still on the version you had.\n\n' +
@@ -143,12 +143,12 @@ const STOP_EXPLANATIONS: Record<string, UpdateStopExplanation> = {
       `change.\n\n${ROLLBACK_GUIDE}`
   },
   state_compat_unverified: {
-    message: 'Hermes kept your install: saved-state compatibility could not be verified',
+    message: 'Eva kept your install: saved-state compatibility could not be verified',
     detail:
       'The updater stopped before changing this install because it could not inspect a profile state database or ' +
       'the target release to verify saved-state compatibility. Nothing was changed: you are still on the version ' +
       'you had.\n\n' +
-      'Open the update log (or run `hermes update --check-state-compat` to check local profile databases) for the ' +
+      'Open the update log (or run `eva update --check-state-compat` to check local profile databases) for the ' +
       `exact error, then resolve it before retrying or picking a channel in About ▸ Updates.\n\n${ROLLBACK_GUIDE}`
   }
 }

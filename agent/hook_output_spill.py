@@ -1,4 +1,4 @@
-"""Text Hermes puts into the conversation itself (hook context, webhook payloads, script output):
+"""Text Eva puts into the conversation itself (hook context, webhook payloads, script output):
 whole up to the tool-result limit, beyond it a head/tail preview plus the file holding all of it.
 
 ``spill_injected`` is the entry point. ``spill_if_oversized`` is the same with an explicit config:

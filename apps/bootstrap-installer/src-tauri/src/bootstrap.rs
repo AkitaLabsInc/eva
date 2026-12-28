@@ -223,8 +223,8 @@ pub async fn launch_hermes_desktop(
         Ok(Some(path)) => path,
         Ok(None) => {
             return Err(format!(
-                "Couldn't find a built Hermes desktop at {}. The desktop build step \
-                 may have been skipped or failed. Run `hermes desktop` from a \
+                "Couldn't find a built Eva desktop at {}. The desktop build step \
+                 may have been skipped or failed. Run `eva desktop` from a \
                  terminal to build and launch it.",
                 install_root.join("apps").join("desktop").join("release").display()
             ));
@@ -232,7 +232,7 @@ pub async fn launch_hermes_desktop(
         Err(message) => return Err(message),
     };
 
-    tracing::info!(?exe_path, "launching Hermes desktop");
+    tracing::info!(?exe_path, "launching Eva desktop");
 
     // Detach from us — the installer is about to exit. On macOS launch the
     // bundle through LaunchServices instead of exec'ing Contents/MacOS/Hermes
@@ -302,7 +302,7 @@ static LAUNCH_CLAIMED: AtomicBool = AtomicBool::new(false);
 /// Extracted so the guard's contract is unit-testable.
 pub(crate) fn launch_already_running_error() -> String {
     "A desktop launch is already in progress — it should appear in a moment. \
-     If it doesn't, close the installer and run `hermes desktop` from a \
+     If it doesn't, close the installer and run `eva desktop` from a \
      terminal."
         .to_string()
 }
@@ -350,9 +350,9 @@ pub(crate) fn probe_deadline_error(install_root: &std::path::Path) -> String {
         "timed out locating the desktop exe after 30s"
     );
     format!(
-        "Timed out looking for the Hermes desktop under {}. Antivirus \
+        "Timed out looking for the Eva desktop under {}. Antivirus \
          software can hold a freshly built binary; retry, or start it \
-         with `hermes desktop` from a terminal.",
+         with `eva desktop` from a terminal.",
         install_root
             .join("apps")
             .join("desktop")
@@ -403,8 +403,8 @@ where
             Err(join_err) => {
                 tracing::error!(%join_err, "desktop exe lookup task failed");
                 Err(format!(
-                    "Couldn't start the search for the Hermes desktop under {}. \
-                     Run `hermes desktop` from a terminal to launch it.",
+                    "Couldn't start the search for the Eva desktop under {}. \
+                     Run `eva desktop` from a terminal to launch it.",
                     install_root
                         .join("apps")
                         .join("desktop")
@@ -641,7 +641,7 @@ fn spawn_detached_desktop(cmd: &mut std::process::Command) -> std::io::Result<st
 /// installer UI.
 pub(crate) fn spawn_installed_desktop(install_root: &std::path::Path) -> std::io::Result<()> {
     let exe = resolve_hermes_desktop_exe(install_root).ok_or_else(|| {
-        std::io::Error::new(std::io::ErrorKind::NotFound, "no built Hermes desktop app")
+        std::io::Error::new(std::io::ErrorKind::NotFound, "no built Eva desktop app")
     })?;
     let mut cmd = desktop_launch_command_std(&exe, install_root);
     spawn_detached_desktop(&mut cmd).map(|_child| ())
@@ -1603,7 +1603,7 @@ mod tests {
             "deadline error must say what happened: {message}"
         );
         assert!(
-            message.contains("hermes desktop"),
+            message.contains("eva desktop"),
             "deadline error must tell the user the terminal fallback: {message}"
         );
         let _ = std::fs::remove_dir_all(&root);

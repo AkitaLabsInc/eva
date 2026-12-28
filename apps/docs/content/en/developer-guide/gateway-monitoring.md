@@ -6,7 +6,7 @@ description: "Health export, structured diagnostics, fleet queries and how to ex
 # Gateway Monitoring
 
 Service health monitoring plus structured operational diagnostics for the
-Hermes gateway daemon, exported over OTLP/HTTP to an operator-configured
+Eva gateway daemon, exported over OTLP/HTTP to an operator-configured
 endpoint (OpenTelemetry Collector, DataDog, or any OTLP receiver).
 
 This plane is content-free by construction. It exports gateway and cron
@@ -14,7 +14,7 @@ lifecycle state, platform connector health, and content-free warning/error
 diagnostics. It never exports prompts, messages, tool arguments or results,
 job names, destinations, schedules, raw errors, session history, usage
 analytics, audit logs, or detailed execution traces. Run/model/tool trajectory
-capture is a separate plane served by Hermes's native NeMo Relay SDK
+capture is a separate plane served by Eva's native NeMo Relay SDK
 integration and explicitly configured Relay subscribers or exporters.
 
 ## What gets exported
@@ -95,7 +95,7 @@ monitoring:
 Check the posture any time:
 
 ```bash
-hermes monitoring status
+eva monitoring status
 ```
 
 The OpenTelemetry SDK belongs to the `otlp` extra and installs on first use
@@ -106,7 +106,7 @@ off the hot path, while terminal cron events make one bounded fail-open flush
 attempt of up to one second so the final state is less likely to be lost.
 
 Works identically under systemd/launchd/s6 supervision, containers, tmux, or
-a plain `hermes gateway run`: the exporter lives in the gateway process, so
+a plain `eva gateway run`: the exporter lives in the gateway process, so
 no sidecar, agent, or collector is required on the host.
 
 ## Collecting into DataDog
@@ -218,7 +218,7 @@ collector and backend:
 5. **Killed gateway:** terminate one canary, verify missing-series detection,
    restart it, and confirm the same opaque instance identity returns.
 
-Hermes Agent-owned Relay transport health remains in scope. A separate gateway
+Eva Agent-owned Relay transport health remains in scope. A separate gateway
 or connector service remains authoritative for any shared connected-platform
 state that it owns and should export that state through its own telemetry path.
 
@@ -327,7 +327,7 @@ emitter attribute allowlist, and any collector allowlist each drop unlisted
 values with no error:
 
 ```bash
-hermes monitoring status                 # posture
+eva monitoring status                 # posture
 python scripts/observability/gateway_health_export_probe.py \
   --endpoint http://127.0.0.1:4318/v1/traces \
   --log ~/.hermes/cache/scratch/cap.jsonl --wait 8          # drive the real exporter
@@ -364,7 +364,7 @@ next beat without waiting out the minute.
 - **Not passed on.** The URL, like `GATEWAY_RELAY_SLEEP_URL`, is removed from
   the environment of the processes the gateway starts for the agent (the
   terminal tool, agent and delivery workers). A gateway it starts or restarts
-  inherits the ones it was launched with, and so does `hermes update`, which
+  inherits the ones it was launched with, and so does `eva update`, which
   restarts gateways. An agent's own `GATEWAY_RELAY_SLEEP_URL` still wins for that
   agent's gateway. A gateway started by hand from the terminal tool does not
   inherit either; it still loads a sleep URL set in its agent's `.env`.
@@ -403,7 +403,7 @@ What a report carries, and nothing else:
 | `status.nous_session_valid` | `valid`, `terminal` or `unknown`; absent when the gateway could not read it |
 | `status.version` | The release version, as `/api/status` shows it; absent when it could not be read |
 | `status.memory` | `pressure` (`ok`, `elevated`, `critical` or `unknown`), `system_total_mb`, `system_available_mb`, `last_boot_suspected_oom` and `boot_id` (when this gateway life started); absent when it could not be read |
-| `status.disk` | `pressure` for the volume that holds the Hermes home, the same four levels; absent when it could not be read |
+| `status.disk` | `pressure` for the volume that holds the Eva home, the same four levels; absent when it could not be read |
 
 `status` is the form the dashboard's public `/api/status` body already has, cut
 down to these fields. Platform keys are the ones that endpoint shows:
@@ -418,9 +418,9 @@ code is `gateway/status_report/`.
 
 ## Boundaries and roadmap
 
-The `hermes monitoring` CLI intentionally exposes `status` only. This first
-release covers only Hermes Agent-owned service-health and operational-diagnostic
-signals, including Hermes Agent-owned Relay transport health. Team Gateway's
+The `eva monitoring` CLI intentionally exposes `status` only. This first
+release covers only Eva Agent-owned service-health and operational-diagnostic
+signals, including Eva Agent-owned Relay transport health. Team Gateway's
 authoritative shared connector/platform state is explicitly out of scope, as
 are product analytics, audit/quality reporting, and detailed execution traces.
 Shared client usage metrics and enterprise trace telemetry are being designed on

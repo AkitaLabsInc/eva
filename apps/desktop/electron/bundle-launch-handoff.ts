@@ -374,7 +374,7 @@ export function acquirePrimaryOrSecondaryLock(opts: {
   const secondaryBundleHandoff = platform !== 'darwin' && isStable() && handoffEligible()
 
   if (!secondaryBundleHandoff) {
-    console.error('[hermes] another Hermes Desktop instance holds the single-instance lock; exiting')
+    console.error('[hermes] another Eva Desktop instance holds the single-instance lock; exiting')
     opts.app.exit(0)
   }
 
@@ -928,7 +928,7 @@ async function runSourceShortcutRepair(
         return null
       }
 
-      const target = path.join(userDataDir, 'Hermes.ico')
+      const target = path.join(userDataDir, 'Eva.ico')
       fs.copyFileSync(source, target)
 
       return target

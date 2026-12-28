@@ -1,4 +1,4 @@
-"""Read-only saved-state compatibility preflight for ``hermes update`` (HACORE-893 D7a).
+"""Read-only saved-state compatibility preflight for ``eva update`` (HACORE-893 D7a).
 
 Compares every profile's ``state.db`` feature markers and writer stamp (via :class:`StoreAdmin`) against a
 target build's statically parsed ``STATE_FEATURES`` and ``SCHEMA_VERSION``, failing closed whenever the

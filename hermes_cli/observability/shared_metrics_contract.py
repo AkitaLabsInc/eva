@@ -122,7 +122,7 @@ TASK_END_REASONS = frozenset({
     "system_aborted", "timed_out", "unknown", "user_cancelled",
 })
 TASK_TERMINATIONS = frozenset({"none", "system_aborted", "timed_out", "unknown", "user_cancelled"})
-# ``one_shot``: a finite CLI run (``hermes -z``, ``hermes chat -q`` off a TTY, ``-Q``, ``--oneshot``) that
+# ``one_shot``: a finite CLI run (``eva -z``, ``eva chat -q`` off a TTY, ``-Q``, ``--oneshot``) that
 # answers one prompt and exits — a person's shell line or their script, never the REPL.
 TASK_ENTRYPOINTS = frozenset({
     "api", "background", "background_review", "batch", "delegated", "gateway_message", "interactive",
@@ -401,9 +401,9 @@ PROCESS_EXIT_MARK = PROCESS_EXIT_METRIC = "hermes.process.exit"
 UPDATE_KINDS = frozenset({"cli", "desktop"})
 UPDATE_OUTCOMES = frozenset({"failed", "noop", "refused", "success"})
 # ``partial``: committed, but interrupted after the commit point or the user's changes stay parked
-# (only `hermes update` receipts; the Desktop RPC keeps UPDATE_OUTCOMES).
+# (only `eva update` receipts; the Desktop RPC keeps UPDATE_OUTCOMES).
 UPDATE_RUN_OUTCOMES = UPDATE_OUTCOMES | {"partial"}
-# `hermes update` pipeline stages, in pipeline order (the receipt's stage marks use these names).
+# `eva update` pipeline stages, in pipeline order (the receipt's stage marks use these names).
 UPDATE_STAGE_ORDER = ("plan", "snapshot", "apply", "deps", "build", "restart", "verify")
 UPDATE_STAGES = frozenset(UPDATE_STAGE_ORDER)
 # Desktop's packaged updaters (electron-updater, App Installer, Store) fail at their own steps.
@@ -485,7 +485,7 @@ EXTENSION_MCP_FAILURE_CLASSES = EXTENSION_COMMON_FAILURE_CLASSES | frozenset({
     "bootstrap_failed",   # a catalog entry's bootstrap command exited non-zero
     "clone_failed",       # git clone / checkout of a catalog entry's repository failed
     "config_invalid",     # no such catalog entry, undeclared env var, or a manifest that cannot be built
-    "config_rejected",    # Hermes refused a suspicious command/args configuration
+    "config_rejected",    # Eva refused a suspicious command/args configuration
     "connect_failed",     # the probe could not reach or initialize the server
     "git_missing",        # git is not installed
     "missing_credentials",  # a required credential was not provided
@@ -506,7 +506,7 @@ EXTENSION_REGISTRY_IDS = frozenset({
     "browse-sh", "clawhub", "github", "hermes-index", "lobehub", "official", "skills-sh", "url", "well-known",
 })
 EXTENSION_REGISTRIES = EXTENSION_REGISTRY_IDS | frozenset({"none", "other", "unresolved"})
-# Why a `hermes update` run failed or was refused, derived from the FINAL receipt only
+# Why a `eva update` run failed or was refused, derived from the FINAL receipt only
 # (shared_metrics_update.update_failure_class); ``none`` unless outcome is failed/refused/partial.
 UPDATE_FAILURE_CLASSES = frozenset({
     "aborted_before_apply",  # fallback: exited before the checkout moved with no reason recorded
@@ -555,7 +555,7 @@ UPDATE_STOP_CLASSES = frozenset({
     "old_version_handoff",    # an older updater's hand-off to this version could not finish
     "parked_branch_blocked",  # the checkout is parked on another branch that is unsafe to switch
     "permission_denied",      # (see above): git could not write a file it needs (e.g. index.lock's directory)
-    "stash_restore_rejected",  # re-applied local changes broke Hermes; the update stopped
+    "stash_restore_rejected",  # re-applied local changes broke Eva; the update stopped
     "state_compat_unverified",  # target release or profile state.db could not be inspected
     "syntax_rollback",        # the pulled code failed the syntax check and was rolled back
     "target_syntax_error",    # the target failed the syntax check before anything moved
@@ -1874,7 +1874,7 @@ _TOOL_ERROR_TYPES = {
 
 
 def tool_error_class(kwargs: dict[str, Any], outcome: str | None = None) -> str:
-    """Closed failure class from Hermes's own error_type; exception class names become
+    """Closed failure class from Eva's own error_type; exception class names become
     ``exception`` so plugin-defined identifiers never leave the machine. A connector entry's
     gateway error code names its class instead of ``tool_error``."""
     outcome = outcome or tool_outcome(kwargs)

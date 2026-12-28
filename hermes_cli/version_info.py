@@ -1,4 +1,4 @@
-"""Canonical runtime identity for Hermes.
+"""Canonical runtime identity for Eva.
 
 Resolution order:
 1. Install stamp (``install-stamp.json``) — written at build time by
@@ -146,7 +146,7 @@ def _calver_release_version(repo_dir: Path) -> tuple[str, int] | None:
 
 # The nearest stable-shaped tag behind HEAD. ``describe`` searches back from HEAD for candidates,
 # which on a release line usually ends near the last release, where ``tag --merged HEAD`` walks the
-# whole history: without a commit-graph (a fresh install has none until its first ``hermes update``)
+# whole history: without a commit-graph (a fresh install has none until its first ``eva update``)
 # that walk took ~1.5 s on hermes-agent and overran the 3 s probe timeout on a slow host, which
 # labelled the install "unknown". The globs only spare a needless fallback; STABLE_TAG_RE decides.
 _NEAREST_RELEASE_DESCRIBE = (
@@ -417,7 +417,7 @@ def hermes_user_agent(product: str = "hermes-cli") -> str:
     """``<product>/<base version>`` for an outbound request.
 
     Call it where the request is built, never at module level: a source checkout resolves the
-    release from git, so a module-level read made every Hermes start pay that walk whether or not
+    release from git, so a module-level read made every Eva start pay that walk whether or not
     it ever sent the request.
     """
     return f"{product}/{get_version_info().base_version}"

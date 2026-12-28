@@ -371,7 +371,7 @@ const powershell = ['pwsh', 'powershell'].find(
 )
 
 test.skipIf(!powershell)(
-  'a staged registration that throws after Hermes quit still opens the fallback descriptor',
+  'a staged registration that throws after Eva quit still opens the fallback descriptor',
   (): void => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'relaunch-staged-throw-'))
     const quote = (value: string): string => `'${value.replaceAll("'", "''")}'`
@@ -394,7 +394,7 @@ function Get-AppxPackage {
   return [pscustomobject]@{ Version = $version; PackageFamilyName = 'audit-only_e60prshbsznhj'; PackageFullName = "audit-only_$($version)_x64__e60prshbsznhj" }
 }
 function Get-AppxPackageManifest {
-  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Hermes' } } } }
+  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Eva' } } } }
 }
 function Add-Type { throw 'WinRT projection unavailable' }
 function Start-Process {
@@ -418,7 +418,7 @@ exit $LASTEXITCODE
       assert.equal(result.status, 0, result.stdout + result.stderr)
       assert.deepEqual(fs.readFileSync(calls, 'utf8').trim().split(/\r?\n/), [
         fallback,
-        'shell:AppsFolder\\audit-only_e60prshbsznhj!Hermes'
+        'shell:AppsFolder\\audit-only_e60prshbsznhj!Eva'
       ])
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
@@ -489,12 +489,12 @@ function Get-Process {
 }
 function Get-AppxPackage {
   param($Name)
-  if ($global:opened -and ${opts.failAfterQuit ? '$true' : '$false'}) { throw 'package query failed after Hermes quit' }
+  if ($global:opened -and ${opts.failAfterQuit ? '$true' : '$false'}) { throw 'package query failed after Eva quit' }
   $version = if ($global:opened -and ${opts.neverInstalls ? '$false' : '$true'}) { '2.0.0.0' } else { '1.0.0.0' }
   return [pscustomobject]@{ Version = $version; PackageFamilyName = 'audit-only_e60prshbsznhj'; PackageFullName = "audit-only_$($version)_x64__e60prshbsznhj"; InstallLocation = $install }
 }
 function Get-AppxPackageManifest {
-  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Hermes' } } } }
+  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Eva' } } } }
 }
 function Get-CimInstance {
   param($ClassName)
@@ -589,7 +589,7 @@ test.skipIf(!powershell)(
     // The swap waits for the gateway to leave (3 polls see it alive), and nothing is stopped.
     assert.deepEqual(lines.slice(0, 4), ['gateway-alive', 'gateway-alive', 'gateway-alive', 'register'])
     assert.match(lines[4] ?? '', /update\.appinstaller$/)
-    assert.deepEqual(lines.slice(5), ['shell:AppsFolder\\audit-only_e60prshbsznhj!Hermes'])
+    assert.deepEqual(lines.slice(5), ['shell:AppsFolder\\audit-only_e60prshbsznhj!Eva'])
     assert.match(log, /waiting up to \d+s for paused gateway pid=4242 to finish its work and exit/)
   },
   40_000
@@ -635,21 +635,21 @@ test.skipIf(!powershell)(
   40_000
 )
 
-const LAUNCH_HERMES = 'shell:AppsFolder\\audit-only_e60prshbsznhj!Hermes'
+const LAUNCH_HERMES = 'shell:AppsFolder\\audit-only_e60prshbsznhj!Eva'
 
 test.skipIf(!powershell)(
-  'a staged registration that fails with no fallback descriptor starts Hermes again at once and exits 5',
+  'a staged registration that fails with no fallback descriptor starts Eva again at once and exits 5',
   (): void => {
     const { lines, log } = runPackageRelease({ gatewayPolls: 0, drainSeconds: 0, noFallback: true, expectStatus: 5 })
 
     assert.deepEqual(lines, ['register', LAUNCH_HERMES])
-    assert.match(log, /the update did not install; starting Hermes again so its gateway returns/)
+    assert.match(log, /the update did not install; starting Eva again so its gateway returns/)
   },
   40_000
 )
 
 test.skipIf(!powershell)(
-  'a fallback window that never installs the update starts Hermes again at the deadline, not earlier, and exits 4',
+  'a fallback window that never installs the update starts Eva again at the deadline, not earlier, and exits 4',
   (): void => {
     const { lines, log, launchedAtMs } = runPackageRelease({
       gatewayPolls: 0,
@@ -665,25 +665,25 @@ test.skipIf(!powershell)(
     // The waiter's deadline is 300s on its (fake) clock; the fallback window opened at about 0s.
     assert.ok((launchedAtMs ?? 0) >= 295_000, `launched at ${launchedAtMs}ms`)
     assert.match(log, /timed out waiting for the package version to change from 1\.0\.0\.0/)
-    assert.match(log, /the update did not install; starting Hermes again so its gateway returns/)
+    assert.match(log, /the update did not install; starting Eva again so its gateway returns/)
   },
   40_000
 )
 
-test.skipIf(!powershell)('an error after Hermes quit starts it again and exits 1', (): void => {
+test.skipIf(!powershell)('an error after Eva quit starts it again and exits 1', (): void => {
   const { lines, log } = runPackageRelease({ gatewayPolls: 0, drainSeconds: 0, failAfterQuit: true, expectStatus: 1 })
 
   assert.equal(lines.at(-1), LAUNCH_HERMES)
-  assert.match(log, /failed:[\s\S]*package query failed after Hermes quit/)
-  assert.match(log, /starting Hermes again so its gateway returns/)
+  assert.match(log, /failed:[\s\S]*package query failed after Eva quit/)
+  assert.match(log, /starting Eva again so its gateway returns/)
 }, 40_000)
 
-test.skipIf(!powershell)('an error before Hermes quits launches nothing: the app is still running', (): void => {
+test.skipIf(!powershell)('an error before Eva quits launches nothing: the app is still running', (): void => {
   const { lines, log } = runPackageRelease({ gatewayPolls: 0, drainSeconds: 0, failBeforeQuit: true, expectStatus: 1 })
 
   assert.equal(lines.filter(line => line.startsWith('shell:')).length, 0)
   assert.match(log, /failed:[\s\S]*process query failed while Hermes still runs/)
-  assert.doesNotMatch(log, /starting Hermes again/)
+  assert.doesNotMatch(log, /starting Eva again/)
 }, 40_000)
 
 test.skipIf(!powershell)(

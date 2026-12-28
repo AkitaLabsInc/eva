@@ -69,7 +69,7 @@ const keep = (reason: string, ...keys: string[]) => Object.fromEntries(keys.map(
 
 /** Redesign keys that keep a classic noun on purpose, grouped by why. */
 const REDESIGN_KEEPS: Record<string, string> = {
-  // A sign-in / auth "session" (and its token), not a Hermes conversation.
+  // A sign-in / auth "session" (and its token), not an Eva conversation.
   ...keep(
     'sign-in session',
     'shell.modelMenu.sessionExpired',
@@ -219,7 +219,7 @@ const REDESIGN_ONLY_BASE = [
   'skills.inventoryScopeHint'
 ]
 
-// Words that exist only in the redesign (Machines names a Hermes gateway there): classic must not gain
+// Words that exist only in the redesign (Machines names an Eva gateway there): classic must not gain
 // them anywhere `main` did not have them.
 const REDESIGN_TERMS = /\b(routines?|library|machines?)\b/i
 
@@ -286,7 +286,7 @@ const CLASSIC_KEEPS: Record<string, string> = {
     'settings.backup.allowAccess'
   ),
 
-  // The login-service line is product-wide: the CLI installer and Hermes-Setup print the same words.
+  // The login-service line is product-wide: the CLI installer and Eva-Setup print the same words.
   'gatewayAutostart.tooltip': 'the shared "run in the background" copy, worded the same in every installer'
 }
 

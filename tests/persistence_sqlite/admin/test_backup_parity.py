@@ -507,7 +507,7 @@ def test_restore_from_refuses_an_unreadable_destination_epoch(tmp_path, caplog):
     assert SQLiteStoreAdmin(destination, read_only=False).restore_from(snapshot) is False
     assert destination.read_bytes() == b"not a database " * 300
     [message] = _messages(caplog)
-    assert str(destination) in message and "hermes sessions recover" in message
+    assert str(destination) in message and "eva sessions recover" in message
 
 
 def test_restore_from_refuses_a_zeroed_snapshot(tmp_path, caplog):

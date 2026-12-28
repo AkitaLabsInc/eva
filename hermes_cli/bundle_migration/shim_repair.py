@@ -59,7 +59,7 @@ def bundled_cli_unavailable_reason(platform: str, shim: Path, also_removing: tup
 
         full_name = package_full_name(sys.executable, os.environ)
         if not full_name:
-            return "this Python does not run from an installed Hermes package, so no bundled CLI alias can be proven"
+            return "this Python does not run from an installed Eva package, so no bundled CLI alias can be proven"
         try:
             # Desktop may have inherited a different PATH than a newly opened terminal.
             console = _new_console_environment()

@@ -1,4 +1,4 @@
-"""``hermes debug`` debug tools for Hermes Agent."""
+"""``eva debug`` debug tools for Hermes Agent."""
 
 import contextlib
 import datetime
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 # Prepended to upload-bound content when redaction is enabled so paste reviewers know.
 _REDACTION_BANNER = (
-    "[hermes debug share: log content redacted at upload time. "
+    "[eva debug share: log content redacted at upload time. "
     "run with --no-redact to disable]\n")
 _PASTE_RS_URL = "https://paste.rs/"  # primary; dpaste.com is the fallback
 _DPASTE_COM_URL = "https://dpaste.com/api/"
@@ -32,7 +32,7 @@ _MAX_LOG_BYTES = 512_000  # per log file for upload (paste.rs caps at ~1 MB)
 _AUTO_DELETE_SECONDS = 21600  # 6 hours
 
 # Pending-deletion tracking: the gateway cron ticker calls ``_sweep_expired_pastes`` hourly and
-# ``hermes debug`` sweeps on entry (CLI-only users). Replaced a fork-and-sleep subprocess that
+# ``eva debug`` sweeps on entry (CLI-only users). Replaced a fork-and-sleep subprocess that
 # leaked ~20 MB per share.
 
 
@@ -57,7 +57,7 @@ def _save_pending(entries: list[dict]) -> None:
     try:
         atomic_json_write(_pending_file(), entries)
     except OSError:
-        pass  # non-fatal — worst case the user runs ``hermes debug delete`` manually
+        pass  # non-fatal — worst case the user runs ``eva debug delete`` manually
 
 
 @contextlib.contextmanager
@@ -122,17 +122,17 @@ def _best_effort_sweep_expired_pastes() -> None:
 _PRIVACY_NOTICE = """\
 ⚠️  This uploads a debug SUMMARY to a PUBLIC paste service (anyone with the
     link can read it). The summary is built from an allowlist and contains:
-  • Hermes, Python and OS versions, and the install kind
+  • Eva, Python and OS versions, and the install kind
   • Names of connected platforms and configured built-in toolsets
   • Which config.yaml keys are set (key names only, never values)
   • Counts of warnings/errors by logger, exception class and HTTP status
 
 It contains NO log lines, message text, user names/IDs, paths or config
-values. Full logs are available locally with hermes debug share --local.
+values. Full logs are available locally with eva debug share --local.
 
 Pastes auto-delete after 6 hours. If paste.rs is unreachable the upload
 falls back to dpaste.com, which keeps it for the --expire window
-(default: 1 day) and CANNOT be deleted with `hermes debug delete`.
+(default: 1 day) and CANNOT be deleted with `eva debug delete`.
 
 Use --local to view everything on this machine without uploading.
 """
@@ -253,7 +253,7 @@ def _primary_log_path(log_name: str) -> Optional[Path]:
 # share`; a bare "(file not found)" would read as "the app logged nothing" and misdirect triage.
 _CLIENT_SIDE_LOGS = {
     "desktop": (
-        "written by Hermes Desktop on the machine running the app, not by this "
+        "written by Eva Desktop on the machine running the app, not by this "
         "backend. If the desktop connects to a remote/docker/SSH backend, collect "
         "it on that client machine")}
 
@@ -406,7 +406,7 @@ class _ThreadStdoutCapture(io.TextIOBase):
 
 
 def _capture_dump(redact: bool = True) -> str:
-    """Run ``hermes dump`` and return its stdout, force-redacted unless *redact* is False: the dump
+    """Run ``eva dump`` and return its stdout, force-redacted unless *redact* is False: the dump
     is upload-bound and quotes config values (e.g. ``fallback_providers``), so URL credentials are
     redacted too, as in the uploaded logs. Safe to call from concurrent threads."""
     from hermes_cli.dump import run_dump
@@ -423,7 +423,7 @@ def collect_debug_report(
     log_snapshots: Optional[dict[str, LogSnapshot]] = None) -> str:
     """Build the summary debug report (system dump + log tails) as upload-ready text.
 
-    ``dump_text`` is pre-captured dump output; when empty, ``hermes dump`` is run internally.
+    ``dump_text`` is pre-captured dump output; when empty, ``eva dump`` is run internally.
     """
     buf = io.StringIO()
     buf.write(dump_text or _capture_dump())
@@ -489,7 +489,7 @@ def build_debug_share(
         *, log_lines: int = 200, expiry: int = 1, redact: bool = True) -> DebugShareResult:
     """Upload the allowlisted public summary and return its URL.
 
-    Backs the CLI ``hermes debug share`` (the System page's ``POST /api/ops/debug-share`` sends
+    Backs the CLI ``eva debug share`` (the System page's ``POST /api/ops/debug-share`` sends
     to Nous through :func:`share_debug_bundle_to_nous` instead). The public paste never carries
     log text (#46006), so ``redact`` has nothing to act on here and the result
     always reports ``redacted=True``; full logs stay local. Blocking network I/O —
@@ -562,7 +562,7 @@ def run_debug_share(args):
         result = build_debug_share(log_lines=log_lines, expiry=expiry, redact=redact)
     except RuntimeError as exc:
         print(f"\nUpload failed: {redact_debug_support_text(exc)}", file=sys.stderr)
-        print("\nRun `hermes debug share --local` to print the report instead.\n")
+        print("\nRun `eva debug share --local` to print the report instead.\n")
         sys.exit(1)
     label_width = max(len(k) for k in result.urls)
     print("\nDebug summary uploaded:")
@@ -576,17 +576,17 @@ def run_debug_share(args):
               f"{result.auto_delete_seconds // 3600} hours.")
         print(f"⚠️  {len(dpaste_urls)} of {len(result.urls)} upload(s) fell back to "
               f"dpaste.com: those pastes stay public for {expiry} day(s) and CANNOT be "
-              "deleted with `hermes debug delete`.\n"
-              "\nShare these links with the Hermes team for support.")
+              "deleted with `eva debug delete`.\n"
+              "\nShare these links with the Eva team for support.")
         print(_FULL_LOGS_HINT)
     else:
         print(f"\n⏱  Pastes will auto-delete in {result.auto_delete_seconds // 3600} hours.\n"
-              "To delete now:  hermes debug delete <url>\n"
-              "\nShare these links with the Hermes team for support.")
+              "To delete now:  eva debug delete <url>\n"
+              "\nShare these links with the Eva team for support.")
         print(_FULL_LOGS_HINT)
 
 
-_FULL_LOGS_HINT = "View the full logs locally with hermes debug share --local."
+_FULL_LOGS_HINT = "View the full logs locally with eva debug share --local."
 
 
 def run_debug_slash(cmd_original: str = "") -> None:
@@ -604,8 +604,8 @@ def run_debug_delete(args):
     """Delete one or more paste URLs uploaded by /debug."""
     urls = getattr(args, "urls", [])
     if not urls:
-        print("Usage: hermes debug delete <url> [<url> ...]\n"
-              "  Deletes paste.rs pastes uploaded by 'hermes debug share'.")
+        print("Usage: eva debug delete <url> [<url> ...]\n"
+              "  Deletes paste.rs pastes uploaded by 'eva debug share'.")
         return
     for url in urls:
         try:
@@ -635,7 +635,7 @@ def run_debug(args):
 
 
 _DEBUG_USAGE = """\
-Usage: hermes debug <command>
+Usage: eva debug <command>
 
 Commands:
   share    Upload an allowlisted debug summary to a public paste

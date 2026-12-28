@@ -150,7 +150,7 @@ def test_undeclared_plugin_and_non_plugin_callers_are_refused(stubs):
 
 def test_not_signed_in_names_the_sign_in_command(stubs):
     allowed, _ = stubs
-    with pytest.raises(ppr.ProviderNotSignedIn, match="hermes auth add openai-codex"):
+    with pytest.raises(ppr.ProviderNotSignedIn, match="eva auth add openai-codex"):
         _plugin(declares=True).mint(allowed.url)
     assert allowed.seen == []
 
@@ -231,7 +231,7 @@ def test_nous_sign_in_from_an_untrusted_portal_is_not_relabelled_as_production(m
     plugin = _plugin(declares=True, provider="nous")
     for url in ("https://portal.nousresearch.com/api/home-servers",
                 "https://portal.staging-nousresearch.com/api/home-servers"):
-        with pytest.raises(ppr.ProviderNotSignedIn, match="hermes portal"):
+        with pytest.raises(ppr.ProviderNotSignedIn, match="eva model"):
             plugin.mint(url)
     assert recorded_sends == []
 
@@ -311,7 +311,7 @@ def test_nous_https_staging_override_still_carries_the_token(monkeypatch, record
 
 def test_nous_requires_declaration_and_sign_in(portal):
     issuer, _ = portal
-    with pytest.raises(ppr.ProviderNotSignedIn, match="hermes portal"):
+    with pytest.raises(ppr.ProviderNotSignedIn, match="eva model"):
         _plugin(declares=True, provider="nous").mint(issuer.url + "/api/home-servers")
     _nous_sign_in()
     with pytest.raises(PermissionError, match=r"requires_auth: \[nous\]"):
@@ -374,7 +374,7 @@ def test_nous_request_rechecks_sign_in_after_memoized_lookup(portal, monkeypatch
         assert current.seen[0]["headers"]["Authorization"] == f"Bearer {REFRESHED}"
         return
 
-    with pytest.raises(ppr.ProviderNotSignedIn, match="hermes portal"):
+    with pytest.raises(ppr.ProviderNotSignedIn, match="eva model"):
         plugin.mint(current.url)
     assert issuer.seen == other.seen == []
 
@@ -393,7 +393,7 @@ def test_nous_origin_is_rechecked_before_refresh_under_lock(portal, monkeypatch)
         return resolve(**kwargs)
 
     monkeypatch.setattr(auth, "resolve_nous_access_token", switch_before_resolution)
-    with pytest.raises(ppr.ProviderNotSignedIn, match="hermes portal"):
+    with pytest.raises(ppr.ProviderNotSignedIn, match="eva model"):
         _plugin(declares=True, provider="nous").mint(issuer.url)
     assert issuer.seen == other.seen == []
 

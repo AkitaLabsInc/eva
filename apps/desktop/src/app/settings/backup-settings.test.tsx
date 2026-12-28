@@ -208,7 +208,7 @@ describe('Transfer to Hermes Cloud', () => {
     expect(await screen.findByText(/The agents this transfer added to Agent One are removed/)).toBeTruthy()
   })
 
-  it('uses this Hermes\'s own Nous login: no sign-in card, its machines listed straight away', async () => {
+  it('uses this Eva\'s own Nous login: no sign-in card, its machines listed straight away', async () => {
     mocks.signedIn = false // the desktop's own portal session is absent: it must not be asked for
     const account = { id: 'acct', label: 'me@example.com' }
     mocks.machines = {
@@ -322,12 +322,12 @@ describe('Transfer to Hermes Cloud', () => {
 
   it('refuses a cloud agent too old to receive agents side by side, never replacing it', async () => {
     mocks.cloudAgentNames.mockRejectedValueOnce(
-      new Error('This cloud machine needs a Hermes update to receive agents side by side.')
+      new Error('This cloud machine needs an Eva update to receive agents side by side.')
     )
     renderPage()
     fireEvent.click(await screen.findByRole('button', { name: /Agent One/ }))
 
-    expect(await screen.findByText(/needs a Hermes update to receive agents side by side/)).toBeTruthy()
+    expect(await screen.findByText(/needs an Eva update to receive agents side by side/)).toBeTruthy()
     expect(mocks.transferAgents).not.toHaveBeenCalled()
   })
 

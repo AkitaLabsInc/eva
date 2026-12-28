@@ -37,8 +37,8 @@ it('asleep, waking, refused and unserved answers never record a failure; a sleep
     new UnservedProfileError('default'),
     new CloudSignInRequiredError('night-owl', 'cloud_scope_required'),
     new Error('Passive read: Cloud machine "night-owl" is not confirmed awake'),
-    new Error('Timed out connecting to Hermes backend after 8000ms'),
-    new Error('Hermes gateway is not connected')
+    new Error('Timed out connecting to Eva backend after 8000ms'),
+    new Error('Eva gateway is not connected')
   ]) {
     expect(noteCloudRowDialOutcome('night-owl', waiting)).toBe(false)
     expect($cloudDialFailures.get()['night-owl']).toBeUndefined()

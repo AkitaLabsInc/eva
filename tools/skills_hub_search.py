@@ -1,4 +1,4 @@
-"""Skills Hub discovery: the centralized Hermes index fetch (cached, revalidated
+"""Skills Hub discovery: the centralized Eva index fetch (cached, revalidated
 with ``If-None-Match``, stale-fallback), the source router, and parallel/unified
 search across source adapters.
 
@@ -64,7 +64,7 @@ def _write_confirmed(path: Path, url: str, etag: str, digest: str) -> None:
             "url": url, "etag": etag, "at": time.time(), "sha256": digest,
         })
     except OSError as exc:
-        logger.debug("Hermes index confirmation write failed: %s", exc)
+        logger.debug("Eva index confirmation write failed: %s", exc)
 
 
 @dataclass(frozen=True)
@@ -126,7 +126,7 @@ def _load_hermes_index() -> Optional[dict]:
         atomic_write_bytes(path, body)
         _write_confirmed(path, outcome.url, outcome.etag, hashlib.sha256(body).hexdigest())
     except OSError as exc:
-        logger.debug("Hermes index cache write failed: %s", exc)
+        logger.debug("Eva index cache write failed: %s", exc)
     return outcome.body
 
 
@@ -153,7 +153,7 @@ def _fetch_hermes_index(url: str, etag: str = "") -> _Changed | _Unchanged | Non
             if resp.status_code == 304 and etag:
                 return _Unchanged()
             if resp.status_code != 200:
-                logger.debug("Hermes index fetch from %s returned %d", url, resp.status_code)
+                logger.debug("Eva index fetch from %s returned %d", url, resp.status_code)
                 return None
             data = resp.json()
             if not (isinstance(data, dict) and isinstance(data.get("skills"), list)):
@@ -161,9 +161,9 @@ def _fetch_hermes_index(url: str, etag: str = "") -> _Changed | _Unchanged | Non
             new_etag = resp.headers.get("ETag")
             return _Changed(data, new_etag if isinstance(new_etag, str) else "", url)
         except httpx.DecodingError as e:
-            logger.debug("Hermes index decode failed (%s, Accept-Encoding=%s): %s", url, accept_encoding, e)
+            logger.debug("Eva index decode failed (%s, Accept-Encoding=%s): %s", url, accept_encoding, e)
         except (httpx.HTTPError, ValueError) as e:  # ValueError: bad JSON or bad UTF-8
-            logger.debug("Hermes index fetch from %s failed: %s", url, e)
+            logger.debug("Eva index fetch from %s failed: %s", url, e)
             return None
     return None
 
@@ -209,7 +209,7 @@ def unsearched_source_notice(source: str) -> str:
     entry = _unsearched_entry(source)
     if entry is None:
         return ""
-    return f"Hermes no longer sources skills from {entry[0]}. Existing installed copies are left unchanged."
+    return f"Eva no longer sources skills from {entry[0]}. Existing installed copies are left unchanged."
 
 
 def source_refusal_notice(identifier: str, source_id: str = "") -> str:
@@ -225,7 +225,7 @@ def source_refusal_notice(identifier: str, source_id: str = "") -> str:
                 label = _UNSEARCHED_REGISTRIES[SkillsShSource.SOURCE_ID if host == "skills.sh" else ClawHubSource.SOURCE_ID][0]
         else:
             label = unsearched_registry(registry_from_identifier(text))
-    return f"Hermes no longer sources skills from {label}. Existing installed copies are left unchanged." if label else ""
+    return f"Eva no longer sources skills from {label}. Existing installed copies are left unchanged." if label else ""
 
 
 def short_name_refusal(meta: SkillMeta) -> str:

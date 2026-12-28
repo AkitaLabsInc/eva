@@ -24,7 +24,7 @@ const codex = (loggedIn: boolean, email: string): OAuthProvidersResponse =>
   ({
     providers: [
       {
-        cli_command: 'hermes auth add openai-codex',
+        cli_command: 'eva auth add openai-codex',
         docs_url: '',
         flow: 'device_code',
         id: 'openai-codex',

@@ -97,7 +97,7 @@ class ShellPolicy:
 class HostSandbox(ShellPolicy, abc.ABC):
     """Wrap host processes without taking ownership of the shell or its secret channel.
 
-    When a vanished working directory leaves only one :meth:`accept_cwd` refuses, Hermes starts the shell in
+    When a vanished working directory leaves only one :meth:`accept_cwd` refuses, Eva starts the shell in
     the initial directory instead, or in ``scratch`` when that is gone too.
     """
 
@@ -114,7 +114,7 @@ class HostSandbox(ShellPolicy, abc.ABC):
 
     def open(self, *, cwd: str, timeout: int, scratch: str, persistent: bool = True) -> TerminalEnvironment:
         """Use an existing scratch directory visible at the same path inside and outside the sandbox.
-        Under ``plugins.isolation: host`` Hermes runs the shell and calls this sandbox in the plugin host."""
+        Under ``plugins.isolation: host`` Eva runs the shell and calls this sandbox in the plugin host."""
         from terminal_backends.plugin import open_sandbox
 
         return open_sandbox(self, cwd, timeout, scratch, persistent)
@@ -149,7 +149,7 @@ class ScriptBackend(ShellPolicy, abc.ABC):
 class ShellBackend(ShellPolicy, abc.ABC):
     """Run Bash in a sandbox reached through a local command, such as a container's ``exec``.
 
-    Hermes starts ``[*exec_prefix(), "bash", "-c", script]`` itself, with its terminal environment (credentials
+    Eva starts ``[*exec_prefix(), "bash", "-c", script]`` itself, with its terminal environment (credentials
     removed). The client must pass those words through unchanged and the sandbox needs ``bash``.
     """
 
@@ -163,7 +163,7 @@ class ShellBackend(ShellPolicy, abc.ABC):
         ...
 
     def open(self, *, cwd: str, timeout: int, scratch: str, persistent: bool = True) -> TerminalEnvironment:
-        """`scratch` is a writable directory inside the sandbox. Works in both plugin isolation modes: Hermes
+        """`scratch` is a writable directory inside the sandbox. Works in both plugin isolation modes: Eva
         runs the shell and asks this backend for the argv."""
         from terminal_backends.plugin import open_shell
 
@@ -207,7 +207,7 @@ class TerminalEnvironmentProvider(ProviderBase):
       hosted scope refuses any backend without it (built-ins included). See below.
 
     Under ``plugins.isolation: host`` only an environment from :meth:`HostSandbox.open` or
-    :meth:`ShellBackend.open` reaches Hermes, which runs its shell here; any other is cleaned up in the
+    :meth:`ShellBackend.open` reaches Eva, which runs its shell here; any other is cleaned up in the
     host and refused. Bot Desktop placement still refuses a ``supports_streams`` backend there.
 
     **Hosted scopes** (``terminal_backends/hosted_scope.py``). With a hosted
@@ -284,16 +284,16 @@ class TerminalEnvironmentProvider(ProviderBase):
         return ("ready", "") if self.is_available() else ("needs_setup", f"{self.display_name} is not configured.")
 
     def setup_instructions(self) -> list[str]:
-        """Lines printed by ``hermes setup`` after selection (the wizard persists ``terminal.backend`` itself)."""
+        """Lines printed by ``eva setup`` after selection (the wizard persists ``terminal.backend`` itself)."""
         return []
 
     def post_setup(self) -> None:
-        """Optional interactive hook run by ``hermes setup`` after selection (prompt for tokens, install SDKs).
+        """Optional interactive hook run by ``eva setup`` after selection (prompt for tokens, install SDKs).
 
         An override that declares a ``ui`` parameter receives this terminal's pickers, a ``hermes_sdk.CliUI``."""
 
     def post_setup_with_ui(self, ui: CliUI) -> None:
-        """What ``hermes setup`` calls. Runs :meth:`post_setup`, with *ui* when the override declares it."""
+        """What ``eva setup`` calls. Runs :meth:`post_setup`, with *ui* when the override declares it."""
         from hermes_sdk.tools import declaration
 
         hook: Callable[..., None] = self.post_setup
@@ -303,7 +303,7 @@ class TerminalEnvironmentProvider(ProviderBase):
             hook()
 
     def doctor_checks(self) -> list[tuple[bool, str, str]]:
-        """``hermes doctor`` rows ``(ok, label, detail)``; default reflects :meth:`is_available`."""
+        """``eva doctor`` rows ``(ok, label, detail)``; default reflects :meth:`is_available`."""
         try:
             ok = bool(self.is_available())
         except Exception:

@@ -87,15 +87,15 @@ def test_a_hermes_server_started_by_a_command_keeps_hermes_priority(tmp_path, mo
 
 SERVER_COMMANDS = [
     "hermes -p work gateway restart", "cd x && ~/.local/bin/hermes --profile=work update --yes",
-    "nohup hermes serve &", "python -m hermes_cli.main dashboard", "python -m gateway.run",
-    "python cli.py --gateway", "hermes proxy start", 'hermes "gateway" run', "hermes \\\n  gateway restart",
-    "worker gateway restart", "worker dashboard", "bash -c 'hermes gateway run'",
-    "tmux new -d -s hermes 'hermes gateway run'",
+    "nohup eva serve &", "python -m hermes_cli.main dashboard", "python -m gateway.run",
+    "python cli.py --gateway", "eva proxy start", 'hermes "gateway" run', "hermes \\\n  gateway restart",
+    "worker gateway restart", "worker dashboard", "bash -c 'eva gateway run'",
+    "tmux new -d -s hermes 'eva gateway run'",
 ]
 ORDINARY_COMMANDS = [
-    "make -j64", "hermes chat -q hi", "worker chat -q hi", "rg 'hermes gateway' .", 'pytest -k "hermes gateway"',
+    "make -j64", "eva chat -q hi", "worker chat -q hi", "rg 'eva gateway' .", 'pytest -k "eva gateway"',
     "rg update ~/.hermes/hermes-agent/gateway", "cd ~/hermes-agent && pytest tests/gateway",
-    "git commit -m 'hermes gateway run'", "python cli.py", "echo 'unbalanced",
+    "git commit -m 'eva gateway run'", "python cli.py", "echo 'unbalanced",
     "cat > start.sh <<'EOF'\nhermes gateway run\nEOF",
 ]
 

@@ -205,7 +205,7 @@ def _configured_catalog_provider(
 def _models_dev_id(
     provider: str, *, config: Optional[dict[str, Any]] = None,
 ) -> Optional[str]:
-    """models.dev provider id for a Hermes provider id, or None. A custom provider reaches the
+    """models.dev provider id for an Eva provider id, or None. A custom provider reaches the
     catalog only through its configured ``catalog_provider`` alias (#112649)."""
     key = (provider or "").strip()
     mdev_id = models_dev_id_for(key)
@@ -217,7 +217,7 @@ def _models_dev_id(
             # A mistyped alias must not leak into ModelInfo.provider_id; the row stays on its own slug.
             if (key, alias) not in _UNKNOWN_CATALOG_PROVIDER_WARNED:
                 _UNKNOWN_CATALOG_PROVIDER_WARNED.add((key, alias))
-                logger.warning("providers.%s: catalog_provider %r is neither a Hermes provider id nor a "
+                logger.warning("providers.%s: catalog_provider %r is neither an Eva provider id nor a "
                                "models.dev id; ignoring", key, alias)
             mdev_id = None
     return mdev_id
@@ -568,7 +568,7 @@ def _registry_models(mdev_id: str, *, allow_network: bool) -> Optional[dict[str,
 def _get_provider_models(
     provider: str, *, allow_network: bool = False, config: Optional[dict[str, Any]] = None,
 ) -> Optional[dict[str, Any]]:
-    """Resolve a Hermes provider ID to its models dict, or None if unknown.
+    """Resolve an Eva provider ID to its models dict, or None if unknown.
     ``allow_network`` defaults to False — hot-path callers must never block."""
     mdev_id = _models_dev_id(provider, config=config)
     return _registry_models(mdev_id, allow_network=allow_network) if mdev_id else None
@@ -591,7 +591,7 @@ def _catalog_lookup_aliases(provider: str, model: str) -> list[str]:
       excludes ``:free``, ``:batch``, ``:extended``, and ``:thinking`` — those are real catalog
       SKUs with their own entries and sometimes different context windows; stripping them would
       over-report a window and break ``model_overrides`` ``_default`` fill-gap semantics.
-    - ``vertex``: Hermes's OpenAI-compat picker prefixes Gemini IDs with ``google/`` while
+    - ``vertex``: Eva's OpenAI-compat picker prefixes Gemini IDs with ``google/`` while
       models.dev keys ``google-vertex`` without it.
     - ``anthropic``: ``anthropic/`` prefix and dotted versions (``claude-opus-4.8``) that
       Anthropic wire normalization maps onto the hyphenated catalog slug (``claude-opus-4-8``).
@@ -1161,7 +1161,7 @@ def get_provider_info(
 def get_model_info(
     provider_id: str, model_id: str, *, allow_network: bool = False, config: Optional[dict[str, Any]] = None,
 ) -> Optional[ModelInfo]:
-    """Full model metadata by Hermes or models.dev provider ID (exact match, then case-insensitive), or
+    """Full model metadata by Eva or models.dev provider ID (exact match, then case-insensitive), or
     None if not found. EXPLICIT ``model_overrides`` patch known catalog models; ``_default`` fills the gap
     only for unknown ones. ``allow_network`` defaults to False — cost guard and inventory are hot paths.
 

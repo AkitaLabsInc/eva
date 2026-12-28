@@ -4,7 +4,7 @@ On the gateway's Webapp (``app.state.ui_surface == "webapp"``) with the sign-in 
 successful cookie login (a password login or an OAuth callback) also sets the cookie
 ``hermes_webapp_signin_<gateway>``: the hex HMAC-SHA256 of ``"webapp-sign-in"`` keyed with the browser
 session token the gateway serves (``web_server._SESSION_TOKEN``, kept in the gateway home by ``gateway.webapp_listener``). The gate treats
-a cookie session without a matching value as signed out. Replacing that token (``hermes webapp
+a cookie session without a matching value as signed out. Replacing that token (``eva webapp
 --sign-out``, or the CLI replacing the stored token while no gateway runs) therefore signs every browser
 out, whichever provider it signed in with. ``<gateway>`` comes from a digest of the gateway's home
 (:func:`cookie_gateway`), and the Webapp's listener names every sign-in cookie it sets that way, so two
@@ -29,7 +29,7 @@ token (``HERMES_DASHBOARD_SESSION_TOKEN``) also works as a bearer or ``?token=``
 session-token provider is registered (:func:`access_token_works_alone`): no browser login holds it,
 and it has no refresh. So does an access token a registered provider says its IdP issued straight to a
 native app, never through a browser login (``DashboardAuthProvider.issued_to_native_app``; the Nous
-Portal's token exchange for Hermes Desktop and the mobile apps), as long as that same provider verifies
+Portal's token exchange for Eva Desktop and the mobile apps), as long as that same provider verifies
 it (``dashboard_auth.middleware.verify_bearer``): no browser login on this listener holds it either, and
 the refresh route still refuses it.
 """

@@ -117,7 +117,7 @@ OPENROUTER_AUTH_URL = "https://openrouter.ai/auth"
 OPENROUTER_AUTH_KEYS_URL = "https://openrouter.ai/api/v1/auth/keys"
 OPENROUTER_OAUTH_DOCS_URL = "https://openrouter.ai/docs/guides/overview/auth/oauth"
 
-OAUTH_OVER_SSH_DOCS_URL = "https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh"
+OAUTH_OVER_SSH_DOCS_URL = "https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/guides/oauth-over-ssh.md"
 # LM Studio's default no-auth mode still needs *some* non-empty bearer for the API-key code paths to
 # treat the provider as configured. Sent only to LM Studio, never to a remote service.
 LMSTUDIO_NOAUTH_PLACEHOLDER = "dummy-lm-api-key"
@@ -130,12 +130,12 @@ CODEX_RATE_LIMITED_CODE = "codex_rate_limited"
 MODEL_RATE_LIMITED_CODE = "model_rate_limited"
 CLAUDE_CODE_REFRESH_BLOCKED = "claude_code_refresh_blocked"
 CLAUDE_CODE_RENEWAL_MESSAGE = (
-    "Hermes cannot safely update this large macOS Keychain item. Renew your login in Claude Code on the Mac "
-    "running Hermes, then retry. Or sign in to Anthropic separately in Hermes."
+    "Eva cannot safely update this large macOS Keychain item. Renew your login in Claude Code on the Mac "
+    "running Eva, then retry. Or sign in to Anthropic separately in Eva."
 )
 # An external-process provider's CLI is not installed, or every pooled login is signed out: the refusal's
 # sentence names the CLI's own install or sign-in step, so every surface shows it as worded (no "/login",
-# no trailing `hermes model`). Only reached when no fallback provider answered instead.
+# no trailing `eva model`). Only reached when no fallback provider answered instead.
 CLI_LOGIN_REFUSAL_CODES = frozenset({"missing_external_process_cli", "pool_signed_out"})
 
 

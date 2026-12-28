@@ -572,7 +572,7 @@ _CUSTODY_SERIAL = threading.RLock()  # migrations in other threads take turns; n
 @contextlib.contextmanager
 def _checkout_custody(home: Path, source_root: Path | None, running_bundle_root: Path | None, platform: str | None):
     """Hold the source checkout's updater lock (``hermes_cli.update_lock``) for the whole handoff, so a
-    `hermes update` of the old install cannot start during it; yields a refusal when it cannot be taken."""
+    `eva update` of the old install cannot start during it; yields a refusal when it cannot be taken."""
     from hermes_cli.bundle_migration.inspect import detect_source_root
     from hermes_cli.update_lock import UpdateLock
 
@@ -602,12 +602,12 @@ def _checkout_custody(home: Path, source_root: Path | None, running_bundle_root:
 
 def _custody_refusal(root: Path, holder) -> MigrationResult:
     if holder is not None and getattr(holder, "pid", 0):
-        error = (f"Your previous Hermes install is updating right now (process {holder.pid}). Let it finish, "
-                 "then reopen Hermes to switch to this app. Nothing was changed.")
+        error = (f"Your previous Eva install is updating right now (process {holder.pid}). Let it finish, "
+                 "then reopen Eva to switch to this app. Nothing was changed.")
     else:
         reason = getattr(holder, "reason", None) or "its lock file could not be opened"
-        error = (f"Hermes could not lock your previous install at {root} to switch it safely: {reason}. "
-                 "Fix that (or remove the folder yourself), then reopen Hermes. Nothing was changed.")
+        error = (f"Eva could not lock your previous install at {root} to switch it safely: {reason}. "
+                 "Fix that (or remove the folder yourself), then reopen Eva. Nothing was changed.")
     return MigrationResult(ok=False, status="refused", source_root=str(root), deleted_checkout=False, error=error)
 
 
@@ -707,9 +707,9 @@ def _source_update_refusal(inspection: SourceInstallInspection, warnings: list[s
         source_root=inspection.source_root,
         deleted_checkout=False,
         warnings=tuple(warnings),
-        error=("Your previous Hermes install is still running `hermes update`"
+        error=("Your previous Eva install is still running `eva update`"
                + (f" (process {', '.join(named)})" if named else "")
-               + ". Let it finish or close its window, then reopen Hermes to switch to this app. "
+               + ". Let it finish or close its window, then reopen Eva to switch to this app. "
                "Nothing was changed."),
     )
 
@@ -787,7 +787,7 @@ def _check_migration_preflight(
             status="refused",
             source_root=inspection.source_root,
             deleted_checkout=False,
-            error=risk.warning or "The existing installation or data is newer than this version of Hermes.",
+            error=risk.warning or "The existing installation or data is newer than this version of Eva.",
             warnings=warnings,
         )
     return None

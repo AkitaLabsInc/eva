@@ -1966,13 +1966,13 @@ def test_format_listener_switch_status_qualifies_default_profile():
         indet = uls.format_listener_switch_status(
             uls.ListenerSwitchResult(profile=prof, gateway_pid=42, status="failed", reason="timed out", indeterminate=True)
         )
-        assert "`hermes -p default gateway status`" in indet
-        assert "`hermes -p default gateway restart --listener-only`" in indet
+        assert "`eva -p default gateway status`" in indet
+        assert "`eva -p default gateway restart --listener-only`" in indet
         full = uls.format_listener_switch_status(
             uls.ListenerSwitchResult(profile=prof, gateway_pid=42, status="deferred", reason="mismatch", needs_full_restart=True)
         )
-        assert "`hermes -p default gateway restart`" in full
+        assert "`eva -p default gateway restart`" in full
     named = uls.format_listener_switch_status(
         uls.ListenerSwitchResult(profile="work", gateway_pid=42, status="deferred", reason="mismatch", needs_full_restart=True)
     )
-    assert "`hermes -p work gateway restart`" in named
+    assert "`eva -p work gateway restart`" in named

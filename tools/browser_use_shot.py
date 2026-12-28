@@ -118,7 +118,7 @@ def _is_harness_helper(fn: Any) -> bool:
 
 # Which browser the tabs may be activated on, decided by browser_exec from the route it resolved.
 ACTIVATE_NEVER = "never"        # local, connected or real-profile Chrome: a human may be looking at it
-ACTIVATE_ALWAYS = "always"      # a cloud provider's session whose CDP endpoint Hermes itself resolved
+ACTIVATE_ALWAYS = "always"      # a cloud provider's session whose CDP endpoint Eva itself resolved
 ACTIVATE_IF_CLOUD = "if-cloud"  # BU_AUTOSPAWN: the harness picks the browser (a listening local Chrome wins)
 
 
@@ -275,7 +275,7 @@ _HARNESS_MODULE_ARGS = ["-m", "browser_harness.run"]
 def harness_command(cmd: list[str], activate: str, pins: Optional[dict[str, Optional[str]]] = None) -> list[str]:
     """``python -m browser_harness.run`` as a launcher that installs these helpers first. The model's code
     still arrives untouched on stdin (no preamble shifting its traceback line numbers). This file is loaded
-    by path: the harness interpreter has no Hermes checkout on sys.path. ``pins`` (``WorkspaceSnapshot.digests()``)
+    by path: the harness interpreter has no Eva checkout on sys.path. ``pins`` (``WorkspaceSnapshot.digests()``)
     are the workspace files a person approved: the harness and the daemon it starts then load exactly those bytes
     or do not run (``browser/harness_launcher.py``)."""
     if cmd[1:] != _HARNESS_MODULE_ARGS:

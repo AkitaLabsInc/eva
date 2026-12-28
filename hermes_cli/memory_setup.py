@@ -105,7 +105,7 @@ def _install_dependencies(provider_name: str) -> str | None:
     if status:
         print(f"  ✓ Dependencies prepared for {provider_name}")
         if status == "restart_required":
-            print("  Restart Hermes to use the prepared dependencies.")
+            print("  Restart Eva to use the prepared dependencies.")
 
     # Also show external (non-pip) dependencies that are missing.
     for dep in meta.get("external_dependencies", []):
@@ -185,7 +185,7 @@ def _finish_post_setup(name: str, provider, config: dict, dep_status: str | None
     ran, or its dependencies landed in a generation this process could not adopt, where the wizard
     would only find its SDK missing (the next process boots into that generation)."""
     if dep_status == "restart_required" and hasattr(provider, "post_setup"):
-        print(f"  Re-run `hermes memory setup {name}` to finish configuring {name}.\n")
+        print(f"  Re-run `eva memory setup {name}` to finish configuring {name}.\n")
         return True
     return _post_setup_hook(provider, config)
 
@@ -201,7 +201,7 @@ def cmd_setup_provider(provider_name: str) -> None:
         if install:
             print(f"  It is a catalog plugin that is not installed. Install it with: {install}\n")
         else:
-            print("  Run 'hermes memory setup' to see available providers.\n")
+            print("  Run 'eva memory setup' to see available providers.\n")
         return
     name, _, provider = match
 
@@ -293,8 +293,8 @@ def cmd_setup(args) -> None:
     providers = _get_available_providers()
     if not providers:
         print("\n  No memory provider plugins detected.")
-        print("  Install one from the plugin catalog (e.g. `hermes plugins install honcho`; "
-              "`hermes plugins browse` lists them) and try again.\n")
+        print("  Install one from the plugin catalog (e.g. `eva plugins install honcho`; "
+              "`eva plugins browse` lists them) and try again.\n")
         return
 
     items = [(name, f"— {desc}") for name, desc, _ in providers]
@@ -370,7 +370,7 @@ def _write_env_vars(
 
     ``hermes_home`` may be supplied by plugin ``post_setup`` hooks that
     already received an explicit home directory (e.g. a non-default
-    profile). It is applied through the context-local Hermes home override
+    profile). It is applied through the context-local Eva home override
     so ``save_env_value`` still owns the validation, sanitization, and
     atomic-write path without mutating global ``os.environ``.
     """

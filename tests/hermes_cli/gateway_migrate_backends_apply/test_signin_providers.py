@@ -141,8 +141,8 @@ def test_without_dashboard_client_registers_only_after_verify_or_warns(home, reg
     assert engine.cmd_apply(host, _args()) == engine.EXIT_OK
     spy.assert_called_once_with(_CALLBACK, target_home=home)
     assert host.calls.index("check_redirect") < host.calls.index("register")
-    assert ("hermes webapp register" in capsys.readouterr().out) is offline
-    assert ("hermes webapp register" in engine.status_payload(host)["message"]) is offline
+    assert ("eva webapp register" in capsys.readouterr().out) is offline
+    assert ("eva webapp register" in engine.status_payload(host)["message"]) is offline
     assert engine.restore(host, yes=True) == engine.EXIT_OK
     if offline:
         spy.assert_called_once()  # no callback change to undo
@@ -177,8 +177,8 @@ def test_restore_resyncs_owned_portal_callback_or_leaves_it_retryable(home, regi
     if offline:
         assert not webapp_access._registration(home).get("callback")
         assert webapp_access.sign_in_client(home) == (host.client, portal)
-        assert "hermes webapp register" in capsys.readouterr().out
-        assert "hermes webapp register" in engine.status_payload(host)["message"]
+        assert "eva webapp register" in capsys.readouterr().out
+        assert "eva webapp register" in engine.status_payload(host)["message"]
         retry = webapp_access._register_nous_sign_in(prior["callback"], target_home=home, portal_override=portal)
         assert not retry["unchanged"]
     else:

@@ -134,7 +134,7 @@ class Outcome:
     prompts: int     # CLI callback calls + gateway notifier calls
     guardian: int    # smart-approval guardian calls
     pending: bool    # a pending / approval_required result: someone must still answer
-    dry_run: str | None = None  # `hermes approvals test` verdict in the same state (cli / check_all only)
+    dry_run: str | None = None  # `eva approvals test` verdict in the same state (cli / check_all only)
     message: str = ""
 
 
@@ -429,7 +429,7 @@ _DRY_RUN = {"allow": lambda o: o.approved and o.prompts == 0, "ask-approval": la
 
 
 def test_t11_the_dry_run_predicts_the_interactive_verdict(trace):
-    """T11: ``hermes approvals test`` tells the truth about an interactive CLI session: 'allow' runs
+    """T11: ``eva approvals test`` tells the truth about an interactive CLI session: 'allow' runs
     without a prompt, 'ask-approval' prompts, a '*-deny' refuses without one. Out of its scope: session
     grants (a dry run has no session) and smart mode (the guardian decides at run time)."""
     _verify(trace, "T11",

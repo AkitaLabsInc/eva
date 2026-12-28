@@ -4,7 +4,7 @@ The auto-recovery ladder (``agent/turn_recovery_autorecover.py``) parks a pendin
 only temporarily away. Its cycle counter lives on the API call's ``TurnRetryState``, which a gateway restart loses.
 This module keeps the outage's budget in the profile's store (``state_meta`` key
 ``provider_outage:<session_id>:<route digest>``, one JSON record), so it survives restarts and runs on the wall clock
-(time Hermes was not running counts):
+(time Eva was not running counts):
 
 - ``first_outage_at``: when the first ladder cycle of this outage was charged; never rewritten.
 - ``deadline_at``: ``first_outage_at`` + :data:`OUTAGE_DEADLINE_S` (1 hour). A cycle is charged only while

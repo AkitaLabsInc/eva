@@ -411,7 +411,7 @@ def refresh_interval_seconds() -> float:
 
 
 def refresh_catalogs() -> bool:
-    """The explicit refresh behind ``/model --refresh``, ``hermes model --refresh`` and ``model.options
+    """The explicit refresh behind ``/model --refresh``, ``eva model --refresh`` and ``model.options
     {refresh: true}``: drop every cached provider list and fetch backoff, then revalidate the manifest
     now (a 304 still counts as fresh). Blocking."""
     from hermes_cli.models import clear_provider_models_cache
@@ -473,7 +473,7 @@ def _default_model_from_block(block: dict[str, Any] | None) -> str | None:
 
 
 def get_default_model_from_cache(provider: str) -> str | None:
-    """The manifest's labeled default for ``provider`` (the model Hermes silently lands on when the
+    """The manifest's labeled default for ``provider`` (the model Eva silently lands on when the
     user never picked one) — in-process then disk cache only, never a fetch."""
     cached = _in_process_catalog()
     found = _default_model_from_block(_block_of(cached, provider)) if cached is not None else None
@@ -486,7 +486,7 @@ def get_default_model_from_cache(provider: str) -> str | None:
 def seed_cache_from_checkout(project_root: Path | str) -> bool:
     """Overwrite the disk cache with the checkout's model-catalog manifest.
 
-    After ``hermes update`` that file IS the newest catalog, so the picker stays current even
+    After ``eva update`` that file IS the newest catalog, so the picker stays current even
     when the remote fetch is bot-gated. The docs app's copy at
     ``apps/docs/public/api/model-catalog.json`` is preferred; the legacy copy at
     ``website/static/api/model-catalog.json`` (kept for the raw URL released clients fetch)
@@ -512,7 +512,7 @@ def seed_cache_from_checkout(project_root: Path | str) -> bool:
 
 
 def reset_cache() -> None:
-    """Clear the in-process cache and fetch-failure backoff. Used by tests and ``hermes model --refresh``."""
+    """Clear the in-process cache and fetch-failure backoff. Used by tests and ``eva model --refresh``."""
     global _catalog_cache, _catalog_cache_source_mtime, _catalog_cache_source_path
     with _fetch_retry_lock:
         _fetch_retry_after.clear()

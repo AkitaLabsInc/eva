@@ -21,12 +21,12 @@ Extract transcripts from YouTube videos and convert them into useful formats.
 
 ## Setup
 
-Use `terminal` with the Python from a PM-prepared Hermes source checkout. The
+Use `terminal` with the Python from a PM-prepared Eva source checkout. The
 `youtube` extra declares the helper's dependency; do not install packages into
-Hermes with raw pip or project-discovering `uv run`.
+Eva with raw pip or project-discovering `uv run`.
 
 From that checkout, first follow the isolated development-home setup in
-[Package Management](https://hermesagent.com/docs/reference/package-management#developer-workflow),
+[Package Management](https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/reference/package-management.md#developer-workflow),
 then prepare the extra and reactivate before running the helper:
 
 ```bash

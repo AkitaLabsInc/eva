@@ -14,7 +14,7 @@ def test_prompt_choice_enter_on_default_is_a_choice_not_a_skip(monkeypatch, caps
         lambda question, choices, default=0, description=None: default,
     )
 
-    assert setup_mod.prompt_choice("How do you want to power Hermes?", ["Free", "Key"], 0) == 0
+    assert setup_mod.prompt_choice("How do you want to power Eva?", ["Free", "Key"], 0) == 0
     assert "Skipped" not in capsys.readouterr().out
 
 
@@ -131,7 +131,7 @@ def test_nested_back_reopens_only_the_immediately_previous_prompt():
 def test_section_specific_model_setup_can_go_back_from_model_to_provider(
     tmp_path, monkeypatch
 ):
-    """``hermes setup model`` must retain nested setup navigation."""
+    """``eva setup model`` must retain nested setup navigation."""
     shown = []
     attempts = 0
 

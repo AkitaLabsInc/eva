@@ -94,7 +94,7 @@ function Get-AppxPackage {
   return [pscustomobject]@{ Version = $(if ($global:checks -gt 6) { '2.0.0.0' } else { '1.0.0.0' }); PackageFamilyName = 'audit-only' }
 }
 function Get-AppxPackageManifest {
-  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Hermes' } } } }
+  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Eva' } } } }
 }
 function Get-CimInstance { return @() }
 function Start-Process {
@@ -173,7 +173,7 @@ function Get-AppxPackage {
   ${unavailable ? 'return $null' : "return [pscustomobject]@{ Version = $(if ($global:checks -gt 6) { '2.0.0.0' } else { '1.0.0.0' }); PackageFamilyName = 'audit-only' }"}
 }
 function Get-AppxPackageManifest {
-  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Hermes' } } } }
+  return [pscustomobject]@{ Package = [pscustomobject]@{ Applications = [pscustomobject]@{ Application = [pscustomobject]@{ Id = 'Eva' } } } }
 }
 function Start-Process {
   param($FilePath)
@@ -200,7 +200,7 @@ exit $LASTEXITCODE
         expect(fs.existsSync(activation)).toBe(!unavailable)
 
         if (!unavailable) {
-          expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Hermes')
+          expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Eva')
         }
       } finally {
         fs.rmSync(root, { recursive: true, force: true })
@@ -308,7 +308,7 @@ exit $LASTEXITCODE
       const schedule = readSchedule(record)
 
       expect(result.status, result.stdout + result.stderr).toBe(0)
-      expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Hermes')
+      expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Eva')
       expect(schedule.registered).toHaveLength(1)
       expect(schedule.stopped).toEqual([schedule.registered[0].name])
       expect(schedule.deleted).toEqual([schedule.registered[0].name])
@@ -337,7 +337,7 @@ exit $LASTEXITCODE
       const schedule = readSchedule(record)
 
       expect(result.status, result.stdout + result.stderr).toBe(0)
-      expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Hermes')
+      expect(fs.readFileSync(activation, 'utf8').trim()).toBe('shell:AppsFolder\\audit-only!Eva')
       // The copy never hands off again.
       expect(schedule.registered).toEqual([])
       expect(schedule.deleted).toEqual([`HermesUpdateRelaunch-${path.basename(stage)}`])

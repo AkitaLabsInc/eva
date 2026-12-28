@@ -347,7 +347,7 @@ _EMPTY_HTML = _render_notice_html(
         "<p>This dashboard is bound to a non-loopback host but no authentication\n"
         "providers are available.</p>\n"
         "<p>Configure the bundled username/password provider or an OAuth provider.\n"
-        'See the <a href="https://hermes-agent.nousresearch.com/docs/user-guide/features/web-dashboard#authentication-gated-mode">dashboard\n'
+        'See the <a href="https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/features/web-dashboard.md#authentication-gated-mode">dashboard\n'
         "authentication documentation</a> for setup instructions.</p>\n"
         "<p>For auth-free local use, bind to <code>127.0.0.1</code> and connect through\n"
         "an SSH tunnel or Tailscale.</p>"
@@ -369,28 +369,28 @@ _TOKEN_MODE_HTML = _render_notice_html(
 
 # Loopback gateway-hosted Webapp (``private_launch(app.state)``): browser login cookies on
 # 127.0.0.1 are shared across ports (RFC 6265 §8.5), so the loopback Webapp opens strictly
-# via a ``hermes webapp`` private launch link rather than browser sign-in cookies.
+# via a ``eva webapp`` private launch link rather than browser sign-in cookies.
 _PRIVATE_LAUNCH_HTML = _render_notice_html(
     title="Launch-link sign-in — Eva",
-    heading="Open with hermes webapp",
+    heading="Open with eva webapp",
     body=(
         "<p>This local loopback Webapp opens through a private launch link,\n"
         "not browser sign-in cookies.</p>\n"
-        "<p>Run <code>hermes webapp</code> on this computer to open and sign\n"
+        "<p>Run <code>eva webapp</code> on this computer to open and sign\n"
         "this browser in.</p>\n"
         "<p>To use browser sign-in over the network, bind the Webapp to a\n"
         "non-loopback address or set <code>webapp.public_url</code>.</p>"
     ),
 )
 
-# The same rule on the standalone loopback dashboard, whose links come from ``hermes dashboard``.
+# The same rule on the standalone loopback dashboard, whose links come from ``eva dashboard``.
 _PRIVATE_DASHBOARD_LAUNCH_HTML = _render_notice_html(
     title="Launch-link sign-in — Eva",
-    heading="Open with hermes dashboard",
+    heading="Open with eva dashboard",
     body=(
         "<p>This local dashboard opens through a one-use launch link,\n"
         "not browser sign-in cookies.</p>\n"
-        "<p>Run <code>hermes dashboard</code> in a terminal on this computer\n"
+        "<p>Run <code>eva dashboard</code> in a terminal on this computer\n"
         "for a link that signs this browser in.</p>"
     ),
 )

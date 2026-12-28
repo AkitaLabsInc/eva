@@ -1,4 +1,4 @@
-"""``hermes debug`` subcommand parser."""
+"""``eva debug`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -10,18 +10,18 @@ def build_debug_parser(subparsers, *, cmd_debug: Callable) -> None:
     """Attach the ``debug`` subcommand to ``subparsers``."""
     debug_parser = subparsers.add_parser(
         "debug", help="Debug tools — upload logs and system info for support",
-        description="Debug utilities for Hermes Agent. Use 'hermes debug share' to "
+        description="Debug utilities for Eva. Use 'eva debug share' to "
         "upload an allowlisted debug summary (versions, config key names, error "
         "counts, no log text) to a public paste, or inspect the full report locally.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 Examples:
-    hermes debug share              Upload debug report (asks for confirmation)
-    hermes debug share --yes        Skip confirmation (for scripts/CI)
-    hermes debug share --lines 500  Scan/include more log lines
-    hermes debug share --expire 30  Keep dpaste.com fallback pastes for 30 days
-    hermes debug share --local      Print report locally (no upload)
-    hermes debug delete <url>       Delete a previously uploaded paste
+    eva debug share              Upload debug report (asks for confirmation)
+    eva debug share --yes        Skip confirmation (for scripts/CI)
+    eva debug share --lines 500  Scan/include more log lines
+    eva debug share --expire 30  Keep dpaste.com fallback pastes for 30 days
+    eva debug share --local      Print report locally (no upload)
+    eva debug delete <url>       Delete a previously uploaded paste
 """)
     debug_sub = debug_parser.add_subparsers(dest="debug_command")
     share_parser = debug_sub.add_parser(
@@ -49,7 +49,7 @@ Examples:
             "with --local (default: redact). The public paste never carries log "
             "text, so this flag cannot put logs there.")
     delete_parser = debug_sub.add_parser(
-        "delete", help="Delete a paste uploaded by 'hermes debug share'")
+        "delete", help="Delete a paste uploaded by 'eva debug share'")
     delete_parser.add_argument(
         "urls", nargs="*", default=[],
         help="One or more paste URLs to delete (e.g. https://paste.rs/abc123)")

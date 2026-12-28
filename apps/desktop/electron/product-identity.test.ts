@@ -89,8 +89,9 @@ test('baked runtime identity never evaluates ambient build selectors', async ():
 test('Light pins its own lock directory while stable full and Store keep sharing theirs', async (): Promise<void> => {
   const { applyDesktopIdentity } = await import('./product-identity')
   const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'light-userdata-'))
-  let userData: string = path.join(root, 'Hermes')
-  let name: string = 'Hermes'
+  fs.mkdirSync(path.join(root, 'Hermes'))
+  let userData: string = path.join(root, 'Eva')
+  let name: string = 'Eva'
   const app: Parameters<typeof applyDesktopIdentity>[0] = {
     getPath: () => root,
     setPath: (_, value) => {
@@ -106,7 +107,7 @@ test('Light pins its own lock directory while stable full and Store keep sharing
     for (const variant of [undefined, 'bundled', 'store']) {
       assert.equal(applyDesktopIdentity(app, await identityForVariant(variant)), null)
       assert.equal(userData, path.join(root, 'Hermes'))
-      assert.equal(name, 'Hermes')
+      assert.equal(name, 'Eva')
     }
 
     const light: ProductIdentity = await identityForVariant('light')
@@ -175,9 +176,9 @@ test('nonstable runtime pins userData before the app name can change', async ():
 })
 
 test.each([
-  [undefined, 'Hermes', 'hermes', 'latest', 'canary'],
-  ['bundled', 'Hermes Agent', 'hermes', 'latest', 'canary'],
-  ['light', 'Hermes Light', 'hermes-light', 'light', 'light-canary']
+  [undefined, 'Eva', 'hermes', 'latest', 'canary'],
+  ['bundled', 'Eva Desktop', 'hermes', 'latest', 'canary'],
+  ['light', 'Eva Light', 'hermes-light', 'light', 'light-canary']
 ] as const)(
   '%s separates stable, canary and independent commits',
   async (

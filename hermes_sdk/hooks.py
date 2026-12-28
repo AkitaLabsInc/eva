@@ -419,7 +419,7 @@ class model:
     )
     """Fires once per failed model call before Hermes classifies it. The first valid `Classification` wins."""
     output = OutputHook("transform_llm_output", ModelOutput, (str,), "transform")
-    """Fires once per turn with the final reply, before Hermes stores it. Return text to replace it; pass
+    """Fires once per turn with the final reply, before Eva stores it. Return text to replace it; pass
     `hold_stream=True` to rewrite before delivery.
     """
 

@@ -129,7 +129,7 @@ def test_a_transfer_leaves_what_no_backup_carries_when_home_is_the_hermes_home(h
         _write(dst, rel, text)
     _write(dst, "sessions/cloud.json", "{}\n")
     _write(dst, "skills/cloud-only/.hidden", "x\n")  # only the root's dot-entries are HOME's
-    for hermes_dotfile in (".op.env", ".anthropic_oauth.json"):  # Hermes' own: replaced as usual
+    for hermes_dotfile in (".op.env", ".anthropic_oauth.json"):  # Eva's own: replaced as usual
         _write(dst, hermes_dotfile, "stale login\n")
     _write(src, "plugins/mine/plugin.yaml", "name: mine\n")
 

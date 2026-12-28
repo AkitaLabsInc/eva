@@ -201,8 +201,8 @@ test('popping out a relayed session in Webapp boots directly on the relayed gate
 
     // Now start and view a Hub chat in the opener tab so the opener is actively on Hub.
     // Once main holds a chat, the agent "+" stacks a new tab asynchronously (HADESK-437).
-    const hubAgentGroup = page.getByRole('group', { name: 'Hermes · This device' })
-    await hubAgentGroup.getByRole('button', { name: 'New chat with this agent: Hermes' }).click()
+    const hubAgentGroup = page.getByRole('group', { name: 'Eva · This device' })
+    await hubAgentGroup.getByRole('button', { name: 'New chat with this agent: Eva' }).click()
     await expect(page.getByRole('tab', { name: 'Untitled chat', selected: true })).toBeVisible({ timeout: 30_000 })
     hub.model.script(U(0), [{ text: [`${A(0)} `, 'answered ', 'on ', 'Hub'] }])
     await send(page, `${U(0)} stay on hub`, 'Enter', hubWs)
@@ -412,7 +412,7 @@ test('remote chat URLs stay portable without stale ?profile= and remote Open in 
 
     const peerPage = await peerPromise
     await expect(composer(peerPage)).toBeVisible({ timeout: 120_000 })
-    await expect(peerPage.getByRole('navigation', { name: 'Hermes' })).toBeVisible({ timeout: 30_000 })
+    await expect(peerPage.getByRole('navigation', { name: 'Eva' })).toBeVisible({ timeout: 30_000 })
     const peerUrl = new URL(peerPage.url())
     expect(peerUrl.searchParams.get('peer')).toBe('1')
     expect(peerUrl.searchParams.get('profileWindow')).toBe('1')

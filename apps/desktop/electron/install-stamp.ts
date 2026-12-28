@@ -122,7 +122,7 @@ export function isLightVariant(): boolean {
 
 export function assertLocalBackendAllowed(): void {
   if (isLightVariant()) {
-    throw new Error('Hermes Light is remote-only. Connect to an existing Hermes gateway.')
+    throw new Error('Eva Light is remote-only. Connect to an existing Eva gateway.')
   }
 }
 
@@ -133,7 +133,7 @@ export function assertLocalBackendAllowed(): void {
  *    installers, repair-reinstall escalation and update checkouts must
  *    never run; drift means rebuild, updates mean the steward.
  *  - 'checkout': a git tree with venv machinery, provisioner-on-demand
- *    and `hermes update`.
+ *    and `eva update`.
  *
  * Derived from the stamp CONSTANT, never from filesystem probes: a
  * payload/venv/marker probe answers "is this artifact intact?", not

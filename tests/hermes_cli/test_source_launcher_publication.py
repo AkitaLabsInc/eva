@@ -214,7 +214,7 @@ def test_posix_materializer_publishes_only_executable_shell_launchers(tmp_path, 
     launchers = [Path(p) for p in _launchers.ensure_install_launchers(repo, out)]
     assert {p.name for p in launchers} == set(_launchers.ENTRY_POINTS)
     assert all(os.access(p, os.X_OK) for p in launchers)
-    assert set(out.iterdir()) == set(launchers)
+    assert set(out.iterdir()) == {*launchers, out / "eva", out / "eva-acp"}
     local = repo / ".hermes" / "bin"
     assert {p.name for p in local.iterdir()} == set(_launchers.ENTRY_POINTS)
     launcher = local / "hermes"
@@ -271,8 +271,8 @@ def test_boot_migrates_legacy_conveniences_to_selected_runtime(tmp_path, monkeyp
 
     result = _launchers.expose_cli()
     assert result["ok"], result
-    assert set(result["written"]) == {"hermes", "hermes-acp"}
-    for name in ("hermes", "hermes-acp"):
+    assert set(result["written"]) == {"eva", "eva-acp", "hermes", "hermes-acp"}
+    for name in ("eva", "eva-acp", "hermes", "hermes-acp"):
         run = subprocess.run([str(out / name), "quoted argument"], cwd=tmp_path,
                              capture_output=True, text=True, timeout=30, encoding="utf-8", check=False)
         assert run.returncode == 7, run.stderr

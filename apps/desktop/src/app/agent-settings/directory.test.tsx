@@ -226,7 +226,7 @@ it.each(['directory', 'navigation'])(
 it('keeps the unfinished-delete notice when the roster loads empty', async () => {
   narrow = false
   roster.agents = []
-  const message = "Deletion of profile 'worker' did not finish. Finish it with `hermes profile delete worker`."
+  const message = "Deletion of profile 'worker' did not finish. Finish it with `eva profile delete worker`."
   $unfinishedProfileDeletes.set([{ message, name: 'worker', path: '/home/user/.hermes/profiles/worker' }])
 
   try {

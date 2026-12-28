@@ -60,7 +60,7 @@ def _preflight_service_removability(
                 _, foreign_home = conflict
                 warnings.append(
                     f"Refusing to remove Scheduled Task {svc.identifier}: live task belongs to another "
-                    f"Hermes home ({foreign_home})."
+                    f"Eva home ({foreign_home})."
                 )
                 blockers.append(f"{svc.kind}:{svc.identifier}")
     return blockers
@@ -189,7 +189,7 @@ def _remove_windows_service_checked(svc: SourceServiceRef, warnings: list[str]) 
                 _, foreign_home = conflict
                 warnings.append(
                     f"Refusing to remove Scheduled Task {svc.identifier}: live task belongs to another "
-                    f"Hermes home ({foreign_home})."
+                    f"Eva home ({foreign_home})."
                 )
                 return (False, True)
         try:
@@ -535,7 +535,7 @@ def _reregister_bundled_services(
         if foreign is not None:
             svc_path, foreign_home = foreign
             warnings.append(
-                f"Refusing to overwrite {svc_path}: it belongs to another Hermes home ({foreign_home}); "
+                f"Refusing to overwrite {svc_path}: it belongs to another Eva home ({foreign_home}); "
                 f"keeping pending registration for profile '{profile}'."
             )
             continue
@@ -570,7 +570,7 @@ def _collect_handoff_failures(
     remaining_dashboards = [pid for pid in inspection.running_dashboard_pids if pid not in stopped_pids]
     if remaining_dashboards:
         failures.append("could not stop the previous install's dashboard (PID "
-                        f"{', '.join(str(p) for p in remaining_dashboards)}); close it and reopen Hermes")
+                        f"{', '.join(str(p) for p in remaining_dashboards)}); close it and reopen Eva")
     if re_register_service and len(reregistered) < len(services_to_reregister):
         failures.append("could not re-register bundled gateway service")
     failures.extend(clear_failures)

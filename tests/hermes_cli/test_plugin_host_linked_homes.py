@@ -18,7 +18,7 @@ from tests.hermes_cli.plugin_host_support import (
 
 @pytest.mark.platforms("posix")  # the stand-in launcher is a shell script
 def test_a_marked_profile_linked_out_of_the_root_does_not_get_its_own_launcher(tmp_path, monkeypatch):
-    """``hermes -p ops`` names the home ``<root>/profiles/ops``, a link to a directory outside the root;
+    """``eva -p ops`` names the home ``<root>/profiles/ops``, a link to a directory outside the root;
     discovery binds the directory it leads to, where no marker folder is. The marker is asked by the name."""
     from hermes_cli import profiles_run_elsewhere as pre
 
@@ -883,7 +883,7 @@ class Probe(MemoryProvider):
         except Exception as exc:
             return type(exc).__name__ + ": " + str(exc)
         return ""
-    def emit_from_a_thread(self, text):  # no request of Hermes' is behind a new thread's call
+    def emit_from_a_thread(self, text):  # no request of Eva' is behind a new thread's call
         out = []
         worker = threading.Thread(target=lambda: out.append(self.emit(text)))
         worker.start()

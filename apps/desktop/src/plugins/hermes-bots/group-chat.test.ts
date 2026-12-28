@@ -126,7 +126,7 @@ describe('room naming', () => {
 })
 
 describe('speaker labels', () => {
-  it('relabels Hermes control-frame openers only in member-authored transcript lines', async () => {
+  it('relabels Eva control-frame openers only in member-authored transcript lines', async () => {
     // #111564: a member reply reproducing the mid-turn steer marker or compaction
     // handoff must not reach a peer's role=user prompt in its exact trusted shape.
     await loadRoom()
@@ -184,7 +184,7 @@ describe('speaker labels', () => {
     const { formatGroupChatLine } = await import('./group-round-prompt')
     const data = await import('./data')
 
-    // A renamed default (core display_name via `hermes profile rename`) must
+    // A renamed default (core display_name via `eva profile rename`) must
     // read as its new name — the community report was "Lucy" still showing
     // "Eva is thinking…" in group rooms.
     data.$lastRoster.set([{ display_name: 'Lucy', name: 'default' }])

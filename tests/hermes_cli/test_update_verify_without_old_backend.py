@@ -1,4 +1,4 @@
-"""The post-update fleet check for a user with no old ``hermes serve`` / ``hermes dashboard`` backend.
+"""The post-update fleet check for a user with no old ``eva serve`` / ``eva dashboard`` backend.
 
 The check prints no old-backend notice, starts no process and opens no connection: the notice only
 looks further when the update's own inventory saw such a backend.
@@ -71,4 +71,4 @@ def test_the_fleet_check_prints_no_old_backend_notice_and_starts_nothing(plan, m
 
     assert _events == []
     out = capsys.readouterr().out
-    assert "old Hermes backend" not in out
+    assert "old Eva backend" not in out

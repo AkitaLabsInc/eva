@@ -14,7 +14,7 @@ from hermes_constants import get_hermes_home
 from hermes_platform.host.facts import is_root, os_family
 from hermes_platform.resolver.bsd import service_daemon, service_directory, service_path
 
-INSTALL_HINT = ("For rc.d startup, have an administrator run hermes gateway install "
+INSTALL_HINT = ("For rc.d startup, have an administrator run eva gateway install "
                 "--run-as-user USER with this profile's HERMES_HOME.")
 
 
@@ -24,7 +24,7 @@ class ServiceError(RuntimeError):
 
 def _managed(body: str) -> str:
     digest = hashlib.sha256(body.encode()).hexdigest()
-    return f"#!/bin/sh\n# Hermes gateway rc.d {digest}\n{body}"
+    return f"#!/bin/sh\n# Eva gateway rc.d {digest}\n{body}"
 
 
 def _read(path: Path) -> str | None:
@@ -161,7 +161,7 @@ run_rc_command "$1"
         _require_admin()
         launcher = root / ".hermes/bin/hermes"
         if not os.access(launcher, os.X_OK):
-            raise ServiceError(f"Complete the Hermes source installation first. Missing launcher at {launcher}")
+            raise ServiceError(f"Complete the Eva source installation first. Missing launcher at {launcher}")
         if not os.access(service_daemon(), os.X_OK):
             raise ServiceError(f"Missing {service_daemon()}. Install the daemonize package on NetBSD.")
         owner = self.home.stat().st_uid
@@ -205,7 +205,7 @@ run_rc_command "$1"
         else:
             _require_admin()
         if not self.installed():
-            raise ServiceError("No rc.d gateway installed for this home. Run hermes gateway install as administrator.")
+            raise ServiceError("No rc.d gateway installed for this home. Run eva gateway install as administrator.")
         if verb == "uninstall":
             _read(self.config)
             if self.running():

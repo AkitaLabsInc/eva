@@ -1314,17 +1314,17 @@ def test_notify_sub_starts_caught_up_on_active_task(kanban_home):
 
 _WORKER_LOG_TAIL = (
     "Query: work kanban task\n"
-    "╭─ ☤ Hermes ───────────────────╮\n"
+    "╭─ ☤ Eva ───────────────────╮\n"
     "│ the board protocol requires reassigning this card to orchestrator, but the │\n"
     "│ native kanban_* tools available here have no reassignment operation.       │\n"
     "╰──────────────────────────────╯\n"
-    "\nResume this session with:\n  hermes --resume 20260915_000000_abc\n\n"
+    "\nResume this session with:\n  eva --resume 20260915_000000_abc\n\n"
     "Session:        20260915_000000_abc\nMessages:       3 (1 user, 2 tool calls)\n"
 )
 
 
 @pytest.mark.parametrize("drive", [_drive_protocol_violation, _drive_nonzero_crash])
-@pytest.mark.parametrize("label", ["☤ Hermes", "✦ Eva"])
+@pytest.mark.parametrize("label", ["☤ Eva", "✦ Eva"])
 def test_dead_worker_reap_surfaces_the_workers_own_last_output(kanban_home, drive, label):
     """Regression for #88603 / #46593: a worker that explained why it could not comply
     (or printed a provider error) and then exited must have that text on the board and
@@ -1336,7 +1336,7 @@ def test_dead_worker_reap_surfaces_the_workers_own_last_output(kanban_home, driv
         tid = kb.create_task(conn, title="handoff", assignee="worker")
         log_path = kb.worker_log_path(tid)
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        log_path.write_text(_WORKER_LOG_TAIL.replace("☤ Hermes", label))
+        log_path.write_text(_WORKER_LOG_TAIL.replace("☤ Eva", label))
 
         drive(conn, tid, 991100)
 

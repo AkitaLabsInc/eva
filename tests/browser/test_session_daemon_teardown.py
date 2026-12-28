@@ -121,7 +121,7 @@ def test_janitor_stops_idle_named_daemons_on_routes_without_a_session_record(iso
     for name in ("_driven_daemons", "_daemon_calls_in_flight", "_daemon_last_use"):
         monkeypatch.setattr(bu_cli, name, {}, raising=False)
     from hermes_constants import get_hermes_home
-    reloaded: list = []  # (daemon name, the Hermes home the stop ran under)
+    reloaded: list = []  # (daemon name, the Eva home the stop ran under)
     monkeypatch.setattr(bu_cli, "_reload_daemons",
                         lambda ds: reloaded.extend((d[-1], str(get_hermes_home())) for d in ds))
     # Each owner's own browser.inactivity_timeout decides, never the process-wide value (0 here).

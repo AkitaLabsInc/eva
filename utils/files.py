@@ -548,7 +548,7 @@ def read_json_or_empty(path: str | Path) -> dict:
 def warn_if_credential_file_broadly_readable(path: str | Path, *, label: str = "", log: logging.Logger | None = None) -> bool:
     """Warn when a credential file is group/world-readable; True when a warning was emitted.
 
-    Hand-made secret files (or ones older Hermes wrote without an explicit mode) commonly end up
+    Hand-made secret files (or ones older Eva wrote without an explicit mode) commonly end up
     0o644 under the default umask; call this before loading any token/credential file. No-op on
     non-POSIX (Windows ACLs don't map onto group/other bits; st_mode there is synthesized), when
     the file is missing, or when permissions are already tight.
@@ -695,7 +695,7 @@ def _same_yaml_data(a: Any, b: Any) -> bool:
 
 
 def _reads_back_as(text: str, config: Any) -> bool:
-    """Whether *text* loads as *config*. Hermes' own reader (C parser, ~3 ms on the 2.4k-line
+    """Whether *text* loads as *config*. Eva's own reader (C parser, ~3 ms on the 2.4k-line
     example config) settles nearly every write; only a disagreement pays for the exact oracle,
     the round-trip loader that produced *config* (~80 ms), which alone keeps tags like ``!!str``."""
     with suppress(yaml.YAMLError):  # e.g. an application tag only the round-trip loader knows
@@ -741,7 +741,7 @@ def _apply_roundtrip_key_op(config, key_path: str, *, delete: bool, value: Any =
     """
     from ruamel.yaml.comments import CommentedMap
     # Honor escaped dots and prefer existing literal dotted keys (model IDs like ``glm-5.3``) over
-    # blind splitting — same navigation as ``hermes config set``'s ``_set_nested``; otherwise
+    # blind splitting — same navigation as ``eva config set``'s ``_set_nested``; otherwise
     # /model + TUI persistence wrote ``glm-5: {'3': ...}`` phantom siblings.
     # See #91607.
     # health: allow HX018 -- the config writer's round-trip YAML path; it leaves utils when the YAML helpers get an owner

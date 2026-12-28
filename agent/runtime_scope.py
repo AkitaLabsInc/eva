@@ -254,7 +254,7 @@ def bind_terminal_policy(policy: Mapping[str, str], *, profile_home: str | Path 
 
 @dataclass(frozen=True, slots=True)
 class Profile:
-    """Unified owner for one local Hermes profile (#151791 Step 11).
+    """Unified owner for one local Eva profile (#151791 Step 11).
 
     Composes :class:`~hermes_cli.home_layout.HomeLayout` (paths & lifecycle state),
     :class:`~hermes_cli.config_store.ConfigStore` (config reads & atomic key-level writes),

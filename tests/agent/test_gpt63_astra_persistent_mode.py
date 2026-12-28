@@ -79,7 +79,7 @@ class TestAstra63MaxAnd900kParity:
         wire_label = session_effort_wire("max", "openai-codex", model, "codex_responses", CODEX_URL)
         params = transport.build_kwargs(
             model,
-            [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "test"}],
+            [{"role": "system", "content": "You are Eva."}, {"role": "user", "content": "test"}],
             provider="openai-codex",
             base_url=CODEX_URL,
             is_codex_backend=True,
@@ -106,7 +106,7 @@ class TestAstra63MaxAnd900kParity:
         wire_label = session_effort_wire("max", "openai-api", model, "codex_responses", base_url)
         params = transport.build_kwargs(
             model,
-            [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "test"}],
+            [{"role": "system", "content": "You are Eva."}, {"role": "user", "content": "test"}],
             provider="openai-api",
             base_url=base_url,
             is_codex_backend=False,
@@ -146,7 +146,7 @@ class TestAstra63MaxAnd900kParity:
         ) == 872_000
 
         transport = ResponsesApiTransport()
-        msgs = [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "Hi"}]
+        msgs = [{"role": "system", "content": "You are Eva."}, {"role": "user", "content": "Hi"}]
         for effort in ("low", "high", "max", "persistent"):
             base_kw = transport.build_kwargs(
                 "gpt-6.3-astra", msgs, provider="openai-codex", base_url=CODEX_URL,
@@ -172,7 +172,7 @@ class TestDualProtocolPersistentMode:
         assert session_effort_wire("persistent", "openai-codex", model, "codex_responses", CODEX_URL) == "persistent"
         params = transport.build_kwargs(
             model,
-            [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "Run long task"}],
+            [{"role": "system", "content": "You are Eva."}, {"role": "user", "content": "Run long task"}],
             tools=[],
             provider="openai-codex",
             base_url=CODEX_URL,
@@ -207,7 +207,7 @@ class TestDualProtocolPersistentMode:
         }
         params = transport.build_kwargs(
             model,
-            [{"role": "system", "content": "You are Hermes."}, {"role": "user", "content": "Solve hard task"}],
+            [{"role": "system", "content": "You are Eva."}, {"role": "user", "content": "Solve hard task"}],
             tools=[client_tool],
             provider="openai-api",
             base_url=base_url,

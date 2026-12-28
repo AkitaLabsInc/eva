@@ -1,4 +1,4 @@
-"""One backend migration at a time per home: the run lock of ``hermes gateway migrate --backends``.
+"""One backend migration at a time per home: the run lock of ``eva gateway migrate --backends``.
 
 Every run that may change this home (``--apply``, ``--restore``, the rollback of an interrupted run, and
 the background run a ``--detach`` starts) takes ``backend_migration/run.lock`` in the home BEFORE it reads
@@ -87,7 +87,7 @@ def release() -> None:
 
 
 def status_command(home: Path) -> str:
-    """``--status`` for this home's profile (``hermes -p NAME ...``)."""
+    """``--status`` for this home's profile (``eva -p NAME ...``)."""
     from hermes_cli.gateway_migrate_backends_plan import hermes_command
     return STATUS_COMMAND.replace("hermes", hermes_command(home, powershell=os.name == 'nt'), 1)
 

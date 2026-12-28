@@ -7,7 +7,7 @@ factories into the ``ProviderProfile`` hooks::
     ProviderProfile(name="example", auth_type="oauth_external",
                     auth_handler=pkce_auth_handler(cfg), refresh_credential=pkce_refresh_credential(cfg))
 
-Hermes owns the security boundary: HTTPS-only endpoints (plain HTTP only for a loopback-literal host,
+Eva owns the security boundary: HTTPS-only endpoints (plain HTTP only for a loopback-literal host,
 i.e. a local development IdP), token endpoint host checked against the same allowlist as the authorize
 URL BEFORE any request, S256 PKCE, CSRF ``state`` compared in constant time, an RFC 8252 loopback
 listener on the literal ``127.0.0.1`` (explicit port, ``0`` = OS-assigned), manual callback URL paste
@@ -236,7 +236,7 @@ def _validate_callback_params(
         display = label or provider
         raise OAuthLoginCancelled(
             f"{display} sign-in was canceled. Existing accounts were kept unchanged. "
-            f"Run `hermes auth add {provider}` whenever you want to try again.",
+            f"Run `eva auth add {provider}` whenever you want to try again.",
             provider=provider,
             code="oauth_access_denied",
             relogin_required=False,
@@ -647,7 +647,7 @@ def login(
     paste_readable = manual_callback_reader is not None or (remote_or_headless and _stdin_supports_poll())
     allow_paste = bool(cfg.allow_manual_callback_paste and paste_readable)
 
-    print(f"\nOpen this URL to authorize Hermes with {display_name}:\n  {session.auth_url}\n")
+    print(f"\nOpen this URL to authorize Eva with {display_name}:\n  {session.auth_url}\n")
     print(f"Waiting for callback on {session.redirect_uri} (timeout {int(cfg.timeout_seconds)}s, Ctrl+C to cancel)...")
     _print_loopback_ssh_hint(session.redirect_uri)
     if allow_paste:
@@ -712,7 +712,7 @@ def pkce_auth_handler(cfg: OAuthPKCEConfig) -> Callable[[str, Any], bool]:
             elif any(_is_usable(e.access_token, e.expires_at_ms, now_ms) for e in entries):
                 print(f"{provider}: logged in\n  auth_type: oauth (pkce)\n  credentials: {len(entries)}")
             else:
-                print(f"{provider}: expired (needs refresh) — run `hermes auth refresh {provider}`")
+                print(f"{provider}: expired (needs refresh) — run `eva auth refresh {provider}`")
             return True
         if action == "logout":
             target_sub = str(getattr(args, "sub", None) or "").strip()

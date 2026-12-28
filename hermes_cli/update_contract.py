@@ -21,8 +21,8 @@ COMMIT_BUILD_UPDATE_MESSAGE = (
 )
 
 LAUNCHER_ENVIRONMENT_UPDATE_MESSAGE = (
-    "✗ This Hermes runs on the Python environment its launcher chose (HERMES_INSTALL_STATE_DIR is set),\n"
-    "  and an update would move the code without its dependencies. Update from Hermes started outside that launcher."
+    "✗ This Eva runs on the Python environment its launcher chose (HERMES_INSTALL_STATE_DIR is set),\n"
+    "  and an update would move the code without its dependencies. Update from Eva started outside that launcher."
 )
 
 

@@ -59,7 +59,7 @@ def test_a_credential_failure_still_offers_the_key_fix():
 
 @pytest.mark.parametrize(("code", "reason"), [
     ("missing_external_process_cli",
-     "Vendor CLI needs the `vendor` command, and Hermes can't find it. Install Vendor, then try again."),
+     "Vendor CLI needs the `vendor` command, and Eva can't find it. Install Vendor, then try again."),
     ("pool_signed_out",
      "Every login in this profile's 'vendor-cli' credential pool is signed out or out of rotation. Sign one in again."),
 ])

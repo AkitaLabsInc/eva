@@ -4,7 +4,7 @@ OSC 9 (``ESC ] 9 ; <body> BEL``): Ghostty, iTerm2, Kitty and WezTerm raise an OS
 others drop it. OSC 777 (``ESC ] 777 ; notify ; warp://cli-agent ; <json> BEL``): Warp's
 structured CLI-agent protocol (tab status + notification mailbox). OSC 7501 reports live
 turn/prompt status. OSC 7577 reports an authenticated resume command so supporting terminals
-can bring Hermes back across terminal/server restarts.
+can bring Eva back across terminal/server restarts.
 
 Inside the running CLI, ``HermesCLI._ring_bell`` sends ``notification_sequence()`` through the
 prompt_toolkit output on the app loop (a second writer on the tty would splice into an in-flight kitty
@@ -224,7 +224,7 @@ def warp_osc777(event: str, detail: str, session_id: str = "") -> str:
 
 def notification_sequence(context: str, *, prompt: bool, session_id: str = "", detail: str = "") -> str:
     """OSC 9 (plus Warp OSC 777 when supported) for a blocking prompt or turn end."""
-    seq = osc9(f"Hermes: {context}")
+    seq = osc9(f"Eva: {context}")
     if warp_supported():
         event = "permission_request" if prompt else "stop"
         seq += warp_osc777(event, detail or context, session_id)

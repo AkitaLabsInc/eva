@@ -14,7 +14,7 @@ def test_get_managed_system_false_values(monkeypatch, false_value):
     assert get_managed_system() is None
     assert not is_managed()
     with patch("hermes_cli.config.detect_install_method", return_value="git"):
-        assert recommended_update_command() == "hermes update"
+        assert recommended_update_command() == "eva update"
 
 
 def test_optional_skill_source_honors_env_override(monkeypatch, tmp_path):

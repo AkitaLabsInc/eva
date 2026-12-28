@@ -44,7 +44,7 @@ SEED_ENV = "HERMES_SQLITE_TORTURE_SEED"
 JOURNAL_MODES = ("wal", "delete")
 # Read ONLY by _roles.py in each child: the SQLite version its production version probe reports.
 SQLITE_PIN_ENV = "HERMES_E2E_SQLITE_VERSION_PIN"
-VULNERABLE_SQLITE = "3.50.4"  # bundled by uv's CPython 3.11.14 (the unit CI job): Hermes runs DELETE there
+VULNERABLE_SQLITE = "3.50.4"  # bundled by uv's CPython 3.11.14 (the unit CI job): Eva runs DELETE there
 # DELETE mode holds an EXCLUSIVE lock for every commit's journal+db fsyncs and has no writer fairness: an unpaced
 # append loop starves every other writer and reader. Gateway/TUI writers are paced by turns in the field.
 DELETE_WRITER_PACE = 0.02
@@ -60,7 +60,7 @@ def skip_unless_deployable(journal: str) -> None:
     if journal == "wal" and not linked_sqlite_is_wal_capable():
         import pytest
 
-        pytest.skip(f"linked SQLite {sqlite3.sqlite_version} runs Hermes in DELETE mode; the delete arm covers it")
+        pytest.skip(f"linked SQLite {sqlite3.sqlite_version} runs Eva in DELETE mode; the delete arm covers it")
 
 
 def base_seed() -> int:

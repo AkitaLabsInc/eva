@@ -541,7 +541,7 @@ def test_an_existing_named_job_is_registered_again(loaded: tuple[Path, bool], mo
 def test_call_facts_come_from_the_calling_context(loaded: tuple[Path, bool], monkeypatch: pytest.MonkeyPatch) -> None:
     _home, hosted = loaded
     quiet = {"source": "", "platform": "", "fork": "", "origin": None, "client": None, "viewers": [], "webhook": None,
-             "child": [False, False], "kanban": None, "prefix": "hermes"}
+             "child": [False, False], "kanban": None, "prefix": "eva"}
     monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
     platforms = _call("call_facts", hosted)
     assert platforms.pop("platforms") == {}
@@ -566,7 +566,7 @@ def test_call_facts_come_from_the_calling_context(loaded: tuple[Path, bool], mon
         assert _call("call_facts", hosted) == {
             "source": "tui", "platform": "local", "fork": "side_question", "origin": "kanban_wake",
             "client": {"name": "phone", "version": None, "kind": "mobile"}, "viewers": [viewer], "webhook": ["push"],
-            "child": [False, False], "kanban": "task-7", "prefix": "hermes",
+            "child": [False, False], "kanban": "task-7", "prefix": "eva",
             "platforms": {"probe-chat": "probe-plugin", "probe-later": ""},
         }
         with delegated_child_context("child"):
@@ -591,7 +591,7 @@ def test_a_named_profile_keeps_its_prefix_and_creates_a_named_job_once(
     def services() -> Services:  # a tool and a dashboard backend each hold a context of their own
         return bind_services(PluginContext(manifest, plugins.PluginManager(scope_key=str(home), owner_home=home)))
 
-    assert services().cli_prefix == "hermes -p work"
+    assert services().cli_prefix == "eva -p work"
     together = threading.Barrier(4)
 
     def ensure(bound: Services) -> str:
@@ -641,7 +641,7 @@ def test_fakes_answer_the_new_members_until_disposed() -> None:
                           delegated_child=True, kanban_task_id="task-7")
     fake = FakeServices(session=session, profile="work")
     services, bound = fake.to_services(), session.to_session_service()
-    assert services.cli_prefix == "hermes -p work"
+    assert services.cli_prefix == "eva -p work"
     assert (bound.source, bound.platform, bound.fork_origin, bound.turn_origin) == ("tui", "local", "side_question", "kanban_wake")
     assert (bound.turn_client, bound.viewers, bound.webhook_delivery_platforms) == (ClientInfo("phone"), (viewer,), ("push",))
     assert bound.in_delegated_child() and bound.kanban_task_id == "task-7"

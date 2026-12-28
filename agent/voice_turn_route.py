@@ -115,7 +115,7 @@ VOICE_LIVE_ASIDE_NOTE = (
 @dataclass(frozen=True)
 class VoiceAsideMode:
     """How words said aloud reach the turn. ``note`` frames them for the model; ``spoken_reply``: the
-    turn they become is a spoken (chained) voice turn, whose reply Hermes says itself."""
+    turn they become is a spoken (chained) voice turn, whose reply Eva says itself."""
     note: str
     spoken_reply: bool
 

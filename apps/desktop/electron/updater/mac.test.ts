@@ -76,7 +76,7 @@ describe('macOS strategy', () => {
     })
 
     const strategy = new MacStrategy({ ...deps, bundlePath, access })
-    await expect(strategy.apply()).rejects.toThrow('drag Hermes into the Applications folder')
+    await expect(strategy.apply()).rejects.toThrow('drag Eva into the Applications folder')
     expect(events).toEqual([])
     expect(deps.emitProgress).toHaveBeenCalledWith(expect.objectContaining({ stage: 'error' }))
   })
@@ -239,7 +239,7 @@ describe('native signature verification', () => {
         stopClass: 'incompatible_saved_state' as const,
         status: 'incompatible_downgrade',
         reason: 'default (incompatible_downgrade: future_mac_feat)',
-        explanation: { message: 'Hermes kept your install', detail: 'detail' },
+        explanation: { message: 'Eva kept your install', detail: 'detail' },
         blockedProfiles: []
       }))
     })

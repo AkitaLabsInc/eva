@@ -1,4 +1,4 @@
-"""Admission lint: name a plugin's imports of private Hermes core modules (a warning, never a refusal).
+"""Admission lint: name a plugin's imports of private Eva core modules (a warning, never a refusal).
 
 Catalog rule 9 ("public surfaces only") is enforced for runtime rebinds by
 ``plugin_validate_core_override``; an import of a core internal (``tools.tirith_security``,
@@ -39,7 +39,7 @@ _SHOWN = 10
 
 @lru_cache(maxsize=1)
 def _hermes_packages() -> frozenset:
-    """Hermes-owned top-level names: pyproject's ``packages.find`` includes plus the root modules
+    """Eva-owned top-level names: pyproject's ``packages.find`` includes plus the root modules
     setup.py ships as ``py-modules`` (every root ``*.py``)."""
     root = Path(project_root_str())
     try:
@@ -89,7 +89,7 @@ def _core_module_exists(module: str) -> bool:
 
 
 def _is_own_module_path(module: str, local: set[str]) -> bool:
-    """A Hermes-shaped path that core does not ship but whose tail is one of the plugin's own modules:
+    """An Eva-shaped path that core does not ship but whose tail is one of the plugin's own modules:
     the fallback spelling of the plugin's install location (``plugins.memory.openltm._db`` beside
     ``from . import _db``). A path core DOES ship stays a core import."""
     parts = module.split(".")
@@ -120,7 +120,7 @@ def _private_target(module: str, name: str, core: frozenset, local: set[str]) ->
 
 
 def _parsed_files(plugin_dir: Path) -> list[tuple[Path, ast.Module]]:
-    """``(rel, tree)`` for every plugin module that can load inside Hermes. Hidden dirs (``.github/``
+    """``(rel, tree)`` for every plugin module that can load inside Eva. Hidden dirs (``.github/``
     CI helpers) never do; tests and vendored envs are skipped by ``_python_files``."""
     parsed = []
     for path, rel in _python_files(plugin_dir):
@@ -148,7 +148,7 @@ class ImportSite:
 
 @dataclass(frozen=True)
 class ImportBranch:
-    """One block of a ``try`` (its body or one handler): the Hermes imports it makes and the ``try`` blocks
+    """One block of a ``try`` (its body or one handler): the Eva imports it makes and the ``try`` blocks
     nested in it. The block runs when every site resolves and no nested ``try`` fails as a whole."""
 
     sites: tuple[ImportSite, ...]
@@ -213,7 +213,7 @@ class _ImportCollector:
 
 
 def hermes_import_sites(plugin_dir: Path) -> CoreImports:
-    """Every import of a Hermes core module, public or not: unconditional ones in file/line order, and each
+    """Every import of an Eva core module, public or not: unconditional ones in file/line order, and each
     outermost ``try`` that catches import errors as an :class:`ImportChoice` (nested ones stay inside the
     branch that holds them). ``TYPE_CHECKING`` imports never load, so they are left out."""
     files = _parsed_files(Path(plugin_dir))
@@ -231,7 +231,7 @@ def hermes_import_sites(plugin_dir: Path) -> CoreImports:
 
 
 def private_import_findings(plugin_dir: Path) -> list[str]:
-    """``["<rel>:<line> <module>[.<name>]", ...]`` for every import of a private Hermes core module:
+    """``["<rel>:<line> <module>[.<name>]", ...]`` for every import of a private Eva core module:
     the first site of each distinct module first (so a truncated list still shows the breadth),
     then the rest, each group in file/line order."""
     files = _parsed_files(Path(plugin_dir))
@@ -398,7 +398,7 @@ def _warn_sites(report, label: str, hits: list[str]) -> None:
 
 
 def check_private_imports(report, plugin_dir: Path) -> None:
-    """Warn (never fail) when the plugin imports private Hermes core modules or calls private
+    """Warn (never fail) when the plugin imports private Eva core modules or calls private
     methods on the core objects it is handed."""
     if hits := private_import_findings(plugin_dir):
         _warn_sites(report, "private core imports", hits)

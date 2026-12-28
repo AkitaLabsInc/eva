@@ -38,7 +38,7 @@ function check(overrides: Partial<MissingLocalProfileCheck> = {}): MissingLocalP
   }
 }
 
-test('a remembered local profile missing from the Hermes home falls back to default on disk', () => {
+test('a remembered local profile missing from the Eva home falls back to default on disk', () => {
   createDesktopProfilePreferences(target).remember('hermes-contributor')
 
   const preferences = createDesktopProfilePreferences(target)
@@ -74,7 +74,7 @@ test('existing, default and explicitly launched profiles are kept', () => {
 // hermes_constants.named_profile_is_live refuses both shapes, so `--profile`
 // would fail every launch while the preference survived.
 test.each([
-  ['tombstoned by `hermes profile delete`', (home: string) => {
+  ['tombstoned by `eva profile delete`', (home: string) => {
     fs.writeFileSync(path.join(home, 'config.yaml'), '')
     fs.mkdirSync(path.join(profilesRoot, '.deleted'))
     fs.writeFileSync(path.join(profilesRoot, '.deleted', 'ghost'), 'deleted\n')

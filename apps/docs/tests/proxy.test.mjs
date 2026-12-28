@@ -1,3 +1,4 @@
+import { SITE_URL } from '../src/lib/urls.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import 'next/dist/server/node-environment-baseline.js';
@@ -43,7 +44,7 @@ test('legacy articles move hosts, machine files stay put and articles negotiate 
   const request = (path, headers = {}) => proxy(new NextRequest(`https://${headers.host ?? 'hermesagent.com'}${path}`, { headers }));
   const moved = await request(`${article}?q=1`, { host: legacy });
   assert.equal(moved.status, 301);
-  assert.equal(moved.headers.get('location'), 'https://hermesagent.com/docs/user-guide/cli?q=1');
+  assert.equal(moved.headers.get('location'), `${SITE_URL}/docs/user-guide/cli?q=1`);
 
   for (const file of ['sitemap.xml', 'zh-Hans/sitemap.xml', 'llms.txt', 'llms-full.txt']) {
     const response = await request(`/docs/${file}`, { host: legacy, accept: 'text/markdown' });

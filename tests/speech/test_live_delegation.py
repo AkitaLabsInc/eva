@@ -135,5 +135,5 @@ def test_cancelling_a_task_still_queued_withdraws_it_and_interrupts_nothing(call
 def test_an_answer_the_ended_session_cannot_say_goes_back_to_the_surface(call):
     ctrl, session, _runner, tool = call
     tool("ask_hermes", "c1", request="list the files here")
-    session.speak_verbatim = lambda text: False  # the call ended while Hermes worked
+    session.speak_verbatim = lambda text: False  # the call ended while Eva worked
     assert not ctrl.on_turn_complete("list the files here", "Two files.")  # the surface delivers it

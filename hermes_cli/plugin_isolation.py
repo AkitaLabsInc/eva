@@ -1,14 +1,14 @@
 """Where third-party Python plugin code is allowed to run (``plugins.isolation``).
 
-``in_process`` (default) imports every plugin into the Hermes process, as always. ``host`` keeps
+``in_process`` (default) imports every plugin into the Eva process, as always. ``host`` keeps
 third-party plugin code OUT of it: general plugins load in one plugin-host process per profile
-(:mod:`hermes_cli.plugin_host`) and talk to Hermes only through ``ctx``; every other path that would
+(:mod:`hermes_cli.plugin_host`) and talk to Eva only through ``ctx``; every other path that would
 import a user-supplied module in-process (category providers, model-provider profiles, dashboard
-plugin APIs) refuses with a stated reason. Bundled plugins ship with Hermes and stay in-process.
+plugin APIs) refuses with a stated reason. Bundled plugins ship with Eva and stay in-process.
 A model-provider plugin's profiles run in the host too; a profile that cannot (it builds its own SDK
 client) is refused like any other in-process import, while its sibling profiles stay hosted.
 
-That second half is the property a pooled deployment needs: one Hermes process serving many
+That second half is the property a pooled deployment needs: one Eva process serving many
 profiles must never share an interpreter with a profile's plugin code. The same boundary gives a
 single-user install crash isolation (a plugin that segfaults or hangs takes down its host, not the
 gateway), which is why it is a plain config value and not a cloud-only switch.
@@ -45,7 +45,7 @@ _ISOLATION_MODES = frozenset({ISOLATION_IN_PROCESS, ISOLATION_HOST})
 # launch-scope dashboard auth registry. A plugin calling one of these runs only in-process.
 HOST_UNSUPPORTED_CTX_METHODS: dict[str, str] = {
     "register_login_backend": "browser-vault fills hold a server-local context manager",
-    "register_browser_page_backend": "browser-vault fill scripts carry credentials that stay in the Hermes process",
+    "register_browser_page_backend": "browser-vault fill scripts carry credentials that stay in the Eva process",
     "register_platform": "platform adapters run on the gateway's event loop with native SDK clients",
     "register_platform_handler": "the handler factory receives the platform's native SDK client",
     "register_telegram_handler": "the handler factory receives the native Telegram Application",
@@ -54,7 +54,7 @@ HOST_UNSUPPORTED_CTX_METHODS: dict[str, str] = {
     "register_approval_transport": "approval transports hold the live approval request/response channel",
     "post_message": "the returned handle is bound to the gateway's event loop and live adapter",
     "apost_message": "the returned handle is bound to the gateway's event loop and live adapter",
-    "fork_session": "the returned handle tracks a fork thread of the live session agent in the Hermes process",
+    "fork_session": "the returned handle tracks a fork thread of the live session agent in the Eva process",
     "post_card": "the card is admitted on the gateway's event loop into a session it owns",
     "apost_card": "the card is admitted on the gateway's event loop into a session it owns",
 }
@@ -62,7 +62,7 @@ HOST_UNSUPPORTED_CTX_METHODS: dict[str, str] = {
 # Registered in-process only; skipped (with a warning, the plugin still loads) inside the host
 # because the surface they extend does not exist in a server process.
 HOST_SKIPPED_CTX_METHODS: dict[str, str] = {
-    "register_cli_command": "`hermes <command>` subcommands are wired into the local CLI parser",
+    "register_cli_command": "`eva <command>` subcommands are wired into the local CLI parser",
 }
 
 # Live ctx facades the host reaches by method call; each call returns plain data.
@@ -124,7 +124,7 @@ HOST_DEGRADED_HOOKS: dict[str, str] = {
 }
 
 HOST_UNSUPPORTED_HOOKS: dict[str, str] = {
-    "llm_http_response": "header access and active model context stay in the Hermes process",
+    "llm_http_response": "header access and active model context stay in the Eva process",
 }
 
 
@@ -156,7 +156,7 @@ def isolation_mode(config: Optional[Mapping[str, Any]] = None) -> str:
 
 def host_launcher(config: Optional[Mapping[str, Any]] = None, *, home: Any = None) -> list[str]:
     """``plugins.host.launcher``: argv prefix the host process runs under (a sandbox runner). It confines that
-    process only: what a plugin asks for through ``ctx`` (tools, session env) Hermes does outside it. Read from the
+    process only: what a plugin asks for through ``ctx`` (tools, session env) Eva does outside it. Read from the
     config (no *config*), a launcher the managed overlay sets wins, even one that expands to nothing, its
     ``${VAR}``s expanded against the process env as ``apply_managed_overlay`` documents, whichever profile's
     secret scope the caller has bound. For a profile a plugin runs elsewhere (*home*, else this process's)
@@ -204,7 +204,7 @@ def home_moved_refusal(home: Path) -> Optional[str]:
     from hermes_constants import hermes_home_key
     if os.path.normcase(os.path.realpath(home)) == hermes_home_key(home):
         return None
-    return f"{home} leads to another directory than the one this process opened it as: restart Hermes"
+    return f"{home} leads to another directory than the one this process opened it as: restart Eva"
 
 
 def launcher_for(home: Path, own: bool) -> tuple[list, Optional[dict[str, str]]]:
@@ -288,13 +288,13 @@ def in_process_import_refusal(what: str, *, source: str = "user",
                               config: Optional[Mapping[str, Any]] = None) -> Optional[str]:
     """Reason an in-process import of third-party code must not happen, or ``None`` when allowed.
 
-    Every loader that imports a user-supplied module into the Hermes process asks this first;
+    Every loader that imports a user-supplied module into the Eva process asks this first;
     bundled code always passes.
     """
     if source == "bundled" or isolation_mode(config) != ISOLATION_HOST:
         return None
     return (f"{what} runs only in-process, and plugins.isolation is 'host' (third-party plugin code "
-            f"never runs inside the Hermes process); set plugins.isolation: in_process to load it")
+            f"never runs inside the Eva process); set plugins.isolation: in_process to load it")
 
 
 def in_process_provider_refusal(plugin: str, profiles: Mapping[str, str], *,
@@ -366,7 +366,7 @@ def refuse_moved_home(home: Path) -> None:
 def refuse_moved_plugin_dir(dashboard_dir: str | Path) -> None:
     """``PluginHomeMoved`` when the home name a dashboard plugin's directory was read through has moved
     (:func:`refuse_moved_home`). Discovery builds that directory as ``<home>/plugins/<plugin>/dashboard`` from the
-    name it scanned, so a plugin found in the Hermes root or the bundled tree is judged by that tree, not by a
+    name it scanned, so a plugin found in the Eva root or the bundled tree is judged by that tree, not by a
     profile name its path never went through."""
     refuse_moved_home(Path(dashboard_dir).parents[2])
 

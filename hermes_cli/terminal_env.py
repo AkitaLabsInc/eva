@@ -1,7 +1,7 @@
 """Unified typed mapping and precedence bridge for ``terminal.*`` -> ``TERMINAL_*`` env vars.
 
 Single source of truth shared by CLI, TUI, gateway, dashboard, ``terminal_tool``,
-``hermes config set``, and multiplex ``terminal_scope``.
+``eva config set``, and multiplex ``terminal_scope``.
 """
 
 from __future__ import annotations
@@ -105,7 +105,7 @@ def terminal_config_env_var_for_key(key: str) -> Optional[str]:
 
 
 def is_ssh_remote_tilde_cwd(backend: str, cwd: str) -> bool:
-    """Whether the remote SSH shell must expand *cwd* itself: ``~`` expanded on the Hermes host
+    """Whether the remote SSH shell must expand *cwd* itself: ``~`` expanded on the Eva host
     would name the host/container home instead of the SSH user's."""
     return (backend or "").strip().lower() == "ssh" and (cwd == "~" or cwd.startswith("~/"))
 

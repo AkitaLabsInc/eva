@@ -201,7 +201,7 @@ class Plugin:
         Use `model_provider` for a model package's narrower ModelServices and `memory` for
         session-owned memory. An instance that implements `__call__` remains an instance.
 
-        Hermes refuses some providers by install source or plugin isolation, which stops the whole
+        Eva refuses some providers by install source or plugin isolation, which stops the whole
         plugin from loading. With `optional=True` it logs a warning, skips that provider and loads the
         rest. An error raised by the factory itself still stops the plugin.
         """
@@ -322,14 +322,14 @@ class Plugin:
         arguments: tuple[CliArgument, ...] = (),
         aliases: Sequence[str] = (),
     ) -> Callable[[CliHandler], CliHandler]:
-        """Declare a local CLI action. Hermes parses only the declared arguments before dispatch.
+        """Declare a local CLI action. Eva parses only the declared arguments before dispatch.
 
         A name with spaces declares a subcommand: `"fish speak"` runs as
-        `hermes fish speak`. The handler receives the options declared on each
+        `eva fish speak`. The handler receives the options declared on each
         parent command as well. A command with subcommands takes only options.
         Each of `aliases` is one word that also works in place of the last word of `name`:
-        `"fish list"` with `aliases=("ls",)` also runs as `hermes fish ls`.
-        Hermes skips an alias of a top-level command, with a warning, when Hermes or another
+        `"fish list"` with `aliases=("ls",)` also runs as `eva fish ls`.
+        Eva skips an alias of a top-level command, with a warning, when Eva or another
         plugin already uses that name. Another plugin's command of that name replaces the alias.
         """
         if isinstance(aliases, str):
@@ -406,7 +406,7 @@ class Plugin:
         """Offer an Automation Blueprint as `<plugin name>:<key>` in `/blueprint` and the automations gallery.
 
         The templates take `{slot}` placeholders; `{minute}` and `{hour}` come from a slot named `time`
-        and `{dow}` from one named `recurrence` or `day`. Hermes checks the templates when the plugin
+        and `{dow}` from one named `recurrence` or `day`. Eva checks the templates when the plugin
         activates and refuses the activation for a blueprint it cannot fill.
         """
         from cron.blueprint_catalog import BlueprintSlot
@@ -432,7 +432,7 @@ class Plugin:
     def locale_dir(self, path: str | Path) -> None:
         """Publish language packs: the `<lang>[.tui|.desktop].yaml` files of a package-relative directory.
 
-        Hermes adds them while the plugin is enabled and skips a broken file with a warning.
+        Eva adds them while the plugin is enabled and skips a broken file with a warning.
         """
         location = Path(path)
         if location.is_absolute() or ".." in location.parts:
@@ -450,11 +450,11 @@ class Plugin:
         min_idle_hours: float = 2.0,
         first_run: Literal["defer", "immediate"] = "defer",
     ) -> Callable[[_Idle], _Idle]:
-        """Run a handler on its own thread while Hermes is idle, at most once per `interval_hours`.
+        """Run a handler on its own thread while Eva is idle, at most once per `interval_hours`.
 
         The handler receives `(services, run)` and may return a short summary. A run starts only after
         `min_idle_hours` without activity, and the first waits one interval unless `first_run` is
-        `"immediate"`. Intervals under one hour count as one. `hermes plugins idle-tasks` lists the
+        `"immediate"`. Intervals under one hour count as one. `eva plugins idle-tasks` lists the
         runs and pauses or resumes the task.
         """
         if first_run not in ("defer", "immediate"):
@@ -626,10 +626,10 @@ class Plugin:
     ) -> Callable[..., object]:
         """Declare a tool. The toolset defaults to the plugin ID. Keep an existing toolset
         name to preserve user selections. The display icon and environment names describe
-        the tool; only `available` controls listing. Hermes supplies the first `ToolCall`.
+        the tool; only `available` controls listing. Eva supplies the first `ToolCall`.
 
         `default_platforms` names the platforms where the tool starts enabled until the user saves
-        a choice in `hermes tools`. A toolset is limited this way only when each of its tools
+        a choice in `eva tools`. A toolset is limited this way only when each of its tools
         names platforms; without it the tool starts enabled everywhere.
         """
         check = availability_check(available) if available is not None else None

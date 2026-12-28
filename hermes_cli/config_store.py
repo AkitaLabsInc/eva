@@ -1,4 +1,4 @@
-"""Single layered read/write API for a Hermes profile's ``config.yaml`` (#151791 Steps 5 & 6).
+"""Single layered read/write API for an Eva profile's ``config.yaml`` (#151791 Steps 5 & 6).
 
 Replaces the scattered top-level read functions (``load_config``, ``load_config_readonly``,
 ``read_raw_config``, ``read_raw_config_readonly``, ``load_user_config_effective``,

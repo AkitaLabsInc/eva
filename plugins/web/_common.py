@@ -307,7 +307,7 @@ class BaseWebSearchProvider(WebSearchProvider):
 
 def setup_schema(name: str, badge: str, tag: str, key_env: str = "", prompt: str = "", url: str = "",
                  *, optional: bool = False, **extra: Any) -> dict[str, Any]:
-    """``hermes tools`` panel entry. ``optional`` marks a key the provider runs without
+    """``eva tools`` panel entry. ``optional`` marks a key the provider runs without
     (keyless cloud / self-hosted tiers), so readiness does not report it as missing."""
     key: dict[str, Any] = {"key": key_env, "prompt": prompt, "url": url}
     if optional:

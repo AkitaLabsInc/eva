@@ -1,8 +1,8 @@
-"""GW-1 (#134889): `hermes pause` holds every gateway turn, interactive ones included.
+"""GW-1 (#134889): `eva pause` holds every gateway turn, interactive ones included.
 
 Since #106742 every local turn is a gateway turn, so the emergency stop holding CLI, TUI and Desktop
 turns is the stop working as designed. What every surface must get is the same named refusal
-(``agent.estop.paused_reply``: the reason and "run `hermes resume`"), and a turn already running
+(``agent.estop.paused_reply``: the reason and "run `eva resume`"), and a turn already running
 when the pause lands must finish. Real GatewayRunner + authority + WS API, loopback model.
 """
 import json
@@ -41,7 +41,7 @@ def test_a_turn_already_running_when_pause_lands_finishes(receipt):
 
 def test_a_new_interactive_turn_gets_the_named_refusal_with_reason_and_resume(receipt):
     notice = receipt['expected_notice']
-    assert 'maintenance window' in notice and 'hermes resume' in notice, notice
+    assert 'maintenance window' in notice and 'eva resume' in notice, notice
     assert _text(receipt['paused']).strip() == notice, receipt['paused']
     assert receipt['paused_model_calls'] == 0, receipt
 

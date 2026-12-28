@@ -96,7 +96,7 @@ def manifest_command(directory: Path, *, check: bool) -> None:
             return
         if check:
             raise ValueError(
-                f"Stale {', '.join(changed)}. Run `hermes plugins manifest {directory}`."
+                f"Stale {', '.join(changed)}. Run `eva plugins manifest {directory}`."
             )
         atomic_write_bytes(path, _render(original, expected), preserve_owner=True)
         print(f"Updated {path.name}: {', '.join(changed)}")

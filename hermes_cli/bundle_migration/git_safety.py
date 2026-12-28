@@ -415,14 +415,15 @@ def _installer_desktop_output(root: Path, release: Path, commit: str) -> bool:
         return False
     app, = release.iterdir()
     if app.name in {"mac", "mac-arm64"}:
-        contents = app / "Hermes.app" / "Contents"
-        binaries = (contents / "MacOS" / "Hermes",)
+        name = "Eva" if (app / "Eva.app").is_dir() else "Hermes"
+        contents = app / f"{name}.app" / "Contents"
+        binaries = (contents / "MacOS" / name,)
         resources = contents / "Resources"
     elif app.name in {"win-unpacked", "win-ia32-unpacked", "win-arm64-unpacked"}:
-        binaries = (app / "Hermes.exe",)
+        binaries = (app / "Eva.exe", app / "Hermes.exe")
         resources = app / "resources"
     elif app.name in {"linux-unpacked", "linux-arm64-unpacked"}:
-        binaries = (app / "hermes", app / "Hermes")
+        binaries = (app / "eva", app / "Eva", app / "hermes", app / "Hermes")
         resources = app / "resources"
     else:
         return False
@@ -753,7 +754,7 @@ def assess_downgrade_risk(
     warning: str | None = None
     if schema_newer:
         warning = (
-            f"Your existing Hermes data uses database schema v{max_db_schema}, which is newer than "
+            f"Your existing Eva data uses database schema v{max_db_schema}, which is newer than "
             f"this bundled release (schema v{bundle_schema}). Switching may cause data or session incompatibility."
         )
     elif newer_than_bundle:

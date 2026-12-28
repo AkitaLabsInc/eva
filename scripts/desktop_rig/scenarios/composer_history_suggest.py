@@ -5,7 +5,7 @@ new chat, records the dim ghost text, takes it with Right arrow, sends a new pro
 CLI's file now holds it, then shows that prompt completing in another new chat:
 
     just desktop-rig shoot scripts/desktop_rig/scenarios/composer_history_suggest.py \\
-        --expect "head.ghost=e open pull requests for hermes desktop" --expect "head.sent_in_cli_file=True"
+        --expect "head.ghost=e open pull requests for eva desktop" --expect "head.sent_in_cli_file=True"
 """
 
 import json
@@ -13,7 +13,7 @@ import time
 
 from prompt_toolkit.history import FileHistory
 
-SEEDED = "summarize the open pull requests for hermes desktop"
+SEEDED = "summarize the open pull requests for eva desktop"
 SENT = "write release notes for the composer change"
 EDITOR = '[data-slot="composer-rich-input"]'
 GHOST = '[data-slot="composer-history-ghost"]'

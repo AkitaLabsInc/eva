@@ -123,7 +123,7 @@ def manifest_config_keys(data: Mapping, key: str) -> list[str]:
 
 
 # Top-level sections Hermes reads that ``_known_top_level_keys`` lacks. Kept out of that set because it also
-# decides which ``hermes config set`` keys count as typos.
+# decides which ``eva config set`` keys count as typos.
 _UNLISTED_CONFIG_SECTIONS = frozenset({
     "a2a", "a2a_agents", "a2a_served_agents", "bot_peers", "file_tools", "provider_routing", "worktree_sync",
 })
@@ -141,7 +141,7 @@ def _bundled_section_names() -> set[str]:
 
 def legacy_config_key(raw: object, plugin_id: str) -> str:
     """A manifest's ``legacy_config_key``: the top-level config.yaml section this plugin's settings lived in
-    before ``plugins.entries``. Only the plugin's own name qualifies, never a section Hermes or a bundled
+    before ``plugins.entries``. Only the plugin's own name qualifies, never a section Eva or a bundled
     plugin reads, so a declaration cannot open another owner's settings (``ValueError``)."""
     if raw is None:
         return ""
@@ -150,7 +150,7 @@ def legacy_config_key(raw: object, plugin_id: str) -> str:
     from hermes_cli.config import _known_top_level_keys
 
     if raw in _known_top_level_keys() | _UNLISTED_CONFIG_SECTIONS | _bundled_section_names():
-        raise ValueError(f"legacy_config_key {raw!r} is a config section Hermes owns")
+        raise ValueError(f"legacy_config_key {raw!r} is a config section Eva owns")
     return raw
 
 
@@ -203,7 +203,7 @@ def _parse_manifest_v2_fields(data: Mapping, key: str) -> dict[str, Any]:
                        "Plugin %s: manifest_version %r is not an integer; treating as 1", 1) or 1
     if mv > SUPPORTED_MANIFEST_VERSION:
         logger.warning(
-            "Plugin %s: manifest_version %d is newer than this Hermes "
+            "Plugin %s: manifest_version %d is newer than this Eva "
             "supports (%d); loading anyway and ignoring unknown fields", key, mv, SUPPORTED_MANIFEST_VERSION,
         )
     raw_api = data.get("api_version")
@@ -293,7 +293,7 @@ def resolve_plugin_load_order(manifests: Mapping[str, PluginManifest]) -> list[s
                 logger.warning(
                     "Plugin %s requires plugin '%s' which is not enabled/"
                     "installed; loading anyway (probe availability at runtime "
-                    "via ctx.has_plugin). Run `hermes plugins enable %s` if it is installed.",
+                    "via ctx.has_plugin). Run `eva plugins enable %s` if it is installed.",
                     k, dep_id, dep_id,
                 )
             elif resolved == k:
@@ -417,7 +417,7 @@ class PluginManifest:
     # <category>.provider; own discovery, general scanner skips) | ``platform`` (gateway adapter; bundled
     # auto-load, user-installed gated as untrusted code).
     kind: str = "standalone"
-    # Path-derived registry key used by plugins.enabled/disabled and `hermes plugins list`: ``disk-cleanup``
+    # Path-derived registry key used by plugins.enabled/disabled and `eva plugins list`: ``disk-cleanup``
     # for a flat plugin, ``image_gen/openai`` for a category plugin. Empty -> name.
     key: str = ""
     # Hermes version requirement (``">=0.19"``, comma-separated clauses allowed). Unsatisfied plugins are
@@ -457,7 +457,7 @@ class PluginManifest:
     provides_locales: list[str] = field(default_factory=list)
     locale_metadata: dict[str, dict[str, Any]] = field(default_factory=dict)
     # Dotted paths in Hermes' own config sections the plugin reads (``memory.mem0``), so
-    # ``hermes config get/set`` recognizes them while the plugin is active (hermes_cli/config_runtime_keys.py).
+    # ``eva config get/set`` recognizes them while the plugin is active (hermes_cli/config_runtime_keys.py).
     config_keys: list[str] = field(default_factory=list)
     # Top-level config.yaml section ``get_config`` falls back to, read-only (see :func:`legacy_config_key`).
     legacy_config_key: Optional[str] = None

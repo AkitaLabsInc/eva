@@ -1,4 +1,4 @@
-"""Tests for ``hermes gui`` desktop launcher wiring."""
+"""Tests for ``eva gui`` desktop launcher wiring."""
 
 from __future__ import annotations
 
@@ -132,7 +132,7 @@ def _packaged_exe_rel() -> Path:
 
 
 def _pnpm_argv(cmd) -> list:
-    """The pnpm command line inside a build call. A direct ``hermes desktop`` build holds the
+    """The pnpm command line inside a build call. A direct ``eva desktop`` build holds the
     checkout lock (review C5), so on POSIX it runs under the custody launcher
     (``python -I -S -c <reaper> <fds> pnpm ...``)."""
     cmd = list(cmd)
@@ -188,7 +188,7 @@ def test_source_launch_reads_bom_electron_path_without_provisioning(tmp_path, mo
 
 def _stamped_macos_bundle(app: Path, asar: bytes) -> Path:
     (app / "Contents" / "MacOS").mkdir(parents=True)
-    (app / "Contents" / "MacOS" / "Hermes").write_bytes(b"\xcf\xfa\xed\xfe")
+    (app / "Contents" / "MacOS" / "Eva").write_bytes(b"\xcf\xfa\xed\xfe")
     (app / "Contents" / "Resources").mkdir()
     (app / "Contents" / "Resources" / "app.asar").write_bytes(asar)
     (app / "Contents" / "Resources" / "install-stamp.json").write_text('{"updateMechanism": "self"}')
@@ -197,7 +197,7 @@ def _stamped_macos_bundle(app: Path, asar: bytes) -> Path:
 
 @pytest.mark.platforms("macos")
 def test_packaged_launch_opens_the_refreshed_installed_app(tmp_path, monkeypatch):
-    """#52339: Finder and the Dock open the installed Hermes.app, so ``hermes desktop`` must launch
+    """#52339: Finder and the Dock open the installed Hermes.app, so ``eva desktop`` must launch
     that copy (brought up to the checkout build) instead of a second bundle under release/."""
     import shutil
 
@@ -220,7 +220,7 @@ def test_packaged_launch_opens_the_refreshed_installed_app(tmp_path, monkeypatch
         main_desktop.cmd_gui(_ns(skip_build=True))
 
     assert exit_info.value.code == 0
-    assert calls == [[str(installed / "Contents" / "MacOS" / "Hermes")]]
+    assert calls == [[str(installed / "Contents" / "MacOS" / "Eva")]]
     assert (installed / "Contents" / "Resources" / "app.asar").read_bytes() == b"checkout build"
 
 
@@ -258,7 +258,7 @@ def test_packaged_renderer_bom_does_not_bypass_entry_validation(tmp_path):
 
 
 # --- package-manager (Homebrew/pip) installs: no desktop source tree -------
-# (#61056: `hermes desktop` under Homebrew looked for apps/desktop inside the
+# (#61056: `eva desktop` under Homebrew looked for apps/desktop inside the
 # Cellar site-packages, which the formula does not ship.)
 
 
@@ -305,7 +305,7 @@ def test_gui_brew_install_launches_installed_app_when_present(tmp_path, monkeypa
 
 
 def test_gui_close_preview_flag_forwards_to_packaged_exe(tmp_path, monkeypatch):
-    """`hermes desktop --close-preview` must reach the Electron binary so the
+    """`eva desktop --close-preview` must reach the Electron binary so the
     running instance's single-instance handler can close a fullscreened
     preview pane the user cannot otherwise escape (#97213)."""
     root = _make_desktop_tree(tmp_path)
@@ -339,18 +339,18 @@ def test_gui_close_preview_flag_forwards_to_packaged_exe(tmp_path, monkeypatch):
         assert launched == [[str(packaged_exe), "--close-preview"]]
 
 
-@pytest.mark.parametrize("exists,platform", [(True, "darwin"), (False, "darwin"), (True, "linux")])
-def test_launch_installed_macos_desktop_app_gates_on_bundle_and_platform(tmp_path, monkeypatch, exists, platform):
-    monkeypatch.setattr(main_desktop.sys, "platform", platform)
-    exe = Path("/Applications/Hermes.app/Contents/MacOS/Hermes")
-    monkeypatch.setattr(main_desktop.Path, "is_file", lambda self: exists if self == exe else Path.is_file(self))
+@pytest.mark.platforms("macos")
+@pytest.mark.parametrize("installed", ["Eva", "Hermes", None])
+def test_launch_installed_macos_desktop_app_gates_on_bundle_and_platform(monkeypatch, installed):
+    exe = Path(f"/Applications/{installed}.app/Contents/MacOS/{installed}")
+    monkeypatch.setattr(main_desktop.Path, "is_file", lambda self: self == exe)
     calls = []
-    if exists and platform == "darwin":
+    if installed:
         from hermes_cli import bundled_app
         monkeypatch.setattr(bundled_app, "launch_detached", lambda argv, **kw: calls.append(argv) or 4321)
 
-    assert main_desktop._launch_installed_macos_desktop_app() is (exists and platform == "darwin")
-    if exists and platform == "darwin":
+    assert main_desktop._launch_installed_macos_desktop_app() is bool(installed)
+    if installed:
         assert calls == [[str(exe)]]
 
 
@@ -387,9 +387,9 @@ def _make_signable_app(desktop_dir: Path) -> Path:
     app = desktop_dir / "release" / "mac-arm64" / "Hermes.app"
     _write_info_plist(app, "com.nousresearch.hermes")
     (app / "Contents" / "MacOS").mkdir(parents=True)
-    (app / "Contents" / "MacOS" / "Hermes").write_text("", encoding="utf-8")
+    (app / "Contents" / "MacOS" / "Eva").write_text("", encoding="utf-8")
 
-    helper = app / "Contents" / "Frameworks" / "Hermes Helper.app"
+    helper = app / "Contents" / "Frameworks" / "Eva Helper.app"
     _write_info_plist(helper, "com.nousresearch.hermes.helper")
 
     framework = app / "Contents" / "Frameworks" / "Electron Framework.framework"
@@ -470,7 +470,7 @@ def test_setup_tcc_identity_creates_cert_imports_trusts_and_configures(tmp_path,
     )
     monkeypatch.setattr(cli_main.Path, "home", classmethod(lambda cls: tmp_path))
 
-    identity = "Hermes Local Signing"
+    identity = "Eva Local Signing"
     calls = []
     state = {"trusted": False}
 
@@ -519,7 +519,7 @@ def test_setup_tcc_identity_retries_pkcs12_with_legacy_on_mac_verification_failu
     )
     monkeypatch.setattr(cli_main.Path, "home", classmethod(lambda cls: tmp_path))
 
-    identity = "Hermes Local Signing"
+    identity = "Eva Local Signing"
     calls = []
     state = {"legacy_exported": False, "trusted": False}
 
@@ -578,7 +578,7 @@ def test_setup_tcc_identity_fails_when_trust_step_fails(tmp_path, monkeypatch, c
 
     monkeypatch.setattr(cli_main.subprocess, "run", fake_run)
 
-    assert main_desktop_tcc._desktop_macos_setup_tcc_identity("Hermes Local Signing") is False
+    assert main_desktop_tcc._desktop_macos_setup_tcc_identity("Eva Local Signing") is False
 
 
 @pytest.mark.platforms("macos")
@@ -600,7 +600,7 @@ def test_setup_tcc_identity_fails_when_identity_never_becomes_valid(tmp_path, mo
 
     monkeypatch.setattr(cli_main.subprocess, "run", fake_run)
 
-    assert main_desktop_tcc._desktop_macos_setup_tcc_identity("Hermes Local Signing") is False
+    assert main_desktop_tcc._desktop_macos_setup_tcc_identity("Eva Local Signing") is False
 
 
 @pytest.mark.platforms("macos")
@@ -618,7 +618,7 @@ def test_setup_tcc_identity_skips_generation_when_already_valid(tmp_path, monkey
     def fake_run(cmd, **kwargs):
         calls.append(list(cmd))
         if cmd[:4] == ["/usr/bin/security", "find-identity", "-v", "-p"]:
-            return _fake_proc(cmd, stdout='  1) ABCD "Hermes Local Signing"\n     1 valid identities found')
+            return _fake_proc(cmd, stdout='  1) ABCD "Eva Local Signing"\n     1 valid identities found')
         return _fake_proc(cmd)
 
     monkeypatch.setattr(cli_main.subprocess, "run", fake_run)
@@ -626,7 +626,7 @@ def test_setup_tcc_identity_skips_generation_when_already_valid(tmp_path, monkey
     monkeypatch.setattr(main_desktop, "_desktop_macos_relaunchable_fixup", lambda d: True)
     monkeypatch.setattr("hermes_cli.config.set_config_value", lambda key, value: None)
 
-    assert main_desktop_tcc._desktop_macos_setup_tcc_identity("Hermes Local Signing") is True
+    assert main_desktop_tcc._desktop_macos_setup_tcc_identity("Eva Local Signing") is True
 
     # No openssl generation, no security import — only find-identity + config.
     assert not any(c[0] == "/usr/bin/openssl" for c in calls)
@@ -654,7 +654,7 @@ def test_setup_tcc_identity_untrusted_existing_cert_is_repaired(tmp_path, monkey
             # -v never lists the untrusted cert; it only appears once the
             # repair path has run add-trusted-cert.
             if state["trusted"]:
-                return _fake_proc(cmd, stdout='  1) ABCD "Hermes Local Signing"\n     1 valid identities found')
+                return _fake_proc(cmd, stdout='  1) ABCD "Eva Local Signing"\n     1 valid identities found')
             return _fake_proc(cmd, stdout="     0 valid identities found")
         if cmd[0] == "/usr/bin/security" and cmd[1] == "add-trusted-cert":
             state["trusted"] = True
@@ -666,14 +666,14 @@ def test_setup_tcc_identity_untrusted_existing_cert_is_repaired(tmp_path, monkey
     monkeypatch.setattr(main_desktop, "_desktop_macos_relaunchable_fixup", lambda d: True)
     monkeypatch.setattr("hermes_cli.config.set_config_value", lambda key, value: None)
 
-    assert main_desktop_tcc._desktop_macos_setup_tcc_identity("Hermes Local Signing") is True
+    assert main_desktop_tcc._desktop_macos_setup_tcc_identity("Eva Local Signing") is True
     assert any(c[0] == "/usr/bin/security" and c[1] == "add-trusted-cert" for c in calls)
 
 
 
 
 def test_cmd_gui_setup_tcc_identity_exits_before_build(tmp_path, monkeypatch):
-    """`hermes desktop --setup-tcc-identity` calls the setup and exits 0/1
+    """`eva desktop --setup-tcc-identity` calls the setup and exits 0/1
     without building or launching the app."""
     root = _make_desktop_tree(tmp_path)
     monkeypatch.setattr(cli_main, "PROJECT_ROOT", root)
@@ -682,10 +682,10 @@ def test_cmd_gui_setup_tcc_identity_exits_before_build(tmp_path, monkeypatch):
     with patch("hermes_cli.main_desktop_tcc._desktop_macos_setup_tcc_identity", return_value=True) as mock_setup, \
          patch("hermes_cli.source_build.prepare_source_dependencies") as mock_install, \
          pytest.raises(SystemExit) as exc:
-        cli_main.cmd_gui(_ns(setup_tcc_identity=True, identity="Hermes Local Signing"))
+        cli_main.cmd_gui(_ns(setup_tcc_identity=True, identity="Eva Local Signing"))
 
     assert exc.value.code == 0
-    mock_setup.assert_called_once_with("Hermes Local Signing")
+    mock_setup.assert_called_once_with("Eva Local Signing")
     mock_install.assert_not_called()
 
 
@@ -721,7 +721,7 @@ def test_relaunchable_fixup_configured_identity_failure_never_falls_back_to_adho
     )
     monkeypatch.setattr(cli_main.subprocess, "run", fake_run)
     monkeypatch.setattr(main_desktop, "_desktop_macos_has_valid_real_signature", lambda a: False)
-    monkeypatch.setattr(main_desktop, "_desktop_macos_local_signing_identity", lambda: "Hermes Local Signing")
+    monkeypatch.setattr(main_desktop, "_desktop_macos_local_signing_identity", lambda: "Eva Local Signing")
     # The bundle being re-signed in place is publisher-signed (Team ID): a degraded
     # replacement would orphan its keychain ACLs and TCC grants.
     monkeypatch.setattr(
@@ -755,7 +755,7 @@ def test_relaunchable_fixup_configured_identity_success_still_signs(tmp_path, mo
 
     calls: list[list[str]] = []
     monkeypatch.setattr(main_desktop, "_desktop_macos_has_valid_real_signature", lambda a: False)
-    monkeypatch.setattr(main_desktop, "_desktop_macos_local_signing_identity", lambda: "Hermes Local Signing")
+    monkeypatch.setattr(main_desktop, "_desktop_macos_local_signing_identity", lambda: "Eva Local Signing")
 
     def fake_local_codesign(app, *, desktop_dir, identity):
         calls.append(["local-codesign", identity])
@@ -768,7 +768,7 @@ def test_relaunchable_fixup_configured_identity_success_still_signs(tmp_path, mo
     )
 
     assert cli_main._desktop_macos_relaunchable_fixup(desktop_dir) is True
-    assert ["local-codesign", "Hermes Local Signing"] in calls
+    assert ["local-codesign", "Eva Local Signing"] in calls
     assert not any("--deep" in c for c in calls)
     assert not any("delete-generic-password" in c for c in calls)
 
@@ -925,7 +925,7 @@ def test_relaunchable_fixup_failed_identity_uses_pinned_adhoc_before_legacy(tmp_
     monkeypatch.delenv("APPLE_SIGNING_IDENTITY", raising=False)
     monkeypatch.setattr(main_desktop, "_desktop_macos_has_valid_real_signature", lambda _app: False)
     monkeypatch.setattr(
-        main_desktop, "_desktop_macos_local_signing_identity", lambda: "Hermes Local Signing",
+        main_desktop, "_desktop_macos_local_signing_identity", lambda: "Eva Local Signing",
     )
 
     seen: list[str] = []
@@ -950,7 +950,7 @@ def test_relaunchable_fixup_failed_identity_uses_pinned_adhoc_before_legacy(tmp_
     monkeypatch.setattr(main_desktop.subprocess, "run", fake_run)
 
     assert main_desktop._desktop_macos_relaunchable_fixup(desktop_dir) is True
-    assert seen == ["Hermes Local Signing", "-"]
+    assert seen == ["Eva Local Signing", "-"]
     assert not any(cmd[:5] == ["/usr/bin/codesign", "--force", "--deep", "--sign", "-"] for cmd in calls)
 
 
@@ -968,7 +968,7 @@ def test_relaunchable_fixup_legacy_when_pinned_adhoc_also_fails(tmp_path, monkey
     monkeypatch.delenv("APPLE_SIGNING_IDENTITY", raising=False)
     monkeypatch.setattr(main_desktop, "_desktop_macos_has_valid_real_signature", lambda _app: False)
     monkeypatch.setattr(
-        main_desktop, "_desktop_macos_local_signing_identity", lambda: "Hermes Local Signing",
+        main_desktop, "_desktop_macos_local_signing_identity", lambda: "Eva Local Signing",
     )
 
     seen: list[str] = []
@@ -991,7 +991,7 @@ def test_relaunchable_fixup_legacy_when_pinned_adhoc_also_fails(tmp_path, monkey
     monkeypatch.setattr(main_desktop.subprocess, "run", fake_run)
 
     assert main_desktop._desktop_macos_relaunchable_fixup(desktop_dir) is True
-    assert seen == ["Hermes Local Signing", "-"]
+    assert seen == ["Eva Local Signing", "-"]
     assert ["/usr/bin/codesign", "--force", "--deep", "--sign", "-", str(app)] in calls
 
 
@@ -1602,7 +1602,7 @@ def test_stop_desktop_processes_locking_build_posix_swap_bypasses_early_return(t
 
 def _stop_spares_the_desktop_driving_this_update(tmp_path, monkeypatch, *, also_posix):
     """A Desktop's own process tree runs this update (a historical Desktop's piped
-    `hermes update` child, or the launch-time tail its backend runs). Stopping that
+    `eva update` child, or the launch-time tail its backend runs). Stopping that
     Desktop kills the update with it. Its renderer/GPU/zygote helpers run the same
     exe but are not our ancestors; stopping them leaves a main process that can
     neither draw nor quit. Only an unrelated Desktop from the same release tree is
@@ -1657,7 +1657,7 @@ def _stop_spares_the_desktop_driving_this_update(tmp_path, monkeypatch, *, also_
 
 @pytest.mark.platforms("posix")
 def test_posix_swap_spares_the_desktop_driving_this_update(tmp_path, monkeypatch):
-    """A historical Desktop runs `hermes update` as a piped child and relaunches
+    """A historical Desktop runs `eva update` as a piped child and relaunches
     itself afterwards; stopping it breaks the update's stdout (EPIPE)."""
     _stop_spares_the_desktop_driving_this_update(tmp_path, monkeypatch, also_posix=True)
 

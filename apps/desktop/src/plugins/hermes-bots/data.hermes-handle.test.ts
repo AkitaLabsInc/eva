@@ -51,7 +51,7 @@ describe('the @hermes handle', () => {
     expect(resolveRosterMentions('@hermes ping', rows, { name: 'researcher' }).map(row => row.name)).toEqual([owner])
   })
 
-  it('names the default @default once a real hermes profile holds the handle', () => {
+  it('names the default @default once a real eva profile holds the handle', () => {
     const rows = roster(['default', 'hermes', 'researcher'])
     const byName = Object.fromEntries(rows.map(row => [row.name, botHandle(row.name, row)]))
 
@@ -59,7 +59,7 @@ describe('the @hermes handle', () => {
     expect(resolveRosterMentions('@default ping', rows, { name: 'researcher' }).map(row => row.name)).toEqual(['default'])
   })
 
-  it('keeps each source separate: a remote hermes profile does not rename the local default', () => {
+  it('keeps each source separate: a remote eva profile does not rename the local default', () => {
     const rows = claimDefaultHandles<Partial<RosterRow>>([
       { connectionId: 'local', name: 'default' },
       { connectionId: 'mini', name: 'default' },

@@ -92,15 +92,15 @@ export function packageUpdateGateways(deps: PackageUpdateGatewaysDeps): PackageU
       }
 
       if (refusal === 'update_marker_unavailable') {
-        throw new Error('Another Hermes update is in progress. Retry the update once it has finished.')
+        throw new Error('Another Eva update is in progress. Retry the update once it has finished.')
       }
 
       if (released === false) {
-        throw new Error('Hermes is still finishing background work. Retry the update once it is done.')
+        throw new Error('Eva is still finishing background work. Retry the update once it is done.')
       }
 
       if (released !== true) {
-        throw new Error('Hermes could not confirm its background work had stopped, so the update was not installed. Retry the update.')
+        throw new Error('Eva could not confirm its background work had stopped, so the update was not installed. Retry the update.')
       }
     },
     restore: async () => {
@@ -124,11 +124,11 @@ export function packageUpdateGateways(deps: PackageUpdateGatewaysDeps): PackageU
       const gateways = result?.gateways
 
       if (result?.marker_withdrawn === false) {
-        throw new Error('Hermes could not finish cancelling the update. Restart Hermes to bring its gateways back.')
+        throw new Error('Eva could not finish cancelling the update. Restart Eva to bring its gateways back.')
       }
 
       if (!Array.isArray(gateways) || gateways.some(gateway => gateway?.restarted === false)) {
-        throw new Error('A paused Hermes gateway could not be resumed. Restart Hermes to bring it back.')
+        throw new Error('A paused Eva gateway could not be resumed. Restart Eva to bring it back.')
       }
     }
   }

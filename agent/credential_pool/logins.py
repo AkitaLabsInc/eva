@@ -2,7 +2,7 @@
 
 An agent CLI keeps each login itself; a pool row only names one (a token, or the CLI's config folder),
 as the provider's ``auth_handler`` stored it. ``ExternalLogins`` is how that plugin and the gateway's
-account screens read and change those rows. Hermes keeps the pool, its rotation and its storage, and a
+account screens read and change those rows. Eva keeps the pool, its rotation and its storage, and a
 handle serves one registered external-process provider, never another provider's credentials.
 """
 

@@ -299,8 +299,8 @@ def start(tmp_path, monkeypatch):
 
 @pytest.mark.platforms("posix")
 def test_store_wait_returns_once_the_packages_other_processes_exit(tmp_path, start):
-    app = start("Hermes", 600)
-    start("Hermes", 600)  # the app's own helper processes share its executable and never block
+    app = start("Eva", 600)
+    start("Eva", 600)  # the app's own helper processes share its executable and never block
     gateway = start("gateway", 1.5)
 
     result = release.pause(app.pid, tmp_path / "pause.json", wait_seconds=30)
@@ -313,7 +313,7 @@ def test_store_wait_returns_once_the_packages_other_processes_exit(tmp_path, sta
 def test_store_counts_a_bundled_ancestor_above_desktop_but_not_the_helpers_launcher(start, monkeypatch):
     import psutil
 
-    gateway, app, launcher = (start(name, 600) for name in ("gateway", "Hermes", "launcher"))
+    gateway, app, launcher = (start(name, 600) for name in ("gateway", "Eva", "launcher"))
     with monkeypatch.context() as patch:
         patch.setattr(psutil.Process, "parents", lambda self: [launcher, app, gateway])
         assert release._package_processes(OLD, app.pid) == [{"pid": gateway.pid, "exe": "gateway"}]
@@ -322,7 +322,7 @@ def test_store_counts_a_bundled_ancestor_above_desktop_but_not_the_helpers_launc
 @pytest.mark.platforms("posix")
 def test_store_wait_fails_on_a_package_process_no_profile_scan_found(tmp_path, start):
     # A gateway of an unreadable profile: the profile scan never finds it, so it is never paused.
-    app = start("Hermes", 600)
+    app = start("Eva", 600)
     stray = start("gateway", 600)
 
     result = release.pause(app.pid, tmp_path / "pause.json", wait_seconds=1)
@@ -335,7 +335,7 @@ def test_store_wait_fails_on_a_package_process_no_profile_scan_found(tmp_path, s
 def test_store_wait_matches_the_package_whatever_the_case_of_its_folder_name(tmp_path, start, monkeypatch):
     # Windows names one folder however a path spells it: the helper's own path reporting the package
     # name lowercased must still find a process running from the folder as installed.
-    app = start("Hermes", 600)
+    app = start("Eva", 600)
     stray = start("gateway", 600)
     monkeypatch.setattr("sys.executable", str(tmp_path / "pf" / "WindowsApps" / OLD.lower() / "python"))
 
@@ -349,7 +349,7 @@ def test_store_pause_holds_the_update_marker_for_the_app_until_cancel(tmp_path, 
     from hermes_cli.gateway_windows_startup import _update_running
     from hermes_cli.update_lock import update_marker_path
 
-    app = start("Hermes", 600)
+    app = start("Eva", 600)
     record = tmp_path / "pause.json"
 
     assert release.pause(app.pid, record, wait_seconds=1)["all_exited"] is True
@@ -366,7 +366,7 @@ def test_store_pause_holds_the_update_marker_for_the_app_until_cancel(tmp_path, 
     from hermes_cli.update_lock import claim_marker_for
 
     assert claim_marker_for(app.pid) is not None
-    other = start("Hermes", 600)
+    other = start("Eva", 600)
     assert release.pause(other.pid, record, wait_seconds=1) == {
         "owner_pid": other.pid, "package": OLD, "gateways": [], "all_exited": False,
         "error": "update_marker_unavailable"}

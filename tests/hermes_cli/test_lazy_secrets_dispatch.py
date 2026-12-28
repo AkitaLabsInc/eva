@@ -1,10 +1,10 @@
 """End-to-end tests for lazy cryptography loading.
 
 These tests invoke the real CLI paths as subprocesses to verify:
-1. `hermes secrets bitwarden setup --help` works (dispatch path)
+1. `eva secrets bitwarden setup --help` works (dispatch path)
 2. `hermes update --check` works (update path)
-3. `hermes secrets bitwarden disable` works (handler execution)
-4. `hermes secrets onepassword status` works (lazy backend loads on demand)
+3. `eva secrets bitwarden disable` works (handler execution)
+4. `eva secrets onepassword status` works (lazy backend loads on demand)
 
 These run the actual commands and verify exit codes.
 """
@@ -67,7 +67,7 @@ class TestSecretsDispatchE2E:
     """End-to-end secrets dispatch — the path that must not self-lock."""
 
     def test_bitwarden_setup_help(self) -> None:
-        """`hermes secrets bitwarden setup --help` must exit 0 and print usage.
+        """`eva secrets bitwarden setup --help` must exit 0 and print usage.
 
         This is the exact path that triggered the #86781 self-lock loop on
         Windows: setup/parser nested under lazy-loaded backend.
@@ -81,7 +81,7 @@ class TestSecretsDispatchE2E:
         assert "usage" in result.stdout.lower()
 
     def test_bitwarden_status(self) -> None:
-        """`hermes secrets bitwarden status` must exit 0 (runs lazy backend)."""
+        """`eva secrets bitwarden status` must exit 0 (runs lazy backend)."""
         result = _run_hermes(["secrets", "bitwarden", "status"])
         # status may return non-zero if not configured, but must NOT crash
         # with import errors, recursion, or missing subcommand
@@ -95,7 +95,7 @@ class TestSecretsDispatchE2E:
         assert "cannot import name" not in result.stderr
 
     def test_bitwarden_disable(self) -> None:
-        """`hermes secrets bitwarden disable` must exit 0."""
+        """`eva secrets bitwarden disable` must exit 0."""
         result = _run_hermes(["secrets", "bitwarden", "disable"])
         assert result.returncode == 0, (
             f"bitwarden disable failed:\n"
@@ -104,7 +104,7 @@ class TestSecretsDispatchE2E:
         )
 
     def test_onepassword_status(self) -> None:
-        """`hermes secrets onepassword status` must exit 0 (1Password lazy backend)."""
+        """`eva secrets onepassword status` must exit 0 (1Password lazy backend)."""
         result = _run_hermes(["secrets", "onepassword", "status"])
         assert result.returncode in (0, 1), (
             f"onepassword status crashed:\n"

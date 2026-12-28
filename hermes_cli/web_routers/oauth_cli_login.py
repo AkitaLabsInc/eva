@@ -1,4 +1,4 @@
-"""In-app sign-in for external-process (agent CLI) providers: Hermes runs the CLI's own login for the user.
+"""In-app sign-in for external-process (agent CLI) providers: Eva runs the CLI's own login for the user.
 
 A provider profile declaring ``login_args`` (its CLI's sign-in argv tail) gets a Sign in button on its
 Accounts card instead of only a command to paste into a terminal. ``start`` spawns ``<cli> <login_args>`` on
@@ -9,13 +9,13 @@ session relays what the user needs to finish it:
   recorder, so the CLI opens no browser on the gateway host and the app opens one page where the user is
   (the loopback-callback URL when the app runs on that host, else the printed one);
 - a code the user pastes back (``submit`` writes it to the CLI's stdin) when the CLI asks for one;
-- completion is the CLI's exit status. Hermes never reads or stores the CLI's tokens; the CLI keeps them.
+- completion is the CLI's exit status. Eva never reads or stores the CLI's tokens; the CLI keeps them.
 
 The CLI runs with the profile's scrubbed env plus the profile's ``login_env()`` assignments (the env its own
 sign-in needs, the same the sign-in hints print).
 
 ``login_dir_env_var`` adds accounts: the same login against a fresh directory under the profile's home,
-then the profile's ``auth_handler("add")`` with that directory, the row ``hermes auth add`` makes. Every
+then the profile's ``auth_handler("add")`` with that directory, the row ``eva auth add`` makes. Every
 step runs in the owning profile's scope: the directory, the plugin's login env and the pool row are its.
 """
 
@@ -130,7 +130,7 @@ def _target(prof, provider_id: str, account: str) -> tuple[Optional[str], bool]:
     login = ExternalLogins(provider_id).find(account)
     login_dir = login.login_dir if login is not None else ""
     if not login_dir or not os.path.isdir(login_dir):
-        raise HTTPException(404, "That account has no sign-in folder Hermes can use")
+        raise HTTPException(404, "That account has no sign-in folder Eva can use")
     return login_dir, False
 
 
@@ -180,7 +180,7 @@ async def start(provider_id: str, profile: Optional[str], account: Optional[str]
         with _profile_scope(profile):
             prof = cli_login_profile(provider_id)
             if prof is None:
-                raise HTTPException(400, f"{provider_id} has no sign-in Hermes can run")
+                raise HTTPException(400, f"{provider_id} has no sign-in Eva can run")
             return _spawn(prof, provider_id, account)
 
     fields = await asyncio.to_thread(_begin)
@@ -322,7 +322,7 @@ def _finish(sess: dict[str, Any]) -> dict[str, Any]:
 
 
 def _add_account(provider: str, login_dir: str) -> dict[str, Any]:
-    """Hand the signed-in directory to the profile's ``hermes auth add`` and remember where it lives."""
+    """Hand the signed-in directory to the profile's ``eva auth add`` and remember where it lives."""
     with _ADD_LOCK:
         return _add_account_locked(provider, login_dir)
 

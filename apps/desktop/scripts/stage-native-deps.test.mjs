@@ -787,7 +787,7 @@ test('staging degrades on win32 and fails elsewhere when get-windows is absent',
     for (const [platform, arch] of [['linux', 'x64'], ['darwin', 'arm64']]) {
       assert.throws(
         () => stageGetWindows({ platform, arch, resolveRoot: () => null, findHalfInstalledDir: () => null }),
-        /get-windows not installed.*hermes desktop --force-build/,
+        /get-windows not installed.*eva desktop --force-build/,
         `${platform}-${arch} must fail`
       )
     }

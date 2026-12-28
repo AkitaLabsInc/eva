@@ -412,7 +412,7 @@ describe('TreeGroup', () => {
         data: {},
         id: 'workspace',
         render: () => <div>Chat</div>,
-        title: 'Hermes'
+        title: 'Eva'
       })
       vi.stubGlobal('CSS', { escape: (value: string) => value })
 

@@ -77,7 +77,7 @@ def get_provider_stale_timeout(provider_id: str, model: str | None = None) -> fl
 
 
 def get_provider_default_stale_timeout(provider_id: str, *, local: bool = False) -> float | None:
-    """The stale timeout the provider's profile declares, if any. It stands in for Hermes' implicit default, so it
+    """The stale timeout the provider's profile declares, if any. It stands in for Eva' implicit default, so it
     is separate from :func:`get_provider_stale_timeout`, whose answer is the user's own and escapes the run budget.
     With *local*, None when the user or the managed config set the local-endpoint ceiling."""
     declared = _declared_timeout(provider_id, "stale_timeout_seconds")

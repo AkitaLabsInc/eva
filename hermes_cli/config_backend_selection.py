@@ -1,6 +1,6 @@
 """The config backend kind this process selects, decided after the deployment bootstrap.
 
-A module of its own, not a function on ``hermes_cli.config_backend``: ``hermes update`` rewrites a
+A module of its own, not a function on ``hermes_cli.config_backend``: ``eva update`` rewrites a
 source checkout under a long-lived process (a REPL, a TUI backend) that already holds the older
 ``config_backend``, and a caller it imports from the new tree later (``pm.plugins_state``) must ask
 that module only for names older releases define too. This module is new, so such a process loads it

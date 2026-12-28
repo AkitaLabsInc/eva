@@ -98,7 +98,7 @@ describe('connected external provider row', () => {
     listOAuthProviders.mockResolvedValue({
       providers: [
         {
-          cli_command: 'hermes auth add nous',
+          cli_command: 'eva auth add nous',
           disconnectable: true,
           docs_url: '',
           flow: 'device_code',

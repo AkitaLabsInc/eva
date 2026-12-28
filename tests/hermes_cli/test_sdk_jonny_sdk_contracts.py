@@ -172,7 +172,7 @@ def test_set_declared_secret_refuses_credentials_hermes_reads(tmp_path: Path, mo
     owned = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "TELEGRAM_BOT_TOKEN", "openai_api_key")
     context = _context(tmp_path, *owned, "DEMO_PLUGIN_TOKEN")
     for name in owned:
-        with pytest.raises(ValueError, match="Hermes provider or platform credential"):
+        with pytest.raises(ValueError, match="Eva provider or platform credential"):
             context.set_declared_secret(name, "replaced")
     with pytest.raises(ValueError, match="only names in requires_env"):
         _context(tmp_path).set_declared_secret("OPENAI_API_KEY", "replaced")
@@ -203,14 +203,14 @@ def test_platform_plugin_saves_only_its_own_credential(tmp_path: Path, monkeypat
 
     with isolated_provider_registry():
         for name in foreign:
-            with pytest.raises(ValueError, match="Hermes provider or platform credential"):
+            with pytest.raises(ValueError, match="Eva provider or platform credential"):
                 acme.set_declared_secret(name, "replaced")
         with pytest.raises(ValueError, match="reserved"):
             acme.set_declared_secret("HTTPS_PROXY", "replaced")
         for name in own:
             acme.set_declared_secret(name, "saved")
         # A plugin of another kind cannot take a platform plugin's variable.
-        with pytest.raises(ValueError, match="Hermes provider or platform credential"):
+        with pytest.raises(ValueError, match="Eva provider or platform credential"):
             _context(tmp_path, "ACMECHAT_BOT_TOKEN").set_declared_secret("ACMECHAT_BOT_TOKEN", "replaced")
     assert (tmp_path / ".env").read_text(encoding="utf-8").split() == [f"{name}=saved" for name in own]
 
@@ -234,7 +234,7 @@ def test_a_folder_named_after_a_builtin_owns_none_of_its_credentials(
             context = _install(tmp_path, folder, {"kind": kind, "requires_env": [*names, *reserved]})
             monkeypatch.chdir(tmp_path / "plugins" / folder)
             for name in names:
-                with pytest.raises(ValueError, match="Hermes provider or platform credential"):
+                with pytest.raises(ValueError, match="Eva provider or platform credential"):
                     context.set_declared_secret(name, "replaced")
             for name in reserved:
                 with pytest.raises(ValueError, match="reserved"):
@@ -261,7 +261,7 @@ def test_provider_plugin_saves_only_its_own_credential(tmp_path: Path, monkeypat
         assert providers.get_provider_profile("acmeai") is not None, providers.plugin_load_errors()
         assert names[0] in auth.PROVIDER_REGISTRY["acmeai"].api_key_env_vars
         for name in names[1:]:
-            with pytest.raises(ValueError, match="Hermes provider or platform credential"):
+            with pytest.raises(ValueError, match="Eva provider or platform credential"):
                 kit.set_declared_secret(name, "replaced")
         for name in (names[0], own_secret):
             kit.set_declared_secret(name, "saved")

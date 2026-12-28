@@ -35,21 +35,21 @@ def armed_by(monkeypatch):
     return arm
 
 
-def test_hey_hermes_wakes_the_default_agent_from_another_agents_listener(armed_by):
+def test_hey_eva_wakes_the_default_agent_from_another_agents_listener(armed_by):
     # The desktop arms ONE listener under whichever agent is on screen. Armed under "work",
-    # "hey hermes" must still wake Hermes (the default agent), not the agent that armed it.
+    # "hey eva" must still wake Eva (the default agent), not the agent that armed it.
     _enable_wake("default")
     _enable_wake("work")
     armed_by("work")
 
-    assert wake_phrase_routes({"profile_routing": True}).routes == {"hey hermes": "default", "hey work": "work"}
+    assert wake_phrase_routes({"profile_routing": True}).routes == {"hey eva": "default", "hey work": "work"}
 
 
-def test_hey_hermes_reaches_hermes_even_when_only_another_agent_turned_wake_on(armed_by):
+def test_hey_eva_reaches_eva_even_when_only_another_agent_turned_wake_on(armed_by):
     _enable_wake("work")
     armed_by("work")
 
-    assert wake_phrase_routes({"profile_routing": True}).routes == {"hey hermes": "default", "hey work": "work"}
+    assert wake_phrase_routes({"profile_routing": True}).routes == {"hey eva": "default", "hey work": "work"}
 
 
 @pytest.mark.parametrize("off", ["false", "no", "0", "'false'", "${WAKE_ON}"])
@@ -80,17 +80,17 @@ def test_a_var_phrase_is_routed_expanded_and_once(armed_by, monkeypatch):
     _enable_wake("work", phrase="${WP}")
     armed_by("work")
 
-    assert wake_phrase_routes({"profile_routing": True}).routes == {"hey hermes": "default", "hey worker": "work"}
+    assert wake_phrase_routes({"profile_routing": True}).routes == {"hey eva": "default", "hey worker": "work"}
     assert enrolled_profile_phrases() == {"work": "hey worker"}
 
 
 def test_a_phrase_differing_only_in_case_or_spacing_is_one_route(armed_by):
-    # The sherpa engine uppercases every phrase: "Hey Hermes" and "hey hermes" are one keyword.
-    _enable_wake("default", phrase='"Hey  Hermes"')
+    # The sherpa engine uppercases every phrase: "Hey Eva" and "hey eva" are one keyword.
+    _enable_wake("default", phrase='"Hey  Eva"')
     _enable_wake("work", phrase='"HEY WORK"')
     armed_by("work")
 
-    assert wake_phrase_routes({"profile_routing": True}).routes == {"hey hermes": "default", "hey work": "work"}
+    assert wake_phrase_routes({"profile_routing": True}).routes == {"hey eva": "default", "hey work": "work"}
 
 
 @pytest.mark.parametrize("variant", ["hey \uff28ermes", "hey\u200bhermes", "hey\u00a0hermes", "hey\u3000HERMES"])
@@ -116,19 +116,19 @@ def test_two_phrases_sharing_one_engine_keyword_keep_the_first_claim(armed_by):
 @pytest.mark.parametrize("screen", ["default", "a", "b", "work"])
 def test_a_contested_phrase_routes_the_same_whichever_agent_is_on_screen(armed_by, screen):
     # Both a and b set "hey team": profile order decides (a), not which agent armed the listener.
-    # work SETS "hey hermes": a set phrase beats Hermes's defaulted one, from every screen.
+    # work SETS "hey eva": a set phrase beats Eva's defaulted one, from every screen.
     _enable_wake("default")
     _enable_wake("a", phrase='"hey team"')
     _enable_wake("b", phrase='"Hey Team"')
-    _enable_wake("work", phrase='"hey hermes"')
+    _enable_wake("work", phrase='"hey eva"')
     armed_by(screen)
 
     result = wake_phrase_routes({"profile_routing": True})
 
-    assert result.routes == {"hey team": "a", "hey hermes": "work"}
+    assert result.routes == {"hey team": "a", "hey eva": "work"}
     assert sorted(result.taken, key=lambda u: u.profile) == [
         UnheardPhrase("hey team", "b", "taken_by", "a"),
-        UnheardPhrase("hey hermes", "default", "taken_by", "work"),
+        UnheardPhrase("hey eva", "default", "taken_by", "work"),
     ]
 
 

@@ -25,7 +25,7 @@ vi.mock('./updater/channel-native', () => ({
 }))
 
 // Exact shapes measured on the switched-over VM (Desktop uses %USERPROFILE%, Start Menu the exe dir).
-const desktopShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: ENV.USERPROFILE, description: 'Hermes Agent' })
+const desktopShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: ENV.USERPROFILE, description: 'Eva' })
 const programsShortcut = (): ShortcutDetails => ({ target: EXE, args: '', cwd: UNPACKED, icon: `${UNPACKED}\\resources\\icon.ico` })
 
 function harness(
@@ -94,7 +94,7 @@ describe('isInstallerSourceShortcut', () => {
       target: EXE,
       args: '',
       cwd: UNPACKED,
-      description: 'Hermes',
+      description: 'Eva',
       icon: '',
       iconIndex: 0,
       appUserModelId: 'com.nousresearch.hermes'
@@ -102,7 +102,7 @@ describe('isInstallerSourceShortcut', () => {
 
     expect(isInstallerSourceShortcut(stamped, ROOT, ENV)).toBe(true)
     expect(isInstallerSourceShortcut({ ...stamped, appUserModelId: 'com.example.custom' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...stamped, description: 'My Hermes' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...stamped, description: 'My Eva' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...stamped, args: '--profile work' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...stamped, target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\Hermes.exe' }, ROOT, ENV)).toBe(false)
   })
@@ -110,7 +110,7 @@ describe('isInstallerSourceShortcut', () => {
   it('rejects custom arguments, other checkouts, foreign descriptions and AUMIDs', () => {
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), args: '--profile work' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), target: 'D:\\dev\\hermes-agent\\apps\\desktop\\release\\win-unpacked\\Hermes.exe' }, ROOT, ENV)).toBe(false)
-    expect(isInstallerSourceShortcut({ ...desktopShortcut(), description: 'My Hermes' }, ROOT, ENV)).toBe(false)
+    expect(isInstallerSourceShortcut({ ...desktopShortcut(), description: 'My Eva' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), appUserModelId: 'x!y' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), cwd: 'C:\\work' }, ROOT, ENV)).toBe(false)
     expect(isInstallerSourceShortcut({ ...desktopShortcut(), icon: 'C:\\icons\\custom.ico' }, ROOT, ENV)).toBe(false)
@@ -154,7 +154,7 @@ describe('repairSourceDesktopShortcuts', () => {
       target: 'C:\\Windows\\explorer.exe',
       args: ACTIVATION_ARGS,
       cwd: ENV.USERPROFILE,
-      description: 'Hermes Agent',
+      description: 'Eva',
       icon: 'C:\\Users\\u\\AppData\\Roaming\\Hermes\\Hermes.ico',
       iconIndex: 0
     })
@@ -200,7 +200,7 @@ describe('repairSourceDesktopShortcuts', () => {
       target: EXE,
       args: '',
       cwd: UNPACKED,
-      description: 'Hermes',
+      description: 'Eva',
       icon: '',
       iconIndex: 0,
       appUserModelId: 'com.nousresearch.hermes'
@@ -319,7 +319,7 @@ describe('repairSourceDesktopShortcuts', () => {
   })
 
   it('leaves both unowned shortcuts untouched', async () => {
-    const desktopCustom = { ...desktopShortcut(), description: 'My Hermes' }
+    const desktopCustom = { ...desktopShortcut(), description: 'My Eva' }
     const programsCustom = { ...programsShortcut(), appUserModelId: 'com.example.custom' }
     const removeShortcut = vi.fn()
     const h = harness({ [DESKTOP_LNK]: desktopCustom, [PROGRAMS_LNK]: programsCustom }, { removeShortcut })

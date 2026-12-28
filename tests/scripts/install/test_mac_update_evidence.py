@@ -35,8 +35,8 @@ def test_collects_shipit_logs_new_crash_reports_and_installed_state(tmp_path):
     _write(shipit / "ShipItState.plist", "<plist/>")
     staged = _write(shipit / "update.Xy/Hermes Agent.app/Contents/Resources/payload.bin", "x" * 4096)
     reports = runner / "Library/Logs/DiagnosticReports"
-    _write(reports / "Hermes Agent-before.ips", '{"app_name":"Hermes Agent","app_version":"0.21.0"}\n', mtime=now - 3600)
-    _write(reports / "Hermes Agent-after.ips", '{"app_name":"Hermes Agent","app_version":"0.22.0"}\n')
+    _write(reports / "Eva Agent-before.ips", '{"app_name":"Eva","app_version":"0.21.0"}\n', mtime=now - 3600)
+    _write(reports / "Eva Agent-after.ips", '{"app_name":"Eva","app_version":"0.22.0"}\n')
     _write(reports / "Retired/ShipIt-after.ips", '{"app_name":"ShipIt"}\n')
     hermes_home = sandbox / ".hermes"
     _write(hermes_home / "logs/desktop.log", "[updater] quitAndInstall\n")
@@ -60,8 +60,8 @@ def test_collects_shipit_logs_new_crash_reports_and_installed_state(tmp_path):
     # The collector also reads the host's /Library/Logs/DiagnosticReports, where
     # a CI runner's own tools can drop reports mid-test, so check only ours.
     copied_reports = {p.name for p in (out / "crash-reports").iterdir()}
-    assert {"Hermes Agent-after.ips", "ShipIt-after.ips"} <= copied_reports
-    assert "Hermes Agent-before.ips" not in copied_reports
+    assert {"Eva Agent-after.ips", "ShipIt-after.ips"} <= copied_reports
+    assert "Eva Agent-before.ips" not in copied_reports
     assert (out / "hermes-logs/desktop.log").read_text() == "[updater] quitAndInstall\n"
     assert '"tag": "v0.22.0"' in (out / "installed-app.txt").read_text()
     assert "code object is not signed" in result.stdout

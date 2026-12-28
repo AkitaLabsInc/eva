@@ -594,7 +594,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
     } as never)
     const desktop = fakeDesktop()
     desktop.getConnection.mockRejectedValue(
-      new Error('Could not reach the remote Hermes gateway while refreshing its WebSocket ticket. Try reconnecting.')
+      new Error('Could not reach the remote Eva gateway while refreshing its WebSocket ticket. Try reconnecting.')
     )
     ;(window as { hermesDesktop?: unknown }).hermesDesktop = desktop
 

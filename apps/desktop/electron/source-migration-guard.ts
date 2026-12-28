@@ -99,7 +99,7 @@ export interface SourceInspectionReport {
   git: SourceGitState | null
   downgrade_risk: SourceDowngradeRisk
   running_gateway_pids: number[]
-  /** Live `hermes dashboard` / `hermes update` processes started from the checkout (newer reports only). */
+  /** Live `eva dashboard` / `eva update` processes started from the checkout (newer reports only). */
   running_dashboard_pids?: number[]
   running_update_pids?: number[]
   live_work_units: string[]
@@ -746,7 +746,7 @@ function precheckSourceMigration(deps: SourceMigrationGuardDeps): SourceMigratio
 }
 
 /**
- * The previous source install is running `hermes update` (#125437 facet V): switching now would race
+ * The previous source install is running `eva update` (#125437 facet V): switching now would race
  * its checkout rewrite, and leaving silently kept the old install in charge with no explanation.
  * Say what is happening and what to do; nothing is changed and the next launch checks again.
  */
@@ -764,7 +764,7 @@ async function waitForSourceUpdate(
     title: `Switch to this ${app}`,
     message: `Your previous ${app} install is still updating`,
     detail:
-      `It is running \`hermes update\`${process}. Let it finish or close its window, then ` +
+      `It is running \`eva update\`${process}. Let it finish or close its window, then ` +
       `reopen ${app}: this app switches over then and stops the old dashboard and gateway. Nothing was changed.`,
     buttons: ['Continue'],
     defaultId: 0,
@@ -907,5 +907,5 @@ export async function guardSourceToBundleMigration(
 }
 
 function appNameOrFallback(appName: string): string {
-  return appName || 'Hermes Agent'
+  return appName || 'Eva'
 }

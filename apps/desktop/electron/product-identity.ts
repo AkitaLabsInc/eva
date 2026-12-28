@@ -5,7 +5,7 @@
 // test runs import the .cjs itself so the derivation exists in exactly
 // one place.
 
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 // without this rename it breaks due to some bundler injection of the same name
 import { createRequire as nodeCreateRequire } from 'node:module'
 import path from 'node:path'
@@ -41,10 +41,17 @@ export function applyDesktopIdentity(
 ): string | null {
   const separate: boolean =
     identity.light || Boolean(identity.token) || identity.appNamePascal !== identity.artifactNamePascal
-  if (separate || env.HERMES_DESKTOP_USER_DATA_DIR || env.HERMES_DATA_DIR_SUFFIX) {
+  // Electron derives userData from productName. Reuse a pre-Eva profile in
+  // place, including its single-instance lock, without moving any files.
+  const legacy = !separate && !env.HERMES_DESKTOP_USER_DATA_DIR
+    ? path.join(app.getPath('appData'), 'Hermes')
+    : undefined
+  const existing = legacy && existsSync(legacy) ? legacy : undefined
+  if (separate || existing || env.HERMES_DESKTOP_USER_DATA_DIR || env.HERMES_DATA_DIR_SUFFIX) {
     // An isolated Windows launch can supply userData without a resolvable appData folder.
     const base: string =
       env.HERMES_DESKTOP_USER_DATA_DIR ||
+      existing ||
       (separate ? path.join(app.getPath('appData'), identity.appNamePascal) : app.getPath('userData'))
     const userData: string = resolveDesktopUserData(base, env)
     mkdirSync(userData, { recursive: true })

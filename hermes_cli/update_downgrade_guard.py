@@ -24,7 +24,7 @@ BACKEND_SCHEMA = "persistence/sqlite/_schema_ddl.py"
 SCHEMA_SOURCES = (*STATE_MODULES, BACKEND_SCHEMA)  # the state-store modules and the SQLite backend's schema
 # What a clone holds of a target: not its commit, the commit but not every schema object, or all of it.
 Presence = Literal["absent", "partial", "complete"]
-ROLLBACK_DOCS_URL = "https://hermes-agent.nousresearch.com/docs/getting-started/updating#rolling-back-to-an-older-release"
+ROLLBACK_DOCS_URL = "https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#rolling-back-to-an-older-release"
 
 
 def _updater_git(git_cmd, root: Path) -> Callable[..., int]:
@@ -130,7 +130,7 @@ def _pre_runtime_snapshot(home: Path) -> str | None:
 
 
 def _named_profile(home: Path) -> str:
-    """The ``-p`` name that opens ``home`` (``hermes -p acme update`` passes ``profiles/acme``);
+    """The ``-p`` name that opens ``home`` (``eva -p acme update`` passes ``profiles/acme``);
     ``""`` for the default root or a custom HERMES_HOME, which bare ``hermes`` opens."""
     from hermes_cli.profiles import _PROFILE_ID_RE, _get_profiles_root
     parent = _get_profiles_root().resolve()
@@ -153,7 +153,7 @@ def _ledgered_profiles(home: Path | None) -> list[tuple[str, Path]]:
 def would_refuse(root: Path, target_ref: str, home: Path | None = None, *, git: Callable[..., int],
                  remote: Optional[Callable[[str], Optional[bool]]] = None,
                  read: Optional[Callable[[list[str]], Optional[str]]] = None) -> bool:
-    """Whether ``hermes update`` would refuse ``target_ref`` here: the update check's read-only twin of
+    """Whether ``eva update`` would refuse ``target_ref`` here: the update check's read-only twin of
     :func:`downgrade_refusal`, so a release the updater refuses is never offered as an update.
     The store scan runs first, so ``remote`` is only consulted when some store has runtime history."""
     return bool(_ledgered_profiles(home)) and target_predates_runtime(
@@ -170,11 +170,11 @@ def downgrade_refusal(git_cmd, root: Path, target_ref: str, home: Path | None = 
              "these session stores now use. Downgrading is unsupported.",
              *(f"  {h / 'state.db'} has gateway runtime history." for _name, h in ledgered),
              "  The older release could not delete or prune those sessions.",
-             "  To go back anyway: run `hermes gateway stop`, check out the older release with git, then put back "
+             "  To go back anyway: run `eva gateway stop`, check out the older release with git, then put back "
              "each store's copy from before the upgrade:"]
     for name, h in ledgered:
         snapshot = _pre_runtime_snapshot(h)
-        hermes = f"hermes -p {name}" if name else "hermes"
+        hermes = f"eva -p {name}" if name else "eva"
         lines.append(f"    {h}: run `{hermes}` and enter `/backup snapshot restore {snapshot}`." if snapshot else
                      f"    {h}: no pre-update snapshot predates the upgrade; restore a full backup taken before "
                      f"it with `{hermes} import <backup.zip>`.")

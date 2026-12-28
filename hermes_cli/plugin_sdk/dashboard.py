@@ -268,7 +268,7 @@ class LocalDashboard:
 
 
 class HostedDashboards:
-    """The Hermes side of `services` for routers running in one profile's plugin host.
+    """The Eva side of `services` for routers running in one profile's plugin host.
 
     A secondary profile's routes always run there, also when its plugins load in-process, and a portable package
     is never loaded there at all. So the host does not look for its own load of the plugin: it asks here, and

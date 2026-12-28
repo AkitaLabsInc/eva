@@ -10,7 +10,7 @@
 
   Wing: a dithered, flapping copy of apps/desktop/src/assets/wing-engraved.png,
   inlined so the standalone updater needs no asset server. It converges from
-  particles across the window, keeps the Loading Hermes flap, and dissolves
+  particles across the window, keeps the Loading Eva flap, and dissolves
   with the copy on success.
   - Layout: wing + one title + one muted stage/elapsed line. No
     progress bar, stage list, log pane, or cancel (see #75895 for the
@@ -22,7 +22,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Hermes</title>
+<title>Eva</title>
 <style>
   :root {
     --background: #ffffff;
@@ -112,8 +112,8 @@
   <canvas aria-hidden="true"></canvas><div class="wrap">
     <div id="loader" role="status" aria-label="Updating"></div>
     <div id="glyph" aria-hidden="true"></div>
-    <h2 id="title">Updating Hermes</h2>
-    <p id="line">Hermes will open once done.</p>
+    <h2 id="title">Updating Eva</h2>
+    <p id="line">Eva will open once done.</p>
   </div>
 <script>
   const canvas = document.querySelector('canvas')
@@ -313,12 +313,12 @@
       settle('done')
       const previous = [titleEl, lineEl].map(el => el.textContent)
       titleEl.textContent = 'Update complete'
-      lineEl.textContent = 'Opening Hermes…'
+      lineEl.textContent = 'Opening Eva…'
       // A browser page may outlive the close request. Bring the result back
       // once the exit animation has had its window; the file panel exits.
       if (location.protocol !== 'file:') setTimeout(() => {
         document.body.removeAttribute('data-relaunch')
-        lineEl.textContent = 'Opening Hermes…\nYou can close this window.'
+        lineEl.textContent = 'Opening Eva…\nYou can close this window.'
       }, 2000)
       if (!reduced?.matches && titleEl.animate) {
         for (const [i, el] of [titleEl, lineEl].entries()) {
@@ -338,12 +338,12 @@
       // window up; the message says what to do.
       settle('done')
       titleEl.textContent = 'Update complete'
-      lineEl.textContent = state.message || 'Reopen Hermes to finish.'
+      lineEl.textContent = state.message || 'Reopen Eva to finish.'
     } else if (state.status === 'error') {
       settle('error')
       glyphEl.textContent = '\u2715'
       titleEl.textContent = 'Failed to update'
-      lineEl.innerHTML = 'Run <code>hermes debug share</code> in a terminal to send a report.'
+      lineEl.innerHTML = 'Run <code>eva debug share</code> in a terminal to send a report.'
     }
   }
 
@@ -389,7 +389,7 @@
         settle('disconnected')
         glyphEl.textContent = '!'
         titleEl.textContent = 'Update status unavailable'
-        lineEl.textContent = 'The progress connection was lost.\nCheck Hermes for the update result. You can close this window.'
+        lineEl.textContent = 'The progress connection was lost.\nCheck Eva for the update result. You can close this window.'
       }
     }
     if (!settled) setTimeout(poll, 400)

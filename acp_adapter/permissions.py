@@ -106,7 +106,7 @@ def await_permission(
 def resolve_permission_timeout(timeout: float | None) -> float:
     """``None`` → the user's ``approvals.timeout`` (same knob as CLI/gateway prompts, default
     300 s). The ACP bridges used to hardcode 60 s, so a host whose approval card was still
-    waiting saw Hermes self-deny under it (#73403)."""
+    waiting saw Eva self-deny under it (#73403)."""
     if timeout is not None:
         return float(timeout)
     from approval.context import _get_approval_timeout

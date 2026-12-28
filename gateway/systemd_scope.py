@@ -59,7 +59,7 @@ _OOM_PREFERENCE_PREFIX: list[str] = []
 
 def drop_inherited_oom_preference() -> None:
     """A gateway or dashboard backend started from a scoped command (a kanban worker's client,
-    ``hermes update`` in a terminal) serves everyone and outlives that command: go back to a
+    ``eva update`` in a terminal) serves everyone and outlives that command: go back to a
     service's score, so it is not killed first in the command's place. Best effort."""
     if not _IS_LINUX:
         return
@@ -284,7 +284,7 @@ def _systemd_run_user_scope_available() -> bool:
 
 
 def _is_supervised_gateway_process() -> bool:
-    """Whether this process is the live, supervised Hermes gateway itself.
+    """Whether this process is the live, supervised Eva gateway itself.
     Supervisor markers and ``_HERMES_GATEWAY`` are inherited by every descendant (and
     importing ``gateway.run`` sets the latter), so also require ownership of the live
     gateway PID file — scopes are for the gateway, not terminal children or CLIs.

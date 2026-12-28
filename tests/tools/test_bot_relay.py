@@ -231,7 +231,7 @@ def test_a_reply_stamp_two_desktops_rows_share_names_neither(root):
     """Two Desktops each publish `hermes@local` for their own machine. A DM relayed from one is
     stamped for the reply; picking either row's form would address the other Desktop's bot."""
     bot_relay.write_remote_roster(root, [_local_row("Ana's Mac")], DESKTOP_A)
-    message = "Message from 🤖 Hermes (@hermes): hi"
+    message = "Message from 🤖 Eva (@hermes): hi"
 
     one = bot_relay.qualify_sender_stamp(message, "hermes", "local", bot_relay.read_remote_roster(root), {"hermes"})
     bot_relay.write_remote_roster(root, [_local_row("Bo's Mac")], DESKTOP_B)

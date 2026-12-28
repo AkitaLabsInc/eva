@@ -66,7 +66,7 @@ def _truncate(text: str, width: int) -> str:
 def _ident_col(style: str) -> tuple:
     # overflow="fold" keeps the full slug visible (wraps instead of ellipsis-truncating):
     # browse.sh slugs end in a `-XXXXXX` hash that is part of the identifier users must
-    # copy into `hermes skills install`.
+    # copy into `eva skills install`.
     return "Identifier", {"style": style, "overflow": "fold", "no_wrap": False}
 
 
@@ -240,7 +240,7 @@ def _exact_name_hits(results, name: str):
     """Results that ARE `name`: display name as written first, then — only when that finds nothing —
     the separator-insensitive form of the display name or of the identifier's trailing slug. Catalogs
     that carry a prettified title (ClawHub rows read "Blender Bpy Enhanced") or a path-shaped
-    identifier ("@org/my-skill") match by neither, so `hermes skills install my-skill` refused with
+    identifier ("@org/my-skill") match by neither, so `eva skills install my-skill` refused with
     "No exact match" while printing that very slug on the suggestion line."""
     query = str(name or "").strip().lower()
     hits = [r for r in results if str(r.name or "").strip().lower() == query]
@@ -409,7 +409,7 @@ def _prompt_for_category(c: Console, existing: list[str]) -> str:
 # --- search / browse / inspect ---
 
 def _refuse_unsearched_source(c: Console, source: str, as_json: bool = False) -> bool:
-    """True after telling the user that Hermes does not search ``source``. Like any search without
+    """True after telling the user that Eva does not search ``source``. Like any search without
     results this is no failure; ``--json`` keeps stdout an (empty) array and explains on stderr."""
     from tools.skills_hub_search import unsearched_source_notice
     notice = unsearched_source_notice(source)
@@ -450,8 +450,8 @@ def do_search(query: str, source: str = "all", limit: int = 10, console: Optiona
         table.add_row(r.name, _truncate(r.description, 60), _display_source(r),
                       _trust_cell(r.trust_level, r.source), r.identifier)
     c.print(table)
-    c.print("[dim]Use: hermes skills inspect <identifier> to preview, "
-            "hermes skills install <identifier> to install "
+    c.print("[dim]Use: eva skills inspect <identifier> to preview, "
+            "eva skills install <identifier> to install "
             "(--json for scripting)[/]\n")
 
 
@@ -519,9 +519,9 @@ def _render_browse_page(c: Console, deduped, page_items, page: int, total_pages:
     if timed_out:
         c.print(f"  [yellow]⚡ Slow sources skipped: {', '.join(timed_out)} "
                 f"— run again for cached results[/]")
-    c.print("[dim]Tip: 'hermes skills inspect <identifier>' to preview, "
-            "'hermes skills install <identifier>' to install, "
-            "'hermes skills search <query>' to search deeper[/]\n")
+    c.print("[dim]Tip: 'eva skills inspect <identifier>' to preview, "
+            "'eva skills install <identifier>' to install, "
+            "'eva skills search <query>' to search deeper[/]\n")
 
 
 def do_browse(page: int = 1, page_size: int = 20, source: str = "all",
@@ -610,7 +610,7 @@ def do_inspect(identifier: str, console: Optional[Console] = None) -> None:
         lines = preview.replace("\r\n", "\n").split("\n")
         preview = "\n".join(map(_display_value, lines))
         c.print(Panel(preview, title="SKILL.md (first 50 lines)",
-                      subtitle="hermes skills install <id> to install"), emoji=False)
+                      subtitle="eva skills install <id> to install"), emoji=False)
     other_files = sorted(bundle.files.keys() - {"SKILL.md"}) if bundle else []
     if other_files:
         c.print("[bold]Other files in this bundle:[/]")
@@ -653,16 +653,16 @@ def _scan_block_message(result, identifier: str) -> str:
     """User-facing sentence for a scan-blocked install (the audit row keeps the scanner's raw reason).
 
     Says what happened (not installed), why in plain words (high-risk patterns), whether ``--force``
-    can help, and the read-only next step (``hermes skills inspect``). The hard-block rule mirrors
+    can help, and the read-only next step (``eva skills inspect``). The hard-block rule mirrors
     ``tools.skills_guard.should_allow_install``: a dangerous verdict on a non-official source."""
     n = len(result.findings)
     findings = f"{n} high-risk pattern(s)" if n else "high-risk patterns"
     hard_block = result.verdict == "dangerous" and result.trust_level in ("community", "trusted")
-    policy = ("Hermes never installs unverified skills with high-risk findings, even with --force."
+    policy = ("Eva never installs unverified skills with high-risk findings, even with --force."
               if hard_block else "Re-run with --force to install anyway.")
     return (f"the security scan found {findings} in '{identifier}' (listed above). "
             f"{policy} Review the findings or ask the author to fix them; to read the skill without "
-            f"installing, run `hermes skills inspect {identifier}`.")
+            f"installing, run `eva skills inspect {identifier}`.")
 
 
 def _invalid_path(c: Console, bundle, exc: ValueError, q_path: Optional[Path] = None) -> None:
@@ -690,7 +690,7 @@ def _resolve_url_bundle_name(c: Console, bundle, meta, identifier: str,
                 "and the URL path doesn't produce a valid identifier.[/]\n\n"
                 "Retry with an explicit name:\n"
                 f"  [bold]/skills install {url} --name <your-name>[/]\n"
-                f"  [bold]hermes skills install {url} --name <your-name>[/]\n\n"
+                f"  [bold]eva skills install {url} --name <your-name>[/]\n\n"
                 "[dim]Or ask the SKILL.md's author to add a `name:` field to "
                 "its YAML frontmatter.[/]\n")
         return False
@@ -731,7 +731,7 @@ def _announce_blueprint(c: Console, skill_name: str) -> None:
             c.print(f"{lead}, but it wasn't added to your suggestions (cron.proactive is off, already "
                     "offered/dismissed, or the pending list is full — run [bold]/suggestions[/] to review).")
             c.print("[dim]You can still schedule it any time by asking the agent "
-                    "or via[/] [bold]hermes cron add[/][dim].[/]\n")
+                    "or via[/] [bold]eva cron add[/][dim].[/]\n")
     except Exception:  # pragma: no cover - blueprint detection is best-effort
         pass
 
@@ -777,7 +777,7 @@ def _print_fetch_failure(c: Console, sources, identifier: str, meta=None, source
         c.print(f"[bold red]Error:[/] '{_display_value(identifier)}' is listed in the {src_id} index, "
                 "but its files no longer exist upstream.", emoji=False)
         c.print("[dim]Stale index entry: the skill was likely renamed or removed by "
-                "its author. Try `hermes skills search` for an alternative.[/]\n")
+                "its author. Try `eva skills search` for an alternative.[/]\n")
         return "stale_index"
     c.print(f"[bold red]Error:[/] Could not download '{_display_value(identifier)}'.", emoji=False)
     if rejected:
@@ -790,8 +790,8 @@ def _print_fetch_failure(c: Console, sources, identifier: str, meta=None, source
                 "[bold]gh auth login[/] to raise the limit to 5,000/hr.\n")
     else:
         name = _display_value(identifier.rsplit('/', 1)[-1], before_tag=True)
-        c.print(f"Check the name with [bold]hermes skills search {name}[/] "
-                "and check your internet connection. If it keeps failing, run [bold]hermes doctor[/].\n", emoji=False)
+        c.print(f"Check the name with [bold]eva skills search {name}[/] "
+                "and check your internet connection. If it keeps failing, run [bold]eva doctor[/].\n", emoji=False)
     return "rate_limited" if rate_limited else "auth_rejected" if rejected else "fetch_failed"
 
 
@@ -856,7 +856,7 @@ _INSTALL_PANELS = {
     "upstream": (
         "[bold yellow]This catalog entry installs third-party content from "
         "[cyan]https://github.com/{repo}[/] (live default branch).[/]\n\n"
-        "It is listed in the Hermes optional-skills catalog but is not maintained by Nous Research.\n"
+        "It is listed in the Eva optional-skills catalog but is not maintained by Nous Research.\n"
         "Review the installed files before use.\n\n",
         "Third-Party Skill", "yellow"),
     "external": (
@@ -890,7 +890,7 @@ _SKILL_METRIC_SOURCES = {"official": "catalog", "url": "url", "bundled": "bundle
 
 
 def _install_bundled(c: Console, name: str, invalidate_cache: bool) -> tuple:
-    """``_install_skill`` for a name Hermes ships: point at the active copy, or restore it from the
+    """``_install_skill`` for a name Eva ships: point at the active copy, or restore it from the
     bundled source. The hub copy of a built-in is either a stranger's same-named skill or this
     repo's files rescanned as community content and refused, so neither is fetched."""
     from types import SimpleNamespace
@@ -1105,7 +1105,7 @@ def _install_skill(identifier: str, category: str, force: bool, c: Console, skip
     c.print(f"[dim]Quarantined to {_display_value(q_path.relative_to(q_path.parents[3]), before_tag=True)}[/]", emoji=False)
 
     # Each quarantine is a unique staging dir; drop it on every exit (scan error, Ctrl-C at the
-    # prompt) so leftovers don't pile up as "pending review" in ``hermes doctor``.
+    # prompt) so leftovers don't pile up as "pending review" in ``eva doctor``.
     try:
         result = _scan_quarantined(c, q_path, bundle, meta, identifier, _matched_source)
         allowed, _reason = should_allow_install(result, force=force)
@@ -1260,7 +1260,7 @@ def do_check(name: Optional[str] = None, console: Optional[Console] = None) -> N
     if orphaned:
         c.print(f"[yellow]Orphaned:[/] {', '.join(orphaned)} — lock-file entries whose local "
                 "directory is missing or replaced by a non-directory. For missing directories, "
-                "remove the stale entry with: hermes skills uninstall <name>\n")
+                "remove the stale entry with: eva skills uninstall <name>\n")
 
 
 def _has_local_edits(installed: dict) -> bool:
@@ -1285,7 +1285,7 @@ def do_update(name: Optional[str] = None, console: Optional[Console] = None,
     Skills whose on-disk content no longer matches the hash recorded at install time have been edited
     locally; updating them would silently destroy the user's work (the reinstall
     rmtree-replaces the directory). Those are skipped by default and only overwritten when ``force=True``.
-    Mirrors the user-modified protection bundled skills already get from ``hermes update`` (ported from
+    Mirrors the user-modified protection bundled skills already get from ``eva update`` (ported from
     paperclipai/paperclip#10978's explicit-merge-mode rule: destructive replacement must be an explicit
     caller choice, never a rerun default).
     """
@@ -1334,7 +1334,7 @@ def do_update(name: Optional[str] = None, console: Optional[Console] = None,
     if skipped_local:
         c.print(f"[dim]{len(skipped_local)} skill(s) kept your local edits: "
                 f"{', '.join(sorted(skipped_local))}.[/]")
-        c.print("[dim]Overwrite with: hermes skills update <name> --force[/]\n")
+        c.print("[dim]Overwrite with: eva skills update <name> --force[/]\n")
     if failed:
         c.print(f"[bold red]Not updated:[/] {', '.join(sorted(failed))} (see the messages above).\n")
     return False if _print_revoked(c, checked) or failed else None
@@ -1410,7 +1410,7 @@ def do_reset(name: str, restore: bool = False, console: Optional[Console] = None
 
 
 def do_list_modified(console: Optional[Console] = None, as_json: bool = False) -> None:
-    """List bundled skills the user has edited (which `hermes update` keeps)."""
+    """List bundled skills the user has edited (which `eva update` keeps)."""
     from tools.skills_sync_bundled_ops import list_user_modified_bundled_skills
     c = console or _console
     modified = list_user_modified_bundled_skills()
@@ -1421,13 +1421,13 @@ def do_list_modified(console: Optional[Console] = None, as_json: bool = False) -
         c.print("[dim]No user-modified bundled skills — everything tracks upstream.[/]\n")
         return
     c.print(f"\n[bold]{len(modified)} user-modified bundled skill(s)[/] "
-            "[dim](kept as-is by `hermes update`):[/]")
+            "[dim](kept as-is by `eva update`):[/]")
     for entry in modified:
         c.print(f"  [yellow]~[/] {entry['name']}")
     c.print()
-    c.print("[dim]See changes:   hermes skills diff <name>[/]")
-    c.print("[dim]Resume updates: hermes skills reset <name>          (keep your copy, re-baseline)[/]")
-    c.print("[dim]Revert to stock: hermes skills reset <name> --restore[/]\n")
+    c.print("[dim]See changes:   eva skills diff <name>[/]")
+    c.print("[dim]Resume updates: eva skills reset <name>          (keep your copy, re-baseline)[/]")
+    c.print("[dim]Revert to stock: eva skills reset <name> --restore[/]\n")
 
 
 def _print_diff_line(c: Console, line: str) -> None:
@@ -1464,7 +1464,7 @@ def do_diff(name: str, console: Optional[Console] = None) -> None:
             line = _DIFF_STATUS_LINE.get(entry["status"], _DIFF_STATUS_LINE["binary"])
             c.print(line.format(**entry))
     c.print()
-    c.print(f"[dim]Revert with: hermes skills reset {name} --restore[/]\n")
+    c.print(f"[dim]Revert with: eva skills reset {name} --restore[/]\n")
 
 
 def do_opt_out(remove: bool = False, console: Optional[Console] = None, skip_confirm: bool = False,
@@ -1569,7 +1569,7 @@ def do_tap(action: str, repo: str = "", console: Optional[Console] = None) -> No
     elif action in _TAP_OPS:
         method, ok_line, fail_line = _TAP_OPS[action]
         if not repo:
-            _print_error(c, f"Repo required. Usage: hermes skills tap {action} owner/repo")
+            _print_error(c, f"Repo required. Usage: eva skills tap {action} owner/repo")
             return
         c.print((ok_line if getattr(mgr, method)(repo) else fail_line).format(repo=repo))
     else:
@@ -1616,7 +1616,7 @@ def do_publish(skill_path: str, target: str = "github", repo: str = "",
     if target == "github":
         if not repo:
             _print_error(c, "--repo required for GitHub publish.\n"
-                            "Usage: hermes skills publish <path> --to github --repo owner/repo")
+                            "Usage: eva skills publish <path> --to github --repo owner/repo")
             return
         auth = GitHubAuth()
         if not auth.is_authenticated():
@@ -1685,8 +1685,8 @@ def _github_publish(skill_path: Path, skill_name: str, target_repo: str, auth) -
     try:
         resp = call("post", f"{target_repo}/pulls", json={
             "title": f"Add skill: {skill_name}",
-            "body": f"Submitting the `{skill_name}` skill via Hermes Skills Hub.\n\n"
-                    f"This skill was scanned by the Hermes Skills Guard before submission.",
+            "body": f"Submitting the `{skill_name}` skill via Eva Skills Hub.\n\n"
+                    f"This skill was scanned by the Eva Skills Guard before submission.",
             "head": f"{fork_repo.split('/')[0]}:{branch_name}", "base": default_branch})
         if resp.status_code == 201:
             return True, f"PR created: {resp.json().get('html_url', '')}"
@@ -1779,19 +1779,19 @@ def _snapshot_cli(args) -> Optional[bool]:
     elif snap_action == "import":
         return do_snapshot_import(args.input, force=getattr(args, "force", False))
     else:
-        _console.print("Usage: hermes skills snapshot [export|import]\n")
+        _console.print("Usage: eva skills snapshot [export|import]\n")
     return None
 
 
 def _tap_cli(args) -> None:
     tap_action = getattr(args, "tap_action", None)
     if not tap_action:
-        _console.print("Usage: hermes skills tap [list|add|remove]\n")
+        _console.print("Usage: eva skills tap [list|add|remove]\n")
         return
     do_tap(tap_action, repo=getattr(args, "repo", "") or getattr(args, "name", ""))
 
 
-# `hermes skills <action>` -> handler(args). Lambdas late-bind the do_* names so
+# `eva skills <action>` -> handler(args). Lambdas late-bind the do_* names so
 # tests that patch("hermes_cli.skills_hub.do_install") still intercept.
 _CLI_ACTIONS = {
     "browse": lambda a: do_browse(page=a.page, page_size=a.size, source=a.source),
@@ -1822,11 +1822,11 @@ _CLI_ACTIONS = {
 
 
 def skills_command(args) -> Optional[int]:
-    """Router for `hermes skills <subcommand>` — called from hermes_cli/main.py."""
+    """Router for `eva skills <subcommand>` — called from hermes_cli/main.py."""
     handler = _CLI_ACTIONS.get(getattr(args, "skills_action", None))
     if handler is None:
-        _console.print("Usage: hermes skills [browse|search|install|inspect|list|list-modified|diff|check|update|audit|uninstall|reset|opt-out|opt-in|publish|snapshot|tap]\n")
-        _console.print("Run 'hermes skills <command> --help' for details.\n")
+        _console.print("Usage: eva skills [browse|search|install|inspect|list|list-modified|diff|check|update|audit|uninstall|reset|opt-out|opt-in|publish|snapshot|tap]\n")
+        _console.print("Run 'eva skills <command> --help' for details.\n")
         return None
     # A handler reporting a real failure (install/update/uninstall's False) must exit non-zero: the
     # Desktop Hub reads the spawned action's exit code to decide whether to toast, so an exit-0

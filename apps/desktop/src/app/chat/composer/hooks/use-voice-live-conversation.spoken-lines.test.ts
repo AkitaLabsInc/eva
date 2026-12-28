@@ -270,7 +270,7 @@ describe('live voice spoken lines', () => {
     expect(show.mock.calls).toEqual([['Still on it, looking through the project now.']])
   })
 
-  it("the voice's reworded reading of Hermes' answer is never a caption next to that answer", async () => {
+  it("the voice's reworded reading of Eva' answer is never a caption next to that answer", async () => {
     const show = vi.fn()
     const { handlers, hook, session, turn, wait } = await liveCall(() => show)
     const answer = 'It is done. Sunday looks better: sunny and about 55 degrees.'

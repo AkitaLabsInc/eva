@@ -135,7 +135,7 @@ function makeDeps(overrides: Partial<SourceMigrationGuardDeps> = {}) {
 
   const deps: SourceMigrationGuardDeps = {
     dialog,
-    appName: 'Hermes Agent',
+    appName: 'Eva',
     isPackaged: true,
     installStamp: makeStableStamp(),
     userDataDir,
@@ -194,7 +194,7 @@ describe('guardSourceToBundleMigration', () => {
     expect(ephemeral.inspectSource).not.toHaveBeenCalled()
   })
 
-  it('explains and changes nothing while the old source install is running hermes update (#125437 V)', async () => {
+  it('explains and changes nothing while the old source install is running eva update (#125437 V)', async () => {
     const { deps, dialog, migrateSource, userDataDir } = makeDeps({
       // The update's autostash makes the checkout read as modified, which alone would defer silently.
       inspectSource: vi.fn(async () => {
@@ -216,7 +216,7 @@ describe('guardSourceToBundleMigration', () => {
     expect(migrateSource).not.toHaveBeenCalled()
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(1)
     expect(dialog.showMessageBox).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Your previous Hermes Agent install is still updating' })
+      expect.objectContaining({ message: 'Your previous Eva install is still updating' })
     )
     expect(String(dialog.showMessageBox.mock.calls[0]?.[0]?.detail)).toContain('process 4242')
     expect(readSourceMigrationPreference(userDataDir)).toBeNull() // the next launch checks again
@@ -314,7 +314,7 @@ describe('guardSourceToBundleMigration', () => {
       stopClass: 'state_compat_unverified' as const,
       status: 'unverified',
       reason: 'database is locked',
-      explanation: { message: 'Hermes kept your install', detail: 'detail' },
+      explanation: { message: 'Eva kept your install', detail: 'detail' },
       blockedProfiles: []
     }))
     const { deps, migrateSource } = makeDeps({
@@ -895,7 +895,7 @@ describe('accepted migration source root', () => {
       status: 'incompatible_downgrade',
       reason: 'default (incompatible_downgrade: future_src)',
       explanation: {
-        message: 'Hermes kept your install: the target release cannot read saved state',
+        message: 'Eva kept your install: the target release cannot read saved state',
         detail: 'Remedy.'
       },
       blockedProfiles: []

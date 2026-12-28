@@ -103,7 +103,7 @@ def test_installed_desktop_app_can_be_read_but_never_changed(tmp_path, monkeypat
     monkeypatch.setattr(conftest, "_REAL_INSTALLED_GUI_APPS", [os.path.normcase(os.path.realpath(app))])
     assert plist.read_text(encoding="utf-8") == "unchanged"
     for change in changes:
-        with pytest.raises(pytest.fail.Exception, match="REAL installed Hermes desktop app"):
+        with pytest.raises(pytest.fail.Exception, match="REAL installed Eva desktop app"):
             change()
     assert plist.read_text(encoding="utf-8") == "unchanged"
 
@@ -188,7 +188,7 @@ def test_relative_path_metadata_exemption_tracks_working_directory(protected_hom
 
 def test_resolving_a_path_entry_under_the_home_is_command_lookup(protected_home, monkeypatch):
     """Command resolution realpath()s a PATH entry under the home (``~/.hermes/tools/<tool>``)
-    to tell Hermes-managed bin dirs apart; that lstats the entry and each of its ancestors."""
+    to tell Eva-managed bin dirs apart; that lstats the entry and each of its ancestors."""
     from tests.home_io_guard import HomeIOGuard
 
     entry = protected_home / "tools" / "npm" / "bin"
@@ -219,7 +219,7 @@ def test_checkout_inside_a_guarded_root_is_not_hermes_state():
 @pytest.mark.parametrize("kind", ["environments", "test-environment"])
 def test_pm_generation_dir_around_the_running_venv_is_the_interpreter(tmp_path, kind):
     """scripts/run_tests.sh runs ``<home>/installs/<key>/<kind>/<gen>/venv`` with HOME pointed at the
-    run's fake home, so that venv sits under the guarded root. `hermes update` probes
+    run's fake home, so that venv sits under the guarded root. `eva update` probes
     ``<venv>/../hermes_cli/main.py`` (update_owning_install) and must not trip the guard."""
     from tests.home_io_guard import _pm_generation_dirs
 
@@ -288,7 +288,7 @@ def test_the_guarded_root_itself_stays_on_pythonpath(tmp_path):
 
 
 def test_hermes_exported_pythonpath_is_not_the_test_search_path(tmp_path):
-    """A Hermes-hosted shell exports its own install on PYTHONPATH so its interpreter can import the
+    """A Eva-hosted shell exports its own install on PYTHONPATH so its interpreter can import the
     installed copy. Handed to pytest, those entries shadow the checkout for every child of a test and put
     reads of the guarded home on the import path, where the tripwire's ``TEST BUG: file I/O against the REAL
     hermes home`` reads as a product bug. The conftest drops Hermes' entries and keeps the developer's."""
@@ -318,4 +318,4 @@ def test_hermes_exported_pythonpath_is_not_the_test_search_path(tmp_path):
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "1 passed" in result.stdout
-    assert "dropped Hermes-owned PYTHONPATH entries" in result.stdout
+    assert "dropped Eva-owned PYTHONPATH entries" in result.stdout

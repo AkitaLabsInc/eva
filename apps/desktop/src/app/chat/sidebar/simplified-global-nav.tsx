@@ -859,7 +859,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
     },
     {
       id: 'capabilities',
-      label: 'Hermes Market',
+      label: 'Eva Market',
       icon: 'plug',
       area: 'capabilities',
       route: CAPABILITIES_ROUTE,

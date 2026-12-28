@@ -38,7 +38,7 @@ class HomeChat:
 class PlatformSettings:
     """One platform's own `platforms.<name>` section with its environment values applied. Read-only.
 
-    `extra` holds every key Hermes does not name itself, with lists as tuples. The printed form
+    `extra` holds every key Eva does not name itself, with lists as tuples. The printed form
     leaves out the credentials and `extra`.
     """
 
@@ -166,16 +166,16 @@ class Outbound:
 class Receipt:
     """Success means the entire message was delivered, including attachments or buttons.
 
-    Hermes retries a failed send, or repeats it as plain text. It does neither when the receipt says
+    Eva retries a failed send, or repeats it as plain text. It does neither when the receipt says
     that part of the message is or may be visible (`delivered_ids`, `uncertain`). Delivery recovery
     can still repeat a lost reply later, marked as a possible duplicate.
 
     A failed send or edit that put only the start of the text on screen should name that part in
-    `delivered_text`. A streamed reply then continues right after it. Without `delivered_text`, Hermes
+    `delivered_text`. A streamed reply then continues right after it. Without `delivered_text`, Eva
     cannot tell where to continue: it treats a new message as shown in full and leaves the rest to
     delivery recovery, and after an edit it sends everything the last successful update did not show.
 
-    A `ResumeTransport` can name a `resume_token` with such a partial failure. Hermes then asks it to
+    A `ResumeTransport` can name a `resume_token` with such a partial failure. Eva then asks it to
     send the rest instead of giving up on the message.
     """
 
@@ -196,7 +196,7 @@ class Receipt:
     delivered_text: str | None = None
     """The start of the text that is certainly visible after a failure, exactly as Hermes passed it."""
     permanent: bool = False
-    """Whether the platform refused for good, for example a blocked chat. Hermes then neither retries the
+    """Whether the platform refused for good, for example a blocked chat. Eva then neither retries the
     send, now or later, nor repeats it as plain text. After a refused preview or edit of a streamed reply it
     still sends the whole reply once."""
     resume_token: str | None = None
@@ -224,7 +224,7 @@ class ReportFailure(Protocol):
 
 
 class ReportStatus(Protocol):
-    """Shows the connection's state in `hermes gateway status` without ending the connection."""
+    """Shows the connection's state in `eva gateway status` without ending the connection."""
 
     async def __call__(self, status: Literal["connected", "retrying"], reason: str | None = None) -> None:
         """Report `retrying` while the transport reconnects by itself, then `connected`."""
@@ -257,7 +257,7 @@ class PlatformAdapter(Protocol):
     """The transport a messaging platform plugin implements.
 
     `connect` can also declare the keyword arguments `report_status` (`ReportStatus`), `authorized`
-    (`Authorized`) and `intake_allowed` (`IntakeAllowed`). Hermes passes each one only to a transport
+    (`Authorized`) and `intake_allowed` (`IntakeAllowed`). Eva passes each one only to a transport
     that names it.
     """
 
@@ -282,8 +282,8 @@ class PlatformAdapter(Protocol):
 class VoiceTransport(PlatformAdapter, Protocol):
     """Plays a reply while it is generated. Chunks are signed 16-bit little-endian PCM.
 
-    `begin_voice` returns a stream id, or None to let Hermes send a whole audio file instead.
-    Hermes calls `end_voice` once per stream and never writes to a stream after that.
+    `begin_voice` returns a stream id, or None to let Eva send a whole audio file instead.
+    Eva calls `end_voice` once per stream and never writes to a stream after that.
     """
 
     async def begin_voice(self, chat_id: str, sample_rate: int, channels: int) -> str | None:
@@ -324,9 +324,9 @@ class ResumeTransport(PlatformAdapter, Protocol):
     async def resume(self, chat_id: str, token: str, *, reply_to: str | None) -> Receipt | None:
         """Send what the failed `Receipt` with this `resume_token` left out.
 
-        The receipt covers only this attempt: Hermes adds its IDs and `delivered_text` to the earlier
+        The receipt covers only this attempt: Eva adds its IDs and `delivered_text` to the earlier
         ones. To be asked again, fail with a `resume_token`. Return `None` when the rest cannot be sent
-        safely; Hermes then keeps the partial failure, as it does when this raises.
+        safely; Eva then keeps the partial failure, as it does when this raises.
         """
         ...
 

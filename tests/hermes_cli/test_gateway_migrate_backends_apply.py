@@ -1,4 +1,4 @@
-"""``hermes gateway migrate --backends --apply``: the backend migration's plan and preflight (``--dry-run``),
+"""``eva gateway migrate --backends --apply``: the backend migration's plan and preflight (``--dry-run``),
 then apply, rollback, restore and status.
 
 A fake host stands in for the service manager, the process table and the network (the gateway's user
@@ -27,7 +27,7 @@ from hermes_cli.gateway_migrate_backends_plan import WEBAPP_STATUS_WAIT
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
-    """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
+    """The homes here stand for the user's standard Hermes root, so steps say `eva -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
     monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
@@ -470,7 +470,7 @@ def test_unsupported_supervisors_exit_6_and_change_nothing(home, supervisor, sco
     out = capsys.readouterr().out
     assert "webapp.enabled" in out and "webapp.host" in out and "webapp.port" in out
     declared = supervisor in ("nix-systemd", "nix-launchd", "s6", "container")
-    # Nix refuses `hermes config set`, and a container image ships the Webapp built: no host commands there.
+    # Nix refuses `eva config set`, and a container image ships the Webapp built: no host commands there.
     assert (" config set webapp" in out) is not declared and (" gateway install" in out) is not declared
 
 
@@ -488,7 +488,7 @@ def test_a_system_unit_is_exit_6_with_user_steps_and_one_sudo_line(home, capsys,
     # The old unit is stopped and shown inactive before anything can start the gateway on its port.
     after = steps[steps.index(sudo[0]) + 1:]
     assert after[0].startswith("systemctl is-active hermes-dashboard.service")
-    h = "hermes -p default"  # never a bare `hermes`: it would follow a sticky `hermes profile use` choice
+    h = "eva -p default"  # never a bare `hermes`: it would follow a sticky `eva profile use` choice
     assert after[1:] == [f"{h} gateway status",
                          f"# then by what it prints: 'Gateway is not running' (no service installed) -> {h} gateway "
                          f"install; 'service is stopped', 'service is not loaded' or 'registered with launchd' "
@@ -497,8 +497,8 @@ def test_a_system_unit_is_exit_6_with_user_steps_and_one_sudo_line(home, capsys,
                          WEBAPP_STATUS_WAIT, f"{h} webapp --status"]
     before_stop = steps[:steps.index(sudo[0])]
     assert not any(" gateway " in s for s in before_stop)
-    assert all(s.startswith(("hermes -p default ", "sudo ", "systemctl ", "#")) for s in steps)
-    assert not any("sudo hermes" in line or "sudo -E" in line or "systemctl --user" in line for line in lines)
+    assert all(s.startswith(("eva -p default ", "sudo ", "systemctl ", "#")) for s in steps)
+    assert not any(any(cmd in line for cmd in ("sudo hermes", "sudo eva")) or "sudo -E" in line or "systemctl --user" in line for line in lines)
     assert any("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD" in s and _PASSWORD not in s for s in steps)
 
 
@@ -618,9 +618,9 @@ def test_without_a_service_manager_the_steps_run_the_gateway_under_the_operators
     code, out = _plan(host, capsys)
 
     (entry,) = out["plan"]["unsupported"]
-    assert code == engine.EXIT_UNSUPPORTED and entry["steps"][-3:] == ["hermes -p default gateway run",
+    assert code == engine.EXIT_UNSUPPORTED and entry["steps"][-3:] == ["eva -p default gateway run",
                                                                        WEBAPP_STATUS_WAIT,
-                                                                       "hermes -p default webapp --status"]
+                                                                       "eva -p default webapp --status"]
     assert not any("gateway install" in s or "gateway start" in s for s in entry["steps"])
 
 
@@ -636,9 +636,9 @@ def test_a_profiles_steps_name_the_profile(tmp_path, monkeypatch, capsys):
 
     lines = [line.strip() for line in capsys.readouterr().out.splitlines()]
     steps = lines[lines.index("Steps, in this order (one command per line):") + 1:]
-    assert [s for s in steps if s.startswith("hermes -p work ")]
-    assert not any(s.startswith("hermes ") and not s.startswith("hermes -p work ") for s in steps)
-    assert all("hermes -p work gateway" in s for s in steps if s.startswith("# then"))
+    assert [s for s in steps if s.startswith("eva -p work ")]
+    assert not any(s.startswith("eva ") and not s.startswith("eva -p work ") for s in steps)
+    assert all("eva -p work gateway" in s for s in steps if s.startswith("# then"))
 
 
 class StoppedUnitHost(FakeHost):
@@ -786,7 +786,7 @@ def test_a_stopped_unit_whose_environment_cannot_be_read_blocks(home, capsys):
     code, out = _plan(host, capsys)
 
     assert code == engine.EXIT_BLOCKED
-    assert any("Cannot tell which Hermes home hermes-dashboard.service serves" in b for b in out["plan"]["blockers"])
+    assert any("Cannot tell which Eva home hermes-dashboard.service serves" in b for b in out["plan"]["blockers"])
 
 
 class UnreadableArgvHost(FakeHost):

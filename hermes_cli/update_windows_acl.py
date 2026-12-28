@@ -1,4 +1,4 @@
-"""``hermes update``'s owed ``windows_home_acl`` step: after an elevated update, give the same
+"""``eva update``'s owed ``windows_home_acl`` step: after an elevated update, give the same
 user back access to the home tree that run may have left Administrators-only (#139870, #134889 W8).
 Split from ``update_cmd_maint.py``.
 
@@ -8,11 +8,11 @@ the tail is owed — so a repair that never finishes used to hold the gateway ho
 runs under a wall-clock budget: what it grants stands (the ACE is idempotent), and a repair that
 cannot finish stops and says so instead of keeping the machine unable to start.
 
-The budget is spent first on the named paths a non-elevated Hermes opens to start
+The budget is spent first on the named paths a non-elevated Eva opens to start
 (:data:`STARTUP_PATHS`), then on the rest. The step succeeds only when every named path got its
 grant; otherwise it stays owed and names them. A deferral after the named paths is recorded against
 the update it belongs to (its receipt's ``update_id``), so a sibling step's failure re-running the
-tail does not pay the budget again for the same update; the next ``hermes update`` resumes it.
+tail does not pay the budget again for the same update; the next ``eva update`` resumes it.
 """
 import contextlib
 import logging
@@ -121,9 +121,9 @@ def repair_windows_home_acl(*, elevated: bool | None = None, budget_s: float | N
         with contextlib.suppress(OSError):
             if record[0].read_text(encoding="ascii").strip() == record[1]:
                 _say("  ⏭ Windows ACL repair already used its budget for this update; the next "
-                     "`hermes update` resumes it")
+                     "`eva update` resumes it")
                 return
-    publish_stage("Restoring your access to the Hermes folder")  # else the UI shows the last build stage
+    publish_stage("Restoring your access to the Eva folder")  # else the UI shows the last build stage
 
     home = get_hermes_home()
     budget = REPAIR_BUDGET_SECONDS if budget_s is None else budget_s
@@ -133,7 +133,7 @@ def repair_windows_home_acl(*, elevated: bool | None = None, budget_s: float | N
         # The count is only known after the walk, so the start line promises a window, not a size:
         # the point is that silence is now explained and bounded.
         _say(f"  ⏳ Windows ACL repair: restoring your user access under {home} "
-             f"(up to {window}, progress every {_PROGRESS_EVERY:,} entries; `hermes update` re-runs it)")
+             f"(up to {window}, progress every {_PROGRESS_EVERY:,} entries; `eva update` re-runs it)")
 
     def progress(granted: int, skipped: list, failed: list) -> None:
         _say(f"     {granted:,} granted, {len(skipped):,} links skipped, {len(failed):,} failed ...")
@@ -174,8 +174,8 @@ def _require_named(left: list[Path], *, window: str | None) -> None:
     shown = ", ".join(str(p) for p in left[:5]) + (" ..." if len(left) > 5 else "")
     when = f"stopped at its {window} budget" if window else "finished"
     _say(f"  ✗ Windows ACL repair {when} without granting {len(left):,} path"
-         f"{'' if len(left) == 1 else 's'} Hermes needs to start: {shown}")
-    raise RuntimeError(f"a non-elevated Hermes may not be able to use {left[0]}; {unusable_dir_remedy(left[0])}")
+         f"{'' if len(left) == 1 else 's'} Eva needs to start: {shown}")
+    raise RuntimeError(f"a non-elevated Eva may not be able to use {left[0]}; {unusable_dir_remedy(left[0])}")
 
 
 def _deferred(home: Path, deferred, window: str, record: tuple[Path, str] | None) -> None:
@@ -185,7 +185,7 @@ def _deferred(home: Path, deferred, window: str, record: tuple[Path, str] | None
     # No `icacls /T` advice here: /T follows junctions, the reason this walk exists. A path the
     # repair did not reach and an unelevated Hermes cannot use is named, with its fix, when hit.
     _say(f"  ⚠ Windows ACL repair stopped at its {window} budget after {deferred.granted:,} entries; "
-         f"what Hermes needs to start has its grant, the rest keeps its current ACLs until the next update.")
+         f"what Eva needs to start has its grant, the rest keeps its current ACLs until the next update.")
     if record is not None:
         with contextlib.suppress(OSError):
             record[0].write_text(record[1], encoding="ascii")

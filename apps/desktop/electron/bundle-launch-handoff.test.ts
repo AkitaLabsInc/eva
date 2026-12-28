@@ -387,7 +387,7 @@ describe('isDurablePayloadForPlan and buildBundleMigrationCliArgs', () => {
 })
 
 
-// Shape `hermes gateway install` writes on a Linux bundled payload: the private launcher it publishes
+// Shape `eva gateway install` writes on a Linux bundled payload: the private launcher it publishes
 // inside that payload's checkout (`<payload>/hermes-agent/.hermes/bin/hermes`), never shipped in an AppImage.
 function privateLauncherUnit(root: string, args = '"gateway" "run"'): string {
   const exe = `${root}/hermes-agent/.hermes/bin/hermes`
@@ -906,7 +906,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
         stopClass: 'incompatible_saved_state' as const,
         status: 'incompatible_upgrade',
         reason: 'blocked',
-        explanation: { message: 'Hermes kept your install', detail: 'detail' },
+        explanation: { message: 'Eva kept your install', detail: 'detail' },
         blockedProfiles: []
       }
       const blocked = await maybeProvisionBundledCliLinks(payload, false, line => logs.push(line), {
@@ -1020,7 +1020,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             exit
           } as never,
           dialog: { showMessageBox } as never,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: true,
           installStamp: {
             schemaVersion: 1,
@@ -1052,7 +1052,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             stopClass: 'incompatible_saved_state',
             status: 'incompatible_upgrade',
             reason: 'blocked',
-            explanation: { message: 'Hermes kept your install', detail: 'detail' },
+            explanation: { message: 'Eva kept your install', detail: 'detail' },
             blockedProfiles: []
           }),
           log: () => undefined
@@ -1097,7 +1097,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             exit
           } as never,
           dialog: primaryDlg.dialog,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: true,
           installStamp: {
             schemaVersion: 1,
@@ -1122,7 +1122,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             stopClass: 'incompatible_saved_state',
             status: 'incompatible_upgrade',
             reason: 'blocked',
-            explanation: { message: 'Hermes kept your install', detail: 'detail' },
+            explanation: { message: 'Eva kept your install', detail: 'detail' },
             blockedProfiles: []
           }),
           log: () => undefined
@@ -1149,7 +1149,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             exit
           } as never,
           dialog: { showMessageBox } as never,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: true,
           installStamp: makeStableStamp(),
           hermesHome: path.join(root, '.hermes'),
@@ -1159,7 +1159,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             stopClass: 'incompatible_saved_state',
             status: 'incompatible_upgrade',
             reason: 'blocked',
-            explanation: { message: 'Hermes kept your install', detail: 'detail' },
+            explanation: { message: 'Eva kept your install', detail: 'detail' },
             blockedProfiles: []
           }),
           log: () => undefined
@@ -1179,7 +1179,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             exit
           } as never,
           dialog: { showMessageBox } as never,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: true,
           installStamp: makeStableStamp({ tag: 'v0.23.0', baseVersion: '0.23.0', displayVersion: '0.23.0' }),
           hermesHome: path.join(root, '.hermes'),
@@ -1204,7 +1204,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
           stopClass: 'incompatible_saved_state' as const,
           status: 'incompatible_upgrade',
           reason: 'blocked',
-          explanation: { message: 'Hermes kept your install', detail: 'detail' },
+          explanation: { message: 'Eva kept your install', detail: 'detail' },
           blockedProfiles: []
         }
         const secondaryDlg = makePendingDialog()
@@ -1218,7 +1218,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             exit
           } as never,
           dialog: secondaryDlg.dialog,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: true,
           installStamp: makeStableStamp(),
           hermesHome: path.join(root, '.hermes'),
@@ -1244,7 +1244,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             exit
           } as never,
           dialog: { showMessageBox } as never,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: true,
           installStamp: makeStableStamp(),
           hermesHome: path.join(root, '.hermes'),
@@ -1267,7 +1267,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             exit
           } as never,
           dialog: { showMessageBox } as never,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: false,
           installStamp: null,
           hermesHome: path.join(root, '.hermes'),
@@ -1394,7 +1394,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             exit
           } as never,
           dialog: { showMessageBox } as never,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: true,
           installStamp: stamp,
           hermesHome,
@@ -1404,7 +1404,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             stopClass: 'incompatible_saved_state',
             status: 'incompatible_upgrade',
             reason: 'blocked',
-            explanation: { message: 'Hermes kept your install', detail: 'detail' },
+            explanation: { message: 'Eva kept your install', detail: 'detail' },
             blockedProfiles: []
           }),
           log: () => undefined
@@ -1550,7 +1550,7 @@ describe('bundle-launch-handoff D7b state-compat wiring', () => {
             exit: secondaryExit
           } as never,
           dialog: upgradeDialog as never,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: true,
           installStamp: stamp,
           hermesHome,
@@ -1672,7 +1672,7 @@ esac
               return { response: 0, checkboxChecked: false }
             })
           } as never,
-          appName: 'Hermes Agent',
+          appName: 'Eva',
           isPackaged: true,
           installStamp: stamp,
           hermesHome,
@@ -1767,7 +1767,7 @@ esac
               return { response: 0, checkboxChecked: false }
             })
           } as never,
-          appName: 'Hermes Agent Canary',
+          appName: 'Eva Canary',
           isPackaged: true,
           installStamp: canaryStamp,
           hermesHome: path.join(home, '.hermes'),
@@ -1777,7 +1777,7 @@ esac
             stopClass: 'incompatible_saved_state',
             status: 'incompatible_downgrade',
             reason: 'state blocked',
-            explanation: { message: 'Hermes kept your install', detail: 'detail' },
+            explanation: { message: 'Eva kept your install', detail: 'detail' },
             blockedProfiles: []
           }),
           log: () => undefined
@@ -1801,7 +1801,7 @@ esac
             exit
           } as never,
           dialog: { showMessageBox: vi.fn() } as never,
-          appName: 'Hermes Agent Canary',
+          appName: 'Eva Canary',
           isPackaged: true,
           installStamp: canaryStamp,
           hermesHome: path.join(home, '.hermes'),
@@ -1890,7 +1890,7 @@ esac
               return { response: 0, checkboxChecked: false }
             })
           } as never,
-          appName: 'Hermes Agent Canary',
+          appName: 'Eva Canary',
           isPackaged: true,
           installStamp: canaryStamp,
           hermesHome: path.join(home, '.hermes'),

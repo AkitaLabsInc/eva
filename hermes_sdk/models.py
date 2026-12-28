@@ -1,9 +1,9 @@
-"""Model providers, the pooled logins of an external CLI, and what Hermes knows about models.
+"""Model providers, the pooled logins of an external CLI, and what Eva knows about models.
 
 Return a ModelProvider from plugin.model_provider. Its hooks price a call (`CallUsage` to
 `UsageCost`), report the account's limits (`AccountUsage`) and add fields to a request
 (`RequestContext`). Read the profile's providers, models, account limits and main route through
-`services.models`. The sign-in, effort and HTTP helpers a provider package shares with Hermes load on
+`services.models`. The sign-in, effort and HTTP helpers a provider package shares with Eva load on
 first use.
 """
 
@@ -95,17 +95,17 @@ __all__ = [
 ]
 
 ReasoningEffort = Literal["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent"]
-"""Every reasoning level Hermes accepts in config and routes, weakest first. `ModelFacts.efforts` lists
+"""Every reasoning level Eva accepts in config and routes, weakest first. `ModelFacts.efforts` lists
 the ones a model takes; `clamp_effort` maps a level onto the ones an endpoint accepts."""
 
 
 @dataclass(frozen=True, slots=True)
 class ProviderRow:
-    """A model provider the profile can use now: Hermes' own or a plugin's with credentials present, or
+    """A model provider the profile can use now: Eva's own or a plugin's with credentials present, or
     a custom endpoint (`custom` True, `base_url` set without credentials, query or fragment).
 
     `sign_in` is True for a provider reached through an account sign-in (OAuth) instead of an API key;
-    `anthropic` takes either and is False. `model_count` is how many models Hermes lists for it.
+    `anthropic` takes either and is False. `model_count` is how many models Eva lists for it.
     """
 
     id: str
@@ -120,8 +120,8 @@ class ProviderRow:
 class ModelRoute:
     """The provider and model the profile's conversations use, as config.yaml has them now.
 
-    `base_url` is the endpoint Hermes calls for them, without credentials, query or fragment. It is empty
-    when Hermes cannot name it for certain: `auto`, a provider without an HTTP endpoint, or one whose
+    `base_url` is the endpoint Eva calls for them, without credentials, query or fragment. It is empty
+    when Eva cannot name it for certain: `auto`, a provider without an HTTP endpoint, or one whose
     endpoint depends on the sign-in or key. Do not send a key to a guess instead.
     """
 
@@ -174,11 +174,11 @@ class CostBreakdown(TypedDict, total=False):
 
 
 class UsageCost(TypedDict):
-    """The price of one model call: Hermes' own, or the one a `ModelProvider.usage_cost` hook returns.
+    """The price of one model call: Eva's own, or the one a `ModelProvider.usage_cost` hook returns.
 
     `amount_usd` is None when the price is unknown; `included` is a subscription route with no
-    per-call invoice. `label` is the text Hermes shows (`~$0.0046`, `included`, `n/a`). `notes` say
-    what the amount is not (`not subscription invoice`). `breakdown` adds up to `amount_usd` when Hermes
+    per-call invoice. `label` is the text Eva shows (`~$0.0046`, `included`, `n/a`). `notes` say
+    what the amount is not (`not subscription invoice`). `breakdown` adds up to `amount_usd` when Eva
     priced the call by token kind; it is absent when only a total, or no price,
     is known.
     """
@@ -192,7 +192,7 @@ class UsageCost(TypedDict):
 
 @dataclass(frozen=True, slots=True)
 class CallUsage:
-    """The tokens one model call used, as Hermes counted them for pricing.
+    """The tokens one model call used, as Eva counted them for pricing.
 
     `input_tokens` excludes cached reads and writes. `reported` is the usage object the provider's
     reply carried, as plain data (a client may add its own fields there, such as a native cost).
@@ -222,7 +222,7 @@ class RequestContext:
 
 
 class ModelFacts(Protocol):
-    """What Hermes knows about models in this profile, for a plugin's own pickers and checks.
+    """What Eva knows about models in this profile, for a plugin's own pickers and checks.
 
     Every answer is read now and never includes a credential.
     """
@@ -230,19 +230,19 @@ class ModelFacts(Protocol):
     def providers(
         self, *, current_provider: str = "", current_model: str = "", current_base_url: str = "",
     ) -> tuple[ProviderRow, ...]:
-        """The providers `hermes model` offers in this profile.
+        """The providers `eva model` offers in this profile.
 
         A picker for another route than the main one passes that route as `current_*`, so its endpoint and
         model are listed too. An empty value keeps the profile's own, but `model.base_url` is never paired with
-        another provider: `custom` without a URL is the custom endpoint the profile configures, if any. Hermes
+        another provider: `custom` without a URL is the custom endpoint the profile configures, if any. Eva
         never calls `current_base_url`: an endpoint the profile does not configure lists only `current_model`.
         """
         ...
 
     def models(self, provider: str, *, current_model: str = "", current_base_url: str = "") -> tuple[str, ...]:
-        """The models Hermes lists for *provider* (the catalog's, or the endpoint's when it lists them).
+        """The models Eva lists for *provider* (the catalog's, or the endpoint's when it lists them).
 
-        `current_model` and `current_base_url` describe a route on *provider* that is not the main one. Hermes
+        `current_model` and `current_base_url` describe a route on *provider* that is not the main one. Eva
         never calls `current_base_url`.
         """
         ...
@@ -256,7 +256,7 @@ class ModelFacts(Protocol):
         ...
 
     def normalize_provider(self, name: str) -> str:
-        """The provider id Hermes uses for *name* (`claude` is `anthropic`); a name without an alias is lowercased.
+        """The provider id Eva uses for *name* (`claude` is `anthropic`); a name without an alias is lowercased.
 
         A custom endpoint the profile configures under *name* keeps that name.
         """
@@ -284,7 +284,7 @@ class ModelFacts(Protocol):
 
 
 def provider_http_client(base_url: str) -> "httpx.Client":
-    """A new HTTP client for a provider endpoint, with the proxy and TLS settings Hermes' own calls use.
+    """A new HTTP client for a provider endpoint, with the proxy and TLS settings Eva's own calls use.
 
     Applies the `ssl_ca_cert` and `ssl_verify` of the custom provider configured at *base_url*. It has no
     read timeout, for streamed replies; pass `timeout=` to a request that needs one. Close it after use.

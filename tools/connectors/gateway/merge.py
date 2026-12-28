@@ -183,7 +183,7 @@ def settle(entry: dict[str, Any], trace: CallTrace) -> dict[str, Any]:
     whose *trace* says a transmission may have run the call (an earlier one, or the final one, whose
     answer did not say how it ended) renders as :func:`~tools.connectors.gateway.errors.uncertain_outcome`
     for this turn's connection surface, whatever its code: a gateway may spell any code,
-    ``OUTCOME_UNKNOWN`` included, so only the trace (provenance the wire cannot carry) decides. Hermes's own stopped-replay entries get a fresh trace,
+    ``OUTCOME_UNKNOWN`` included, so only the trace (provenance the wire cannot carry) decides. Eva's own stopped-replay entries get a fresh trace,
     so their wording is kept. A success is authoritative and kept, as is the account the call
     reported; the trace's account axis goes to dispatch as :data:`ACCOUNT_UNREPORTED`."""
     error = entry.get("error")

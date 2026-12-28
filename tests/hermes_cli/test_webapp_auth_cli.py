@@ -1,4 +1,4 @@
-"""Tests for ``hermes webapp register``, ``hermes webapp password``, CLI parsing,
+"""Tests for ``eva webapp register``, ``eva webapp password``, CLI parsing,
 and updated auth-gate / plugin skip messages.
 """
 
@@ -32,7 +32,7 @@ def _reg_args(**overrides) -> argparse.Namespace:
 
 @pytest.fixture()
 def reg_env(tmp_path, monkeypatch):
-    """Isolated HERMES_HOME + fake Nous Portal (no network) for ``hermes webapp register`` tests."""
+    """Isolated HERMES_HOME + fake Nous Portal (no network) for ``eva webapp register`` tests."""
     from hermes_cli import auth, dashboard_register
 
     root = tmp_path / "hermes-home"
@@ -115,7 +115,7 @@ class TestWebappRegisterDefaults:
         assert "agent:webapp-1" in out
         assert "https://my.example.test/auth/callback" in out
         assert "plain HTTP" not in out
-        assert "hermes dashboard" not in out
+        assert "eva dashboard" not in out
 
     @pytest.mark.parametrize(
         ("host", "port", "expected_cb"),
@@ -141,7 +141,7 @@ class TestWebappRegisterDefaults:
         out = capsys.readouterr().out
         assert "http://192.168.1.42:9444/auth/callback" in out
         assert "plain HTTP" in out
-        assert "hermes webapp --host 0.0.0.0" in out
+        assert "eva webapp --host 0.0.0.0" in out
 
     def test_no_lan_ip_exits_nonzero_with_flag_hint(self, reg_env, monkeypatch, capsys):
         monkeypatch.setattr(webapp_access, "lan_address", lambda: None)
@@ -188,7 +188,7 @@ class TestWebappRegisterModes:
         assert "Cleared webapp.public_url" in out
         assert "plain HTTP" in out
         assert "gateway restart" in out
-        assert "hermes dashboard" not in out
+        assert "eva dashboard" not in out
 
     def test_lan_preserves_existing_specific_host_ip(self, reg_env):
         (reg_env.root / "config.yaml").write_text(
@@ -418,7 +418,7 @@ class TestWebappRegisterLifecycleAndSecurity:
         assert webapp_access.cmd_webapp_register(_reg_args()) == 1
         out = capsys.readouterr().out
         assert "not logged into Nous Portal" in out
-        assert "hermes setup" in out
+        assert "eva setup" in out
 
     def test_named_profile_targets_multiplexed_gateway_home(self, reg_env, monkeypatch):
         (reg_env.root / "config.yaml").write_text("model: default\n", encoding="utf-8")
@@ -557,9 +557,9 @@ class TestWebappPassword:
         out = capsys.readouterr().out
         assert secret_pw not in out
         assert "Webapp sign-in set for user 'ops'" in out
-        assert "hermes webapp --host 0.0.0.0" in out
-        assert "hermes gateway restart" in out
-        assert "hermes dashboard" not in out
+        assert "eva webapp --host 0.0.0.0" in out
+        assert "eva gateway restart" in out
+        assert "eva dashboard" not in out
 
     def test_dashboard_password_keeps_backward_compatible_wording(self, tmp_path, monkeypatch, capsys):
         secret_pw = "throwaway-dash-pw-942"
@@ -567,7 +567,7 @@ class TestWebappPassword:
         out = capsys.readouterr().out
         assert secret_pw not in out
         assert "Dashboard sign-in set for user 'ops'" in out
-        assert "A gateway or hermes dashboard / hermes serve started from now on uses it." in out
+        assert "A gateway or eva dashboard / eva serve started from now on uses it." in out
 
     def test_webapp_password_profile_scope_names_webapp_password(self, tmp_path, monkeypatch):
         root = tmp_path / ".hermes"
@@ -577,7 +577,7 @@ class TestWebappPassword:
         monkeypatch.setattr("hermes_cli.gateway._profile_arg", lambda _h: "--profile work")
         lines = dashboard_password._profile_scope_lines(profile, command_name="webapp")
         joined = "\n".join(lines)
-        assert "hermes -p default webapp password." in joined
+        assert "eva -p default webapp password." in joined
         assert "dashboard password" not in joined
 
 
@@ -659,9 +659,9 @@ class TestAuthHintMessages:
         monkeypatch.setattr(web_server.app.state, "listener_public_url", "", raising=False)
         webapp_msg = web_server._no_auth_provider_message("0.0.0.0")
         assert "--insecure" not in webapp_msg
-        assert "hermes dashboard register" not in webapp_msg
-        assert "hermes webapp password" in webapp_msg
-        assert "hermes webapp register" in webapp_msg
+        assert "eva dashboard register" not in webapp_msg
+        assert "eva webapp password" in webapp_msg
+        assert "eva webapp register" in webapp_msg
         assert "dashboard.basic_auth" in webapp_msg
         assert "HERMES_DASHBOARD_SESSION_TOKEN" in webapp_msg
 
@@ -672,10 +672,10 @@ class TestAuthHintMessages:
         assert "--insecure" not in standalone_msg
         assert "dashboard.oauth.client_id" in standalone_msg
         assert "HERMES_DASHBOARD_OAUTH_CLIENT_ID" in standalone_msg
-        assert "hermes webapp register" in standalone_msg
+        assert "eva webapp register" in standalone_msg
 
         note = webapp_launcher._gated_note("0.0.0.0")
         assert note is not None
-        assert "hermes webapp register" in note
-        assert "hermes webapp password" in note
-        assert "hermes dashboard password" not in note
+        assert "eva webapp register" in note
+        assert "eva webapp password" in note
+        assert "eva dashboard password" not in note

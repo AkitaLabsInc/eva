@@ -89,7 +89,7 @@ def _embedded_daemon_spawn_command(driver_cmd: str, serve_args: list[str], *, pl
         return [driver_cmd, *serve_args]
     resolved_app = app_path or _resolve_cua_driver_app_path(driver_cmd)
     if not resolved_app:
-        raise RuntimeError("CuaDriver.app is required for private computer-use sessions on macOS. Run `hermes computer-use install` to restore it.")
+        raise RuntimeError("CuaDriver.app is required for private computer-use sessions on macOS. Run `eva computer-use install` to restore it.")
     _validate_cua_driver_app_signature(resolved_app)
     return ["/usr/bin/open", "-n", "-g", "-a", resolved_app, "--args", *serve_args]
 
@@ -112,7 +112,7 @@ def ensure_standard_daemon_from_pinned_app(driver_cmd: Optional[str]) -> bool:
     """macOS standard mode: start the shared daemon from the CuaDriver.app that carries *driver_cmd*.
 
     ``cua-driver mcp``, ``permissions grant`` and ``permissions status`` proxy to a running daemon. When none is
-    running they launch one themselves, and the driver hardcodes ``/Applications/CuaDriver.app`` for that. Hermes
+    running they launch one themselves, and the driver hardcodes ``/Applications/CuaDriver.app`` for that. Eva
     installs the pinned bundle under ``~/.hermes/tools/``, so on a Mac without an ``/Applications`` copy every call
     fails (#159687), and a different-version ``/Applications`` copy starts a daemon with the wrong contract
     (#142314). Starting the pinned bundle's daemon first means the driver finds it running and never reaches its
@@ -145,7 +145,7 @@ def connect_failure_reason(driver_cmd: Optional[str], start_failure: str) -> str
 
     ``cua-driver mcp`` uses whatever daemon listens on the default socket and only when none does relaunches
     ``/Applications/CuaDriver.app`` (#167160), which fails opaquely ("launching /Applications/CuaDriver.app
-    exited Some(1)") on a Mac with only the app bundled in Hermes Agent.app. A daemon that became ready late is
+    exited Some(1)") on a Mac with only the app bundled in Eva.app. A daemon that became ready late is
     not blamed: the listener is rechecked."""
     if not driver_cmd or not start_failure or os.path.isdir(_DRIVER_FALLBACK_APP):
         return ""
@@ -402,10 +402,10 @@ def _reap_orphaned_daemons(driver_cmd: str, env: dict[str, str], owner_dir: str)
 
 class _EmbeddedCuaDaemon:
     """Private daemon for a non-standard permission mode. cua-driver's permission mode is immutable after daemon
-    startup, so reusing the machine-wide daemon would let one Hermes session's YOLO choice affect another. A
+    startup, so reusing the machine-wide daemon would let one Eva session's YOLO choice affect another. A
     private daemon gives the session its own socket, runtime and launch-time authorization; on macOS it is
     launched through CuaDriver.app so TCC stays attached to ``com.trycua.driver``. ``unrestricted`` = explicit
-    Hermes YOLO (``--dangerously-bypass-approvals``); ``bounded`` = a user-reviewed capability manifest approved
+    Eva YOLO (``--dangerously-bypass-approvals``); ``bounded`` = a user-reviewed capability manifest approved
     at launch is the authorization boundary, not a runtime prompt. The manifest is a ceiling, not a mode: it "can
     narrow a profile but never widen it", so a configured v3 manifest is forwarded even for ``unrestricted``
     (bounding an approval-bypassed run). Mandatory for ``bounded``, optional everywhere else."""

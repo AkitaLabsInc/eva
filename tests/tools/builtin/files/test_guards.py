@@ -185,7 +185,7 @@ def test_static_deny_safe_roots_and_profile_config_blocks(tmp_path, monkeypatch)
     cfg = prof / "config.yaml"
     cfg.write_text("model: test\n", encoding="utf-8")
     r_cfg = _j(write_file_tool(str(cfg), "model: hack\n", task_id="tden"))
-    assert r_cfg.get("error") and "hermes config" in r_cfg["error"].lower()
+    assert r_cfg.get("error") and "eva config" in r_cfg["error"].lower()
 
     # HERMES_WRITE_SAFE_ROOT allows inside every safe root, denies outside, never overrides static deny.
     safe_a = tmp_path / "safe-a"

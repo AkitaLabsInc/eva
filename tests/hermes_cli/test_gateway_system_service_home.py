@@ -1,4 +1,4 @@
-"""A root ``hermes gateway install|status --system`` for another account's unit leaves that account's home alone.
+"""A root ``eva gateway install|status --system`` for another account's unit leaves that account's home alone.
 
 The system verbs adopt the unit's ``HERMES_HOME``; the dispatcher's follow-up steps (setup-choice
 persistence after install, the per-profile config diagnostics after status) must not then load or
@@ -90,7 +90,7 @@ def service_account(tmp_path, monkeypatch):
 
 
 def _cli(*argv: str) -> None:
-    """``hermes gateway <argv>`` through the registered parser and handler."""
+    """``eva gateway <argv>`` through the registered parser and handler."""
     parser = argparse.ArgumentParser()
     build_gateway_parser(parser.add_subparsers(), cmd_gateway=gw.gateway_command,
                          cmd_proxy=gw.gateway_command, cmd_gateway_enroll=gw.gateway_command)
@@ -135,7 +135,7 @@ def test_system_status_for_another_account_skips_the_config_loading_check(servic
 
     assert os.environ["HERMES_HOME"] == str(service_account.caller_home)
     assert service_account.snapshot() == before
-    assert f"run `hermes gateway status` as {SERVICE_USER}" in capsys.readouterr().out
+    assert f"run `eva gateway status` as {SERVICE_USER}" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("argv", [("uninstall", "--system", "--decline"),
@@ -361,7 +361,7 @@ def test_system_status_for_another_account_reads_no_profile_config_under_a_remot
     _cli("status", "--system")
 
     assert service_account.snapshot() == before  # no auth.lock in the service home or its profiles
-    assert f"run `hermes gateway status` as {SERVICE_USER}" in capsys.readouterr().out
+    assert f"run `eva gateway status` as {SERVICE_USER}" in capsys.readouterr().out
 
 
 def test_system_status_for_another_account_skips_standalone_reason_profile_scan(
@@ -389,7 +389,7 @@ def test_system_status_for_another_account_skips_standalone_reason_profile_scan(
     _cli("status", "--system")
 
     assert service_account.snapshot() == before  # no auth.lock in profiles/other
-    assert f"run `hermes gateway status` as {SERVICE_USER}" in capsys.readouterr().out
+    assert f"run `eva gateway status` as {SERVICE_USER}" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize("argv", [("start", "--all", "--system"), ("stop", "--all", "--system"),
@@ -431,7 +431,7 @@ def test_a_later_user_unit_command_at_a_once_adopted_home_records_and_checks(ser
 
 
 def _wizard_gateway_section(monkeypatch, *, running: bool) -> tuple[list, list]:
-    """``hermes setup gateway`` under sudo (HERMES_HOME stripped) with only the system unit installed;
+    """``eva setup gateway`` under sudo (HERMES_HOME stripped) with only the system unit installed;
     returns the home each config save went to and the home each service step ran with."""
     from hermes_cli import config_backups, setup
 
@@ -481,7 +481,7 @@ def test_setup_gateway_saves_the_callers_config_in_the_callers_home(service_acco
 @pytest.mark.parametrize("running", [False, True], ids=["starts-stopped-service", "restarts-running-service"])
 def test_gateway_setup_wizard_runs_for_the_callers_home_after_a_named_profiles_service_call(
         service_account, monkeypatch, running):
-    """``hermes gateway setup`` under sudo where the system unit runs another account's named profile,
+    """``eva gateway setup`` under sudo where the system unit runs another account's named profile,
     with the remote config backend: the platform loop and post-setup checks after the wizard's
     start/restart run for the caller's home, and nothing is created in the service account's tree."""
     _install(False)

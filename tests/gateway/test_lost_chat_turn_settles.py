@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-STOPPED = 'interrupted before Hermes finished it'
+STOPPED = 'interrupted before Eva finished it'
 
 
 @asynccontextmanager
@@ -125,7 +125,7 @@ def test_a_stored_lost_turn_notice_is_still_a_failed_turn_after_its_wording_chan
     from agent.turn_failure_copy import (
         FAILED_TURN_DISPLAY_KIND, LOST_CHAT_TURN_NOTICE, untyped_failed_turn_display_kind,
     )
-    stored = ('Hermes restarted before it finished your last message, so that request was stopped and will '
+    stored = ('Eva restarted before it finished your last message, so that request was stopped and will '
               'not be run again. It may have partly run: check what it did before you send it again. The '
               'conversation is not paused, so your next message runs normally.')
     for text in (stored, LOST_CHAT_TURN_NOTICE):

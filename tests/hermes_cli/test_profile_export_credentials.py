@@ -44,7 +44,7 @@ _EXTRA_STORES = {
     # A backend migration's .env copy, the old launcher's raw argv/environment, and the record naming them
     "backend_migration/env.bak", "backend_migration/launcher-env.json", "backend_migration/launcher-argv.json",
     "backend_migration.json",
-    "proxy_token",  # hermes proxy start's caller token (hermes_cli.proxy.cli.PROXY_TOKEN_FILE)
+    "proxy_token",  # eva proxy start's caller token (hermes_cli.proxy.cli.PROXY_TOKEN_FILE)
 }
 # Single-file stores whose name has no dot; every other dotless store is a token directory.
 _DOTLESS_FILES = {"npmrc", "webapp/session-token", "proxy_token"}
@@ -99,7 +99,7 @@ class TestCredentialExclusion:
         assert not any(".env" in n for n in names), ".env must NOT be in export"
 
     def test_named_export_skips_a_leftover_proxy_token_staging_file(self, tmp_path, monkeypatch):
-        """``hermes proxy start`` stages its token beside ``proxy_token`` before the rename; a
+        """``eva proxy start`` stages its token beside ``proxy_token`` before the rename; a
         staging file left by a kill (or caught mid-publish) must not ship either."""
         import os
 
@@ -193,7 +193,7 @@ class TestCredentialExclusion:
         (tmp_path / ".hermes").mkdir()
         monkeypatch.setenv("HERMES_HOME", str(tmp_path / ".hermes"))
         copies = ("auth.json.corrupt", ".env.bak-20260928T084018Z", "config.yaml.bak-20260928T084018Z",
-                  ".proxy_token.k2v9x1aq.tmp")  # the last: `hermes proxy start`'s staging file
+                  ".proxy_token.k2v9x1aq.tmp")  # the last: `eva proxy start`'s staging file
         stores = _seed_stores(tmp_path / "v1") | set(copies)
         for copy in copies:
             (tmp_path / "v1" / copy).write_text("fake-credential")

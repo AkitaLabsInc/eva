@@ -1,4 +1,4 @@
-"""Tests for ``hermes machines`` CLI (add, list, allow, deny, remove, test)."""
+"""Tests for ``eva machines`` CLI (add, list, allow, deny, remove, test)."""
 from __future__ import annotations
 
 import argparse

@@ -548,7 +548,7 @@ export function stageGetWindowsInto(
       removeDirSync(destRoot)
       throw new Error(
         '[stage-native-deps] get-windows is missing its macOS helper binary (main); ' +
-          'the dependency install is incomplete. Run `hermes desktop --force-build` to reinstall it.'
+          'the dependency install is incomplete. Run `eva desktop --force-build` to reinstall it.'
       )
     }
     copyFileSync(helper, join(destRoot, 'main'))
@@ -737,14 +737,14 @@ export function missingGetWindowsMessage({ platform, arch, halfInstalledDir }) {
     `[stage-native-deps] get-windows not installed (for ${platform}-${arch}); ` +
       (platform === 'win32'
         ? 'read_window_below will be unavailable in this build'
-        : 'the dependency install is incomplete. Run `hermes desktop --force-build` to reinstall it.')
+        : 'the dependency install is incomplete. Run `eva desktop --force-build` to reinstall it.')
   ]
   if (halfInstalledDir) {
     lines.push(
       `[stage-native-deps] ${halfInstalledDir} exists but is not a loadable package — an ` +
         'interrupted install left it half-extracted (look for TAR_ENTRY_ERROR in the install log). ' +
-        'To restore read_window_below: close every Hermes window and gateway so the extract is not ' +
-        'interrupted again, then run `hermes desktop --force-build` — it reinstalls the dependency tree.'
+        'To restore read_window_below: close every Eva window and gateway so the extract is not ' +
+        'interrupted again, then run `eva desktop --force-build` — it reinstalls the dependency tree.'
     )
   }
   return lines.join('\n')

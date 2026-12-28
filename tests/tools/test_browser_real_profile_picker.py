@@ -671,7 +671,7 @@ class TestBrowserExecFallback:
             monkeypatch.setattr(session, "_reuse_or_evict", changed)
             local = False  # consent reads as off here, which local=true refuses earlier
         err, _ = cli._route_exec({}, "", "t", local, False, "route")
-        assert err and "Retry" in err and "Nothing was run" in err and "hermes tools" not in err
+        assert err and "Retry" in err and "Nothing was run" in err and "eva tools" not in err
 
     def test_local_true_runs_nothing_when_the_only_stand_in_keeps_sign_ins(self, monkeypatch):
         from tools import browser_use_cli as cli

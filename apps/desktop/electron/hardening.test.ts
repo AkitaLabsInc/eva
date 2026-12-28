@@ -1053,7 +1053,7 @@ test('resolveReadableFileForIpc blocks common sensitive files', async () => {
   }
 })
 
-test('resolveReadableFileForIpc blocks Hermes credential stores in the home and every profile', async () => {
+test('resolveReadableFileForIpc blocks Eva credential stores in the home and every profile', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-'))
   const hermesHome = path.join(tempDir, 'hermes-home')
 
@@ -1177,7 +1177,7 @@ test('automatic text previews follow links only within the resolved workspace', 
   }
 })
 
-test('resolveReadableFileForIpc blocks a link outside the home that resolves to a Hermes store', async () => {
+test('resolveReadableFileForIpc blocks a link outside the home that resolves to an Eva store', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-link-'))
   const hermesHome = path.join(tempDir, 'hermes-home')
 
@@ -1199,7 +1199,7 @@ test('resolveReadableFileForIpc blocks a link outside the home that resolves to 
   }
 })
 
-test('resolveReadableFileForIpc blocks relocated Hermes stores read through their real path', async () => {
+test('resolveReadableFileForIpc blocks relocated Eva stores read through their real path', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-moved-'))
   const hermesHome = path.join(tempDir, 'hermes-home')
   const workHome = path.join(tempDir, 'data', 'work-home')
@@ -1250,7 +1250,7 @@ test('resolveReadableFileForIpc blocks relocated Hermes stores read through thei
   }
 })
 
-test('sensitiveFileBlockReason re-resolves relocated Hermes stores at most once per window', () => {
+test('sensitiveFileBlockReason re-resolves relocated Eva stores at most once per window', () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hermes-desktop-creds-ttl-'))
   const hermesHome = path.join(tempDir, 'hermes-home')
   const vaultDir = path.join(tempDir, 'data', 'vault')

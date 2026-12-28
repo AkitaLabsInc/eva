@@ -122,13 +122,13 @@ def test_storage_failure_copy_splits_a_full_disk_from_a_read_only_file():
 
 @pytest.mark.parametrize(("cause", "advice"), [
     (None, "check the storage location"),
-    ("OperationalError: database is locked", "another Hermes process"),
+    ("OperationalError: database is locked", "another Eva process"),
     ("sqlite3.OperationalError: locking protocol", "local disk"),
     ("OperationalError: disk I/O error", "network drive"),
     ("OperationalError: attempt to write a readonly database", "read-only"),
-    ("DatabaseError: database disk image is malformed", "hermes sessions recover"),
+    ("DatabaseError: database disk image is malformed", "eva sessions recover"),
     ("OSError: [Errno 28] No space left on device", "Free some disk space"),
-    ("PermissionError: [Errno 13] Permission denied: '/x/state.db'", "hermes doctor --fix"),
+    ("PermissionError: [Errno 13] Permission denied: '/x/state.db'", "eva doctor --fix"),
 ])
 def test_the_unavailable_notice_advises_for_the_last_open_failure(monkeypatch, cause, advice):
     monkeypatch.setattr(storage_user_copy, "_last_init_error", None)

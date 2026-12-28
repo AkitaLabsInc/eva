@@ -1,12 +1,12 @@
 """The Webapp is the machine owner: one identity for every signed-in surface of this host.
 
-Hermes is single-user. Native Desktop, the TUI and the CLI reach the gateway as the owner's own OS
+Eva is single-user. Native Desktop, the TUI and the CLI reach the gateway as the owner's own OS
 user (``uid:<n>`` / ``sid:<sid>``, minted only for a same-user peer by the control channel). A Webapp
 tab, a standalone dashboard's forwarded login or a phone signed in through the dashboard login is
 that same person: sign-in only decides whether a browser may open the Webapp at all, it never names a
 second owner. So every authenticated non-native principal acts as :func:`host_owner_subject`, and
 the login stamps older builds stored (``auth:v1:[provider, issuer, user]`` subjects, the
-``<provider>:<user>`` labels ``hermes serve`` stamped on Desktop rows) read as the owner's too. A
+``<provider>:<user>`` labels ``eva serve`` stamped on Desktop rows) read as the owner's too. A
 ``local`` stamp names an OS user, so it matches this machine's account only. Every comparison of a
 stored owner with a caller goes through :func:`same_owner`, so the sidebar, the open, adoption and the
 room controls cannot disagree about who owns a row.

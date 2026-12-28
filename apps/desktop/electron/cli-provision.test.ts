@@ -144,7 +144,7 @@ test.runIf(process.platform !== 'win32')(
     const current: string = command('bundles', 'build-2')
 
     try {
-      for (const destination of [current, command('bundles', 'build-1'), command('opt', 'Hermes')]) {
+      for (const destination of [current, command('bundles', 'build-1'), command('opt', 'Eva')]) {
         fs.mkdirSync(path.dirname(destination), { recursive: true })
         fs.writeFileSync(destination, destination)
       }

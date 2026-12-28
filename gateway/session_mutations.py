@@ -165,7 +165,7 @@ async def _rehome_gone_workspace(authority, actor, ref, owner, params, result):
     """Filing a chat whose working folder is gone in a project also moves it into that project's
     folder. Such a chat refuses every turn, and its refusal names Move to project as the way out,
     but a project assignment is membership metadata only, so the chat stayed bricked after the move
-    (a project folder renamed outside Hermes). A chat whose folder still exists keeps it.
+    (a project folder renamed outside Eva). A chat whose folder still exists keeps it.
 
     The folder is the chat's CURRENT project's, read from the same row snapshot as the revision the
     move is fenced on, never the request's target: an exact retry of an older assignment (A, after a

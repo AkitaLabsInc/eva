@@ -58,8 +58,8 @@ def test_named_profile_sees_update_and_pm_receipts_in_both_directions(tmp_path):
 
     # The updater still writes the root store the Desktop and hand-off scripts read.
     assert any(result["update_id"] in name for name in result["root_archives"])
-    assert result["pm_sees_update"] == result["update_id"]  # `hermes -p foo pm status`
-    assert result["pm_sees_pm"] == "sync"  # `hermes -p foo pm status` tracks subsequent PM sync
+    assert result["pm_sees_update"] == result["update_id"]  # `eva -p foo pm status`
+    assert result["pm_sees_pm"] == "sync"  # `eva -p foo pm status` tracks subsequent PM sync
     # read_latest_receipt() consumers keep the update receipt after a profile PM sync.
     assert result["updater_keeps_update_id"] == result["update_id"]
     assert result["updater_keeps_kind"] == "update"

@@ -176,7 +176,7 @@ class MemoryProvider(ABC):
         ``message_count`` (int: messages already stored for it, which on TUI/Desktop can include the
         prompt being submitted). A new session id (subagent, cron run, fresh chat) or no session
         store gives ``False`` and a count of 0 or 1; a ``/branch`` child seeded with copied history
-        reports the copy. Read both with ``kwargs.get``: older Hermes omits them. A mid-process
+        reports the copy. Read both with ``kwargs.get``: older Eva omits them. A mid-process
         ``/resume`` rebinds through :meth:`on_session_switch` instead. kwargs may also include
         ``notice_callback`` — call it once with an ``AgentNotice`` (``agent.credits_tracker.AgentNotice``)
         when the provider pauses or degrades for the session (out of credits, rejected credential).
@@ -238,11 +238,11 @@ class MemoryProvider(ABC):
         preset name under mixture-of-agents). The author trio names who wrote THIS turn (None, None, False without
         one): a shared session carries several participants, so a provider keying durable state on identity must read
         it per turn. ``previous_message`` is the secret-scrubbed text of the person's last message before this turn
-        ("" on a first turn or an image-only one), from the transcript Hermes holds, so a resumed process can redo
-        what a live one queued at the end of that turn. Context Hermes appended to an image turn (recalled memory,
+        ("" on a first turn or an image-only one), from the transcript Eva holds, so a resumed process can redo
+        what a live one queued at the end of that turn. Context Eva appended to an image turn (recalled memory,
         plugin and gateway notes) is not part of it. Best-effort: known runtime user-role rows and /steer messages
         are skipped, but a notice a gateway replays after a restart (cron delivery, process heartbeat, watch-disabled
-        notice) can come through, and so can the notes on an image turn an older Hermes stored or that repair or
+        notice) can come through, and so can the notes on an image turn an older Eva stored or that repair or
         compaction later merged with another turn."""
 
     def identity_signature(self) -> dict[str, Any]:
@@ -270,7 +270,7 @@ class MemoryProvider(ABC):
         """PARENT-side observation of a completed delegation (the subagent has no provider session)."""
 
     def get_config_schema(self) -> list[dict[str, Any]]:
-        """Setup fields for ``hermes memory setup`` ([] if none): ``key``, ``description``,
+        """Setup fields for ``eva memory setup`` ([] if none): ``key``, ``description``,
         optional ``secret`` (goes to .env), ``required``, ``default``, ``choices``, ``type``
         (text | integer | number | boolean), ``minimum``/``maximum``/``step``, ``url``,
         ``env_var`` (explicit secret env var; default auto-generated)."""
@@ -293,7 +293,7 @@ class MemoryProvider(ABC):
         """
 
     def backup_paths(self) -> list[str]:
-        """Absolute paths of provider state OUTSIDE HERMES_HOME for ``hermes backup``/``import``
+        """Absolute paths of provider state OUTSIDE HERMES_HOME for ``eva backup``/``import``
         (paths outside the home dir are skipped). MUST work without ``initialize()`` or network."""
         return []
 

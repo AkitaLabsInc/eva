@@ -11,7 +11,7 @@ in ``sys.modules`` with its ``__path__`` on its own copy, so anything built from
 imports even its not-yet-loaded files from that version: every object runs one version end to end, never a mix.
 
 The copies are read for the whole life of the process, so they live under ``<root>/runtime/provider-plugins`` (the
-Hermes root, which deleting a profile never removes) and not in a temp dir that is cleaned by age (#156493). A
+Eva root, which deleting a profile never removes) and not in a temp dir that is cleaned by age (#156493). A
 process that takes the setup lock makes an ``owned-`` root and holds an OS lock on its ``owner.lock`` until it exits;
 the next such process reclaims the owned roots whose lock file nobody holds: their process is gone, killed or
 crashed included. Creating a root and that sweep run under the setup lock, so a sweep never sees a root its owner has

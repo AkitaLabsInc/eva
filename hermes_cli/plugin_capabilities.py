@@ -51,7 +51,7 @@ _CAPABILITY_ROWS = (
      "Run a background copy of your agent after a turn. It sees the whole session, including "
      "memory, can use the plugin's own tools, and spends your main model's tokens."),
     ("skills.catalog", (),
-     "Show this plugin's skill catalog in Hermes. Catalog searches may contact its service. "
+     "Show this plugin's skill catalog in Eva. Catalog searches may contact its service. "
      "When you confirm an install, update or uninstall, the plugin performs it in this profile "
      "under its own policy. The provider decides whether its installed skills accept local edits, "
      "even if disabled or unavailable. Removing the plugin makes them ordinary local skills."),

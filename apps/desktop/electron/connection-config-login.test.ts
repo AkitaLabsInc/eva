@@ -37,7 +37,7 @@ vi.mock('electron', () => ({
     getPath: () => home,
     getAppPath: () => home,
     getVersion: () => '1.0.0',
-    getName: () => 'Hermes',
+    getName: () => 'Eva',
     on: vi.fn(),
     once: vi.fn(),
     setPath: vi.fn(),

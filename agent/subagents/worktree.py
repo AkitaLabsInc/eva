@@ -182,7 +182,7 @@ def reattach_subagent_worktree(recorded: dict[str, Any]) -> dict[str, str]:
         if not (sha := recorded.get("archive_sha")):  # recorded before snapshots were bound: the name proves nothing
             raise WorktreeUnavailable(
                 f"its record predates archive verification, so {ref} cannot be proven to be its own work. Nothing was "
-                f"run. Inspect it with `hermes worktree restore {ref.rsplit('/', 1)[-1]}` and spawn a new task.")
+                f"run. Inspect it with `eva worktree restore {ref.rsplit('/', 1)[-1]}` and spawn a new task.")
         try:
             restore_archive(repo_root, ref, path, require_branch=branch, require_sha=sha)
         except (ArchiveError, OSError, subprocess.SubprocessError) as exc:
@@ -342,7 +342,7 @@ def _archive_finished_worktree(info: dict[str, str], payload: dict[str, Any]) ->
     if removed:
         payload["note"] = (f"Worktree archived to {ref} and removed; branch {info.get('branch')} kept. "
                            f"Restore the full tree (including uncommitted edits) with "
-                           f"`hermes worktree restore {ref.rsplit('/', 1)[-1]}`.")
+                           f"`eva worktree restore {ref.rsplit('/', 1)[-1]}`.")
     else:
         payload["note"] = (f"Worktree archived to {ref} but kept at {path} ({why}); "
                            f"branch {info.get('branch')} kept.")

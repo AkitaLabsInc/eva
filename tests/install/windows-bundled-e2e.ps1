@@ -78,7 +78,7 @@ function Restore-UserEnv {
 # resolves the package's AppsFolder entry (AUMID = family!applicationId) as the Start menu does.
 function Open-FromStart($Side, $Installed) {
     $aumid = "$($Installed.package.PackageFamilyName)!$($Side.applicationId)"
-    Write-Host "  [start] opening Hermes from its Start entry: shell:AppsFolder\$aumid"
+    Write-Host "  [start] opening Eva from its Start entry: shell:AppsFolder\$aumid"
     Start-Process -FilePath (Join-Path $env:WINDIR 'explorer.exe') -ArgumentList "shell:AppsFolder\$aumid"
     $deadline = (Get-Date).AddMinutes(3)
     do {
@@ -352,7 +352,7 @@ try {
         # reported as `known [n]`, never a plain pass: the receipt goes to the job's output (the
         # workflow uploads it as install-e2e-known-<id>--<leg>) and the job summary.
         Copy-Item -LiteralPath (Join-Path $Work 'known-failure.json') -Destination (Join-Path $Proof 'known-failure.json') -Force
-        Write-Host "::notice title=Known historical failure::$($knownFailure.title). Hermes was opened from Start; NEW $($m.new.version) started, chatted and kept the user's data."
+        Write-Host "::notice title=Known historical failure::$($knownFailure.title). Eva was opened from Start; NEW $($m.new.version) started, chatted and kept the user's data."
         if ($env:GITHUB_OUTPUT) { Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "known_failure=$($knownFailure.id)" -Encoding UTF8 }
         if ($env:GITHUB_STEP_SUMMARY) {
             Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding UTF8 -Value @(

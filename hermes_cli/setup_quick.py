@@ -18,8 +18,8 @@ def _blank_slate_done(config: dict, hermes_home, tools_line: str, *extra: str, i
     from hermes_cli.setup import _info, _print_setup_summary, print_success
     print()
     print_success("Blank Slate setup complete — minimal agent ready.")
-    _info(*([intro] if intro else []), tools_line, "  Seed skills:         hermes skills opt-in --sync",
-          "  Add MCP servers:     hermes mcp add", *extra, "  Tune agent settings: hermes setup agent", None)
+    _info(*([intro] if intro else []), tools_line, "  Seed skills:         eva skills opt-in --sync",
+          "  Add MCP servers:     eva mcp add", *extra, "  Tune agent settings: eva setup agent", None)
     _print_setup_summary(config, hermes_home)
 
 
@@ -35,7 +35,7 @@ def _reload_config_into(config: dict, *, dict_only: bool = False) -> None:
 
 def _imported_model_label(config: dict) -> str:
     """``"<provider> · <model>"`` when *config* (just written by an agent import) names a model
-    Hermes has credentials for, else ``""``."""
+    Eva has credentials for, else ``""``."""
     from hermes_cli.auth import AuthError, resolve_provider
     from hermes_cli.models import provider_label
     from hermes_cli.setup_migration import _model_section_has_credentials
@@ -61,7 +61,7 @@ def _quick_model(config: dict, provider: str) -> None:
 
 
 def _own_provider(config: dict) -> None:
-    """Any API key or subscription login (ChatGPT/Codex, OpenCode Go, Claude, …): the ``hermes model``
+    """Any API key or subscription login (ChatGPT/Codex, OpenCode Go, Claude, …): the ``eva model``
     picker, the one place every provider is listed."""
     from hermes_cli.setup import setup_model_provider
     setup_model_provider(config)
@@ -92,11 +92,11 @@ def first_run_power_rows(config: dict, imported_from: str = "") -> list[tuple[st
 
 
 _PRIMER_ROWS = (
-    ("hermes model", "switch model or provider (your own key, a subscription, local models)"),
-    ("hermes setup gateway", "chat from Telegram, Discord, Slack, WhatsApp…"),
-    ("hermes tools", "turn tools on or off"),
-    ("hermes desktop", "open the desktop app"),
-    ("hermes setup", "the full wizard, any time"),
+    ("eva model", "switch model or provider (your own key, a subscription, local models)"),
+    ("eva setup gateway", "chat from Telegram, Discord, Slack, WhatsApp…"),
+    ("eva tools", "turn tools on or off"),
+    ("eva desktop", "open the desktop app"),
+    ("eva setup", "the full wizard, any time"),
 )
 
 
@@ -111,9 +111,9 @@ def _print_first_run_primer(config: dict) -> None:
     print()
     try:
         resolve_provider()
-        print_success(f"Hermes is ready. Model: {configured}" if configured else "Hermes is ready.")
+        print_success(f"Eva is ready. Model: {configured}" if configured else "Eva is ready.")
     except AuthError:
-        print_warning("No model is set up yet, so Hermes cannot chat. Pick one with: hermes model")
+        print_warning("No model is set up yet, so Eva cannot chat. Pick one with: eva model")
     print()
     print(color("  When you want more:", Colors.CYAN, Colors.BOLD))
     width = max(len(cmd) for cmd, _ in _PRIMER_ROWS) + 4
@@ -126,7 +126,7 @@ def _print_first_run_primer(config: dict) -> None:
 
 
 def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool, power: str = "openrouter"):
-    """First run after one answer to "How do you want to power Hermes?" (*power*, a ``_POWER_ROWS``
+    """First run after one answer to "How do you want to power Eva?" (*power*, a ``_POWER_ROWS``
     key): set up that model, give everything else its recommended default (terminal runs locally,
     no messaging, no service), then print where to go next."""
     from hermes_cli.setup import _apply_default_agent_settings, save_config
@@ -158,7 +158,7 @@ def _print_macos_fda_tip() -> None:
           "  System Settings → Privacy & Security → Full Disk Access → enable",
           "  your terminal (and Hermes.app if you use Desktop), or run:",
           "    open \"x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles\"",
-          "  The grant is permanent — it survives every Hermes update.")
+          "  The grant is permanent — it survives every Eva update.")
 
 
 def _blank_slate_minimal_toolsets(config: dict):
@@ -201,7 +201,7 @@ def _blank_slate_minimal_toolsets(config: dict):
 
 
 def _blank_slate_minimize_config(config: dict):
-    """Turn OFF every optional config feature; all opt back in via ``hermes setup agent``."""
+    """Turn OFF every optional config feature; all opt back in via ``eva setup agent``."""
     config.setdefault("agent", {})["max_turns"] = 90
     config.setdefault("compression", {})["enabled"] = False
     mem = config.setdefault("memory", {})
@@ -242,7 +242,7 @@ def _run_blank_slate_setup(config: dict, hermes_home, is_existing: bool):
           "Everything else (web, browser, code exec, memory,",
           "delegation, cron, plugins, MCP, …) starts disabled. The",
           "essential `hermes-agent` skill is always kept so the agent",
-          "can help you drive and configure Hermes itself.", None)
+          "can help you drive and configure Eva itself.", None)
 
     # Step 1: Provider & Model (REQUIRED — the agent cannot run without it)
     print_header("Step 1 — Provider & Model (required)")
@@ -272,10 +272,10 @@ def _run_blank_slate_setup(config: dict, hermes_home, is_existing: bool):
         _blank_slate_walkthrough(config, hermes_home)
         return
     save_config(config)
-    # Blank Slate means no bundled skills; record the opt-out so future `hermes update` runs
+    # Blank Slate means no bundled skills; record the opt-out so future `eva update` runs
     # don't re-inject them.
     _set_bundled_skills_opt_out(True, "skill opt-out")
-    _blank_slate_done(config, hermes_home, "  Enable tools:        hermes tools", "  Enable plugins:      hermes plugins",
+    _blank_slate_done(config, hermes_home, "  Enable tools:        eva tools", "  Enable plugins:      eva plugins",
                       intro="Enable anything later, on demand:")
 
 
@@ -296,8 +296,8 @@ def _blank_slate_walkthrough(config: dict, hermes_home):
     def _opted_out(_result) -> None:
         _info("No skills seeded (except the essential `hermes-agent`",
               "skill). A .no-bundled-skills marker keeps future",
-              "`hermes update` runs from re-injecting them. Opt back in any",
-              "time with `hermes skills opt-in --sync`.")
+              "`eva update` runs from re-injecting them. Opt back in any",
+              "time with `eva skills opt-in --sync`.")
 
     # Seeding first clears any stale opt-out marker; declining sets it (essential skills still seed).
     _set_bundled_skills_opt_out(
@@ -318,16 +318,16 @@ def _blank_slate_walkthrough(config: dict, hermes_home):
             logger.debug("blank-slate tools_command error: %s", exc)
             print_warning(f"Tool selector encountered an error: {exc}")
     else:
-        print_info("Keeping the minimal toolset. Add tools later with `hermes tools`.")
+        print_info("Keeping the minimal toolset. Add tools later with `eva tools`.")
 
     # Built-in plugins and MCP servers (off unless chosen)
     for header, question, yes_msg, no_msg in (
         ("Plugins", "Review and enable built-in plugins now?",
-         "Manage plugins with `hermes plugins list` / `hermes plugins install`.",
-         "No plugins enabled. Add later with `hermes plugins`."),
+         "Manage plugins with `eva plugins list` / `eva plugins install`.",
+         "No plugins enabled. Add later with `eva plugins`."),
         ("MCP Servers", "Add an MCP server now?",
-         "Add servers with `hermes mcp add <name> --url ... | --command ...`.",
-         "No MCP servers configured. Add later with `hermes mcp add`."),
+         "Add servers with `eva mcp add <name> --url ... | --command ...`.",
+         "No MCP servers configured. Add later with `eva mcp add`."),
     ):
         print_header(header, gap=True)
         print_info(yes_msg if prompt_yes_no(question, default=False) else no_msg)
@@ -337,7 +337,7 @@ def _blank_slate_walkthrough(config: dict, hermes_home):
     if prompt_yes_no("Connect a messaging platform (Telegram, Discord, …)?", default=False):
         setup_gateway(config)
     save_config(config)
-    _blank_slate_done(config, hermes_home, "  Enable more tools:   hermes tools")
+    _blank_slate_done(config, hermes_home, "  Enable more tools:   eva tools")
 
 
 def _run_quick_setup(config: dict, hermes_home):
@@ -357,7 +357,7 @@ def _run_quick_setup(config: dict, hermes_home):
     current_ver, latest_ver = check_config_version()
     if not (missing_required or missing_optional or missing_config or current_ver < latest_ver):
         print_success("Everything is configured! Nothing to do.")
-        _info(None, "Run 'hermes setup' and choose 'Full Setup' to reconfigure,",
+        _info(None, "Run 'eva setup' and choose 'Full Setup' to reconfigure,",
               "or pick a specific section from the menu.")
         return
     if missing_required:
@@ -382,8 +382,8 @@ def _run_quick_setup(config: dict, hermes_home):
             _prompt_api_key(missing_tools[idx])
     if missing_messaging:  # checklist, then prompt for each selected platform's vars
         print_header("Messaging Platforms", gap=True)
-        _info("Connect Hermes to messaging apps to chat from anywhere.",
-              "You can configure these later with 'hermes setup gateway'.")
+        _info("Connect Eva to messaging apps to chat from anywhere.",
+              "You can configure these later with 'eva setup gateway'.")
         # Group by platform in first-seen order; vars matching no platform are dropped.
         grouped: dict[str, list] = {}
         emojis = {}

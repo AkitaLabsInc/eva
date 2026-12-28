@@ -20,7 +20,7 @@
 #   update   advance served main to HEAD, apply ONE update method:
 #              open-app-update            launch the installed app binary
 #                                         under Playwright, click Update now
-#              hermes-desktop-app-update  capture `hermes desktop`'s spawn,
+#              hermes-desktop-app-update  capture `eva desktop`'s spawn,
 #                                         launch the spec under Playwright,
 #                                         click Update now
 #              hermes-update              CLI update from the installed command
@@ -362,7 +362,7 @@ phase_update() {
       local rc=0
       (cd "$INSTALL_DIR" && source_build_env "${update_cmd[@]}" < /dev/null 2>&1 | ts_prefix > "$LOG_DIR/update.log") || rc=$?
       log_group "hermes update transcript" "$LOG_DIR/update.log"
-      [ "$rc" -eq 0 ] || fail "hermes update exited $rc; transcript above"
+      [ "$rc" -eq 0 ] || fail "eva update exited $rc; transcript above"
       ;;
     installer-script)
       # A dmg user re-running today's install one-liner.
@@ -418,8 +418,8 @@ PYEOF
           source_build_env "$hermes" desktop < /dev/null 2>&1 | ts_prefix > "$LOG_DIR/desktop-launch-capture.log") || rc=$?
       fi
       log_group "hermes desktop (launch capture) transcript" "$LOG_DIR/desktop-launch-capture.log"
-      [ "$rc" -eq 0 ] || fail "hermes desktop exited $rc during launch capture"
-      [ -f "$spec.captured" ] || fail "hermes desktop exited 0 but no launch was captured"
+      [ "$rc" -eq 0 ] || fail "eva desktop exited $rc during launch capture"
+      [ -f "$spec.captured" ] || fail "eva desktop exited 0 but no launch was captured"
       ok "captured $(cat "$spec.captured") launch spec"
       run_playwright_update "$spec"
       ;;
@@ -466,7 +466,7 @@ PYEOF
   python3 -B "$ASSETS/source_driver.py" --root "$INSTALL_DIR" --launcher "$command" --desktop present \
     || fail "read-only verification failed after update; no repair was attempted"
   HERMES_DISABLE_LAZY_INSTALLS=1 PYTHONDONTWRITEBYTECODE=1 source_build_env "$command" --version 2>&1 | ts_prefix > "$LOG_DIR/version-head.log" \
-    || fail "hermes --version failed after update"
+    || fail "eva --version failed after update"
   ok "hermes --version works post-update"
   preserve_after_upgrade
   quit_installed_app

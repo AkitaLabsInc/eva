@@ -900,7 +900,7 @@ def _append_unconfigured_rows(
             warning = (
                 f"Configured provider missing usable credentials; paste {key_env} to reactivate. {tail}"
                 if auth_type == "api_key" and key_env
-                else f"Configured provider is not authenticated; run `hermes model` to reactivate. {tail}"
+                else f"Configured provider is not authenticated; run `eva model` to reactivate. {tail}"
             )
             extras.append(_canonical_row(
                 entry, cur, models=[saved_model] if saved_model else [], total_models=1 if saved_model else 0,
@@ -913,7 +913,7 @@ def _append_unconfigured_rows(
 
 
 def _anthropic_oauth_credentials_present() -> bool:
-    """True when the user explicitly authenticated Anthropic via OAuth (Hermes device flow or Claude Code
+    """True when the user explicitly authenticated Anthropic via OAuth (Eva device flow or Claude Code
     login) — those leave no trace in active_provider / model.provider / API-key env vars."""
     try:
         from agent.anthropic_credentials import read_claude_code_credentials, read_hermes_oauth_credentials
@@ -991,9 +991,9 @@ def _external_process_next_step(slug: str) -> str:
     profile = plugin_profile(slug)
     if not get_external_process_provider_status(slug).get("configured"):
         hint_fn = getattr(profile, "missing_command_hint", None)
-        return (hint_fn() if callable(hint_fn) else None) or f"install `{getattr(profile, 'process_command', '') or slug}`, then run `hermes model`"
+        return (hint_fn() if callable(hint_fn) else None) or f"install `{getattr(profile, 'process_command', '') or slug}`, then run `eva model`"
     login = declared_login_command(profile)
-    return f"sign in with `{login}`" if login else f"run `hermes {profile_cli_selector()}model` to sign in"
+    return f"sign in with `{login}`" if login else f"run `eva {profile_cli_selector()}model` to sign in"
 
 
 def _raw_config_has_enabled_moa_preset() -> bool:
@@ -1042,7 +1042,7 @@ def _apply_picker_hints(rows: list[dict]) -> None:
         row["auth_type"] = auth_type
         row["key_env"] = key_env
         row["warning"] = (f"paste {key_env} to activate" if auth_type == "api_key" and key_env
-                          else f"run `hermes model` to configure ({auth_type})")
+                          else f"run `eva model` to configure ({auth_type})")
 
 
 def _reorder_canonical(rows: list[dict]) -> list[dict]:
@@ -1090,7 +1090,7 @@ def _attach_nous_plan_usage(row: dict, *, warm: bool):
 
 
 def _plan_usage_window(g) -> dict:
-    """One window-plan allowance in main's ``ProviderUsageWindow`` shape. The label is Hermes's row title
+    """One window-plan allowance in main's ``ProviderUsageWindow`` shape. The label is Eva's row title
     (``Today``), like the other providers' English window labels."""
     from datetime import datetime
     from agent.usage_gauges import WindowGauge, gauge_title

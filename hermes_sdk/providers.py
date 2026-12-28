@@ -127,7 +127,7 @@ _remote_interrupt: Callable[[], bool] | None = None
 def interrupted() -> bool:
     """Whether the user asked the call running on this thread to stop. Poll it in long provider work.
 
-    False outside a call from Hermes, and on a thread the provider started itself.
+    False outside a call from Eva, and on a thread the provider started itself.
     """
     if _remote_interrupt is not None:
         return _remote_interrupt()

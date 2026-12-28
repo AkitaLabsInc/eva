@@ -1,14 +1,14 @@
-"""Which ``hermes config`` keys live in ``.env`` instead of ``config.yaml``, and their lifecycle.
+"""Which ``eva config`` keys live in ``.env`` instead of ``config.yaml``, and their lifecycle.
 
 Platform setting keys such as ``FEISHU_HOME_CHANNEL`` had two writers: the platform setup flows and
-``/sethome`` persist them to ``.env`` through ``save_env_value``, while ``hermes config set`` only
+``/sethome`` persist them to ``.env`` through ``save_env_value``, while ``eva config set`` only
 routed credential-shaped names there and wrote every other bare name to the top level of
 ``config.yaml``. The gateway bridges top-level scalars into the environment only when ``.env`` lacks
 the name and one-shot CLI readers never bridge, so the two copies diverged silently (#111848).
 
 The routing rule is the key's SHAPE, not a registry: a bare ``UPPER_SNAKE`` name is an environment
 setting and goes to ``.env`` — the file every runtime reader (``os.getenv``, the gateway's
-``platform_gate_env``) resolves against — whether or not Hermes enumerates it anywhere. Roughly 290
+``platform_gate_env``) resolves against — whether or not Eva enumerates it anywhere. Roughly 290
 of the ~700 documented variables (``TELEGRAM_GROUP_ALLOWED_USERS``, ``HERMES_TIMEZONE``, ...) are
 read straight from the environment without being registered in ``OPTIONAL_ENV_VARS``, so a registry
 check alone kept landing them in ``config.yaml``. Provider credentials keep their own rotation
@@ -271,7 +271,7 @@ def loaded_plugin_env() -> frozenset[str]:
 
 
 def is_registered_env_name(name: str) -> bool:
-    """True when Hermes itself enumerates ``name``: ``OPTIONAL_ENV_VARS`` / ``_EXTRA_ENV_KEYS``, or a
+    """True when Eva itself enumerates ``name``: ``OPTIONAL_ENV_VARS`` / ``_EXTRA_ENV_KEYS``, or a
     self-configuring platform suffix so plugin adapters nobody listed (``IRC_HOME_CHANNEL``) count."""
     from hermes_cli.config import _EXTRA_ENV_KEYS, OPTIONAL_ENV_VARS
     from hermes_cli.setup_hidden_env import is_setup_hidden_env
@@ -318,7 +318,7 @@ def is_env_owned_elsewhere(name: str, plugin_dir: Path | None) -> bool:
 
 
 def is_env_setting_key(key: str) -> bool:
-    """True for a bare (undotted) key ``hermes config`` stores in ``.env``: any ``UPPER_SNAKE`` name,
+    """True for a bare (undotted) key ``eva config`` stores in ``.env``: any ``UPPER_SNAKE`` name,
     plus registered names typed in any case (``discord_home_channel``)."""
     if "." in key:
         return False
@@ -366,6 +366,6 @@ def read_env_setting(key: str) -> Optional[str]:
     if value is None:
         value = read_raw_config_readonly().get(key)
         if value is not None:
-            print(f"  (note: {key} is a stale top-level config.yaml copy; `hermes config set {key} <value>` "
-                  f"moves it to .env, `hermes config unset {key}` removes it)", file=sys.stderr)
+            print(f"  (note: {key} is a stale top-level config.yaml copy; `eva config set {key} <value>` "
+                  f"moves it to .env, `eva config unset {key}` removes it)", file=sys.stderr)
     return value

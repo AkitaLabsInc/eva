@@ -394,7 +394,7 @@ class TestMemoryStoreAdd:
         (tmp_path / "config.yaml").write_text(f"memory:\n  provider: '{provider}'\n", encoding="utf-8")
         notes, profile = store.add("memory", "z" * 501)["error"], store.add("user", "z" * 301)["error"]
         for err in (notes, profile):
-            assert ("hermes memory setup" in err) is (provider != "holographic")
+            assert ("eva memory setup" in err) is (provider != "holographic")
             assert ("'holographic' is configured; if its tools are available" in err) is (provider == "holographic")
         assert "skill_manage" in notes and "personal facts" in notes
         assert "skill_manage" not in profile and "pointer" not in profile and "horten" in profile

@@ -572,7 +572,7 @@ test.runIf(process.platform !== 'win32')(
 
       assert.equal(clean.ok, true)
       assert.equal(clean.owed, undefined)
-      assert.equal(clean.message, 'Remote Hermes updated and every managed SSH profile is ready.')
+      assert.equal(clean.message, 'Remote Eva updated and every managed SSH profile is ready.')
 
       // The debt survives a failed restoration: update and restore verdicts stay independent.
       const unrestored = await run([{ step: 'dependencies', reason: 'sync failed' }], { restoreFails: true })
@@ -601,7 +601,7 @@ test.runIf(process.platform !== 'win32')(
       const detail = managedSshUpdateAllRow({ id: 'home' }, partial).detail || ''
       assert.ok(detail.includes(instruction), detail)
       assert.match(detail, /local_changes/)
-      assert.doesNotMatch(detail, /Re-run `hermes update`/)
+      assert.doesNotMatch(detail, /Re-run `eva update`/)
     } finally {
       await rm(home, { force: true, recursive: true })
     }
@@ -1232,7 +1232,7 @@ test('a connection attached to the remote host gateway is a per-row skip: Deskto
 
   assert.equal(blocker?.reason, 'remote-gateway-attached')
   assert.match(blocker?.message || '', /gateway running on the remote \(default, work\)/)
-  assert.match(blocker?.message || '', /Run `hermes update` on the remote/)
+  assert.match(blocker?.message || '', /Run `eva update` on the remote/)
 
   const row: any = managedSshUpdateAllRow({ connectionId: 'box' }, refusedManagedSshUpdate('box', CORRELATION, blocker!.message, blocker!.reason))
   assert.equal(row.skipped, true)
@@ -1308,8 +1308,8 @@ test('a local apply refuses, without spawning anything, while a managed operatio
   )
 })
 
-test('a blocked gateway migration names its own fix, not a rerun of hermes update', async () => {
-  const reason = 'Two profiles share TELEGRAM_BOT_TOKEN. After fixing the above, run:  hermes gateway migrate --multiplex'
+test('a blocked gateway migration names its own fix, not a rerun of eva update', async () => {
+  const reason = 'Two profiles share TELEGRAM_BOT_TOKEN. After fixing the above, run:  eva gateway migrate --multiplex'
 
   const result = await runManagedSshUpdate({
     connectionId: 'home',
@@ -1329,5 +1329,5 @@ test('a blocked gateway migration names its own fix, not a rerun of hermes updat
 
   assert.equal(result.ok, true)
   assert.ok((result.message || '').includes(reason), result.message)
-  assert.doesNotMatch(result.message || '', /Re-run `hermes update`/)
+  assert.doesNotMatch(result.message || '', /Re-run `eva update`/)
 })

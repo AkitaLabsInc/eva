@@ -37,7 +37,7 @@ if TYPE_CHECKING:  # annotation-only; the runtime import would be a cycle
 # Log-record parity with the origin module (caplog tests pin "hermes_cli.auth").
 logger = logging.getLogger("hermes_cli.auth")
 
-_UNUSABLE_JWT_RELOGIN = "Re-authenticate with: hermes auth add nous"
+_UNUSABLE_JWT_RELOGIN = "Re-authenticate with: eva auth add nous"
 
 
 def _unusable_invoke_jwt_error(reason: str, *, no_refresh_token: bool = False) -> AuthError:
@@ -467,7 +467,7 @@ _nous_shared_lock_holder = threading.local()
 def _nous_shared_auth_dir() -> Path:
     """Directory of the shared Nous token store: ``HERMES_SHARED_AUTH_DIR`` or ``<root>/shared/``.
 
-    Outside any named profile so all profiles share it (``hermes --profile X auth add nous --type
+    Outside any named profile so all profiles share it (``eva --profile X auth add nous --type
     oauth`` one-tap imports it). Written on login AND every runtime refresh so the refresh_token
     stays current across profiles; a stale token just falls back to device-code.
     """
@@ -884,7 +884,7 @@ def _healed_nous_inference_url(refreshed: dict[str, Any]) -> str:
 
 
 def _nous_http_client(timeout_seconds: float, verify: Any) -> httpx.Client:
-    raise AuthError("This account service is retired. Use hermes model to select a provider.", provider="nous")
+    raise AuthError("This account service is retired. Use eva model to select a provider.", provider="nous")
 
 
 def _model_priority(mid: str) -> tuple:
@@ -898,7 +898,7 @@ def _model_priority(mid: str) -> tuple:
 def fetch_nous_models(
     *, inference_base_url: str, api_key: str, timeout_seconds: float = 15.0,
     verify: bool | str = True) -> list[str]:
-    raise AuthError("This account service is retired. Run hermes model.", provider="nous")
+    raise AuthError("This account service is retired. Run eva model.", provider="nous")
 
 
 def _agent_key_is_usable(state: dict[str, Any], min_ttl_seconds: int) -> bool:
@@ -917,17 +917,17 @@ def refresh_nous_oauth_pure(
     timeout_seconds: float = 15.0, insecure: Optional[bool] = None, ca_bundle: Optional[str] = None,
     force_refresh: bool = False,
     on_state_update: Optional[Callable[[dict[str, Any], str], None]] = None) -> dict[str, Any]:
-    raise AuthError("This account service is retired. Run hermes model.", provider="nous")
+    raise AuthError("This account service is retired. Run eva model.", provider="nous")
 
 
 def refresh_nous_oauth_from_state(
     src: dict[str, Any], *, timeout_seconds: float = 15.0, force_refresh: bool = False,
     on_state_update: Optional[Callable[[dict[str, Any], str], None]] = None) -> dict[str, Any]:
-    raise AuthError("This account service is retired. Run hermes model.", provider="nous")
+    raise AuthError("This account service is retired. Run eva model.", provider="nous")
 
 
 def persist_nous_credentials(creds: dict[str, Any], *, label: Optional[str] = None):
-    raise AuthError("This account service is retired. Run hermes model.", provider="nous")
+    raise AuthError("This account service is retired. Run eva model.", provider="nous")
 
 
 def _sync_nous_pool_from_auth_store() -> None:
@@ -980,7 +980,7 @@ def resolve_nous_runtime_credentials(
     *, timeout_seconds: float = 15.0, insecure: Optional[bool] = None,
     ca_bundle: Optional[str] = None, force_refresh: bool = False,
     stale_access_token: Optional[str] = None) -> dict[str, Any]:
-    raise AuthError("This provider is retired. Run hermes model.", provider="nous")
+    raise AuthError("This provider is retired. Run eva model.", provider="nous")
 
 
 def _empty_nous_auth_status() -> dict[str, Any]:
@@ -1033,7 +1033,7 @@ def _pool_first_oauth_status(
     on_pool_miss: Optional[Callable[[], Optional[dict[str, Any]]]] = None) -> dict[str, Any]:
     """Status snapshot for a store-backed OAuth provider (Codex, xAI).
 
-    Pool first (where `hermes auth` / `hermes model` store device_code tokens), then
+    Pool first (where `eva auth` / `eva model` store device_code tokens), then
     *on_pool_miss* for a pool-derived degraded status, then the legacy state via *resolve*.
 
     The pool read is an observation (``peek``), not a lease: ``select()`` refreshes an expiring
@@ -1081,7 +1081,7 @@ def _nous_device_code_login(
     client_id: Optional[str] = None, scope: Optional[str] = None, open_browser: bool = True,
     timeout_seconds: float = 15.0, insecure: bool = False, ca_bundle: Optional[str] = None,
     on_verification: Optional[Callable[[str, str], None]] = None) -> dict[str, Any]:
-    raise AuthError("This account service is retired. Run hermes model.", provider="nous")
+    raise AuthError("This account service is retired. Run eva model.", provider="nous")
 
 
 def _mirror_nous_state_best_effort(auth_state: dict[str, Any]) -> None:
@@ -1096,7 +1096,7 @@ def _mirror_nous_state_best_effort(auth_state: dict[str, Any]) -> None:
 def step_up_nous_billing_scope(
     *, open_browser: bool = True, timeout_seconds: float = 15.0,
     on_verification: Optional[Callable[[str, str], None]] = None) -> bool:
-    raise AuthError("This account service is retired. Run hermes model.", provider="nous")
+    raise AuthError("This account service is retired. Run eva model.", provider="nous")
 
 
 def _offer_shared_nous_import(timeout_seconds: float) -> Optional[dict[str, Any]]:
@@ -1116,7 +1116,7 @@ def _restore_active_provider(prior_active_provider: Any) -> None:
 
 
 def _login_nous(args, pconfig: ProviderConfig) -> None:
-    raise AuthError("This account service is retired. Run hermes model.", provider="nous")
+    raise AuthError("This account service is retired. Run eva model.", provider="nous")
 
 
 def _portal_host(portal_url: Optional[str]) -> str:

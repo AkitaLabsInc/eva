@@ -1,4 +1,4 @@
-"""Bring back a ``hermes --tui -w`` worktree a resume needs (N8).
+"""Bring back a ``eva --tui -w`` worktree a resume needs (N8).
 
 Quitting a clean, idle ``--tui -w`` session removes its tree and branch, but the session's policy
 froze that cwd, and the owner refuses every turn in a missing directory (``workspace_unavailable``).
@@ -66,7 +66,7 @@ def record_tui_worktree(wt_info: dict) -> None:
 
 
 def _hermes_tree(candidate: Path, tree, repo, branch) -> Optional[dict]:
-    """*tree* on *branch* when it is *candidate* and a direct child of *repo*'s Hermes worktree dir
+    """*tree* on *branch* when it is *candidate* and a direct child of *repo*'s Eva worktree dir
     (as ``_setup_worktree`` and the Desktop app make them) of a repo that still exists, else None."""
     repo, tree, branch = Path(str(repo or "")), Path(str(tree or "")), str(branch or "")
     if (branch and (repo / ".git").exists()

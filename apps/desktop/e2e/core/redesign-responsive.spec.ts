@@ -50,10 +50,10 @@ test('redesigned web app stays usable on touch screens and restores the classic 
       }
 
       await expect(nav).toBeVisible()
-      await nav.getByRole('button', { name: 'Hermes Market', exact: true }).tap()
+      await nav.getByRole('button', { name: 'Eva Market', exact: true }).tap()
       await expect(page).toHaveURL(/#\/capabilities/)
       const market = page.locator('[data-capabilities-v2]')
-      await expect(market.getByRole('heading', { name: 'Hermes Market', exact: true })).toBeVisible()
+      await expect(market.getByRole('heading', { name: 'Eva Market', exact: true })).toBeVisible()
 
       if (compact) {
         // Picking Market closes the compact sheet; the settled Market page's compact nav reopens it.

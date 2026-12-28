@@ -1,4 +1,4 @@
-"""``hermes plugins update`` with no name: update every installed plugin that has an update.
+"""``eva plugins update`` with no name: update every installed plugin that has an update.
 
 The list comes from the read-only ``check-updates`` probe (:func:`hermes_cli.plugins_updates.run_checks`);
 each plugin is then updated through the single-plugin
@@ -17,7 +17,7 @@ from typing import Any
 
 from hermes_cli.plugin_catalog import refresh_catalog_once
 
-# Only these classes have an update path `hermes plugins update <name>` can drive: a catalog install
+# Only these classes have an update path `eva plugins update <name>` can drive: a catalog install
 # re-pins to the reviewed sha, a tracked git install pulls. A pip row is a PyPI distribution that
 # Hermes never upgrades (#132494), so offering it would promise an update nothing applies.
 _UPDATE_KIND = {"catalog": "catalog re-pin", "git": "git pull"}
@@ -42,7 +42,7 @@ class UpdatePlan:
 def plan_update_all(results: list[Any], installs: dict | None = None) -> UpdatePlan:
     """Split ``run_checks`` rows into the plugins ``update`` can move and the ones it cannot (with why).
     *installs* (the install records the check ran against) lets a catalog install held with ``--ref``
-    be skipped: only naming it (``hermes plugins update <name>``) moves it."""
+    be skipped: only naming it (``eva plugins update <name>``) moves it."""
     from hermes_cli.plugins_auto_update import HELD_WITH_REF, held_with_ref
     from hermes_cli.plugins_updates import held_for_newer_hermes
     plan = UpdatePlan()
@@ -51,13 +51,13 @@ def plan_update_all(results: list[Any], installs: dict | None = None) -> UpdateP
         if row.needs_fixing:
             plan.skipped.append((row, f"needs fixing: {row.needs_fixing}"))
         elif row.update_available is True and (held := held_for_newer_hermes(row)):
-            plan.skipped.append((row, f"update available after updating Hermes ({held})"))
+            plan.skipped.append((row, f"update available after updating Eva ({held})"))
         elif row.update_available is True and held_with_ref(installs.get(row.name)):
             plan.skipped.append((row, HELD_WITH_REF.format(name=row.name)))
         elif row.update_available is True and row.klass in _UPDATE_KIND:
             plan.movable.append(row)
         elif row.update_available is True:
-            plan.skipped.append((row, f"{row.klass} distribution; Hermes does not upgrade it"))
+            plan.skipped.append((row, f"{row.klass} distribution; Eva does not upgrade it"))
         elif row.update_available is None:
             plan.skipped.append((row, row.reason or "update status unknown"))
         elif row.reason:  # up to date by construction but worth naming (pinned)
@@ -114,7 +114,7 @@ def _print_plan(console, plan: UpdatePlan) -> None:
 
 @refresh_catalog_once()
 def cmd_update_all(*, yes: bool = False) -> None:
-    """``hermes plugins update [--yes]``: list the plugins with an update and update them all.
+    """``eva plugins update [--yes]``: list the plugins with an update and update them all.
 
     A terminal asks once (``Update all N? [Y/n]``); without one nothing moves unless ``--yes`` is
     given. Each plugin then goes through ``update_one``, interactive only when a terminal is present,

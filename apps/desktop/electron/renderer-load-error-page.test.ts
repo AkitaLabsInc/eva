@@ -9,7 +9,7 @@ test('error page names the failure and carries a Reload button', () => {
     errorCode: -6,
     errorDescription: 'The desktop renderer bundle is incomplete after the last update (2 missing file(s)).',
     missingAssets: ['assets/app-C0ffee.js', 'assets/shiki-block-DeadBeef.js'],
-    repairHint: 'hermes desktop --force-build'
+    repairHint: 'eva desktop --force-build'
   })
 
   assert.match(html, /incomplete after the last update \(2 missing file\(s\)\)/)
@@ -102,8 +102,8 @@ test('the Reload button reloads the renderer through the main process, again aft
     }
   }
 
-  await loadRendererLoadErrorPage(win, { title: 'Hermes desktop UI was terminated', reloadUrl })
-  await loadRendererLoadErrorPage(win, { title: 'Hermes desktop UI was terminated', reloadUrl })
+  await loadRendererLoadErrorPage(win, { title: 'Eva desktop UI was terminated', reloadUrl })
+  await loadRendererLoadErrorPage(win, { title: 'Eva desktop UI was terminated', reloadUrl })
   const html = decodeURIComponent(loads[0].slice('data:text/html;charset=utf-8,'.length))
   const script = /<script>([\s\S]*?)<\/script>/.exec(html)![1]
   let click = () => {}
@@ -124,14 +124,14 @@ test('the Reload button reloads the renderer through the main process, again aft
 
 test('a terminated-UI page never recommends a rebuild; a broken-install page names its repair', () => {
   const terminated = buildRendererLoadErrorPage({
-    title: 'Hermes desktop UI was terminated',
+    title: 'Eva desktop UI was terminated',
     errorDescription: 'The desktop UI process was terminated unexpectedly (reason: oom).'
   })
 
   assert.doesNotMatch(terminated, /--force-build/)
   assert.match(terminated, /restart the app/)
   assert.match(
-    buildRendererLoadErrorPage({ repairHint: 'hermes desktop --force-build' }),
+    buildRendererLoadErrorPage({ repairHint: 'eva desktop --force-build' }),
     /hermes desktop --force-build/
   )
 })

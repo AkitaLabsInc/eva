@@ -126,7 +126,7 @@ def test_a_direct_edit_during_the_journal_write_survives(prepared, monkeypatch):
     def write_then_edit(path, data):
         write(path, data)
         if path.name == "publication.json":
-            config.write_bytes(theirs)  # an editor that does not take Hermes' lock
+            config.write_bytes(theirs)  # an editor that does not take Eva' lock
 
     with runtime_lock(repo):
         change = publication.PluginSelection({"home": str(home), "enabled": ["qqbot"], "disabled": []})

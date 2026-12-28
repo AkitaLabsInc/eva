@@ -259,7 +259,7 @@ def live_context_breakdown(agent: Any, messages: list[dict], *, replay: Optional
 def compute_context_details(agent: Any) -> dict[str, Any]:
     """Expanded per-skill / per-toolset cost listing for ``/context all``.
 
-    Reuses the ``hermes prompt-size`` attribution (index-line bytes from the
+    Reuses the ``eva prompt-size`` attribution (index-line bytes from the
     live skills block; schema bytes via the registry's tool→toolset map).
     """
     from hermes_cli.prompt_size import _compute_skills_breakdown, _compute_toolsets_breakdown

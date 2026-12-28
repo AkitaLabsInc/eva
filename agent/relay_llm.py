@@ -110,9 +110,9 @@ class _ManagedAttempt:
         return fork() if fork is not None and self.runtime.relay.scope_stack_active() else None
 
     def run_callback(self, callback: Callable[..., Any], *args: Any, scope_stack: Any = None) -> Any:
-        """Run a Hermes callback in a fresh copy of the captured context.
+        """Run an Eva callback in a fresh copy of the captured context.
         Relay can invoke callbacks while another still owns the captured Context (hence the
-        copy). Bind the provider's Relay scope after restoring the Hermes context."""
+        copy). Bind the provider's Relay scope after restoring the Eva context."""
         def guarded() -> Any:
             # Nested model calls must not re-enter Relay's managed execution (#77244).
             binding = (
@@ -198,7 +198,7 @@ def execute(
     session_id: str | None = None, metadata: dict[str, Any] | None = None, defer_logical_completion: bool = False,
 ) -> Any:
     """Run one non-streaming physical provider attempt through Relay.
-    ``session_id`` defaults to the inherited Hermes turn's session (unmanaged when there is none)."""
+    ``session_id`` defaults to the inherited Eva turn's session (unmanaged when there is none)."""
     attempt = _ManagedAttempt.resolve(session_id, request, metadata, name=name, model_name=model_name)
     if attempt is None:
         return callback(request)
@@ -242,7 +242,7 @@ def stream_current(
     finalizer: Callable[[], Any], metadata: dict[str, Any] | None = None,
     defer_logical_completion: bool = False, completed_response_predicate: Callable[[Any], bool] | None = None,
 ) -> Any:
-    """Run a provider stream under the inherited Hermes turn when present.
+    """Run a provider stream under the inherited Eva turn when present.
     With ``completed_response_predicate`` set, a factory that ignores ``stream=True`` and returns a
     complete response is unwrapped and returned directly (pre-Relay behavior). Detecting that primes
     the lazy pipeline: a genuine first chunk is buffered, but provider latency and pre-first-yield
@@ -754,7 +754,7 @@ def _complete_logical(
             )
         except Exception:
             # Provider result is authoritative; retain the handle so turn finalization can retry.
-            logger.warning("Hermes Relay logical LLM finalization failed", exc_info=True)
+            logger.warning("Eva Relay logical LLM finalization failed", exc_info=True)
             return
         if popped is False:
             # A call running beside the turn (title generation) finishes under the turn's own

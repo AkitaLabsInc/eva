@@ -5,7 +5,7 @@ import type { DesktopAgentRoster } from '@/global'
 import { agentNameWithMachine, resolveChatAgent } from './chat-agent-identity'
 
 const LOCAL_DEFAULT = {
-  display_name: 'Hermes',
+  display_name: 'Eva',
   has_env: false,
   is_default: true,
   model: null,
@@ -23,7 +23,7 @@ const ROSTER: DesktopAgentRoster = {
       connectionLabel: 'Alpha',
       handle: 'default-alpha',
       profile: 'default',
-      profileMetadata: { title: 'Alpha Hermes' }
+      profileMetadata: { title: 'Alpha Eva' }
     },
     {
       connectionId: 'beta',
@@ -31,7 +31,7 @@ const ROSTER: DesktopAgentRoster = {
       connectionLabel: 'Beta',
       handle: 'default-beta',
       profile: 'default',
-      profileMetadata: { title: 'Beta Hermes' }
+      profileMetadata: { title: 'Beta Eva' }
     }
   ],
   primaryConnectionId: 'alpha',
@@ -59,7 +59,7 @@ describe('resolveChatAgent', () => {
       sessions: [CHAT]
     })
 
-    expect(agent).toEqual({ connectionId: 'beta', profile: 'default', title: 'Beta Hermes' })
+    expect(agent).toEqual({ connectionId: 'beta', profile: 'default', title: 'Beta Eva' })
   })
 
   it('keeps the active gateway’s profile label for a local chat', () => {
@@ -71,7 +71,7 @@ describe('resolveChatAgent', () => {
       sessions: [{ id: 'local-chat', message_count: 1, profile: 'default', title: 'Local notes' } as never]
     })
 
-    expect(agent).toEqual({ connectionId: null, profile: 'default', title: 'Hermes' })
+    expect(agent).toEqual({ connectionId: null, profile: 'default', title: 'Eva' })
   })
 })
 
@@ -92,7 +92,7 @@ describe('agentNameWithMachine', () => {
     // An untitled default agent's display name IS the machine's.
     expect(nameOf({ display_name: 'Spark', display_name_from_machine: true }, 'Spark')).toBe('Eva (Spark)')
     expect(nameOf({ display_name: 'Marco' }, 'Spark')).toBe('Marco (Spark)')
-    expect(nameOf({}, 'Spark', 'beta')).toBe('Beta Hermes (Spark)')
+    expect(nameOf({}, 'Spark', 'beta')).toBe('Beta Eva (Spark)')
   })
 
   it('prefers the name Bot Mode published, unless that is only the machine', () => {

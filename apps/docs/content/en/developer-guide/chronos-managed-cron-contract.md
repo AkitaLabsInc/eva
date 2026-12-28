@@ -9,7 +9,7 @@ description: "Agent ↔ NAS wire contract for the Chronos cron provider"
 **Audience:** the NAS-side implementer of the `agent-cron` endpoints
 (`nous-account-service`) and anyone debugging the managed-cron path.
 
-Chronos lets a hosted Hermes gateway **scale to zero** while idle and still
+Chronos lets a hosted Eva gateway **scale to zero** while idle and still
 fire cron jobs. Instead of an in-process 60-second ticker, the agent asks NAS
 to arm exactly **one external one-shot per job at that job's real next-fire
 time**. NAS calls the agent back at fire time over an authenticated webhook;
@@ -239,7 +239,7 @@ credentials. For hosted agents NAS sets these at provision time:
 | `cron.chronos.expected_audience` | this agent's JWT `aud` (`agent:{instance_id}`) |
 | `cron.chronos.nas_jwks_url` | NAS JWKS for verifying the fire JWT |
 
-NAS writes these into the **root** Hermes home's `config.yaml` only
+NAS writes these into the **root** Eva home's `config.yaml` only
 (`HERMES_HOME=/opt/data` on hosted agents) and checks them there. They describe
 the machine, not an agent, so arming and both fire verifiers read every
 `cron.chronos.*` key from the root config for every agent, whether a request
@@ -259,7 +259,7 @@ maps to a provisioned instance (hop 1 above). When `provision` answers 403
 `invalid_client` — the token in `auth.json` is a plain `hermes-cli` user login
 rather than the `hermes-cli-vps` bootstrap session or an `agent:*` client — the
 rejection is deterministic for the life of that credential: every arm, re-arm
-and `list` would fail the same way, and a `hermes auth` re-login makes it
+and `list` would fail the same way, and a `eva auth` re-login makes it
 permanent (it *replaces* the bootstrap session; only NAS can re-mint one). The
 provider therefore logs ONE warning naming that remedy, stops calling NAS, and
 starts the built-in ticker for the rest of the process so jobs keep firing on

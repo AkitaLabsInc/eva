@@ -154,7 +154,7 @@ def strip_silence_marker(text: str) -> str:
 
 @record(frozen=True, slots=True, kw_only=True)
 class SendPolicy:
-    """When Hermes sends through `Platform.standalone_send` although the gateway is running.
+    """When Eva sends through `Platform.standalone_send` although the gateway is running.
 
     Without a policy it does so only when no gateway in the process has the platform connected.
     """
@@ -205,7 +205,7 @@ class PlatformTraits:
     thread_reply_anchor: bool = False
     """Whether a thread reply must name the message it answers."""
     opus_voice: bool = False
-    """Whether voice notes must be Ogg/Opus. Hermes converts others before `send` or `standalone_send` gets
+    """Whether voice notes must be Ogg/Opus. Eva converts others before `send` or `standalone_send` gets
     them. Without ffmpeg the original file arrives."""
     listen_port: tuple[str, int] | None = None
     """The setting that holds the port the transport opens, and its default. When one gateway serves
@@ -217,7 +217,7 @@ class PlatformTraits:
     """Whether the transport reads its next message only after `dispatch` returns."""
     serves_profile_prefix: bool = False
     """Whether the transport answers other profiles under `/p/<profile>/` on the default profile's listener.
-    `hermes gateway migrate` then accepts it. Hermes has no way yet to give a plugin transport
+    `eva gateway migrate` then accepts it. Eva has no way yet to give a plugin transport
     that listener, and still refuses to connect one for another profile."""
 
     def __post_init__(self) -> None:
@@ -285,7 +285,7 @@ class Platform:
     """Declare a gateway transport for one profile.
 
     `available` checks dependencies with zero arguments or the plugin's services.
-    `create` builds a new `PlatformAdapter` for each gateway adapter. Hermes passes it
+    `create` builds a new `PlatformAdapter` for each gateway adapter. Eva passes it
     `dispatch` and `report_failure` on every connect; both stop working once that
     connection ends. Set `cards` when `send` renders approval and clarification buttons.
 
@@ -296,7 +296,7 @@ class Platform:
     `configured` says whether the user has set the platform up. `seed` returns `extra` settings
     read from the environment; they win over `config.yaml`. `home_channel_env` names the
     variable with the chat for proactive messages; `<NAME>_NAME` and `<NAME>_THREAD_ID` add to it.
-    `setup` runs in `hermes gateway setup` in place of the standard questions.
+    `setup` runs in `eva gateway setup` in place of the standard questions.
 
     `allowed_users_env`, `allow_all_env`, `allow_bots_env` and `group_allowed_chats_env` name the
     variables of the gateway's own allowlists, which refuse everyone when empty.
@@ -316,14 +316,14 @@ class Platform:
     `standalone_send` delivers one message without a connected transport, for example from a
     scheduled job in another process; `send_policy` widens when it is used. `parse_target` turns
     a target the user typed into a chat ID and thread ID, or returns `None`. It has the last word on
-    a target. `target_ref_syntax` does the same as a hint: after `None`, Hermes still tries common ID
+    a target. `target_ref_syntax` does the same as a hint: after `None`, Eva still tries common ID
     formats, and scheduled jobs pass the target on as written.
 
-    `credential` returns the account the transport signs in with. Hermes keeps only a hash of it
+    `credential` returns the account the transport signs in with. Eva keeps only a hash of it
     and refuses to connect a second profile to the same account.
 
     `required_env` names the variables the platform needs, all declared in `plugin.yaml`. Setup asks for
-    them, and Hermes keeps secret ones from the commands an agent runs. Hermes does not copy the
+    them, and Eva keeps secret ones from the commands an agent runs. Eva does not copy the
     manifest's `requires_env`, which may also list keys for the plugin's tools.
     `env_enable_credentials` names those that turn the platform on. `env_value_rules` maps a variable to
     a check and the message the dashboard shows when the check refuses a value. `shared_env_prefixes`
@@ -333,7 +333,7 @@ class Platform:
 
     `config_connected` decides from the settings alone whether the gateway counts the platform as
     connected, even with a saved token. `binds_port` says whether these settings open a port, when only
-    some do. Hermes fills only `extra` in the `PlatformSettings` it passes to `binds_port`.
+    some do. Eva fills only `extra` in the `PlatformSettings` it passes to `binds_port`.
     """
 
     name: str

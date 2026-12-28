@@ -13,7 +13,7 @@ const sections = [
     ],
   },
   {
-    title: 'Using Hermes', prefix: 'user-guide',
+    title: 'Using Eva', prefix: 'user-guide',
     first: [
       'user-guide/cli', 'user-guide/tui', 'user-guide/configuration', 'user-guide/configuring-models',
       'user-guide/sessions', 'user-guide/profiles', 'user-guide/git-worktrees', 'user-guide/docker',
@@ -119,10 +119,10 @@ function entry(page: DocPage) {
 
 export function docsIndex() {
   return [
-    '# Hermes Agent',
+    '# Eva',
     `> ${source.getPage([], 'en')?.data.description}`,
-    'Install: `curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash` (Linux, macOS, WSL2)',
-    'Repo: https://github.com/NousResearch/hermes-agent',
+    'Install: `curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/hermes-agent/main/scripts/install.sh | bash` (Linux, macOS, WSL2)',
+    'Repo: https://github.com/sh4un-dot-com/hermes-agent',
     `Full text: ${canonicalUrl('/llms-full.txt')}. Append .md to an article URL for Markdown.`,
     ...sections.map(({ title, first }) => {
       const items = pages([...first, ...(groups.get(title) ?? [])]);
@@ -135,5 +135,5 @@ export async function docsFull() {
   const corpus = llms({ ...source, getPages: () => pages([...promoted, ...remaining]) }, {
     renderPage: async (page) => `<!-- source: apps/docs/content/${page.path} -->\n${await renderPage(page)}\n---`,
   });
-  return `# Hermes Agent — Full Documentation\n\nCanonical site: ${canonicalUrl('/')}\nShort index: ${canonicalUrl('/llms.txt')}\n\n---\n\n${await corpus.full('en')}\n`;
+  return `# Eva — Full Documentation\n\nCanonical site: ${canonicalUrl('/')}\nShort index: ${canonicalUrl('/llms.txt')}\n\n---\n\n${await corpus.full('en')}\n`;
 }

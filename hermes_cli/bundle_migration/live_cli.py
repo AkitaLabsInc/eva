@@ -5,7 +5,7 @@ serving the old layout, and its update kept rewriting the checkout the switch re
 
 Identity is never inferred from a command line. The switch signals only a process the old install's OWN
 records name: a dashboard (or headless serve) is its entry in the machine spawn ledger, which every
-standalone `hermes dashboard` / `hermes serve` writes for itself after binding (``web_server`` →
+standalone `eva dashboard` / `eva serve` writes for itself after binding (``web_server`` →
 ``process_identity.register_self``: pid, exact create time, install id of its checkout, home). It must still
 have exactly that create time and run as this user. Gateways keep their own pid records
 (``service_handoff``); a running update is the holder of the checkout's updater lock (``inspect``). A process

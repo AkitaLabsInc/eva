@@ -1,6 +1,6 @@
 """Resolve HERMES_HOME for standalone skill scripts.
 
-Skill scripts may run outside the Hermes process (system Python, nix env,
+Skill scripts may run outside the Eva process (system Python, nix env,
 CI) where ``hermes_constants`` is not importable.  This module provides the
 same ``get_hermes_home()`` contract without requiring it on ``sys.path``.
 

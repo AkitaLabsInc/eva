@@ -80,7 +80,7 @@ def get_provider(name: str, *, scope: Optional[str] = None) -> Optional[Dashboar
 
 
 class ProviderEntry(NamedTuple):
-    """A registered provider and its registry key: the one name Hermes advertises, dispatches on and
+    """A registered provider and its registry key: the one name Eva advertises, dispatches on and
     records. ``provider.name`` is read once at admission; a later read may answer something else."""
     name: str
     provider: DashboardAuthProvider

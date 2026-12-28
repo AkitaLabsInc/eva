@@ -73,7 +73,7 @@ async def test_the_server_group_is_owned_on_spawn_and_released_on_shutdown(tmp_p
     await client.start()
     pid = client._proc.pid
     try:
-        assert os.getpgid(pid) == pid  # its own group: a killpg of it can never reach Hermes
+        assert os.getpgid(pid) == pid  # its own group: a killpg of it can never reach Eva
         assert recorded == [("own", [pid]), ("ledger", pid, "lsp-server")]
     finally:
         await client.shutdown()
@@ -159,7 +159,7 @@ def test_a_sigkilled_owner_takes_its_whole_server_tree_with_it(tmp_path):
         owner.kill()
         owner.wait(timeout=10)
         wait_until(lambda: not _alive(leader) and not _alive(child), timeout=15,
-                   what="the LSP server and its descendant to die with the kill -9'd Hermes process")
+                   what="the LSP server and its descendant to die with the kill -9'd Eva process")
     finally:
         _cleanup(owner, leader, child)
 

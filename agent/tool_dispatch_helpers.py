@@ -83,7 +83,7 @@ def _context_pruned_argument_paths(tool_name: str, args: Any) -> list[str]:
 
     A minted marker is identified by its prefix plus the first rendered numeric
     count. This catches a marker cut short before its fixed sentence while still
-    letting Hermes edit source/docs that mention the bare prefix or template.
+    letting Eva edit source/docs that mention the bare prefix or template.
     Unknown/plugin/MCP tools stay effect-capable by default; known read-only
     tools may inspect or quote compressed history.
     """
@@ -113,7 +113,7 @@ def _context_pruned_argument_paths(tool_name: str, args: Any) -> list[str]:
 
 _PRUNED_TOOL_ARGUMENTS_ERROR = "suspected_pruned_tool_arguments"
 _PRUNED_TOOL_ARGUMENTS_MESSAGE = (
-    "Tool was not executed because effect-capable arguments contain a Hermes context-compression artifact. "
+    "Tool was not executed because effect-capable arguments contain an Eva context-compression artifact. "
     "Recover the exact content from its durable source or re-read it, then issue a complete new call; "
     "do not retry these arguments. To remove a marker that already landed in a file, match it by its "
     f"{_COMPRESSION_MARKER_PREFIX.strip('⟪:')} prefix (e.g. a terminal sed on that line) instead of quoting the full marker."

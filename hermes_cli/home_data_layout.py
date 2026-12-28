@@ -39,7 +39,7 @@ LEGACY_SECRET_CACHE_PATHS = (
 )
 # Credential stores for every guard that lists them.
 SECRET_CACHE_STORES = (*SECRET_CACHE_FILES, *LEGACY_SECRET_CACHE_PATHS)
-# `hermes proxy start`'s caller token and the ``.proxy_token.<random>.tmp`` file it stages beside it
+# `eva proxy start`'s caller token and the ``.proxy_token.<random>.tmp`` file it stages beside it
 # (hermes_cli.proxy.cli). Valid only for the proxy that wrote it, so a backup neither archives nor restores them.
 PROXY_TOKEN_FILE = "proxy_token"
 # The home's dotenv files: provider secrets, and the 1Password service-account token that
@@ -84,7 +84,7 @@ def profile_root_entry(parts: tuple[str, ...]) -> str | None:
 
 
 def is_proxy_token_path(parts: tuple[str, ...]) -> bool:
-    """True for a home-relative path inside the proxy token or its staging file, at the Hermes root
+    """True for a home-relative path inside the proxy token or its staging file, at the Eva root
     or a ``profiles/<name>/`` root; other ``.tmp`` names and same-named entries deeper in a tree are
     not matched. Case-folded like the profile credential paths: on a case-insensitive filesystem
     ``Profiles/work/PROXY_TOKEN`` IS the token."""
@@ -103,7 +103,7 @@ def _directory_identity(path: Path) -> tuple[int, int] | None:
 
 
 def _home_relative_by_identity(dest: Path, hermes_root: Path) -> tuple[str, ...] | None:
-    """Parts of ``dest`` below the Hermes home, found by the directory identity of ``dest``'s existing
+    """Parts of ``dest`` below the Eva home, found by the directory identity of ``dest``'s existing
     parents. On a case-insensitive POSIX volume ``resolve()`` may keep another spelling of the home,
     which reaches the same directory without being its textual ancestor. ``profiles/<name>`` needs
     no anchor of its own: the walk passes it on the way to the home, and the remainder is case-folded."""
@@ -118,7 +118,7 @@ def is_proxy_token_under(target: Path, hermes_root: Path) -> bool:
     """:func:`is_proxy_token_path` for an absolute destination: True when ``target`` lands on the
     proxy token (or inside it) under ``hermes_root``. Only the parent is resolved, so a link already
     at the token path still counts as the token. Ancestry is textual first, then by directory
-    identity; a path outside the Hermes root is never one. Resolution errors propagate."""
+    identity; a path outside the Eva root is never one. Resolution errors propagate."""
     dest = target.parent.resolve() / target.name
     try:
         parts: tuple[str, ...] | None = dest.relative_to(hermes_root.resolve()).parts

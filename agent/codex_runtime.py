@@ -158,7 +158,7 @@ def _queue_token_counts(
 
 
 def _record_codex_app_server_usage(agent, turn, messages=None) -> dict[str, Any]:
-    """Translate Codex app-server token usage into Hermes accounting. Prompt bucket = uncached + cached
+    """Translate Codex app-server token usage into Eva accounting. Prompt bucket = uncached + cached
     + cache-write input; a turn with no usage still counts as one API call.
     ``messages`` (the transcript mirror) lets real usage anchor the next preflight: this runtime bypasses
     the main loop's capture, and the mirror is never compacted natively, so without an anchor the rough
@@ -381,7 +381,7 @@ def _codex_display_args(name: str, args: dict) -> dict:
     """Display-safe copy of a codex item's args for progress previews and tool cards.
 
     Native ``exec_command`` text gets the same forced secret redaction as the terminal tool's display
-    path; Hermes-tools MCP items carry the bare Hermes tool name, so the shared display redactor applies."""
+    path; Hermes-tools MCP items carry the bare Eva tool name, so the shared display redactor applies."""
     if name == "exec_command" and isinstance(args.get("command"), str):
         return {**args, "command": redact_sensitive_text(args["command"], force=True)}
     return redact_tool_args_for_display(name, args) or args
@@ -594,7 +594,7 @@ def _start_codex_thread(agent) -> str:
 
 def _codex_model_provider(agent) -> str | None:
     """codex's ``[model_providers.<id>]`` for a named custom provider (``providers.<name>``); None means codex's
-    own provider. Only the stable id is sent and codex resolves base_url/env_key itself, so Hermes' credential
+    own provider. Only the stable id is sent and codex resolves base_url/env_key itself, so Eva' credential
     never enters the JSON-RPC payload (#75186)."""
     if str(getattr(agent, "provider", "") or "").strip().lower() != "custom":
         return None
@@ -603,7 +603,7 @@ def _codex_model_provider(agent) -> str | None:
 
 
 def _codex_wire_model(agent, model_provider: str | None) -> str | None:
-    """The slug codex should run. ``-900k`` picker variants are Hermes-side aliases the backend rejects
+    """The slug codex should run. ``-900k`` picker variants are Eva-side aliases the backend rejects
     ("not supported when using Codex with a ChatGPT account"); codex applies the catalog's extended window
     to the base slug itself. On codex's own provider the slug is bare (``openai/gpt-5.5`` -> ``gpt-5.5``),
     as for openai-codex; a named custom provider's model ids are its own and pass through."""
@@ -616,7 +616,7 @@ def _codex_wire_model(agent, model_provider: str | None) -> str | None:
 
 
 def _codex_turn_effort(agent, model: str | None) -> str | None:
-    """``turn/start.effort``: only an explicit Hermes reasoning setting overrides codex's own default, clamped
+    """``turn/start.effort``: only an explicit Eva reasoning setting overrides codex's own default, clamped
     to the route's vocabulary like the Responses path (a level the model lacks fails the turn with 400
     "Unsupported value"). ``ultra`` stays ``ultra`` where the model reaches ``max``: codex runs it as its
     harness mode. Disabled reasoning goes out as ``none`` where the route accepts it."""
@@ -648,7 +648,7 @@ def _codex_turn_effort(agent, model: str | None) -> str | None:
 
 
 def _codex_turn_service_tier(agent) -> str | None:
-    """``turn/start.serviceTier``: the tier Hermes' own Responses path would request this turn (a static
+    """``turn/start.serviceTier``: the tier Eva's own Responses path would request this turn (a static
     ``/fast`` tier pinned in request_overrides, or an open ``auto``/``cold`` window), in codex's words: the
     OpenAI ``priority`` tier is codex's ``fast``. A tier codex has no word for (``ultrafast``) is not sent."""
     from agent.fast_mode import CODEX_TIER_WORDS, effective_request_overrides
@@ -678,7 +678,7 @@ def _ensure_codex_session(agent, messages: list[dict[str, Any]] | None = None) -
     from agent.transports.codex_app_server_session import CodexAppServerSession, _ServerRequestRouting
     from hermes_cli.codex_runtime_switch import get_configured_codex_binary
     from hermes_cli.config import load_config
-    # Approval callback: Hermes' standard prompt flow when a CLI thread installed one. `hermes chat -q`, cron and
+    # Approval callback: Hermes' standard prompt flow when a CLI thread installed one. `eva chat -q`, cron and
     # unattended platforms can have one registered with nobody to answer it, so they get none and fail closed at once.
     approval_callback = None
     with suppress(Exception):

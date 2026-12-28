@@ -23,7 +23,7 @@ from tests.hermes_cli.test_gateway_migrate_backends_apply import _BACKEND_PID, _
 
 @pytest.fixture(autouse=True)
 def _standard_root(monkeypatch):
-    """The homes here stand for the user's standard Hermes root, so steps say `hermes -p NAME`; the root
+    """The homes here stand for the user's standard Hermes root, so steps say `eva -p NAME`; the root
     pin for any other root is tested in test_gateway_migrate_backends_root_pin.py."""
     monkeypatch.setattr("hermes_cli.gateway_migrate_backends_plan._is_standard_root", lambda root: True)
 
@@ -139,7 +139,7 @@ def test_the_apply_output_names_the_launchd_agent_and_never_lingering(home, plis
     assert engine.cmd_apply(host, _args()) == engine.EXIT_OK
 
     out = capsys.readouterr().out
-    assert "install the launchd agent (hermes -p default gateway install; it starts at login)" in out
+    assert "install the launchd agent (eva -p default gateway install; it starts at login)" in out
     assert "launchd agent of this user: like the old backend, it starts when you log in" in out
     assert "inger" not in out
 
@@ -226,9 +226,9 @@ def test_a_system_launchdaemon_is_exit_6_with_user_steps_and_one_sudo_line(home,
     before_stop = steps[:steps.index(sudo[0])]
     after_stop = steps[steps.index(sudo[0]) + 1:]
     assert not any(" gateway " in s for s in before_stop)
-    assert after_stop[0] == "hermes -p default gateway status"
-    assert after_stop[-1] == "hermes -p default webapp --status"
-    assert not any("sudo hermes" in line or "sudo -E" in line for line in lines)
+    assert after_stop[0] == "eva -p default gateway status"
+    assert after_stop[-1] == "eva -p default webapp --status"
+    assert not any(any(cmd in line for cmd in ("sudo hermes", "sudo eva")) or "sudo -E" in line for line in lines)
     assert any("HERMES_DASHBOARD_BASIC_AUTH_PASSWORD" in s and _PASSWORD not in s for s in steps)
     assert _PASSWORD not in out
 

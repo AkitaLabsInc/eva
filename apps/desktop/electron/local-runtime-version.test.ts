@@ -9,7 +9,7 @@ import { parseLocalRuntimeVersion, resolveLocalRuntimeVersion, type VersionProbe
 
 describe('local client version source', (): void => {
   it('parses the exact version line emitted by the local launcher', (): void => {
-    expect(parseLocalRuntimeVersion('Hermes Agent v0.21.5+6644.gb412ee9 (2026.9.24)\n')).toBe('0.21.5+6644.gb412ee9')
+    expect(parseLocalRuntimeVersion('Eva v0.21.5+6644.gb412ee9 (2026.9.24)\n')).toBe('0.21.5+6644.gb412ee9')
     expect(parseLocalRuntimeVersion('gateway: v0.21.5+6634\n')).toBe('')
   })
 
@@ -21,7 +21,7 @@ describe('local client version source', (): void => {
       expect(options.maxBuffer).toBe(64 * 1024)
       expect(options.env.HERMES_HOME).toBe('/isolated/home')
 
-      return 'Hermes Agent v0.21.5+6644.gb412ee9 (local)\n'
+      return 'Eva v0.21.5+6644.gb412ee9 (local)\n'
     })
 
     await expect(resolveLocalRuntimeVersion('/isolated/hermes', '/isolated/home', {

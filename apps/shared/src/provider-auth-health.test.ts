@@ -14,7 +14,7 @@ import {
 
 const STALE_CODEX: ProviderAuthHealthEntry = {
   checked_at: 100,
-  cli_command: 'hermes auth add openai-codex',
+  cli_command: 'eva auth add openai-codex',
   connectionId: null,
   detail: 'Codex token expired',
   profile: null,

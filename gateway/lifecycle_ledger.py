@@ -391,7 +391,7 @@ def _report_unclean_exit(evidence: dict[str, Any], home: Optional[Path], *, defe
         if verdict not in ("ok", "absent"):
             logger.error(
                 "state.db FAILED integrity check after an unclean gateway exit: %s — sessions may read as "
-                "missing until it is repaired. Run `hermes doctor`.",
+                "missing until it is repaired. Run `eva doctor`.",
                 verdict,
             )
     _append_exit_diag({"ts": _now_iso(), "tag": "gateway.previous_unclean_exit", "pid": os.getpid(), **evidence}, home)
@@ -518,7 +518,7 @@ def run_deferred_integrity_check(
         if verdict not in ("ok", "absent") and not verdict.startswith("skipped:"):
             logger.error(
                 "state.db FAILED integrity check after an unclean gateway exit: %s — sessions may read as "
-                "missing until it is repaired. Run `hermes doctor`.",
+                "missing until it is repaired. Run `eva doctor`.",
                 verdict,
             )
         record: dict[str, Any] = {

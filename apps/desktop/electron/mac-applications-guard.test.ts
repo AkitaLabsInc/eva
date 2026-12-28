@@ -60,7 +60,7 @@ function makeDeps(overrides: Partial<MacApplicationsGuardDeps> = {}) {
   const deps: MacApplicationsGuardDeps = {
     app,
     dialog,
-    appName: 'Hermes Agent',
+    appName: 'Eva',
     isPackaged: true,
     installStamp: { payload: 'bundled', updateMechanism: 'electron-updater' },
     platform: 'darwin',
@@ -460,7 +460,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(conflictCase.dialog.showMessageBox).toHaveBeenCalledTimes(2)
     expect(conflictCase.dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'Another copy of Hermes Agent is already running in Applications',
+        message: 'Another copy of Eva is already running in Applications',
         buttons: ['Continue']
       })
     )
@@ -497,7 +497,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(errorCase.dialog.showMessageBox).toHaveBeenCalledTimes(2)
     expect(errorCase.dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'Hermes Agent could not move itself to Applications',
+        message: 'Eva could not move itself to Applications',
         detail: expect.stringContaining('ENOSPC: no space left on device')
       })
     )
@@ -521,7 +521,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(downgrade.dialog.showMessageBox).toHaveBeenCalledTimes(2)
     expect(downgrade.dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'A newer version of Hermes Agent is already in Applications',
+        message: 'A newer version of Eva is already in Applications',
         detail: expect.stringContaining('0.22.0')
       })
     )
@@ -616,7 +616,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(2)
     expect(dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'Moving Hermes Agent to Applications needs an administrator password',
+        message: 'Moving Eva to Applications needs an administrator password',
         detail: expect.stringContaining('Finder')
       })
     )
@@ -716,7 +716,7 @@ describe('guardMacApplicationsLaunch', () => {
     expect(app.moveToApplicationsFolder).not.toHaveBeenCalled()
     expect(dialog.showMessageBox).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        message: 'Hermes Agent is already in Applications',
+        message: 'Eva is already in Applications',
         detail: expect.stringContaining('could not be confirmed')
       })
     )
@@ -890,8 +890,8 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(1)
     expect(dialog.showMessageBox).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Update Hermes Agent',
-        message: 'Update installed Hermes Agent from 0.24.0 to 0.25.0?',
+        title: 'Update Eva',
+        message: 'Update installed Eva from 0.24.0 to 0.25.0?',
         buttons: ['Update installed app', 'Keep running here']
       })
     )
@@ -935,7 +935,7 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
     expect(dialog.showMessageBox).toHaveBeenCalledTimes(1)
     expect(dialog.showMessageBox).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: 'A newer version of Hermes Agent is already in Applications'
+        message: 'A newer version of Eva is already in Applications'
       })
     )
   })
@@ -1013,7 +1013,7 @@ describe('Stable bundled macOS upgrade-in-place and upfront downgrade refusal', 
       status: 'incompatible_downgrade',
       reason: 'default (incompatible_downgrade: future_mac)',
       explanation: {
-        message: 'Hermes kept your install: the target release cannot read saved state',
+        message: 'Eva kept your install: the target release cannot read saved state',
         detail: 'Remedy.'
       },
       blockedProfiles: [

@@ -19,8 +19,8 @@ def test_scan_spares_only_the_callers_wrapper_shell(capsys):
     wrapper with the same argv shape (another user's ``bash -c 'hermes serve'``) stay targets."""
     processes = [
         (111, "/opt/hermes/bin/python hermes dashboard --port 9119"),
-        (222, "bash -c hermes dashboard --stop"),
-        (333, "bash -c hermes serve"),
+        (222, "bash -c eva dashboard --stop"),
+        (333, "bash -c eva serve"),
     ]
     with (
         patch("hermes_cli.dashboard_procs._scan_dashboard_processes", return_value=processes),

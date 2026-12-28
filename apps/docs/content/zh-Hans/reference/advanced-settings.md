@@ -8,11 +8,11 @@ description: 查看会话恢复、自动化、工具、网关和诊断相关的�
 基础用法见[配置指南](../user-guide/configuration.mdx)。修改前先查看当前智能体的设置，例如：
 
 ```bash
-hermes config get cron.output_retention
-hermes config set cron.output_retention 100
+eva config get cron.output_retention
+eva config set cron.output_retention 100
 ```
 
-第二条命令会更改每个任务保留的输出文件数。要恢复继承的值，请运行 `hermes config unset cron.output_retention`。下表列出的是**内置默认值**，不包含覆盖设置。空字符串和 `null` 通常表示由平台或提供商决定。列出默认值不等于启用上层功能或安装插件。
+第二条命令会更改每个任务保留的输出文件数。要恢复继承的值，请运行 `eva config unset cron.output_retention`。下表列出的是**内置默认值**，不包含覆盖设置。空字符串和 `null` 通常表示由平台或提供商决定。列出默认值不等于启用上层功能或安装插件。
 
 ## 单轮限制与恢复
 
@@ -59,7 +59,7 @@ hermes config set cron.output_retention 100
 | `desktop.auto_continue.enabled` | `true` | 恢复时允许重新提交最近中断的请求。想先检查已完成的部分时请关闭。 |
 | `desktop.auto_continue.freshness_minutes` | `15` | 可自动继续的中断最长距今多少分钟。 |
 | `desktop.auto_continue.max_attempts` | `2` | 限制同一中断回合的自动重试次数，避免反复崩溃。 |
-| `desktop.disable_gpu` | `"auto"` | 启动时的硬件加速策略。`true` 禁用 GPU，`auto` 由 Hermes 选择。 |
+| `desktop.disable_gpu` | `"auto"` | 启动时的硬件加速策略。`true` 禁用 GPU，`auto` 由 Eva 选择。 |
 | `desktop.password_store` | `"auto"` | 选择 Linux 桌面启动时的密码存储方式，其他系统忽略。 |
 | `desktop.renderer_accessibility` | `true` | 提供渲染器无障碍树。关闭可能影响辅助软件。 |
 | `computer_use.ax_max_elements` | `200` | 限制一次捕获中的无障碍元素数量。 |
@@ -89,7 +89,7 @@ hermes config set cron.output_retention 100
 | `display.resume_skip_tool_only` | `true` | 回顾时略过只有工具调用的交互，不影响已保存的历史。 |
 | `display.tui_agents_nudge` | `true` | 首次委派时提示可用 `/agents` 查看进度。 |
 | `display.tui_auto_resume_recent` | `false` | 启动终端界面时自动恢复最近的会话。 |
-| `display.tui_native` | `false` | 终端界面使用原生回滚，不跟踪鼠标。可用 `hermes --native` 试用一次。 |
+| `display.tui_native` | `false` | 终端界面使用原生回滚，不跟踪鼠标。可用 `eva --native` 试用一次。 |
 | `display.turn_completion_explainer` | `true` | 说明回合为何没有正常的文本回复。 |
 | `display.user_message_preview.first_lines` | `2` | 缩略用户消息时保留的开头行数。 |
 | `display.user_message_preview.last_lines` | `2` | 缩略用户消息时保留的末尾行数。 |
@@ -108,6 +108,12 @@ hermes config set cron.output_retention 100
 | `telegram.extra.rich_messages` | `false` | 在支持的客户端上使用富文本消息。 |
 | `telegram.extra.rich_drafts` | `false` | 私聊中使用实验性富文本草稿预览。 |
 | `telegram.extra.allow_cjk_rich_messages` | `false` | 客户端能正确显示时允许中日韩文本使用富文本格式。 |
+| `gateway.unmanaged_idle_exit_seconds` | `600` | 由客户端启动的网关空闲多少秒后退出。设为 0 可禁用空闲退出。 |
+| `gateway.signal_interrupt_grace_timeout` | `1` | 收到 SIGTERM 后，网关在关闭前等待被中断的智能体停止的秒数。 |
+| `gateway.loop_watchdog_probe_timeout_s` | `10.0` | 事件循环探测等待多少秒后计为一次无响应。 |
+| `gateway.media_delivery_allow_dirs` | `[]` | 允许发送媒体文件的额外目录。 |
+| `gateway.trust_recent_files` | `true` | 在严格模式下，允许发送许可目录之外最近修改的文件。系统禁止路径仍不可用。 |
+| `gateway.trust_recent_files_seconds` | `600` | 严格模式信任最近修改的文件时，允许的最大文件年龄（秒）。 |
 | `gateway.restart_loop_guard.window_seconds` | `60` | 将连续重启计为一组的最小时间窗口（秒）。 |
 | `gateway.restart_loop_guard.max_gap_seconds` | `300` | 连续重启之间的最大间隔（秒），不小于上述窗口。频繁重启可暂停自动恢复，但不阻止接收消息。 |
 | `gateway.scale_to_zero.idle_timeout_minutes` | `2` | 允许按需退出的网关在闲置多少分钟后退出。非正数或非有限值采用默认值。 |
@@ -140,7 +146,7 @@ hermes config set cron.output_retention 100
 | `context.memory_trim.log_every_n` | `1` | 每隔 N 次记录一次常规内存回收；强制回收另计。 |
 | `database.journal_size_limit` | `null` | SQLite 日志大小上限（字节）。空值保留常规数据库策略。 |
 | `database.wal_autocheckpoint` | `null` | 触发自动检查点的 WAL 页数。空值保留常规策略。 |
-| `doctor.live_probe_timeout` | `10` | `hermes doctor --live` 每次真实服务探测的超时秒数。 |
+| `doctor.live_probe_timeout` | `10` | `eva doctor --live` 每次真实服务探测的超时秒数。 |
 | `logging.level` | `"INFO"` | 写入 `agent.log` 的最低日志级别。 |
 | `logging.max_size_mb` | `5` | 每个日志文件触发轮换的大小（MiB）。 |
 | `logging.backup_count` | `3` | 保留的旧日志文件数。 |
@@ -151,7 +157,7 @@ hermes config set cron.output_retention 100
 | `monitoring.gateway_health_export.logs_export_interval_seconds` | `5` | 日志导出的间隔（秒）。 |
 | `monitoring.gateway_health_export.resource_attributes.deployment.environment.name` | `"production"` | 部署环境标签。`resource_attributes` 下使用字面键 `deployment.environment.name`。 |
 | `monitoring.gateway_health_export.resource_attributes.service.name` | `"hermes-gateway"` | 服务标签。`resource_attributes` 下使用字面键 `service.name`。 |
-| `telemetry.shared_metrics.endpoint` | `"https://telemetry.nousresearch.com/v1/telemetry"` | 启用共享指标后使用的目标地址。设置地址不代表同意共享指标。 |
+| `telemetry.shared_metrics.endpoint` | `""` | 启用共享指标后使用的目标地址。设置地址不代表同意共享指标。 |
 
 ## 指令文件与凭据库
 

@@ -80,7 +80,7 @@ function Harness({ messages }: { messages: ThreadMessage[] }) {
   )
 }
 
-const DELIVERY = 'Message from 🤖 Hermes (@hermes): please check the build'
+const DELIVERY = 'Message from 🤖 Eva (@hermes): please check the build'
 
 /** This bot's own `message_agent` dispatch to a teammate (a Bot Chat turn). */
 function dispatch(id: string, target: string, result?: unknown): ThreadMessage {
@@ -146,7 +146,7 @@ describe('inter-agent collapse gate', () => {
           assistant('a1', 'here is the list hermes sent', false),
           user('u3', 'ok thanks'),
           assistant('a2', 'anytime', false),
-          user('u4', 'Message from 🤖 Hermes (@hermes): unsolicited: build broke'),
+          user('u4', 'Message from 🤖 Eva (@hermes): unsolicited: build broke'),
           assistant('a3', 'on it, checking the build', false)
         ]}
       />
@@ -163,13 +163,13 @@ describe('inter-agent collapse gate', () => {
     render(
       <Harness
         messages={[
-          user('u1', 'Message from 🤖 Hermes (@hermes): what is the build status?'),
+          user('u1', 'Message from 🤖 Eva (@hermes): what is the build status?'),
           dispatch('a0', 'hermes', {
             error: '@hermes messaged you this turn and your final response already goes back to them.',
             reason: 'unknown'
           }),
           assistant('a1', 'the build is green', false),
-          user('u2', 'Message from 🤖 Hermes (@hermes): unrelated: deploy at five'),
+          user('u2', 'Message from 🤖 Eva (@hermes): unrelated: deploy at five'),
           assistant('a2', 'noted, deploy at five', false)
         ]}
       />

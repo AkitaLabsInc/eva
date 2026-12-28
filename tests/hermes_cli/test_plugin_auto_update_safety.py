@@ -46,7 +46,7 @@ def test_a_stale_shipped_catalog_never_offers_or_applies_a_downgrade(offline_cat
     from hermes_cli.plugins_updates import check_provenanced
 
     plugin, row, installed_at = offline_catalog_install
-    # A checkout whose catalog changed after the install (the `hermes update` that bumped the pin) is
+    # A checkout whose catalog changed after the install (the `eva update` that bumped the pin) is
     # newer than the install; one frozen before it is not. A release/pip copy has no catalog date at
     # all: fresh file mtimes (a reinstall, an env rebuild) say only when it was unpacked.
     tree_time = installed_at + (100 if tree_is_newer else -100)
@@ -109,7 +109,7 @@ def test_the_user_is_told_once_what_was_updated_and_what_needs_review(tmp_path, 
     def apply(name):
         if name == "needs-deps":
             raise PluginOperationError("The update declares new Python dependencies (x); run "
-                                       "`hermes plugins update needs-deps` in a terminal to review them.",
+                                       "`eva plugins update needs-deps` in a terminal to review them.",
                                        failure_class="deps_declined")
         return True
 
@@ -121,8 +121,8 @@ def test_the_user_is_told_once_what_was_updated_and_what_needs_review(tmp_path, 
 
     first = tick([_Row("fresh", "1" * 40, "2" * 40), _Row("needs-deps", "3" * 40, "4" * 40)])
     assert first[0].startswith("✓ Plugins updated automatically: fresh (11111111 → 22222222)")
-    assert "hermes plugins auto-update off" in first[0]
-    assert "needs-deps needs your review" in first[1] and "hermes plugins update needs-deps" in first[1]
+    assert "eva plugins auto-update off" in first[0]
+    assert "needs-deps needs your review" in first[1] and "eva plugins update needs-deps" in first[1]
     assert len(first) == 2
     # The same pending review is not repeated every day; a newer target is news again.
     assert tick([_Row("needs-deps", "3" * 40, "4" * 40)]) == []
@@ -148,7 +148,7 @@ def test_an_unreadable_config_never_overrides_an_opt_out(tmp_path, monkeypatch):
 
 
 def test_a_gateway_whose_checkout_moved_waits_for_its_restart(tmp_path, monkeypatch):
-    """`hermes update` replaced the code under a running gateway and re-armed the check: applying now
+    """`eva update` replaced the code under a running gateway and re-armed the check: applying now
     would hot-load new plugin code into the pre-update process (#168534), so the tick waits."""
     import gateway.code_skew as skew
     import gateway.run as gateway

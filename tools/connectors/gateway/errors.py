@@ -151,7 +151,7 @@ class SendRefused(Exception):
 # A refused resend after a transmission whose outcome is unknown: not "never ran".
 REPLAY_STOPPED_CODE = "OUTCOME_UNKNOWN"
 REPLAY_STOPPED_MESSAGE = (
-    "STOPPED: the account this call acts as changed after it was approved, so Hermes did not send its "
+    "STOPPED: the account this call acts as changed after it was approved, so Eva did not send its "
     "automatic retry. An earlier attempt was already sent and its outcome is unknown: the action may "
     "have completed. Do NOT retry or resubmit it.")
 REPLAY_STOPPED_HINT = (
@@ -159,12 +159,12 @@ REPLAY_STOPPED_HINT = (
     "tell the user before sending it again; a new call is a new request and could repeat it.")
 # A fallback withheld after a transmission whose outcome is unknown, the account unchanged.
 FALLBACK_WITHHELD_MESSAGE = (
-    "STOPPED: Hermes did not send its automatic fallback request, because an earlier attempt was already "
+    "STOPPED: Eva did not send its automatic fallback request, because an earlier attempt was already "
     "sent and its outcome is unknown: the action may have completed. Do NOT retry or resubmit it.")
 # A request that failed after an earlier transmission of it may have run the call.
 EARLIER_SEND_UNCERTAIN_MESSAGE = (
     "STOPPED: an earlier attempt of this call was already sent and its outcome is unknown: the action may "
-    "have completed. Hermes's automatic retry of it then failed{failed}, which does not show whether the "
+    "have completed. Eva's automatic retry of it then failed{failed}, which does not show whether the "
     "earlier attempt ran. Do NOT retry or resubmit it.")
 # A request whose final transmission may have run the call and got no answer saying how it ended.
 FINAL_SEND_UNCERTAIN_MESSAGE = (

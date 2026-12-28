@@ -620,7 +620,7 @@ const COMPOSER_STOP_SELECTOR = 'button[aria-label="Stop"]:visible, button.portal
 const COMPOSER_SEND_SELECTOR = 'button[type="submit"][aria-label="Send"]:visible'
 const COMPOSER_IDLE_PRIMARY_SELECTOR = [
   'button.portal-composer-talk:visible',
-  'button[aria-label="Talk to Hermes"]:visible',
+  'button[aria-label="Talk to Eva"]:visible',
   'button[aria-label="Start voice conversation"]:visible',
   COMPOSER_SEND_SELECTOR,
 ].join(', ')

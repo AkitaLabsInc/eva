@@ -1,5 +1,5 @@
 """The JSON wire: the stdin payload a hook receives and the stdout directive it may return,
-translated into the Hermes shape per event (``_parse_response``)."""
+translated into the Eva shape per event (``_parse_response``)."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def _parse_pre_tool_call(data: dict[str, Any]) -> Optional[dict[str, Any]]:
     for verb, _, _, payload in _PRE_TOOL_DIALECTS:
         if data.get(verb) == "modify" and isinstance(data.get(payload), dict):
             return {"action": "modify", "args": data[payload]}
-    # Hermes-only escalation to the human-approval gate (#92553). Claude-Code's ``decision:
+    # Eva-only escalation to the human-approval gate (#92553). Claude-Code's ``decision:
     # approve`` means auto-ALLOW, so it is deliberately not mapped onto this.
     if data.get("action") == "approve":
         directive: dict[str, Any] = {"action": "approve"}

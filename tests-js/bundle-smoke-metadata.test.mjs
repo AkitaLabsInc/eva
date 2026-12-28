@@ -246,7 +246,7 @@ test('verifyLinuxHeader and verifyLinuxMetadata enforce type-2 ELF arch, desktop
   }
   const desktop = [
     '[Desktop Entry]',
-    'Name=Hermes Agent Canary',
+    'Name=Eva Canary',
     'Exec=AppRun --no-sandbox %U',
     `StartupWMClass=${expected.appId}`,
     `X-AppImage-Version=${version}`,
@@ -296,7 +296,7 @@ test('shouldRequireStapledMacApp relaxes only canary DMG-extracted apps and veri
     const plist = JSON.stringify({
       CFBundleIdentifier: expected.appId,
       CFBundleShortVersionString: version,
-      CFBundleExecutable: 'Hermes Agent Canary',
+      CFBundleExecutable: 'Eva Canary',
     })
     const makeDeps = (calls) => ({
       exec: (cmd, args) => {

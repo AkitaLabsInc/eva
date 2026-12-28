@@ -81,7 +81,7 @@ describe('isStableBundledStamp and isStableBundledDesktop', () => {
           windowsVersion: '0.25.0.1',
           identity: {
             token: 'pr123',
-            displayName: 'Hermes Agent PR123',
+            displayName: 'Eva PR123',
             appId: 'com.nousresearch.hermes-agent.pr123',
             appNamePascal: 'HermesAgentPR123',
             artifactNamePascal: 'HermesBundledPR123',

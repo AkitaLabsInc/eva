@@ -11,7 +11,7 @@ the slow parts warm between runs, and tears down exactly what it started.
 
 Use it when a Desktop change needs evidence from the real app talking to real backends: a PR's
 `main | head` screenshots, a click-through that crosses the Electron bridge, or a check that the
-app behaves against an older Hermes on a remote machine. For renderer-only checks the Vitest and
+app behaves against an older Eva on a remote machine. For renderer-only checks the Vitest and
 Playwright suites in `apps/desktop` stay cheaper.
 
 ## What one run is
@@ -19,7 +19,7 @@ Playwright suites in `apps/desktop` stay cheaper.
 - **App legs**: one headless Electron + Vite dev server per leg, each at a git ref (`origin/main`,
   a sha, `<sha>~2`, `v1.0.2`, `pr:<number>`) or an existing checkout path. Each leg has its own
   fake `HOME`/`HERMES_HOME`/XDG dirs, its own Electron `userData`, and a CDP port.
-- **Fake machines**: a `hermes gateway run` + `hermes serve` pair per machine, at any ref or tag
+- **Fake machines**: a `eva gateway run` + `eva serve` pair per machine, at any ref or tag
   (`HEAD` means the last leg's tree). Every leg gets its own copy of each machine, pre-saved as a
   token connection, because a backend trusts exactly one dev-renderer origin
   (`HERMES_DESKTOP_DEV_SERVER`), and because one leg's update checks or chats must not leak into
@@ -116,7 +116,7 @@ its environment. `down`:
    starts in its own session), TERM then KILL;
 3. checks every recorded port is free and deletes the run's socket dir.
 
-Nothing is matched by command-line substring, no `hermes gateway stop`, no service manager: the
+Nothing is matched by command-line substring, no `eva gateway stop`, no service manager: the
 user's own gateway and app carry no run tag and are out of reach.
 
 Chromium puts unix sockets under `TMPDIR`, and a socket path is capped at 108 bytes, so legs use a

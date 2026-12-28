@@ -4,7 +4,7 @@ A SIGKILL, OOM kill or hard crash ends a process before any task it was running 
 ``hermes.task_run.finished``. Each runtime keeps a tiny per-process ledger under its OWN profile's
 store dir while (and only while) it has open task runs: ``{pid, start_time, state: running,
 open: {"<execution_surface>|<entrypoint>": n}}``. Graceful exits close their sessions (and so their
-tasks) first, which empties and unlinks the ledger. The next Hermes start in that profile reports a
+tasks) first, which empties and unlinks the ledger. The next Eva start in that profile reports a
 leftover ledger ONLY on positive proof its owner is dead (the pid is gone, or its start time no longer
 matches: pid reuse), one ``event=interrupted`` row per open task, through the shared claim/settle path
 (rename-claim, delete only after the rows are saved). A live owner, or one whose start time cannot be

@@ -1,7 +1,7 @@
-"""Windows facts and changes for ``hermes gateway migrate --backends``: find the old backend, name what
+"""Windows facts and changes for ``eva gateway migrate --backends``: find the old backend, name what
 starts it, move it to the gateway (apply, rollback, ``--restore``), and the steps that move it by hand.
 
-Hermes never starts ``hermes dashboard`` / ``hermes serve`` at sign-in itself, so a Windows user who
+Eva never starts ``eva dashboard`` / ``eva serve`` at sign-in itself, so a Windows user who
 keeps one running made a Task Scheduler task (``At log on``) or put a shortcut/script in the Startup
 folder. The process scan has to work without ``wmic`` (Windows 11 24H2 and later ship without it):
 psutil reads the same command lines. The ``hermes.exe`` launcher runs the real backend as a child with
@@ -19,8 +19,8 @@ elevated or in session 0, a task this user may not change, several matching Star
 
 The gateway side never rewrites a gateway task that is already registered (an old ``.cmd`` task, or one
 an administrator registered, which this user could not put back): it starts the gateway process itself,
-as ``hermes gateway start`` does after its task check. Only a home with no gateway autostart gets one,
-the Startup-folder login item ``hermes gateway install`` writes without administrator rights.
+as ``eva gateway start`` does after its task check. Only a home with no gateway autostart gets one,
+the Startup-folder login item ``eva gateway install`` writes without administrator rights.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def process_rows() -> list[tuple[int, str]]:
 def hidden_listeners(roots: list[str], own_roots: Optional[list[str]] = None) -> list[dict]:
     """``{"pid", "exe", "host", "port", "session"}`` for each listening process whose command line this user
     cannot read (it runs as administrator or in another session, so the scan above never lists it) and whose
-    program file is inside one of *roots* (the Hermes install). Such a process may be an old backend: the plan
+    program file is inside one of *roots* (the Eva install). Such a process may be an old backend: the plan
     names it instead of reporting nothing to migrate."""
     import psutil
     found: dict[int, dict] = {}
@@ -113,13 +113,13 @@ def hidden_listener_blocker(rows: list[dict]) -> Optional[str]:
     where = f"{r['host']}:{r['port']}"
     session = "an unreadable Windows session" if r["session"] is None else f"Windows session {r['session']}"
     if r.get("hermes"):
-        return (f"A Hermes process (pid {r['pid']}, {r['exe']}, {session}) listens on {where}, but "
+        return (f"An Eva process (pid {r['pid']}, {r['exe']}, {session}) listens on {where}, but "
                 f"this user cannot read its command line: it runs as administrator or in another session, so the "
                 f"move cannot tell what it is or stop it. If it is this home's old dashboard or serve, stop it from "
                 f"an administrator window (taskkill /PID {r['pid']} /T /F), start it again from the signed-in "
                 f"desktop without administrator rights, and re-run. Nothing changed.")
     return (f"An unidentified process (pid {r['pid']}, {r['exe']}, {session}) listens on {where}. It runs the "
-            f"Python that Hermes uses, but this user cannot read its command line (it runs as administrator or in "
+            f"Python that Eva uses, but this user cannot read its command line (it runs as administrator or in "
             f"another session), so the move cannot tell whether it is this home's old dashboard or serve. Find "
             f"out what it is from an administrator window; if it is the old backend, stop it there, start it "
             f"again from the signed-in desktop without administrator rights, and re-run. Nothing changed.")
@@ -187,7 +187,7 @@ def _entry_index(argv: list[str]) -> Optional[int]:
     """Index of the ``hermes`` / ``hermes.exe`` / ``hermes_cli.main`` entry token, or None."""
     for i, token in enumerate(argv):
         low = token.strip("\"'").replace("\\", "/").lower()
-        if low.rsplit("/", 1)[-1] in ("hermes", "hermes.exe") or low.endswith("hermes_cli.main") \
+        if low.rsplit("/", 1)[-1] in ("eva", "eva.exe", "eva.cmd", "hermes", "hermes.exe") or low.endswith("hermes_cli.main") \
                 or low.endswith("hermes_cli/main.py"):
             return i
     return None
@@ -240,7 +240,7 @@ def _runs_hermes(command: list[str]) -> bool:
 
 def backend_argv(argv: list[str]) -> list[str]:
     """*argv* as the ``hermes`` command it runs: a relaunch through an inline launcher (``python -I -I -c
-    <source>``, ``venv_sync.relaunch_command`` after ``hermes update`` changed the interpreter) unwrapped
+    <source>``, ``venv_sync.relaunch_command`` after ``eva update`` changed the interpreter) unwrapped
     into ``python <hermes.exe> dashboard ...``, so it is matched like the command a sign-in starter runs."""
     from gateway.status_inline_source import inline_bootstrap_argv
     with contextlib.suppress(Exception):
@@ -258,7 +258,7 @@ def _profile_of(args: list[str]) -> Optional[str]:
     return None
 
 
-#: The ``hermes dashboard`` / ``hermes serve`` options and sub-actions that print or act and exit (their
+#: The ``eva dashboard`` / ``eva serve`` options and sub-actions that print or act and exit (their
 #: parsers: ``hermes_cli/subcommands/dashboard.py``). A command line with one starts no server.
 _EXITS_WITHOUT_SERVING = ("--status", "--stop", "--help", "-h")
 _ACTIONS_WITHOUT_SERVING = ("register", "password")
@@ -316,8 +316,8 @@ def _serves(args: list[str]) -> Optional[bool]:
 
 def _exits_without_serving(args: list[str]) -> bool:
     """*args* (what follows the ``hermes`` entry on a command line) make that ``hermes`` command exit
-    without starting a server, and no later command on the line is a ``hermes dashboard`` / ``serve`` that
-    starts one (``hermes dashboard --stop & hermes dashboard``). Only each command's own arguments are
+    without starting a server, and no later command on the line is a ``eva dashboard`` / ``serve`` that
+    starts one (``eva dashboard --stop & eva dashboard``). Only each command's own arguments are
     judged: not a comment, a redirection or another program's words."""
     first, *later = _shell_commands([a.strip("\"'") for a in args])
     return _serves(first) is False and not any(_runs_hermes(c) and _serves(_hermes_args(c)) for c in later)
@@ -459,7 +459,7 @@ def lnk_command(raw: bytes) -> Optional[list[str]]:
 
 def _script_commands(text: str) -> list[list[str]]:
     """The command lines a ``.cmd`` / ``.bat`` / ``.ps1`` / ``.vbs`` script may run: each line, and each
-    double-quoted string in it (``WScript.Shell``'s ``Run "hermes dashboard", 0``)."""
+    double-quoted string in it (``WScript.Shell``'s ``Run "eva dashboard", 0``)."""
     found = []
     for line in text.splitlines():
         for candidate in (line, *re.findall(r'"([^"]*)"', line)):
@@ -475,7 +475,8 @@ def _startup_entry(entry: Path) -> tuple[str, list[list[str]]]:
     that never names ``hermes`` (an ANSI script, a link to a shell item) is no starter of a backend."""
     from hermes_cli.gateway_runtime_service_identity import launcher_text, read_definition
     raw = read_definition(entry)
-    names_hermes = b"hermes" in raw.lower().replace(b"\x00", b"")  # ANSI, UTF-8 and UTF-16 alike
+    folded = raw.lower().replace(b"\x00", b"")  # ANSI, UTF-8 and UTF-16 alike
+    names_hermes = b"hermes" in folded or re.search(rb"\beva\b", folded) is not None
     if entry.suffix.lower() == ".lnk":
         command = lnk_command(raw)
         if command is None:
@@ -586,7 +587,7 @@ def supervisor(pid: int, argv: list[str]) -> tuple[str, Optional[str], Optional[
         return "scheduled-task", (tasks[0][0] if len(tasks) == 1 and not unread else None), beside
     if xml is None or unread:
         return "unknown", None, beside
-    # Started some other way (`hermes update` relaunches a backend it stopped from its argv), but one
+    # Started some other way (`eva update` relaunches a backend it stopped from its argv), but one
     # enabled task runs exactly this command: that task starts it again at the next sign-in, so it is
     # the supervisor the move must disable.
     enabled = [name for name, on in tasks if on]
@@ -603,11 +604,11 @@ def supervisor(pid: int, argv: list[str]) -> tuple[str, Optional[str], Optional[
 
 def _hermes_command(home: Optional[str]) -> tuple[list[str], str]:
     """``(lines to run first, how to type hermes)`` for *home*. A home outside the standard root pins
-    ``HERMES_HOME`` on every line, quoted for PowerShell (``$env:HERMES_HOME='…'; hermes -p NAME``)."""
+    ``HERMES_HOME`` on every line, quoted for PowerShell (``$env:HERMES_HOME='…'; eva -p NAME``)."""
     from hermes_cli.gateway_migrate_backends_plan import hermes_command
     hermes = hermes_command(home, powershell=True)
     if hermes.startswith("$env:"):
-        return ["# these lines set HERMES_HOME for this Hermes root: run them in PowerShell, not Command Prompt"], hermes
+        return ["# these lines set HERMES_HOME for this Eva root: run them in PowerShell, not Command Prompt"], hermes
     return [], hermes
 
 
@@ -627,10 +628,10 @@ def manual_steps(old_host: Optional[str], old_port: Optional[int], item, *, env_
                  public_url=None, headless: bool = False) -> list[str]:
     """One command per line, in order, each valid as typed in PowerShell and in Command Prompt (prose
     lines start with ``#``). The old backend is stopped and kept from starting at sign-in before the
-    gateway is installed, started or restarted (by what ``hermes gateway status`` says), so the gateway
-    can bind the port; ``hermes webapp --status`` checks the result. *public_url*: ``(url, problem)``."""
+    gateway is installed, started or restarted (by what ``eva gateway status`` says), so the gateway
+    can bind the port; ``eva webapp --status`` checks the result. *public_url*: ``(url, problem)``."""
     from hermes_cli.gateway_migrate_backends_plan import gateway_tail, public_url_steps
-    env = str(Path(home) / ".env") if home else "the Hermes .env file"
+    env = str(Path(home) / ".env") if home else "the Eva .env file"
     first, hermes = _hermes_command(home)
     steps = [*first, *([] if headless else [f"{hermes} webapp --build-only"]),
              f"{hermes} config set webapp.enabled true"]
@@ -749,20 +750,20 @@ def caller_refusal(caller: dict) -> Optional[str]:
     unfinished run): they would run under its token or in its session, else None."""
     if caller.get("elevated"):
         return ("This command runs as administrator: the gateway or old backend it started would run elevated, and "
-                "this user's Hermes apps could not reach it. Run it from a normal (not administrator) PowerShell "
+                "this user's Eva apps could not reach it. Run it from a normal (not administrator) PowerShell "
                 "window.")
     if caller.get("session") == 0:
         return ("This command runs in session 0 (an SSH login or a service), not in the signed-in Windows session: "
-                "the gateway or old backend it started would be out of reach of this user's Hermes apps. Run it "
+                "the gateway or old backend it started would be out of reach of this user's Eva apps. Run it "
                 "from the signed-in desktop.")
     return None
 
 
 STORE_BLOCKER = (
-    "This is a Microsoft Store (MSIX) install of Hermes. Windows lets only Hermes itself run the Python inside "
+    "This is a Microsoft Store (MSIX) install of Eva. Windows lets only Eva itself run the Python inside "
     "its package folder ({interpreter}), so a sign-in launcher (Task Scheduler or Startup folder) cannot start "
-    "the gateway (#154335): after the next sign-in the old address would answer nothing until Hermes Desktop is "
-    "opened. Keep the old backend for now, or move it with the steps below and start the gateway from Hermes "
+    "the gateway (#154335): after the next sign-in the old address would answer nothing until Eva Desktop is "
+    "opened. Keep the old backend for now, or move it with the steps below and start the gateway from Eva "
     "Desktop.")
 
 
@@ -780,7 +781,7 @@ def in_package_folder(path: str) -> bool:
 
 def _launcher_interpreter(home: Path) -> Optional[str]:
     """The interpreter this home's gateway sign-in launcher runs: the installed ``.vbs`` launcher's, else the
-    one ``hermes gateway install`` (and this move) would write into it."""
+    one ``eva gateway install`` (and this move) would write into it."""
     from hermes_cli import gateway_windows as w
     from hermes_cli.gateway_runtime_service_identity import Unverified, _vbs_identity, launcher_text, read_definition
     vbs = Path(home) / "gateway-service" / f"{w._sanitize_filename(w.get_task_name())}.vbs"
@@ -953,7 +954,7 @@ def terminate_tree(host, pid: int, started) -> None:
     launcher = None
     with contextlib.suppress(psutil.Error):
         mine, theirs = proc.cmdline(), parent.cmdline() if parent is not None else []
-        if parent is not None and parent.pid not in protected and (parent.name() or "").lower() == "hermes.exe" \
+        if parent is not None and parent.pid not in protected and (parent.name() or "").lower() in ("eva.exe", "hermes.exe") \
                 and _entry_index(theirs) == 0 and _install(theirs) is not None and _install(theirs) == _install(mine) \
                 and _hermes_args(theirs) == _hermes_args(mine):
             launcher = parent  # this installation's own launcher for this backend, never another install's
@@ -1057,7 +1058,7 @@ def rollback_steps(m: dict) -> list[str]:
 
 
 def _launcher_paths() -> list[Path]:
-    """The files ``hermes gateway install`` writes for this home's Startup-folder login item (no mkdir:
+    """The files ``eva gateway install`` writes for this home's Startup-folder login item (no mkdir:
     the dry run reads this)."""
     from hermes_cli import gateway_windows as w
     script = w._hermes_home() / "gateway-service" / f"{w._sanitize_filename(w.get_task_name())}.cmd"
@@ -1142,7 +1143,7 @@ def gateway_state(home: Path) -> dict:
 
 
 def install_gateway() -> None:
-    """The Startup-folder login item ``hermes gateway install`` falls back to without administrator rights
+    """The Startup-folder login item ``eva gateway install`` falls back to without administrator rights
     (a Scheduled Task needs them, and an unattended run never opens a UAC prompt), written, not started:
     the start step starts the gateway once the old backend is down."""
     from hermes_cli import gateway_windows as w
@@ -1168,14 +1169,14 @@ def _start() -> None:
 
 def gateway_verb(verb: str) -> None:
     """``start`` / ``restart`` / ``stop`` the gateway process. A registered gateway task is never run or
-    re-registered here (``hermes gateway start`` repairs an outdated task first, which needs administrator
+    re-registered here (``eva gateway start`` repairs an outdated task first, which needs administrator
     rights for one an administrator made): it keeps starting the gateway at sign-in as it is. Enablement is
     the autostart's presence, so ``enable`` / ``disable`` have nothing to do."""
     from hermes_cli import gateway_windows as w
     if verb in ("stop", "restart"):
         if (why := foreign_task(w._hermes_home())) is not None:  # w.stop() ends the task by its name
             raise RuntimeError(f"refusing to {verb} the gateway: its task {w.get_task_name()} {why} (it may "
-                               f"belong to another Hermes home)")
+                               f"belong to another Eva home)")
         w.stop()
         if not w._wait_for_gateway_absent(timeout_s=30.0):
             raise RuntimeError("the gateway was still running 30 s after it was asked to stop")
