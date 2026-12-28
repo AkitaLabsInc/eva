@@ -9,6 +9,7 @@ the Eva backend; when the desktop app drives a remote backend, that is not the u
 from __future__ import annotations
 
 import functools
+import logging
 import os
 import platform
 import re
@@ -16,6 +17,8 @@ import sys
 
 from hermes_platform.host import facts as host
 from hermes_platform.host import products, runtime
+
+logger = logging.getLogger(__name__)
 
 # Generic account names that are not a person's name.
 _NON_NAMES = frozenset({
@@ -155,10 +158,33 @@ def os_label() -> str:
     return f"{_OS_NAMES.get(os_family, platform.system() or os_family)} {_os_release(os_family)}".strip()
 
 
+_GPU_LABELS = {
+    "nvidia": "NVIDIA GPU",
+    "amd": "AMD GPU",
+    "intel": "Intel GPU",
+    "apple_silicon": "Apple Silicon GPU",
+}
+
+
+def gpu_label(gpu_class: str | None) -> str:
+    """Person-readable GPU label for a :func:`facts.gpu_class` value; empty when none was found."""
+    return _GPU_LABELS.get(gpu_class or "", "")
+
+
 @functools.cache
 def summary() -> dict:
     """This machine and account as measured. ``machine`` leaves out a key that was not measured;
     ``locale`` and ``full_name`` are None when the OS has none to give."""
+    return {
+        **machine_facts(),
+        "locale": _locale() or None,
+        "full_name": full_name_from(*_account()),
+    }
+
+
+def machine_facts() -> dict:
+    """This machine (hardware, OS, runtime) without the account facts: what the prompt body line and
+    ``eva host`` identity block both read."""
     os_family, arch, gpu, cpu = host.os_family(), host.native_arch(), host.gpu_class(), host.cpu_model()
     ram = host.ram_total_bytes()
     nvidia = products.nvidia_platform()
@@ -178,6 +204,41 @@ def summary() -> dict:
         "machine_kind": _machine_kind(os_family, nvidia),
         "has_nvidia_gpu": gpu == "nvidia",
         "nvidia_platform": nvidia,
-        "locale": _locale() or None,
-        "full_name": full_name_from(*_account()),
     }
+
+
+HOST_VITALS_HINT = (
+    "Host vitals: run `eva host` for live CPU, memory, disk, battery, thermals and network readings "
+    "(or `eva host --json` for scripts)."
+)
+
+
+def host_body_line() -> str:
+    """One static line naming this machine's body (kind, CPU, memory, GPU, container): no live sampling."""
+    try:
+        facts_block = machine_facts()
+        machine = facts_block.get("machine") or {}
+        parts = [host.one_line(str(facts_block.get("machine_kind") or "computer"), 40)]
+        arch = machine.get("native_arch")
+        if arch and arch != "unknown":
+            parts.append(host.one_line(str(arch), 40))
+        model = host.one_line(str(machine.get("cpu_model") or ""), 80)
+        cores = host.cpu_count()
+        if model and cores:
+            parts.append(f"{model} ({cores} cores)")
+        elif model:
+            parts.append(model)
+        elif cores:
+            parts.append(f"{cores} cores")
+        ram_gb = machine.get("ram_gb")
+        if isinstance(ram_gb, (int, float)) and ram_gb > 0:
+            parts.append(f"{ram_gb:g} GB RAM")
+        gpu = gpu_label(machine.get("gpu_class"))
+        if gpu:
+            parts.append(gpu)
+        if machine.get("container"):
+            parts.append("inside a container")
+        return f"Host body: {', '.join(parts)}"
+    except Exception as exc:
+        logger.debug("Host body facts unavailable: %s", exc, exc_info=True)
+        return ""

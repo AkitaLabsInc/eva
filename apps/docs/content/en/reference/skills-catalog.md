@@ -49,6 +49,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | Skill | Description | Path |
 |-------|-------------|------|
 | [`host-administration`](../user-guide/skills/bundled/devops/devops-host-administration.md) | Maintain Linux, FreeBSD and NetBSD hosts safely. | `devops/host-administration` |
+| [`host-awareness`](../user-guide/skills/bundled/devops/devops-host-awareness.md) | Sense this machine's health as Eva's own body. | `devops/host-awareness` |
 | [`sdlc-review`](../user-guide/skills/bundled/devops/devops-sdlc-review.md) | Review Kanban handoffs and route verified outcomes. | `devops/sdlc-review` |
 
 ## email

@@ -68,6 +68,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `eva migrate` | Move over from another agent (`migrate grok-bot`, `migrate claude-code`, ... or bare to detect), or rewrite `config.yaml` for retired models and deprecated settings (`migrate xai`). |
 | `eva codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Eva-managed block in `~/.codex/config.toml` for the selected agent. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
 | `eva status` | Show agent, auth, and platform status. |
+| `eva host` | Read-only report of this machine's hardware identity and live CPU, memory, disk, battery, thermal and network vitals. |
 | `eva usage` | Show the configured account's rate-limit windows (the `/usage` block) without a session; `--json` for scripts. |
 | `eva cron` | Inspect and tick the cron scheduler. |
 | `eva pause` / `eva resume` | Global emergency stop: no new cron fires (built-in ticker, managed-cron webhook, misfire catch-up), kanban dispatch or gateway turns start until resumed. Interactive CLI, TUI and Desktop turns are gateway turns, so they are held too, and each surface shows "Eva is paused" with the reason and "run `eva resume`". Turns already running finish; in-flight work is never killed. |
@@ -782,6 +783,25 @@ platforms the gateway would start, and scheduled jobs. No key values are printed
 |--------|-------------|
 | `--full` | Print every section (API keys redacted, auth providers, terminal backend, sessions, ...). `--all` is an alias. |
 | `--deep` | Run deeper checks that may take longer. Implies `--full`. |
+
+## `eva host`
+
+```bash
+eva host [--json]
+```
+
+Read-only snapshot of the machine running this process: hardware identity (kind, OS,
+architecture, CPU, RAM, GPU, WSL/container) and live vitals (uptime, load average, CPU
+busy, memory and swap, home and working-directory disks, battery, hottest thermal sensor,
+network interfaces and bytes, process count). It changes nothing; sensors the OS cannot
+report degrade to `unavailable`. Stability and security warnings (root execution, memory or
+disk pressure, low battery, heat, high load) print under `Attention`.
+
+| Option | Description |
+|--------|-------------|
+| `--json` | Emit `{"identity": ..., "vitals": ...}` JSON for scripts. |
+
+The static identity line (`Host body: ...`) is also part of the local terminal system prompt.
 
 ## `eva cron`
 

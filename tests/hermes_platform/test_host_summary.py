@@ -38,6 +38,29 @@ def test_shape(machine):
     assert result["full_name"] == "Ada Lovelace"
 
 
+def test_machine_facts_is_the_prompt_and_cli_identity_block(machine):
+    machine()
+    facts_block = summary.machine_facts()
+
+    assert set(facts_block) == {"machine", "machine_kind", "has_nvidia_gpu", "nvidia_platform"}
+    assert facts_block["machine"]["os_family"] == "linux"
+    assert facts_block["machine"]["ram_gb"] == 16
+    assert "locale" not in facts_block and "full_name" not in facts_block
+
+
+@pytest.mark.parametrize(("gpu_class", "label"), [
+    ("nvidia", "NVIDIA GPU"),
+    ("amd", "AMD GPU"),
+    ("intel", "Intel GPU"),
+    ("apple_silicon", "Apple Silicon GPU"),
+    ("unknown", ""),
+    ("none", ""),
+    (None, ""),
+])
+def test_gpu_label(gpu_class, label):
+    assert summary.gpu_label(gpu_class) == label
+
+
 def test_n1x_cpu_string_is_an_rtx_spark(machine):
     result = machine(os_family="win32", native_arch="arm64", cpu_model=_N1X, cpu_vendor="NVIDIA")
 

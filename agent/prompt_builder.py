@@ -33,7 +33,7 @@ from agent.skill_utils import (
 )
 from approval.threat_patterns import scan_for_threats as _scan_for_threats
 from hermes_cli.default_soul import DEFAULT_SOUL_MD
-from hermes_platform.host import facts
+from hermes_platform.host import facts, summary
 from session_rules.turns import STEER_MARKER_CLOSE, STEER_MARKER_OPEN
 from tools.skill_revocation import list_version, revoked_skills, split_revoked
 from utils import atomic_json_write, file_cache_version
@@ -962,7 +962,11 @@ def _local_host_hints() -> list[str]:
         else f"macOS ({platform.mac_ver()[0] or platform.release()})" if sys.platform == "darwin"
         else f"{platform.system()} ({platform.release()})"
     )
-    host_lines = [f"Host: {host}", f"User home directory: {os.path.expanduser('~')}"]
+    host_lines = [f"Host: {host}"]
+    body = summary.host_body_line()
+    if body:
+        host_lines.append(body)
+    host_lines.append(f"User home directory: {os.path.expanduser('~')}")
     if facts.is_root():
         host_lines.append("Local execution has root privileges (effective UID 0) within this environment. "
                           "Verify the target and scope, preview changes, preserve a rollback path and check the result.")
@@ -976,6 +980,7 @@ def _local_host_hints() -> list[str]:
                           "and probes there, never under the system temp dir; entries idle for 24h are pruned)")
     except OSError:
         pass
+    host_lines.append(summary.HOST_VITALS_HINT)
     if sys.platform != "win32" or is_wsl():
         return ["\n".join(host_lines)]
     host_lines.append(

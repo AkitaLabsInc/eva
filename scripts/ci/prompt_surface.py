@@ -99,6 +99,24 @@ def _pin_environment() -> None:
     # CI containers can run as UID 0. Render the same ordinary account on every runner.
     from unittest.mock import patch
     patch("hermes_platform.host.facts.is_root", return_value=False).start()
+    # The prompt body line names the machine's hardware; pin every field it reads.
+    patch("hermes_platform.host.facts.cpu_count", return_value=8).start()
+    patch("hermes_platform.host.summary.machine_facts", return_value={
+        "machine": {
+            "os_family": "linux",
+            "os_release": "6.8.0-generic",
+            "native_arch": "x86_64",
+            "cpu_model": "Example CPU",
+            "ram_gb": 16,
+            "gpu_class": "nvidia",
+            "vendor": "Example",
+            "wsl": False,
+            "container": False,
+        },
+        "machine_kind": "computer",
+        "has_nvidia_gpu": True,
+        "nvidia_platform": "discrete",
+    }).start()
     # Workspace detection walks up from the cwd; the throwaway home sits under the host's temp
     # dir, whose ancestors (on Windows the real user profile, which may hold a package.json or
     # a git repo) are the host's, not the code's. Only roots inside the throwaway home count.

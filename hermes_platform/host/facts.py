@@ -48,6 +48,11 @@ def normalize_os_family(raw: str) -> str:
     return raw.rstrip("0123456789") if raw.startswith(("freebsd", "netbsd")) else raw
 
 
+def one_line(value: str, limit: int = 120) -> str:
+    """Collapse whitespace and clip a host-provided string before it reaches a prompt or report."""
+    return " ".join(value.split())[:limit].rstrip()
+
+
 @functools.cache
 def os_family() -> str:
     """Return the current platform identifier, independent of the OS release."""
@@ -201,6 +206,13 @@ def cpu_model() -> str:
     if is_bsd():
         return _sysctl_str(b"hw.model")
     return parse_cpuinfo(_read_text("/proc/cpuinfo"), device_tree_model=_read_text("/proc/device-tree/model", 512))
+
+
+@functools.cache
+def cpu_count() -> int | None:
+    """Return the logical CPU count, or ``None`` when the OS does not report one."""
+    count = os.cpu_count()
+    return count if count and count > 0 else None
 
 
 # ARM's MIDR implementer codes, as arm64 Linux prints them in ``CPU implementer``.
@@ -482,6 +494,6 @@ def interactive_session() -> bool:
 
 def clear_caches() -> None:
     """Clear every cached host fact."""
-    for fact in (os_family, machine_name, process_arch, native_arch, cpu_model, cpu_vendor, ram_total_bytes, gpu_class,
-                 nvidia_gpus, _windows_display_adapters):
+    for fact in (os_family, machine_name, process_arch, native_arch, cpu_model, cpu_vendor, cpu_count,
+                 ram_total_bytes, gpu_class, nvidia_gpus, _windows_display_adapters):
         fact.cache_clear()

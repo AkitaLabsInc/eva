@@ -11,6 +11,8 @@ import time
 from dataclasses import dataclass
 from typing import Optional
 
+from hermes_platform.host import vitals
+
 
 @dataclass(frozen=True)
 class BatteryStatus:
@@ -42,24 +44,10 @@ _cache: Optional[tuple[float, BatteryStatus]] = None
 
 
 def _read_battery_uncached() -> BatteryStatus:
-    try:
-        import psutil
-
-        # ``sensors_battery`` is missing on some platforms/builds of psutil.
-        batt = psutil.sensors_battery()
-    except Exception:
+    reading = vitals.battery()
+    if not reading.available:
         return UNAVAILABLE
-    if batt is None:
-        return UNAVAILABLE
-    percent: Optional[int] = None
-    raw_percent = getattr(batt, "percent", None)
-    if raw_percent is not None:
-        try:
-            percent = max(0, min(100, round(float(raw_percent))))
-        except (TypeError, ValueError):
-            percent = None
-    plugged = getattr(batt, "power_plugged", None)
-    return BatteryStatus(available=True, percent=percent, plugged=None if plugged is None else bool(plugged))
+    return BatteryStatus(available=True, percent=reading.percent, plugged=reading.plugged)
 
 
 def read_battery(use_cache: bool = True) -> BatteryStatus:

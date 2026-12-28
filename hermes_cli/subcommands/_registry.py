@@ -36,6 +36,7 @@ class CliHandlers:
     cmd_gateway: Callable
     cmd_gui: Callable
     cmd_hooks: Callable
+    cmd_host: Callable
     cmd_import: Callable
     cmd_insights: Callable
     cmd_kanban: Callable
@@ -193,6 +194,12 @@ def _reg_auth(sp, _p, h: CliHandlers) -> None:
     from hermes_cli.subcommands.auth import build_auth_parser
 
     build_auth_parser(sp, cmd_auth=h.cmd_auth)
+
+
+def _reg_host(sp, _p, h: CliHandlers) -> None:
+    from hermes_cli.subcommands.host import build_host_parser
+
+    build_host_parser(sp, cmd_host=h.cmd_host)
 
 
 def _reg_status(sp, _p, h: CliHandlers) -> None:
@@ -516,6 +523,7 @@ SUBCOMMAND_ENTRIES: tuple[SubcommandEntry, ...] = (
     SubcommandEntry(("logout",), _reg_logout),
     SubcommandEntry(("auth",), _reg_auth),
     SubcommandEntry(("status",), _reg_status),
+    SubcommandEntry(("host",), _reg_host),
     SubcommandEntry(("pause", "resume"), _reg_pause),
     SubcommandEntry(("cron",), _reg_cron),
     SubcommandEntry(("webhook",), _reg_webhook),

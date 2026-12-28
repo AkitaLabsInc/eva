@@ -1540,6 +1540,7 @@ cmd_login = _forward_command("cmd_login", "hermes_cli.auth", "login_command", do
 cmd_logout = _forward_command("cmd_logout", "hermes_cli.auth", "logout_command", doc='Clear provider authentication.')
 cmd_auth = _forward_command("cmd_auth", "hermes_cli.auth_commands", "auth_command", doc='Manage pooled credentials.')
 cmd_status = _forward_command("cmd_status", "hermes_cli.status", "show_status", doc='Show status of all components.')
+cmd_host = _forward_command("cmd_host", "hermes_cli.host_cmd", "cmd_host", doc="Show this machine's identity and live vitals.")
 cmd_cron = _forward_command("cmd_cron", "hermes_cli.cron", "cron_command", forward_return=True, doc='Cron job management.')
 cmd_webhook = _forward_command("cmd_webhook", "hermes_cli.webhook", "webhook_command", forward_return=True, doc='Webhook subscription management.')
 cmd_kanban = _forward_command("cmd_kanban", "hermes_cli.kanban", "kanban_command", forward_return=True, doc='Multi-profile collaboration board.')
@@ -2239,8 +2240,7 @@ def _dashboard_prepare_runtime(args, headless_backend) -> bool:
 
         apply_terminal_config_to_env()
     except Exception:
-        logger.debug("terminal config → env bridge failed for dashboard/serve",
-                     exc_info=True)
+        logger.debug("terminal config → env bridge failed for dashboard/serve", exc_info=True)
 
     _resolve_dashboard_web_dist(args, headless_backend)
     # Load plugins so any DashboardAuthProvider plugin registers BEFORE
@@ -2926,7 +2926,7 @@ def _cli_handlers() -> _CliHandlers:
         cmd_completion=cmd_completion, cmd_config=cmd_config, cmd_console=cmd_console, cmd_cron=cmd_cron,
         cmd_dashboard=cmd_dashboard, cmd_debug=cmd_debug,
         cmd_doctor=cmd_doctor, cmd_dump=cmd_dump, cmd_gateway=cmd_gateway,
-        cmd_gui=cmd_gui, cmd_hooks=cmd_hooks, cmd_import=cmd_import, cmd_insights=cmd_insights,
+        cmd_gui=cmd_gui, cmd_hooks=cmd_hooks, cmd_host=cmd_host, cmd_import=cmd_import, cmd_insights=cmd_insights,
         cmd_kanban=cmd_kanban, cmd_login=cmd_login, cmd_logout=cmd_logout, cmd_logs=cmd_logs, cmd_mcp=cmd_mcp,
         cmd_memory=cmd_memory, cmd_model=cmd_model, cmd_monitoring=cmd_monitoring, cmd_pairing=cmd_pairing,
         cmd_plugins=cmd_plugins, cmd_profile=cmd_profile, cmd_project=cmd_project, cmd_prompt_size=cmd_prompt_size,

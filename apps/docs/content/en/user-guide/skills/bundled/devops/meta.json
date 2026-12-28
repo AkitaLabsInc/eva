@@ -2,6 +2,7 @@
   "title": "devops",
   "pages": [
     "devops-host-administration",
+    "devops-host-awareness",
     "devops-sdlc-review"
   ]
 }

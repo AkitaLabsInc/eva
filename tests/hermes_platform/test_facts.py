@@ -16,6 +16,31 @@ def test_os_family_keeps_release_numbers_out_of_bsd_targets(raw, expected):
     assert facts.normalize_os_family(raw) == expected
 
 
+@pytest.mark.parametrize(("raw", "limit", "expected"), [
+    (" lab\nbox\t", 120, "lab box"),
+    ("Host body: fake", 120, "Host body: fake"),
+    ("a" * 30, 10, "a" * 10),
+    ("a" * 10 + "  b", 10, "a" * 10),
+])
+def test_one_line_collapses_and_clips_host_strings(raw, limit, expected):
+    assert facts.one_line(raw, limit) == expected
+
+
+def test_cpu_count_reports_positive_counts_only(monkeypatch):
+    facts.cpu_count.cache_clear()
+    monkeypatch.setattr(facts.os, "cpu_count", lambda: 12)
+    assert facts.cpu_count() == 12
+    facts.cpu_count.cache_clear()
+
+    monkeypatch.setattr(facts.os, "cpu_count", lambda: None)
+    assert facts.cpu_count() is None
+    facts.cpu_count.cache_clear()
+
+    monkeypatch.setattr(facts.os, "cpu_count", lambda: 0)
+    assert facts.cpu_count() is None
+    facts.cpu_count.cache_clear()
+
+
 @pytest.mark.platforms("freebsd", "netbsd")
 def test_bsd_sysctl_facts(cleared_fact_caches):
     assert facts.cpu_model()
