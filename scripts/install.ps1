@@ -697,7 +697,7 @@ function Write-Banner {
     Write-Host "+---------------------------------------------------------+" -ForegroundColor Magenta
     Write-Host "|             * Eva Installer                    |" -ForegroundColor Magenta
     Write-Host "+---------------------------------------------------------+" -ForegroundColor Magenta
-    Write-Host "|  An open source AI agent by Nous Research.              |" -ForegroundColor Magenta
+    Write-Host "|  Eva — self-aware, self-healing host companion.         |" -ForegroundColor Magenta
     Write-Host "+---------------------------------------------------------+" -ForegroundColor Magenta
     Write-Host ""
 }
@@ -1670,6 +1670,9 @@ function Stage-Complete {
         $marker | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $InstallDir ".hermes-bootstrap-complete") -Encoding UTF8
     }
     if ($Channel) { Invoke-InstalledHermes @('update', '--set-channel', $Channel) }
+    # Best-effort VPN tooling; vpn.install_on_setup=false skips it and failure never fails setup.
+    try { Invoke-InstalledHermes @('vpn', 'install', '--from-installer') }
+    catch { Write-Warn "VPN tooling setup skipped; run 'eva vpn install' later" }
     if ($commit) { Write-Ok "Eva install complete (pinned $commit). Run eva" }
 }
 

@@ -161,6 +161,15 @@ eva config set cron.output_retention 100
 | `monitoring.gateway_health_export.resource_attributes.deployment.environment.name` | `"production"` | 部署环境标签。`resource_attributes` 下使用字面键 `deployment.environment.name`。 |
 | `monitoring.gateway_health_export.resource_attributes.service.name` | `"hermes-gateway"` | 服务标签。`resource_attributes` 下使用字面键 `service.name`。 |
 | `telemetry.shared_metrics.endpoint` | `""` | 启用共享指标后使用的目标地址。设置地址不代表同意共享指标。 |
+| `vpn.install_on_setup` | `true` | 在安装过程中尽可能安装 WireGuard 和 Tailscale 工具。 |
+| `vpn.wireguard.enabled` | `false` | 是否在启动时连接已配置的 WireGuard 隧道。 |
+| `vpn.wireguard.interface` | `"wg0"` | WireGuard 接口名称。 |
+| `vpn.wireguard.config` | `""` | WireGuard 配置文件路径；空值使用 `/etc/wireguard/<interface>.conf`。 |
+| `vpn.wireguard.auto_start` | `true` | 启用后自动启动 WireGuard 隧道。 |
+| `vpn.tailscale.enabled` | `false` | 是否自动连接 Tailscale。 |
+| `vpn.tailscale.hostname` | `""` | Tailscale 主机名；空值保留系统主机名。 |
+| `vpn.tailscale.accept_routes` | `false` | 是否接受 Tailscale 子网路由。 |
+| `vpn.tailscale.auto_start` | `true` | 启用后自动启动 Tailscale。 |
 
 ## 指令文件与凭据库
 

@@ -70,7 +70,13 @@ sessions, memories, skills, `SOUL.md` and scheduled jobs.
    Use `eva model` to switch to OpenRouter or local Ollama if needed. Check that
    the gateway service launches Eva before starting it.
 
-The [migration guide](apps/docs/content/en/getting-started/migrate-from-hermes.md) covers named profiles, service changes on Linux and BSD, verification and rollback.
+To automate the backup, checkout swap, installation and service restart with
+rollback on failure, preview then run
+`python3 scripts/replace-hermes-with-eva.py --old-install <old> --hermes-home <home> --source "$PWD" --dry-run`.
+The script preserves user state, writes a private backup archive and service
+snapshots, and restarts only services that were active.
+
+The [migration guide](apps/docs/content/en/getting-started/migrate-from-hermes.md) covers automated replacement flags, named profiles, service changes on Linux and BSD, verification and rollback.
 
 ### Moving an existing host
 
@@ -99,6 +105,11 @@ export PATH="$HOME/.local/bin:$PATH"
 
 For a new profile, run `eva setup` for guided configuration or use [dedicated host setup](#dedicated-host-setup).
 On Windows, run `.\scripts\install.ps1` in PowerShell from this checkout.
+
+The installer also tries to install WireGuard and Tailscale tooling
+(`eva vpn install --from-installer`) as a best-effort final step. Set
+`vpn.install_on_setup: false` in `config.yaml` before installing to opt out, or
+run `eva vpn status` and `eva vpn install` later. See the [VPN guide](apps/docs/content/en/guides/vpn.md).
 
 #### FreeBSD and NetBSD
 

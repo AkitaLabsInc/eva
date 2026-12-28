@@ -161,6 +161,15 @@ The second command changes the number of saved output files per job. Use `eva co
 | `monitoring.gateway_health_export.resource_attributes.deployment.environment.name` | `"production"` | Deployment label. Under `resource_attributes`, use the literal key `deployment.environment.name`. |
 | `monitoring.gateway_health_export.resource_attributes.service.name` | `"hermes-gateway"` | Service label. Under `resource_attributes`, use the literal key `service.name`. |
 | `telemetry.shared_metrics.endpoint` | `""` | Destination for shared metrics **if enabled**. Setting an endpoint is not consent to share metrics. |
+| `vpn.install_on_setup` | `true` | Install WireGuard and Tailscale tooling during setup when possible. |
+| `vpn.wireguard.enabled` | `false` | Whether Eva should bring up the configured WireGuard tunnel at startup. |
+| `vpn.wireguard.interface` | `"wg0"` | WireGuard interface name. |
+| `vpn.wireguard.config` | `""` | WireGuard config path; empty uses `/etc/wireguard/<interface>.conf`. |
+| `vpn.wireguard.auto_start` | `true` | Bring the WireGuard tunnel up automatically when enabled. |
+| `vpn.tailscale.enabled` | `false` | Whether Eva should connect Tailscale automatically. |
+| `vpn.tailscale.hostname` | `""` | Tailscale hostname; empty keeps the system hostname. |
+| `vpn.tailscale.accept_routes` | `false` | Accept Tailscale subnet routes. |
+| `vpn.tailscale.auto_start` | `true` | Bring Tailscale up automatically when enabled. |
 
 ## Instruction files and vaults
 

@@ -63,6 +63,7 @@ class CliHandlers:
     cmd_uninstall: Callable
     cmd_update: Callable
     cmd_verify: Callable
+    cmd_vpn: Callable
     cmd_webapp: Callable
     cmd_webhook: Callable
     cmd_whatsapp: Callable
@@ -206,6 +207,12 @@ def _reg_diagnose(sp, _p, _h: CliHandlers) -> None:
     from hermes_cli.subcommands.diagnose import build_diagnose_parser, cmd_diagnose_lazy
 
     build_diagnose_parser(sp, cmd_diagnose=cmd_diagnose_lazy)
+
+
+def _reg_vpn(sp, _p, h: CliHandlers) -> None:
+    from hermes_cli.subcommands.vpn import build_vpn_parser
+
+    build_vpn_parser(sp, cmd_vpn=h.cmd_vpn)
 
 
 def _reg_status(sp, _p, h: CliHandlers) -> None:
@@ -531,6 +538,7 @@ SUBCOMMAND_ENTRIES: tuple[SubcommandEntry, ...] = (
     SubcommandEntry(("status",), _reg_status),
     SubcommandEntry(("host",), _reg_host),
     SubcommandEntry(("diagnose",), _reg_diagnose),
+    SubcommandEntry(("vpn",), _reg_vpn),
     SubcommandEntry(("pause", "resume"), _reg_pause),
     SubcommandEntry(("cron",), _reg_cron),
     SubcommandEntry(("webhook",), _reg_webhook),

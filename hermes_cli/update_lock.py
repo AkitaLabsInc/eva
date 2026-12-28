@@ -1598,6 +1598,15 @@ class UpdateLock:
         self._checkout = True
         return True
 
+    def switch_checkout(self, install_root: Path | str) -> bool:
+        """Move checkout custody to ``install_root`` under the same marker.
+
+        After an atomic swap replaces a checkout at the same path, the old lock file moved
+        with the quarantined tree; the new checkout needs its own lock before children mutate
+        it. On refusal ``holder`` is set and the previous checkout lock is gone."""
+        self._drop_checkout()
+        return self.acquire_checkout(install_root)
+
     def _claim_marker(self) -> bool:
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)

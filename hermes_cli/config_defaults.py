@@ -2624,6 +2624,24 @@ DEFAULT_CONFIG: dict[str, Any] = {
         # Extra ports detection probes for an external llama-server (besides 8080).
         "detect_ports": [],
     },
+    # VPN links Eva can provision and steward for this host (WireGuard and Tailscale).
+    "vpn": {
+        # Install WireGuard and Tailscale tooling during setup when an installer or package
+        # manager is available. Individual tunnels stay off until enabled below or via `eva vpn`.
+        "install_on_setup": True,
+        "wireguard": {
+            "enabled": False,
+            "interface": "wg0",
+            "config": "",
+            "auto_start": True,
+        },
+        "tailscale": {
+            "enabled": False,
+            "hostname": "",
+            "accept_routes": False,
+            "auto_start": True,
+        },
+    },
     "_config_version": 61,  # Config schema version - bump this when adding new required fields
 }
 

@@ -205,7 +205,7 @@ print_banner() {
     printf '%s\n' "┌─────────────────────────────────────────────────────────┐"
     printf '%s\n' "│             ☤ Eva Installer                    │"
     printf '%s\n' "├─────────────────────────────────────────────────────────┤"
-    printf '%s\n' "│  An open source AI agent by Nous Research.              │"
+    printf '%s\n' "│  Eva — self-aware, self-healing host companion.         │"
     printf '%s\n' "└─────────────────────────────────────────────────────────┘"
     printf '%s\n' "$C_NC"
 }
@@ -1332,6 +1332,13 @@ stage_complete() {
     if [ -n "$CHANNEL" ]; then
         "$INSTALL_DIR/.hermes/bin/hermes" update --set-channel "$CHANNEL" \
             || fail "could not save the $CHANNEL update channel" other
+    fi
+    # Best-effort VPN tooling so WireGuard/Tailscale are ready when the operator opts in.
+    # vpn.install_on_setup=false in config.yaml skips this; failure never fails the install.
+    if [ -x "$INSTALL_DIR/.hermes/bin/hermes" ]; then
+        log "Installing VPN tooling (WireGuard, Tailscale) in the background of setup"
+        "$INSTALL_DIR/.hermes/bin/hermes" vpn install --from-installer \
+            || log "VPN tooling setup skipped; run 'eva vpn install' later"
     fi
     log_success "Eva installation complete. Run eva"
 }
