@@ -228,7 +228,9 @@ def _stdlib_create_time(pid: int) -> float | None:
         if sys.platform == "win32":
             ticks = _windows_create_filetime(pid)
             return None if ticks is None else (ticks - _FILETIME_UNIX_EPOCH) / 1e7
-        if os.path.isdir("/proc"):
+        # NetBSD/FreeBSD mount procfs too, but their /proc/<pid>/stat is not the Linux layout
+        # (field 22 is not clock ticks since boot), so only Linux/Android may use this branch.
+        if (sys.platform.startswith("linux") or sys.platform == "android") and os.path.isdir("/proc"):
             with open(f"/proc/{pid}/stat", "rb") as fh:
                 stat = fh.read()
             start_ticks = int(stat[stat.rindex(b")") + 2:].split()[19])
