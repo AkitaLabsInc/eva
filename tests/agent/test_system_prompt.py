@@ -40,6 +40,25 @@ def _make_agent(**overrides):
     return SimpleNamespace(**base)
 
 
+def test_seeded_identity_and_fallback_match_without_overriding_a_custom_soul(tmp_path, monkeypatch):
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    seeded = build_system_prompt_parts(_make_agent())
+    soul_path = tmp_path / "SOUL.md"
+    identity = soul_path.read_text(encoding="utf-8")
+    assert "Your name is Eva" in identity
+    assert seeded["stable"].startswith(identity)
+    assert "".join(seeded.values()).count(identity) == 1
+
+    fallback = build_system_prompt_parts(_make_agent(skip_context_files=True))
+    assert fallback["stable"].startswith(identity)
+
+    soul_path.write_text("Your name is Juniper.", encoding="utf-8")
+    custom = build_system_prompt_parts(_make_agent())
+    assert custom["stable"].startswith("Your name is Juniper.")
+    assert identity not in "".join(custom.values())
+
+
 def _captured_context_cwd(agent):
     """The cwd build_system_prompt_parts hands to build_context_files_prompt."""
     captured = {}

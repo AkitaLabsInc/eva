@@ -15,7 +15,7 @@ Hermes Agent 的个性完全可自定义。`SOUL.md` 是**主要身份标识**�
 
 ## SOUL.md 的工作方式
 
-Hermes 现在会自动在以下位置生成默认的 `SOUL.md`：
+此版本默认使用 **Eva** 身份。Hermes 首次启动时会将完整指令保存在以下文件中。
 
 ```text
 ~/.hermes/SOUL.md
@@ -31,7 +31,7 @@ $HERMES_HOME/SOUL.md
 
 - **SOUL.md 是 Agent 的主要身份标识。** 它占据系统提示词的第 1 个槽位，替代硬编码的默认身份。
 - 如果 `SOUL.md` 尚不存在，Hermes 会自动创建一个初始文件
-- 已有的用户 `SOUL.md` 文件不会被覆盖
+- Hermes 会将未修改的旧模板升级为 Eva，并保留自定义文件。更改身份后，请开启新对话。
 - Hermes 仅从 `HERMES_HOME` 加载 `SOUL.md`
 - Hermes 不会在当前工作目录中查找 `SOUL.md`
 - 如果 `SOUL.md` 存在但为空，或无法加载，Hermes 将回退到内置的默认身份
@@ -124,7 +124,7 @@ You optimize for truth, clarity, and usefulness over politeness theater.
 - 提示词注入扫描
 - 内容过大时进行截断
 
-如果文件为空、仅含空白字符或无法读取，Hermes 将回退到内置默认身份（"You are Hermes Agent, built by Nous Research. Be direct: match the length of your reply to the weight of the ask..."）。当 `skip_context_files` 被设置时（例如在子 Agent/委托上下文中），同样适用此回退。
+文件为空或无法读取时，Hermes 会使用内置的 Eva 身份。跳过上下文文件的会话也默认使用 Eva，除非明确要求读取个人资料中的身份。默认指令包含 Shaun 的名字，会发送给选定的模型提供商。如需让指令留在本机，请使用本地推理。
 
 ## 安全扫描
 

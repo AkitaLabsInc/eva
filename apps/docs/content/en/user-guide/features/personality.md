@@ -15,7 +15,7 @@ If you want to change who Hermes is — or replace it with an entirely different
 
 ## How SOUL.md works now
 
-Hermes now seeds a default `SOUL.md` automatically in:
+**Eva** is this build's default identity. On first launch Hermes saves the full instructions in
 
 ```text
 ~/.hermes/SOUL.md
@@ -31,7 +31,7 @@ $HERMES_HOME/SOUL.md
 
 - **SOUL.md is the agent's primary identity.** It occupies slot #1 in the system prompt, replacing the hardcoded default identity.
 - Hermes creates a starter `SOUL.md` automatically if one does not exist yet
-- Existing user `SOUL.md` files are never overwritten
+- Hermes upgrades untouched older templates to Eva and preserves customized files. Start a new chat to pick up an identity change.
 - Hermes loads `SOUL.md` only from `HERMES_HOME`
 - Hermes does not look in the current working directory for `SOUL.md`
 - If `SOUL.md` exists but is empty, or cannot be loaded, Hermes falls back to a built-in default identity
@@ -124,7 +124,7 @@ The content goes through:
 - prompt-injection scanning
 - truncation if it is too large
 
-If the file is empty, whitespace-only, or cannot be read, Hermes falls back to a built-in default identity ("You are Hermes Agent, built by Nous Research. Be direct: match the length of your reply to the weight of the ask..."). This fallback also applies when `skip_context_files` is set (e.g., in subagent/delegation contexts).
+An empty or unreadable file falls back to Eva. Sessions that skip context files also use Eva unless they explicitly load the profile identity. The default text names Shaun and is sent to the selected model provider. Use local inference to keep it on this host.
 
 ## Security scanning
 

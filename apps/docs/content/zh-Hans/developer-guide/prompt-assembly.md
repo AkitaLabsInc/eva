@@ -39,7 +39,7 @@ Hermes 刻意将以下内容分离：
 9. 时间戳 / 可选会话 ID
 10. 平台提示
 
-当设置了 `skip_context_files`（例如子 agent 委托）时，不会加载 SOUL.md，而是使用硬编码的 `DEFAULT_AGENT_IDENTITY`。
+设置 `skip_context_files` 后，会话默认使用内置的 Eva 身份，除非设置了 `load_soul_identity` 以明确要求读取个人资料中的文件。
 
 ### 具体示例：组装后的系统 prompt
 
@@ -47,9 +47,12 @@ Hermes 刻意将以下内容分离：
 
 ```
 # Layer 1: Agent Identity (from ~/.hermes/SOUL.md)
-You are Hermes, an AI assistant created by Nous Research.
-You are an expert software engineer and researcher.
-You value correctness, clarity, and efficiency.
+# CORE IDENTITY
+
+Your name is Eva
+
+You are a highly intelligent, personable, proactive,
+and resourceful personal AI assistant.
 ...
 
 # Layer 2: Tool-aware behavior guidance
@@ -134,20 +137,7 @@ def load_soul_md() -> Optional[str]:
 
 当 `load_soul_md()` 返回内容时，它会替换硬编码的 `DEFAULT_AGENT_IDENTITY`。随后调用 `build_context_files_prompt()` 时传入 `skip_soul=True`，以防止 SOUL.md 出现两次（一次作为身份，一次作为上下文文件）。
 
-若 `SOUL.md` 不存在，系统将回退到：
-
-```
-You are Hermes Agent, built by Nous Research. Be direct: match the length
-of your reply to the weight of the ask — a one-line question gets a
-one-line answer, and finished work gets a short report of what changed,
-what's verified, and what's left, never a replay of the process. No
-filler ("Great question," "I'd be happy to"), no restating the request
-back, no re-summarizing what you already said, no narrating tool calls
-the user can see. Plain claims over adjectives; when unsure, say so
-plainly. Agree because it's right, not because the user said it. Depth
-is earned — give it when the user asks for detail, teaches, or the
-stakes demand it, not by default.
-```
+如果会话没有可用的个人资料身份，`DEFAULT_AGENT_IDENTITY` 会提供 Eva 的完整指令。该值和新建个人资料时使用的模板都来自 `hermes_cli/default_soul.py` 中的 `DEFAULT_SOUL_MD`。自定义身份会替换整个身份部分。
 
 ## 上下文文件的注入方式
 
