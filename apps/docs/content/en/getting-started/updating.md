@@ -8,6 +8,9 @@ description: "How to update Eva to the latest version or uninstall it"
 
 ## Updating
 
+Switching from Hermes? [Install Eva alongside Hermes and keep your data](./migrate-from-hermes.md).
+The update commands below apply once you have an Eva installation.
+
 Choose the update method for the installation that is running:
 
 | Installation | Update method |

@@ -23,6 +23,8 @@ Eva 可以在主机上执行命令、管理文件、安排定时任务。终端�
 
 ## 安装
 
+**已经在用 Hermes？** 安装 Eva 前，先停止网关，再运行 `hermes -p default backup -o "$HOME/before-eva.zip"` 创建完整备份。在同一台机器上可继续使用 `~/.hermes` 或 `HERMES_HOME` 指定的数据目录。迁移到其他机器或虚拟机时，请参阅[从 Hermes 迁移到 Eva](apps/docs/content/en/getting-started/migrate-from-hermes.md)。
+
 FreeBSD 和 NetBSD 用户请先阅读 [BSD 原生安装指南](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)，了解系统依赖、`rc.d` 开机启动和可移植界面的构建方法。
 
 在 Linux、macOS 或 WSL2 上安装 Git、Bash 和 curl，然后在仓库根目录运行以下命令。安装过程会保留当前分支。
@@ -50,6 +52,6 @@ eva doctor
 
 在专用主机上启用开机启动前，请先[配置服务账户](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host)。Eva 继承该账户的权限。以 root 身份运行时，它能修改整个系统。
 
-升级后可继续使用 `~/.hermes` 中的配置、`HERMES_HOME` 环境变量和旧命令 `hermes`、`hermes-acp`。
+现有脚本可以继续使用 `hermes` 和 `hermes-acp` 命令。
 
 [中文文档](apps/docs/content/zh-Hans/index.mdx) · [命令参考](apps/docs/content/en/reference/cli-commands.md) · [MIT 许可证](LICENSE)

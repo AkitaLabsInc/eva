@@ -3,6 +3,7 @@
   "pages": [
     "quickstart",
     "installation",
+    "migrate-from-hermes",
     "platform-support",
     "termux",
     "nix-setup",

@@ -7,6 +7,9 @@ description: "Install Eva from source, configure a host and set up the gateway, 
 
 # Installation
 
+If you already run Hermes, [back up your profiles before installing Eva](./migrate-from-hermes.md).
+The guide covers both keeping the current data directory and moving to another machine.
+
 Use the [Eva repository](https://github.com/sh4un-dot-com/hermes-agent) as the
 source for all components. On BSD, start with the [native package requirements](#freebsd-and-netbsd).
 See [dedicated host setup](#dedicated-host-profile) for unattended operation.

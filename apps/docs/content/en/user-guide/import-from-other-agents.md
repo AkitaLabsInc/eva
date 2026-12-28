@@ -6,6 +6,9 @@ description: "One-command import of an OpenClaw (~/.openclaw), Claude Code (~/.c
 
 # Import from Other Agents
 
+**Coming from Hermes?** [Migrate from Hermes to Eva](../getting-started/migrate-from-hermes.md)
+by reusing your data directory or restoring a full backup. You can skip the importer plugin.
+
 `eva import-agent` imports your existing **OpenClaw**, **Claude Code**, **OpenAI Codex CLI**, **Cursor**, **Grok Bot** or **OpenBot** setup into Eva with one command. You always see a per-item plan before anything is written, and `--dry-run` never touches disk.
 
 The command comes from the official **`agent-importers` plugin** from the [plugin catalog](./features/plugins.md), maintained by Nous Research in [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/agent-importers).

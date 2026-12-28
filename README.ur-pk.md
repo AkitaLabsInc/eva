@@ -23,6 +23,8 @@ Eva آپ کے کمپیوٹر پر کمانڈ چلاتی ہے، فائلیں سن
 
 ## تنصیب
 
+**کیا آپ پہلے سے Hermes استعمال کر رہے ہیں؟** Eva نصب کرنے سے پہلے گیٹ وے بند کریں اور `hermes -p default backup -o "$HOME/before-eva.zip"` سے مکمل بیک اپ بنائیں۔ اسی کمپیوٹر پر `~/.hermes` یا `HERMES_HOME` میں درج ڈائریکٹری استعمال کریں۔ دوسرے کمپیوٹر یا ورچوئل مشین پر منتقل ہونے کے لیے [Hermes سے Eva پر منتقلی کی رہنمائی](apps/docs/content/en/getting-started/migrate-from-hermes.md) دیکھیں۔
+
 FreeBSD اور NetBSD کے لیے [تنصیب کی ہدایات](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd) دیکھیں۔ ان میں ضروری پیکیج، `rc.d` کے ذریعے خودکار آغاز اور پورٹیبل انٹرفیس بنانے کا طریقہ شامل ہے۔
 
 Linux، macOS یا WSL2 پر Git، Bash اور curl نصب کریں۔ موجودہ برانچ برقرار رکھنے کے لیے ریپوزٹری کے مرکزی فولڈر سے یہ کمانڈ چلائیں۔
@@ -50,6 +52,6 @@ eva doctor
 
 خودکار آغاز فعال کرنے سے پہلے [سروس اکاؤنٹ کی ترتیب](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host) پڑھیں۔ Eva کو اس اکاؤنٹ کے اختیارات ملتے ہیں۔ اگر اکاؤنٹ root ہو تو وہ پورا نظام بدل سکتی ہے۔
 
-پہلے سے نصب نظام میں `~/.hermes` کے پروفائل، `HERMES_HOME` اور پرانی کمانڈ `hermes` اور `hermes-acp` بدستور کام کرتی ہیں۔
+موجودہ اسکرپٹس میں `hermes` اور `hermes-acp` کمانڈز بدستور استعمال کی جا سکتی ہیں۔
 
 [دستاویزات](apps/docs/content/en/index.mdx) · [کمانڈ کی فہرست](apps/docs/content/en/reference/cli-commands.md) · [MIT لائسنس](LICENSE)

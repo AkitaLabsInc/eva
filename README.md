@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="apps/docs/content/en/getting-started/installation.md">Installation</a> ·
+  <a href="#migrate-from-hermes-to-eva">Migrate from Hermes</a> ·
   <a href="#dedicated-host-setup">Dedicated host setup</a> ·
   <a href="LICENSE">MIT</a>
 </p>
@@ -43,6 +44,42 @@ Eva can keep a voice conversation going while you watch a remote screen or move 
 - **Scheduled reports keep useful context.** A [chained job](apps/docs/content/en/user-guide/features/cron.md#chaining-jobs-with-context_from) skips an empty reply and looks for an earlier answer.
 - **A stalled installer can recover.** If a pinned `uv` download stalls, the shell installer retries the original download once or uses a configured mirror. It checks the same SHA-256 digest either way.
 
+## Migrate from Hermes to Eva
+
+**On the same machine, keep your existing data directory.** Eva reads the default
+`~/.hermes` directory or your custom `HERMES_HOME`, including named profiles,
+sessions, memories, skills, `SOUL.md` and scheduled jobs.
+
+1. Under the account that runs Hermes, record `hermes -p default config path` and
+   `hermes profile list`. Close the clients and stop the default gateway with
+   `hermes -p default gateway stop` if it is running. Stop any other gateways
+   through their service manager.
+2. Make a full backup with `hermes -p default backup -o "$HOME/before-eva.zip"`.
+   Use a fresh filename outside the data directory. Verify the backup succeeded
+   and keep the ZIP private because it can contain API keys and logins.
+3. Clone Eva into a separate directory and follow [Quick Install](#quick-install)
+   under the same account. Skip first-time setup.
+
+   ```sh
+   git clone --branch main https://github.com/sh4un-dot-com/hermes-agent.git "$HOME/eva-agent"
+   cd "$HOME/eva-agent"
+   ```
+
+4. Run `eva --version`, `eva -p default config path` and `eva profile list`.
+   The configuration path and profile names should match your earlier results.
+   Use `eva model` to switch to OpenRouter or local Ollama if needed. Check that
+   the gateway service launches Eva before starting it.
+
+The [migration guide](apps/docs/content/en/getting-started/migrate-from-hermes.md) covers named profiles, service changes on Linux and BSD, verification and rollback.
+
+### Moving an existing host
+
+On a new machine or VM, install Eva and securely copy the ZIP to the destination
+account. Run `eva -p default import "$HOME/before-eva.zip"` there. **Import
+overwrites matching files.** Check the target before confirming and keep the old
+gateway stopped to avoid duplicate jobs and bot replies. [Review the transfer steps](apps/docs/content/en/getting-started/migrate-from-hermes.md#move-to-a-new-machine-or-vm)
+before importing over an existing setup.
+
 ## Quick Install
 
 ### Eva CLI
@@ -60,7 +97,7 @@ the root of your Eva checkout. They install the current branch in place.
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Run `eva setup` for guided configuration or use [dedicated host setup](#dedicated-host-setup).
+For a new profile, run `eva setup` for guided configuration or use [dedicated host setup](#dedicated-host-setup).
 On Windows, run `.\scripts\install.ps1` in PowerShell from this checkout.
 
 #### FreeBSD and NetBSD
@@ -96,12 +133,10 @@ This configures local execution and automatic command approval for local single 
 
 The CLI, TUI, dashboard and Desktop use **Platinum** by default. It pairs a black background and silver borders with platinum text and baby-blue controls. Use Appearance to switch themes. Saved Plasma Red selections fall back to Platinum.
 
-### Moving an existing host
+### Existing scripts and web access
 
-Existing installations keep their profiles, credentials, conversations and scheduled
-jobs. The `hermes` and `hermes-acp` commands remain available to existing scripts.
-Keep `~/.hermes`, `HERMES_HOME` and existing service names as they are.
-Use `eva model` to change providers or `eva debug share --local` to inspect a report locally.
+The `hermes` and `hermes-acp` commands remain available to existing scripts.
+Keep the existing service names and use `eva debug share --local` to inspect a report locally.
 
 Use `eva webapp password` before enabling Web Access, then restart the gateway. The host stores the password hash locally. Anyone who signs in can use the gateway's operating system privileges. Use the local listener or a trusted network with HTTPS.
 

@@ -23,6 +23,8 @@ El asistente de configuración ofrece primero **OpenRouter** y después **Ollama
 
 ## Instalación
 
+**¿Ya usas Hermes?** Antes de instalar Eva, detén la pasarela y crea una copia completa con `hermes -p default backup -o "$HOME/before-eva.zip"`. En el mismo equipo, conserva `~/.hermes` o tu directorio `HERMES_HOME`. Para trasladar los perfiles a otra máquina o VM, sigue la [guía de migración de Hermes a Eva](apps/docs/content/en/getting-started/migrate-from-hermes.md).
+
 En FreeBSD y NetBSD, sigue la [guía de instalación nativa](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd). Incluye los paquetes necesarios, el arranque con `rc.d` y la interfaz portátil.
 
 En Linux, macOS o WSL2, instala Git, Bash y curl. Desde la raíz de este repositorio, ejecuta los siguientes comandos para conservar la rama actual.
@@ -50,6 +52,6 @@ eva doctor
 
 En un equipo dedicado, [configura la cuenta de servicio](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host) antes de habilitar el arranque automático. Eva hereda los permisos de esa cuenta. Si se ejecuta como root, puede modificar todo el sistema.
 
-Las instalaciones anteriores conservan los perfiles de `~/.hermes`, la variable `HERMES_HOME` y los comandos `hermes` y `hermes-acp`.
+Los scripts existentes pueden seguir usando los comandos `hermes` y `hermes-acp`.
 
 [Documentación](apps/docs/content/en/index.mdx) · [Referencia de comandos](apps/docs/content/en/reference/cli-commands.md) · [Licencia MIT](LICENSE)
