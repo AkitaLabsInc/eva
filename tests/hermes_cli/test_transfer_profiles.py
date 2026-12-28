@@ -1,13 +1,12 @@
-"""Transfer to Hermes Cloud, agents side by side: a computer's profiles packed
-(``hermes_cli.profile_transfer``), carried over the real ``/api/ops/transfer/*`` routes and added
-beside the receiving machine's own agents (``hermes_cli.profile_transfer_receive``), then undone.
+"""Copy Eva profiles between two local homes through the dashboard transfer routes.
 
-Two real Hermes homes in one process: the routes, the pack, the import and the delete all run for
-real; only the spawned ``eva import`` of a replace is recorded, not run.
+Packing, upload, import and undo use real files. Only the separate process for a
+whole-home replacement is stubbed.
 """
 
 import base64
 import json
+import tarfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -67,7 +66,7 @@ def homes(tmp_path, monkeypatch):
     with cron_jobs.use_cron_store(beta):
         cron_jobs.create_job("hi", "every 1h", name="beta-job")
     use(target)
-    (target / "config.yaml").write_text("model:\n  default: cloud\n", encoding="utf-8")
+    (target / "config.yaml").write_text("model:\n  default: local\n", encoding="utf-8")
     _chats(target / "state.db", "tgt-default", 1)
     _chats(profiles.create_profile("alpha", no_alias=True, no_skills=True) / "state.db", "tgt-alpha", 1)
     return SimpleNamespace(source=source, target=target, use=use)
@@ -85,6 +84,12 @@ def http(homes, monkeypatch):
     return TestClient(app)
 
 
+def _pack(http, names: list[str]) -> dict:
+    packed = http.post("/api/ops/transfer/pack", json={"profiles": names})
+    assert packed.status_code == 200, packed.text
+    return packed.json()
+
+
 def _upload(http, archive: Path) -> tuple[int, str]:
     data = archive.read_bytes()
     sent = http.post("/api/ops/transfer/chunk",
@@ -100,12 +105,19 @@ def _send(http, homes, wanted: list[tuple[str, str]], key: str = "k1") -> dict:
     archive = homes.source / "backups" / "pack.tar"
     pack_profiles([root for root, _ in wanted], archive)
     homes.use(homes.target)
+    return _wait_for_copy(http, _start_copy(http, archive, wanted, key))
+
+
+def _start_copy(http, archive: Path, wanted: list[tuple[str, str]], key: str) -> str:
     size, upload_id = _upload(http, archive)
     started = http.post("/api/ops/transfer/profiles", json={
         "size": size, "upload_id": upload_id, "request_key": key,
         "profiles": [{"archive_root": root, "name": name} for root, name in wanted]})
     assert started.status_code == 200, started.text
-    action_id = started.json()["action_id"]
+    return started.json()["action_id"]
+
+
+def _wait_for_copy(http, action_id: str) -> dict:
     status = wait_until(lambda: (now := http.get("/api/ops/transfer/profiles/status",
                                                 params={"action_id": action_id}).json())["running"] is False and now,
                         timeout=60, what="the transfer run")
@@ -187,41 +199,37 @@ def test_a_retried_request_answers_with_the_run_it_started_and_a_replace_waits_f
     assert refused.status_code == 409 and refused.json()["detail"]["code"] == "import_running"
 
 
-def test_an_older_cloud_agent_is_refused_never_replaced(homes):
-    from hermes_cli.cloud_agents import transfer, transfer_profiles
-    with pytest.raises(transfer.TransferError, match="needs an Eva update to receive agents side by side"):
-        transfer_profiles.check_receivable({"import_keep_host": 1, "import_operations": 1}, "Old")
+def test_a_missing_profile_selection_never_falls_back_to_replacing_the_home(http, homes):
+    original = (homes.target / "config.yaml").read_bytes()
+    homes.use(homes.source)
+    archive = Path(_pack(http, ["alpha", "beta"])["archive"])
+    homes.use(homes.target)
+    size, upload_id = _upload(http, archive)
+    refused = http.post("/api/ops/transfer/profiles", json={
+        "size": size, "upload_id": upload_id, "request_key": "no-selection"})
+
+    assert refused.status_code == 400 and "profiles" in refused.json()["detail"]
+    assert (homes.target / "config.yaml").read_bytes() == original
 
 
-def test_a_collision_is_renamed_with_a_suggestion_and_yes_refuses_it_unnamed(homes):
-    from hermes_cli.cloud_agents import cli_profiles, transfer, transfer_profiles
-    from hermes_cli.profile_transfer import LocalProfile
-    local = [LocalProfile("default", "Work Laptop"), LocalProfile("alpha", ""), LocalProfile("beta", "")]
-    taken = ["default", "alpha"]
-    choices = transfer_profiles.plan(local, taken, host="box")
-    assert [c.name for c in choices] == ["work-laptop", "alpha-box", "beta"]
-    assert transfer_profiles.name_problem(transfer_profiles.Choice(local[1], "alpha"), choices, taken).startswith(
-        "The cloud machine already has an agent called alpha")
+def test_name_suggestions_respect_the_receivers_profiles_and_earlier_choices(http):
+    from hermes_cli.profile_transfer import LocalProfile, suggest_name
 
-    asked = iter(["", "mine"])
-    settled = cli_profiles.settle_names(choices, taken, {"default", "alpha"}, ask=True, prompt=lambda _q: next(asked))
-    assert [c.name for c in settled] == ["work-laptop", "mine", "beta"]
-    with pytest.raises(transfer.TransferError, match="--only alpha=<new name>"):
-        cli_profiles.settle_names([transfer_profiles.Choice(local[1], "alpha")], taken, set(), ask=False)
+    taken = http.get("/api/ops/transfer/profiles").json()["names"]
+    assert suggest_name(LocalProfile("default", "Work Laptop"), taken, "box") == "work-laptop"
+    assert suggest_name(LocalProfile("alpha", ""), taken, "box") == "alpha-box"
+    assert suggest_name(LocalProfile("alpha", ""), [*taken, "Alpha-Box"], "box") == "alpha-box-2"
+    assert suggest_name(LocalProfile("beta", ""), taken, "box") == "beta"
 
 
-def test_only_picks_agents_and_is_not_taken_by_the_global_profile_flag():
-    """``-p/--profile`` is Hermes' own profile switch, scanned before argparse: the selector is ``--only``."""
-    import argparse
-
-    from hermes_cli._parser import scan_profile_flag
-    from hermes_cli.subcommands.cloud import build_cloud_parser
-    argv = ["cloud", "transfer", "--agent", "x", "--only", "work=w", "--only", "beta", "--replace"]
-    parser = argparse.ArgumentParser()
-    build_cloud_parser(parser.add_subparsers())
-
-    assert scan_profile_flag(argv)[0] is None
-    assert parser.parse_args(argv).only == ["work=w", "beta"]
+def test_pack_includes_only_the_selected_profiles_once_in_request_order(http, homes):
+    homes.use(homes.source)
+    packed = _pack(http, ["beta", "alpha", "beta"])
+    assert [p["name"] for p in packed["profiles"]] == ["beta", "alpha"]
+    with tarfile.open(packed["archive"]) as bundle:
+        assert sorted(bundle.getnames()) == ["alpha.tar.gz", "beta.tar.gz", "manifest.json"]
+        manifest = json.load(bundle.extractfile("manifest.json"))
+        assert [p["root"] for p in manifest["profiles"]] == ["beta", "alpha"]
 
 
 def test_undo_never_removes_a_copy_made_under_the_transferred_name(http, homes):
@@ -274,7 +282,7 @@ def test_publishing_never_replaces_an_empty_directory_made_after_the_name_check(
 
 
 def test_the_sign_ins_to_redo_never_list_nous(homes):
-    """The cloud agent keeps its own Nous Portal sign-in: only other providers are listed to redo there."""
+    """The retired provider in an older profile must never appear in sign-in reminders."""
     from hermes_cli.profile_transfer import local_profiles
     homes.use(homes.source)
     assert {p.name: p.sign_ins for p in local_profiles()}["default"] == ("openai-codex",)
@@ -413,36 +421,19 @@ def test_the_pack_holding_api_keys_is_owner_only(homes):
     assert stat.S_IMODE(archive.stat().st_mode) == 0o600
 
 
-def test_a_lost_start_reply_keeps_the_run_id_so_undo_is_offered(homes, monkeypatch):
-    """The client mints the request key, so it knows the run id the cloud machine gives that copy
-    even when no reply to the start ever arrives; the report still prints its Undo."""
-    import contextvars
+def test_a_lost_start_reply_still_allows_status_and_undo_by_request_key(http, homes):
+    from hermes_cli.profile_transfer import run_id_for
 
-    from hermes_cli.cloud_agents import transfer, transfer_profiles
-    from hermes_cli.profile_transfer import LocalProfile
-    from hermes_cli.web_routers.import_ops import _action_id
-    sent: list[dict] = []
+    homes.use(homes.source)
+    archive = _pack(http, ["beta"])["archive"]
+    homes.use(homes.target)
+    _start_copy(http, Path(archive), [("beta", "beta-copy")], "lost-reply")
 
-    class Dashboard:
-        def call(self, method, path, **kwargs):
-            sent.append(kwargs.get("json") or {})
-            raise transfer.TransferError("The cloud machine did not answer.")
-
-    monkeypatch.setattr(transfer_profiles, "wait_reachable", lambda *a, **k: {"profile_import": 1})
-    monkeypatch.setattr(transfer_profiles, "copy_archive", lambda *a, **k: (3, "u" * 24))
-    archive = homes.source / "pack.tar"
-    def pack(names, progress):
-        archive.write_bytes(b"abc")
-        return archive
-
-    monkeypatch.setattr(transfer_profiles, "pack", pack)
-    choice = transfer_profiles.Choice(LocalProfile("beta", ""), "beta")
-
-    result = transfer_profiles.transfer(Dashboard(), "Cloud", [choice], lambda _l: None, lambda _f: None,
-                                        source=contextvars.copy_context(), sleep=lambda _s: None)
-
-    key = sent[-1]["request_key"]
-    assert result.action_id == _action_id("default", key) and result.error
+    action_id = run_id_for("lost-reply")
+    assert _wait_for_copy(http, action_id)["exit_code"] == 0
+    undone = http.post("/api/ops/transfer/profiles/undo", json={"action_id": action_id})
+    assert undone.json()["removed"] == ["beta-copy"]
+    assert not (homes.target / "profiles" / "beta-copy").exists()
 
 
 def test_a_copys_undo_record_outlives_later_imports(homes):
@@ -465,52 +456,44 @@ def test_a_copys_undo_record_outlives_later_imports(homes):
     assert import_record.find(home, "undone-copy") is None
 
 
-def test_the_sign_ins_follow_the_name_the_machine_published(homes):
-    from hermes_cli.cloud_agents import transfer_profiles
-    from hermes_cli.profile_transfer import LocalProfile
-    choice = transfer_profiles.Choice(LocalProfile("default", "", ("openai-codex",)), "Work")
-
-    result = transfer_profiles._result("run", {"result": {"created": [{"name": "work"}]}}, [choice])
-
-    assert result.sign_ins == {"work": ("openai-codex",)}
-
-
-def test_two_packs_made_in_the_same_second_never_share_a_file(homes, monkeypatch):
-    from hermes_cli.cloud_agents import transfer_profiles
-    from hermes_cli import profile_transfer
+def test_sign_in_reminders_can_be_matched_to_the_published_name(http, homes):
     homes.use(homes.source)
-    from datetime import datetime as real_datetime
+    pack = _pack(http, ["default"])
+    homes.use(homes.target)
+    action_id = _start_copy(http, Path(pack["archive"]), [("default", "Work")], "renamed")
+    created, = _wait_for_copy(http, action_id)["result"]["created"]
 
-    class Frozen(real_datetime):
-        @classmethod
-        def now(cls, tz=None):
-            return real_datetime(2026, 12, 18, 12, 0, 0)
+    assert created["root"] == pack["profiles"][0]["name"] == "default"
+    assert pack["profiles"][0]["sign_ins"] == ["openai-codex"]
+    assert created["name"] == "work"
+    assert not (homes.target / "profiles" / created["name"] / "auth.json").exists()
 
-    monkeypatch.setattr(transfer_profiles, "datetime", Frozen)
-    monkeypatch.setattr(profile_transfer, "pack_profiles", lambda names, out: out.write_bytes(b"x"))
 
-    first, second = (transfer_profiles.pack(["beta"], lambda _l: None) for _ in range(2))
+def test_two_packs_made_in_the_same_second_can_be_discarded_independently(http, homes, monkeypatch):
+    from hermes_cli.web_routers import transfer
 
+    homes.use(homes.source)
+    clock = SimpleNamespace(strftime=lambda fmt: "20261218-120000", time=transfer.time.time)
+    monkeypatch.setattr(transfer, "time", clock)
+    first, second = [Path(_pack(http, [name])["archive"]) for name in ("alpha", "beta")]
     assert first != second
+    before = second.read_bytes()
+    discarded = http.post("/api/ops/transfer/pack/discard", json={"archive": str(first)})
+    assert discarded.status_code == 200 and not first.exists()
+    assert second.read_bytes() == before
 
 
-def test_a_refused_name_never_becomes_the_prompts_default(homes, capsys):
-    """After a taken name is refused, the prompt still offers the free suggestion, not the refused name."""
-    from hermes_cli.cloud_agents import cli_profiles, transfer_profiles
-    from hermes_cli.profile_transfer import LocalProfile
-    taken = ["default", "alpha"]
-    choices = transfer_profiles.plan([LocalProfile("alpha", "")], taken, host="box")
-    asked: list[str] = []
-    answers = iter(["alpha", ""])
-
-    def prompt(question: str) -> str:
-        asked.append(question)
-        return next(answers)
-
-    settled = cli_profiles.settle_names(choices, taken, {"alpha"}, ask=True, prompt=prompt)
-
-    assert asked == ["  New name for alpha [alpha-box]: "] * 2
-    assert [c.name for c in settled] == ["alpha-box"]
+def test_reserved_and_duplicate_destinations_are_refused_before_copying(http, homes):
+    homes.use(homes.source)
+    archive = Path(_pack(http, ["alpha", "beta"])["archive"])
+    homes.use(homes.target)
+    size, upload_id = _upload(http, archive)
+    for name in ("default", "work"):
+        refused = http.post("/api/ops/transfer/profiles", json={
+            "size": size, "upload_id": upload_id, "request_key": name,
+            "profiles": [{"archive_root": "alpha", "name": "Work"}, {"archive_root": "beta", "name": name}]})
+        assert refused.status_code == 400 and name in refused.json()["detail"]
+    assert not (homes.target / "profiles" / "work").exists()
 
 
 def test_a_busy_import_record_refuses_a_direct_cli_import(homes, monkeypatch):
@@ -551,11 +534,8 @@ def test_a_replayed_start_deletes_its_redundant_upload(http, homes):
     assert not upload.exists()
 
 
-def test_the_pack_leaves_out_the_names_the_cloud_provisions_itself(homes):
-    """The sender drops the host-owned ``.env`` names (the Nous sign-in key, Hermes' own switches) by
-    the receiver's own rule, so they never leave this computer."""
-    import tarfile
-
+def test_the_pack_leaves_out_host_owned_settings(homes):
+    """The sender omits host-owned ``.env`` entries before the archive leaves this machine."""
     from hermes_cli.profile_transfer import pack_profiles
     homes.use(homes.source)
     archive = homes.source / "backups" / "pack.tar"
@@ -629,8 +609,6 @@ def test_a_replay_resending_the_runs_own_upload_never_deletes_it(http, homes, mo
 def test_a_utf16_env_is_packed_by_the_loader_s_own_decoding(homes):
     """A UTF-16 ``.env`` (Notepad "Unicode"), which Hermes loads fine, packs instead of aborting the
     transfer, with its keys kept and the host-owned names left out."""
-    import tarfile
-
     from hermes_cli.profile_transfer import pack_profiles
     homes.use(homes.source)
     (homes.source / ".env").write_bytes("OPENROUTER_API_KEY=sk-or-utf16\nNOUS_API_KEY=host\n".encode("utf-16"))
@@ -681,7 +659,7 @@ def test_an_image_a_copied_chat_points_at_opens_at_its_new_path(http, homes):
 @pytest.mark.platforms("posix")
 def test_a_copied_default_agents_chats_resume_there_under_its_new_name(http, homes, tmp_path):
     """Everything the store says about the agent's old home and name moves with it, to the home as
-    the cloud machine resolves it (here behind a symlink): the messaging chats' key namespace
+    the receiving machine resolves it (here behind a symlink): the messaging chats' key namespace
     (``agent:main:`` for the default agent, ``agent:main~:`` for one named ``main``), the frozen
     config credentials a local chat runs on, and the image path in the copy the model replays. A
     route the multiplexed source store keeps for its own ``main`` agent is that agent's, not a clash."""
@@ -710,14 +688,14 @@ def test_a_copied_default_agents_chats_resume_there_under_its_new_name(http, hom
                                                routing_scope="/root/sessions")
     finally:
         store.close()
-    cloud_profiles = homes.target / "profiles"
-    cloud_profiles.mkdir(exist_ok=True)
-    cloud_profiles.rename(tmp_path / "cloud-profiles")
-    cloud_profiles.symlink_to(tmp_path / "cloud-profiles", target_is_directory=True)
+    target_profiles = homes.target / "profiles"
+    target_profiles.mkdir(exist_ok=True)
+    target_profiles.rename(tmp_path / "target-profiles")
+    target_profiles.symlink_to(tmp_path / "target-profiles", target_is_directory=True)
 
     assert _send(http, homes, [("default", "main")])["result"]["failed"] == []
 
-    new_home = tmp_path / "cloud-profiles" / "main"
+    new_home = tmp_path / "target-profiles" / "main"
     con = sqlite3.connect(f"file:{new_home / 'state.db'}?mode=ro", uri=True)
     key = con.execute("select session_key from sessions where id='tg'").fetchone()[0]
     routes = sorted(row[0] for row in con.execute("select session_key from gateway_routing"))
@@ -789,24 +767,17 @@ def test_every_store_and_file_arrives_as_the_user_has_it(http, homes):
         assert got == want, name
 
 
-def test_the_cli_offers_distinct_names_undoes_nothing_unknown_and_refuses_without_a_terminal():
-    from hermes_cli.cloud_agents import cli_profiles, transfer, transfer_profiles
-    from hermes_cli.profile_transfer import LocalProfile
-    work_default, work = LocalProfile("default", "Work"), LocalProfile("work", "")
-    names = [c.name for c in transfer_profiles.plan([work_default, work], ["default"], host="box")]
-    assert len(set(names)) == 2 and "work" in names
-
-    class Gone:
-        def call(self, *args, **kwargs):
-            raise transfer._HttpError(404, {"code": "unknown_action", "message": "no record"})
-    assert transfer_profiles.undo(Gone(), "never-arrived") == {"ok": True, "removed": [], "failed": []}
-
-    clash = transfer_profiles.Choice(work, "work")
-    with pytest.raises(transfer.TransferError, match="--only work="):
-        cli_profiles.settle_names([clash], ["work"], {"work"}, ask=False)
+def test_undo_of_an_unknown_action_preserves_other_transfers(http, homes):
+    done = _send(http, homes, [("beta", "new-beta")])
+    assert done["exit_code"] == 0
+    refused = http.post("/api/ops/transfer/profiles/undo", json={"action_id": "0" * 32})
+    assert refused.status_code == 404 and refused.json()["detail"]["code"] == "unknown_action"
+    assert (homes.target / "profiles" / "new-beta").is_dir()
+    undone = http.post("/api/ops/transfer/profiles/undo", json={"action_id": done["action_id"]})
+    assert undone.json()["removed"] == ["new-beta"]
 
 
-def test_a_windows_computers_media_paths_land_whole_on_the_cloud(tmp_path):
+def test_a_windows_computers_media_paths_land_whole_on_the_receiver(tmp_path):
     """Paths from a Windows home are moved file by file, so where each ends in free text (a space in a
     folder name, the next path) never has to be guessed, and other paths are left alone."""
     from hermes_cli.profile_transfer_receive import _rehome_media

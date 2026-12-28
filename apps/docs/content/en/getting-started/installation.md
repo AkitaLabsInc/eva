@@ -123,6 +123,20 @@ to disable startup while keeping the current process alive. If you already
 use a supervisor, keep running `eva gateway run --external-supervisor`
 under it and skip registration.
 
+If the profile owner sees a stopped gateway while the administrator sees it
+running, an older `rc.d` script may be installed. Updating the checkout leaves
+installed scripts in place. To refresh the script, use the original
+`HERMES_HOME`, runtime directory and service account. As an administrator,
+stop the gateway and reinstall it during a planned interruption.
+
+```sh
+eva gateway stop
+eva gateway install --system --run-as-user operator --force --start-now
+```
+
+Add `--no-start-on-login` to keep boot startup disabled. After the restart,
+run `eva gateway status` as the profile owner with the same `HERMES_HOME`.
+
 #### Build and use the TUI, dashboard and Desktop
 
 The source installer skips frontend compilation. To build your own UI,

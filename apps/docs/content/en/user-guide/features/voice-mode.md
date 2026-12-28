@@ -83,7 +83,7 @@ sudo apt install espeak-ng   # for NeuTTS
 |-----------|---------|-------------|
 | **PortAudio** | Microphone input and audio playback | CLI voice mode |
 | **ffmpeg** | Audio format conversion (MP3 → Opus, PCM → WAV) | All platforms |
-| **Opus** | Discord voice codec | Discord voice channels |
+| **Opus** | Compresses voice audio | Discord voice channels, optional for remote desktop voice |
 | **espeak-ng** | Phonemizer backend | Local NeuTTS provider |
 
 ### API Keys
@@ -294,11 +294,17 @@ on PCM and switches only after confirmation. Loopback connections, unsupported
 sample rates and older gateways keep PCM. Direct calls to voice providers keep
 the provider's transport and audio format.
 
-To enable Opus on a Linux, FreeBSD or NetBSD gateway, install **libopus** from
-the host's package manager and restart the gateway. Eva checks the system library
-loader and, on BSD, also looks in `/usr/local/lib` and `/usr/pkg/lib`. The client
-needs WebCodecs support for the direction in use. A secure browser context may
-be required. No proxy or change to the host's network settings is needed.
+Install **libopus** on the gateway and restart it. On Linux, use your distribution's
+package manager. On BSD, run the command for your system as an administrator.
+
+| Gateway | Install command | Default library directory |
+|---------|-----------------|---------------------------|
+| FreeBSD | `pkg install opus` | `/usr/local/lib` |
+| NetBSD | `pkg_add libopus` | `/usr/pkg/lib` |
+
+Eva checks the system library loader and both BSD directories. The client needs
+WebCodecs support for the direction in use. A secure browser context may be
+required. No proxy or change to the host's network settings is needed.
 
 For live calls, filter the desktop developer console for `[voice-timing]`.
 The entries show milliseconds since call startup for stages such as microphone

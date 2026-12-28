@@ -93,10 +93,15 @@ class Service:
     home: Path
     script: Path
     config: Path
+    run_dir: Path = Path("/var/run")
 
     @property
     def name(self) -> str:
         return self.script.name
+
+    @property
+    def pidfile(self) -> Path:
+        return self.run_dir / f"{self.name}.pid"
 
     def installed(self) -> bool:
         return _read(self.script) is not None
@@ -118,16 +123,28 @@ class Service:
         if any("\n" in arg or "\r" in arg for arg in argv):
             raise ServiceError("rc.d service arguments must be single-line values")
         daemon = str(service_daemon())
-        pidfile = f"/var/run/{self.name}.pid"
+        pidfile = str(self.pidfile)
         if os_family() == "freebsd":
             setup = f"command={daemon}"
-            command = [daemon, "-f", "-R", "5", "-P", pidfile, "-u", account, *argv]
+            config = 'load_rc_config "$name"'
+            start = shlex.join([daemon, "-f", "-R", "5", "-P", pidfile, "-u", account, *argv])
+            # daemon -P creates a root-only supervisor PID even with a wider umask.
+            # rc.subr needs to read it for onestatus. Keep control with root.
+            if account != "root":
+                start += f''' || return $?
+    chgrp "$(id -g {shlex.quote(account)})" "$pidfile" && chmod 0640 "$pidfile"'''
         else:
             setup = f"""gateway_run() {{ exec {shlex.join(argv)}; }}
 {_NETBSD_SUPERVISOR}
 command={self.script}
 command_interpreter=/bin/sh"""
-            command = [daemon, "-p", pidfile, "-u", account, str(self.script), "supervise"]
+            # NetBSD's load_rc_config aborts the shell on a private rc.conf. Explicit
+            # one* actions already set the enable flag, so owners can still query status.
+            config = """case "$1" in
+    one*) if [ -r /etc/rc.conf ]; then load_rc_config "$name"; fi ;;
+    *) load_rc_config "$name" ;;
+esac"""
+            start = shlex.join([daemon, "-p", pidfile, "-u", account, str(self.script), "supervise"])
         return f"""# PROVIDE: {self.name}
 # REQUIRE: LOGIN
 # KEYWORD: shutdown
@@ -137,7 +154,7 @@ export PATH={service_path()}
 . /etc/rc.subr
 name={self.name}
 rcvar={self.name}_enable
-pidfile={pidfile}
+pidfile={shlex.quote(pidfile)}
 start_cmd=hermes_start
 
 hermes_start() {{
@@ -147,10 +164,10 @@ hermes_start() {{
     fi
     cd / || return 1
     umask 077
-    {shlex.join(command)}
+    {start}
 }}
 
-load_rc_config "$name"
+{config}
 run_rc_command "$1"
 """
 
