@@ -7,7 +7,11 @@ description: "Install Hermes Agent with desktop bundles, source installers, Dock
 
 # Installation
 
-Get Hermes Agent up and running in under two minutes!
+To deploy this checkout on a dedicated host, start with the
+[source installation in the README](../../../../../README.md#hermes-cli)
+or the [FreeBSD and NetBSD instructions](#freebsd-and-netbsd), then
+[configure the host profile](#dedicated-host-profile). The public
+installers below follow the upstream releases.
 
 :::tip[Platform Support]
 For the full platform support matrix (which OSes, distribution methods, and
@@ -125,8 +129,11 @@ branch and commit.
   for stage in prerequisites venv python-deps config products complete; do
     bash scripts/install.sh --dir "$PWD" --stage "$stage"
   done
-) && "$HOME/.local/bin/hermes" setup
+)
 ```
+
+After installation run `"$HOME/.local/bin/hermes" setup` or follow
+[dedicated host setup](#dedicated-host-profile) for unattended operation.
 
 Add the command directory to your shell's startup file if needed. To
 start the classic CLI in the current shell, run
@@ -209,20 +216,71 @@ matching build. The launcher checks the source and output hashes.
 #### Administer a Linux, FreeBSD or NetBSD host
 
 The local terminal and file tools inherit the account running Hermes.
-For a supervised maintenance session use a trusted, root-owned installation
-and a separate root-owned profile. In an administrator shell start
-`hermes --cli` with the local terminal backend. Check `hermes status` and
-use `/host-administration` to load the maintenance guide. Start a new
-session when changing authority. The runtime identifies effective UID 0
-only for local execution. SSH, jails, containers and device permissions
-can give the target different access.
+Use a trusted installation, a private profile and an independent recovery
+path. For a privileged service, root must own the checkout, launcher,
+runtime and profile. Anyone who can change a job, plugin, startup file
+or gateway configuration could control the host.
 
-For an intentionally privileged BSD service the administrator must
-explicitly select `--run-as-user root`. Anyone who can control that gateway,
-its plugins, checkout or configuration could affect the entire host. Keep
-untrusted messaging clients away from that profile. Retain approval checks,
-test backups and keep an independent recovery path before changing remote
-access, storage or firewall policy.
+For interactive administration, start `hermes --cli` with the local
+terminal backend. Use `/host-administration` to load the maintenance
+guide. Start a new session when changing authority. Hermes identifies
+effective UID 0 for local execution. SSH, jails, containers and device
+permissions can give the target different access.
+
+##### Dedicated host profile
+
+Start with a new profile. If using a custom `HERMES_HOME`, export the
+same absolute path for setup and service installation. In the intended
+account's shell, choose **one** command.
+
+```sh
+hermes setup --standalone
+hermes setup --standalone ollama
+hermes setup --standalone ollama --model mymodel:7b
+```
+
+* **OpenRouter** is the default. Set `OPENROUTER_API_KEY` in the profile's
+  private `.env` file before starting chat. To pick a particular model,
+  use `hermes setup --standalone openrouter --model vendor/model`.
+  Model requests, including tool results that enter the conversation,
+  leave the host.
+* **Ollama** uses `http://127.0.0.1:11434/v1`. Use a model installed
+  on the host. Without `--model`, setup queries the local tag list and
+  selects the only installed model. If it cannot determine a single
+  model, it stops before changing your settings. Replace `mymodel:7b`
+  with your actual tag to select one explicitly. No cloud key is needed.
+
+This command updates the selected profile and backs up an existing
+configuration first. It selects local execution and approves commands
+automatically for **local single queries** (`hermes chat -q`) and **scheduled
+jobs**. Existing interactive and remote approval policies and built-in
+destructive command checks still apply. Setup never elevates the process.
+It disables automatic guest registration, remote catalog updates, shared
+metrics, managed connectors, background update checks, plugin auto-updates,
+automatic dependency installs and gateway profile sharing. Install required
+dependencies up front. Existing keys, jobs, messaging channels, custom
+routes and plugins may still use the network. Review them before reusing
+a profile.
+
+Verify the selected route and effective account before enabling startup.
+
+```sh
+hermes status
+hermes chat -q 'Run id and uname -a and report the results.'
+```
+
+If you need a root service, run the following from the administrator
+shell with the same profile. Linux uses systemd. FreeBSD and NetBSD use
+the [rc.d setup described above](#start-the-gateway-at-boot).
+
+```sh
+hermes gateway install --system --run-as-user root --start-now
+hermes gateway service-status --json
+```
+
+For an existing service, restart it after changing settings. Keep the
+management UI on loopback. Test backups and a separate recovery path
+before changing remote access, storage or firewall policy.
 
 ### Android / Termux
 

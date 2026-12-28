@@ -1,6 +1,6 @@
 """Shared auxiliary client router for side tasks (compression, search, vision, ...).
 
-Text auto chain: main provider+model → OpenRouter → Nous Portal → custom endpoint →
+Text auto chain: main provider+model → OpenRouter → custom endpoint → Nous Portal →
 native Anthropic → direct API-key providers → None. Vision auto chain: main
 provider (if a supported vision backend) → OpenRouter → Nous → Anthropic → custom.
 ``auxiliary.free_only`` restricts the OpenRouter lane to ``:free`` SKUs. Codex OAuth is
@@ -3052,8 +3052,8 @@ def _get_provider_chain() -> list[tuple]:
     ``openai-codex`` is deliberately absent (shifting allow-list breaks guessed-model fallback).
     """
     return [
-        ("openrouter", _try_openrouter), ("nous", _try_nous),
-        ("local/custom", _try_custom_endpoint), ("api-key", _resolve_api_key_provider),
+        ("openrouter", _try_openrouter), ("local/custom", _try_custom_endpoint),
+        ("nous", _try_nous), ("api-key", _resolve_api_key_provider),
     ]
 
 
@@ -4405,7 +4405,7 @@ def _resolve_auto_route(
     """Full auto-detection chain, including the selected provider identity. Priority: (1) main provider +
     main model, regardless of provider type ("auto" means "my main model for side tasks too"; explicit
     per-task overrides still win); (2) configured fallback policy — task chain, then the main agent's
-    top-level chain; (3) OpenRouter → Nous → custom → Codex → API-key providers, only with no policy
+    top-level chain; (3) OpenRouter → local/custom → Nous → API-key providers, only with no policy
     and no working main client."""
     runtime = _normalize_main_runtime(main_runtime)
     _warn_stale_openai_base_url(runtime.get("provider", ""))

@@ -50,6 +50,7 @@ def test_show_status_displays_configured_dict_model_and_provider_label(monkeypat
     out = capsys.readouterr().out
     assert "Model:        anthropic/claude-sonnet-4" in out
     assert "Provider:     Anthropic" in out
+    assert "hermes portal" not in out
 
 
 def test_show_status_reports_empty_lmstudio_listing_as_reachable(monkeypatch, capsys, tmp_path):

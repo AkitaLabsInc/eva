@@ -23,6 +23,7 @@ from hermes_cli.status_auth import (  # renderers wired into _SECTIONS below
     _render_api_keys, _render_apikey_providers, _render_auth_providers, _render_nous_gateway)
 from hermes_constants import OPENROUTER_MODELS_URL
 from hermes_platform.host import facts
+from utils import base_url_host_matches
 
 
 def check_mark(ok: bool) -> str:
@@ -80,6 +81,8 @@ def _effective_provider_label() -> str:
     except AuthError:
         effective = requested or "auto"
 
+    if effective == "custom" and requested == "ollama":
+        return "Ollama"
     if effective == "openrouter":
         # A custom endpoint may live in config.yaml (model.base_url, the canonical location) or
         # the legacy OPENAI_BASE_URL env var; either way labeling it "OpenRouter" is misleading.
@@ -88,7 +91,8 @@ def _effective_provider_label() -> str:
         except Exception:
             model_cfg = None
         config_base_url = (model_cfg.get("base_url") or "").strip() if isinstance(model_cfg, dict) else ""
-        if config_base_url or get_env_value("OPENAI_BASE_URL"):
+        endpoint = config_base_url or get_env_value("OPENAI_BASE_URL")
+        if endpoint and not base_url_host_matches(endpoint, "openrouter.ai"):
             effective = "custom"
     return provider_label(effective)
 
@@ -410,8 +414,10 @@ def _render_summary(ctx):
     print()
     _load_ctx_config(ctx)
     _kv("Model:", _configured_model_label(ctx.config))
-    _kv("Provider:", _effective_provider_label())
-    _summary_row("Providers:", _authenticated_provider_names, "none connected")
+    provider = _effective_provider_label()
+    _kv("Provider:", provider)
+    _summary_row("Providers:", _authenticated_provider_names,
+                 "Ollama (no login needed)" if provider == "Ollama" else "none connected")
     try:
         running, text = _gateway_state()
         _kv_flag("Gateway:", running, text, text)

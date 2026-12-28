@@ -120,7 +120,7 @@ def _load_catalog_config() -> dict[str, Any]:
         ttl_minutes = DEFAULT_TTL_MINUTES
 
     return {
-        "enabled": bool(raw.get("enabled", True)),
+        "enabled": bool(raw.get("enabled", False)),
         "url": str(raw.get("url") or DEFAULT_CATALOG_URL),
         "ttl_hours": ttl_minutes / 60.0,
         "providers": raw.get("providers") if isinstance(raw.get("providers"), dict) else {}}

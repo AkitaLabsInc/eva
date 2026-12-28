@@ -1963,11 +1963,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "max_size_mb": 5,      # max size per log file before rotation
         "backup_count": 3,     # rotated backups to keep
     },
-    # Remote model-catalog manifest: curated OpenRouter / Nous Portal model lists fetched from this
-    # URL (falls back to the in-repo snapshot on network failure), so picker lists update without a
-    # release. The default URL mirrors the docs-site deploy; the docs and raw GitHub copies follow it.
+    # Use the bundled catalog unless the operator enables a remote manifest.
     "model_catalog": {
-        "enabled": True,
+        "enabled": False,
         "url": "https://hermes-assets.nousresearch.com/api/model-catalog.json",
         # Disk cache TTL in minutes. A /model open on an older cache sends one conditional request
         # (If-None-Match); nothing refreshes on a timer. Network failures silently use the stale
@@ -2614,11 +2612,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
         # 14-20% of consecutive calls in concurrent tool loops (measured 2026-09-06;
         # NousResearch/api#227), so chat is the default until that is fixed.
         "anthropic_wire": "chat",
-        # Nous free tier: with no other provider configured, Hermes sets up a free Nous identity on
-        # first use (inference on nous/welcome + connectors) and offers `/login` (terminal:
-        # `hermes auth upgrade`) to sign in. false turns the free tier off entirely: nothing is set
-        # up and nothing is used.
-        "guest": True,
+        # A trial account and managed connector identity both require explicit opt-in.
+        "guest": False,
     },
     # Google Vertex AI (Gemini). Auth is OAuth2 from a service-account JSON or ADC, NOT an API key;
     # the credential path lives in .env (VERTEX_CREDENTIALS_PATH / GOOGLE_APPLICATION_CREDENTIALS).

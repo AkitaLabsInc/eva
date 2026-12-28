@@ -13,7 +13,7 @@ export interface OnboardingTranslations {
   chooseLater: string
   recommended: string
   connected: string
-  featuredPitch: string
+  ollamaPitch: string
   fireworksPitch: string
   localModelsTitle: string
   localModelsPitch: string

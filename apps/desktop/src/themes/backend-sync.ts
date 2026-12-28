@@ -75,7 +75,7 @@ $backendThemes.listen(themes => writeJson(BACKEND_THEMES_KEY, themes))
  *  built-in. The palette policy keeps built-in palettes (a user `mono.yaml`
  *  must not shadow the desktop's hand-tuned mono), but the user's CSS is still
  *  the skin file's truth — keyed by the name the desktop resolves the skin
- *  under (`default` → `nous`). Merged into the active theme in context.tsx. */
+ *  under (`default` → the default skin). Merged into the active theme in context.tsx. */
 export const $backendCustomCSS = atom<Record<string, string>>({})
 
 /** Non-default backend skin name last reported per profile (seeded from
@@ -214,7 +214,7 @@ export function retainBackendProfileSkins(reported: ReadonlySet<string>, connect
 
 function publishSkin(name: string, theme: DesktopTheme | null, customCSS: string | undefined, css: boolean): void {
   // `default` (like every retired name) is "no opinion" on the PALETTE — the desktop keeps its
-  // own default (nous), so a converted theme is never registered under `default`, and built-in
+  // own default (plasma), so a converted theme is never registered under `default`, and built-in
   // names (mono/slate/…) keep their hand-tuned desktop palette. Both are still apply targets.
   if (theme) {
     const current = $backendThemes.get()
@@ -247,7 +247,7 @@ function paletteOnly(name: string, theme: DesktopTheme | null): DesktopTheme | n
 
 function rememberOwnerSkin(owner: string, name: string, skin: HermesSkin): void {
   const skins = skinsByOwner.get(owner) ?? new Map<string, HermesSkin>()
-  // Report order: `default` and `nous` share a stylesheet key, and the later report wins it.
+  // Report order: `default` and the default skin share a stylesheet key, and the later report wins it.
   skins.delete(name)
   skins.set(name, skin)
   skinsByOwner.set(owner, skins)

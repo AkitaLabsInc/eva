@@ -1,4 +1,4 @@
-"""``hermes model`` → Local models: the desktop's Local Models setup, in the terminal.
+"""Local Ollama and the desktop's managed Local Models setup in the terminal.
 
 The flow drives the handlers behind the desktop's Local Models pane
 (``hermes_cli/web_routers/local_models.py``) in-process, so both surfaces run one code path:
@@ -13,8 +13,32 @@ from __future__ import annotations
 import asyncio
 import time
 
+from hermes_cli.model_setup_flows_common import _finish_model
+from hermes_cli.models_local import probe_ollama_local_models
+
+OLLAMA_LOOPBACK = "http://127.0.0.1:11434/v1"
 _POLL_S = 0.2
 _PAUSE_WAIT_S = 15.0
+
+
+def _model_flow_ollama(config, current_model=""):
+    """The local option must never inherit Ollama Cloud credentials or a remote OLLAMA_HOST."""
+    from hermes_cli.auth import _prompt_model_selection
+
+    models = probe_ollama_local_models(OLLAMA_LOOPBACK)
+    if not models:
+        if models is None:
+            print("Could not reach Ollama at 127.0.0.1:11434. Start it with `ollama serve`.")
+        else:
+            print("No models installed. Run `ollama pull <model>` on this host first.")
+        print("Run `hermes model` to try again. No change.")
+        return
+    selected = _prompt_model_selection(
+        models, current_model=current_model if current_model in models else "",
+        title="Select a local Ollama model:",
+    )
+    _finish_model(selected, "ollama", f"Default model set to {selected} on local Ollama.",
+                  base_url=OLLAMA_LOOPBACK, api_mode="chat_completions")
 
 
 def local_models_available() -> bool:

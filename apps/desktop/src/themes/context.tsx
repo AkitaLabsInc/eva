@@ -47,8 +47,8 @@ import { harmonize, normalizeHex, readableInk } from './color'
 import {
   BUILTIN_THEME_LIST,
   DEFAULT_TYPOGRAPHY,
-  defaultSkinName,
-  nousTheme,
+  DEFAULT_SKIN_NAME,
+  plasmaTheme,
   PORTAL_SKIN_NAME,
   RETIRED_SKINS,
   skinInShell
@@ -81,18 +81,11 @@ const resolveMode = (mode: ThemeMode, systemDark = matchesQuery('(prefers-color-
 const normalizeSkin = (name: string | null, portalShell = $portalShell.get()): string =>
   name && resolveTheme(name) && !RETIRED_SKINS.has(name) && skinInShell(name, portalShell)
     ? name
-    : defaultSkinName(portalShell)
+    : DEFAULT_SKIN_NAME
 
-/**
- * A stored mode, or `system` when there isn't one.
- *
- * A fresh profile follows the OS. Defaulting to `light` meant someone whose
- * desktop is dark got a white window on first launch and had to go find the
- * setting — and with per-appearance translucency it also handed them light's
- * much heavier tint, tuned for a bright desktop they don't have.
- */
+// Fresh profiles open on dark glass. Honour explicit system, light and dark preferences.
 const normalizeMode = (value: string | null): ThemeMode =>
-  value === 'light' || value === 'dark' || value === 'system' ? value : 'system'
+  value === 'light' || value === 'dark' || value === 'system' ? value : 'dark'
 
 // ─── Per-profile appearance persistence ─────────────────────────────────────
 // Skin and mode are each stored per profile. "default" isn't a real profile —
@@ -159,7 +152,7 @@ const BOOT_PROFILE_KEY = typeof window === 'undefined' ? 'default' : (localDispl
 // skin the gateway hasn't seeded on this launch) isn't flattened to the default
 // for the rest of the session — it paints as soon as the registry can resolve it.
 // Null is "no pick": normalizeSkin resolves it to the shell's default at paint
-// time, so it follows a live shell flip.
+// time.
 // Precedence: saved Desktop appearance > non-default backend skin configured
 // for this profile. Electron's boot-time local skin enters that map for the boot
 // profile at import (backend-sync), so it paints before the gateway connects and
@@ -173,7 +166,7 @@ const storedSkin = (profile: string): null | string => skinPref.stored(profile) 
 
 /** The live profile's committed theme: what the ThemeProvider paints without a preview. */
 export const committedTheme = (): DesktopTheme =>
-  resolveTheme(normalizeSkin(storedSkin($focusedWindowProfile.get()))) ?? nousTheme
+  resolveTheme(normalizeSkin(storedSkin($focusedWindowProfile.get()))) ?? plasmaTheme
 
 /** Everything a peer window could change that this one has to repaint for. */
 const APPEARANCE_KEYS = new Set([SKIN_KEY, PROFILE_SKINS_KEY, MODE_KEY, PROFILE_MODES_KEY])
@@ -222,7 +215,7 @@ function synthLightColors(seed: DesktopTheme): DesktopThemeColors {
 
 /** Returns the seed palette for a given skin + mode (no overrides applied). */
 export function getBaseColors(skinName: string, mode: 'light' | 'dark'): DesktopThemeColors {
-  return paletteFor(resolveTheme(skinName) ?? nousTheme, mode)
+  return paletteFor(resolveTheme(skinName) ?? plasmaTheme, mode)
 }
 
 function paletteFor(seed: DesktopTheme, mode: 'light' | 'dark'): DesktopThemeColors {
@@ -251,7 +244,7 @@ function deriveFrom(seed: DesktopTheme, mode: 'light' | 'dark'): DesktopTheme {
 }
 
 const deriveTheme = (skinName: string, mode: 'light' | 'dark'): DesktopTheme =>
-  deriveFrom({ ...(resolveTheme(skinName) ?? nousTheme), name: skinName }, mode)
+  deriveFrom({ ...(resolveTheme(skinName) ?? plasmaTheme), name: skinName }, mode)
 
 /** The theme a saved accent was retinted from; any other theme is its own base. */
 export const accentBase = (theme: DesktopTheme): DesktopTheme =>
@@ -387,7 +380,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
 
   const root = document.documentElement
   const c = theme.colors
-  const typo = { ...DEFAULT_TYPOGRAPHY, ...nousTheme.typography, ...theme.typography }
+  const typo = { ...DEFAULT_TYPOGRAPHY, ...theme.typography }
   const rendered = renderedModeFor(c, mode)
   const isDark = rendered === 'dark'
   const midground = c.midground ?? c.ring
@@ -552,7 +545,7 @@ if (typeof window !== 'undefined') {
 export interface ThemeContextValue {
   theme: DesktopTheme
   themeName: string
-  /** What an unchosen skin resolves to in this shell (see defaultSkinName). */
+  /** The skin used until the operator picks one. */
   defaultThemeName: string
   mode: ThemeMode
   /** The light/dark switch the user picked. */
@@ -581,9 +574,9 @@ const SKIN_LIST = BUILTIN_THEME_LIST.filter(({ name }) => skinInShell(name, fals
 )
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: nousTheme,
-  themeName: defaultSkinName(false),
-  defaultThemeName: defaultSkinName(false),
+  theme: plasmaTheme,
+  themeName: DEFAULT_SKIN_NAME,
+  defaultThemeName: DEFAULT_SKIN_NAME,
   mode: 'light',
   resolvedMode: 'light',
   renderedMode: 'light',
@@ -704,7 +697,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     () =>
       accentOverride === null
         ? activeTheme
-        : deriveFrom(accentedTheme(resolveTheme(paintedName) ?? nousTheme, accentOverride), paintedMode),
+        : deriveFrom(accentedTheme(resolveTheme(paintedName) ?? plasmaTheme, accentOverride), paintedMode),
     [activeTheme, accentOverride, paintedName, paintedMode]
   )
 
@@ -784,7 +777,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     () => ({
       theme: paintedTheme,
       themeName: committedName,
-      defaultThemeName: defaultSkinName(portalShell),
+      defaultThemeName: DEFAULT_SKIN_NAME,
       mode,
       resolvedMode,
       renderedMode,

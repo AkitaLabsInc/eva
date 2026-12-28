@@ -12,6 +12,7 @@ import {
   activateConnectionSkins,
   ingestBackendSkin
 } from './backend-sync'
+import { DEFAULT_SKIN_NAME } from './presets'
 
 const skin = (name: string) => ({
   name,
@@ -86,9 +87,9 @@ describe('ingestBackendSkin', () => {
     ingestBackendSkin(skinWithCSS('default', 'body { background: red; }'), { apply: true })
 
     expect($backendThemes.get().default).toBeUndefined()
-    // setTheme normalizes `default` → DEFAULT_SKIN_NAME ('nous'), so the CSS
+    // setTheme normalizes `default` → DEFAULT_SKIN_NAME, so the CSS
     // must be findable under that name when the theme is derived.
-    expect($backendCustomCSS.get().nous).toBe('body { background: red; }')
+    expect($backendCustomCSS.get()[DEFAULT_SKIN_NAME]).toBe('body { background: red; }')
   })
 
   it('clears customCSS when a built-in-named skin drops the field', () => {
@@ -187,17 +188,17 @@ describe('ingestBackendSkin', () => {
       $activeGatewayProfile.set('default')
     }
 
-    // `default` and `nous` share one stylesheet key; the later report wins, a stylesheet-less one clears it.
+    // `default` and the default skin share one stylesheet key; the later report wins, a stylesheet-less one clears it.
     ingestBackendSkin(skinWithCSS('default', '.stock {}'), { apply: false, profile: 'default' })
-    ingestBackendSkin(skin('nous'), { apply: false, profile: 'default' })
-    expect($backendCustomCSS.get().nous).toBeUndefined()
+    ingestBackendSkin(skin(DEFAULT_SKIN_NAME), { apply: false, profile: 'default' })
+    expect($backendCustomCSS.get()[DEFAULT_SKIN_NAME]).toBeUndefined()
     switchAwayAndBack()
-    expect($backendCustomCSS.get().nous).toBeUndefined()
+    expect($backendCustomCSS.get()[DEFAULT_SKIN_NAME]).toBeUndefined()
 
     ingestBackendSkin(skinWithCSS('default', '.stock {}'), { apply: false, profile: 'default' })
-    expect($backendCustomCSS.get().nous).toBe('.stock {}')
+    expect($backendCustomCSS.get()[DEFAULT_SKIN_NAME]).toBe('.stock {}')
     switchAwayAndBack()
-    expect($backendCustomCSS.get().nous).toBe('.stock {}')
+    expect($backendCustomCSS.get()[DEFAULT_SKIN_NAME]).toBe('.stock {}')
   })
 
   it("registers another connection's custom skin palette without its customCSS", () => {

@@ -20,6 +20,9 @@ def isolated_home(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(home))
 
+    from hermes_cli.config import save_config
+    save_config({"model_catalog": {"enabled": True}})
+
     # Force a fresh catalog module state for each test.
     import importlib
     from hermes_cli import model_catalog

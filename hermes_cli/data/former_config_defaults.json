@@ -98,7 +98,15 @@
    "base_url": "https://openrouter.ai/api/v1",
    "default": "anthropic/claude-opus-4.6",
    "provider": "auto"
+  },
+  {
+   "base_url": "https://openrouter.ai/api/v1",
+   "default": "z-ai/glm-5.3",
+   "provider": "openrouter"
   }
+ ],
+ "model_catalog.enabled": [
+  true
  ],
  "prompt_caching.cache_ttl": [
   "5m"

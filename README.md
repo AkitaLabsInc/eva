@@ -5,29 +5,23 @@
 <h1 align="center">Hermes Agent ☤</h1>
 
 <p align="center">
-  <strong>The self-improving AI agent from <a href="https://nousresearch.com">Nous Research</a></strong>
+  <strong>A self-hosted agent for Linux, FreeBSD and NetBSD</strong>
 </p>
 
 <p align="center">
-  <a href="https://hermesagent.com/">hermesagent.com</a> ·
-  <a href="https://hermesagent.com/docs/">Docs</a> ·
-  <a href="https://discord.gg/NousResearch">Discord</a> ·
+  <a href="apps/docs/content/en/getting-started/installation.md">Installation</a> ·
+  <a href="#dedicated-host-setup">Dedicated host setup</a> ·
   <a href="LICENSE">MIT</a>
-</p>
-
-<p align="center" dir="ltr">
-  <a href="https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627"><img src="assets/app-store-badge.svg" height="40" alt="Download Hermes Agent for iPhone on the App Store"></a>&nbsp;
-  <a href="https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile"><img src="assets/google-play-badge.png" width="134" height="40" alt="Get Hermes Agent for Android on Google Play"></a>
 </p>
 
 <p align="center" dir="ltr"><strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ur-pk.md">اردو</a></p>
 
-Hermes remembers your preferences, searches past conversations, and turns complex tasks into reusable skills. Run it on your laptop or a server and pick up the conversation from your phone.
+Hermes runs commands, manages files and schedules jobs on the host. Choose OpenRouter for hosted inference or Ollama for a model running on this machine.
 
 <details>
 <summary><strong>What can Hermes do?</strong></summary>
 
-Use any model you want — [Nous Portal](https://portal.nousresearch.com), OpenRouter, OpenAI, your own endpoint, and [many others](https://hermesagent.com/docs/integrations/providers). Switch with `hermes model` — no code changes, no lock-in.
+Setup offers **OpenRouter** first and **local Ollama** second. Use `hermes model` to switch providers. OpenRouter sends model requests off the host. Choose a locally installed Ollama model to run inference on the host.
 
 <table>
 <tr><td><b>A real terminal interface</b></td><td>Full TUI with multiline editing, slash-command autocomplete, conversation history, interrupt-and-redirect, and streaming tool output.</td></tr>
@@ -43,33 +37,26 @@ Use any model you want — [Nous Portal](https://portal.nousresearch.com), OpenR
 
 ## Quick Install
 
-<table dir="ltr">
-<tr>
-  <td width="33%" align="center" valign="top">
-    <a href="https://hermesagent.com/desktop#downloads"><img src="assets/install-desktop.svg" width="32" height="32" alt=""><br><strong>Hermes Desktop</strong></a>
-    <p dir="auto">Use the app on macOS, Windows, or Linux.</p>
-    <a href="https://hermesagent.com/desktop#downloads"><strong>Download Desktop →</strong></a>
-  </td>
-  <td width="33%" align="center" valign="top">
-    <a href="#hermes-cli"><img src="assets/install-cli.svg" width="32" height="32" alt=""><br><strong>Hermes CLI</strong></a>
-    <p dir="auto">Work in a terminal, run scripts, or connect over SSH.</p>
-    <a href="#hermes-cli"><strong>Install the CLI →</strong></a>
-  </td>
-  <td width="33%" align="center" valign="top">
-    <a href="https://hermesagent.com/mobile#download"><img src="assets/install-mobile.svg" width="32" height="32" alt=""><br><strong>Hermes Mobile</strong></a>
-    <p dir="auto">Continue a conversation on iPhone or Android.</p>
-    <a href="https://hermesagent.com/mobile#download"><strong>Get the app →</strong></a>
-  </td>
-</tr>
-</table>
-
 ### Hermes CLI
 
 #### Linux, macOS, WSL2
 
-```bash
-curl -fsSL https://hermesagent.com/install.sh | bash
+Run these stages from the root of this checkout to install the code here
+and keep the current branch. Install Git, Bash and curl first.
+
+```sh
+(
+  set -e
+  for stage in prerequisites venv python-deps config products complete; do
+    bash scripts/install.sh --dir "$PWD" --stage "$stage"
+  done
+)
+export PATH="$HOME/.local/bin:$PATH"
 ```
+
+Continue with [dedicated host setup](#dedicated-host-setup) or run
+`hermes setup` for the interactive wizard. The upstream desktop and
+mobile downloads follow separate release schedules.
 
 #### FreeBSD and NetBSD
 
@@ -161,22 +148,19 @@ hermes doctor       # Diagnose any issues
 
 ---
 
-## Skip the API-key collection — Nous Portal
+## Dedicated host setup
 
-Hermes works with whatever provider you want — that's not changing. But if you'd rather not collect five separate API keys for the model, web search, image generation, TTS, and a cloud browser, **[Nous Portal](https://portal.nousresearch.com)** covers all of them under one subscription:
+Use a private profile on a machine you administer. Run **one** of these commands under the account that will operate Hermes.
 
-- **300+ models** — pick any of them with `/model <name>`
-- **Tool Gateway** — web search, image generation (FAL), text-to-speech (OpenAI), cloud browser (Browser Use), all routed through your sub. No extra accounts.
-
-One command from a fresh install:
-
-```bash
-hermes setup --portal
+```sh
+hermes setup --standalone                  # OpenRouter, requires OPENROUTER_API_KEY for chat
+hermes setup --standalone ollama           # Selects the only model installed locally
+hermes setup --standalone ollama --model mymodel:7b  # Use your installed tag
 ```
 
-That logs you in via OAuth, sets Nous as your provider, and turns on the Tool Gateway. Check what's wired up any time with `hermes portal info`. Full details on the [Tool Gateway docs page](https://hermesagent.com/docs/user-guide/features/tool-gateway).
+This configures local execution and automatic command approval for local single queries and scheduled jobs. Commands inherit the service account's operating system permissions. A root-owned service can change the entire machine. Read the [host administration guide](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host) before enabling boot startup.
 
-You can still bring your own keys per-tool whenever you want — the gateway is per-backend, not all-or-nothing.
+The dashboard and browser Desktop start in **Plasma Red**. You can change the theme under Appearance. Existing explicit theme selections take precedence.
 
 ---
 
@@ -281,4 +265,4 @@ MIT — see [LICENSE](LICENSE).
 
 **Forks & third-party credentials:** Open-source forks and redistributions of Hermes Agent need their own Google Cloud OAuth client and must not reuse Nous Research's Client ID. A fork's own client will not get Connect with Gemini access unless Google approves it.
 
-Built by [Nous Research](https://nousresearch.com).
+Based on Hermes Agent by [Nous Research](https://nousresearch.com).

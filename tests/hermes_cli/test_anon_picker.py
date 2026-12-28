@@ -15,7 +15,7 @@ import pytest
 
 from hermes_cli.anon_auth import WELCOME_CLAIM_FLAG
 from hermes_cli.auth import _save_auth_store
-from tests.hermes_cli.anon_portal import as_local_desktop_backend
+from tests.hermes_cli.anon_portal import as_local_desktop_backend, enable_guests
 
 GUEST_STATE = {
     "auth_method": "anonymous",
@@ -32,6 +32,7 @@ GUEST_STATE = {
 def guest_home(monkeypatch, tmp_path):
     """Seed a guest that claimed the welcome trial, read on the desktop's local backend, as the only
     Nous state, and keep every row builder offline."""
+    enable_guests(monkeypatch)
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared-store"))
     as_local_desktop_backend(monkeypatch)
     for var in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "NOUS_API_KEY", "LM_API_KEY", "LM_BASE_URL"):

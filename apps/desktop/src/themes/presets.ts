@@ -43,16 +43,14 @@ const SYSTEM_MONO =
 
 export const DEFAULT_TYPOGRAPHY: DesktopThemeTypography = { fontSans: SYSTEM_SANS, fontMono: SYSTEM_MONO }
 
-/**
- * Nous — the canonical Hermes desktop identity, forked from the GitHub VS Code
- * theme (github.github-vscode-theme). Light is GitHub Light Default, dark is
- * GitHub Dark Default, both converted through the same path a Marketplace
- * install takes, so the palette here is byte-identical to importing the
- * extension yourself.
- *
- * Typography stays Hermes's own: a VS Code theme carries no font opinion, and
- * these are the stacks every skin has been rendering with.
- */
+export const plasmaTheme: DesktopTheme = {
+  name: 'plasma',
+  label: 'Plasma Red',
+  description: 'Red monochrome plasma display',
+  ...THEME_PRESET_PALETTES.plasma,
+  typography: DEFAULT_TYPOGRAPHY
+}
+
 /**
  * GitHub — the upstream palette, unmodified.
  *
@@ -369,7 +367,7 @@ const classicPalette = (colors: Record<string, string>) => skinToDesktopTheme({ 
 /**
  * Classic Hermes — the CLI's stock `default` skin (gold on navy), offered as a
  * Desktop pick under its OWN id. Never `default`: stock config ships
- * `display.skin: default`, and Desktop reads that as "no pick" (→ nous), so a
+ * `display.skin: default`, and Desktop reads that as "no pick" (→ Plasma Red), so a
  * user only ever gets Classic by choosing it (#76579). Both palettes go through
  * the converter a backend skin takes, so each mode paints what the CLI paints
  * in a dark or light terminal.
@@ -513,6 +511,7 @@ export const slateTheme: DesktopTheme = {
 }
 
 export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
+  plasma: plasmaTheme,
   portal: portalTheme,
   nous: nousTheme,
   github: githubTheme,
@@ -532,17 +531,10 @@ export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
 export const BUILTIN_THEME_LIST = Object.values(BUILTIN_THEMES)
 
 /** Skin used when nothing is persisted or the persisted name is retired. */
-export const DEFAULT_SKIN_NAME = 'nous'
+export const DEFAULT_SKIN_NAME = plasmaTheme.name
 
 /** The redesigned shell's out-of-the-box skin: its Figma palette. */
 export const PORTAL_SKIN_NAME = 'portal'
-
-/** The skin a window paints without an explicit pick. The default follows the
- *  shell, so flipping the redesign repaints an unchosen skin and leaves a chosen
- *  one alone; nothing is persisted by the flip itself. */
-export function defaultSkinName(portalShell: boolean): string {
-  return portalShell ? PORTAL_SKIN_NAME : DEFAULT_SKIN_NAME
-}
 
 /** Whether `name` belongs to this shell's skin set. The Portal skin is the redesign's own
  *  palette: classic neither lists nor paints it (its picker is main's), so a stored Portal pick

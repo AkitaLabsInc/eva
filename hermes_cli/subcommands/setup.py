@@ -20,6 +20,13 @@ def build_setup_parser(subparsers, *, cmd_setup: Callable) -> None:
         "--non-interactive", action="store_true",
         help="Non-interactive mode (use defaults/env vars)")
     setup_parser.add_argument(
+        "--standalone", nargs="?", choices=("openrouter", "ollama"), const="openrouter",
+        help="Configure a dedicated host without prompts. Use local execution and automatically "
+        "approve commands for local -q and scheduled jobs. Defaults to OpenRouter.")
+    setup_parser.add_argument(
+        "--model", dest="standalone_model", metavar="ID",
+        help="Model for --standalone. Use an installed model tag for local Ollama.")
+    setup_parser.add_argument(
         "--reset", action="store_true", help="Reset configuration to defaults")
     setup_parser.add_argument(
         "--reconfigure", action="store_true",

@@ -92,11 +92,11 @@ def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
     if reason:
         print_info(reason)
     _info("The interactive wizard cannot be used here.", None,
-          "Configure Hermes using environment variables or config commands:",
-          "  hermes config set model.provider custom",
-          "  hermes config set model.base_url http://localhost:8080/v1",
+          "Set OPENROUTER_API_KEY for OpenRouter, or configure local Ollama:",
+          "  hermes config set model.provider ollama",
+          "  hermes config set model.base_url http://127.0.0.1:11434/v1",
           "  hermes config set model.default your-model-name", None,
-          "Or set OPENROUTER_API_KEY (OpenRouter) / OPENAI_API_KEY (OpenAI) in your environment.",
+          "For another endpoint use hermes config set model.provider custom and set its base URL.",
           "Run 'hermes setup' in an interactive terminal to use the full wizard.", None)
 
 
@@ -590,7 +590,7 @@ from hermes_cli.setup_tts import setup_tts
 from hermes_cli.setup_terminal import setup_terminal_backend
 from hermes_cli.setup_platforms import setup_gateway
 from hermes_cli.setup_summary import _print_setup_summary
-from hermes_cli.setup_migration import _skip_configured_section
+from hermes_cli.setup_migration import _skip_configured_section, has_local_model
 from hermes_cli.setup_agent_import import offer_agent_import
 from hermes_cli.setup_quick import _run_portal_one_shot, _run_quick_setup
 
@@ -685,11 +685,22 @@ def _run_setup_wizard_impl(args):
     if is_managed():
         managed_error("run setup wizard")
         return
+    dedicated = getattr(args, "standalone", None)
+    if getattr(args, "standalone_model", None) is not None and not dedicated:
+        raise SystemExit("Use --model with hermes setup --standalone.")
+    if dedicated and any(getattr(args, flag, None) for flag in ("reset", "portal", "quick", "reconfigure", "section")):
+        raise SystemExit("Run --standalone separately from the interactive setup options and --reset.")
     ensure_hermes_home()
     # Back up BEFORE --reset: save_config below overwrites the very file we copy (#3522, #77299).
     config_path = get_config_path()
     from hermes_cli.config_backups import backup_config
     _backup_path = backup_config(config_path, "pre-setup")
+    if dedicated:
+        from hermes_cli.standalone import configure_host
+        configure_host(dedicated, args.standalone_model)
+        if _backup_path:
+            print(f"Previous configuration backed up to {_backup_path}")
+        return
     if getattr(args, "reset", False):
         save_config(copy.deepcopy(DEFAULT_CONFIG))
         print_success("Configuration reset to defaults.")
@@ -715,8 +726,9 @@ def _run_setup_wizard_impl(args):
     # Existing installation == a provider is configured (a claimed welcome trial counts)
     from hermes_cli import anon_auth
     from hermes_cli.auth import get_active_provider
-    is_existing = bool(get_env_value("OPENROUTER_API_KEY") or get_env_value("OPENAI_BASE_URL")
-                       or get_active_provider() is not None or anon_auth.free_inference_active())
+    is_existing = bool(has_local_model(config) or get_env_value("OPENROUTER_API_KEY")
+                       or get_env_value("OPENAI_BASE_URL") or get_active_provider() is not None
+                       or anon_auth.free_inference_active())
     _print_banner("│             ☤ Hermes Agent Setup Wizard                │",
                   "├─────────────────────────────────────────────────────────┤",
                   "│  Let's configure your Hermes Agent installation.       │",

@@ -47,7 +47,7 @@ def catalog(tmp_path, monkeypatch):
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{httpd.server_port}"
-    (tmp_path / "config.yaml").write_text(f"model_catalog:\n  url: {url}/model-catalog.json\n", encoding="utf-8")
+    (tmp_path / "config.yaml").write_text(f"model_catalog:\n  enabled: true\n  url: {url}/model-catalog.json\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     monkeypatch.setattr(models, "_OPENROUTER_CATALOG_URL", f"{url}/openrouter/models")
     model_catalog.reset_cache()

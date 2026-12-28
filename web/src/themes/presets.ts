@@ -26,9 +26,9 @@ const SYSTEM_SANS =
 const SYSTEM_MONO =
   'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace';
 
-/** Mona Sans is loaded by index.html; the system stack is its fallback. */
+/** Keep the default dashboard independent of remote fonts. */
 const DEFAULT_TYPOGRAPHY: ThemeTypography = {
-  fontSans: `"Mona Sans", ${SYSTEM_SANS}`,
+  fontSans: SYSTEM_SANS,
   fontMono: SYSTEM_MONO,
   baseSize: "15px",
   lineHeight: "1.55",
@@ -66,10 +66,30 @@ export function webPresetFromShared(
 // Themes
 // ---------------------------------------------------------------------------
 
+const plasma = THEME_PRESET_PALETTES.plasma;
+
 export const defaultTheme: DashboardTheme = {
   name: "default",
+  label: "Plasma Red",
+  description: "Red monochrome plasma display",
+  palette: {
+    ...webPresetFromShared(plasma),
+    noiseOpacity: 0.18,
+  },
+  typography: DEFAULT_TYPOGRAPHY,
+  layout: DEFAULT_LAYOUT,
+  terminalBackground: plasma.darkColors.background,
+  terminalForeground: plasma.darkColors.foreground,
+  seriesColors: {
+    inputTokenAccent: plasma.darkColors.foreground,
+    outputTokenAccent: plasma.darkColors.midground,
+  },
+};
+
+export const tealTheme: DashboardTheme = {
+  name: "teal",
   label: "Hermes Teal",
-  description: "Classic dark teal — the canonical Hermes look",
+  description: "Classic dark teal with cream text",
   palette: {
     background: { hex: "#041c1c", alpha: 1 },
     midground: { hex: "#ffe6cb", alpha: 1 },
@@ -224,7 +244,7 @@ export const nousBlueTheme: DashboardTheme = {
 };
 
 /**
- * Same look as ``defaultTheme`` but with a larger root font size, looser
+ * Same look as ``tealTheme`` but with a larger root font size, looser
  * line-height, and ``spacious`` density so every rem-based size in the
  * dashboard scales up. For users who find the default 15px UI too dense.
  */
@@ -232,7 +252,7 @@ export const defaultLargeTheme: DashboardTheme = {
   name: "default-large",
   label: "Hermes Teal (Large)",
   description: "Hermes Teal with bigger fonts and roomier spacing",
-  palette: defaultTheme.palette,
+  palette: tealTheme.palette,
   typography: {
     ...DEFAULT_TYPOGRAPHY,
     baseSize: "18px",
@@ -246,6 +266,7 @@ export const defaultLargeTheme: DashboardTheme = {
 
 export const BUILTIN_THEMES: Record<string, DashboardTheme> = {
   default: defaultTheme,
+  teal: tealTheme,
   "default-large": defaultLargeTheme,
   "nous-blue": nousBlueTheme,
   midnight: midnightTheme,

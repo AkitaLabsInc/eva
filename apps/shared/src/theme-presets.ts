@@ -64,6 +64,58 @@ const nousAltTint = (pct: number) => `color-mix(in srgb, ${NOUS_ALT_BLUE} ${pct}
 const nousAltTintTransparent = (pct: number) => `color-mix(in srgb, ${NOUS_ALT_BLUE} ${pct}%, transparent)`
 
 export const THEME_PRESET_PALETTES = {
+  // Warm red emission on dark glass. Keep the text lighter than the saturated controls.
+  plasma: {
+    colors: {
+      background: '#fff5f2',
+      foreground: '#451111',
+      card: '#fffafa',
+      cardForeground: '#451111',
+      muted: '#fbe3df',
+      mutedForeground: '#863a35',
+      popover: '#fffafa',
+      popoverForeground: '#451111',
+      primary: '#b31c19',
+      primaryForeground: '#ffffff',
+      secondary: '#f8d7d2',
+      secondaryForeground: '#721815',
+      accent: '#ffd5cf',
+      accentForeground: '#721815',
+      border: '#e0b3aa',
+      input: '#c89187',
+      ring: '#b31c19',
+      destructive: '#9e001d',
+      destructiveForeground: '#ffffff'
+    },
+    darkColors: {
+      background: '#0d0405',
+      foreground: '#ff9287',
+      card: '#190809',
+      cardForeground: '#ff9287',
+      muted: '#2a0e10',
+      mutedForeground: '#ee847b',
+      popover: '#1e090a',
+      popoverForeground: '#ff9287',
+      primary: '#ff6458',
+      primaryForeground: '#160303',
+      secondary: '#381012',
+      secondaryForeground: '#ff9287',
+      accent: '#461416',
+      accentForeground: '#ffb1a7',
+      border: '#602023',
+      input: '#832d2d',
+      ring: '#ff5147',
+      midground: '#ff5147',
+      midgroundForeground: '#160303',
+      composerRing: '#ff6458',
+      destructive: '#ff4057',
+      destructiveForeground: '#160303',
+      sidebarBackground: '#140607',
+      sidebarBorder: '#541b1d',
+      userBubble: '#310c0d',
+      userBubbleBorder: '#6c2223'
+    }
+  },
   github: {
     colors: {
       background: '#ffffff',

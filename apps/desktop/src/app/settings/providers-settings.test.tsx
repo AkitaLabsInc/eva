@@ -293,8 +293,9 @@ describe('ProvidersSettings', () => {
     )
 
     rerender(<ProvidersSettings onClose={vi.fn()} onViewChange={vi.fn()} view="accounts" />)
-    expect(await screen.findByText('Nous Portal')).toBeTruthy()
     expect(screen.queryByText('nous@example.com')).toBeNull()
+    fireEvent.click(await screen.findByText('Other providers'))
+    expect(await screen.findByText('Nous Portal')).toBeTruthy()
   })
 
   it('keeps an agent-owned provider read, sign-in and removal on that agent', async () => {

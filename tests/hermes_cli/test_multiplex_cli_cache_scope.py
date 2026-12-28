@@ -161,7 +161,7 @@ def test_model_catalog_in_process_copy_is_bound_to_its_cache_file(homes, monkeyp
     import hermes_cli.model_catalog as mc
 
     for home in (a, b):
-        (home / "config.yaml").write_text("model_catalog:\n  ttl_minutes: 600\n", encoding="utf-8")
+        (home / "config.yaml").write_text("model_catalog:\n  enabled: true\n  ttl_minutes: 600\n", encoding="utf-8")
     same_mtime = time.time() - 5  # identical mtimes: only the path can tell the two files apart
     _write_manifest(a, "vendor/a-model", same_mtime)
     _write_manifest(b, "vendor/b-model", same_mtime)
@@ -209,6 +209,8 @@ def test_banner_skills_are_the_routed_profiles(homes):
 
 def test_failed_guest_mint_only_suppresses_that_profile(homes, monkeypatch, tmp_path):
     a, b = homes
+    for home in (a, b):
+        (home / "config.yaml").write_text("nous:\n  guest: true\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
     import hermes_cli.anon_auth as anon
     from hermes_cli import auth_nous

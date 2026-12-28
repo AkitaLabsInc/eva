@@ -15,6 +15,7 @@ from urllib.parse import parse_qs
 
 import httpx
 import pytest
+from tests.hermes_cli.anon_portal import as_local_desktop_backend, enable_guests
 
 from hermes_cli import anon_auth
 from hermes_cli.auth import _auth_file_path, _load_auth_store
@@ -99,6 +100,7 @@ class FakePortal:
 @pytest.fixture
 def portal(monkeypatch, tmp_path):
     fake = FakePortal()
+    enable_guests(monkeypatch)
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", PORTAL)
     monkeypatch.setenv("HERMES_ANON_API_SECRET", "test-secret")
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared-store"))
@@ -171,7 +173,6 @@ class TestUpgrade:
 
     def test_hermes_model_signs_a_connector_free_tier_in_instead_of_refusing(self, portal, monkeypatch, capsys):
         from hermes_cli import model_setup_flows
-        from tests.hermes_cli.anon_portal import as_local_desktop_backend
         as_local_desktop_backend(monkeypatch)
         assert anon_auth.guest_without_free_tier(anon_auth.ensure_portal_identity(explicit=True))
         logins = []

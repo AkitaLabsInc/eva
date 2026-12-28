@@ -130,6 +130,13 @@ def _render_auth_providers(ctx):
     ctx.nous_inference_present = inference = bool(
         nous_status.get("inference_credential_present") or (info and info.inference_credential_present)
     )
+    if logged_in or inference or nous_status.get("error") or nous_status.get("free_tier"):
+        _render_nous_auth(nous_status, info, logged_in, inference)
+    for name, getter, hint, rows in _OAUTH_BLOCKS:
+        _oauth_block(name, statuses.get(getter, {}), hint, rows)
+
+
+def _render_nous_auth(nous_status, info, logged_in: bool, inference: bool) -> None:
     if nous_status.get("free_tier"):
         # Free tier: never rendered as an account login (no account ids, no refresh row).
         from hermes_cli.anon_auth import FREE_TIER_LABEL, GUEST_MODEL, UPGRADE_HINT
@@ -138,8 +145,6 @@ def _render_auth_providers(ctx):
         inference_url = nous_status.get("inference_base_url")
         if inference_url:
             _status._detail("Inference:", inference_url)
-        for name, getter, hint, rows in _OAUTH_BLOCKS:
-            _oauth_block(name, statuses.get(getter, {}), hint, rows)
         return
     nous_error = nous_status.get("error")
     _status._row("Nous Portal", logged_in,
@@ -159,8 +164,6 @@ def _render_auth_providers(ctx):
         ("Error:", nous_error, nous_error)):
         if show:
             _status._detail(label, value)
-    for name, getter, hint, rows in _OAUTH_BLOCKS:
-        _oauth_block(name, statuses.get(getter, {}), hint, rows)
 
 
 def _render_nous_gateway(ctx):

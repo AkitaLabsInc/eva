@@ -573,7 +573,7 @@ from hermes_cli.model_setup_flows import (
     _is_profile_plugin_flow_provider,
     _profile_model_setup_flow,
 )
-from hermes_cli.model_setup_flows_local import _model_flow_local
+from hermes_cli.model_setup_flows_local import _model_flow_local, _model_flow_ollama
 logger = logging.getLogger(__name__)
 from hermes_cli.main_agent_cmds import (
     cmd_acp,
@@ -1593,6 +1593,7 @@ _PROVIDER_MODEL_FLOWS = {
     "qwen-oauth": lambda c, m, a: _model_flow_qwen_oauth(c, m),
     "minimax-oauth": lambda c, m, a: _model_flow_minimax_oauth(c, m, args=a),
     "custom": lambda c, m, a: _model_flow_custom(c),
+    "ollama": lambda c, m, a: _model_flow_ollama(c, m),
     "llamacpp": lambda c, m, a: _model_flow_local(c, m),
     "anthropic": lambda c, m, a: _model_flow_anthropic(c, m),
     "kimi-coding": lambda c, m, a: _model_flow_kimi(c, m),
@@ -1618,6 +1619,8 @@ def _resolve_active_provider(config, model_cfg, effective_provider, custom_provi
     from hermes_cli.config import get_compatible_custom_providers, get_env_value
     from hermes_cli.providers import custom_provider_aliases, overlay_profile_id, resolve_provider_full
 
+    if effective_provider == "ollama":
+        return "ollama"
     active = ""
     if effective_provider == "custom" and isinstance(model_cfg, dict):
         current_base = _norm_base_url(model_cfg.get("base_url", ""))
@@ -1655,13 +1658,13 @@ def _resolve_active_provider(config, model_cfg, effective_provider, custom_provi
             if exc.code == "no_provider_configured":
                 # The picker that is about to open IS the fix; a warning that says
                 # "run `hermes model`" from inside `hermes model` is circular.
-                print("No provider is set up yet — pick one below. (Nous Portal works without an API key.)")
+                print("Choose OpenRouter with an API key, local Ollama, or another provider below.")
             elif effective_provider == "auto":
                 print(f"Warning: {format_auth_error(exc)} Falling back to auto provider detection.")
             active = None  # no provider yet; default to first in list
 
     # Detect custom endpoint
-    if active == "openrouter" and get_env_value("OPENAI_BASE_URL"):
+    if active == "openrouter" and effective_provider == "auto" and get_env_value("OPENAI_BASE_URL"):
         active = "custom"
     return active
 
@@ -1693,13 +1696,7 @@ def _pick_provider(config, active, provider_labels, custom_provider_map):
 
 
 def select_provider_and_model(args=None):
-    """Core provider selection + model picking logic.
-
-    Shared by ``cmd_model`` (``hermes model``) and the setup wizard
-    (``setup_model_provider`` in setup.py).  Handles the full flow:
-    provider picker, credential prompting, model selection, and config
-    persistence.
-    """
+    """Shared provider, credentials and model picker for ``hermes model`` and setup."""
     from hermes_cli.config import load_config
 
     config = load_config()

@@ -244,10 +244,9 @@ def _aux_config_menu() -> None:
         cfg = load_config()
         _say("", "  Auxiliary models — side-task routing", "",
              "  Side tasks (vision, compression, title generation, etc.) default",
-             '  to your main chat model.  "auto" means "use my main model" —',
-             "  Hermes only falls back to a lightweight backend (OpenRouter,",
-             "  Nous Portal) if the main model is unavailable.  Override a",
-             "  task below if you want it pinned to a specific provider/model.", "")
+             '  to your main chat model. "auto" uses that model.',
+             "  Use an explicit fallback chain for an unavailable model.",
+             "  Choose a task below to pin it to a provider and model.", "")
 
         menu_tasks = _all_aux_tasks() + [(_DELEGATION_TASK_KEY, _DELEGATION_TASK_NAME, _DELEGATION_TASK_DESC)]
         name_col = max(len(name) for _, name, _ in menu_tasks) + 2
@@ -947,6 +946,11 @@ def _build_provider_picker_rows(config: dict, active: str, provider_labels: dict
         _visible_slugs = [p.slug for p in listed if not _names_for.get(p.slug, {p.slug.lower()}) & _cli_excluded]
     else:
         _visible_slugs = [p.slug for p in listed]
+
+    # Ollama is a local endpoint alias, so only setup needs a separate row.
+    if "ollama" not in _cli_excluded:
+        canonical_descs["ollama"] = "Ollama (local models on 127.0.0.1, no API key)"
+        _visible_slugs.insert(1 if _visible_slugs[:1] == ["openrouter"] else 0, "ollama")
 
     # The active provider's group when grouped, otherwise the active slug itself.
     active_group = provider_group_for_slug(active) if active else ""

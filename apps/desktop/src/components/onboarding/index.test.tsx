@@ -52,36 +52,28 @@ afterEach(() => {
 })
 
 describe('onboarding Picker', () => {
-  it('features Nous Portal and hides other providers behind a disclosure', () => {
+  it('offers OpenRouter and local Ollama first, keeping other providers available on demand', () => {
     setProviders([makeOAuthProvider('anthropic', 'Anthropic Claude'), makeOAuthProvider('nous', 'Nous Portal')])
     render(<Picker ctx={ctx} />)
 
-    expect(screen.getByText('Nous Portal')).toBeTruthy()
-    expect(screen.getByText('Recommended')).toBeTruthy()
-    // Fireworks stays behind the disclosure with the other alternatives; only
-    // Nous Portal is visible before the user expands the list.
+    const [hosted, local] = screen.getAllByRole('button')
+    expect(hosted.textContent).toContain('OpenRouter')
+    expect(hosted.textContent).toContain('Recommended')
+    expect(local.textContent).toContain('Ollama')
+    expect(screen.queryByText('Nous Portal')).toBeNull()
     expect(screen.queryByText('Fireworks AI')).toBeNull()
-    expect(screen.queryByText('Anthropic Account')).toBeNull()
-
     fireEvent.click(screen.getByRole('button', { name: 'Other providers' }))
-
-    expect(screen.getByText('Fireworks AI')).toBeTruthy()
+    expect(screen.getByText('Nous Portal')).toBeTruthy()
     expect(screen.getByText('Anthropic Account')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Collapse' })).toBeTruthy()
+    expect(screen.getByText('Fireworks AI')).toBeTruthy()
   })
 
-  it('shows every provider directly when Nous Portal is absent', () => {
-    setProviders([
-      makeOAuthProvider('anthropic', 'Anthropic Claude'),
-      makeOAuthProvider('openai-codex', 'OpenAI Codex / ChatGPT')
-    ])
+  it('opens a keyless loopback endpoint from the Ollama row even without OAuth providers', () => {
+    setProviders([])
     render(<Picker ctx={ctx} />)
-
-    expect(screen.getByText('Fireworks AI')).toBeTruthy()
-    expect(screen.getByText('Anthropic Account')).toBeTruthy()
-    expect(screen.getByText('ChatGPT or Codex Subscription')).toBeTruthy()
-    expect(screen.queryByText('Other sign-in options')).toBeNull()
-    expect(screen.queryByText('Recommended')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Ollama/ }))
+    expect(screen.getByDisplayValue('http://127.0.0.1:11434/v1')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Connect' }).hasAttribute('disabled')).toBe(false)
   })
 
   it('offers "choose later" on first run and persists the skip', () => {
@@ -96,20 +88,12 @@ describe('onboarding Picker', () => {
     expect(window.localStorage.getItem('hermes-onboarding-skipped-v1')).toBe('1')
   })
 
-  it('keeps Nous Portal on top of the key form when the provider list failed to load', () => {
-    // A failed/empty OAuth list drops the picker onto the key form with no way back.
+  it('opens the OpenRouter key form without a portal login', () => {
     setProviders([])
-    $desktopOnboarding.set({ ...$desktopOnboarding.get(), mode: 'apikey' })
     render(<Picker ctx={ctx} />)
-
-    expect(screen.getByText('Nous Portal')).toBeTruthy()
-    expect(screen.getByText('Recommended')).toBeTruthy()
-    expect(screen.getByText('Fireworks AI')).toBeTruthy()
-    cleanup()
-
-    // The custom-endpoint form is a deliberate destination: no Nous row there.
-    $desktopOnboarding.set({ ...$desktopOnboarding.get(), localEndpoint: true })
-    render(<Picker ctx={ctx} />)
+    fireEvent.click(screen.getByRole('button', { name: /OpenRouter/ }))
+    expect(screen.getByPlaceholderText('Paste API key')).toBeTruthy()
+    expect(screen.getByText(en.onboarding.apiKeyOptions.openrouter.description!)).toBeTruthy()
     expect(screen.queryByText('Nous Portal')).toBeNull()
   })
 
@@ -146,7 +130,7 @@ describe('ApiKeyForm manual local-model fallback', () => {
 
     render(<ApiKeyForm canGoBack={false} initialEnvKey="OPENAI_BASE_URL" onBack={() => undefined} onSave={onSave} />)
 
-    fireEvent.change(screen.getByPlaceholderText('http://127.0.0.1:8000/v1'), {
+    fireEvent.change(screen.getByDisplayValue('http://127.0.0.1:11434/v1'), {
       target: { value: 'https://api.cohere.ai/compatibility/v1' }
     })
 

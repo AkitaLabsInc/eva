@@ -112,6 +112,15 @@ class FakePortal:
         return httpx.Response(500, json={"error": f"unexpected {path}"})
 
 
+def enable_guests(monkeypatch):
+    from hermes_cli.config_defaults import DEFAULT_CONFIG
+    from hermes_cli.config_store import ConfigStore
+
+    # These tests exercise the guest lifecycle in an opted-in installation.
+    monkeypatch.setitem(DEFAULT_CONFIG["nous"], "guest", True)
+    ConfigStore.clear_all_caches()
+
+
 def install_portal(monkeypatch, tmp_path, fake: FakePortal | None = None) -> FakePortal:
     """Route every Nous HTTP client at *fake*, isolate the stores, and reset the per-process memos.
 
@@ -120,6 +129,7 @@ def install_portal(monkeypatch, tmp_path, fake: FakePortal | None = None) -> Fak
     from hermes_cli import anon_auth, free_tier_bootstrap
     from hermes_cli import auth as auth_mod
 
+    enable_guests(monkeypatch)
     fake = fake or FakePortal()
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", PORTAL)
     monkeypatch.setenv("HERMES_ANON_API_SECRET", "test-secret")

@@ -12,6 +12,7 @@ def _fake_import(_hermes_home):
     from hermes_cli.config import load_config, save_config, save_env_value
     config = load_config()
     config["model"] = {"provider": "openrouter", "default": "anthropic/claude-sonnet-4.5"}
+    config["nous"]["guest"] = True  # opt in to the Portal entry exercised below
     save_config(config)
     save_env_value("OPENROUTER_API_KEY", "sk-or-demo-not-a-real-key")
     return "OpenClaw"

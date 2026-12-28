@@ -29,7 +29,7 @@ from hermes_cli import (
 )
 from hermes_cli.auth import _load_auth_store
 from hermes_constants import get_hermes_home
-from tests.hermes_cli.anon_portal import as_local_desktop_backend, off_local_desktop
+from tests.hermes_cli.anon_portal import as_local_desktop_backend, enable_guests, off_local_desktop
 
 WELCOME = "https://welcome-api.nousresearch.com/v1"
 # Words that must never appear on a user-facing free-tier surface.
@@ -70,6 +70,7 @@ def _account_state() -> dict:
 
 @pytest.fixture
 def isolated_store(monkeypatch, tmp_path):
+    enable_guests(monkeypatch)
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared-store"))
     # The welcome trial carries inference only on the desktop's local backend.
     as_local_desktop_backend(monkeypatch)

@@ -5,10 +5,25 @@ names it uses; setup helpers are imported lazily so test patches apply)."""
 from functools import partial
 from typing import Optional
 
+from hermes_cli.urllib_security import dials_loopback
+
 
 # ── Post-Migration Section Skip Logic ──
 
 _OPENROUTER_ENV_VARS = ("OPENROUTER_API_KEY", "OPENAI_API_KEY")
+
+
+def has_local_model(config: dict) -> bool:
+    """A configured loopback server can be ready without any login or key."""
+    model = config.get("model") if isinstance(config, dict) else None
+    if not isinstance(model, dict) or not (model.get("default") or model.get("model")):
+        return False
+    if model.get("provider") not in ("ollama", "custom", "llamacpp", "lmstudio", "vllm"):
+        return False
+    try:
+        return dials_loopback(str(model.get("base_url") or ""))
+    except ValueError:
+        return False
 
 
 def _model_section_has_credentials(config: dict) -> bool:
@@ -16,6 +31,8 @@ def _model_section_has_credentials(config: dict) -> bool:
     auth store (OAuth providers), ``PROVIDER_REGISTRY`` ``api_key_env_vars``, or the legacy
     OpenRouter aggregator env vars (``OPENAI_API_KEY`` / ``OPENROUTER_API_KEY``)."""
     from hermes_cli.setup import get_env_value
+    if has_local_model(config):
+        return True
     try:
         from hermes_cli.auth import get_active_provider
         if get_active_provider():

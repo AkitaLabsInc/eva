@@ -671,7 +671,7 @@ export const ruRedesign: RedesignOverlay = {
   },
   onboarding: {
     headerTitle: 'Настроим для вас агента',
-    featuredPitch: 'Одна подписка, 300+ передовых моделей — рекомендуемый способ работать с агентом',
+    ollamaPitch: 'Модель на этом компьютере без ключа API',
     apiKeyOptions: {
       local: {
         description:

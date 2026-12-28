@@ -763,13 +763,13 @@ async function refreshProviders() {
         return
       }
 
-      patch({ mode: providers.length > 0 ? 'oauth' : 'apikey', providers })
+      patch({ providers })
     } catch {
       if (generation !== flowGeneration) {
         return
       }
 
-      patch({ mode: 'apikey', providers: [] })
+      patch({ providers: [] })
     } finally {
       if (generation === flowGeneration) {
         providersRefreshPromise = null
@@ -840,6 +840,7 @@ export function startManualOnboarding(
     providers: null,
     requested: true,
     localEndpoint: false,
+    mode: 'oauth',
     // The picker replaces the free-tier ready screen when the user asked for it.
     freeTierReady: false,
     // `null` opts out of the prompt banner entirely (e.g. when the user already

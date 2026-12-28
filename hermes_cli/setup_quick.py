@@ -140,9 +140,19 @@ def _claim_free_tier(config: dict) -> None:
         print_success(f"Free tier ready: {anon_auth.GUEST_MODEL}. No account or API key needed.")
         return
     print_warning(reason)
-    rest = [key for key, _label in _POWER_ROWS[2:]]
-    pick = prompt_choice("Set up a model another way:", [label for _key, label in _POWER_ROWS[2:]], 0)
-    _POWER_FLOWS[rest[pick]](config)
+    rest = [(key, label) for key, label in first_run_power_rows(config) if key != "free"]
+    pick = prompt_choice("Set up a model another way:", [label for _, label in rest], 0)
+    _POWER_FLOWS[rest[pick][0]](config)
+
+
+def _quick_model(config: dict, provider: str) -> None:
+    """Use the same model picker and persistence path as the full setup wizard."""
+    from hermes_cli.main import _PROVIDER_MODEL_FLOWS
+
+    model = config.get("model")
+    current = model.get("default") if isinstance(model, dict) else model
+    _PROVIDER_MODEL_FLOWS[provider](config, current or "", None)
+    _reload_config_into(config)
 
 
 def _own_provider(config: dict) -> None:
@@ -156,12 +166,16 @@ def _own_provider(config: dict) -> None:
 # offered only when they can work (``first_run_power_rows``).
 _POWER_ROWS: tuple[tuple[str, str], ...] = (
     ("imported", "Keep my imported model ({label})"),
+    ("openrouter", "OpenRouter — hosted models with an API key"),
+    ("ollama", "Ollama — local models on this host, no API key"),
+    ("own", "Other providers and custom endpoints"),
     ("free", "Free, start now — no account, no API key"),
-    ("portal", "Sign in to Nous Portal — 300+ models + web, image, browser tools"),
-    ("own", "Use my own API key or a subscription (ChatGPT, OpenCode Go, …)"),
+    ("portal", "Sign in to Nous Portal"),
 )
 _POWER_FLOWS = {
     "imported": lambda config: None,
+    "openrouter": lambda config: _quick_model(config, "openrouter"),
+    "ollama": lambda config: _quick_model(config, "ollama"),
     "free": _claim_free_tier,
     "portal": lambda config: _quick_setup_nous_portal(config),
     "own": _own_provider,
@@ -169,12 +183,14 @@ _POWER_FLOWS = {
 
 
 def first_run_power_rows(config: dict, imported_from: str = "") -> list[tuple[str, str]]:
-    """The power choices a first run can offer here: a model an agent import brought (with working
-    credentials), the free tier when this person can claim it, then the two sign-up routes."""
+    """Keep a working import first. Otherwise lead with OpenRouter and local Ollama."""
     from hermes_cli.welcome_trial import claim_blocker
 
     imported = _imported_model_label(config) if imported_from else ""
-    offered = {"imported": bool(imported), "free": claim_blocker(surface="cli_setup") is None}
+    excluded = (config.get("model_catalog") or {}).get("excluded_providers") or ()
+    offered = {name: False for name in ("openrouter", "ollama") if name in excluded}
+    offered.update(imported=bool(imported), free=claim_blocker(surface="cli_setup") is None,
+                   portal=(config.get("nous") or {}).get("guest") is True)
     return [(key, label.format(label=imported)) for key, label in _POWER_ROWS if offered.get(key, True)]
 
 
@@ -216,7 +232,7 @@ def _print_first_run_primer(config: dict) -> None:
     print()
 
 
-def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool, power: str = "portal"):
+def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool, power: str = "openrouter"):
     """First run after one answer to "How do you want to power Hermes?" (*power*, a ``_POWER_ROWS``
     key): set up that model, give everything else its recommended default (terminal runs locally,
     no messaging, no service), then print where to go next."""

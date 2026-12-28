@@ -60,7 +60,8 @@ it('marks every non-Portal skin, both modes, and clears it when Portal returns',
 it('follows a highlight preview and restores the committed skin on clear', () => {
   mount()
 
-  act(() => seen?.previewTheme('nous', 'dark'))
+  act(() => seen?.setTheme('portal'))
+  act(() => seen?.previewTheme('plasma', 'dark'))
   expect(window.document.documentElement.dataset.customSkin).toBe('')
 
   act(() => seen?.clearThemePreview())
@@ -83,6 +84,7 @@ it('keeps the Portal artwork gallery visible but disabled on a non-Portal skin',
     </ThemeProvider>
   )
 
+  act(() => seen?.setTheme('portal'))
   const gallery = () => container.querySelector<HTMLFieldSetElement>('.discovery-artworks')
   const radios = () => Array.from(gallery()?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [])
   const copy = appearanceOverviewCopy('en')
@@ -127,7 +129,7 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
     window.localStorage.clear()
   })
 
-  it('paints a secondary profile seeded backend skin when that profile has no Desktop pick, and restores Portal on default', () => {
+  it('paints a secondary profile seeded backend skin when that profile has no Desktop pick, and restores the default skin on return', () => {
     __resetBackendSkinSync()
     $activeGatewayProfile.set('hermes-contributor')
     $connection.set({
@@ -138,7 +140,7 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
     } as never)
 
     mount()
-    expect(seen?.themeName).toBe('portal')
+    expect(seen?.themeName).toBe('plasma')
 
     // gateway.ready arrives with hermes-contributor's active skin from profile_skins.
     act(() => ingestBackendSkin(synthwave, { apply: false, profile: 'hermes-contributor' }))
@@ -148,7 +150,7 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
     expect(window.document.documentElement.dataset.customSkin).toBe('')
     expect(window.document.documentElement.style.getPropertyValue('--theme-background-seed')).toBe('#262335')
 
-    // Switching back to default (stock display.skin: default) paints Portal without custom-skin.
+    // Switching back to default (stock display.skin: default) restores Plasma Red.
     act(() => {
       $activeGatewayProfile.set('default')
       $connection.set({
@@ -159,8 +161,8 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
       } as never)
     })
 
-    expect(seen?.themeName).toBe('portal')
-    expect(window.document.documentElement.hasAttribute('data-custom-skin')).toBe(false)
+    expect(seen?.themeName).toBe('plasma')
+    expect(window.document.documentElement.hasAttribute('data-custom-skin')).toBe(true)
 
     // Explicit Desktop pick on hermes-contributor wins over a reconnect gateway.ready seed.
     act(() => {

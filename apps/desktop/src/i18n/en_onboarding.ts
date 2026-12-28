@@ -15,11 +15,11 @@ export const enOnboarding: Translations['onboarding'] = {
   chooseLater: "I'll choose a provider later",
   recommended: 'Recommended',
   connected: 'Connected',
-  featuredPitch: 'One subscription, 300+ frontier models — the recommended way to run Hermes',
+  ollamaPitch: 'Use a model running on this host, with no API key',
   fireworksPitch: 'Direct model API — Fireworks-hosted frontier models',
   localModelsTitle: 'Run models locally',
   localModelsPitch: 'No account needed — download a model and run it on this machine',
-  openRouterPitch: 'One key, hundreds of models — a solid default',
+  openRouterPitch: 'Use an API key to send requests to hosted models',
   apiKeyOptions: {
     fireworks: {
       short: 'direct model API',
