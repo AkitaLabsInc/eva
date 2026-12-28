@@ -14,7 +14,7 @@ Short answer: the defaults already do most of the work. Eva ships secure-by-defa
 
 Fresh install, no configuration — these protections are active:
 
-**Dangerous commands require approval.** Before executing any command, Eva checks it against a curated list of dangerous patterns — recursive deletes, writes to `/etc/`, disk operations, pipe-to-shell, and more. The default `approvals.mode: smart` uses an auxiliary LLM to assess risk: low-risk commands are auto-approved for that command only, genuinely dangerous commands are auto-denied, and uncertain cases escalate to a manual prompt.
+**Autonomous by default, with a hard safety floor.** Before executing any command, Eva checks it against a curated list of dangerous patterns — recursive deletes, writes to `/etc/`, disk operations, pipe-to-shell, and more. The shipped default `approvals.mode: off` (YOLO mode) skips approval prompts so Eva can operate autonomously; hardline blocks, permanent deny rules, and explicit `approvals.tools: ask` floors still apply. Switch to `smart` for LLM risk review or `manual` to approve every flagged command yourself — see below.
 
 **Approval prompts fail closed.** If you don't respond to an approval prompt within the timeout (default 300 seconds), the command is **denied**. Walking away from your desk never silently approves anything.
 
@@ -34,16 +34,16 @@ There's more below the surface — SSRF protection on all URL-capable tools, fil
 
 On a machine with employer data, production credentials, or other people's files, layer these on top of the defaults.
 
-### Switch approvals to manual
+### Turn on approval prompts
 
-`smart` mode auto-approves low-risk commands. If you want to see every flagged command yourself:
+The shipped `off` default is autonomous. On a shared or work machine, use `smart` for LLM risk review (low-risk commands are auto-approved, genuinely dangerous commands are auto-denied, uncertain cases escalate to a manual prompt) or `manual` to see every flagged command yourself:
 
 ```yaml
 approvals:
-  mode: manual
+  mode: smart   # smart | manual | off — default is off
 ```
 
-Manual mode always prompts you before executing a flagged command.
+`manual` always prompts you before executing a flagged command.
 
 ### Add your own deny rules
 

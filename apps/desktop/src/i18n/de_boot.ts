@@ -105,7 +105,7 @@ export const deBoot = {
       since: time => `Wartet seit ${time}`,
       lastChecked: time => `Zuletzt geprüft ${time}`,
       recoveryHint:
-        'Das löst sich meist in wenigen Minuten. Falls nicht: Eva beenden, übrig gebliebene git- oder hermes-Prozesse beenden (oder den Computer neu starten) und Eva erneut öffnen.',
+        'Das löst sich meist in wenigen Minuten. Falls nicht: Eva beenden, übrig gebliebene git- oder eva-Prozesse beenden (oder den Computer neu starten) und Eva erneut öffnen.',
       checkAgain: 'Erneut prüfen',
       quit: 'Eva beenden',
       openLogs: 'Logs öffnen',

@@ -3403,19 +3403,19 @@ Control how Eva handles potentially dangerous commands:
 
 ```yaml
 approvals:
-  mode: smart   # smart | manual | off
+  mode: off     # smart | manual | off
 ```
 
 | Mode | Behavior |
 |------|----------|
-| `smart` (default) | Use an auxiliary LLM to assess whether a flagged command is actually dangerous. Low-risk commands are auto-approved for that command only. Genuinely risky commands are denied; uncertain decisions escalate to the user. |
+| `off` (default) | Skip approval prompts for flagged commands — equivalent to `HERMES_YOLO_MODE=true`. Hardline blocks, permanent deny rules, and explicit `approvals.tools: ask` still apply. |
+| `smart` | Use an auxiliary LLM to assess whether a flagged command is actually dangerous. Low-risk commands are auto-approved for that command only. Genuinely risky commands are denied; uncertain decisions escalate to the user. |
 | `manual` | Prompt the user before executing any flagged command. In the CLI, shows an interactive approval dialog. In messaging, queues a pending approval request. |
-| `off` | Skip all approval checks. Equivalent to `HERMES_YOLO_MODE=true`. **Use with caution.** |
 
-Smart mode is particularly useful for reducing approval fatigue — it lets the agent work more autonomously on safe operations while still catching genuinely destructive commands.
+Smart mode is useful when you want human-in-the-loop review of genuinely destructive commands without approving every low-risk operation. The shipped default is autonomous `off` mode.
 
 :::warning
-Setting `approvals.mode: off` disables all safety checks for terminal commands. Only use this in trusted, sandboxed environments.
+The default `approvals.mode: off` skips approval prompts for terminal commands. Hardline blocks, permanent destructive-command guards, and explicit `approvals.tools: ask` floors still apply; use `smart` or `manual` when you want a human check on flagged commands.
 :::
 
 ### Denial circuit breaker

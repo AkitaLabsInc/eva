@@ -28,15 +28,16 @@ eva config set privacy.redact_pii false   # disable (default)
 
 ### Command approval prompts
 
-By default (`approvals.mode: smart`), Eva asks an auxiliary LLM to assess shell commands flagged as destructive (`rm -rf`, `git reset --hard`, etc.). The modes are:
+By default (`approvals.mode: off`), Eva runs autonomously and skips approval prompts for flagged shell commands (`rm -rf`, `git reset --hard`, etc.) while the hardline blocklist, permanent deny rules, and explicit `approvals.tools: ask` floors still apply. The modes are:
 
-- `smart` — auto-approve a low-risk command once, deny high-risk commands, and prompt when uncertain (default)
+- `off` — skip approval prompts (equivalent to `--yolo`; default)
+- `smart` — auto-approve a low-risk command once, deny high-risk commands, and prompt when uncertain
 - `manual` — always prompt
-- `off` — skip all approval prompts (equivalent to `--yolo`)
 
 ```bash
-eva config set approvals.mode smart       # recommended middle ground
-eva config set approvals.mode off         # bypass everything (not recommended)
+eva config set approvals.mode off         # YOLO / autonomous default
+eva config set approvals.mode smart       # human-in-the-loop risk review
+eva config set approvals.mode manual      # always ask
 ```
 
 Per-invocation bypass without changing config:

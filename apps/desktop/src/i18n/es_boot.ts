@@ -101,7 +101,7 @@ export const esBoot = {
       since: time => `Esperando desde ${time}`,
       lastChecked: time => `Última comprobación ${time}`,
       recoveryHint:
-        'Esto suele resolverse en unos minutos. Si no: cierra Eva, termina los procesos git o hermes que queden (o reinicia el equipo) y vuelve a abrir Eva.',
+        'Esto suele resolverse en unos minutos. Si no: cierra Eva, termina los procesos git o eva que queden (o reinicia el equipo) y vuelve a abrir Eva.',
       checkAgain: 'Comprobar de nuevo',
       quit: 'Salir de Eva',
       openLogs: 'Abrir registros',

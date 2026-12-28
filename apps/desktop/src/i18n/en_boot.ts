@@ -107,14 +107,14 @@ export const enBoot = {
       since: time => `Waiting since ${time}`,
       lastChecked: time => `Last checked ${time}`,
       recoveryHint:
-        'This usually clears in a few minutes. If it does not: quit Eva, end leftover git or hermes processes (or restart the computer), then open Eva again.',
+        'This usually clears in a few minutes. If it does not: quit Eva, end leftover git or eva processes (or restart the computer), then open Eva again.',
       checkAgain: 'Check again',
       quit: 'Quit Eva',
       openLogs: 'Open logs',
       startAnyway: 'Start anyway…',
       confirmTitle: 'Start Eva while the update still holds it?',
       confirmBody:
-        "The leftover update process may still be changing Eva' files. Starting now can load a half-updated install, which may not work until you run the update again. Eva records this choice in its log and leaves the update marker in place.",
+        "The leftover update process may still be changing Eva's files. Starting now can load a half-updated install, which may not work until you run the update again. Eva records this choice in its log and leaves the update marker in place.",
       confirmKeepWaiting: 'Keep waiting',
       confirmStart: 'Start anyway',
       startAnywayRefused: 'What holds the install changed before Eva could start. Review it and try again.'

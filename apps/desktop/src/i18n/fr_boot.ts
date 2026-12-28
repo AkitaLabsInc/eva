@@ -104,7 +104,7 @@ export const frBoot = {
       since: time => `En attente depuis ${time}`,
       lastChecked: time => `Dernière vérification ${time}`,
       recoveryHint:
-        "Cela se règle généralement en quelques minutes. Sinon : quittez Eva, arrêtez les processus git ou hermes restants (ou redémarrez l'ordinateur), puis rouvrez Eva.",
+        "Cela se règle généralement en quelques minutes. Sinon : quittez Eva, arrêtez les processus git ou eva restants (ou redémarrez l'ordinateur), puis rouvrez Eva.",
       checkAgain: 'Vérifier à nouveau',
       quit: 'Quitter Eva',
       openLogs: 'Ouvrir les journaux',

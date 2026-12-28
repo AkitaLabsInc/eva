@@ -40,7 +40,7 @@ from hermes_cli.gateway_systemd_unit_text import account_ids, unit_service_user,
 logger = logging.getLogger(__name__)
 
 MANIFEST_NAME = "gateway_migration.json"
-MIGRATE_COMMAND = "hermes gateway migrate --multiplex"
+MIGRATE_COMMAND = "eva gateway migrate --multiplex"
 _SERVED_WAIT_SECONDS = 90.0
 
 

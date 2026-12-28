@@ -15,7 +15,7 @@ Two surfaces, both real processes, the model scripted by ``FakeLLMServer``:
   hold a pending dangerous command at once; answering in one chat must settle only that chat's
   command, and ``/approve session`` in one chat must not pre-approve another.
 
-``approvals.mode`` is pinned to ``manual`` (the shipped default ``smart`` asks an LLM guardian).
+``approvals.mode`` is pinned to ``manual`` (the shipped default ``off`` bypasses approvals).
 """
 
 from __future__ import annotations

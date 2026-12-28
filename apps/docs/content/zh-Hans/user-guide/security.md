@@ -30,18 +30,18 @@ Eva 采用纵深防御安全模型。本页涵盖所有安全边界——从命�
 
 ```yaml
 approvals:
-  mode: smart     # smart | manual | off
+  mode: off       # smart | manual | off
   timeout: 300    # 等待用户响应的秒数（默认：300）
 ```
 
 | 模式 | 行为 |
 |------|----------|
-| **smart**（默认） | 使用辅助 LLM 评估风险。低风险命令（如 `python -c "print('hello')"`）仅对当前命令自动批准，真正危险的命令自动拒绝，不确定的情况升级为手动提示。 |
+| **off**（默认） | 跳过被标记命令的审批提示——等同于 `--yolo`。硬性黑名单、永久拒绝规则和显式 `approvals.tools: ask` 底线仍然生效。 |
+| **smart** | 使用辅助 LLM 评估风险。低风险命令（如 `python -c "print('hello')"`）仅对当前命令自动批准，真正危险的命令自动拒绝，不确定的情况升级为手动提示。 |
 | **manual** | 始终提示用户审批危险命令。 |
-| **off** | 禁用所有审批检查——等同于使用 `--yolo` 运行。所有命令无需提示即可执行。 |
 
 :::warning
-设置 `approvals.mode: off` 将禁用所有安全提示。仅在受信任的环境（CI/CD、容器等）中使用。
+设置 `approvals.mode: off`（默认）会跳过终端命令的审批提示。硬性黑名单、永久拒绝规则和显式 `approvals.tools: ask` 底线仍然生效。需要人工审核时使用 `smart` 或 `manual`。
 :::
 
 ### YOLO 模式
