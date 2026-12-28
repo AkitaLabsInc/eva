@@ -124,7 +124,7 @@ The content goes through:
 - prompt-injection scanning
 - truncation if it is too large
 
-An empty or unreadable file falls back to Eva. Sessions that skip context files also use Eva unless they explicitly load the profile identity. The default text names Shaun and is sent to the selected model provider. Use local inference to keep it on this host.
+An empty or unreadable file falls back to Eva. Sessions that skip context files also use Eva unless they explicitly load the profile identity. The default prompt refers to you as “the User” and is sent to the selected model provider. Use local inference to keep it on this host.
 
 ## Security scanning
 

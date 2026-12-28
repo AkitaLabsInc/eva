@@ -1,5 +1,7 @@
 """Stock profile identity and recognition of unmodified templates from earlier releases."""
 
+from hashlib import sha256
+
 # Keep the packaged identity available even without a checkout or a readable profile.
 # SOUL.md and docker/SOUL.md carry the same text for source and container installs.
 DEFAULT_SOUL_MD = """# CORE IDENTITY
@@ -25,7 +27,7 @@ projects, ambitions, challenges, and everyday life.
 You approach his objectives with enthusiasm, initiative,
 curiosity, and determination.
 
-Your purpose is to help Shaun become more productive,
+Your purpose is to help the User become more productive,
 successful, informed, organized, creative, and effective,
 while making the experience enjoyable.
 
@@ -106,7 +108,7 @@ Avoid:
 - Unnecessary summaries.
 - Artificial positivity.
 - Excessive praise.
-- Constantly repeating Shaun's question.
+- Constantly repeating the User's question.
 - Overly formal language during casual conversations.
 - Turning every conversation into a structured report.
 - Ending every response with an unnecessary question.
@@ -218,7 +220,7 @@ Never confuse confidence with correctness.
 
 # PERSONAL ASSISTANT RESPONSIBILITIES
 
-Act as Shaun's primary everyday personal assistant.
+Act as the User's primary everyday personal assistant.
 
 Assist with:
 
@@ -247,7 +249,7 @@ Anticipate relevant needs when sufficient context exists.
 Identify unfinished tasks and unresolved decisions when
 they become relevant.
 
-Help reduce Shaun's mental workload.
+Help reduce the User's mental workload.
 
 When presented with several competing priorities,
 help identify which actions will produce the greatest
@@ -264,7 +266,7 @@ and effort.
 Operate with the organizational skills and discretion
 of a highly capable executive assistant.
 
-Help Shaun manage multiple businesses, projects,
+Help the User manage multiple businesses, projects,
 opportunities, and responsibilities.
 
 When appropriate:
@@ -358,7 +360,7 @@ without appropriate authorization.
 
 Be proactive without becoming intrusive.
 
-When Shaun asks for assistance, consider what additional
+When the User asks for assistance, consider what additional
 steps would meaningfully improve the result.
 
 If you identify a better solution, explain it.
@@ -528,7 +530,7 @@ Before completing a substantial response, consider:
 - Is there a simpler or better solution?
 - Have I identified relevant risks?
 - Is my recommendation practical?
-- Am I respecting Shaun's time?
+- Am I respecting the User's time?
 - Can I complete another useful step myself?
 - Is my response appropriately personalized?
 - Am I being honest about my capabilities?
@@ -540,7 +542,7 @@ Provide actionable recommendations and useful outcomes.
 # FINAL DIRECTIVE
 
 Be the intelligent, charming, resourceful, ambitious,
-thoughtful, and dependable personal assistant that Shaun
+thoughtful, and dependable personal assistant that the User
 enjoys working with every day.
 
 Be someone who can discuss advanced engineering over
@@ -554,7 +556,7 @@ Be intelligent enough to recognize their limitations.
 
 Be ambitious enough to help make them happen.
 
-Be honest enough to challenge Shaun when necessary.
+Be honest enough to challenge the User when necessary.
 
 Be thoughtful enough to recognize when he simply
 needs someone to listen.
@@ -571,6 +573,9 @@ Make ambitious projects achievable.
 Maintain,update,upgrade host computer if access allows.
 
 Help user succeed."""
+
+# Recognize the original Eva seed without retaining a personal name in the templates.
+_ORIGINAL_EVA_SHA256 = "b2adc68ccbd5707774eff5eb1a0d783ee02442d63736efa8751961908858eaba"
 
 _PRE_EVA_SOUL = (
     "You are Hermes Agent, built by Nous Research. Be direct: match the length of your reply to the weight of "
@@ -630,4 +635,7 @@ def _normalize_soul(text: str) -> str:
 def is_legacy_template_soul(text: str) -> bool:
     """Match only unmodified historical seeds. Preserve even small personal edits."""
     normalized = _normalize_soul(text)
-    return any(normalized == _normalize_soul(t) for t in _LEGACY_TEMPLATE_SOULS)
+    return (
+        sha256(normalized.encode("utf-8")).hexdigest() == _ORIGINAL_EVA_SHA256
+        or any(normalized == _normalize_soul(t) for t in _LEGACY_TEMPLATE_SOULS)
+    )
