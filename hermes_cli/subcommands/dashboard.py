@@ -17,9 +17,6 @@ from typing import Callable
 #: Deprecation notices, printed once the server is ready (on a terminal's stderr, never for a backend an app
 #: starts for itself) and in --help. The one place to change their wording; the docs and the dashboard's banner
 #: say the same.
-DASHBOARD_DEPRECATION = (
-    "`hermes dashboard` is deprecated: the gateway's Webapp (`hermes webapp`) and Hermes Desktop replace it. "
-    "See what a move would do with `hermes gateway migrate --backends`.")
 SERVE_DEPRECATION = (
     "`hermes serve` is deprecated as a way to host chats: the gateway is the supported backend for Hermes "
     "Desktop, the Webapp and the mobile apps.")
@@ -30,8 +27,8 @@ def print_deprecation_notice(*, headless: bool, isolated: bool) -> None:
     output still sees the sentinel first, and a refusal prints nothing new). A backend an app starts for itself
     (``--isolated``, ``HERMES_DESKTOP`` set) gets no line. Never raises."""
     with contextlib.suppress(Exception):
-        if not isolated and not os.environ.get("HERMES_DESKTOP") and sys.stderr.isatty():
-            print(f"⚠ {SERVE_DEPRECATION if headless else DASHBOARD_DEPRECATION}", file=sys.stderr, flush=True)
+        if headless and not isolated and not os.environ.get("HERMES_DESKTOP") and sys.stderr.isatty():
+            print(f"⚠ {SERVE_DEPRECATION}", file=sys.stderr, flush=True)
 
 
 def _add_server_runtime_args(parser) -> None:
@@ -103,12 +100,11 @@ def _cmd_dashboard_password(args):
 
 
 def build_dashboard_parser(
-    subparsers, *, cmd_dashboard: Callable, cmd_dashboard_register: Callable) -> None:
+    subparsers, *, cmd_dashboard: Callable) -> None:
     """Attach ``dashboard`` (browser UI) and ``serve`` (headless backend the desktop spawns)."""
     dashboard_parser = subparsers.add_parser(
-        "dashboard", help="Start the web UI dashboard (deprecated)",
+        "dashboard", help="Start the local web dashboard",
         description="Launch the Hermes Agent web dashboard for managing config, API keys, and sessions",
-        epilog=DASHBOARD_DEPRECATION,
     )
     _add_server_runtime_args(dashboard_parser)
     dashboard_parser.add_argument(
@@ -134,30 +130,7 @@ def build_dashboard_parser(
         epilog=SERVE_DEPRECATION)
     _configure_serve_parser(serve_parser, cmd_dashboard=cmd_dashboard)
 
-    # `register` is nested so bare `hermes dashboard` keeps launching the server.
     dashboard_subparsers = dashboard_parser.add_subparsers(dest="dashboard_subcommand")
-    dashboard_register_parser = dashboard_subparsers.add_parser(
-        "register",
-        help="Register a self-hosted dashboard with Nous Portal (writes the OAuth client ID to .env)",
-        description="Register this install as a self-hosted dashboard with your Nous "
-            "Portal account. Creates an OAuth client, writes "
-            "HERMES_DASHBOARD_OAUTH_CLIENT_ID into ~/.hermes/.env, and prints "
-            "how to engage the login gate. Requires being logged in (hermes setup).")
-    dashboard_register_parser.add_argument(
-        "--name", default=None,
-        help="Human-readable label for the dashboard (default: an auto-generated name)")
-    dashboard_register_parser.add_argument(
-        "--redirect-uri", dest="redirect_uri", default=None,
-        help="Optional public HTTPS OAuth redirect URI for the dashboard, e.g. "
-            "https://hermes.example.com/auth/callback. Omit for localhost-only use.")
-    dashboard_register_parser.add_argument(
-        "--portal-url", dest="portal_url", default=None,
-        help="Override the Nous Portal base URL for registration (default: the "
-            "portal you logged into). The access token must be valid at this "
-            "portal. Also settable via HERMES_DASHBOARD_PORTAL_URL. Mainly for "
-            "testing against a staging/preview portal.")
-    dashboard_register_parser.set_defaults(func=cmd_dashboard_register)
-
     dashboard_password_parser = dashboard_subparsers.add_parser(
         "password",
         help="Set or change the dashboard username and password (also the gateway Webapp's sign-in)",

@@ -101,8 +101,12 @@ export function normalizeGatewaySettingsState(
   const defined = Object.fromEntries(entries.filter(([, value]) => value != null))
   const state = { ...EMPTY_STATE, ...defined }
 
+  if (state.mode === 'cloud') {
+    return { ...EMPTY_STATE, mode: remoteOnly ? 'remote' : 'local' }
+  }
+
   if (remoteOnly && state.mode === 'local') {
-    state.mode = 'cloud'
+    state.mode = 'remote'
   }
 
   return state

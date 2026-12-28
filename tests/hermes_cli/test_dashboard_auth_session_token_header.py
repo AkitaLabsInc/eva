@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 from hermes_cli import web_server, webapp_sign_in
 from hermes_cli.dashboard_auth import ProviderError, clear_providers, register_provider
 from hermes_cli.dashboard_auth.ws_tickets import _reset_for_tests
-import plugins.dashboard_auth.nous as nous_plugin
+from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider
 import plugins.dashboard_auth.session_token as session_token_plugin
 
 _HEADER = "X-Hermes-Session-Token"
@@ -166,7 +166,9 @@ def test_session_header_with_foreign_token_never_calls_unreachable_provider(gate
     """``X-Hermes-Session-Token`` belongs only to the session-token provider: presenting another
     provider's token shape during an IdP outage does not 500 gated routes or public ``/api/status``."""
 
-    class _UnreachableNous(nous_plugin.NousDashboardAuthProvider):
+    class _UnreachableIssuer(StubAuthProvider):
+        name = "offline-issuer"
+
         def verify_session(self, *, access_token):
             raise ProviderError("JWKS fetch failed: connection refused")
 
@@ -176,7 +178,7 @@ def test_session_header_with_foreign_token_never_calls_unreachable_provider(gate
         algorithm="HS256",
     )
     client = gated()
-    register_provider(_UnreachableNous(client_id="agent:inst123", portal_url="https://portal.example.com"))
+    register_provider(_UnreachableIssuer())
     monkeypatch.setattr(web_server.app.state, "ui_surface", "webapp", raising=False)
     monkeypatch.setattr(web_server.app.state, "webapp_home", str(tmp_path), raising=False)
 

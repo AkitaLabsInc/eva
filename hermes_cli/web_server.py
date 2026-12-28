@@ -891,7 +891,6 @@ from hermes_cli.web_routers import (
     linear as _linear_routes,
     local_models as _local_models_routes,
     status as _status_routes,
-    cloud as _cloud_routes,
     actions as _actions_routes,
     audio as _audio_routes,
     display as _display_routes,
@@ -914,7 +913,6 @@ from hermes_cli.web_routers import (
     chat_workspaces as _chat_workspaces_routes,
     dashboard_ui as _dashboard_ui_routes,
     webapp as _webapp_routes,
-    shared_metrics as _shared_metrics_routes,
     delegation as _delegation_routes,
     webapp_access as _webapp_access_routes,
     ui_preferences as _ui_preferences_routes,
@@ -938,7 +936,6 @@ app.include_router(_git_routes.router)
 app.include_router(_linear_routes.router)
 app.include_router(_local_models_routes.router)
 app.include_router(_status_routes.router)
-app.include_router(_cloud_routes.router)
 app.include_router(_actions_routes.router)
 app.include_router(_audio_routes.router)
 app.include_router(_display_routes.router)
@@ -971,7 +968,6 @@ app.include_router(_webapp_routes.router)
 # The saved-connections proxy checks its surface per request (WebSocket routes take no Request).
 app.include_router(_webapp_relay_proxy_routes.router)
 app.include_router(_peer_routes.router)
-app.include_router(_shared_metrics_routes.router)
 app.include_router(_delegation_routes.router)
 app.include_router(_webapp_access_routes.router, dependencies=[_Depends(_route_on("web_access"))])
 app.include_router(_ui_preferences_routes.router, dependencies=[_Depends(_route_on("ui_preferences"))])
@@ -998,14 +994,6 @@ def _no_auth_provider_message(host: str) -> str:
     unconfigured provider is not reported as merely "no providers".
     """
     skip_reasons: list[str] = []
-    try:
-        from plugins.dashboard_auth import nous as _nous_plugin
-
-        if _nous_plugin.LAST_SKIP_REASON:
-            skip_reasons.append(f"  • nous: {_nous_plugin.LAST_SKIP_REASON}")
-    except Exception:
-        pass
-
     # A listener that declares its own public URL (the gateway's Webapp: webapp.public_url) is
     # gated by that setting, never by dashboard.public_url.
     own_url = getattr(app.state, "listener_public_url", None)
@@ -1626,13 +1614,6 @@ def _start_server_runtime(
     apply_nofile_soft_limit()
 
     import uvicorn
-
-    try:
-        from hermes_cli.nous_auth_keepalive import start_nous_auth_keepalive
-
-        start_nous_auth_keepalive()
-    except Exception as exc:
-        _log.debug("Nous auth keepalive did not start: %s", exc)
 
     _configure_auth_gate(host, allow_public, ssh_session_token, ssh_owner_nonce)
 

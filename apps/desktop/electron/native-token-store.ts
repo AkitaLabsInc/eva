@@ -18,8 +18,7 @@
  */
 
 import { NativeAuthChangedError } from './native-access-token'
-import { nativeLoginKey, type NativeTokenSet, parseStoredTokenSet } from './native-oauth'
-import { CLOUD_AGENT_TOKEN_PROVIDER } from './portal-oauth'
+import { CLOUD_AGENT_TOKEN_PROVIDER, nativeLoginKey, type NativeTokenSet, parseStoredTokenSet } from './native-oauth'
 
 /** One encrypted blob as written per gateway base URL. */
 export interface StoredTokenSecret {

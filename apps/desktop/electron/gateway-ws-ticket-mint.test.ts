@@ -8,21 +8,20 @@
 import { expect, test } from 'vitest'
 
 import { httpStatusError } from './api-transport'
-import { cloudExchangeRateLimitedError, isCloudRateLimited } from './cloud-auth-errors'
 import { gatewayTicketFailure, normalizeRemoteBaseUrl } from './connection-config'
 import { createNativeAccessTokenCoordinator, NativeAuthChangedError } from './native-access-token'
 import { type NativeTokenSet, tokenNeedsRefresh } from './native-oauth'
 import { createNativeTokenCoordinatorDeps } from './native-token-coordinator-deps'
 import { mintGatewayWsTicketWithRetries } from './oauth-rest-request'
 
-const AGENT_URL = 'https://agent-1.cloud.example.test'
+const AGENT_URL = 'https://gateway.example.test'
 const NOW = 1_000
 
 const agentSet = (overrides: Partial<NativeTokenSet> = {}): NativeTokenSet => ({
   accessToken: 'AGENT-AT-1',
-  refreshToken: '',
+  refreshToken: 'GW-RT',
   expiresAt: 10_000,
-  provider: 'hermes-cloud-agent',
+  provider: 'gateway',
   userId: 'agt_1',
   ...overrides
 })
@@ -50,18 +49,13 @@ async function mintThroughMainWiring(scenario: Scenario) {
       normalizeBaseUrl: normalizeRemoteBaseUrl,
       nowSeconds: () => NOW,
       tokenNeedsRefresh,
+      isRetiredUrl: () => false,
       refreshGatewayTokens: async () => {
-        throw new Error('a cloud agent never uses /auth/native/refresh')
-      },
-      isCloudAgentUrl: url => url === AGENT_URL,
-      confirmedCloudAgentId: async () => 'agt_1',
-      isCloudBindingCurrent: () => scenario.bindingCurrent?.() ?? true,
-      exchangeForAgent: async () => {
         calls.exchanges++
-
-        return scenario.exchange()
-      },
-      hasLivePortalSession: () => true
+        const result = await scenario.exchange()
+        if (scenario.bindingCurrent?.() === false) throw new NativeAuthChangedError()
+        return result
+      }
     })
   )
 
@@ -85,7 +79,6 @@ async function mintThroughMainWiring(scenario: Scenario) {
             return { ticket: 'COOKIE-TICKET' }
           }
 
-          // Cloud connections never have a cookie session: an empty jar 401s.
           throw httpStatusError(401, 'no_cookie')
         }
       },
@@ -103,11 +96,11 @@ async function mintThroughMainWiring(scenario: Scenario) {
   return { ticket, failure, calls, stored: store.get(AGENT_URL) }
 }
 
-test('a Cloud exchange 429 is a temporary failure, never a sign-in latch', async () => {
+test('a gateway refresh 429 is a temporary failure, never a sign-in latch', async () => {
   const { ticket, failure, calls, stored } = await mintThroughMainWiring({
     stored: agentSet({ expiresAt: 1 }),
     exchange: async () => {
-      throw cloudExchangeRateLimitedError(30)
+      throw httpStatusError(429, 'retry later')
     },
     mintWithBearer: async () => ({ ticket: 'never' })
   })
@@ -117,7 +110,6 @@ test('a Cloud exchange 429 is a temporary failure, never a sign-in latch', async
   expect(failure.needsOauthLogin).toBeUndefined()
   expect(failure.message).toBe('TRANSPORT')
   expect(failure.statusCode).toBe(429)
-  expect(isCloudRateLimited(failure.cause)).toBe(true)
   // Not hammered: one exchange, no transient retry loop, and the set is kept.
   expect(calls.exchanges).toBe(1)
   expect(calls.sleeps).toBe(0)

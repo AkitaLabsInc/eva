@@ -1,5 +1,4 @@
-import { nativeLoginKey, type NativeTokenSet } from './native-oauth'
-import { CLOUD_AGENT_TOKEN_PROVIDER } from './portal-oauth'
+import { CLOUD_AGENT_TOKEN_PROVIDER, nativeLoginKey, type NativeTokenSet } from './native-oauth'
 
 export interface NativeAccessTokenOptions {
   forceRefresh?: boolean

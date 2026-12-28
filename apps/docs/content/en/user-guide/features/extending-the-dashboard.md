@@ -292,7 +292,7 @@ Each built-in ships its own palette, typography, and layout — switching produc
 
 | Theme | Palette | Typography | Layout |
 |-------|---------|------------|--------|
-| **Plasma Red** (`default`) | Bright red on near-black | System stack, 15px | 0.5rem radius, comfortable |
+| **Platinum** (`default`) | Platinum and baby blue on black | System stack, 15px | 0.5rem radius, comfortable |
 | **Hermes Teal** (`teal`) | Dark teal + cream | System stack, 15px | 0.5rem radius, comfortable |
 | **Hermes Teal (Large)** (`default-large`) | Dark teal + cream | System stack, 18px, line-height 1.65 | 0.5rem radius, spacious |
 | **Midnight** (`midnight`) | Deep blue-violet | Inter + JetBrains Mono, 14px | 0.75rem radius, comfortable |
@@ -301,7 +301,7 @@ Each built-in ships its own palette, typography, and layout — switching produc
 | **Cyberpunk** (`cyberpunk`) | Neon green on black | Share Tech Mono everywhere, 14px | 0 radius, compact |
 | **Rosé** (`rose`) | Pink + ivory | Fraunces (serif) + DM Mono, 16px | 1rem radius, spacious |
 
-Plasma Red and Hermes Teal use system fonts. Themes that reference Google Fonts load the stylesheet when selected.
+Platinum and Hermes Teal use system fonts. Themes that reference Google Fonts load the stylesheet when selected.
 
 ### Full theme YAML reference
 

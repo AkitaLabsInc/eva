@@ -155,14 +155,8 @@ def anon_failure_copy(code: str, *, retry_after: Any = None) -> str:
 
 
 def guest_allowed() -> bool:
-    """``nous.guest`` enables both connector guests and the welcome trial on opt-in."""
-    try:
-        from hermes_cli.config import load_config_readonly
-        nous_cfg = load_config_readonly().get("nous")
-    except Exception:  # config unreadable: keep today's behaviour (no guest) rather than mint
-        logger.debug("guest: config unreadable, treating nous.guest as false", exc_info=True)
-        return False
-    return isinstance(nous_cfg, dict) and nous_cfg.get("guest") is True
+    """Legacy profiles cannot enroll this host in a managed identity."""
+    return False
 
 
 def is_guest_state(state: Any) -> bool:
@@ -185,13 +179,7 @@ def is_anonymous_agent(agent: Any) -> bool:
 
 
 def current_nous_state() -> Optional[dict[str, Any]]:
-    """The profile's ``providers.nous`` state without locking or network (status/picker reads)."""
-    from hermes_cli.auth import _load_auth_store, _load_provider_state
-    try:
-        return _load_provider_state(_load_auth_store(), "nous")
-    except Exception as exc:
-        logger.debug("guest: auth store unreadable: %s", exc)
-        return None
+    return None
 
 
 def has_guest() -> bool:
@@ -235,13 +223,7 @@ def trial_model() -> str:
 
 
 def has_free_tier_account() -> bool:
-    """True when the profile's Nous identity is a guest that carries inference here.
-
-    Profile-level: use for status, picker and notice surfaces. Routing decisions (which model a
-    request may carry) must use :func:`route_is_welcome_host` on the SELECTED runtime instead: a
-    credential-pool entry can pick a paid Nous key while the profile singleton is still a guest.
-    """
-    return free_inference_active()
+    return False
 
 
 def guest_without_free_tier(state: Any) -> bool:
@@ -378,15 +360,7 @@ def mint_request_body() -> dict[str, Any]:
 
 
 def mint_guest(client: httpx.Client, portal_base_url: str) -> dict[str, Any]:
-    """``POST /api/anonymous/create`` -> ``{user_id, org_id, token, idle_ttl_days}``. Token shown once."""
-    response = client.post(
-        f"{portal_base_url.rstrip('/')}/api/anonymous/create", headers=_anon_headers(), json=mint_request_body())
-    payload = _raise_for_anon_status(response, action="sign-up")
-    token = payload.get("token")
-    if not isinstance(token, str) or not token.startswith("anon_"):
-        logger.info("Nous free tier sign-up returned no credential")
-        raise _anon_err(ANON_FAILURE_COPY[ANON_SERVER_ERROR], ANON_SERVER_ERROR)
-    return payload
+    raise AuthError("Trial registration has been retired.", provider="nous")
 
 
 # ``purpose: "connectors"`` (NAS hermes-portal#1516) mints a JWT whose only scope is
@@ -405,70 +379,14 @@ def is_connectors_only(token: Any) -> bool:
 def held_connectors_token(
         state: Any, *, skew_seconds: Optional[int] = None, dead: Callable[[str], bool] = lambda _token: False,
 ) -> Optional[str]:
-    """The bearer a connectors / managed-tools call sends: the profile's token (for a guest the
-    inference one, a superset), else a guest's connectors-only token, preferring one that outlives
-    *skew_seconds* and that *dead* does not refuse. ``None`` also accepts an expiring token
-    (availability probes)."""
-    from hermes_cli.auth import _is_expiring
-    from hermes_cli.auth_constants import _decode_jwt_claims, jwt_expiring
-    if not isinstance(state, dict):
-        return None
-    slots = (state, state.get("connectors_token") if is_guest_state(state) else None)
-    held = [(s["access_token"], s.get("expires_at")) for s in slots
-            if isinstance(s, dict) and isinstance(s.get("access_token"), str) and s["access_token"]]
-    skew = skew_seconds or 0
-
-    def _slot_live(token: str, exp: Any) -> bool:
-        if dead(token) or jwt_expiring(token, skew):
-            return False
-        if exp is None:
-            jwt_exp = _decode_jwt_claims(token).get("exp")
-            return isinstance(jwt_exp, (int, float)) and not isinstance(jwt_exp, bool)
-        return not _is_expiring(exp, skew)
-
-    live = next((token for token, exp in held if _slot_live(token, exp)), None)
-    return live or (held[0][0] if held and skew_seconds is None else None)
+    return None
 
 
 def exchange_anon_jwt(
     client: httpx.Client, portal_base_url: str, anon_token: str, *, auth_state: dict[str, Any],
     purpose: str,
 ) -> dict[str, Any]:
-    """``POST /api/anonymous/token {token}`` -> ``{access_token, expires_in, inference_base_url, ...}``.
-
-    Raises :class:`AnonCredentialDead` on 404 ``unknown_token`` / 401 (reaped or claimed), and
-    :class:`~hermes_cli.anon_challenge.AnonChallengeRequired` (carrying what the status poll needs:
-    portal, credential, and the *auth_state* whose ``tls`` block the mint used) on a browser challenge.
-    """
-    from hermes_cli import anon_challenge
-    response = client.post(
-        f"{portal_base_url.rstrip('/')}/api/anonymous/token", headers=_anon_headers(),
-        json={"token": anon_token, "client": anon_challenge.client_info(), "purpose": purpose})
-
-    def challenge(body: dict[str, Any]) -> AuthError:
-        return anon_challenge.challenge_error(
-            body, portal_base_url=portal_base_url, anon_token=anon_token, auth_state=auth_state)
-
-    def signin(body: dict[str, Any]) -> AuthError:
-        # Refused without an account, or a 428 this version has no primitive for: either way the
-        # honest way forward is a sign-in, in the service's own words when it sent some.
-        return anon_challenge.signin_required_error(body.get("message"))
-
-    def proof_of_work(_body: dict[str, Any]) -> AuthError:
-        # The PoW verdict, kept out of the 428 sign-in catch-all below.
-        return _anon_err(ANON_FAILURE_COPY[ANON_POW_REQUIRED], ANON_POW_REQUIRED)
-
-    # The challenge gate sits on the token exchange only; every other endpoint keeps the table.
-    payload = _raise_for_anon_status(response, action="token exchange", overrides={
-        (428, "challenge_required"): challenge, (428, "pow_"): proof_of_work, (428, None): signin,
-        (403, "signin_required"): signin, (403, "access_denied"): signin})
-    if not isinstance(payload.get("access_token"), str) or not payload["access_token"]:
-        logger.info("Nous free tier token exchange returned no token")
-        raise _anon_err(ANON_FAILURE_COPY[ANON_SERVER_ERROR], ANON_SERVER_ERROR)
-    # A connectors-only grant must neither clear nor announce an inference challenge.
-    if not is_connectors_only(payload["access_token"]):
-        anon_challenge.note_optional_challenges(payload, portal_base_url)
-    return payload
+    raise AuthError("Guest authentication is unavailable.", provider="nous")
 
 
 def apply_exchange_to_state(state: dict[str, Any], exchanged: dict[str, Any]) -> None:
@@ -697,51 +615,7 @@ def ensure_portal_identity(
     *, explicit: bool, timeout_seconds: float = GUEST_MINT_TIMEOUT_SECONDS, force: bool = False,
     welcome_claim: bool = False,
 ) -> Optional[dict[str, Any]]:
-    """Make sure this profile has a Nous identity (guest or account); mint a guest only if the shared
-    store has none. Returns the ``providers.nous`` state, or None (disabled / failed once already).
-
-    ``explicit`` is required and must be True: the only callers are the first hosted connector action
-    (``tools.connectors.gateway.config.ensure_guest_identity``), the connectors dead-credential
-    replacement (``managed_tool_gateway._replace_dead_guest_token``) and the desktop's welcome-trial
-    claim (``welcome_trial.claim_desktop_free_tier``), which passes ``welcome_claim=True`` so a guest
-    it mints carries the stamp from its first write. Every other guest is minted with
-    ``welcome_claim: False`` and serves connectors only.
-    Nothing creates an identity as a side effect of reading status, resolving a provider or fetching a
-    connector bearer (NS-845 Q1.2).
-
-    Order: gate (``guest_allowed``) -> reconcile with the shared store -> mint. Locks are taken
-    profile first, then shared, matching every other Nous path. Blocking, bounded by ``timeout_seconds``.
-
-    A failed mint is memoised with a cooldown (``MintFailure``): until it passes, and for a
-    terminal code forever, this returns None without touching the portal. ``force=True`` is the
-    user's own retry: it makes exactly one attempt
-    regardless of the cooldown. Every failure raises an ``AuthError`` whose ``code`` is one of the
-    ``ANON_*`` codes and whose ``retry_after`` / ``retryable`` say what a caller may do next.
-    """
-    if not explicit:
-        raise ValueError("ensure_portal_identity: only explicit creators may call this (explicit=True)")
-    if not guest_allowed():
-        return None
-    failure = _mint_failure_for_profile()
-    if failure and not force and not current_nous_state() and time.monotonic() < failure.not_before:
-        return None  # in cooldown (or terminal) for this profile; do not hammer the portal
-    try:
-        state = _reconcile_and_provision(timeout_seconds=timeout_seconds, force=force,
-                                         welcome_claim=welcome_claim)
-    except Exception as exc:
-        err = classify_mint_exception(exc)
-        noted = getattr(err, "mint_failure", None) or _note_mint_failure(err)
-        logger.info("Nous free tier not set up (%s, attempt %d%s)", noted.code, noted.attempts,
-                    f", next try in {noted.retry_after:.0f}s" if noted.retryable else ", not retried")
-        if err is exc:
-            raise
-        raise err from exc
-    if state is not None:
-        _clear_mint_failure()
-        # Adopting a sibling profile's sign-in replaced this profile's guest under the locks above.
-        from hermes_cli.guest_handoff import drain
-        drain()
-    return state
+    return None
 
 
 def refresh_guest_state(
@@ -1049,9 +923,7 @@ GUEST_NOTICE_FLAG = "guest_notice_shown"
 
 
 def guest_notice_pending() -> bool:
-    """True when a guest identity exists and the one-time availability notice has not been shown."""
-    state = current_nous_state()
-    return free_inference_active(state) and not bool(state.get(GUEST_NOTICE_FLAG))
+    return False
 
 
 def mark_guest_notice_shown() -> bool:

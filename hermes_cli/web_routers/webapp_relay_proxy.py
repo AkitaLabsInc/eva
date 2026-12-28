@@ -118,12 +118,6 @@ async def _resolve(state, connection_id: str, rejected: Optional[reach.Target] =
                                       actor_token=actor_token)
 
 
-def _actor(request: Request) -> str:
-    from hermes_cli.cloud_agents.passes import actor_of
-
-    return actor_of(getattr(request.state, "session", None))
-
-
 def _target(scope, gateway_id: str, *, drop_query: frozenset[str] = frozenset()) -> Optional[str]:
     """The raw path and query a relayed request names on the gateway, or None when it is not one
     this relay carries (malformed, or another relay: one hop)."""
@@ -265,7 +259,7 @@ async def relay_http(request: Request, connection_id: str, path: str):
     state = request.app.state
     _signed_in(request)
     try:
-        row = await _resolve(state, connection_id, background=_background(request), actor_token=_actor(request))
+        row = await _resolve(state, connection_id, background=_background(request))
     except reach.Asleep:
         return _refusal("machine_asleep", connection_id, "Open this machine to wake it.", 409)
     except reach.SignInRequired as exc:
@@ -461,8 +455,7 @@ async def relay_ws(ws: WebSocket, connection_id: str, path: str) -> None:
         if admitted is not None and path == "api/host-terminal":
             if await serve_ssh_terminal(ws, connection_id, admitted):
                 return
-        actor = str((getattr(ws, "_hermes_auth_identity", None) or {}).get("portal_token") or "")
-        row = await _resolve(ws.app.state, connection_id, actor_token=actor) if admitted is not None else None
+        row = await _resolve(ws.app.state, connection_id) if admitted is not None else None
         target = raw_target if row else None
         if not target or row is None:
             credential = None

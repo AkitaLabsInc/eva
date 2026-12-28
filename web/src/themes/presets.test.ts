@@ -9,11 +9,11 @@ import { BUILTIN_THEMES, webPresetFromShared } from "./presets";
 // picks as the dashboard's text/primary colour has to stay legible on the
 // canvas it picks, so a future re-mapping cannot silently ship grey-on-grey.
 describe("dashboard presets derive from the shared palette table", () => {
-  it("opens in Plasma Red with readable text and no remote font request", () => {
+  it("opens in Platinum with readable text and no remote font request", () => {
     const { palette, typography } = BUILTIN_THEMES.default;
-    const plasma = THEME_PRESET_PALETTES.plasma.darkColors;
-    expect(palette.background.hex).toBe(plasma.background);
-    expect(palette.midground.hex).toBe(plasma.primary);
+    const platinum = THEME_PRESET_PALETTES.platinum.darkColors;
+    expect(palette.background.hex).toBe(platinum.background);
+    expect(contrastRatio(platinum.primary, palette.background.hex)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(palette.midground.hex, palette.background.hex)).toBeGreaterThanOrEqual(4.5);
     expect(typography.fontUrl).toBeFalsy();
   });

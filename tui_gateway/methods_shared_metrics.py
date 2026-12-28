@@ -24,16 +24,6 @@ def _shared_metrics_consent(cfg) -> dict:
     return consent_state(cfg)
 
 
-def _shared_metrics_record_setup_completed(cfg) -> None:
-    """Desktop has no setup-finish RPC; this first-run answer is the one backend call made once,
-    right after onboarding settles. A no-op (inside the events API) unless collection is on."""
-    from hermes_cli.observability.shared_metrics_events import record_setup_completed
-
-    model = cfg.get("model") if isinstance(cfg, dict) else None
-    provider = model.get("provider") if isinstance(model, dict) else None
-    record_setup_completed(surface="desktop", provider=provider if isinstance(provider, str) and provider else None)
-
-
 def _tui_model_friction(signal, session, turns=1):
     from hermes_cli.observability.shared_metrics_model import record_model_friction
     record_model_friction(
@@ -55,43 +45,10 @@ def _(rid, params: dict) -> dict:
 @method("shared_metrics.set")
 @_profile_scoped
 def _(rid, params: dict) -> dict:
-    """Write both opt-ins at once and reconcile the consent windows. ``send`` is forced off when
-    ``enabled`` is off (the wizard's rule: sending cannot outlive collection, and turning collection
-    off withdraws send consent). ``first_run`` marks the Desktop first-run answer, which also records
-    the setup-completed metric. Answers the stored ``{enabled, send, decided, reask}``."""
-    enabled = params.get("enabled") is True
-    send = enabled and params.get("send") is True
-    from hermes_cli.config_backend import ConfigWriteError, supports_file_tooling
-    from hermes_cli.observability.shared_metrics_consent import OFFER_VERSION, set_answer
-    try:
-        if supports_file_tooling():
-            cfg = _load_cfg_raw()
-            set_answer(cfg, enabled, send)
-            _save_cfg(cfg)
-        else:
-            # Explicit keys: refused as a whole when locked, never saved-minus-the-locked-part
-            # while the consent bookkeeping below records the proposed answer.
-            _write_config_changes({"telemetry.shared_metrics.enabled": enabled,
-                                   "telemetry.shared_metrics.send": send,
-                                   "telemetry.shared_metrics.offer_version": OFFER_VERSION})
-            cfg = _load_cfg_raw()
-    except ConfigWriteError as e:
-        return _err(rid, 4002, str(e))
-    except Exception as e:
-        return _err(rid, 5096, str(e))
-    from hermes_cli.setup import _record_send_consent_change
-    # Unconditional, like the wizard: a send key already false may still have an open window.
-    _record_send_consent_change(enabled=send)
-    if not enabled:
-        from hermes_cli.observability.shared_metrics_desktop import purge_onboarding_latches
-        from hermes_cli.observability.shared_metrics_process import purge_pending_receipts
-        from hermes_constants import get_hermes_home
-
-        purge_onboarding_latches()
-        purge_pending_receipts(get_hermes_home())
-    if params.get("first_run") is True:
-        _shared_metrics_record_setup_completed(cfg)
-    return _ok(rid, _shared_metrics_consent(cfg))
+    """Older clients can dismiss the offer without enabling remote transmission."""
+    if params.get("enabled") or params.get("send"):
+        return _err(rid, 4002, "Shared metrics are unavailable on this host.")
+    return _ok(rid, _shared_metrics_consent({}))
 
 
 @method("shared_metrics.slash_command")

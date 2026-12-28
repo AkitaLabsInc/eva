@@ -553,7 +553,6 @@ from datetime import datetime
 
 from hermes_cli.model_setup_flows import (
     _model_flow_openrouter,
-    _model_flow_nous,
     _model_flow_openai_codex,
     _model_flow_xai_oauth,
     _model_flow_qwen_oauth,
@@ -1551,9 +1550,7 @@ cmd_dump = _forward_command("cmd_dump", "hermes_cli.dump", "run_dump", doc='Dump
 cmd_debug = _forward_command("cmd_debug", "hermes_cli.debug", "run_debug", doc='Debug tools (share report, etc.).')
 cmd_skin = _forward_command("cmd_skin", "hermes_cli.skin_cmd", "skin_command", doc='Skin management (list / use / set).')
 cmd_import = _forward_command("cmd_import", "hermes_cli.import_record", "run_recorded_import", forward_return=True, doc='Restore a Hermes backup from a zip file.')
-cmd_dashboard_register = _forward_command("cmd_dashboard_register", "hermes_cli.dashboard_register", "cmd_dashboard_register", doc='Register a self-hosted dashboard OAuth client with Nous Portal.')
 cmd_webapp = _forward_command("cmd_webapp", "hermes_cli.webapp_launcher", "cmd_webapp", forward_return=True, doc='Open the browser-hosted Desktop the gateway serves.')
-cmd_gateway_enroll = _forward_command("cmd_gateway_enroll", "hermes_cli.gateway_enroll", "cmd_gateway_enroll", doc='Enroll a self-hosted gateway with a relay connector.')
 cmd_prompt_size = _forward_command("cmd_prompt_size", "hermes_cli.prompt_size", "cmd_prompt_size", doc='Show a byte/char breakdown of the system prompt + tool schemas.')
 cmd_pairing = _forward_command("cmd_pairing", "hermes_cli.pairing", "pairing_command")
 cmd_plugins = _forward_command("cmd_plugins", "hermes_cli.plugins_cmd", "plugins_command")
@@ -1587,7 +1584,6 @@ _PROVIDER_MODEL_FLOWS = {
     "openrouter": lambda c, m, a: _model_flow_openrouter(c, m),
     "moa": lambda c, m, a: _model_flow_moa(c, m),
     "ai-gateway": lambda c, m, a: _model_flow_ai_gateway(c, m),
-    "nous": lambda c, m, a: _model_flow_nous(c, m, args=a),
     "openai-codex": lambda c, m, a: _model_flow_openai_codex(c, m),
     "xai-oauth": lambda c, m, a: _model_flow_xai_oauth(c, m, args=a),
     "qwen-oauth": lambda c, m, a: _model_flow_qwen_oauth(c, m),
@@ -2928,8 +2924,8 @@ def _cli_handlers() -> _CliHandlers:
     return _CliHandlers(
         cmd_acp=cmd_acp, cmd_approvals=cmd_approvals, cmd_auth=cmd_auth, cmd_backup=cmd_backup,
         cmd_completion=cmd_completion, cmd_config=cmd_config, cmd_console=cmd_console, cmd_cron=cmd_cron,
-        cmd_dashboard=cmd_dashboard, cmd_dashboard_register=cmd_dashboard_register, cmd_debug=cmd_debug,
-        cmd_doctor=cmd_doctor, cmd_dump=cmd_dump, cmd_gateway=cmd_gateway, cmd_gateway_enroll=cmd_gateway_enroll,
+        cmd_dashboard=cmd_dashboard, cmd_debug=cmd_debug,
+        cmd_doctor=cmd_doctor, cmd_dump=cmd_dump, cmd_gateway=cmd_gateway,
         cmd_gui=cmd_gui, cmd_hooks=cmd_hooks, cmd_import=cmd_import, cmd_insights=cmd_insights,
         cmd_kanban=cmd_kanban, cmd_login=cmd_login, cmd_logout=cmd_logout, cmd_logs=cmd_logs, cmd_mcp=cmd_mcp,
         cmd_memory=cmd_memory, cmd_model=cmd_model, cmd_monitoring=cmd_monitoring, cmd_pairing=cmd_pairing,

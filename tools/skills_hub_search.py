@@ -29,12 +29,7 @@ from utils import atomic_json_write, atomic_write_bytes, read_json_or_empty
 # Log-record parity with the origin module.
 logger = logging.getLogger("tools.skills_hub")
 
-# Tried in order. deploy-site.yml mirrors the docs feed to hermes-assets after each push or
-# dispatch deploy on main (the scheduled skills-index refresh is a dispatch).
-HERMES_INDEX_URLS = (
-    "https://hermes-assets.nousresearch.com/api/skills-index.json",
-    "https://hermes-agent.nousresearch.com/docs/api/skills-index.json",
-)
+HERMES_INDEX_URLS: tuple[str, ...] = ()
 HERMES_INDEX_TTL = 6 * 3600  # 6 hours
 
 
@@ -145,7 +140,7 @@ def _fetch_hermes_index(url: str, etag: str = "") -> _Changed | _Unchanged | Non
     ignore the header and return Brotli anyway.
     """
     # Split the old 15s fetch allowance so stale search still fits in the 30s fan-out.
-    deadline = time.monotonic() + 15.0 / len(HERMES_INDEX_URLS)
+    deadline = time.monotonic() + 15.0 / max(1, len(HERMES_INDEX_URLS))
     # A weak ETag (W/"...", which CDN77 sends with gzip) goes back byte for byte.
     conditional = {"If-None-Match": etag} if etag else {}
     for accept_encoding in ("gzip, deflate", "identity"):

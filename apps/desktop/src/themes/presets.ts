@@ -43,11 +43,11 @@ const SYSTEM_MONO =
 
 export const DEFAULT_TYPOGRAPHY: DesktopThemeTypography = { fontSans: SYSTEM_SANS, fontMono: SYSTEM_MONO }
 
-export const plasmaTheme: DesktopTheme = {
-  name: 'plasma',
-  label: 'Plasma Red',
-  description: 'Red monochrome plasma display',
-  ...THEME_PRESET_PALETTES.plasma,
+export const platinumTheme: DesktopTheme = {
+  name: 'platinum',
+  label: 'Platinum',
+  description: 'Black glass, platinum text and baby blue accents',
+  ...THEME_PRESET_PALETTES.platinum,
   typography: DEFAULT_TYPOGRAPHY
 }
 
@@ -365,9 +365,9 @@ const CLASSIC_LIGHT_SKIN_COLORS = {
 const classicPalette = (colors: Record<string, string>) => skinToDesktopTheme({ name: 'classic', colors })!.colors
 
 /**
- * Classic Hermes — the CLI's stock `default` skin (gold on navy), offered as a
+ * Classic Hermes — the previous gold skin (gold on navy), offered as a
  * Desktop pick under its OWN id. Never `default`: stock config ships
- * `display.skin: default`, and Desktop reads that as "no pick" (→ Plasma Red), so a
+ * `display.skin: default`, and Desktop reads that as "no pick" (→ Platinum), so a
  * user only ever gets Classic by choosing it (#76579). Both palettes go through
  * the converter a backend skin takes, so each mode paints what the CLI paints
  * in a dark or light terminal.
@@ -511,7 +511,7 @@ export const slateTheme: DesktopTheme = {
 }
 
 export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
-  plasma: plasmaTheme,
+  platinum: platinumTheme,
   portal: portalTheme,
   nous: nousTheme,
   github: githubTheme,
@@ -531,7 +531,7 @@ export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
 export const BUILTIN_THEME_LIST = Object.values(BUILTIN_THEMES)
 
 /** Skin used when nothing is persisted or the persisted name is retired. */
-export const DEFAULT_SKIN_NAME = plasmaTheme.name
+export const DEFAULT_SKIN_NAME = platinumTheme.name
 
 /** The redesigned shell's out-of-the-box skin: its Figma palette. */
 export const PORTAL_SKIN_NAME = 'portal'
@@ -540,11 +540,11 @@ export const PORTAL_SKIN_NAME = 'portal'
  *  palette: classic neither lists nor paints it (its picker is main's), so a stored Portal pick
  *  reads as "no pick" there — classic paints its default and the pick returns with the redesign. */
 export function skinInShell(name: string, portalShell: boolean): boolean {
-  return portalShell || name !== PORTAL_SKIN_NAME
+  return !RETIRED_SKINS.has(name) && (portalShell || name !== PORTAL_SKIN_NAME)
 }
 
 /** Names that no longer resolve to a skin of their own. A stored pick of one
  *  falls back to DEFAULT_SKIN_NAME, and a cached backend theme under one is
  *  dropped (the reverted #130015 build cached the CLI `default` skin as a
  *  second "Classic Hermes"). */
-export const RETIRED_SKINS = new Set(['nous-light', 'default', 'gold'])
+export const RETIRED_SKINS = new Set(['nous-light', 'default', 'gold', 'plasma', 'nous', 'nous-alt'])

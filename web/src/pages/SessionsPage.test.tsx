@@ -67,7 +67,7 @@ function click(el: Element | null) {
 
 const button = (label: string) => document.querySelector(`button[aria-label="${label}"]`);
 
-async function renderSessionsPage(rows: Record<string, unknown>[]) {
+async function renderSessionsPage(rows: Record<string, unknown>[], waitForRow = true) {
   // Page list uses limit 20; the overview tab's recent-cards fetch uses 50 —
   // keep the overview empty so the list view (with row actions) renders.
   apiMocks.getSessions.mockImplementation(async (limit: number) => ({
@@ -94,7 +94,7 @@ async function renderSessionsPage(rows: Record<string, unknown>[]) {
       </I18nProvider>,
     ),
   );
-  await waitFor(() => Boolean(button("Delete session")));
+  if (waitForRow) await waitFor(() => Boolean(button("Delete session")));
 }
 
 beforeEach(() => {
@@ -123,6 +123,26 @@ afterEach(async () => {
   await act(async () => root?.unmount());
   container?.remove();
   vi.unstubAllGlobals();
+});
+
+it("recovers the session list and totals when the local store becomes ready after startup", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  try {
+    const starting = new Error("Service unavailable");
+    apiMocks.getSessions.mockRejectedValueOnce(starting).mockRejectedValueOnce(starting);
+    apiMocks.getSessionStats.mockRejectedValueOnce(starting);
+    apiMocks.getEmptySessionsCount.mockResolvedValue({ count: 7 }).mockRejectedValueOnce(starting);
+    await renderSessionsPage([
+      { id: "local", source: "cli", title: "Recovered chat", started_at: 1, last_active: 1, message_count: 2 },
+    ], false);
+    expect(button("Delete session")).toBeNull();
+    await act(async () => vi.advanceTimersByTimeAsync(5000));
+    expect(button("Delete session")).not.toBeNull();
+    expect(container.textContent).toContain("Archived");
+    expect(container.textContent).toContain("(7)");
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 describe("SessionsPage per-row profile routing (#99387)", () => {

@@ -1,6 +1,6 @@
 """Shared auxiliary client router for side tasks (compression, search, vision, ...).
 
-Text auto chain: main provider+model → OpenRouter → custom endpoint → Nous Portal →
+Text auto chain: main provider+model → OpenRouter → custom endpoint →
 native Anthropic → direct API-key providers → None. Vision auto chain: main
 provider (if a supported vision backend) → OpenRouter → Nous → Anthropic → custom.
 ``auxiliary.free_only`` restricts the OpenRouter lane to ``:free`` SKUs. Codex OAuth is
@@ -1870,37 +1870,7 @@ def _maybe_wrap_anthropic(
 
 
 def _read_nous_auth() -> Optional[dict]:
-    """Nous provider state dict from the credential pool or ~/.hermes/auth.json; None when not active with tokens."""
-    pool_present, entry = _select_pool_entry("nous")
-    if pool_present:
-        if entry is None:
-            return None
-        return {
-            "access_token": getattr(entry, "access_token", ""),
-            "refresh_token": getattr(entry, "refresh_token", None),
-            "agent_key": getattr(entry, "agent_key", None), "obtained_at": getattr(entry, "obtained_at", None), "agent_key_obtained_at": getattr(entry, "agent_key_obtained_at", None),
-            "inference_base_url": _pool_runtime_base_url(entry, _NOUS_DEFAULT_BASE_URL),
-            "portal_base_url": getattr(entry, "portal_base_url", None),
-            "client_id": getattr(entry, "client_id", None),
-            "scope": getattr(entry, "scope", None),
-            "token_type": getattr(entry, "token_type", "Bearer"),
-            "source": "pool",
-        }
-    try:
-        auth_path = _auth_json_path()
-        if not auth_path.is_file():
-            return None
-        data = json.loads(auth_path.read_text(encoding="utf-8-sig"))
-        if data.get("active_provider") != "nous":
-            return None
-        provider = data.get("providers", {}).get("nous", {})
-        # Must have at least an access_token or agent_key.
-        if not provider.get("agent_key") and not provider.get("access_token"):
-            return None
-        return provider
-    except Exception as exc:
-        logger.debug("Could not read Nous auth: %s", exc)
-        return None
+    return None
 
 
 def _nous_api_key(provider: dict) -> str:
@@ -1916,66 +1886,13 @@ def _nous_api_key(provider: dict) -> str:
 
 
 def _resolve_nous_pool_runtime_api(*, force_refresh: bool = False) -> Optional[tuple[str, str]]:
-    """Resolve Nous auxiliary credentials from the selected pool entry."""
-    try:
-        from hermes_cli.auth import _agent_key_is_usable
-        pool = load_pool("nous")
-    except Exception as exc:
-        logger.debug("Auxiliary Nous pool credential resolution failed: %s", exc)
-        return None
-    if not pool or not pool.has_credentials():
-        return None
-    try:
-        entry = pool.select()
-    except Exception as exc:
-        logger.debug("Auxiliary Nous pool selection failed: %s", exc)
-        return None
-    if entry is None:
-        return None
-
-    def _entry_state(e: Any) -> dict[str, Any]:
-        return {k: getattr(e, k, None) for k in (
-            "agent_key", "agent_key_expires_at", "agent_key_obtained_at", "access_token", "expires_at", "scope")}
-
-    if force_refresh or not _agent_key_is_usable(_entry_state(entry), _nous_min_key_ttl_seconds()):
-        try:
-            refreshed = pool.try_refresh_current()
-        except Exception as exc:
-            logger.debug("Auxiliary Nous pool refresh failed: %s", exc)
-            refreshed = None
-        if refreshed is None:
-            return None
-        entry = refreshed
-    api_key = _nous_api_key(_entry_state(entry))
-    base_url = _pool_runtime_base_url(entry, _NOUS_DEFAULT_BASE_URL)
-    if not api_key or not base_url:
-        return None
-    return api_key, base_url
+    return None
 
 
 def _resolve_nous_runtime_api(
     *, force_refresh: bool = False, stale_access_token: Optional[str] = None
 ) -> Optional[tuple[str, str]]:
-    """Fresh Nous runtime credentials (pool first, then auth store + JWT refresh) — mirrors the main
-    agent's 401 recovery. ``stale_access_token`` is the bearer that just 401'd; with ``force_refresh``
-    it lets the auth store adopt a sibling process's rotation instead of re-POSTing the shared grant."""
-    pooled = _resolve_nous_pool_runtime_api(force_refresh=force_refresh)
-    if pooled is not None:
-        return pooled
-    try:
-        from hermes_cli.auth import resolve_nous_runtime_credentials
-        creds = resolve_nous_runtime_credentials(
-            timeout_seconds=env_float("HERMES_NOUS_TIMEOUT_SECONDS", 15),
-            force_refresh=force_refresh,
-            stale_access_token=stale_access_token or None,
-        )
-    except Exception as exc:
-        # Remembered and logged once per message and level (DEBUG only when never logged in): the ladder
-        # falls back silently, and without this the goal judge only saw "judge error: RuntimeError" (#42177).
-        record_nous_credential_failure(exc)
-        return None
-    clear_nous_credential_failure()
-    return _creds_pair(creds)
+    return None
 
 
 def _creds_pair(creds: dict[str, Any]) -> Optional[tuple[str, str]]:
@@ -2287,88 +2204,11 @@ def _describe_openrouter_unavailable(model: str | None = None) -> str:
 
 
 def _try_nous(vision: bool = False) -> tuple[Optional[OpenAI], Optional[str]]:
-    nous = _read_nous_auth()
-    runtime = _resolve_nous_runtime_api(force_refresh=False)
-    if runtime is None and not nous:
-        logger.debug("Auxiliary Nous client unavailable: no Nous authentication found (run: hermes auth).")
-        _mark_provider_unhealthy("nous", ttl=60, reason="no Nous authentication found", level=logging.DEBUG)
-        return None, None
-    if runtime is None and nous:
-        logger.debug("Auxiliary Nous: runtime JWT refresh failed; checking stored auth.json token.")
-    if runtime is not None:
-        api_key, base_url = runtime
-    else:
-        api_key = _nous_api_key(nous or {})
-        if not api_key:
-            logger.warning(
-                "Auxiliary Nous client unavailable: no usable inference JWT found "
-                "(run: hermes auth add nous)."
-            )
-            _mark_provider_unhealthy("nous", ttl=60, reason="no usable Nous inference JWT", level=logging.DEBUG)
-            return None, None
-        base_url = str(
-            (nous or {}).get("inference_base_url") or _scoped_key_env("NOUS_INFERENCE_BASE_URL") or _NOUS_DEFAULT_BASE_URL
-        ).rstrip("/")
-    with contextlib.suppress(Exception):
-        from agent.nous_rate_guard import nous_rate_limit_remaining
-        from hermes_cli.anon_auth import is_anonymous_request
-        anonymous = is_anonymous_request("nous", api_key)
-        remaining = nous_rate_limit_remaining(anonymous=anonymous)
-        if remaining is not None and remaining > 0:
-            logger.debug("Auxiliary: skipping Nous Portal (rate-limited, resets in %.0fs)", remaining)
-            # The health marker is provider-wide, so a full-length anonymous cooldown would
-            # outlive signing in mid-cooldown; bound it instead of re-resolving credentials
-            # (auth store lock, pool read) on every auxiliary call for the cooldown's duration.
-            _mark_provider_unhealthy(
-                "nous", ttl=min(remaining, 60.0) if anonymous else remaining,
-                reason="Nous Portal rate-limited", level=logging.INFO)
-            return None, None
-    lane = "vision" if vision else "text"
-    # The free tier's host serves exactly one model, for every lane: asking it for the Portal's
-    # recommended aux model is a guaranteed 429 ``model_not_free``. Pin the route's model instead.
-    # Vision rides the same id (the backing model is multimodal; a backing that is not answers
-    # the request with the upstream's own error, which the ladder handles like any other).
-    from hermes_cli.anon_auth import GUEST_MODEL, route_is_welcome_host
-    if route_is_welcome_host(base_url):
-        logger.debug("Auxiliary/%s: Nous free tier; using %s", lane, GUEST_MODEL)
-        return _create_openai_client(api_key=api_key, base_url=base_url), GUEST_MODEL
-    logger.debug("Auxiliary client: Nous Portal")
-    # Portal recommended-models is authoritative (tier-aware); _NOUS_MODEL when unreachable/null.
-    # Probes skip the lookup: exact model is irrelevant and it hits the network.
-    model = _NOUS_MODEL
-    if not _aux_probe_active():
-        try:
-            from hermes_cli.models import get_nous_recommended_aux_model
-            recommended = get_nous_recommended_aux_model(vision=vision)
-            if recommended:
-                model = recommended
-                logger.debug("Auxiliary/%s: using Portal-recommended model %s", lane, model)
-            else:
-                logger.debug("Auxiliary/%s: no Portal recommendation, falling back to %s", lane, model)
-        except Exception as exc:
-            logger.debug(
-                "Auxiliary/%s: recommended-models lookup failed (%s); "
-                "falling back to %s",
-                lane, exc, model,
-            )
-    return _create_openai_client(api_key=api_key, base_url=base_url), model
+    return None, None
 
 
 def _refresh_nous_recommended_model(*, vision: bool, stale_model: Optional[str]) -> Optional[str]:
-    """Fresh Portal recommended model after a stale-model 404 (long-lived processes pin dropped models).
-
-    Returns the fresh recommendation, else ``_NOUS_MODEL``, whichever differs from ``stale_model``; None if neither.
-    """
-    stale = (stale_model or "").strip().lower()
-    fresh: Optional[str] = None
-    try:
-        from hermes_cli.models import get_nous_recommended_aux_model
-        fresh = get_nous_recommended_aux_model(vision=vision, force_refresh=True)
-    except Exception as exc:
-        logger.debug("Nous recommended-model refresh failed (%s); using default %s", exc, _NOUS_MODEL)
-    if fresh and fresh.strip().lower() != stale:
-        return fresh
-    return _NOUS_MODEL if _NOUS_MODEL.strip().lower() != stale else None
+    return None
 
 
 def _read_main_field(field: str, *, readonly: bool, lower: bool = False) -> str:
@@ -3053,7 +2893,7 @@ def _get_provider_chain() -> list[tuple]:
     """
     return [
         ("openrouter", _try_openrouter), ("local/custom", _try_custom_endpoint),
-        ("nous", _try_nous), ("api-key", _resolve_api_key_provider),
+        ("api-key", _resolve_api_key_provider),
     ]
 
 
@@ -3153,13 +2993,7 @@ def _contains_any(text: str, needles: tuple[str, ...]) -> bool:
 
 
 def _nous_portal_account_has_fresh_paid_access() -> bool:
-    """Return True only when the fresh Nous account API says paid access is allowed."""
-    try:
-        from hermes_cli.nous_account import get_nous_portal_account_info
-        return get_nous_portal_account_info(force_fresh=True).paid_service_access is True
-    except Exception as exc:
-        logger.debug("Auxiliary Nous paid-entitlement refresh check failed: %s", exc)
-        return False
+    return False
 
 
 _DEFAULT_TRANSIENT_RETRIES = 2
@@ -3579,10 +3413,7 @@ def _refresh_codex_credentials() -> bool:
 
 
 def _refresh_nous_credentials() -> bool:
-    from hermes_cli.auth import resolve_nous_runtime_credentials
-    return _creds_have_api_key(resolve_nous_runtime_credentials(
-        timeout_seconds=env_float("HERMES_NOUS_TIMEOUT_SECONDS", 15), force_refresh=True
-    ))
+    return False
 
 
 def _refresh_anthropic_credentials(failed_api_key: str = "") -> bool:
@@ -4405,7 +4236,7 @@ def _resolve_auto_route(
     """Full auto-detection chain, including the selected provider identity. Priority: (1) main provider +
     main model, regardless of provider type ("auto" means "my main model for side tasks too"; explicit
     per-task overrides still win); (2) configured fallback policy — task chain, then the main agent's
-    top-level chain; (3) OpenRouter → local/custom → Nous → API-key providers, only with no policy
+    top-level chain; (3) OpenRouter → local/custom → API-key providers, only with no policy
     and no working main client."""
     runtime = _normalize_main_runtime(main_runtime)
     _warn_stale_openai_base_url(runtime.get("provider", ""))
@@ -4746,23 +4577,7 @@ def _resolve_openrouter_branch(req: _ResolveRequest) -> _ResolveResult:
 
 
 def _resolve_nous_branch(req: _ResolveRequest) -> _ResolveResult:
-    """Nous Portal (OAuth)."""
-    model = req.model
-    # Vision: caller flag, _PROVIDER_VISION_MODELS override, or a known vision id.
-    client, default = _try_nous(vision=(req.is_vision or model in _PROVIDER_VISION_MODELS.values()
-                                        or (model or "").strip().lower() == "mimo-v2-omni"))
-    if client is None:
-        logger.debug("resolve_provider_client: nous requested but Nous Portal not configured (run: hermes auth)")
-        return None, None
-    final_model = _normalize_resolved_model(model or default, req.provider)
-    # Dual-wire: anthropic/* → /v1/messages, else /chat/completions. Derive from the catalog id
-    # (not a stale api_mode) so aux matches the main agent.
-    from hermes_cli.providers import nous_api_mode
-    client = _maybe_wrap_anthropic(
-        client, final_model, str(getattr(client, "api_key", "") or ""),
-        str(getattr(client, "base_url", "") or ""), nous_api_mode(final_model),
-    )
-    return _route_client(req, client, final_model)
+    return None, None
 
 
 def _resolve_openai_codex_branch(req: _ResolveRequest) -> _ResolveResult:

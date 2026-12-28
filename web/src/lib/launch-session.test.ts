@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 
-import { adoptLaunchSession, dropLaunchSession } from "./launch-session";
+import { adoptLaunchSession, dropLaunchSession, openDashboardHome } from "./launch-session";
 
 const key = (basePath: string) =>
   `hermes.webapp.session.v1:${JSON.stringify([window.location.origin, basePath])}`;
@@ -28,5 +28,22 @@ describe("launch-session", () => {
     window.sessionStorage.setItem(key(""), "stale");
     dropLaunchSession("");
     expect(adoptLaunchSession("")).toBe(false);
+  });
+});
+
+describe("dashboard landing route", () => {
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it.each(["", "/host"])("opens sessions under %s without losing the selected profile", (basePath) => {
+    window.history.replaceState(null, "", basePath + "/?profile=ops");
+    openDashboardHome(basePath);
+    expect(window.location.pathname).toBe(basePath + "/sessions");
+    expect(window.location.search).toBe("?profile=ops");
+  });
+
+  it("leaves a chat deep link alone", () => {
+    window.history.replaceState(null, "", "/host/chat?resume=active");
+    openDashboardHome("/host");
+    expect(window.location.pathname).toBe("/host/chat");
   });
 });

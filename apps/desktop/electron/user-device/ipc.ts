@@ -16,7 +16,6 @@ import {
   type UserDeviceState,
   withAgentUserDeviceMode
 } from '../../../shared/src/user-device'
-import type { CloudAgentRegistry } from '../cloud-agent-auth'
 import { onConnectionEvicted } from '../connection-caches'
 import type { RegistryConnection } from '../connection-registry'
 import { isLightVariant } from '../install-stamp'
@@ -84,7 +83,6 @@ export function deviceExecEnv(
 export interface UserDeviceIpcDeps {
   hermesHome: string
   readConnections?: () => RegistryConnection[]
-  portal?: Pick<CloudAgentRegistry, 'agentIdFor' | 'onChange'>
   findOnPath: (command: string) => null | string
   /** A bundled (Store/MSIX) payload's tools dir, whose Git is a Git Bash candidate. */
   bundledToolsDir?: null | string
@@ -221,21 +219,10 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
     }
   }
 
-  // A silent renewal can move a dashboard URL to a different agent without editing
-  // the saved row. Discovery can invalidate a pick, never confer consent on its own.
-  const currentTarget = (row: RegistryConnection) => {
-    const discovered = row.url && deps.portal?.agentIdFor(row.url)
+  // Legacy hosted rows may remain on disk but cannot grant access to this device.
+  const currentTarget = (row: RegistryConnection) =>
+    row.kind === 'cloud' || row.portalAgentId ? null : deviceTarget(row)
 
-    if (row.kind === 'cloud' || discovered) {
-      if (!discovered || discovered !== (row.cloudMachineId ?? row.portalAgentId)) {
-        return null
-      }
-    }
-
-    return deviceTarget(row)
-  }
-
-  // Recheck at IPC too: either registry can change while Light is closed.
   const checkTargets = () => {
     const live = new Map<string, null | string>()
 
@@ -291,7 +278,7 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
 
       if (id && endpoint === null) {
         throw new Error(
-          'The Portal agent changed. Pick the agent again in Settings → Gateway before enabling device access.'
+          'Device access is unavailable for retired hosted connections.'
         )
       }
       if (!endpoint || endpoint !== shown) {
@@ -356,27 +343,10 @@ export function registerUserDeviceIpc(deps: UserDeviceIpcDeps): UserDeviceIpcApi
   )
 
   const stopForgetting = onConnectionEvicted(id => forgetMachines(new Set([id])))
-  const stopWatching =
-    light &&
-    deps.portal?.onChange(() => {
-      if (!targets.size) {
-        return
-      }
-      try {
-        checkTargets()
-      } catch {
-        // Never let a failed registry read skip revocation or interrupt Portal's own cleanup.
-        forgetMachines(new Set(targets.keys()))
-        rememberLog('[user-device] could not verify saved gateways after Portal discovery; cleared device access')
-      }
-    })
 
   return {
     dispose: () => {
       stopForgetting()
-      if (stopWatching) {
-        stopWatching()
-      }
       authority.cancelAll()
     },
     unpackGit

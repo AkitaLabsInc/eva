@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from hermes_cli.subcommands import dashboard as dashboard_cmd
-from hermes_cli.subcommands.dashboard import DASHBOARD_DEPRECATION, SERVE_DEPRECATION, build_serve_parser
+from hermes_cli.subcommands.dashboard import SERVE_DEPRECATION, build_serve_parser
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -23,12 +23,12 @@ class _Tty(io.StringIO):
         return True
 
 
-@pytest.mark.parametrize("headless, text", [(True, SERVE_DEPRECATION), (False, DASHBOARD_DEPRECATION)])
+@pytest.mark.parametrize("headless, text", [(True, SERVE_DEPRECATION), (False, None)])
 def test_one_line_on_a_terminals_stderr(monkeypatch, capsys, headless, text):
     monkeypatch.delenv("HERMES_DESKTOP", raising=False)
     monkeypatch.setattr(sys, "stderr", _Tty())
     dashboard_cmd.print_deprecation_notice(headless=headless, isolated=False)
-    assert capsys.readouterr().out == "" and sys.stderr.getvalue() == f"⚠ {text}\n"
+    assert capsys.readouterr().out == "" and sys.stderr.getvalue() == (f"⚠ {text}\n" if text else "")
 
 
 @pytest.mark.parametrize("tty, isolated, desktop", [(False, False, None), (True, True, None), (True, False, "1"),
@@ -61,11 +61,14 @@ def _help(*args: str) -> subprocess.CompletedProcess:
                           capture_output=True, text=True, timeout=120, check=False)
 
 
-@pytest.mark.parametrize("command, text", [("serve", SERVE_DEPRECATION), ("dashboard", DASHBOARD_DEPRECATION)])
+@pytest.mark.parametrize("command, text", [("serve", SERVE_DEPRECATION), ("dashboard", None)])
 def test_help_carries_the_notice_and_the_desktop_capability_probe_still_matches(tmp_path, command, text):
     res = _help(command)
     assert res.returncode == 0
     flat = " ".join(res.stdout.split())
+    if text is None:
+        assert "dashboard` is deprecated" not in flat
+        return
     assert " ".join(text.split()) in flat
     if command == "serve":  # what Desktop's SSH probe greps for in `serve --help`
         assert "--ssh-session-token-file" in res.stdout and "--ssh-owner-nonce" in res.stdout

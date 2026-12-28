@@ -5,14 +5,13 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
 import type { HermesApiRequest } from '@/global'
 import { $notifications, clearNotifications, notifyError } from '@/store/notifications'
-import { $desktopOnboarding, closeManualOnboarding } from '@/store/onboarding'
 
 import { reachCloudMachine } from './browser-cloud-open'
 import { createBrowserConnectionBridge } from './browser-connection'
 import { createBrowserSavedConnections } from './browser-saved-connections'
 import type { BrowserBootstrap } from './browser-transport'
 import { browserApi, BrowserApiError, BrowserReauthRequiredError, CloudSignInRequiredError } from './browser-transport'
-import { listenForCloudSignIn, offerNousSignIn } from './cloud-signin'
+import { listenForCloudSignIn, reportRetiredConnection } from './cloud-signin'
 
 const bootstrap: BrowserBootstrap = { authRequired: true, basePath: '', privateSession: false, token: '' }
 
@@ -35,7 +34,7 @@ const ROWS = {
 let unsubscribe: () => void = () => undefined
 
 beforeEach(() => {
-  unsubscribe = listenForCloudSignIn(() => undefined)
+  unsubscribe = listenForCloudSignIn()
 })
 
 afterEach(() => {
@@ -99,7 +98,7 @@ it('waits out a sleeping Cloud machine’s cold start past the socket’s 15 s b
   expect(fetchMock.mock.calls.length).toBe(calls)
 })
 
-it('turns the relay’s refused Nous login into a sign-in on the serving gateway, whichever connection is shown', async () => {
+it('a retired machine cannot open a provider login on any gateway', async () => {
   const { relays } = relaysAnswering(() => Promise.resolve(refused()))
 
   const api = vi.fn(async (_request: HermesApiRequest) => ({ providers: [] }))
@@ -110,18 +109,12 @@ it('turns the relay’s refused Nous login into a sign-in on the serving gateway
   await relays.gateways()
   await expect(reachCloudMachine(relays, 'owl')).rejects.toBeInstanceOf(CloudSignInRequiredError)
   const prompt = $notifications.get().find(n => n.id === 'cloud-signin:owl')
-  expect(prompt?.title).toBe('Sign in again')
-  expect(prompt?.action?.label).toBe('Sign in to Nous')
-
-  prompt?.action?.onClick()
-  await vi.waitFor(() => expect(api).toHaveBeenCalled())
-  // The Nous login is the install's: the sign-in never goes to the remote connection on screen.
-  expect($desktopOnboarding.get().targetScope).toEqual({ connectionId: 'local', profile: 'default' })
-  expect(api.mock.calls.map(([request]) => request.connectionId)).toEqual(api.mock.calls.map(() => 'local'))
-  closeManualOnboarding()
+  expect(prompt?.title).toBe('Hosted connection unavailable')
+  expect(prompt?.action).toBeUndefined()
+  expect(api).not.toHaveBeenCalled()
 })
 
-it('meets a refused Nous login on any relayed request the user makes with one prompt worded for its cause', async () => {
+it('a request to a retired machine shows one local notice', async () => {
   const { relays } = relaysAnswering(() => Promise.resolve(refused('portal_signin_required')))
   await relays.gateways()
 
@@ -141,7 +134,7 @@ it('meets a refused Nous login on any relayed request the user makes with one pr
 
   // The caller's own error toast does not repeat it: the prompt is the one notice.
   notifyError(error, 'Could not open the agent')
-  expect($notifications.get().map(n => [n.id, n.message])).toEqual([['cloud-signin:owl', (error as Error).message]])
+  expect($notifications.get().map(n => [n.id, n.message])).toEqual([['cloud-signin:owl', 'Choose this device or a direct gateway in Settings.']])
 })
 
 it('shares one reach (and one waking notice) between overlapping opens, and a good answer retires the prompt', async () => {
@@ -149,7 +142,7 @@ it('shares one reach (and one waking notice) between overlapping opens, and a go
   let wake: (response: Response) => void = () => undefined
   const { fetchMock, relays } = relaysAnswering(() => new Promise<Response>(resolve => (wake = resolve)))
   await relays.gateways()
-  offerNousSignIn(new CloudSignInRequiredError('owl'))
+  reportRetiredConnection(new CloudSignInRequiredError('owl'))
 
   const first = reachCloudMachine(relays, 'owl')
   await vi.advanceTimersByTimeAsync(1_000)
@@ -195,11 +188,8 @@ it.each(['insufficient_scope', 'portal_signin_required', 'org_selection_required
 
     expect(desktopPrompt).toEqual(webappPrompt)
     expect(desktopPrompt).toEqual([
-      expect.objectContaining({ id: 'cloud-signin:owl', label: 'Sign in to Nous', title: 'Sign in again' })
+      expect.objectContaining({ id: 'cloud-signin:owl', label: undefined, title: 'Hosted connection unavailable' })
     ])
-    $notifications.get()[0].action!.onClick()
-    expect($desktopOnboarding.get().targetScope).toEqual({ connectionId: 'local', profile: 'default' })
-    closeManualOnboarding()
   }
 )
 

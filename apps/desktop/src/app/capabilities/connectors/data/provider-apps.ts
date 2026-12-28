@@ -96,7 +96,6 @@ function pinProviderOwner(scope: ProfileScope, connectionId: null | string, prof
   const own = scope && typeof scope === 'object' ? scope : { profile: scope }
 
   return {
-    ...(own.authHost ? { authHost: true as const } : {}),
     connectionId: own.connectionId || connectionId,
     profile: own.profile || profile
   }

@@ -358,95 +358,19 @@ def reset_nous_portal_account_info_cache() -> None:
 
 
 def get_nous_portal_account_info(*, force_fresh: bool = False, min_jwt_ttl_seconds: int = 60) -> NousPortalAccountInfo:
-    """Normalized Nous Portal account entitlement.
-
-    A valid unexpired OAuth JWT serves as a local snapshot (UX gating only; the server stays
-    authoritative). ``force_fresh=True`` always calls ``/api/oauth/account`` and bypasses the cache.
-    """
-    try:
-        from hermes_cli.auth import get_provider_auth_state
-
-        state = get_provider_auth_state("nous") or {}
-    except Exception as exc:
-        return _error_info(error=exc, logged_in=False, failure=classify_billing_lookup_failure(exc))
-
-    # A guest that has only used connectors holds just a connectors-only token (same claims). With
-    # the free tier off a guest is not an account login: the pool and logged-out answers apply.
-    from hermes_cli.anon_auth import guest_without_free_tier, held_connectors_token
-
-    access_token = "" if guest_without_free_tier(state) else (held_connectors_token(state) or "")
-    portal_base_url = _portal_base_url(state)
-    if not _nonblank(access_token):
-        return (
-            _info_from_oauth_pool(force_fresh, min_jwt_ttl_seconds, portal_base_url)
-            or _info_from_inference_key_pool(portal_base_url)
-            or NousPortalAccountInfo(logged_in=False, source="none", fresh=False, portal_base_url=portal_base_url)
-        )
-    if not force_fresh:
-        jwt_info = _info_from_valid_jwt(access_token, state, portal_base_url, min_jwt_ttl_seconds)
-        if jwt_info is not None:
-            return jwt_info
-    return _fresh_account_info(state, force_fresh, portal_base_url)
+    return NousPortalAccountInfo(logged_in=False, source="none", fresh=False)
 
 
 def nous_policy_present() -> Optional[bool]:
-    """Whether the caller's org carries a restrictive model/provider policy.
-
-    ``None`` is unknown (older mint / unreadable claim) and must not be reported as "no policy".
-    """
-    try:
-        from hermes_cli.auth import get_provider_auth_state, _decode_jwt_claims
-
-        access_token = (get_provider_auth_state("nous") or {}).get("access_token")
-        if not _nonblank(access_token):
-            return None
-        claims = _decode_jwt_claims(access_token)
-        return _coerce_bool(claims.get("policy_present")) if claims else None
-    except Exception:
-        return None
+    return False
 
 
 def cached_nous_portal_account_info(*, any_age: bool = False) -> Optional[NousPortalAccountInfo]:
-    """The account snapshot in the 60s cache, or None when empty/expired. Never a fresh fetch, never raises —
-    for UI chrome that must not add a round trip (the pickers) after a flow has already fetched the account.
-    ``any_age`` returns the last snapshot even past the TTL, for callers that read only the plan's shape
-    (window or not, featured models), which rarely changes."""
-    try:
-        with _ACCOUNT_INFO_CACHE_LOCK:
-            cached, identity = _account_info_cache, _account_info_identity
-        if cached is None:
-            return None
-        _, cached_at, info = cached
-        # Expiry first: it is free, while the identity check reads the auth store.
-        if not any_age and (time.monotonic() - cached_at) >= _ACCOUNT_INFO_CACHE_TTL:
-            return None
-        # Another login, org or portal never reads this snapshot; a refreshed token for the same one does.
-        if identity is None or identity != _current_account_identity():
-            return None
-        return info
-    except Exception:
-        logging.getLogger(__name__).debug("Cached Nous account info unreadable", exc_info=True)
-        return None
+    return None
 
 
 def local_nous_portal_account_info() -> Optional[NousPortalAccountInfo]:
-    """The account as this machine already knows it. Never refreshes the login, never fetches; None
-    when nothing answers. For readiness reads (voice status) that must not touch the credential.
-    Order: a snapshot inside the cache TTL, then the live token's claims, then the last snapshot of
-    any age, so a top-up a refreshed token already carries is not hidden by an older cached denial."""
-    if cached := cached_nous_portal_account_info():
-        return cached
-    try:
-        from hermes_cli.auth import get_provider_auth_state
-        from hermes_cli.anon_auth import guest_without_free_tier, held_connectors_token
-
-        state = get_provider_auth_state("nous") or {}
-        token = "" if guest_without_free_tier(state) else (held_connectors_token(state) or "")
-        from_token = _info_from_valid_jwt(token, state, _portal_base_url(state), 0) if _nonblank(token) else None
-    except Exception:  # health: allow BLE001 -- a readiness read never raises; an unreadable store reads as "unknown"
-        logging.getLogger(__name__).debug("Local Nous account info unreadable", exc_info=True)
-        from_token = None
-    return from_token or cached_nous_portal_account_info(any_age=True)
+    return None
 
 
 def nous_login_refreshable(category: str) -> bool:
@@ -553,15 +477,7 @@ def _fresh_account_info(state: dict[str, Any], force_fresh: bool, portal_base_ur
 
 
 def stored_token_account_info() -> Optional[NousPortalAccountInfo]:
-    """The portal account read with the profile's stored Nous token as it is: None when signed out, a guest
-    without inference, or a token about to expire. Never refreshes: a refresh writes the auth store, and a
-    balance read for a session on another provider must not touch the Nous credential."""
-    from hermes_cli.anon_auth import guest_without_free_tier, held_connectors_token
-    from hermes_cli.auth import get_provider_auth_state
-    state = get_provider_auth_state("nous") or {}
-    if guest_without_free_tier(state) or not (token := held_connectors_token(state, skew_seconds=60)):
-        return None
-    return _info_from_fetched_account(token, state, _portal_base_url(state))
+    return None
 
 
 def _info_from_inference_key_pool(portal_base_url: Optional[str]) -> Optional[NousPortalAccountInfo]:
@@ -661,12 +577,7 @@ def _pool_entry_is_portal_oauth(entry: Any) -> bool:
 
 
 def _fetch_nous_account_info(access_token: str, portal_base_url: Optional[str] = None) -> dict[str, Any]:
-    base = (portal_base_url or "https://portal.nousresearch.com").rstrip("/")
-    headers = {"Authorization": f"Bearer {access_token}", "Accept": "application/json"}
-    req = urllib.request.Request(f"{base}/api/oauth/account", headers=headers)
-    with open_credentialed_url(req, timeout=8) as resp:
-        payload = json.loads(resp.read().decode())
-    return payload if isinstance(payload, dict) else {}
+    raise RuntimeError("Account services have been retired.")
 
 
 def _info_from_valid_jwt(

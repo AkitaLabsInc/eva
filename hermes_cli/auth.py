@@ -177,10 +177,6 @@ def _api_key_provider(
 # row is ``_api_key_provider(id, name, inference_base_url, api_key_env_vars[, base_url_env_var
 # [, auth_type]])``; OAuth / bespoke rows are full ``ProviderConfig`` objects.
 _REGISTRY_ROWS: tuple[Any, ...] = (
-    ProviderConfig(
-        "nous", "Nous Portal", "oauth_device_code", portal_base_url=DEFAULT_NOUS_PORTAL_URL,
-        inference_base_url=DEFAULT_NOUS_INFERENCE_URL, client_id=DEFAULT_NOUS_CLIENT_ID,
-        scope=DEFAULT_NOUS_SCOPE),
     ProviderConfig("openai-codex", "OpenAI Codex", "oauth_external", inference_base_url=DEFAULT_CODEX_BASE_URL),
     ("openai-api", "OpenAI API", "https://api.openai.com/v1", ("OPENAI_API_KEY",), "OPENAI_BASE_URL"),
     ProviderConfig(
@@ -1178,21 +1174,7 @@ def get_provider_auth_state(provider_id: str) -> Optional[dict[str, Any]]:
 
 
 def nous_token_has_billing_scope() -> bool:
-    """Return True if the currently-held Nous token carries ``billing:manage``.
-
-    Reads the persisted ``scope`` string saved at login (``_save_provider_state``
-    stores ``token_data.get("scope") or scope``). A space-delimited match. Used by
-    the lazy step-up: if False, the first billing call will 403 ``insufficient_scope``
-    anyway, but checking up front lets a surface skip a doomed round-trip.
-    """
-    try:
-        state = get_provider_auth_state("nous") or {}
-    except Exception:
-        return False
-    scope = state.get("scope")
-    if not isinstance(scope, str):
-        return False
-    return NOUS_BILLING_MANAGE_SCOPE in scope.split()
+    return False
 
 
 def get_active_provider() -> Optional[str]:
@@ -1498,10 +1480,6 @@ def _logged_in_oauth_active_provider(*, skip_free_tier: bool = False) -> Optiona
     """auth.json ``active_provider`` when it is a registry provider that reports logged in."""
     try:
         _maybe = _load_auth_store().get("active_provider")
-        if _maybe == "nous":
-            from hermes_cli.anon_auth import free_inference_active, has_guest
-            if has_guest() and (skip_free_tier or not free_inference_active()):
-                return None  # this guest carries no inference here (or is being discounted): not a login
         if _maybe and _maybe in PROVIDER_REGISTRY and ((st := get_auth_status(_maybe)).get("logged_in") or st.get("needs_refresh")):
             return _maybe
     except Exception as e:
@@ -1612,6 +1590,9 @@ def resolve_provider(
     provider configured) See #29285.
     """
     normalized = (requested or "auto").strip().lower()
+    if normalized in {"nous", "nous-api", "nous-portal", "nousresearch"}:
+        raise AuthError("This provider is retired. Run hermes model to select OpenRouter or local Ollama.",
+                        provider=normalized, code="provider_retired")
     normalized = _plugin_aliases().get(normalized, normalized)
 
     if normalized in ("openrouter", "custom") or _registry_lookup(normalized) is not None:
@@ -1655,19 +1636,6 @@ def resolve_provider(
                 _oauth_active)
         return _oauth_active
 
-    # Nous free tier, when this guest claimed the welcome trial and this is the desktop's local
-    # backend (``anon_auth.free_inference_active``). This rung sits ABOVE the Bedrock
-    # chain on purpose: every rung above this line is explicit user intent (CLI creds, config, env
-    # keys, a sign-in); the boto chain below is implicit host state, and a leftover ~/.aws profile
-    # used to win the first turn of a fresh install (NS-829). The rung never CREATES the identity:
-    # only the desktop's trial claim does (welcome_trial), so provider resolution stays free of network.
-    if not skip_free_tier:
-        try:
-            from hermes_cli.anon_auth import free_inference_active
-            if free_inference_active():
-                return "nous"
-        except Exception as exc:
-            logger.debug("free tier check during provider resolution skipped: %s", exc)
     # AWS Bedrock via the boto3 credential chain (IAM roles, SSO, env vars): implicit host state,
     # below explicit keys and below the free tier.
     try:
@@ -1766,90 +1734,13 @@ def resolve_nous_access_token(
     *, timeout_seconds: float = 15.0, insecure: Optional[bool] = None, ca_bundle: Optional[str] = None,
     expected_portal_origin: tuple[str, str, int | None] | None = None,
     refresh_skew_seconds: int = ACCESS_TOKEN_REFRESH_SKEW_SECONDS, stale_access_token: Optional[str] = None) -> str:
-    """Refresh-aware Nous Portal token for managed tool gateways, connectors and account reads, never
-    the free model: a guest gets a live held token, else a connectors-only mint NAS never challenges
-    (a NAS from before hermes-portal#1516 does; worked here). Never ``stale_access_token`` or a dead JWT."""
-    from hermes_cli.anon_challenge import run_with_challenge
-    return run_with_challenge(lambda: _resolve_nous_access_token(
-        timeout_seconds=timeout_seconds, insecure=insecure, ca_bundle=ca_bundle, stale_access_token=stale_access_token,
-        refresh_skew_seconds=refresh_skew_seconds, expected_portal_origin=expected_portal_origin))
+    raise AuthError("This account service is retired. Run hermes model.", provider="nous")
 
 
 def _resolve_nous_access_token(
     *, timeout_seconds: float, insecure: Optional[bool], ca_bundle: Optional[str], stale_access_token: Optional[str],
     refresh_skew_seconds: int, expected_portal_origin: tuple[str, str, int | None] | None) -> str:
-    memoable = expected_portal_origin is None and not insecure and ca_bundle is None
-    cache_key = hermes_home_key()
-    spent = lambda token: token == stale_access_token or jwt_expiring(token, refresh_skew_seconds)
-    with _RESOLVE_TOKEN_CACHE_LOCK:
-        cached = _RESOLVE_TOKEN_CACHE.get(cache_key) if memoable else None
-    if cached is not None and (time.monotonic() - cached[0]) < _RESOLVE_TOKEN_CACHE_TTL_S and not spent(cached[1]):
-        return cached[1]
-
-    def _memo(token: str) -> str:
-        if memoable:
-            with _RESOLVE_TOKEN_CACHE_LOCK:
-                _RESOLVE_TOKEN_CACHE[cache_key] = (time.monotonic(), token)
-        return token
-
-    with _provider_state_transaction("nous") as (auth_store, state, state_source_path):
-        if not state:
-            raise _nous_err("Hermes is not logged into Nous Portal.", "nous_auth_missing", relogin=True)
-        persist = lambda: _save_provider_state_to_source(auth_store, "nous", state, state_source_path)
-
-        lock_timeout = max(timeout_seconds + 5.0, AUTH_LOCK_TIMEOUT_SECONDS)
-        with _nous_shared_store_lock(timeout_seconds=lock_timeout):
-            from hermes_cli.anon_auth import held_connectors_token, is_guest_state, refresh_guest_state
-            guest = is_guest_state(state)
-            merged_shared = not guest and _merge_shared_nous_oauth_state(state)
-            portal_base_url = _nous_portal_base_url(state)
-            if expected_portal_origin is not None:
-                from hermes_cli.urllib_security import url_origin
-                # Check the actual issuer after shared-store adoption, before any refresh or mint.
-                stored = _optional_base_url(state.get("portal_base_url")) or portal_base_url
-                if not url_origin(stored) == url_origin(portal_base_url) == expected_portal_origin:
-                    raise _nous_err("Nous Portal sign-in changed.", "nous_portal_mismatch", relogin=True)
-            verify = _resolve_verify(insecure=insecure, ca_bundle=ca_bundle, auth_state=state)
-            if guest:
-                # A live held token serves (an inference one is a superset); else mint connectors-only.
-                if access_token := held_connectors_token(state, skew_seconds=refresh_skew_seconds, dead=spent):
-                    return _memo(access_token)
-                with _nous_http_client(timeout_seconds or 15.0, verify) as client:
-                    minted = refresh_guest_state(state, client, purpose="connectors", portal_base_url=portal_base_url)
-                persist()
-                _write_shared_nous_state(state, renewal=True)
-                return _memo(minted)
-
-            client_id = str(state.get("client_id") or DEFAULT_NOUS_CLIENT_ID)
-            access_token = state.get("access_token")
-            refresh_token = state.get("refresh_token")
-            if not isinstance(access_token, str) or not access_token:
-                raise _nous_err(
-                    "No access token found for Nous Portal login.", "nous_auth_missing_access_token", relogin=True)
-
-            if not _is_expiring(state.get("expires_at"), refresh_skew_seconds) and not spent(access_token):
-                if merged_shared:
-                    persist()
-                return _memo(access_token)
-
-            if not isinstance(refresh_token, str) or not refresh_token:
-                raise _nous_err(
-                    "Session expired and no refresh token is available.", "nous_auth_missing_refresh_token",
-                    relogin=True)
-
-            with _nous_http_client(timeout_seconds or 15.0, verify) as client:
-                refreshed = _refresh_nous_or_quarantine(
-                    client=client, auth_store=auth_store, state=state, portal_base_url=portal_base_url,
-                    client_id=client_id, refresh_token=refresh_token,
-                    reason="managed_access_token_refresh_failure", persist=persist)
-
-            _apply_nous_refreshed_tokens(state, refreshed, refresh_token)
-            state["portal_base_url"] = portal_base_url
-            state["client_id"] = client_id
-            state["tls"] = _tls_state_from_verify(verify)
-            persist()
-            _write_shared_nous_state(state, renewal=True)
-            return _memo(state["access_token"])
+    raise AuthError("This account service is retired. Run hermes model.", provider="nous")
 
 
 # ── Status helpers ──────────────────────────────────────────────────────────────────────────────────
@@ -1881,20 +1772,7 @@ def invalidate_nous_auth_status_cache() -> None:
 
 
 def get_nous_auth_status() -> dict[str, Any]:
-    """Status snapshot for Nous auth, memoised ~15s keyed on the auth.json mtime.
-
-    Prefers the auth-store provider state (the live source of truth for refresh) and validates it by
-    resolving runtime credentials so revoked refresh sessions do not show up as a healthy login."""
-    global _nous_auth_status_cache
-    now = time.monotonic()
-    auth_file_key, mtime = _auth_file_cache_key()
-    cached = _nous_auth_status_cache
-    if (cached is not None and cached[1:3] == (auth_file_key, mtime)
-            and (now - cached[0]) < _NOUS_AUTH_STATUS_CACHE_TTL):
-        return dict(cached[3])
-    status = _compute_nous_auth_status()
-    _nous_auth_status_cache = (now, auth_file_key, mtime, dict(status))
-    return status
+    return {"logged_in": False, "inference_credential_present": False}
 
 
 @dataclass(frozen=True)
@@ -1931,9 +1809,6 @@ _NOUS_AUTH_MISSING_CODES = frozenset({
     "nous_auth_missing", "nous_auth_missing_access_token", "nous_auth_missing_refresh_token"})
 
 OAUTH_PROVIDER_FLOWS: dict[str, OAuthProviderFlow] = {
-    "nous": OAuthProviderFlow(
-        "nous", "resolve_nous_runtime_credentials", "get_nous_auth_status",
-        terminal_refresh_codes=_OAUTH_GRANT_DEAD_CODES | _NOUS_AUTH_MISSING_CODES, logout_from_config=True),
     "openai-codex": OAuthProviderFlow(
         "openai-codex", "resolve_codex_runtime_credentials", "get_codex_auth_status",
         terminal_refresh_codes=_OAUTH_GRANT_DEAD_CODES | {"codex_refresh_failed", "codex_auth_missing_refresh_token"},

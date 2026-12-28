@@ -139,6 +139,8 @@ class CLIInfoMixin:
     """Informational views and reload flows for the interactive CLI: banner, help, tools, usage,
     insights, MCP/skills reload, bang shell."""
 
+    session_id: str
+
     def _show_gateway_banner(self, build_welcome_banner, inventory, banner_kw):
         """Main's banner from the gateway session's snapshot (the TUI banner's data): the CLI
         enumerates nothing, MCP servers included (the gateway connects them; a local probe would
@@ -708,42 +710,18 @@ class CLIInfoMixin:
             return
         self._show_usage()
 
-    def _account_usage_view(self) -> tuple[list[str], list[str], bool, Any]:
-        """``(plan-limit lines, Nous section lines, nous_route, Nous dollar model or None)`` for `/usage`, from
-        one Nous account read. On a gateway session the owner answers for the route the session runs
-        (``session.account_usage``): this process's provider/base_url pair is not that route once /model or a
-        fallback moved the provider (the launch base_url stays). Off the gateway, the CLI's own route."""
-        from agent.billing_links import is_nous_inference_route
+    def _print_usage_account_blocks(self) -> bool:
+        """Show limits for the active provider in the process that owns the session."""
         from hermes_cli.gateway_client import GatewayClientError
         from hermes_cli.gateway_side import connection_for
-        if (connection := connection_for(self)) is not None:
-            try:
-                view = connection.call("session.account_usage", session_id=self.session_id, timeout=25) or {}
-            except GatewayClientError:
-                return [], [], False, None  # a failed read says nothing about the route: no Nous CTA
-            from agent.billing_usage import usage_model_from_wire
-            return (list(view.get("lines") or []), list(view.get("nous_lines") or []), view.get("nous_route") is True,
-                    usage_model_from_wire(view.get("nous_usage")))
-        from agent.account_usage_nous import nous_usage_view
-        provider, base_url = self._agent_or_self("provider") or "", self._agent_or_self("base_url") or ""
-        nous_route = is_nous_inference_route(provider, base_url)
-        nous_lines, usage = nous_usage_view(nous_route=nous_route,
-                                            credits_state=getattr(self.agent, "_credits_state", None) if self.agent else None)
-        return self._local_account_limit_lines(), nous_lines, nous_route, usage
 
-    def _print_usage_account_blocks(self) -> bool:
-        """`/usage`'s account blocks: the active provider's limits, then the Nous section whenever Nous is
-        signed in (its own heading off a Nous route), then the `/billing topup` CTA on a Nous route only. True if
-        anything printed."""
-        lines, nous_lines, nous_route, usage = self._account_usage_view()
-        shown = self._print_account_limits(lines)
-        if not nous_route:
-            return self._print_account_limits(nous_lines) or shown
-        # The Nous route keeps main's two-bar balance block and its call to action.
-        if self._print_nous_balance(usage, nous_lines):
-            self._print_usage_cta()
-            return True
-        return shown
+        if (connection := connection_for(self)) is None:
+            return self._print_account_limits(self._local_account_limit_lines())
+        try:
+            view = connection.call("session.account_usage", session_id=self.session_id, timeout=25) or {}
+        except GatewayClientError:
+            return False
+        return self._print_account_limits(list(view.get("lines") or []))
 
     def _agent_or_self(self, name: str):
         """Provider-ish attribute from the live agent, falling back to the CLI's own value."""
@@ -837,8 +815,6 @@ class CLIInfoMixin:
     def _show_usage(self):
         """Rate limits + session token usage (when a live agent exists) + Nous credits.
 
-        The Nous credits block is agent-independent (portal fetch), so it runs even with no live
-        agent — the TUI's /usage slash-worker resumes the session WITHOUT building an agent.
         """
         from cli import datetime, format_duration_compact
 

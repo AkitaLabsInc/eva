@@ -1,5 +1,4 @@
 import { RemoteSetupFields } from '@/components/remote-setup/fields'
-import { LightPortalConnect } from '@/components/remote-setup/light-portal-connect'
 import type { useRemoteSetup } from '@/components/remote-setup/use-remote-setup'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -40,7 +39,7 @@ function availableKinds(editor: EditorState, locked: boolean, remoteOnly = false
     return [editor.kind]
   }
 
-  return remoteOnly ? ['cloud', 'remote', 'ssh'] : ['local', 'cloud', 'remote', 'ssh']
+  return remoteOnly ? ['remote', 'ssh'] : ['local', 'remote', 'ssh']
 }
 
 /** The add/edit form for one saved connection: kind, name, endpoint and auth, headers, SSH host. */
@@ -64,14 +63,6 @@ export function ConnectionEditorFields({
   const addingCloud = editor.kind === 'cloud' && !editor.id
   const kinds = availableKinds(editor, kindLocked, light)
 
-  if (light && addingCloud) {
-    return (
-      <LightPortalConnect onApplied={onCancel}>
-        <Button onClick={onCancel} size="sm" variant="ghost">{s.cancel}</Button>
-      </LightPortalConnect>
-    )
-  }
-
   // Hermes Cloud machines are discovered and saved by the gateway: a new Cloud entry explains that,
   // and an auto-saved one keeps only its name editable (its address is the portal's).
   const cloudSignIn = Boolean(cloud) && addingCloud
@@ -80,7 +71,7 @@ export function ConnectionEditorFields({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-3">
         {kinds.map(kind => (
           <Button
             disabled={Boolean(editor.id) || kindLocked || (kind === 'local' && hasLocal)}

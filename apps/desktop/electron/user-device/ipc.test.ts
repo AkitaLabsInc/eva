@@ -45,10 +45,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-import { CLOUD_BINDING_MAX_AGE_MS, createCloudAgentAuth, createCloudAgentRegistry } from '../cloud-agent-auth'
-import { AGENT_URL, memoryIo } from '../cloud-agent-auth.test-helpers'
 import { evictConnectionCaches } from '../connection-caches'
-import { normalizeRemoteBaseUrl } from '../connection-config'
 import { LightTools } from '../light-tools'
 
 import type { DescriptorHost } from './descriptor'
@@ -308,60 +305,23 @@ describe('Lite device consent', () => {
     }
   })
 
-  it('revokes consent when automatic Portal rediscovery replaces the agent without editing the saved row', async () => {
-    electron.userData = path.join(dir, 'rediscovery')
+  it('keeps retired hosted connections from enabling device access', () => {
+    electron.userData = path.join(dir, 'retired')
     electron.light = true
-    const disk = memoryIo()
     const agent = { connectionId: 'spark', profile: 'coder' }
-    const row = { id: 'spark', kind: 'cloud' as const, label: 'Spark', url: AGENT_URL, portalAgentId: 'first' }
-    const start = (portal: ReturnType<typeof createCloudAgentRegistry>) =>
-      registerUserDeviceIpc({
-        findOnPath: () => null,
-        hermesHome: electron.userData,
-        host,
-        portal,
-        readConnections: () => [row],
-        rememberLog: () => undefined
-      })
-    const call = (channel: string, ...args: unknown[]) =>
-      electron.handlers.get(`hermes:user-device:${channel}`)!({}, ...args)
-    const enable = () => call('set-mode', agent, 'on', deviceTarget(row))
-    const first = createCloudAgentRegistry(disk.io, normalizeRemoteBaseUrl)
-
-    first.replaceAll({ [normalizeRemoteBaseUrl(AGENT_URL)]: { agentId: 'first', confirmedAt: 1 } })
-    const initial = start(first)
-
-    expect(enable()).toMatchObject({ agents: { '["spark","coder"]': 'on' } })
-    initial.dispose()
-
-    const registry = createCloudAgentRegistry(disk.io, normalizeRemoteBaseUrl)
-    const auth = createCloudAgentAuth({
-      normalizeBaseUrl: normalizeRemoteBaseUrl,
-      registry,
-      nowMs: () => CLOUD_BINDING_MAX_AGE_MS + 2,
-      discoverAgents: async () => [{ id: 'second', dashboardUrl: AGENT_URL }],
-      exchangeForAgent: vi.fn(),
-      storeAgentTokens: vi.fn(),
-      clearAgentTokens: vi.fn(),
-      listStoredTokenUrls: () => [],
-      loadStoredTokens: () => null,
-      clearPortalSession: vi.fn()
+    const row = { id: 'spark', kind: 'cloud' as const, label: 'Spark', url: 'https://retired.example.test', portalAgentId: 'first' }
+    const runtime = registerUserDeviceIpc({
+      findOnPath: () => null,
+      hermesHome: electron.userData,
+      host,
+      readConnections: () => [row],
+      rememberLog: () => undefined
     })
-    const restarted = start(registry)
-
     try {
-      expect(call('state')).toMatchObject({ agents: { '["spark","coder"]': 'on' } })
-      await expect(auth.confirmedAgentIdFor(AGENT_URL)).resolves.toBe('second')
-      // Revoked on discovery itself, before any subsequent IPC or explicit selection.
-      const file = path.join(electron.userData, LIGHT_USER_DEVICE_SETTINGS_FILE)
-
-      expect(JSON.parse(fs.readFileSync(file, 'utf8')).agents).toEqual({})
-      expect(enable).toThrow(/pick|select/i)
-      row.portalAgentId = 'second'
-      expect(call('state')).toMatchObject({ agents: {} })
-      expect(enable()).toMatchObject({ agents: { '["spark","coder"]': 'on' } })
+      const enable = electron.handlers.get('hermes:user-device:set-mode')!
+      expect(() => enable({}, agent, 'on', deviceTarget(row))).toThrow(/retired hosted connections/)
     } finally {
-      restarted.dispose()
+      runtime.dispose()
     }
   })
 

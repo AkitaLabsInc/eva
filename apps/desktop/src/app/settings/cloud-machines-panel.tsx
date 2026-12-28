@@ -12,7 +12,6 @@ import {
 import { EmptyState } from '@/components/ui/empty-state'
 import { Loader } from '@/components/ui/loader'
 import type { DesktopRegistryConnection } from '@/global'
-import { runCloudNousSignIn } from '@/lib/cloud-signin'
 import { Check, Cloud, Loader2, MoreHorizontal, RefreshCw } from '@/lib/icons'
 import { refreshConnectionsRegistry } from '@/store/connections'
 import { refreshFleetRoster } from '@/store/fleet-roster'
@@ -201,7 +200,6 @@ function CloudAccountCard({ bridge, entry, publish, snapshot, use }: CloudAccoun
     }
   }
 
-  const scopeRequired = entry.errorCode === SCOPE_REQUIRED
 
   return (
     <SettingsCard classicClassName="mt-3 rounded-lg border border-border/60 px-3 pb-3" data-account={account.id}>
@@ -216,17 +214,6 @@ function CloudAccountCard({ bridge, entry, publish, snapshot, use }: CloudAccoun
         }
       />
       <AccountMachines bridge={bridge} copy={copy} entry={entry} publish={publish} snapshot={snapshot} use={use} />
-      {scopeRequired && (
-        <ListRow
-          action={
-            <Button onClick={runCloudNousSignIn} size="sm" variant="outline">
-              {copy.signInNous}
-            </Button>
-          }
-          description={copy.scopeRequiredHint}
-          title={copy.signInAgain}
-        />
-      )}
     </SettingsCard>
   )
 }

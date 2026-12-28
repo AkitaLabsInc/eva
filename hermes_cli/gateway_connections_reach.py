@@ -30,7 +30,6 @@ import httpx
 
 from hermes_cli import gateway_connections as store
 from hermes_cli import gateway_connections_oauth as oauth
-from hermes_cli.cloud_agents import passes
 
 SESSION_TOKEN_HEADER = "X-Hermes-Session-Token"
 _TICKET_TIMEOUT_S = 8.0
@@ -46,17 +45,12 @@ def _entry(connection_id: str) -> dict:
 def _remote_target(entry: dict, rejected_token: str, background: bool,
                    actor_token: str = "") -> tuple[str, dict[str, str]]:
     if entry.get("authMode") == "oauth":
-        # A Cloud row of an account this gateway holds: a machine pass minted for that account.
-        machine_pass = passes.target(entry, rejected_token, background, actor_token)
-        if machine_pass is not None:
-            return machine_pass
         # The token comes back with the address it was issued by and that read's extra headers:
         # one snapshot, never this entry's (possibly older) URL paired with a newer sign-in.
         grant = oauth.ensure_access_token(entry["id"], rejected_token=rejected_token)
         return grant.base_url, {**grant.headers, "Authorization": f"Bearer {grant.access_token}"}
-    passes.check_dialable(entry, background)
     snap = store.dial_snapshot(entry["id"])
-    if snap["url"] is None or snap["entry"].get("kind") not in ("remote", "cloud") \
+    if snap["url"] is None or snap["entry"].get("kind") != "remote" \
             or snap["entry"].get("authMode") == "oauth":
         raise store.ConnectionStoreError(f'"{entry.get("label")}" changed while connecting; try again.')
     headers = dict(snap["headers"])
@@ -73,7 +67,7 @@ def _ssh_target(entry: dict, _rejected_token: str, _background: bool,
     return tunnel.base_url, {SESSION_TOKEN_HEADER: tunnel.token}
 
 
-_BY_KIND = {"remote": _remote_target, "cloud": _remote_target, "ssh": _ssh_target}
+_BY_KIND = {"remote": _remote_target, "ssh": _ssh_target}
 
 
 def resolve_target(connection_id: str, *, rejected_token: str = "",
@@ -122,7 +116,7 @@ def mint_ws_ticket(connection_id: str, *, for_base_url: Optional[str] = None,
     gateway: an entry re-pointed meanwhile is refused rather than handing one host's ticket to
     another."""
     entry = _entry(connection_id)
-    if entry.get("kind") not in ("remote", "cloud") or entry.get("authMode") != "oauth":
+    if entry.get("kind") != "remote" or entry.get("authMode") != "oauth":
         return None
     base_url, headers = _ticket_target(connection_id, "", for_base_url, actor_token)
     response = _post_ticket(base_url, headers)

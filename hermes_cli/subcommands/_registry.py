@@ -30,12 +30,10 @@ class CliHandlers:
     cmd_console: Callable
     cmd_cron: Callable
     cmd_dashboard: Callable
-    cmd_dashboard_register: Callable
     cmd_debug: Callable
     cmd_doctor: Callable
     cmd_dump: Callable
     cmd_gateway: Callable
-    cmd_gateway_enroll: Callable
     cmd_gui: Callable
     cmd_hooks: Callable
     cmd_import: Callable
@@ -136,7 +134,7 @@ def _reg_gateway(sp, _p, h: CliHandlers) -> None:
     from hermes_cli.subcommands.gateway import build_gateway_parser
 
     build_gateway_parser(
-        sp, cmd_gateway=h.cmd_gateway, cmd_proxy=h.cmd_proxy, cmd_gateway_enroll=h.cmd_gateway_enroll
+        sp, cmd_gateway=h.cmd_gateway, cmd_proxy=h.cmd_proxy
     )
 
 
@@ -227,12 +225,6 @@ def _reg_peer(sp, _p, _h: CliHandlers) -> None:
     build_peer_parser(sp)
 
 
-def _reg_portal(sp, _p, _h: CliHandlers) -> None:
-    from hermes_cli.portal_cli import add_parser
-
-    add_parser(sp)
-
-
 def _reg_kanban(sp, _p, h: CliHandlers) -> None:
     from hermes_cli.kanban_parser import build_parser
 
@@ -303,12 +295,6 @@ def _reg_import(sp, _p, h: CliHandlers) -> None:
     from hermes_cli.subcommands.import_cmd import build_import_cmd_parser
 
     build_import_cmd_parser(sp, cmd_import=h.cmd_import)
-
-
-def _reg_cloud(sp, _p, _h: CliHandlers) -> None:
-    from hermes_cli.subcommands.cloud import build_cloud_parser
-
-    build_cloud_parser(sp)
 
 
 def _reg_config(sp, _p, h: CliHandlers) -> None:
@@ -476,7 +462,7 @@ def _reg_completion(sp, parser, h: CliHandlers) -> None:
 def _reg_dashboard(sp, _p, h: CliHandlers) -> None:
     from hermes_cli.subcommands.dashboard import build_dashboard_parser
 
-    build_dashboard_parser(sp, cmd_dashboard=h.cmd_dashboard, cmd_dashboard_register=h.cmd_dashboard_register)
+    build_dashboard_parser(sp, cmd_dashboard=h.cmd_dashboard)
 
 
 def _reg_webapp(sp, _p, h: CliHandlers) -> None:
@@ -534,7 +520,6 @@ SUBCOMMAND_ENTRIES: tuple[SubcommandEntry, ...] = (
     SubcommandEntry(("cron",), _reg_cron),
     SubcommandEntry(("webhook",), _reg_webhook),
     SubcommandEntry(("peer",), _reg_peer),
-    SubcommandEntry(("portal",), _reg_portal),
     SubcommandEntry(("kanban",), _reg_kanban),
     SubcommandEntry(("project",), _reg_project),
     SubcommandEntry(("hooks",), _reg_hooks),
@@ -547,7 +532,6 @@ SUBCOMMAND_ENTRIES: tuple[SubcommandEntry, ...] = (
     SubcommandEntry(("backup",), _reg_backup),
     SubcommandEntry(("checkpoints",), _reg_checkpoints),
     SubcommandEntry(("import",), _reg_import),
-    SubcommandEntry(("cloud",), _reg_cloud),
     SubcommandEntry(("config",), _reg_config),
     SubcommandEntry(("skin",), _reg_skin),
     SubcommandEntry(("console",), _reg_console),

@@ -52,6 +52,14 @@ afterEach(() => {
 })
 
 describe('onboarding Picker', () => {
+  it('offers both primary setup paths while the optional sign-ins are still loading', () => {
+    $desktopOnboarding.set({ ...$desktopOnboarding.get(), providers: null })
+    render(<Picker ctx={ctx} />)
+
+    expect(screen.getByRole('button', { name: /OpenRouter/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Ollama/ })).toBeTruthy()
+  })
+
   it('offers OpenRouter and local Ollama first, keeping other providers available on demand', () => {
     setProviders([makeOAuthProvider('anthropic', 'Anthropic Claude'), makeOAuthProvider('nous', 'Nous Portal')])
     render(<Picker ctx={ctx} />)
@@ -63,7 +71,7 @@ describe('onboarding Picker', () => {
     expect(screen.queryByText('Nous Portal')).toBeNull()
     expect(screen.queryByText('Fireworks AI')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Other providers' }))
-    expect(screen.getByText('Nous Portal')).toBeTruthy()
+    expect(screen.queryByText('Nous Portal')).toBeNull()
     expect(screen.getByText('Anthropic Account')).toBeTruthy()
     expect(screen.getByText('Fireworks AI')).toBeTruthy()
   })

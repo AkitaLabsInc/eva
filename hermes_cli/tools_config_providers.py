@@ -147,27 +147,8 @@ def _computer_use_provider_rows() -> list[dict]:
 def _visible_providers(
     cat: dict, config: dict, *, force_fresh: bool = False, features: Optional[NousSubscriptionFeatures] = None,
 ) -> list[dict]:
-    """Provider entries visible for the current auth/config state.
-    Nous-managed rows (``managed_nous_feature``) are always shown, even logged-out/unentitled, to
-    advertise the capability."""
-    from hermes_cli.tools_config import get_nous_subscription_features
-
-    if features is None:
-        features = get_nous_subscription_features(config, force_fresh=force_fresh)
-    acct = features.account_info
-    # Pool-only users (free tool pool, no paid access) get image gen but NOT video gen — the pool doesn't
-    # fund `fal-video`, so hide the managed video row rather than advertise a denial.
-    pool_only = bool(acct and acct.logged_in and acct.paid_service_access is not True and acct.tool_gateway_entitled)
-    visible = []
-    for provider in cat.get("providers", []):
-        managed = provider.get("managed_nous_feature")
-        # Managed rows stay visible regardless of auth (selecting one drives an inline Portal login); a
-        # `requires_nous_auth` row without a managed feature hides until logged in.
-        if provider.get("requires_nous_auth") and not managed and not features.nous_auth_present:
-            continue
-        if pool_only and managed == "video_gen" and not (acct and acct.tool_gateway_entitled_for("fal-video")):
-            continue
-        visible.append(provider)
+    """Offer locally configured providers, including directly authenticated vendor plugins."""
+    visible = [p for p in cat.get("providers", []) if not (p.get("requires_nous_auth") or p.get("managed_nous_feature"))]
 
     # Plugin-registered rows render BELOW the hardcoded rows (for web/browser they are the only real provider rows).
     builder = _PLUGIN_ROW_BUILDERS.get(cat.get("name"))

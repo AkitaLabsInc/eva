@@ -41,23 +41,6 @@ class _Handler(BaseHTTPRequestHandler):
         pass
 
 
-def _nous_account(base):
-    from hermes_cli import nous_account
-    nous_account._fetch_nous_account_info("portal-secret", portal_base_url=base)
-
-
-def _dashboard_register(base):
-    from hermes_cli import dashboard_register
-    dashboard_register._register_self_hosted_client(
-        access_token="portal-secret", portal_base_url=base, name="n", custom_redirect_uri=None)
-
-
-def _gateway_enroll(base):
-    from hermes_cli import gateway_enroll
-    gateway_enroll._post_enroll(connector_base_url=base, access_token="portal-secret",
-                                enrollment_token="enroll-secret", gateway_id="gw-1")
-
-
 def _relay_post(base):
     from gateway import relay
     relay._json_post(f"{base}/relay/provision", "relay-secret", {}, 3).close()
@@ -75,12 +58,6 @@ def _voice_live(base, monkeypatch):
                         lambda live: voice_live.LiveCredential("sk-secret", base, "api_key", voice_live.SOURCE_API_KEY))
     monkeypatch.setattr(voice_live, "_live_section", lambda voice=None: {})
     voice_live.create_webrtc_session("v=0")
-
-
-def _nous_billing(base, monkeypatch):
-    from hermes_cli import nous_billing
-    monkeypatch.setattr(nous_billing, "_resolve_token_and_base", lambda use_cache=True: ("portal-secret", base))
-    nous_billing._request("GET", "/usage")
 
 
 def _relay_link_get(base, monkeypatch):
@@ -112,13 +89,13 @@ def _relay_media_download(base, monkeypatch):
         os.unlink(downloaded)
 
 
-_NEEDS_MONKEYPATCH = {_voice_live, _nous_billing, _relay_link_get, _relay_media_upload, _relay_media_download}
+_NEEDS_MONKEYPATCH = {_voice_live, _relay_link_get, _relay_media_upload, _relay_media_download}
 
 
 @pytest.mark.parametrize("cross_origin", [True, False], ids=["cross-origin", "same-origin"])
 @pytest.mark.parametrize("call", [
-    _nous_account, _dashboard_register, _gateway_enroll, _relay_post, _a2a_peer, _voice_live,
-    _nous_billing, _relay_link_get, _relay_media_upload, _relay_media_download,
+    _relay_post, _a2a_peer, _voice_live,
+    _relay_link_get, _relay_media_upload, _relay_media_download,
 ], ids=lambda f: f.__name__.lstrip("_"))
 def test_redirect_carries_the_credential_only_within_its_origin(call, cross_origin, monkeypatch):
     source = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)

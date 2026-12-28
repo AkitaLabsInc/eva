@@ -48,7 +48,7 @@ import {
   BUILTIN_THEME_LIST,
   DEFAULT_TYPOGRAPHY,
   DEFAULT_SKIN_NAME,
-  plasmaTheme,
+  platinumTheme,
   PORTAL_SKIN_NAME,
   RETIRED_SKINS,
   skinInShell
@@ -166,7 +166,7 @@ const storedSkin = (profile: string): null | string => skinPref.stored(profile) 
 
 /** The live profile's committed theme: what the ThemeProvider paints without a preview. */
 export const committedTheme = (): DesktopTheme =>
-  resolveTheme(normalizeSkin(storedSkin($focusedWindowProfile.get()))) ?? plasmaTheme
+  resolveTheme(normalizeSkin(storedSkin($focusedWindowProfile.get()))) ?? platinumTheme
 
 /** Everything a peer window could change that this one has to repaint for. */
 const APPEARANCE_KEYS = new Set([SKIN_KEY, PROFILE_SKINS_KEY, MODE_KEY, PROFILE_MODES_KEY])
@@ -215,7 +215,7 @@ function synthLightColors(seed: DesktopTheme): DesktopThemeColors {
 
 /** Returns the seed palette for a given skin + mode (no overrides applied). */
 export function getBaseColors(skinName: string, mode: 'light' | 'dark'): DesktopThemeColors {
-  return paletteFor(resolveTheme(skinName) ?? plasmaTheme, mode)
+  return paletteFor(resolveTheme(skinName) ?? platinumTheme, mode)
 }
 
 function paletteFor(seed: DesktopTheme, mode: 'light' | 'dark'): DesktopThemeColors {
@@ -244,7 +244,7 @@ function deriveFrom(seed: DesktopTheme, mode: 'light' | 'dark'): DesktopTheme {
 }
 
 const deriveTheme = (skinName: string, mode: 'light' | 'dark'): DesktopTheme =>
-  deriveFrom({ ...(resolveTheme(skinName) ?? plasmaTheme), name: skinName }, mode)
+  deriveFrom({ ...(resolveTheme(skinName) ?? platinumTheme), name: skinName }, mode)
 
 /** The theme a saved accent was retinted from; any other theme is its own base. */
 export const accentBase = (theme: DesktopTheme): DesktopTheme =>
@@ -574,7 +574,7 @@ const SKIN_LIST = BUILTIN_THEME_LIST.filter(({ name }) => skinInShell(name, fals
 )
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: plasmaTheme,
+  theme: platinumTheme,
   themeName: DEFAULT_SKIN_NAME,
   defaultThemeName: DEFAULT_SKIN_NAME,
   mode: 'light',
@@ -697,7 +697,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     () =>
       accentOverride === null
         ? activeTheme
-        : deriveFrom(accentedTheme(resolveTheme(paintedName) ?? plasmaTheme, accentOverride), paintedMode),
+        : deriveFrom(accentedTheme(resolveTheme(paintedName) ?? platinumTheme, accentOverride), paintedMode),
     [activeTheme, accentOverride, paintedName, paintedMode]
   )
 

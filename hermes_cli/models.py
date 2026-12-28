@@ -314,33 +314,11 @@ def _pricing_profile_key() -> str:
 
 
 def get_cached_nous_free_tier() -> Optional[bool]:
-    """This profile's live cached entitlement, or ``None`` if unknown/expired."""
-    cached = _free_tier_cache.get(_pricing_profile_key())
-    if cached is None or time.monotonic() - cached[1] >= _FREE_TIER_CACHE_TTL:
-        return None
-    return cached[0]
+    return False
 
 
 def check_nous_free_tier(*, force_fresh: bool = False, cached_only: bool = False) -> bool:
-    """True only when the Nous Portal user is KNOWN to be free-tier (unknown/error → False so this
-    never blocks users). Cached ``_FREE_TIER_CACHE_TTL`` seconds so an upgrade shows within minutes.
-    ``cached_only`` returns the live cached answer or the fail-open ``False`` without contacting Portal."""
-    now = time.monotonic()
-    profile_key = _pricing_profile_key()
-    if not force_fresh:
-        cached_result = get_cached_nous_free_tier()
-        if cached_result is not None:
-            return cached_result
-    if cached_only:
-        return False
-    try:
-        from hermes_cli.nous_account import get_nous_portal_account_info
-
-        result = get_nous_portal_account_info(force_fresh=force_fresh).is_free_tier
-    except Exception:
-        result = False  # default to paid on error — don't block users
-    _free_tier_cache[profile_key] = (result, now)
-    return result
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -349,7 +327,6 @@ def check_nous_free_tier(*, force_fresh: bool = False, cached_only: bool = False
 # [{modelName}], {paid,free}Recommended{Compaction,Vision}Model: {modelName} | null
 # ---------------------------------------------------------------------------
 
-NOUS_RECOMMENDED_MODELS_MIRROR = "https://web-assets.nousresearch.com/dynamic"
 _NOUS_MIRROR_TIMEOUT: float = 2.0  # seconds: a hanging mirror delays the Portal fallback by at most this
 _NOUS_RECOMMENDED_CACHE_TTL: int = 600  # seconds (10 minutes)
 # (result_dict, monotonic timestamp), scoped to the profile and portal.
@@ -392,48 +369,11 @@ def _write_nous_recommended_disk(base: str, data: dict[str, Any]) -> None:
 def fetch_nous_recommended_models(
     portal_base_url: str = "", timeout: float = 5.0, *, force_refresh: bool = False
 ) -> dict[str, Any]:
-    """Fetch the Portal's public recommended models (no auth): its R2 mirror, else the Portal itself.
-    Results are reused for ``_NOUS_RECOMMENDED_CACHE_TTL`` s across restarts unless ``force_refresh``;
-    stale disk data is the fallback on failure, and reading it never renews its freshness."""
-    base = (portal_base_url or "https://portal.nousresearch.com").rstrip("/")
-    now = time.monotonic()
-    cache_key = (_pricing_profile_key(), base)
-    cached = _nous_recommended_cache.get(cache_key)
-    if not force_refresh and cached is not None and now - cached[1] < _NOUS_RECOMMENDED_CACHE_TTL:
-        return cached[0]
-    disk = _read_nous_recommended_disk(base)
-    if not force_refresh and disk is not None and 0 <= disk[1] < _NOUS_RECOMMENDED_CACHE_TTL:
-        data, age = disk
-        _nous_recommended_cache[cache_key] = (data, now - age)
-        return data
-    parts = urllib.parse.urlsplit(base)
-    mirror = [] if is_loopback_host(parts.hostname) else [
-        (f"{NOUS_RECOMMENDED_MODELS_MIRROR}/{parts.netloc}", min(timeout, _NOUS_MIRROR_TIMEOUT))]
-    for origin, origin_timeout in [*mirror, (base, timeout)]:  # the Portal itself when its mirror is missing (404) or failing
-        try:
-            data = _get_json(f"{origin}/api/nous/recommended-models", timeout=origin_timeout,
-                             headers={"Accept": "application/json", "Accept-Encoding": "gzip"})
-        except Exception:
-            continue
-        if isinstance(data, dict) and data:
-            _write_nous_recommended_disk(base, data)
-            break
-    else:
-        data = disk[0] if disk is not None else {}
-    _nous_recommended_cache[cache_key] = (data, now)
-    return data
+    return {}
 
 
 def _resolve_nous_portal_url() -> str:
-    """Best-effort lookup of the Portal base URL the user is authed against."""
-    try:
-        from hermes_cli.auth import DEFAULT_NOUS_PORTAL_URL, get_provider_auth_state
-
-        state = get_provider_auth_state("nous") or {}
-        portal = str(state.get("portal_base_url") or "").strip()
-        return (portal or str(DEFAULT_NOUS_PORTAL_URL)).rstrip("/")
-    except Exception:
-        return "https://portal.nousresearch.com"
+    return ""
 
 
 def _extract_model_name(entry: Any) -> Optional[str]:
@@ -445,20 +385,7 @@ def _extract_model_name(entry: Any) -> Optional[str]:
 def get_nous_recommended_aux_model(
     *, vision: bool = False, free_tier: Optional[bool] = None, portal_base_url: str = "",
     force_refresh: bool = False) -> Optional[str]:
-    """The Portal's recommended model for an auxiliary task: free tier → free pick only; paid tier →
-    paid pick, falling back to the free one when the Portal returned ``null`` (staged rollouts)."""
-    base = portal_base_url or _resolve_nous_portal_url()
-    payload = fetch_nous_recommended_models(base, force_refresh=force_refresh)
-    if not payload:
-        return None
-    if free_tier is None:
-        try:
-            free_tier = check_nous_free_tier()
-        except Exception:
-            free_tier = False  # assume paid on detection error — paid users see both fields anyway
-    kind = "Vision" if vision else "Compaction"
-    tiers = ("free",) if free_tier else ("paid", "free")
-    return next((n for t in tiers if (n := _extract_model_name(payload.get(f"{t}Recommended{kind}Model")))), None)
+    return None
 
 
 def get_preferred_silent_default_model(provider: str = "openrouter") -> str:
@@ -534,36 +461,7 @@ def pick_silent_default_model(model_ids: list[str], provider: str = "openrouter"
 
 
 def recommended_nous_default_model() -> dict[str, Any]:
-    """The model a Nous account lands on without choosing one, honouring the account's tier.
-
-    Curated catalog plus the Portal's recommendations for the tier, narrowed to the org's policy,
-    then (free tier) to the rows the tier may select, then :func:`pick_silent_default_model`.
-    Contacts the Portal for a fresh tier read, so never call it on a hot path. Returns
-    ``{"provider": "nous", "model": str, "free_tier": bool}``; ``model`` may be ``""`` when nothing
-    is selectable (callers degrade). Shared by ``GET /api/model/recommended-default`` and the
-    sign-in completion in ``hermes_cli.anon_auth`` so both land on the same model.
-    """
-    from hermes_cli import model_picker_usage, models_pricing as mp
-    from hermes_cli.auth import get_provider_auth_state
-    model_ids = get_curated_nous_model_ids()
-    pricing = mp.get_pricing_for_provider("nous") or {}
-    free_tier = check_nous_free_tier(force_fresh=True)
-    try:
-        portal_url = (get_provider_auth_state("nous") or {}).get("portal_base_url", "") or ""
-    except Exception:
-        portal_url = ""
-    # Narrow to policy BEFORE the tier split, so a rescued id still has to pass the free/paid predicate.
-    policy_allowed = mp.nous_policy_allowed_ids()
-    union = union_with_portal_free_recommendations if free_tier else union_with_portal_paid_recommendations
-    model_ids, pricing = union(model_ids, pricing, portal_url)
-    model_ids = mp.restrict_to_nous_policy(model_ids, policy_allowed, rescue_empty=True)
-    if free_tier:
-        model_ids, _unavailable = partition_nous_models_by_tier(model_ids, pricing, free_tier=True)
-        # Never default onto a subscription-billed row: spending that plan is the user's call.
-        model_ids = [mid for mid in model_ids if not _is_subscription_billed(pricing.get(mid))] or model_ids
-    model = "" if free_tier else model_picker_usage.window_plan_default(model_ids)
-    return {"provider": "nous", "model": model or pick_silent_default_model(model_ids, provider="nous"),
-            "free_tier": bool(free_tier)}
+    return {}
 
 
 def static_catalog(provider: str) -> list[str]:
@@ -710,14 +608,7 @@ def model_ids(*, force_refresh: bool = False) -> list[str]:
 
 
 def get_curated_nous_model_ids() -> list[str]:
-    """Curated Nous Portal model ids: the remote catalog manifest, else the in-repo
-    ``_PROVIDER_MODELS["nous"]`` snapshot. Always a list."""
-    try:
-        from hermes_cli.model_catalog import get_curated_nous_models
-        remote = get_curated_nous_models()
-    except Exception:
-        remote = None
-    return list(remote or _PROVIDER_MODELS.get("nous", []))
+    return []
 
 
 def _ai_gateway_model_is_free(pricing: Any) -> bool:
@@ -1341,19 +1232,7 @@ def _codex_catalog(normalized: str, force_refresh: bool) -> list[str]:
 
 
 def _nous_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]:
-    try:
-        from hermes_cli.anon_challenge import background_caller
-        from hermes_cli.auth import fetch_nous_models, resolve_nous_runtime_credentials
-        with background_caller():  # never waits on or opens a challenge
-            creds = resolve_nous_runtime_credentials()
-        if creds:
-            live = fetch_nous_models(api_key=creds.get("api_key", ""), inference_base_url=creds.get("base_url", ""))
-            if live:
-                return live
-    except Exception:
-        pass
-    # Live failed / no creds: the docs-hosted manifest, so new Portal models surface without a release.
-    return get_curated_nous_model_ids() or None
+    return []
 
 
 def _api_key_credentials(normalized: str) -> tuple[str, str]:

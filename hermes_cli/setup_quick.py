@@ -1,6 +1,4 @@
-"""Streamlined setup flows: the Nous Portal one-shot (`hermes portal`), first-time quick setup,
-Blank Slate setup and the `--quick` missing-items pass. Names from setup.py are imported lazily
-per function so test patches on ``hermes_cli.setup`` take effect."""
+"""First-run, blank slate and missing-items setup flows."""
 
 import contextlib
 import logging
@@ -35,56 +33,6 @@ def _reload_config_into(config: dict, *, dict_only: bool = False) -> None:
         config.update(refreshed)
 
 
-def _run_nous_flow(config: dict, *, context: str, cancel_exc: tuple, cancel_lines: tuple, print_error) -> bool:
-    """Run ``_model_flow_nous`` (login, model pick, provider switch, Tool Gateway opt-in) — the
-    single source of truth shared with ``hermes model``. False when cancelled or failed (the
-    message is already printed)."""
-    from hermes_cli.setup import _info
-    try:
-        from hermes_cli.model_setup_flows import _model_flow_nous
-        _model_flow_nous(config)
-        return True
-    except cancel_exc:
-        # _login_nous raises SystemExit(130)/(1) on cancel/failure; the expired-session re-login
-        # path inside _model_flow_nous only catches Exception, so SystemExit would kill the CLI.
-        _info(*cancel_lines)
-    except Exception as exc:
-        logger.debug("_model_flow_nous error during %s: %s", context, exc)
-        print_error(exc)
-    return False
-
-
-def _run_portal_one_shot(config: dict) -> None:
-    """One-shot Nous Portal setup (``hermes setup --portal`` / ``hermes portal``)."""
-    from hermes_cli.setup import _info, _print_banner, _record_setup_completed, print_error, print_info, print_success
-    _print_banner("│     ☤ Hermes Setup — Nous Portal (one-shot)             │")
-    _info(None, "  One subscription, 300+ models, plus the Tool Gateway:",
-          "    web search, image generation, TTS, browser automation",
-          "    — all routed through your Nous Portal sub.", None,
-          "  Sign up: https://portal.nousresearch.com/manage-subscription", None)
-
-    def _on_error(exc: Exception) -> None:
-        from hermes_cli.auth_error_copy import provider_setup_failure_lines
-        print()
-        lead, *rest = provider_setup_failure_lines(exc, retry_command="hermes portal")
-        print_error(f"  {lead}")
-        for line in rest:
-            print_info(f"  {line}")
-
-    if not _run_nous_flow(config, context="`hermes portal`", cancel_exc=(KeyboardInterrupt, EOFError, SystemExit),
-                          cancel_lines=(None, "  Setup cancelled.", "  You can retry later with `hermes portal`."),
-                          print_error=_on_error):
-        return
-
-    # Re-sync from disk so a caller's later save_config(config) can't clobber the login save.
-    with contextlib.suppress(Exception):
-        _reload_config_into(config, dict_only=True)
-    print()
-    print_success("Portal setup complete.")
-    _info("  Run `hermes portal info` to inspect routing.", "  Run `hermes` to start chatting.")
-    _record_setup_completed(config)
-
-
 def _imported_model_label(config: dict) -> str:
     """``"<provider> · <model>"`` when *config* (just written by an agent import) names a model
     Hermes has credentials for, else ``""``."""
@@ -100,49 +48,6 @@ def _imported_model_label(config: dict) -> str:
     except AuthError:
         return ""
     return f"{provider_label(provider)} · {name.strip()}"
-
-
-def _quick_setup_nous_portal(config: dict) -> None:
-    """Quick Setup's Nous Portal step: OAuth login + model selection (provider set to "nous" by the save)."""
-    from hermes_cli.setup import _info, print_header, print_info, print_warning
-    print_header("Nous Portal", gap=True)
-    _info("One subscription, 300+ models, plus the Tool Gateway:",
-          "  web search, image generation, TTS, browser automation.",
-          "Sign up: https://portal.nousresearch.com/manage-subscription", None)
-
-    def _on_error(exc: Exception) -> None:
-        from hermes_cli.auth_error_copy import provider_setup_failure_lines
-        lead, *rest = provider_setup_failure_lines(exc, retry_command="hermes model")
-        print_warning(lead)
-        for line in rest:
-            print_info(line)
-
-    _run_nous_flow(config, context="quick setup", cancel_exc=(KeyboardInterrupt, EOFError),
-                   cancel_lines=(None, "Nous Portal setup cancelled."), print_error=_on_error)
-    # The wizard's later save_config(config) must not clobber the login/model save.
-    _reload_config_into(config)
-
-
-def _claim_free_tier(config: dict) -> None:
-    """"Free, start now": claim the once-per-user welcome trial (``nous/welcome``). A claim that fails
-    or is no longer available says why and offers the two sign-up routes instead."""
-    from hermes_cli import anon_auth
-    from hermes_cli.auth_constants import AuthError
-    from hermes_cli.setup import print_success, print_warning, prompt_choice
-    from hermes_cli.welcome_trial import claim_desktop_free_tier
-
-    try:
-        claimed = claim_desktop_free_tier(surface="cli_setup")
-        reason = "" if claimed else "The free tier is not available on this machine."
-    except AuthError as exc:
-        claimed, reason = None, str(exc)
-    if claimed:
-        print_success(f"Free tier ready: {anon_auth.GUEST_MODEL}. No account or API key needed.")
-        return
-    print_warning(reason)
-    rest = [(key, label) for key, label in first_run_power_rows(config) if key != "free"]
-    pick = prompt_choice("Set up a model another way:", [label for _, label in rest], 0)
-    _POWER_FLOWS[rest[pick][0]](config)
 
 
 def _quick_model(config: dict, provider: str) -> None:
@@ -162,35 +67,27 @@ def _own_provider(config: dict) -> None:
     setup_model_provider(config)
 
 
-# "How do you want to power Hermes?": (key, label), in menu order. ``imported`` and ``free`` are
-# offered only when they can work (``first_run_power_rows``).
 _POWER_ROWS: tuple[tuple[str, str], ...] = (
     ("imported", "Keep my imported model ({label})"),
     ("openrouter", "OpenRouter — hosted models with an API key"),
     ("ollama", "Ollama — local models on this host, no API key"),
     ("own", "Other providers and custom endpoints"),
-    ("free", "Free, start now — no account, no API key"),
-    ("portal", "Sign in to Nous Portal"),
 )
 _POWER_FLOWS = {
     "imported": lambda config: None,
     "openrouter": lambda config: _quick_model(config, "openrouter"),
     "ollama": lambda config: _quick_model(config, "ollama"),
-    "free": _claim_free_tier,
-    "portal": lambda config: _quick_setup_nous_portal(config),
     "own": _own_provider,
 }
 
 
 def first_run_power_rows(config: dict, imported_from: str = "") -> list[tuple[str, str]]:
     """Keep a working import first. Otherwise lead with OpenRouter and local Ollama."""
-    from hermes_cli.welcome_trial import claim_blocker
 
     imported = _imported_model_label(config) if imported_from else ""
     excluded = (config.get("model_catalog") or {}).get("excluded_providers") or ()
     offered = {name: False for name in ("openrouter", "ollama") if name in excluded}
-    offered.update(imported=bool(imported), free=claim_blocker(surface="cli_setup") is None,
-                   portal=(config.get("nous") or {}).get("guest") is True)
+    offered["imported"] = bool(imported)
     return [(key, label.format(label=imported)) for key, label in _POWER_ROWS if offered.get(key, True)]
 
 
@@ -205,7 +102,6 @@ _PRIMER_ROWS = (
 
 def _print_first_run_primer(config: dict) -> None:
     """The end of a first run: which model Hermes will use, then one line per place to go next."""
-    from hermes_cli import anon_auth
     from hermes_cli.auth import resolve_provider
     from hermes_cli.auth_constants import AuthError
     from hermes_cli.setup import Colors, color, print_success, print_warning
@@ -214,11 +110,8 @@ def _print_first_run_primer(config: dict) -> None:
     configured = (model.get("default") if isinstance(model, dict) else model) or ""
     print()
     try:
-        provider = resolve_provider()
-        # On the free tier the welcome host serves only ``nous/welcome`` (``pin_model_for_route``).
-        name = anon_auth.trial_model() if provider == "nous" and anon_auth.trial_model() else configured
-        free = " (free)" if name == anon_auth.GUEST_MODEL else ""
-        print_success(f"Hermes is ready. Model: {name}{free}" if name else "Hermes is ready.")
+        resolve_provider()
+        print_success(f"Hermes is ready. Model: {configured}" if configured else "Hermes is ready.")
     except AuthError:
         print_warning("No model is set up yet, so Hermes cannot chat. Pick one with: hermes model")
     print()

@@ -125,7 +125,7 @@ def _gateway_scope(profile: Optional[str], *, config_write: bool):
 
 async def _scoped(profile: Optional[str], fn: Callable[[Optional[str]], Any], *, config_write: bool = False) -> Any:
     """Run ``fn(gateway profile)`` in the gateway's scope off the loop; access errors become 400s.
-    Only a ``config.yaml`` write takes the config lock; registration waits on the portal outside it."""
+    Only a configuration write takes the config lock."""
 
     def _run():
         with _gateway_scope(profile, config_write=config_write) as gateway_profile:
@@ -206,14 +206,12 @@ async def start_webapp_access(body: StartBody, profile: Optional[str] = None):
     try:
         async with _one_change_at_a_time():
             # Writes a standalone profile's first port claim, so it takes the config lock.
-            host, port, public_url, callback = await _scoped(
+            host, port, public_url = await _scoped(
                 profile, lambda _gateway: webapp_access.plan(body.mode, body.public_url), config_write=True)
             # The bundle before anything else lasting: a failed build registers, restarts and writes
             # nothing but that port claim.
             record["step"] = "building"
             await _in_gateway_home(gateway, webapp_access.build_bundle)
-            record["step"] = "registering"
-            await _in_gateway_home(gateway, lambda: webapp_access.register(callback))
             record["step"] = "restarting"
             await _scoped(profile, lambda _gateway: webapp_access.serve(host, public_url, port), config_write=True)
             replaces = await _in_gateway_home(gateway, webapp_access.gateway_instance)

@@ -47,16 +47,16 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Match Plasma Red until ThemeProvider paints the selected preset. */
+/* Match Platinum until ThemeProvider paints the selected preset. */
 :root {
   --foreground: color-mix(in srgb, #ffffff 0%, transparent);
   --foreground-base: #ffffff;
   --foreground-alpha: 0;
-  --midground: color-mix(in srgb, #ff6458 100%, transparent);
-  --midground-base: #ff6458;
+  --midground: color-mix(in srgb, #e6ebf2 100%, transparent);
+  --midground-base: #e6ebf2;
   --midground-alpha: 1;
-  --background: color-mix(in srgb, #0d0405 100%, transparent);
-  --background-base: #0d0405;
+  --background: color-mix(in srgb, #090b0f 100%, transparent);
+  --background-base: #090b0f;
   --background-alpha: 1;
 
   --theme-font-sans: system-ui, -apple-system, "Segoe UI", Roboto,
@@ -77,6 +77,20 @@
   /* Default data series for themes without explicit chart colors. */
   --series-input-token: var(--midground-base);
   --series-output-token: #34d399;
+}
+
+html[data-dashboard-theme="default"] {
+  --control-accent: #92cfff;
+  --color-primary-foreground: #06131e;
+  --color-muted-foreground: #adb9c8;
+  --color-accent: #1a354b;
+  --color-accent-foreground: #c5e6ff;
+}
+
+html[data-dashboard-theme="default"] nav [aria-current="page"] {
+  background: #142637;
+  color: #a6d9ff;
+  box-shadow: inset 3px 0 #92cfff;
 }
 
 /* Theme tokens cascade into the document root so every descendant inherits
@@ -149,7 +163,7 @@ code { font-size: 0.875rem; }
 
   --color-card: color-mix(in srgb, var(--midground-base) 4%, var(--background-base));
   --color-card-foreground: var(--midground);
-  --color-primary: var(--midground);
+  --color-primary: var(--control-accent, var(--midground));
   --color-primary-foreground: var(--background-base);
   --color-secondary: color-mix(in srgb, var(--midground-base) 6%, var(--background-base));
   --color-secondary-foreground: var(--midground);
@@ -167,7 +181,7 @@ code { font-size: 0.875rem; }
   --color-warning: #ffbd38;
   --color-border: color-mix(in srgb, var(--midground-base) 15%, transparent);
   --color-input: color-mix(in srgb, var(--midground-base) 15%, transparent);
-  --color-ring: var(--midground);
+  --color-ring: var(--control-accent, var(--midground));
   --color-popover: color-mix(in srgb, var(--midground-base) 4%, var(--background-base));
   --color-popover-foreground: var(--midground);
 

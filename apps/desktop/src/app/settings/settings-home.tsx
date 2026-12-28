@@ -161,13 +161,6 @@ export function SettingsHome() {
       description: copy.sections.account.description,
       rows: [
         {
-          id: 'billing',
-          label: labels.billing,
-          description: copy.rows.billing,
-          icon: Users,
-          onSelect: () => openTab('billing')
-        },
-        {
           id: 'usage',
           label: labels.usage,
           description: copy.rows.usage,

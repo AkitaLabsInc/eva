@@ -214,7 +214,7 @@ export function retainBackendProfileSkins(reported: ReadonlySet<string>, connect
 
 function publishSkin(name: string, theme: DesktopTheme | null, customCSS: string | undefined, css: boolean): void {
   // `default` (like every retired name) is "no opinion" on the PALETTE — the desktop keeps its
-  // own default (plasma), so a converted theme is never registered under `default`, and built-in
+  // own default (platinum), so a converted theme is never registered under `default`, and built-in
   // names (mono/slate/…) keep their hand-tuned desktop palette. Both are still apply targets.
   if (theme) {
     const current = $backendThemes.get()

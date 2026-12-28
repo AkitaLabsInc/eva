@@ -133,14 +133,7 @@ def classify_billing_lookup_failure(exc: BaseException) -> BillingLookupFailure:
 
 
 def resolve_portal_base_url(state: Optional[dict[str, Any]] = None) -> str:
-    """Resolve the portal base URL with login-time precedence: env, stored state, default."""
-    from hermes_cli.auth_nous import _nous_portal_env_override
-
-    env = _nous_portal_env_override()
-    for candidate in (env, state.get("portal_base_url") if state else None):
-        if isinstance(candidate, str) and candidate.strip():
-            return candidate.strip().rstrip("/")
-    return DEFAULT_PORTAL_BASE_URL
+    return ""
 
 
 def _absolutize_portal_url(portal_url: Optional[str]) -> Optional[str]:
@@ -174,44 +167,14 @@ def invalidate_cached_token() -> None:
 
 def _billing_not_logged_in(exc: Optional[BaseException] = None) -> BillingAuthError:
     """Build the canonical 'not logged in' BillingAuthError (single source)."""
-    err = BillingAuthError("Not logged into Nous Portal — run `hermes portal` to log in.", status=401, error="invalid_token")
+    err = BillingAuthError("Billing is unavailable on this host.", status=401, error="invalid_token")
     if exc is not None:
         err.__cause__ = exc
     return err
 
 
 def _resolve_token_and_base(*, use_cache: bool = True) -> tuple[str, str]:
-    """``(access_token, portal_base_url)``, cached for ``_TOKEN_CACHE_TTL_SECONDS`` unless ``use_cache=False``."""
-    from hermes_constants import hermes_home_key
-
-    cache_key = hermes_home_key()
-    cached = _token_cache.get(cache_key) if use_cache else None
-    if cached is not None:
-        cached_at, token, base = cached
-        if (time.time() - cached_at) < _TOKEN_CACHE_TTL_SECONDS:
-            return token, base
-    try:
-        from hermes_cli.auth import get_provider_auth_state
-
-        state = get_provider_auth_state("nous") or {}
-    except Exception:
-        state = {}
-    base = resolve_portal_base_url(state)
-    try:
-        from hermes_cli.auth import AuthError, resolve_nous_access_token
-    except ImportError:
-        # auth module unavailable — fall back to the raw stored token.
-        token = state.get("access_token")
-        if not (isinstance(token, str) and token.strip()):
-            raise _billing_not_logged_in()
-    else:
-        try:
-            token = resolve_nous_access_token()
-        except AuthError as exc:
-            raise _billing_not_logged_in(exc) from exc
-    resolved = (token.strip(), base)
-    _token_cache[cache_key] = (time.time(), *resolved)
-    return resolved
+    raise _billing_not_logged_in()
 
 
 # --- HTTP plumbing ---
@@ -278,53 +241,7 @@ def _request(
     method: str, path: str, *, body: Optional[dict[str, Any]] = None,
     extra_headers: Optional[dict[str, str]] = None, timeout: float = DEFAULT_TIMEOUT, _retried_auth: bool = False,
 ) -> dict[str, Any]:
-    """Authenticated billing request -> parsed JSON dict (``{}`` for an empty 2xx body).
-
-    Raises a typed :class:`BillingError` on any non-2xx or transport failure. A 401 triggers exactly
-    one retry with a freshly-resolved token so a cached-but-just-expired token self-heals.
-    """
-    token, base = _resolve_token_and_base(use_cache=not _retried_auth)
-    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
-    if body is not None:
-        headers["Content-Type"] = "application/json"
-    headers.update(extra_headers or {})
-    data = json.dumps(body).encode("utf-8") if body is not None else None
-    req = urllib.request.Request(f"{base}{path}", data=data, headers=headers, method=method)
-    try:
-        with open_credentialed_url(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8")
-            if not raw.strip():
-                return {}
-            try:
-                return json.loads(raw)
-            except json.JSONDecodeError as exc:
-                # A 2xx non-JSON body (SPA/reverse-proxy fallback HTML when the route isn't
-                # deployed) is a typed non-auth error so callers degrade to "unavailable".
-                raise BillingError(
-                    "Billing endpoint returned a non-JSON response (it may not be available on this deployment).",
-                    error="endpoint_unavailable", status=getattr(resp, "status", None),
-                ) from exc
-    except urllib.error.HTTPError as exc:
-        # 401 on a cached token → drop the cache and retry once with a fresh (refresh-aware) resolve.
-        if exc.code == 401 and not _retried_auth:
-            invalidate_cached_token()
-            return _request(method, path, body=body, extra_headers=extra_headers, timeout=timeout, _retried_auth=True)
-        try:
-            raw = exc.read().decode("utf-8")
-        except Exception:
-            raw = ""
-        try:
-            payload = json.loads(raw) if raw.strip() else {}
-        except json.JSONDecodeError:
-            payload = {}
-        _raise_for_error(exc.code, payload, getattr(exc, "headers", None))
-        raise  # unreachable; _raise_for_error always raises
-    except urllib.error.URLError as exc:
-        raise BillingError(f"Could not reach Nous Portal: {exc.reason}", error="network_error") from exc
-    except TimeoutError as exc:
-        # urlopen() wraps CONNECT-phase timeouts in URLError, but a timeout during resp.read()
-        # surfaces as a bare TimeoutError — normalize to the typed-BillingError contract.
-        raise BillingError("Could not reach Nous Portal: timed out", error="network_error") from exc
+    raise _billing_not_logged_in()
 
 
 # --- Endpoints ---

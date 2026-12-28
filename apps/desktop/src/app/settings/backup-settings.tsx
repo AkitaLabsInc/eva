@@ -9,7 +9,6 @@ import { useI18n } from '@/i18n'
 import type { BackupTransferTranslations } from '@/i18n/types_backup_transfer'
 import { type TransferEndpoint, transferErrorMessage, TransferTargetChanged } from '@/lib/agent-transfer'
 import type { AgentsResult } from '@/lib/agent-transfer-profiles'
-import { runCloudNousSignIn } from '@/lib/cloud-signin'
 import { openExternalLink } from '@/lib/external-link'
 import {
   backup,
@@ -390,13 +389,7 @@ function TransferCard({ copy, hint, owner }: TransferCardProps) {
     hostHas('cloudPortalLogin') ? void cloudLogin().then(backToAgents) : navigate(PROVIDER_ACCOUNTS_ROUTE)
 
   const views: Record<Phase['kind'], () => React.ReactNode> = {
-    consent: () => (
-      <ListRow
-        action={<Button onClick={runCloudNousSignIn}>{copy.allowAccess}</Button>}
-        description={copy.allowAccessHelp}
-        title={copy.allowAccessTitle}
-      />
-    ),
+    consent: () => null,
     signin: () =>
       redesign ? (
         <ListRow

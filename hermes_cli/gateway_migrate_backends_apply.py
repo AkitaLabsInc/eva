@@ -32,7 +32,7 @@ from typing import Optional
 
 from hermes_cli.config import atomic_config_replace
 from hermes_cli.gateway_migrate import set_multiplex_flag
-from hermes_cli.gateway_migrate_backends_browser import REGISTRATION, register_sign_in, verify_sign_in
+from hermes_cli.gateway_migrate_backends_browser import REGISTRATION, register_sign_in
 from hermes_cli.gateway_migrate_backends_plan import (
     _LEGACY_ENV_DROPIN, _SECRET_KEY, APPLY_STEPS, EXIT_BLOCKED, EXIT_OK, EXIT_UNSUPPORTED, EXIT_USAGE, BackendPlan,
     _forceable, backend_mode, build_plan, format_address, format_plan, is_system_launchd, launchd_manual_rollback_step,
@@ -317,10 +317,6 @@ def gateway_serving(host, manifest: dict) -> Optional[str]:
         missing = set(before["providers"]) - set(provider_names(status.get("auth_providers")))
         if missing:
             return f"sign-in provider(s) {', '.join(sorted(missing))} are no longer listed"
-    if status.get("auth_required") and "nous" in provider_names(status.get("auth_providers")):
-        problem = verify_sign_in(host, manifest, _verify_hosts(manifest)[0], port)
-        manifest["nous_redirect_verified"] = problem is None
-        return problem
     return None
 
 
@@ -771,24 +767,7 @@ def _put_back_checked(home: Path, m: dict, key: str, name: str) -> None:
 
 
 def _restore_registration(home: Path, m: dict, backup: str) -> None:
-    """Undo an in-place update before restoring the saved callback (which would suppress the POST)."""
-    from hermes_cli import webapp_access
-    from utils import read_json_or_empty
-    prior = read_json_or_empty(backup)
-    owner = webapp_access._registration_client(prior)
-    callback = prior.get("callback")
-    if owner and owner == webapp_access.sign_in_client(home) and isinstance(callback, str) and callback:
-        try:
-            result = webapp_access._register_nous_sign_in(callback, target_home=home, portal_override=owner[1])
-        except (RuntimeError, OSError, ValueError, KeyError, TypeError):
-            result = {}  # never expose provider errors, which can contain credentials
-        if not result or result.get("client_id") != owner[0] or result.get("callback") != callback:
-            prior.pop("callback")  # keep ownership, but make the next `webapp register` retry
-            data = json.dumps(prior).encode()
-            m["registration_retry"] = hashlib.sha256(data).hexdigest()
-            write_manifest(home, m)
-            write_private_file(home / REGISTRATION, data)
-            return
+    """Roll back historical local files without contacting a remote sign-in service."""
     _restore_file(home, REGISTRATION, backup, m["backups"].get("registration_mode"))
 
 

@@ -66,23 +66,24 @@ export function webPresetFromShared(
 // Themes
 // ---------------------------------------------------------------------------
 
-const plasma = THEME_PRESET_PALETTES.plasma;
+const platinum = THEME_PRESET_PALETTES.platinum;
 
 export const defaultTheme: DashboardTheme = {
   name: "default",
-  label: "Plasma Red",
-  description: "Red monochrome plasma display",
+  label: "Platinum",
+  description: "Black glass, platinum text and baby blue accents",
   palette: {
-    ...webPresetFromShared(plasma),
-    noiseOpacity: 0.18,
+    ...webPresetFromShared(platinum),
+    midground: { hex: "#e6ebf2", alpha: 1 },
+    noiseOpacity: 0.05,
   },
   typography: DEFAULT_TYPOGRAPHY,
   layout: DEFAULT_LAYOUT,
-  terminalBackground: plasma.darkColors.background,
-  terminalForeground: plasma.darkColors.foreground,
+  terminalBackground: platinum.darkColors.background,
+  terminalForeground: platinum.darkColors.foreground,
   seriesColors: {
-    inputTokenAccent: plasma.darkColors.foreground,
-    outputTokenAccent: plasma.darkColors.midground,
+    inputTokenAccent: platinum.darkColors.foreground,
+    outputTokenAccent: platinum.darkColors.midground,
   },
 };
 
@@ -268,7 +269,6 @@ export const BUILTIN_THEMES: Record<string, DashboardTheme> = {
   default: defaultTheme,
   teal: tealTheme,
   "default-large": defaultLargeTheme,
-  "nous-blue": nousBlueTheme,
   midnight: midnightTheme,
   ember: emberTheme,
   mono: monoTheme,

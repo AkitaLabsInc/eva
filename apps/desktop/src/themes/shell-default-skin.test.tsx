@@ -33,18 +33,18 @@ afterEach(() => {
   seen = null
 })
 
-it('paints both shells in Plasma Red until the user picks a skin, without saving one', () => {
+it('paints both shells in Platinum until the user picks a skin, without saving one', () => {
   mount()
   expect(seen?.renderedMode).toBe('dark')
-  expect(seen?.themeName).toBe('plasma')
-  expect(seen?.defaultThemeName).toBe('plasma')
+  expect(seen?.themeName).toBe('platinum')
+  expect(seen?.defaultThemeName).toBe('platinum')
 
   act(() => $shellChoice.set(false))
-  expect(seen?.themeName).toBe('plasma')
-  expect(seen?.defaultThemeName).toBe('plasma')
+  expect(seen?.themeName).toBe('platinum')
+  expect(seen?.defaultThemeName).toBe('platinum')
 
   act(() => $shellChoice.set(true))
-  expect(seen?.themeName).toBe('plasma')
+  expect(seen?.themeName).toBe('platinum')
   expect(window.localStorage.getItem(SKIN_KEY)).toBeNull()
 })
 
@@ -55,7 +55,7 @@ it('keeps an explicit pick in both shells', () => {
 
   act(() => $shellChoice.set(false))
   expect(seen?.themeName).toBe('everforest')
-  expect(seen?.defaultThemeName).toBe('plasma')
+  expect(seen?.defaultThemeName).toBe('platinum')
 })
 
 it('offers Portal only in the redesign', () => {
@@ -63,7 +63,7 @@ it('offers Portal only in the redesign', () => {
   expect(seen?.availableThemes.map(theme => theme.name)).toContain('portal')
 
   act(() => $shellChoice.set(false))
-  expect(seen?.availableThemes[0]?.name).toBe('plasma')
+  expect(seen?.availableThemes[0]?.name).toBe('platinum')
   expect(seen?.availableThemes.map(theme => theme.name)).not.toContain('portal')
 })
 
@@ -73,7 +73,7 @@ it('paints a Portal pick as the classic default in classic and restores it with 
   const stored = window.localStorage.getItem(SKIN_KEY)
 
   act(() => $shellChoice.set(false))
-  expect(seen?.themeName).toBe('plasma')
+  expect(seen?.themeName).toBe('platinum')
   expect(window.localStorage.getItem(SKIN_KEY)).toBe(stored)
 
   act(() => $shellChoice.set(true))
@@ -84,5 +84,5 @@ it('refuses the Portal skin as an explicit classic pick', () => {
   $shellChoice.set(false)
   mount()
   act(() => seen?.setTheme('portal'))
-  expect(seen?.themeName).toBe('plasma')
+  expect(seen?.themeName).toBe('platinum')
 })

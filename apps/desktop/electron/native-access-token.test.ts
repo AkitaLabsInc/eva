@@ -2,8 +2,7 @@ import { expect, test } from 'vitest'
 
 import { normalizeRemoteBaseUrl } from './connection-config'
 import { createNativeAccessTokenCoordinator } from './native-access-token'
-import { nativeLoginKey, type NativeTokenSet, tokenNeedsRefresh } from './native-oauth'
-import { CLOUD_AGENT_TOKEN_PROVIDER } from './portal-oauth'
+import { CLOUD_AGENT_TOKEN_PROVIDER, nativeLoginKey, type NativeTokenSet, tokenNeedsRefresh } from './native-oauth'
 
 const tokenSet = (name: string, expiresAt = 2_000): NativeTokenSet => ({
   accessToken: name,

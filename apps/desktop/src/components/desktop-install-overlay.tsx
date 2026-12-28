@@ -22,7 +22,6 @@ import { cn } from '@/lib/utils'
 
 import { localCardPresentation } from './desktop-install-local-card'
 import { FirstRunRemoteSetup } from './remote-setup/first-run'
-import { LightWelcome } from './remote-setup/light-welcome'
 
 /**
  * DesktopInstallOverlay
@@ -445,7 +444,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
 
   if (state.setupChoice) {
     if (window.hermesDesktop?.remoteOnlyBackend) {
-      return <LightWelcome />
+      return <FirstRunRemoteSetup onBack={() => setRemoteOpen(false)} />
     }
 
     const localState = state.setupChoice.local

@@ -54,14 +54,12 @@ import { showCrashRecoveryNotices } from './store/crash-recovery-notice'
 import { installShellAttribute } from './store/shell-variant'
 import { installSidebarSnapshotBoot } from './store/sidebar-snapshot'
 import { installVisitorAccess } from './store/visitor-access'
-import { redialAfterNousSignIn } from './store/window-machine-redial'
 import { isAuxiliaryWindow } from './store/windows'
 import { ThemeProvider } from './themes/context'
 
 installClipboardShim()
-// Desktop and the Webapp: a Cloud machine's refused Nous login, met by a request the user made,
-// shows the one sign-in prompt.
-listenForCloudSignIn(refused => void redialAfterNousSignIn(refused))
+// Older registries can reference hosted machines. Keep the explanation local.
+listenForCloudSignIn()
 // Before any component mounts its own keydown listener: an IME's Escape cancels
 // the conversion and must not also close the dialog or menu being typed into.
 installImeEscapeGuard()

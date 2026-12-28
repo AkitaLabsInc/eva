@@ -319,7 +319,7 @@ declare global {
       // Hermes Cloud: one system-browser sign-in powers discovery + silent
       // per-agent sign-in (portal token exchange). `agentId` is an optional
       // hint; main honours it only when it matches portal discovery.
-      cloud: {
+      cloud?: {
         status: () => Promise<DesktopCloudStatus>
         // Resolves when the browser flow ends; `cancelled` = Deny or cancelLogin.
         login: () => Promise<DesktopCloudStatus & { ok: boolean; cancelled?: boolean }>

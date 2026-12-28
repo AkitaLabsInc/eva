@@ -528,7 +528,7 @@ describe('useGatewayBoot tab-wake recovery', () => {
     const { cloudSignInIpcSentinel, unwrapCloudSignInIpc } = await import('@hermes/shared')
     const { $notifications } = await import('@/store/notifications')
     const { listenForCloudSignIn } = await import('@/lib/cloud-signin')
-    const stopListening = listenForCloudSignIn(() => undefined)
+    const stopListening = listenForCloudSignIn()
 
     const refusal = () => {
       try {

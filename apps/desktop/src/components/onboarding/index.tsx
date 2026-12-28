@@ -642,10 +642,6 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
     )
   }
 
-  if (providers === null) {
-    return <Status>{t.onboarding.lookingUpProviders}</Status>
-  }
-
   // Release the guide before closing its picker, but retain durable progress.
   // The standing resume offer lets the user finish configuring local models first.
   const openLocalModels = () => {
@@ -668,6 +664,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
         {showAll ? (
           <>
             <FireworksProviderRow onClick={() => openKeyForm('FIREWORKS_API_KEY')} />
+            {providers === null && <Status>{t.onboarding.lookingUpProviders}</Status>}
             {ordered.map(p => (
               <ProviderRow key={p.id} onSelect={select} provider={p} />
             ))}

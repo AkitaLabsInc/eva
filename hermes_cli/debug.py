@@ -128,8 +128,7 @@ _PRIVACY_NOTICE = """\
   • Counts of warnings/errors by logger, exception class and HTTP status
 
 It contains NO log lines, message text, user names/IDs, paths or config
-values. Full (secret-redacted) logs are never sent to the public paste: use
-`hermes debug share --nous` to send them to private Nous storage instead.
+values. Full logs are available locally with hermes debug share --local.
 
 Pastes auto-delete after 6 hours. If paste.rs is unreachable the upload
 falls back to dpaste.com, which keeps it for the --expire window
@@ -141,8 +140,7 @@ Use --local to view everything on this machine without uploading.
 _GATEWAY_PRIVACY_NOTICE = (
     "⚠️ **Privacy notice:** This uploads an allowlisted debug summary (versions, platform and "
     "toolset names, config key names, error counts) to a public paste service. It contains no "
-    "log lines or message text; full logs go only to private storage via "
-    "`hermes debug share --nous` from the CLI.\n"
+    "log lines or message text.\n"
     "Pastes auto-delete after 6 hours (dpaste.com fallback pastes: kept for "
     "1 day, cannot be deleted).")
 
@@ -454,8 +452,6 @@ def collect_debug_report(
     return buf.getvalue()
 
 
-# Nous-S3 envelope format id; the discord-support viewer keys off it.
-_NOUS_BUNDLE_FORMAT = "hermes-debug-share/1"
 
 
 def collect_share_bundle(log_lines: int = 200, redact: bool = True) -> dict[str, str]:
@@ -478,15 +474,6 @@ def collect_share_bundle(log_lines: int = 200, redact: bool = True) -> dict[str,
     return bundle
 
 
-def build_nous_bundle(bundle: dict[str, str], redact: bool = True) -> bytes:
-    """Gzip a :func:`collect_share_bundle` mapping into the Nous envelope (shape parsed by the
-    discord-support viewer — keep it stable)."""
-    envelope = {"format": _NOUS_BUNDLE_FORMAT, "redacted": bool(redact),
-                "created": datetime.datetime.now(datetime.UTC).isoformat(),
-                "files": bundle}
-    return gzip.compress(json.dumps(envelope).encode("utf-8"))
-
-
 @dataclass
 class DebugShareResult:
     """Outcome of a ``debug share`` upload, so non-CLI callers can render real links."""
@@ -505,7 +492,7 @@ def build_debug_share(
     Backs the CLI ``hermes debug share`` (the System page's ``POST /api/ops/debug-share`` sends
     to Nous through :func:`share_debug_bundle_to_nous` instead). The public paste never carries
     log text (#46006), so ``redact`` has nothing to act on here and the result
-    always reports ``redacted=True``; full logs go only through ``--nous``. Blocking network I/O —
+    always reports ``redacted=True``; full logs stay local. Blocking network I/O —
     callers inside an event loop must run it in a worker thread.
     """
     from hermes_cli.debug_summary import collect_public_summary
@@ -517,36 +504,6 @@ def build_debug_share(
     _schedule_auto_delete(list(urls.values()))
     return DebugShareResult(urls=urls, failures=[], redacted=True,
                             auto_delete_seconds=_AUTO_DELETE_SECONDS, report=report)
-
-
-@dataclass(frozen=True)
-class NousShareResult:
-    """Outcome of a ``--nous`` upload: what support needs to find the bundle."""
-    view_url: Optional[str]  # staff-only viewer link (Google-login gated)
-    upload_id: Optional[str]  # reference id to quote when no view URL came back
-    expires_at: Optional[str]  # ISO timestamp of the 14-day auto-delete
-
-
-def share_debug_bundle_to_nous(*, log_lines: int = 200, redact: bool = True) -> NousShareResult:
-    """Collect the report + full logs and upload them to Nous-internal storage.
-
-    Shared by ``hermes debug share --nous`` and the Desktop / dashboard System page
-    (``POST /api/ops/debug-share``), so both send the same bundle. Raises on any upload failure
-    and on a response that names neither a view URL nor an id (support could not find it).
-    Blocking network I/O; callers inside an event loop run it in a worker thread.
-    """
-    from hermes_cli.diagnostics_upload import share_to_nous
-    _best_effort_sweep_expired_pastes()
-    bundle = collect_share_bundle(log_lines=log_lines, redact=redact)
-    if redact:
-        logger.info("hermes debug share --nous: applied force-mode redaction before upload")
-    res = share_to_nous(build_nous_bundle(bundle, redact=redact))
-    result = NousShareResult(view_url=res.get("viewUrl") or res.get("view_url"),
-                             upload_id=res.get("id"),
-                             expires_at=res.get("expiresAt") or res.get("expires_at"))
-    if not result.view_url and not result.upload_id:
-        raise RuntimeError("upload succeeded but returned no view URL or id")
-    return result
 
 
 def _confirm_upload(args) -> bool:
@@ -596,11 +553,8 @@ def run_debug_share(args):
                 print(body)
         return
 
-    if getattr(args, "nous", False):
-        return _run_debug_share_nous(args, log_lines=log_lines, redact=redact)
-    print(_PRIVACY_NOTICE)
     if not redact:
-        print("Note: --no-redact only affects --nous; the public summary never carries log text.\n")
+        print("Note: --no-redact only affects --local; the public summary never carries log text.\n")
     if not _confirm_upload(args):
         return
     print("Collecting debug summary...\nUploading...")
@@ -632,79 +586,18 @@ def run_debug_share(args):
         print(_FULL_LOGS_HINT)
 
 
-_FULL_LOGS_HINT = ("If support needs the full logs, run `hermes debug share --nous` "
-                   "(private Nous storage, not a public paste).")
-
-
-_NOUS_PRIVACY_NOTICE = """\
-⚠️  --nous: This uploads your debug bundle to Nous-INTERNAL storage (AWS S3),
-    NOT a public paste service. The following is included:
-  • System info (OS, Python/Hermes version, provider, which API keys are
-    configured — NOT the actual keys)
-  • Full agent.log, gateway.log, and desktop.log (up to 512 KB each — likely
-    contains conversation content, tool outputs, and file paths), plus
-    update.log and desktop-update-handoff.log when present (update/hand-off
-    output — the root cause of update failures)
-
-  • The bundle is viewable only by Nous staff (and allowlisted Discord mods)
-    via a Google-login-gated viewer.
-  • It is NOT a public paste — there is no public URL to the contents.
-  • It auto-deletes after 14 days.
-"""
+_FULL_LOGS_HINT = "View the full logs locally with hermes debug share --local."
 
 
 def run_debug_slash(cmd_original: str = "") -> None:
-    """The classic CLI / TUI ``/debug [upload|nous [upload]|local]``: uploads only on ``upload``.
-
-    Bare ``/debug`` / ``/debug nous`` print the privacy notice and upload nothing; adding
-    ``upload`` sends to the public paste (or Nous-internal storage with ``nous``); ``local``
-    renders to stdout and wins over everything else (never touches the network).
-    """
-    words = {w.lower() for w in cmd_original.split()[1:]}
+    """Only an explicit upload of a summary may leave the host."""
+    words = cmd_original.lower().split()[1:]
     local = "local" in words
-    nous = "nous" in words and not local
-    if not local and ("upload" not in words or words - {"upload", "nous"}):
-        # The notice must come BEFORE anything leaves the machine: a bare /debug is a request
-        # for the report, not consent to publish it (#94876). Only `upload` [+ `nous`] consents,
-        # so a refusal that contains the word (`/debug do not upload`) is not consent.
-        print(_NOUS_PRIVACY_NOTICE if nous else _PRIVACY_NOTICE)
-        print(f"Nothing was uploaded. Run `/debug {'nous upload' if nous else 'upload'}` to upload, "
-              "or `/debug local` to view the report without uploading.")
+    if not local and words != ["upload"]:
+        print(_PRIVACY_NOTICE)
+        print("Nothing was uploaded. Use /debug local to view the report or /debug upload to share a summary.")
         return
-    # The explicit `upload` word is the consent (yes=True); input() would hang in prompt_toolkit.
-    run_debug_share(SimpleNamespace(lines=200, expire=1, local=local, nous=nous, yes=True))
-
-
-def _run_debug_share_nous(args, *, log_lines: int, redact: bool) -> None:
-    """``hermes debug share --nous``: gzip the same bundle into the Nous envelope → Nous-S3."""
-    print(_NOUS_PRIVACY_NOTICE)
-    if not _confirm_upload(args):
-        return
-    if not redact:
-        print("⚠️  --no-redact is set: secrets in your logs will NOT be redacted before upload.\n")
-    print("Collecting debug report...\nUploading to Nous diagnostics storage...")
-    try:
-        res = share_debug_bundle_to_nous(log_lines=log_lines, redact=redact)
-    except Exception as exc:
-        from pm.network import edge_block
-
-        error = redact_debug_support_text(exc)
-        cause = edge_block(exc) or "The Nous diagnostics service may be unavailable or not yet provisioned"
-        print(f"\nNous upload failed: {error}\n\n{cause}.\n"
-              "Run `hermes debug share --local` to print the report instead, "
-              "or `hermes debug share` to upload to a public paste service.\n", file=sys.stderr)
-        sys.exit(1)
-    print("\nDebug bundle uploaded to Nous (private):")
-    print(f"  View URL  {res.view_url}" if res.view_url
-          else f"  (no view URL returned; upload id: {res.upload_id})")
-    print(f"\n⏱  Auto-deletes at {res.expires_at} (14-day retention)." if res.expires_at
-          else "\n⏱  Auto-deletes after 14 days.")
-    print("\nShare this private link with the Nous team — only Nous staff "
-          "(via Google login) can open it.\n"
-          "\nPick up the discussion in:\n"
-          "  GitHub Issues        https://github.com/NousResearch/hermes-agent/issues\n"
-          "  Nous Portal Support  https://portal.nousresearch.com/help\n"
-          "  Discord              https://discord.gg/NousResearch")
+    run_debug_share(SimpleNamespace(lines=200, expire=1, local=local, yes=True))
 
 
 def run_debug_delete(args):
@@ -745,16 +638,14 @@ _DEBUG_USAGE = """\
 Usage: hermes debug <command>
 
 Commands:
-  share    Upload an allowlisted debug summary to a public paste (full logs: --nous)
+  share    Upload an allowlisted debug summary to a public paste
   delete   Delete a previously uploaded paste
 
 Options (share):
-  --lines N    Log lines per file in the --nous / --local report (default: 200)
+  --lines N    Log lines per file in the --local report (default: 200)
   --expire N   dpaste.com fallback retention in days (default: 1)
   --local      Print report locally instead of uploading
-  --nous       Upload to Nous-internal storage (private, staff-only,
-               auto-deletes in 14 days) instead of a public paste
-  --no-redact  Disable secret redaction of --nous / --local logs (default: redact)
+  --no-redact  Disable secret redaction of --local logs (default: redact)
 
 Options (delete):
   <url> ...    One or more paste URLs to delete"""

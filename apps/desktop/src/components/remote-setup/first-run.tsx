@@ -9,12 +9,10 @@ import { Loader2 } from '@/lib/icons'
 import { isMainWindow, reloadWithoutLaunchRoute } from '@/store/windows'
 
 import { RemoteSetupFields } from './fields'
-import { LightPortalConnect } from './light-portal-connect'
 import { lightSetupCopy } from './light-setup-copy'
 import { useRemoteSetup } from './use-remote-setup'
 
 interface FirstRunRemoteSetupProps {
-  allowPortal?: boolean
   lightWelcome?: boolean
   onBack: () => void
 }
@@ -22,7 +20,7 @@ interface FirstRunRemoteSetupProps {
 // Electron reconnects only the main window after an apply; any other still names its old gateway.
 const finishFor = (close: () => void) => (isMainWindow() ? close : reloadWithoutLaunchRoute)
 
-export function FirstRunRemoteSetup({ allowPortal, lightWelcome, onBack }: FirstRunRemoteSetupProps): ReactElement {
+export function FirstRunRemoteSetup({ lightWelcome, onBack }: FirstRunRemoteSetupProps): ReactElement {
   const { locale, t } = useI18n()
   const copy = t.install
   const setup = useRemoteSetup({ host: 'first-run' })
@@ -59,9 +57,9 @@ export function FirstRunRemoteSetup({ allowPortal, lightWelcome, onBack }: First
         {error ? <div className="mt-3 text-sm text-destructive">{error}</div> : null}
       </div>
       <div className={light ? 'mt-4 flex flex-wrap items-center justify-end gap-2' : 'mt-7 flex flex-wrap items-center justify-between gap-3'}>
-        <Button disabled={applying} onClick={onBack} size={size} variant="ghost">
+        {!window.hermesDesktop?.remoteOnlyBackend && <Button disabled={applying} onClick={onBack} size={size} variant="ghost">
           {light ? t.common.back : copy.backToSetup}
-        </Button>
+        </Button>}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {(!light || (setup.credentials.url && !setup.canCommit)) && (
             <Button
@@ -107,15 +105,9 @@ export function FirstRunRemoteSetup({ allowPortal, lightWelcome, onBack }: First
             <p className="mt-1.5 text-sm text-muted-foreground">{copy.remoteSetupDesc}</p>
           </div>
         </div>
-        <div className="mt-6">
-          {allowPortal && window.hermesDesktop?.remoteOnlyBackend ? (
-            <DialogPortalContainerContext.Provider value={stage}>
-              <LightPortalConnect disabled={applying || setup.testing || setup.signingIn} onApplied={finish}>
-                {fields}
-              </LightPortalConnect>
-            </DialogPortalContainerContext.Provider>
-          ) : fields}
-        </div>
+        <DialogPortalContainerContext.Provider value={stage}>
+          <div className="mt-6">{fields}</div>
+        </DialogPortalContainerContext.Provider>
       </div>
     </div>
   )

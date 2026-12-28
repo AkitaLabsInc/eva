@@ -160,7 +160,13 @@ hermes setup --standalone ollama --model mymodel:7b  # Use your installed tag
 
 This configures local execution and automatic command approval for local single queries and scheduled jobs. Commands inherit the service account's operating system permissions. A root-owned service can change the entire machine. Read the [host administration guide](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host) before enabling boot startup.
 
-The dashboard and browser Desktop start in **Plasma Red**. You can change the theme under Appearance. Existing explicit theme selections take precedence.
+The CLI, TUI, dashboard and Desktop use **Platinum** by default. It pairs a black background and silver borders with platinum text and baby-blue controls. Use Appearance to switch themes. Saved Plasma Red selections fall back to Platinum.
+
+### Moving an existing host
+
+Run `hermes model` to choose OpenRouter or a local Ollama model. The standalone build no longer registers a Nous account, discovers hosted machines, sends shared metrics or uploads diagnostic logs to Nous. It leaves credentials in existing profiles untouched. To inspect a report locally, run `hermes debug share --local`.
+
+Use `hermes webapp password` before enabling Web Access, then restart the gateway. The host stores the password hash locally. Anyone who signs in can use the gateway's operating system privileges. Use the local listener or a trusted network with HTTPS.
 
 ---
 
@@ -251,9 +257,7 @@ for activation, daily use, dependency changes, and leaving the environment.
 
 ## Community
 
-- 💬 [Discord](https://discord.gg/NousResearch)
 - 📚 [Skills Hub](https://agentskills.io)
-- 🐛 [Issues](https://github.com/NousResearch/hermes-agent/issues)
 - 🔌 [computer-use-linux](https://github.com/avifenesh/computer-use-linux) — Linux desktop-control MCP server for Hermes and other MCP hosts, with AT-SPI accessibility trees, Wayland/X11 input, screenshots, and compositor window targeting.
 - 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Community WeChat bridge: Run Hermes Agent and OpenClaw on the same WeChat account.
 

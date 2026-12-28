@@ -81,21 +81,21 @@ describe('Classic Hermes is an explicit Desktop pick, never inferred from stock 
   it.each([
     ['display.skin: default', stockDefaultSkin],
     ['display.skin unset', null]
-  ])('a stock user (%s) with no Desktop pick paints Plasma Red on boot, connect and relaunch', async (_label, local) => {
+  ])('a stock user (%s) with no Desktop pick paints Platinum on boot, connect and relaunch', async (_label, local) => {
     let run = await launch(local)
-    expect(run.bootPaint).toBe('plasma')
+    expect(run.bootPaint).toBe('platinum')
     run.connect()
     run.connect() // reconnect re-seed
-    expect(run.api.theme?.themeName).toBe('plasma')
-    expect(paintedSkin()).toBe('plasma')
+    expect(run.api.theme?.themeName).toBe('platinum')
+    expect(paintedSkin()).toBe('platinum')
 
     run = await launch(local)
-    expect(run.bootPaint).toBe('plasma')
+    expect(run.bootPaint).toBe('platinum')
     run.connect()
-    expect(paintedSkin()).toBe('plasma')
+    expect(paintedSkin()).toBe('platinum')
   })
 
-  it('a Classic pick paints gold/navy (dark mode) and survives connect, reconnect and relaunch; a later Nous pick sticks', async () => {
+  it('a Classic pick paints gold/navy (dark mode) and survives connect, reconnect and relaunch; a later GitHub pick sticks', async () => {
     let run = await launch(stockDefaultSkin)
     expect(run.api.theme?.availableThemes.find(t => t.name === 'classic')?.label).toBe('Classic Hermes')
 
@@ -115,25 +115,25 @@ describe('Classic Hermes is an explicit Desktop pick, never inferred from stock 
     expect(paintedSkin()).toBe('classic')
     expect(cssVar('--theme-background-seed')).toBe('#1a1a2e')
 
-    act(() => run.api.theme?.setTheme('nous'))
+    act(() => run.api.theme?.setTheme('github'))
     run = await launch(stockDefaultSkin)
     run.connect()
-    expect(run.bootPaint).toBe('nous')
-    expect(paintedSkin()).toBe('nous')
+    expect(run.bootPaint).toBe('github')
+    expect(paintedSkin()).toBe('github')
   })
 
-  it('/skin gold and /skin hermes select Classic; /skin default stays the Desktop default (Plasma Red)', async () => {
+  it('/skin gold and /skin hermes select Classic; /skin default stays the Desktop default (Platinum)', async () => {
     const run = await launch(stockDefaultSkin)
 
     act(() => void run.api.skin?.('gold'))
     expect(run.api.theme?.themeName).toBe('classic')
 
-    act(() => void run.api.skin?.('nous'))
+    act(() => void run.api.skin?.('github'))
     act(() => void run.api.skin?.('hermes'))
     expect(run.api.theme?.themeName).toBe('classic')
 
     act(() => void run.api.skin?.('default'))
-    expect(run.api.theme?.themeName).toBe('plasma')
+    expect(run.api.theme?.themeName).toBe('platinum')
   })
 
   it('a cache left by the reverted #130015 build (CLI `default` as "Classic Hermes") shows ONE Classic and is purged', async () => {

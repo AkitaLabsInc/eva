@@ -5,7 +5,7 @@ hand-off tools (``speech.voice.live_delegation``); the session is the Python cli
 Grok Voice engine the Desktop uses (``speech.voice.grok_live_client``). ``HermesCLI`` inherits
 ``CLIVoiceRealtimeMixin``; methods resolve unchanged via the MRO.
 
-Import discipline mirrors ``hermes_cli.cli_billing_mixin``:
+Import discipline:
   * this module never imports ``cli`` at load time
   * ``_cprint`` / theme constants are imported lazily inside methods
 """

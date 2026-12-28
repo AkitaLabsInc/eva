@@ -738,6 +738,7 @@ function SessionsPagination({
 }
 
 export default function SessionsPage() {
+  const navigate = useNavigate();
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
@@ -765,14 +766,7 @@ export default function SessionsPage() {
   const [sourceMenuOpen, setSourceMenuOpen] = useState(false);
   const sourceMenuRef = useRef<HTMLDivElement | null>(null);
   const sessionsRequestRef = useRef(0);
-  // Count of empty (no-message, ended, non-archived) sessions across the
-  // entire DB, populated by /api/sessions/empty/count. Used to:
-  //   • hide the "Delete empty" button when there's nothing to clean up
-  //   • show "(N)" alongside the label
-  //   • surface the count in the confirm dialog body
-  // Refreshed on mount, after single-session deletes, and after the bulk
-  // delete itself — none of those code paths can update the global empty
-  // count from local state alone (per-page list != global DB count).
+  // Refresh the global count after deletes, since the page only holds a slice.
   const [emptyCount, setEmptyCount] = useState(0);
   const [deleteEmptyOpen, setDeleteEmptyOpen] = useState(false);
   const [deletingEmpty, setDeletingEmpty] = useState(false);
@@ -905,11 +899,14 @@ export default function SessionsPage() {
     return `${selectedSources.length} sources`;
   }, [defaultSourceFilterLabel, selectedSources]);
 
+  // A fresh profile may start the gateway after this page mounts. Retry the failed
+  // reads on the next successful overview poll, even if the store has no new head.
+  const retryStore = useRef(false);
   const refreshEmptyCount = useCallback(() => {
     api
       .getEmptySessionsCount()
       .then((r) => setEmptyCount(r.count))
-      .catch(() => {});
+      .catch(() => { retryStore.current = true; });
   }, []);
 
   const clearSelection = useCallback(() => {
@@ -964,10 +961,7 @@ export default function SessionsPage() {
   }, [sourceMenuOpen]);
 
   const loadSessions = useCallback((p: number, silent = false) => {
-    // ``silent`` skips the loading spinner so background refreshes
-    // (triggered when the overview poll detects a new session from
-    // another process) don't flicker the whole page or drop the user's
-    // scroll position.
+    // Background refreshes preserve scroll position by keeping the list mounted.
     const requestId = silent
       ? sessionsRequestRef.current
       : sessionsRequestRef.current + 1;
@@ -980,7 +974,7 @@ export default function SessionsPage() {
         setSessions(resp.sessions);
         setTotal(resp.total);
       })
-      .catch(() => {})
+      .catch(() => { retryStore.current = true; })
       .finally(() => {
         if (requestId !== sessionsRequestRef.current) return;
         if (!silent) setLoading(false);
@@ -991,7 +985,7 @@ export default function SessionsPage() {
     api
       .getSessionStats()
       .then(setStats)
-      .catch(() => {});
+      .catch(() => { retryStore.current = true; });
   }, []);
 
   const handleImportSessions = useCallback(
@@ -1029,11 +1023,7 @@ export default function SessionsPage() {
     loadStats();
   }, [loadStats]);
 
-  // Refs for the overview poll's new-session detection. The poll effect
-  // below is mounted once with stable deps, so it reads the current page
-  // and the last-seen newest session id through refs instead of capturing
-  // stale values. ``newestSeenRef`` starts null so the first poll sets a
-  // baseline without triggering a redundant reload (mount already loads).
+  // The poll needs the current page and its previous head without restarting on pagination.
   const newestSeenRef = useRef<string | null>(null);
   const pageRef = useRef(page);
 
@@ -1067,15 +1057,15 @@ export default function SessionsPage() {
         .then((r) => {
           if (cancelled) return;
           setOverviewSessions(r.sessions);
-          // The dashboard server and a terminal CLI are separate
-          // processes sharing one session DB — there is no push channel,
-          // so we detect sessions created in another process here. The
-          // overview poll already fetches the 50 newest sessions, so we
-          // reuse its head id as a cheap change signal: when it changes,
-          // silently refresh the paginated list so the new session shows
-          // up in real time without a visible loading flicker.
+          // A changed head reveals sessions created by another client sharing the store.
           const newest = r.sessions[0]?.id ?? null;
-          if (shouldRefreshSessions(newestSeenRef.current, newest)) {
+          const recovering = retryStore.current;
+          if (recovering) {
+            retryStore.current = false;
+            loadStats();
+            refreshEmptyCount();
+          }
+          if (recovering || shouldRefreshSessions(newestSeenRef.current, newest)) {
             loadSessions(pageRef.current, true);
           }
           newestSeenRef.current = newest;
@@ -1088,21 +1078,14 @@ export default function SessionsPage() {
       cancelled = true;
       clearInterval(id);
     };
-  }, [loadSessions, sessionQueryOptions]);
+  }, [loadSessions, loadStats, refreshEmptyCount, sessionQueryOptions]);
 
   useEffect(() => {
     const el = logScrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [actionStatus?.lines]);
 
-  // Wrapped setters that ALSO clear the bulk selection. The user's
-  // mental model is "I'm selecting what I can see" — carrying a
-  // selection across a page change, search input, or view switch
-  // would arm invisible rows for deletion, which is the exact footgun
-  // the confirm dialog can't catch. Doing this at the call sites
-  // instead of in a ``useEffect`` keeps us out of the
-  // react-hooks/set-state-in-effect lint trap and the cascading
-  // re-render it warns about.
+  // Changing the visible rows also clears selection, so bulk actions stay in view.
   const goToPage = useCallback(
     (p: number) => {
       setPage(p);
@@ -2023,9 +2006,14 @@ export default function SessionsPage() {
                   : t.sessions.noSessions}
             </p>
             {!search && sessionCategory === "chats" && selectedSources === null && (
-              <p className="text-xs mt-1 text-text-tertiary">
-                {t.sessions.startConversation}
-              </p>
+              <>
+                <p className="text-xs mt-1 text-text-tertiary">
+                  {t.sessions.startConversation}
+                </p>
+                <Button className="mt-4" onClick={() => navigate("/chat")}>
+                  {t.sessions.newChat}
+                </Button>
+              </>
             )}
           </div>
         ) : (

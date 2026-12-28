@@ -115,3 +115,52 @@ def test_standalone_setup_configures_local_jobs_without_rewriting_remote_policy(
         assert not cfg["telemetry"]["shared_metrics"]["send"]
         assert _get_cron_approval_mode() == _get_single_query_approval_mode() == "approve"
         assert _get_unattended_approval_mode() == "deny"
+
+
+def test_saved_hosted_credentials_cannot_restore_removed_services(monkeypatch):
+    from hermes_cli.config import save_config
+    from hermes_cli.observability.shared_metrics_send_config import resolve_send_config
+    from tools.managed_tool_gateway import read_nous_access_token, resolve_free_search_gateway
+
+    cfg = load_config()
+    cfg["nous"] = {"guest": True}
+    cfg["telemetry"] = {"shared_metrics": {"enabled": True, "send": True}}
+    cfg["model_catalog"] = {"enabled": True, "url": "https://hermes-assets.nousresearch.com/api/model-catalog.json"}
+    save_config(cfg)
+    monkeypatch.setenv("TOOL_GATEWAY_USER_TOKEN", "legacy-token")
+    monkeypatch.setenv("NOUS_API_KEY", "legacy-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-local-test")
+    assert auth.resolve_provider() == "openrouter"
+    assert not anon_auth.guest_allowed()
+    assert not resolve_send_config(load_config()).send
+    assert read_nous_access_token() is None
+    assert resolve_free_search_gateway() is None
+    monkeypatch.setattr(model_catalog, "_fetch_manifest", lambda *a: pytest.fail("unexpected remote catalog"))
+    assert not model_catalog.get_catalog(force_refresh=True)
+    for name in ("nous", "nous-api", "nous-portal"):
+        assert name not in auth.PROVIDER_REGISTRY
+        with pytest.raises(auth.AuthError, match="retired"):
+            resolve_runtime_provider(requested=name)
+
+
+def test_standalone_api_has_no_hosted_enrollment_or_uploads():
+    from hermes_cli import web_server
+    from hermes_cli.proxy.adapters import ADAPTERS
+    from hermes_cli.web_routers.oauth import _build_oauth_catalog
+
+    paths = web_server.app.openapi()["paths"]
+    assert "/api/status" in paths
+    assert not any(path.startswith(("/api/cloud/", "/api/portal", "/api/providers/oauth/nous/",
+                                    "/api/ops/debug-share")) for path in paths)
+    assert "nous" not in {provider["id"] for provider in _build_oauth_catalog()}
+    assert "xai" in ADAPTERS and "nous" not in ADAPTERS
+    assert "/api/shared-metrics/consent" not in paths
+
+
+def test_tool_setup_has_no_subscription_rows():
+    from hermes_cli.tools_config import TOOL_CATEGORIES
+    from hermes_cli.tools_config_providers import _visible_providers
+
+    rows = [row for cat in TOOL_CATEGORIES.values() for row in _visible_providers(cat, {})]
+    assert any(row.get("tts_provider") == "edge" for row in rows)
+    assert not any(row.get("requires_nous_auth") or row.get("managed_nous_feature") for row in rows)

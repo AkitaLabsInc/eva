@@ -55,10 +55,9 @@ import {
   withStoreLockSync
 } from './gateway-connections-store'
 import { createNativeAccessTokenCoordinator, NativeAuthChangedError } from './native-access-token'
-import { parseTokenResponse } from './native-oauth'
+import { CLOUD_AGENT_TOKEN_PROVIDER, parseTokenResponse } from './native-oauth'
 import { createNativeTokenCache, loadNativeTokenSet, persistNativeTokenSet } from './native-token-store'
 import { mintGatewayWsTicketWithRetries } from './oauth-rest-request'
-import { parseAgentTokenResponse } from './portal-oauth'
 import { RemoteLogins } from './remote-logins'
 
 // Desktop (this module) and the Webapp's Python server (hermes_cli/gateway_connections.py)
@@ -180,7 +179,7 @@ test.each(['replacement', 'replacement reloaded', 'rotation', 'contention', 'fai
   const { dir, root, userData } = scratch()
   const store = storeFor(root, userData)
   const { url } = hand
-  writeJson(path.join(userData, 'connections.json'), { version: 2, connections: [hand] })
+  writeJson(path.join(userData, 'connections.json'), { version: 2, connections: [{ ...hand, cloudAccountId: undefined, cloudMachineId: undefined }] })
   const desktop = createNativeTokenCache(store.nativeTokenIo(), u => u)
   const coordinator = createNativeAccessTokenCoordinator({
     loadTokens: desktop.load, clearTokens: desktop.clear, storeTokens: desktop.store,
@@ -269,7 +268,7 @@ oauth._store_tokens('hand', '${url}', ${JSON.stringify({ ...tokenSet(name), logi
 }, 10000)
 
 const machinePass = () =>
-  parseAgentTokenResponse({ access_token: 'fixture', expires_in: 900 }, 'm1', Math.floor(Date.now() / 1000))
+  ({ accessToken: 'fixture', refreshToken: '', expiresAt: Math.floor(Date.now() / 1000) + 900, provider: CLOUD_AGENT_TOKEN_PROVIDER, userId: 'm1' })
 
 function refreshFixture() {
   const { root, userData } = scratch()
@@ -342,62 +341,18 @@ test('a verified write failure keeps the rotation but an unreadable baseline wit
   assert.equal(fs.readFileSync(store.tokensFile, 'utf8'), '{')
 })
 
-test('an adopted row loses the gateway machine pass on account detach', async () => {
+test('the Webapp leaves saved credentials for retired machines untouched', async () => {
   const { dir, root, userData } = scratch()
   const store = storeFor(root, userData)
-  const file = path.join(root, GATEWAY_CONNECTIONS_FILE)
-  const other = (id: string) => ({ ...hand, id, label: id, url: `https://${id}.example`, cloudMachineId: id })
-  const connections = [hand, other('legacy'), other('portal'), other('oauth')]
-  writeJson(file, { version: 2, revision: 1, primary: 'local', connections })
-  const before = store.read()
-  const io = store.nativeTokenIo()
-  const cache = createNativeTokenCache(io, url => url)
-  const pass = { ...machinePass(), machinePassSource: link }
-  cache.store(hand.url, pass)
-  cache.store(other('legacy').url, { ...machinePass(), userId: 'legacy' })
-  cache.store(other('portal').url, { ...machinePass(), userId: 'portal', machinePassSource: 'portal' })
-  cache.store(other('oauth').url, tokenSet('independent'))
-  assert.equal(cache.load(hand.url)?.accessToken, pass.accessToken)
-  assert.equal(cache.load(other('legacy').url)?.accessToken, pass.accessToken)
-
+  writeJson(path.join(root, GATEWAY_CONNECTIONS_FILE), { version: 2, revision: 1, primary: 'hand', connections: [hand] })
+  const cache = createNativeTokenCache(store.nativeTokenIo(), url => url)
+  cache.store(hand.url, { ...machinePass(), machinePassSource: link })
+  const before = readJson(store.tokensFile)
   const env = { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
   await promisify(execFile)(python, [
-    '-c', 'from hermes_cli.cloud_agents.sync import detach_account; detach_account("u:o")'
+    '-c', 'from hermes_cli import gateway_connections as g; assert g.find_connection("hand") is None; assert g.read_registry()["primary"] == "local"'
   ], { env })
-  // The gateway also cleans the shared file when Desktop is not running.
-  assert.deepEqual(Object.keys(readJson(store.tokensFile).tokens).sort(), ['oauth', 'portal'])
-  const after = store.read()
-  assert.deepEqual(registryChanges(before, after), connections.map(c => ({ connectionId: c.id, reason: 'updated' })))
-  assert.equal(after.connections.find(c => c.id === 'hand')?.url, hand.url)
-  assert.equal(cache.load(hand.url), null)
-  assert.equal(cache.load(other('legacy').url), null)
-  assert.equal(loadNativeTokenSet(other('portal').url, io)?.machinePassSource, 'portal')
-  assert.deepEqual(loadNativeTokenSet(other('oauth').url, io), tokenSet('independent'))
-})
-
-test.each([
-  ['unparseable', () => '{'],
-  ['an empty object', () => '{}'],
-  ['no connection list', (doc: object) => JSON.stringify({ ...doc, connections: null })]
-])('a registry that is %s keeps the saved machine passes', (_name, broken) => {
-  const { root, userData } = scratch()
-  const store = storeFor(root, userData)
-  const file = path.join(root, GATEWAY_CONNECTIONS_FILE)
-  const legacy = { ...hand, id: 'legacy', label: 'legacy', url: 'https://legacy.example' }
-  writeJson(file, { version: 2, revision: 1, primary: 'local', connections: [hand, legacy] })
-  store.read()
-  const io = store.nativeTokenIo()
-  persistNativeTokenSet(hand.url, { ...machinePass(), machinePassSource: link }, io)
-  persistNativeTokenSet(legacy.url, { ...machinePass(), userId: 'legacy' }, io)
-
-  const valid = readJson(file)
-  fs.writeFileSync(file, broken(valid))
-  store.read()
-  assert.deepEqual(Object.keys(readJson(store.tokensFile).tokens).sort(), ['hand', 'legacy'])
-
-  writeJson(file, { ...valid, revision: valid.revision + 5 })
-  assert.deepEqual(loadNativeTokenSet(hand.url, io)?.machinePassSource, link)
-  assert.equal(loadNativeTokenSet(legacy.url, io)?.userId, 'legacy')
+  assert.deepEqual(readJson(store.tokensFile), before)
 })
 
 test('a detach published while the registry was unreadable still retires the old passes', () => {
@@ -857,7 +812,7 @@ test('a write made from a stale read keeps the other writer’s save', () => {
   )
 })
 
-test('Webapp saves preserve Light’s Portal pick without granting it machine-sync ownership', async () => {
+test('a legacy hosted primary is hidden from the Webapp and cannot be registered again', async () => {
   const { dir, root, userData } = scratch()
   const store = storeFor(root, userData)
   const picked = reconcileAppliedGlobalConnection(
@@ -867,44 +822,19 @@ test('Webapp saves preserve Light’s Portal pick without granting it machine-sy
   )
   store.write(picked)
 
-  const web = async (action: string) => {
-    const env = { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
-    const script = `from hermes_cli import gateway_connections as g\n${action}`
-    await promisify(execFile)(python, ['-c', script], { env })
-    return store.read().connections.find(row => row.id === picked.primary)
-  }
-
-  const afterRename = await web('g.save_connection({"kind": "local", "id": "local", "label": "Workstation"})')
-  assert.equal(afterRename?.portalAgentId, 'agent-atlas')
-  const edited = await web(
-    'g.save_connection({"kind": "cloud", "id": g.read_registry()["primary"], "label": "New", "portalAgentId": "other"})'
-  )
-  assert.equal(edited?.label, 'New')
-  assert.equal(edited?.portalAgentId, 'agent-atlas')
-  assert.equal(edited?.cloudMachineId, undefined)
-  assert.equal(await web('g.remove_connection(g.read_registry()["primary"])'), undefined)
-  assert.deepEqual(store.read().disconnectedCloudMachines ?? [], [])
-
-  const rePicked = reconcileAppliedGlobalConnection(
-    store.read(),
-    { mode: 'cloud', remote: { name: 'Atlas', url: 'https://atlas.example', authMode: 'oauth' } },
-    'agent-atlas'
-  )
-  store.write(rePicked)
-  const { stdout: switched } = await promisify(execFile)(
-    python,
-    [
-      '-c',
-      'import json; from hermes_cli import gateway_connections as g; pub, _ = g.save_connection({"kind": "remote", "id": g.read_registry()["primary"], "label": "New", "url": "https://atlas.example", "token": "tok"}); print(json.dumps(pub))'
-    ],
-    { env: { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo } }
-  )
-  assert.equal(JSON.parse(switched).portalAgentId, undefined)
-  assert.equal(
-    readJson(path.join(root, GATEWAY_CONNECTIONS_FILE)).connections.find((row: any) => row.id === rePicked.primary)
-      ?.portalAgentId,
-    undefined
-  )
+  const env = { HERMES_HOME: root, HOME: dir, PATH: process.env.PATH, PYTHONPATH: repo }
+  const before = readJson(path.join(root, GATEWAY_CONNECTIONS_FILE))
+  await promisify(execFile)(python, ['-c', `
+from hermes_cli import gateway_connections as g
+assert g.read_registry()["primary"] == "local"
+try:
+    g.save_connection({"kind": "cloud", "label": "Atlas", "url": "https://atlas.example", "portalAgentId": "other"})
+except g.ConnectionStoreError:
+    pass
+else:
+    raise AssertionError("accepted a hosted machine")
+`], { env })
+  assert.deepEqual(readJson(path.join(root, GATEWAY_CONNECTIONS_FILE)), before)
 })
 
 test('the Python writer and this module share one file, one lock and each other’s saves', async () => {

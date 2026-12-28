@@ -1,5 +1,5 @@
 """Status dashboard routes: health, /api/status, system stats, curator, learning graph,
-portal and diagnostics actions.
+and diagnostics actions.
 
 Extracted from ``hermes_cli.web_server``; app state and helpers are late-bound through
 :mod:`hermes_cli.web_deps` (cycle-safe, monkeypatch-friendly).
@@ -36,7 +36,7 @@ from hermes_cli.config_backend import supports_file_tooling
 from hermes_cli.isolated_scope import isolated_launch_profile, scope_to_launch_profile
 from hermes_cli.version_info import get_version_info
 from hermes_constants import get_process_hermes_home, profile_name_for_home
-from hermes_cli.web_models import UNSETTABLE_CONFIG_BLOCKS, CuratorPause, LearningNodeRef, LearningNodeEdit, DebugShareRequest
+from hermes_cli.web_models import UNSETTABLE_CONFIG_BLOCKS, CuratorPause, LearningNodeRef, LearningNodeEdit
 from hermes_cli.web_routers._common import config_scoped_to_thread, destructive_profile, scoped_to_thread
 from hermes_cli.web_routers.status_public import redact_status_for_unverified
 from pathlib import Path
@@ -918,56 +918,6 @@ async def update_learning_node(body: LearningNodeEdit, profile: Optional[str] = 
         body.profile or profile, lambda: edit_node(body.id, body.content), 400, "edit failed")
 
 
-# Portal — Nous Portal auth + Tool Gateway routing status (read-only).
-
-
-@router.get("/api/portal")
-async def get_portal_status(profile: Optional[str] = None):
-    # load_config() + auth/subscription snapshots are disk reads on a polled endpoint —
-    # keep them off the event loop.
-    return await config_scoped_to_thread(profile, _get_portal_status_sync)
-
-
-def _feature_state(feat) -> str:
-    if getattr(feat, "managed_by_nous", False):
-        return "via Nous Portal"
-    if getattr(feat, "active", False):
-        return getattr(feat, "current_provider", None) or "active"
-    return "not configured"
-
-
-def _get_portal_status_sync():
-    cfg = load_config() or {}
-    auth: dict[str, Any] = {}
-    try:
-        from hermes_cli.auth import get_nous_auth_status_local
-        # Refresh-free snapshot so polling never performs an OAuth refresh.
-        auth = get_nous_auth_status_local() or {}
-    except Exception:
-        auth = {}
-
-    features = []
-    try:
-        from hermes_cli.nous_subscription import get_nous_subscription_features
-        feats = get_nous_subscription_features(cfg)
-        if feats is not None:
-            features = [{"label": getattr(feat, "label", ""), "state": _feature_state(feat)}
-                        for feat in feats.items()]
-    except Exception:
-        _log.exception("portal features failed")
-
-    model_cfg = cfg.get("model") if isinstance(cfg.get("model"), dict) else {}
-    return {
-        "logged_in": bool(auth.get("logged_in")), "portal_url": auth.get("portal_base_url"),
-        "inference_url": auth.get("inference_base_url"),
-        "provider": str((model_cfg or {}).get("provider") or ""),
-        # Free tier: a token exists, so logged_in stays true for callers that only ask "is there a
-        # credential"; surfaces that render an account must branch on free_tier first.
-        "free_tier": bool(auth.get("free_tier")), "account_tier": auth.get("account_tier"),
-        "subscription_url": "https://portal.nousresearch.com/manage-subscription",
-        "features": features}
-
-
 # Diagnostics: text-output actions spawned in the background, tailed via /api/actions/<name>.
 
 
@@ -984,37 +934,6 @@ async def run_dump(profile: Optional[str] = None):
 @router.post("/api/ops/config-migrate")
 async def run_config_migrate(profile: Optional[str] = None):
     return _spawn_action(["config", "migrate"], "config-migrate", "Failed", profile)
-
-
-@router.post("/api/ops/debug-share")
-async def run_debug_share_endpoint(body: DebugShareRequest | None = None,
-                                   profile: Optional[str] = None):
-    """``hermes debug share --nous`` for the System page: upload the redacted report + full logs
-    of the scoped profile to Nous-internal storage (never the public paste) and return the
-    staff-only view URL / reference id. Refused (400) unless the body carries
-    ``nous_consent: true`` from the user confirming the Nous-private notice. Redaction is not
-    client-controllable here. Synchronous: the point is the reference the user hands support."""
-    from hermes_cli.debug import share_debug_bundle_to_nous
-    from hermes_cli.debug_redaction import redact_debug_support_text
-    req = body or DebugShareRequest()
-    if not req.nous_consent:
-        raise HTTPException(status_code=400, detail=(
-            "Debug share sends full logs privately to the Nous team and requires explicit "
-            "consent (nous_consent: true); update the app if it still sends consent: true"))
-    try:
-        result = await config_scoped_to_thread(profile, lambda: share_debug_bundle_to_nous(
-            log_lines=max(10, min(int(req.lines), 2000)), redact=True))
-    except HTTPException:
-        raise  # an unknown ?profile= is the scope's 404, not a failed share
-    except (OSError, RuntimeError, ValueError) as exc:
-        # Unreachable / timed out (OSError), refused or answered without a reference
-        # (RuntimeError), or a malformed service URL (ValueError).
-        _log.warning("debug share to Nous failed: %s", redact_debug_support_text(exc))
-        raise HTTPException(status_code=502,
-                            detail=f"Upload failed: {redact_debug_support_text(exc)}")
-
-    return {"ok": True, "destination": "nous", "view_url": result.view_url,
-            "upload_id": result.upload_id, "expires_at": result.expires_at, "redacted": True}
 
 
 @logs_router.get("/api/logs")

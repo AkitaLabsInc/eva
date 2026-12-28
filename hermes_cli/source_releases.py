@@ -14,7 +14,6 @@ import urllib.request
 from hermes_cli.update_channel import STABLE_TAG_RE, is_canary_tag
 
 logger = logging.getLogger(__name__)
-_PUBLIC_BASE = "https://hermes-assets.nousresearch.com"
 OFFICIAL_REPOSITORY = "NousResearch/hermes-agent"
 _GITHUB_ORIGIN = re.compile(
     r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)"
@@ -72,22 +71,13 @@ class SourceTarget:
 
 
 def _resolve_channel(name: str, repository: str):
-    """The only adapter to the validated requested/terminal records and manifest.
-
-    ChannelReader owns HTTPS, authority and digests. The source adapter below
-    admits its retirement constraints before any checkout operation. No legacy
-    GitHub fallback is allowed when a record is unavailable; the one exception
-    is an unpublished ``main`` record, which resolves to the main branch.
-    """
-    from hermes_cli.release_channels import ChannelReader
-
-    return ChannelReader(_PUBLIC_BASE, repository=repository).resolve(name)
+    raise ValueError(f"Hosted preview channel {name!r} is unavailable. Use the local main or stable channel.")
 
 
 def resolve_source_target(channel: str, git_cmd=None, cwd=None, *, repository=None,
                           forward_only: bool = False) -> SourceTarget:
     """Resolve a subscription: stable from GitHub releases, main from the git branch,
-    preview channels (e.g. ``pm-preview``) through their R2 records.
+    hosted previews disabled.
 
     ``forward_only`` (an unchosen default subscription) pins a checkout that already
     contains the release to its own HEAD, so the update is a no-op instead of a downgrade.
@@ -341,22 +331,8 @@ def _published_fallback(channel: str, base: str) -> dict:
 def _release_pointer(channel: str) -> tuple[str | None, str | None]:
     # Stable's completion job writes this before publishing the GitHub draft.
     # Publication is checked separately, so that interval fails closed.
-    if channel == "stable":
-        text = _read(f"{_PUBLIC_BASE}/releases/stable/release-candidates.json", missing_ok=True)
-        if text is not None:
-            data = json.loads(text)
-            if (not isinstance(data, dict) or not _valid_tag(data.get("tag"), channel)
-                    or not isinstance(data.get("commit"), str) or not _SHA.fullmatch(data["commit"])):
-                raise ValueError("Invalid stable release pointer")
-            return data["tag"], data["commit"]
-    text = _read(f"{_PUBLIC_BASE}/releases/{channel}/index.html", missing_ok=True)
-    if text is None:
-        return None, None
-    page = _BuildMetadata()
-    page.feed(text)
-    if len(page.tags) != 1 or not _valid_tag(page.tags[0], channel):
-        raise ValueError(f"Invalid {channel} release pointer")
-    return page.tags[0], None
+    """Read published releases from the configured repository."""
+    return None, None
 
 
 def _resolve_release(channel: str, git_cmd=None, cwd=None, *, repository=None,

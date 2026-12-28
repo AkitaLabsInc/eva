@@ -43,11 +43,7 @@ DEFAULT_TIERS = frozenset({"official", "verified"})
 # Browse taxonomy for the catalog page / picker. Entries without one land on the Desktop shelf
 # (the common case for community submissions); "general" is for plugins that fit no shelf.
 CATALOG_CATEGORIES = ("desktop", "memory", "platform", "web", "tools", "voice", "automation", "models", "general")
-# Tried in order. deploy-site.yml mirrors the docs feed to hermes-assets after every Pages deploy.
-LIVE_CATALOG_URLS = (
-    "https://hermes-assets.nousresearch.com/api/plugin-catalog.json",
-    "https://hermes-agent.nousresearch.com/docs/api/plugin-catalog.json",
-)
+LIVE_CATALOG_URLS: tuple[str, ...] = ()
 LIVE_CATALOG_TTL_SECONDS = 6 * 60 * 60
 # Offline pins expire, but cached removals remain a permanent kill list.
 LIVE_CATALOG_MAX_STALE_SECONDS = 24 * 60 * 60
@@ -601,6 +597,8 @@ def fetch_live_catalog(*, force: bool = False) -> Optional[dict[str, Any]]:
     :data:`LIVE_CATALOG_FAILURE_TTL_SECONDS` so a dead host costs one timeout per TTL window, not one
     per call (``force`` bypasses both caches)."""
     global _live_fetch_failed_until
+    if not LIVE_CATALOG_URLS:
+        return None
     cache = _live_cache_path()
     try:
         if not force and cache.is_file() and time.time() - cache.stat().st_mtime < LIVE_CATALOG_TTL_SECONDS:
@@ -718,7 +716,7 @@ def entries_from_live_payload(data: Any) -> Optional[list[PluginCatalogEntry]]:
     if not isinstance(raw_entries, list) or not raw_entries:
         return None
     entries = [e for i, raw in enumerate(raw_entries)
-               if (e := entry_from_mapping(raw, f"{LIVE_CATALOG_URLS[0]}#{i}")) is not None]
+               if (e := entry_from_mapping(raw, f"cache#{i}")) is not None]
     if not entries:
         return None
     in_tree = {e.name: e for e in load_catalog()}

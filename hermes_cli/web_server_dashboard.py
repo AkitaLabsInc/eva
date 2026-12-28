@@ -47,7 +47,7 @@ def _layer_hex(palette: dict[str, Any], key: str, default: str) -> str:
 
 def _render_active_theme_bootstrap_css() -> str:
     """Critical-CSS ``<style>`` shim for the active *user* theme, so the first paint uses the
-    target palette instead of flashing the bundle's default Plasma Red until
+    target palette instead of flashing the bundle's default Platinum until
     ``ThemeProvider.applyTheme()`` runs. Built-in themes return "" (the bundle owns them).
 
     Variable names MUST match what the bundle consumes (``layerVars()`` /
@@ -349,10 +349,9 @@ def mount_spa(application: FastAPI):
 
 # Built-in themes — label + description only; colors live in web/src/themes/presets.ts.
 _BUILTIN_DASHBOARD_THEMES = [
-    {"name": "default",       "label": "Plasma Red",          "description": "Red monochrome plasma display"},
+    {"name": "default",       "label": "Platinum",          "description": "Black glass, platinum text and baby blue accents"},
     {"name": "teal",          "label": "Hermes Teal",         "description": "Classic dark teal with cream text"},
     {"name": "default-large", "label": "Hermes Teal (Large)", "description": "Hermes Teal with bigger fonts and roomier spacing"},
-    {"name": "nous-blue",     "label": "Nous Blue",           "description": "Light mode — vivid Nous-blue accents on cream canvas"},
     {"name": "midnight",      "label": "Midnight",            "description": "Deep blue-violet with cool accents"},
     {"name": "ember",     "label": "Ember",          "description": "Warm crimson and bronze — forge vibes"},
     {"name": "mono",      "label": "Mono",           "description": "Clean grayscale — minimal and focused"},
@@ -448,14 +447,14 @@ def _normalise_theme_definition(data: dict[str, Any]) -> Optional[dict[str, Any]
 
     raw_noise = palette_src.get("noiseOpacity", data.get("noiseOpacity"))
     try:
-        noise = float(raw_noise) if raw_noise is not None else 0.18
+        noise = float(raw_noise) if raw_noise is not None else 0.05
     except (TypeError, ValueError):
-        noise = 0.18
+        noise = 0.05
     palette = {
-        "background": _layer("background", "#0d0405", 1.0),
-        "midground": _layer("midground", "#ff6458", 1.0),
+        "background": _layer("background", "#090b0f", 1.0),
+        "midground": _layer("midground", "#e6ebf2", 1.0),
         "foreground": _layer("foreground", "#ffffff", 0.0),
-        "warmGlow": palette_src.get("warmGlow") or data.get("warmGlow") or "rgba(255, 81, 71, 0.3)",
+        "warmGlow": palette_src.get("warmGlow") or data.get("warmGlow") or "rgba(146, 207, 255, 0.3)",
         "noiseOpacity": noise,
     }
 

@@ -1,8 +1,8 @@
 import type { Translations } from './types'
 
 export const enOnboarding: Translations['onboarding'] = {
-  headerTitle: "Let's get you setup with Hermes Agent",
-  headerDesc: 'Connect a model provider to start chatting. Most options take one click.',
+  headerTitle: "Set up Hermes Agent",
+  headerDesc: 'Choose where your model runs. You can switch providers at any time.',
   preparingInstall: 'Hermes is finishing install. This usually takes under a minute on first run.',
   starting: 'Starting Hermes…',
   setupSlowTitle: 'Setup is taking longer than usual.',

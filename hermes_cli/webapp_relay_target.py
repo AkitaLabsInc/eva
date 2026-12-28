@@ -21,8 +21,6 @@ import httpx
 from hermes_cli import gateway_connections as store
 from hermes_cli import gateway_connections_oauth as oauth
 from hermes_cli import gateway_connections_reach as reach
-from hermes_cli.cloud_agents.passes import MachineAsleep, PassRefused
-from hermes_cli.cloud_agents.state import SIGN_IN_REFUSAL_CODES as _SIGN_IN_CODES
 from hermes_cli.gateway_connections_ssh_transport import SshReachError
 
 #: The socket that opens only with a ticket of its own (``web_session_sockets.HOST_TERMINAL_SOCKET``).
@@ -86,12 +84,6 @@ def _resolve(connection_id: str, rejected_token: str, background: bool, actor_to
                                                  actor_token=actor_token)
     except store.NoSuchConnection:
         return None
-    except MachineAsleep as exc:
-        raise Asleep(str(exc)) from exc
-    except PassRefused as exc:
-        if exc.code in _SIGN_IN_CODES:
-            raise SignInRequired(str(exc), exc.code) from exc
-        raise Unreachable(str(exc)) from exc
     except _REACH_ERRORS as exc:
         raise Unreachable(str(exc)) from exc
     if not any(k in headers for k in ("Authorization", reach.SESSION_TOKEN_HEADER)):

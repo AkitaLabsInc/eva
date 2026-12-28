@@ -38,6 +38,7 @@ from typing import Any, Callable, Iterator, Optional
 
 from hermes_cli import ui_preferences
 from hermes_cli.gateway_connections_normalize import (
+    LOCAL_CONNECTION_ID,
     ConnectionStoreBusy,
     ConnectionStoreError,
     DuplicateConnection,
@@ -158,7 +159,20 @@ def _replace(path: Path, doc: dict, corrupt: bool, still_ours: Callable[[], bool
 def read_registry(path: Optional[Path] = None) -> dict:
     """The normalized registry, secrets included (server-internal), plus ``revision``."""
     doc, _corrupt = _read_doc(path or store_path())
-    return {**normalize_registry(doc), "revision": _revision(doc)}
+    return {**_visible_registry(normalize_registry(doc)), "revision": _revision(doc)}
+
+
+def _visible_registry(registry: dict) -> dict:
+    """Keep historical rows on disk, keeping all public routing references consistent."""
+    visible = [entry for entry in registry["connections"] if _local_or_manual(entry)]
+    ids = {row["id"] for row in visible}
+    primary = registry["primary"] if registry["primary"] in ids else LOCAL_CONNECTION_ID
+    last = registry["lastUsed"] if registry["lastUsed"] in ids else primary
+    return {**registry, "connections": visible, "primary": primary, "lastUsed": last}
+
+
+def _local_or_manual(entry: dict) -> bool:
+    return entry.get("kind") != "cloud" and not entry.get("cloudMachineId") and not entry.get("portalAgentId")
 
 
 def find_connection(connection_id: object) -> Optional[dict]:
@@ -202,7 +216,7 @@ def _mutate(change: Callable[[dict], Any], path: Optional[Path] = None) -> tuple
                         if (old := _machine_source(c)) and old != links.get(c["id"])}
     # After the store lock (one process cannot hold both); read_tokens' URL binding covers the gap.
     drop_tokens(gone, path.parent, detached=detached)
-    return {**updated, "revision": revision}, extra
+    return {**_visible_registry(updated), "revision": revision}, extra
 
 
 def _plain(secret: Any) -> str:
@@ -243,6 +257,7 @@ def _public_connection(entry: dict) -> dict:
 
 def public_registry(reg: dict) -> dict:
     """Electron's ``sanitizeConnectionsRegistry`` shape: never a token or header value."""
+    reg = _visible_registry(reg)
     return {
         "version": reg["version"],
         "primary": reg["primary"],
@@ -309,6 +324,8 @@ def save_connection(payload: dict) -> tuple[dict, dict]:
         if isinstance(payload.get("headers"), dict):
             data["headers"] = _incoming_headers(payload["headers"], (existing or {}).get("headers"))
         entry = normalize_connection_input(merge_connection_input(data, existing), registry)
+        if not _local_or_manual(entry):
+            raise ConnectionStoreError("Choose a local, remote or SSH connection.")
         if (entry["kind"] == "remote" and entry.get("authMode") != "oauth" and not _plain(entry.get("token"))
                 and not _kept_envelope(entry.get("token"), existing)):
             raise ConnectionStoreError("Remote gateway session token is required.")

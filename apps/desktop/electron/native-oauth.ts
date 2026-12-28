@@ -32,7 +32,6 @@ import type { IncomingHttpHeaders } from 'node:http'
 import { headerValue } from './api-transport'
 import type { CloudMachineLink } from './cloud-machines-types'
 import { type AdvertisedAuthProvider, oauthGuardMayHardFail } from './native-auth-decisions'
-import { CLOUD_AGENT_TOKEN_PROVIDER, PORTAL_TOKEN_PROVIDER } from './portal-oauth'
 
 // The gateway status field that lists supported auth flows. See
 // hermes_cli/web_server.py status handler.
@@ -259,8 +258,9 @@ export function parseLoopbackCallback(requestUrl: string, expectedState: string)
   return { code }
 }
 
-// Provider markers only the desktop itself assigns (portal-oauth.ts). A
-// remote gateway is untrusted, so its token responses may never carry them.
+// Only for recognizing retired credentials in older connection stores.
+export const CLOUD_AGENT_TOKEN_PROVIDER = 'hermes-cloud-agent'
+export const PORTAL_TOKEN_PROVIDER = 'hermes-desktop'
 const DESKTOP_RESERVED_PROVIDERS = new Set([CLOUD_AGENT_TOKEN_PROVIDER, PORTAL_TOKEN_PROVIDER])
 
 /**

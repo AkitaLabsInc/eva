@@ -34,10 +34,7 @@ from utils import atomic_write_text, file_cache_version
 logger = logging.getLogger(__name__)
 
 SHIPPED_LIST = Path(plugin_catalog.__file__).parent / "data" / "revoked-skills.json"
-LIVE_URLS = (
-    "https://hermes-assets.nousresearch.com/api/revoked-skills.json",
-    "https://hermes-agent.nousresearch.com/docs/api/revoked-skills.json",
-)
+LIVE_URLS: tuple[str, ...] = ()
 REFRESH_SECONDS = 60 * 60
 # An install or update check asks for a copy at most this old.
 INSTALL_REFRESH_SECONDS = 5 * 60
@@ -156,6 +153,8 @@ def refresh(home: Optional[Path] = None, *, max_age: float = INSTALL_REFRESH_SEC
     """Fetch the published list unless the saved copy is younger than *max_age*. A failure keeps the
     saved copy and is remembered for a minute."""
     global _fetch_failed_until
+    if not LIVE_URLS:
+        return
     saved = _saved_path(_home(home))
     budget = _DOWNLOAD_SECONDS
     deadline = time.monotonic() + budget
@@ -216,7 +215,7 @@ def refresh_in_background(home: Optional[Path] = None, skill_md: Optional[Path] 
     home or in a skill tree it shares (``hermes skills`` creates one) nothing can match by source, so it
     makes no request. *skill_md*, the skill being loaded, spares looking through every skill for one."""
     root = _home(home)
-    if (_refresh_lock.locked() or time.monotonic() < _fetch_failed_until
+    if (not LIVE_URLS or _refresh_lock.locked() or time.monotonic() < _fetch_failed_until
             or _is_fresh(_saved_path(root), REFRESH_SECONDS) or not _has_hub_lock(root, skill_md)):
         return
     spawn_context_thread(refresh, name="revoked-skills-refresh", args=(root,),

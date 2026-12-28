@@ -42,3 +42,12 @@ export function dropLaunchSession(basePath: string = readBasePath()): void {
     /* blocked storage — nothing kept */
   }
 }
+
+/** Mount the session list on first paint, including behind a reverse proxy. */
+export function openDashboardHome(basePath: string): void {
+  const url = new URL(window.location.href);
+  if (url.pathname === basePath || url.pathname === basePath + "/") {
+    url.pathname = basePath + "/sessions";
+    window.history.replaceState(window.history.state, "", url);
+  }
+}

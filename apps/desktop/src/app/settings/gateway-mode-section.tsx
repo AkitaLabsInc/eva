@@ -24,8 +24,8 @@ interface ModeCardProps {
 }
 
 // Classic reads local-first; the redesign leads with the hosted option (18563:12326).
-const CLASSIC_MODE_ORDER: readonly GatewayMode[] = ['local', 'cloud', 'remote', 'ssh']
-const REDESIGN_MODE_ORDER: readonly GatewayMode[] = ['cloud', 'remote', 'ssh', 'local']
+const CLASSIC_MODE_ORDER: readonly GatewayMode[] = ['local', 'remote', 'ssh']
+const REDESIGN_MODE_ORDER: readonly GatewayMode[] = ['local', 'remote', 'ssh']
 
 function ModeHint({ hint }: { hint: string }) {
   return (
@@ -94,7 +94,7 @@ interface GatewayModeSectionProps {
   onSelect: (mode: GatewayMode) => void
 }
 
-/** The four connection-mode cards: classic's caption + grid, or the redesign's titled card row. */
+/** The connection-mode cards: classic's caption + grid, or the redesign's titled card row. */
 export function GatewayModeSection({ mode, disabled, onSelect }: GatewayModeSectionProps) {
   const { t } = useI18n()
   const g = t.settings.gateway

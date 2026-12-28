@@ -67,7 +67,7 @@ function provider(id: string, loggedIn: boolean, patch: Partial<OAuthProvider> =
     docs_url: '',
     flow: 'device_code',
     id,
-    name: id === 'nous' ? 'Nous Portal' : 'MiniMax',
+    name: id === 'example-login' ? 'Example Login' : 'MiniMax',
     status: {
       logged_in: loggedIn
     },
@@ -100,11 +100,11 @@ beforeEach(() => {
   onboarding.set({ manual: false })
   getEnvVars.mockResolvedValue({})
   deleteEnvVar.mockResolvedValue({ ok: true })
-  disconnectOAuthProvider.mockResolvedValue({ ok: true, provider: 'nous' })
+  disconnectOAuthProvider.mockResolvedValue({ ok: true, provider: 'example-login' })
   revealEnvVar.mockResolvedValue({ value: 'old-secret' })
   setEnvVar.mockResolvedValue({ ok: true })
   listOAuthProviders.mockResolvedValue({
-    providers: [provider('nous', true), provider('minimax-oauth', false)]
+    providers: [provider('example-login', true), provider('minimax-oauth', false)]
   })
 })
 
@@ -188,7 +188,7 @@ describe('ProvidersSettings', () => {
   it("keeps a not-connected CLI provider's signed-out accounts, each with its own Sign in again", async () => {
     // Every pooled account signed out: the provider is no longer connected, yet each account still needs its repair.
     const claude = provider('claude-cli', false, { cli_login: { accounts: true }, flow: 'external', name: 'Claude' })
-    listOAuthProviders.mockResolvedValue({ providers: [provider('nous', true), claude] })
+    listOAuthProviders.mockResolvedValue({ providers: [provider('example-login', true), claude] })
     listCliLoginAccounts.mockResolvedValue({
       accounts: [{ can_sign_in: true, id: 'acc001', label: 'work@example.com', reset_at: null, state: 'signed_out' }],
       provider: 'claude-cli'
@@ -207,11 +207,11 @@ describe('ProvidersSettings', () => {
       await renderProvidersSettings()
       expect(getEnvVars).toHaveBeenCalledWith('beta')
       expect(listOAuthProviders).toHaveBeenCalledWith('beta')
-      fireEvent.click(await screen.findByText('Nous Portal'))
-      expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', 'beta')
-      fireEvent.click(await screen.findByRole('button', { name: 'Remove Nous Portal' }))
+      fireEvent.click(await screen.findByText('Example Login'))
+      expect(startManualProviderOAuth).toHaveBeenCalledWith('example-login', 'beta')
+      fireEvent.click(await screen.findByRole('button', { name: 'Remove Example Login' }))
       fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }))
-      await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalledWith('nous', 'beta'))
+      await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalledWith('example-login', 'beta'))
     } finally {
       $settingsScopeOverride.set(null)
     }
@@ -227,7 +227,7 @@ describe('ProvidersSettings', () => {
     listOAuthProviders.mockResolvedValueOnce({
       providers: [
         provider('minimax-oauth', false),
-        provider('nous', true, { status: { email: 'nous@example.com', logged_in: true } })
+        provider('example-login', true, { status: { email: 'user@example.com', logged_in: true } })
       ]
     })
 
@@ -244,7 +244,7 @@ describe('ProvidersSettings', () => {
     await waitFor(() => expect(listOAuthProviders).toHaveBeenCalledTimes(2))
 
     rerender(<ProvidersSettings onClose={vi.fn()} onViewChange={vi.fn()} view="accounts" />)
-    await screen.findByText('nous@example.com')
+    await screen.findByText('user@example.com')
   })
 
   it('keeps an older account read from restoring a credential a newer read shows gone', async () => {
@@ -287,15 +287,15 @@ describe('ProvidersSettings', () => {
     await waitFor(() => expect(reads).toHaveLength(3))
 
     // The newer read says the account is signed out; the older, stale one arrives last.
-    await act(async () => reads[2]({ providers: [provider('nous', false)] }))
+    await act(async () => reads[2]({ providers: [provider('example-login', false)] }))
     await act(async () =>
-      reads[1]({ providers: [provider('nous', true, { status: { email: 'nous@example.com', logged_in: true } })] })
+      reads[1]({ providers: [provider('example-login', true, { status: { email: 'user@example.com', logged_in: true } })] })
     )
 
     rerender(<ProvidersSettings onClose={vi.fn()} onViewChange={vi.fn()} view="accounts" />)
-    expect(screen.queryByText('nous@example.com')).toBeNull()
+    expect(screen.queryByText('user@example.com')).toBeNull()
     fireEvent.click(await screen.findByText('Other providers'))
-    expect(await screen.findByText('Nous Portal')).toBeTruthy()
+    expect(await screen.findByText('Example Login')).toBeTruthy()
   })
 
   it('keeps an agent-owned provider read, sign-in and removal on that agent', async () => {
@@ -314,12 +314,12 @@ describe('ProvidersSettings', () => {
     expect(getEnvVars).toHaveBeenCalledWith(owner)
     expect(listOAuthProviders).toHaveBeenCalledWith(owner)
 
-    fireEvent.click(await screen.findByText('Nous Portal'))
-    expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', owner)
+    fireEvent.click(await screen.findByText('Example Login'))
+    expect(startManualProviderOAuth).toHaveBeenCalledWith('example-login', owner)
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove Nous Portal' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Example Login' }))
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Disconnect' }))
-    await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalledWith('nous', owner))
+    await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalledWith('example-login', owner))
   })
 
   it('opens a provider key card configured only on a non-default profile and removes that key there', async () => {
@@ -359,7 +359,7 @@ describe('ProvidersSettings', () => {
     const hint = 'Signed in through the default profile; disconnect it there.'
     listOAuthProviders.mockResolvedValue({
       providers: [
-        provider('nous', true, {
+        provider('example-login', true, {
           disconnect_hint: hint,
           disconnectable: false,
           status: { inherited: true, logged_in: true }
@@ -372,10 +372,10 @@ describe('ProvidersSettings', () => {
 
       expect((await screen.findAllByText(hint)).length).toBeGreaterThan(0)
       // The default profile owns that login: no destructive action may be offered here.
-      expect(screen.queryByRole('button', { name: 'Remove Nous Portal' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Remove Example Login' })).toBeNull()
 
-      fireEvent.click(screen.getByText('Nous Portal'))
-      expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', 'beta')
+      fireEvent.click(screen.getByText('Example Login'))
+      expect(startManualProviderOAuth).toHaveBeenCalledWith('example-login', 'beta')
     } finally {
       $settingsScopeOverride.set(null)
     }
@@ -391,7 +391,7 @@ describe('ProvidersSettings', () => {
         render(<ProvidersSettings onClose={vi.fn()} onViewChange={onViewChange} showViewSwitcher view="accounts" />)
       )
 
-      expect(await screen.findByText('Nous Portal')).toBeTruthy()
+      expect(await screen.findByText('Example Login')).toBeTruthy()
 
       const tabs = screen.getAllByRole('tab').map(tab => tab.textContent)
       expect(tabs).toEqual(['Accounts', 'API keys', 'Custom Endpoints', 'Local Models'])
@@ -450,7 +450,7 @@ describe('ProvidersSettings', () => {
   it('disconnects a connected provider account and refreshes the accounts list', async () => {
     await renderProvidersSettings()
 
-    const remove = await screen.findByRole('button', { name: 'Remove Nous Portal' })
+    const remove = await screen.findByRole('button', { name: 'Remove Example Login' })
     await act(async () => {
       fireEvent.click(remove)
     })
@@ -463,7 +463,7 @@ describe('ProvidersSettings', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }))
     })
 
-    await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalledWith('nous', 'default'))
+    await waitFor(() => expect(disconnectOAuthProvider).toHaveBeenCalledWith('example-login', 'default'))
     expect(listOAuthProviders).toHaveBeenCalledTimes(2)
   })
 
@@ -471,7 +471,7 @@ describe('ProvidersSettings', () => {
     await renderProvidersSettings()
 
     await act(async () => {
-      fireEvent.click(await screen.findByRole('button', { name: 'Remove Nous Portal' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Remove Example Login' }))
     })
 
     await act(async () => {

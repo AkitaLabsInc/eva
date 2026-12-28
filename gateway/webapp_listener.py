@@ -342,19 +342,6 @@ def listener_plan(home, *, listen: str | None = None) -> tuple[str, int, WebappM
     return (*settings.bind, mount, None)
 
 
-def use_own_sign_in(webapp: WebappMount):
-    """Sign the Webapp's browsers in to Nous with the Portal client Web Access registered for it
-    (``hermes_cli.webapp_access.sign_in_client``), never the dashboard's
-    ``HERMES_DASHBOARD_OAUTH_CLIENT_ID``, until the returned undo runs. None, changing nothing, when
-    Web Access registered no client of its own (Nous sign-in set up by hand keeps the configured
-    client) or the Nous sign-in plugin is not enabled."""
-    from hermes_cli.dashboard_auth import listener_client
-    from hermes_cli.webapp_access import sign_in_client
-
-    client = sign_in_client(webapp.home)
-    return None if client is None else listener_client.use(*client)
-
-
 class BrowserCredentialError(OSError):
     """The Webapp's browser credential cannot be stored in the home; ``str()`` names the file and why."""
 

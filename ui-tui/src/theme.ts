@@ -370,50 +370,40 @@ export function buildPalette(seeds: ThemeSeeds, isLight: boolean): ThemeColors {
 }
 
 export const DARK_SEEDS: ThemeSeeds = {
-  accent: '#FFBF00',
-  // The classic Hermes navy surfaces are IDENTITY, not derivation drift —
-  // keep them as explicit fill seeds (the ladder derives them for skins
-  // that don't care).
-  activeRow: '#333355',
-  bg: '#101014',
-  border: '#CD7F32',
-  error: '#ef5350',
-  ok: '#4caf50',
-  primary: '#FFD700',
-  prompt: '#FFF8DC',
-  selection: '#3a3a55',
-  shellDollar: '#4dabf7',
-  statusBad: '#FF8C00',
-  statusCritical: '#FF6B6B',
-  statusGood: '#8FBC8F',
-  statusWarn: '#FFD700',
-  surface: '#1a1a2e',
-  text: '#FFF8DC',
-  warn: '#ffa726'
+  accent: '#BDE2FF',
+  activeRow: '#254662',
+  bg: '#090b0f',
+  border: '#76889D',
+  error: '#ff8298',
+  ok: '#80d8c4',
+  primary: '#92CFFF',
+  prompt: '#EDF1F6',
+  selection: '#264460',
+  shellDollar: '#92CFFF',
+  statusBad: '#FF9F85',
+  statusCritical: '#FF8298',
+  statusGood: '#80D8C4',
+  statusWarn: '#92CFFF',
+  surface: '#131920',
+  text: '#EDF1F6',
+  warn: '#f3ca89'
 }
 
-// Light-terminal seeds: darker golds/ambers that stay legible on white.
-// The classic light-mode Hermes look was never hand-authored: for years the
-// TUI emitted the DARK golds and hosts with xterm's minimumContrastRatio
-// (Cursor defaults to 4.5) lifted them against white — hue and saturation
-// kept, luminance clamped. These seeds are those exact lifts
-// (liftForContrast(dark, '#ffffff', 4.5)), so hosts WITHOUT a contrast pass
-// render the same thing Cursor always showed. Text/prompt stay ink — body
-// copy historically rendered in the terminal's default near-black fg.
+// Deeper blues maintain contrast on white terminals.
 export const LIGHT_SEEDS: ThemeSeeds = {
-  accent: '#956E00',
+  accent: '#146394',
   bg: '#ffffff',
-  border: '#A56628',
+  border: '#506F88',
   error: '#C14240',
   ok: '#367E39',
-  primary: '#867000',
-  prompt: '#2B2014',
+  primary: '#125987',
+  prompt: '#182838',
   shellDollar: '#377BB3',
   statusBad: '#A65A00',
   statusCritical: '#B94D4D',
   statusGood: '#5C7A5C',
-  statusWarn: '#867000',
-  text: '#3D2F13',
+  statusWarn: '#125987',
+  text: '#182838',
   warn: '#956115'
 }
 
@@ -552,7 +542,7 @@ function referenceBackground(isLight: boolean, env: NodeJS.ProcessEnv = process.
     return cached.startsWith('#') ? cached : `#${cached}`
   }
 
-  return isLight ? '#ffffff' : '#101014'
+  return isLight ? '#ffffff' : DARK_SEEDS.bg
 }
 
 // ── Derived tone ladder (the desktop color-mix system) ──────────────

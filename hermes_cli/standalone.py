@@ -49,7 +49,7 @@ def configure_host(provider: Provider, model: str | None) -> None:
         # Only operator-scheduled and local single-query work is unattended. A profile-wide
         # bypass would also grant command approval to messaging adapters and API clients.
         _sub_dict(config, "approvals").update(single_query_mode="approve", cron_mode="approve")
-        _sub_dict(config, "nous")["guest"] = False
+        config.pop("nous", None)
         _sub_dict(config, "model_catalog")["enabled"] = False
         _sub_dict(_sub_dict(config, "tools"), "connectors")["enabled"] = False
         _sub_dict(config, "security")["allow_lazy_installs"] = False

@@ -1467,8 +1467,6 @@ def _build_plan(host, *, force_interrupt=False) -> BackendPlan:
         _proposed_webapp(plan, host)
     _gateway(plan, host, force_interrupt)
     _auth_and_turns(plan, host, force_interrupt)
-    from hermes_cli.gateway_migrate_backends_browser import plan_sign_in
-    plan_sign_in(plan, host)
     plan.bundle_missing = None if plan.is_serve else host.bundle_missing()
     if plan.rec["supervisor"] == "systemd" and _own_cgroup_inside(plan):
         plan.blockers.append(f"This command runs inside {plan.rec['unit']} itself, so stopping that unit would end "

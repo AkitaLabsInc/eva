@@ -26,7 +26,7 @@ interface ServingHost {
 function servedMode(registry: DesktopConnectionsRegistry | null, activeId: null | string): GatewayMode {
   const kind = registry?.connections.find(connection => connection.id === activeId)?.kind
 
-  return kind && kind !== 'local' ? kind : 'local'
+  return kind && kind !== 'local' && kind !== 'cloud' ? kind : 'local'
 }
 
 /** How often the open page re-reads the saved connections, which native Desktop may change too. */

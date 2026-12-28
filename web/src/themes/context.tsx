@@ -346,6 +346,7 @@ function applyFontOverride(fontId: string | undefined) {
 
 function applyTheme(theme: DashboardTheme) {
   if (typeof document === "undefined") return;
+  document.documentElement.dataset.dashboardTheme = theme.name;
   const root = document.documentElement;
 
   // Clear any overrides from a previous theme before applying the new set.

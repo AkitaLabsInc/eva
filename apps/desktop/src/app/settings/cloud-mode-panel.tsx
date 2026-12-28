@@ -1,6 +1,5 @@
 import { type ReactNode, useCallback, useMemo, useState } from 'react'
 
-import { LightPortalConnect } from '@/components/remote-setup/light-portal-connect'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import type { DesktopRegistryConnection } from '@/global'
@@ -132,7 +131,6 @@ export function CloudModePanel({ activeConnectionId, connectingId, connections, 
   return (
     <div className="grid gap-4" data-slot="cloud-mode-panel">
       {pending}
-      {light && !pending && <LightPortalConnect />}
       {handSaved.length > 0 && (
         <SettingsCard classicClassName="mt-5 grid gap-1" className="portal-connection-panel">
           <div className="grid gap-1">

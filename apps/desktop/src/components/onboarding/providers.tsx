@@ -1,6 +1,6 @@
 import { RowButton } from '@/components/ui/row-button'
 import { useI18n } from '@/i18n'
-import { Check, ChevronRight, Terminal } from '@/lib/icons'
+import { Check, ChevronRight, Globe, Terminal } from '@/lib/icons'
 import { PROVIDER_DISPLAY_NAMES } from '@/lib/model-status-label'
 import type { OAuthProvider } from '@/types/hermes'
 
@@ -20,7 +20,7 @@ export const providerTitle = (p: OAuthProvider) => PROVIDER_DISPLAY_NAMES[p.id] 
 const orderOf = (p: OAuthProvider) => PROVIDER_ORDER[p.id] ?? 99
 
 export const sortProviders = (providers: OAuthProvider[]) =>
-  [...providers].sort((a, b) => orderOf(a) - orderOf(b) || a.name.localeCompare(b.name))
+  providers.filter(p => !['nous', 'nous-api'].includes(p.id)).sort((a, b) => orderOf(a) - orderOf(b) || a.name.localeCompare(b.name))
 
 // The free tier is an identity without an account: never "Connected", never the account's name.
 function FreeTierTag() {
@@ -80,14 +80,15 @@ export function OpenRouterProviderRow({ onClick }: { onClick: () => void }) {
 
   return (
     <button
-      className="group flex w-full items-center justify-between gap-4 rounded-[8px] bg-primary/[0.06] px-3 py-2.5 text-left transition-colors hover:bg-primary/10"
+      className="group flex w-full items-center justify-between gap-4 rounded-xl border border-primary/40 bg-primary/[0.07] px-4 py-3.5 outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary text-left transition-colors hover:bg-primary/10"
       onClick={onClick}
       type="button"
     >
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
+      <Globe className="size-5 shrink-0 text-primary" />
+      <div className="min-w-0 grow">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-[length:var(--conversation-text-font-size)] font-semibold">OpenRouter</span>
-          <span className="bg-primary px-2 py-0.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-primary-foreground">
+          <span className="rounded-full bg-primary px-2 py-0.5 text-[0.64rem] font-semibold uppercase tracking-[0.16em] text-primary-foreground">
             {t.onboarding.recommended}
           </span>
         </div>
@@ -101,7 +102,20 @@ export function OpenRouterProviderRow({ onClick }: { onClick: () => void }) {
 export function OllamaProviderRow({ onClick }: { onClick: () => void }) {
   const { t } = useI18n()
 
-  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.ollamaPitch} title="Ollama" />
+  return (
+    <button
+      className="group flex w-full items-center gap-4 rounded-xl border border-current/15 bg-background/40 px-4 py-3.5 text-left outline-offset-2 transition-colors hover:border-primary/40 hover:bg-primary/[0.06] focus-visible:outline-2 focus-visible:outline-primary"
+      onClick={onClick}
+      type="button"
+    >
+      <Terminal className="size-5 shrink-0 text-primary" />
+      <div className="min-w-0 grow">
+        <span className="text-[length:var(--conversation-text-font-size)] font-semibold">Ollama</span>
+        <p className="mt-1 text-xs leading-5 text-muted-foreground">{t.onboarding.ollamaPitch}</p>
+      </div>
+      <ChevronRight className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" />
+    </button>
+  )
 }
 
 /** Signed-in account email for a provider row, from the status the backend
@@ -140,8 +154,9 @@ export function ProviderRow({
 
   return (
     <RowButton className={PROVIDER_ROW_CLASS} onClick={() => onSelect(provider)}>
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
+      <Globe className="size-5 shrink-0 text-primary" />
+      <div className="min-w-0 grow">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-[length:var(--conversation-text-font-size)] font-semibold">
             {freeTier
               ? t.freeTier.providerRowTitle

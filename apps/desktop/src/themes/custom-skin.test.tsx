@@ -61,7 +61,7 @@ it('follows a highlight preview and restores the committed skin on clear', () =>
   mount()
 
   act(() => seen?.setTheme('portal'))
-  act(() => seen?.previewTheme('plasma', 'dark'))
+  act(() => seen?.previewTheme('platinum', 'dark'))
   expect(window.document.documentElement.dataset.customSkin).toBe('')
 
   act(() => seen?.clearThemePreview())
@@ -140,7 +140,7 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
     } as never)
 
     mount()
-    expect(seen?.themeName).toBe('plasma')
+    expect(seen?.themeName).toBe('platinum')
 
     // gateway.ready arrives with hermes-contributor's active skin from profile_skins.
     act(() => ingestBackendSkin(synthwave, { apply: false, profile: 'hermes-contributor' }))
@@ -150,7 +150,7 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
     expect(window.document.documentElement.dataset.customSkin).toBe('')
     expect(window.document.documentElement.style.getPropertyValue('--theme-background-seed')).toBe('#262335')
 
-    // Switching back to default (stock display.skin: default) restores Plasma Red.
+    // Switching back to default (stock display.skin: default) restores Platinum.
     act(() => {
       $activeGatewayProfile.set('default')
       $connection.set({
@@ -161,7 +161,7 @@ describe('multiplexed secondary-profile backend skins (HADESK-628)', () => {
       } as never)
     })
 
-    expect(seen?.themeName).toBe('plasma')
+    expect(seen?.themeName).toBe('platinum')
     expect(window.document.documentElement.hasAttribute('data-custom-skin')).toBe(true)
 
     // Explicit Desktop pick on hermes-contributor wins over a reconnect gateway.ready seed.

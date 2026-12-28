@@ -57,9 +57,8 @@ import {
 } from './connection-registry'
 import { tightenSecretFileMode } from './hardening'
 import { NativeAuthChangedError } from './native-access-token'
-import { nativeLoginKey, type NativeTokenSet, parseStoredTokenSet } from './native-oauth'
+import { CLOUD_AGENT_TOKEN_PROVIDER, nativeLoginKey, type NativeTokenSet, parseStoredTokenSet } from './native-oauth'
 import type { NativeTokenStoreIo } from './native-token-store'
-import { CLOUD_AGENT_TOKEN_PROVIDER } from './portal-oauth'
 
 export const GATEWAY_CONNECTIONS_FILE = 'gateway-connections.json'
 export const GATEWAY_CONNECTION_TOKENS_FILE = 'gateway-connection-tokens.json'

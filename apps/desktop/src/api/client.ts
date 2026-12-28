@@ -1700,17 +1700,13 @@ export function hermesApiFresh<T>(request: HermesApiRequest): Promise<T> {
 //     remote/cloud/ssh gateway: the v1 fallback route treats a remote registry
 //     primary as global-remote, so the explicit pin is the ONLY way back to
 //     this machine (see apiRequestRegistryConnectionId in Electron main).
-//   `authHost` pins `local`/`default` to THIS machine's own default profile even under a remote
-//   override for `default`: the Nous auth host that mints Hermes Cloud passes, so the Cloud sign-in
-//   lands on the same login the mint reads (Electron main's nousAuthHostRequest).
 export type ProfileScope =
   | undefined
   | null
   | string
-  | { authHost?: true; connectionId?: null | string; pinnedRoute?: true; profile?: null | string }
+  | { connectionId?: null | string; pinnedRoute?: true; profile?: null | string }
 
 export function capabilityScoped(scope?: ProfileScope): {
-  authHost?: true
   connectionId?: string
   priority?: 'foreground'
   profile?: string
@@ -1720,7 +1716,6 @@ export function capabilityScoped(scope?: ProfileScope): {
     const connectionId = (scope.connectionId ?? '').trim()
 
     return {
-      ...(scope.authHost ? { authHost: true as const } : {}),
       ...(profile ? { profile } : {}),
       ...(connectionId ? { connectionId } : {}),
       priority: 'foreground'
@@ -1741,10 +1736,7 @@ export function profileScopeKey(scope?: ProfileScope): string {
     const profile = (scope.profile ?? '').trim() || 'default'
     const connectionId = (scope.connectionId ?? '').trim()
 
-    const key = connectionId ? `${connectionId}::${profile}` : profile
-
-    // Not the same backend as the ordinary pin under a remote override for `default`.
-    return scope.authHost ? `${key}::auth-host` : key
+    return connectionId ? `${connectionId}::${profile}` : profile
   }
 
   return (scope ?? '').trim() || 'default'

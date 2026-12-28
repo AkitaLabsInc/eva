@@ -72,7 +72,7 @@ def test_saves_keep_electrons_rules(home):
         store.save_connection({"kind": "remote", "label": "HOMELAB", "url": "http://b:1", "token": "t"})
     assert dup.value.label == "Homelab"
     with pytest.raises(store.DuplicateConnection):
-        store.save_connection({"kind": "cloud", "label": "Other", "url": "HTTP://a:1/"})
+        store.save_connection({"kind": "remote", "label": "Other", "url": "HTTP://a:1/", "token": "t"})
     with pytest.raises(store.ConnectionStoreError, match="session token is required"):
         store.save_connection({"kind": "remote", "label": "Tokenless", "url": "http://c:1"})
 
@@ -120,6 +120,11 @@ def test_switching_cloud_to_remote_drops_portal_agent_id_from_return_and_disk(ho
              "authMode": "oauth", "portalAgentId": "agent-atlas"},
         ],
     }))
+    visible = store.read_registry()
+    assert visible["primary"] == visible["lastUsed"] == "local"
+    assert store.find_connection("atlas") is None
+    with pytest.raises(store.ConnectionStoreError, match="SSH"):
+        store.save_connection({"kind": "cloud", "label": "Hosted", "url": "https://new.example"})
     public, registry = store.save_connection({
         "kind": "remote", "id": "atlas", "label": "New", "url": "https://atlas.example", "token": "tok",
     })

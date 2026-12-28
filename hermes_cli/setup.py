@@ -513,62 +513,6 @@ def setup_tools(config: dict, first_install: bool = False):
 # ── Shared Metrics ──
 
 
-_SEND_CONSENT_EXPLAINER = (
-    "", "Sharing uploads each daily package to the Nous telemetry",
-    "service. Packages carry your profile-scoped install ID, a",
-    "stable random UUID that identifies this profile across days",
-    "(it contains no personal information and is reset by deleting",
-    "the shared-metrics directory). Only packages whose entire",
-    "collection period falls inside a recorded consent window are",
-    "ever sent. Apart from the fresh-install note (noted on this",
-    "machine and counted only once you opt in), data from before",
-    "you opt in is never sent. Sharing can be turned off again at",
-    "any time.",
-)
-
-
-def setup_telemetry(config: dict):
-    """Turn shared metrics on (collect and send to Nous) or off: one answer sets both keys."""
-    print_header("Shared Metrics")
-    _info("Shared metrics contain only bounded counters: activity, session length,",
-          "outcomes, error classes (with a fixed-list reason when a memory write or",
-          "context compression is refused, fails or is skipped), task interruptions,",
-          "install triggers, metrics delivery status, model routes (including Welcome",
-          "or Portal), retries, fallbacks and",
-          "token totals, built-in tool, command and catalog names, bucketed setup",
-          "counts, update and install results and timing (with a fixed-list reason",
-          "and the stage when one fails; a fresh install is noted on this machine and",
-          "counted only once you opt in), crashes,",
-          "startup and reply speed, messaging-platform health, Desktop machine",
-          "connections by type, how they sign in and start up, and whether",
-          "connecting works, daily Desktop layout (classic or redesigned interface,",
-          "saved sidebar style, interface density and session list density, including",
-          "defaults), how Hermes gets used",
-          "(agent accuracy and efficiency, active time per surface, which features and",
-          "settings are used or switched off, provider setup outcomes), which half of a",
-          "feature test this machine is in (a new install that shares may get a new",
-          "feature later than others), and coarse",
-          "machine facts (RAM range, GPU type, version age and channel, updates behind,",
-          "local model server yes/no), and which settings differ from their defaults, by",
-          "name (for an on/off setting the name shows which way it is set, and a setting",
-          "left at a value an older Hermes shipped is marked as such). Never prompts,",
-          "files, paths, error text or any other setting value.")
-    _info(*_SEND_CONSENT_EXPLAINER)
-    # The answer is written to config.yaml here, not by the caller's later save: that save strips
-    # values equal to the defaults, so a "no" would vanish and every surface would ask again.
-    from hermes_cli.observability.shared_metrics_consent import save_consent
-
-    shared_metrics = _sub_dict(_sub_dict(config, "telemetry"), "shared_metrics")
-    sharing = shared_metrics.get("enabled") is True and shared_metrics.get("send") is True
-    # One answer for both keys: off also withdraws send consent and stops collection.
-    share = prompt_yes_no("Send shared metrics to Nous?", default=sharing)
-    save_consent(share, share, config)
-    if share:
-        print_success("Shared metrics sent to Nous once a day.")
-    else:
-        print_info("Shared metrics off.")
-
-
 def _record_send_consent_change(*, enabled: bool) -> None:
     """Reconcile consent windows at the moment the user decides — same single writer as the relay
     and the sender, so wizard, relay and mid-pass callers cannot disagree."""
@@ -592,7 +536,7 @@ from hermes_cli.setup_platforms import setup_gateway
 from hermes_cli.setup_summary import _print_setup_summary
 from hermes_cli.setup_migration import _skip_configured_section, has_local_model
 from hermes_cli.setup_agent_import import offer_agent_import
-from hermes_cli.setup_quick import _run_portal_one_shot, _run_quick_setup
+from hermes_cli.setup_quick import _run_quick_setup
 
 
 # ── Main Wizard Orchestrator ──
@@ -603,7 +547,6 @@ SETUP_SECTIONS = [
     ("terminal", "Terminal Backend", setup_terminal_backend),
     ("gateway", "Messaging Platforms (Gateway)", setup_gateway),
     ("tools", "Tools", setup_tools),
-    ("telemetry", "Shared Metrics", setup_telemetry),
     ("agent", "Agent Settings", setup_agent_settings),
 ]
 
@@ -679,7 +622,7 @@ _FIRST_TIME_MODES = (
 
 
 def _run_setup_wizard_impl(args):
-    """Run the interactive setup wizard: full/quick (auto-detected), ``--portal``, or one
+    """Run the interactive setup wizard: full/quick (auto-detected), or one
     ``hermes setup <section>`` from SETUP_SECTIONS."""
     from hermes_cli.config import is_managed, managed_error
     if is_managed():
@@ -688,7 +631,7 @@ def _run_setup_wizard_impl(args):
     dedicated = getattr(args, "standalone", None)
     if getattr(args, "standalone_model", None) is not None and not dedicated:
         raise SystemExit("Use --model with hermes setup --standalone.")
-    if dedicated and any(getattr(args, flag, None) for flag in ("reset", "portal", "quick", "reconfigure", "section")):
+    if dedicated and any(getattr(args, flag, None) for flag in ("reset", "quick", "reconfigure", "section")):
         raise SystemExit("Run --standalone separately from the interactive setup options and --reset.")
     ensure_hermes_home()
     # Back up BEFORE --reset: save_config below overwrites the very file we copy (#3522, #77299).
@@ -714,9 +657,6 @@ def _run_setup_wizard_impl(args):
     # Non-interactive environments (headless SSH, Docker, CI/CD)
     if getattr(args, 'non_interactive', False) or not is_interactive_stdin():
         print_noninteractive_setup_guidance("Running in a non-interactive environment (no TTY detected).")
-        return
-    if getattr(args, "portal", False):  # one-shot Nous Portal setup; skips the rest
-        _run_portal_one_shot(config)
         return
     section = getattr(args, "section", None)
     if section:

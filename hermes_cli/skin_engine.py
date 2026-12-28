@@ -62,34 +62,30 @@ _HERMES_BRANDING: dict[str, str] = _branding(
 
 _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
     "default": {
-        "name": "default", "description": "Classic Hermes — gold and kawaii",
-        # Dark-authored; values match the TUI's DARK_THEME so both render the same gold.
+        "name": "default", "description": "Platinum — silver and baby blue",
+        # Dark-authored; values match the TUI's DARK_THEME for consistent local and remote sessions.
         "colors": {
-            "banner_border": "#CD7F32", "banner_title": "#FFD700", "banner_accent": "#FFBF00",
-            "banner_dim": "#B8860B", "banner_text": "#FFF8DC", "ui_accent": "#FFBF00",
-            "ui_label": "#DAA520", "ui_ok": "#4caf50", "ui_error": "#ef5350", "ui_warn": "#ffa726",
-            "prompt": "#FFF8DC", "input_rule": "#CD7F32", "response_border": "#FFD700",
-            "status_bar_bg": "#1a1a2e", "status_bar_text": "#C0C0C0",
-            "status_bar_strong": "#FFD700", "status_bar_dim": "#8A7A4A",
-            "status_bar_good": "#8FBC8F", "status_bar_warn": "#FFD700", "status_bar_bad": "#FF8C00",
-            "status_bar_critical": "#FF6B6B", "session_label": "#DAA520",
-            "session_border": "#8B8682", "completion_menu_bg": "#1a1a2e",
-            "completion_menu_current_bg": "#333355", "selection_bg": "#3a3a55",
-            "shell_dollar": "#4dabf7", "voice_status_bg": "#1a1a2e"},
-        # Light overlay (merged onto `colors`). Goldenrod ladder: on white the vivid
-        # #FFD700/#FFBF00 read as glare and WCAG-darkened mustard (#867000) as mud; the
-        # statusbar's goldenrod family (#B8860B/#DAA520) keeps the hue, tames saturation.
-        # Hierarchy on white: ink body 8.9:1 > fade 5.2 > label 3.7 > muted 3.3 > title 2.7 >
-        # headers 2.4. Fills (*_bg) flip the dark navy surfaces to light polarity.
+            "banner_border": "#76889D", "banner_title": "#92CFFF", "banner_accent": "#BDE2FF",
+            "banner_dim": "#9CAEC3", "banner_text": "#EDF1F6", "ui_accent": "#BDE2FF",
+            "ui_label": "#B6C4D4", "ui_ok": "#80d8c4", "ui_error": "#ff8298", "ui_warn": "#f3ca89",
+            "prompt": "#EDF1F6", "input_rule": "#76889D", "response_border": "#92CFFF",
+            "status_bar_bg": "#131920", "status_bar_text": "#D7DEE7",
+            "status_bar_strong": "#92CFFF", "status_bar_dim": "#9CAEC3",
+            "status_bar_good": "#80D8C4", "status_bar_warn": "#92CFFF", "status_bar_bad": "#FF9F85",
+            "status_bar_critical": "#FF8298", "session_label": "#B6C4D4",
+            "session_border": "#8292A6", "completion_menu_bg": "#131920",
+            "completion_menu_current_bg": "#254662", "selection_bg": "#264460",
+            "shell_dollar": "#92CFFF", "voice_status_bg": "#131920"},
         "light_colors": {
-            "banner_title": "#C8961E", "banner_accent": "#D89B04", "banner_dim": "#B8860B",
-            "banner_text": "#5C4718", "ui_accent": "#D89B04", "ui_label": "#A97E10",
-            "ui_ok": "#2E7D32", "ui_error": "#C62828", "ui_warn": "#D97706", "prompt": "#5C4718",
-            "response_border": "#C8961E", "session_label": "#A97E10", "status_bar_text": "#6F6F6F",
-            "status_bar_strong": "#C8961E", "status_bar_dim": "#9A8A5A",
-            "status_bar_good": "#2E7D32", "status_bar_warn": "#C8961E", "status_bar_bad": "#C2410C",
+            "banner_border": "#506F88", "input_rule": "#506F88", "session_border": "#506F88",
+            "banner_title": "#125987", "banner_accent": "#146394", "banner_dim": "#516174",
+            "banner_text": "#182838", "ui_accent": "#146394", "ui_label": "#38566D",
+            "ui_ok": "#2E7D32", "ui_error": "#C62828", "ui_warn": "#D97706", "prompt": "#182838",
+            "response_border": "#125987", "session_label": "#38566D", "status_bar_text": "#6F6F6F",
+            "status_bar_strong": "#125987", "status_bar_dim": "#546779",
+            "status_bar_good": "#2E7D32", "status_bar_warn": "#125987", "status_bar_bad": "#C2410C",
             "status_bar_critical": "#B91C1C", "shell_dollar": "#1E6FC0",
-            "completion_menu_bg": "#F5F5F5", "completion_menu_current_bg": "#E0D1BF",
+            "completion_menu_bg": "#F5F5F5", "completion_menu_current_bg": "#D2E7F9",
             "selection_bg": "#D4E4F7", "status_bar_bg": "#F5F5F5", "voice_status_bg": "#F5F5F5"},
         "spinner": {},  # empty = hardcoded defaults in display.py
         "branding": _HERMES_BRANDING,
