@@ -1,0 +1,4 @@
+name: project-memory
+version: "1.0.0"
+description: "Per-project memory: notes scoped to the repository or directory a session works in ($HERMES_HOME/memories/projects/<slug>/MEMORY.md). Injected into the session prompt for the current project and maintained with the project_memory tool, /project-memory, and eva project-memory."
+author: "Eva"

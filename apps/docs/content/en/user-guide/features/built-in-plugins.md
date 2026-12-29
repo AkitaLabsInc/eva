@@ -59,6 +59,7 @@ The repo ships these bundled plugins under `plugins/`. All are opt-in — enable
 |---|---|---|
 | `disk-cleanup` | hooks + slash command | Auto-track ephemeral files and clean them on session end |
 | `feedback` | slash command + CLI | Record whether an answer helped (`/feedback up` / `down [why]`) and review the tallies and notes so scheduled reviews read the user's own words |
+| `project-memory` | tool + prompt section + slash command + CLI | Remember notes for the project a session works in — its git repository or working directory — instead of one global memory budget |
 | `security-guidance` | hooks | Pattern-match dangerous code on `write_file`/`patch` and append a security warning (or block) — 25 rules (Apache-2.0 fork of Anthropic's `claude-plugins-official` patterns) |
 | `image_gen/openai` | image backend | OpenAI GPT Image 2 and 2.5 Flare/Sunburst generation and editing (API key) |
 | `image_gen/openai-codex` | image backend | OpenAI image generation via Codex OAuth |
@@ -164,6 +165,76 @@ eva feedback summary --days 30
 **Enabling:** `eva plugins enable feedback`.
 
 **Disabling again:** `eva plugins disable feedback`.
+
+### project-memory
+
+Keeps work context with the project it belongs to. Identity facts stay in the global `MEMORY.md`;
+conventions, decisions, gotchas and environment quirks for a repository live in that project's own
+file, so nothing competes for the single global memory budget.
+
+The project is derived from the session's working directory: its git root when the directory is
+inside a repository, otherwise the directory itself. Two projects with the same folder name get a
+short hash suffix so their notes never mix.
+
+**Prompt section** — the current project's notes are frozen into every new session prompt
+(`after_memory`), rendered like the core memory block:
+
+```
+══════════════════════════════════════════════
+PROJECT MEMORY (hermes-agent — /home/me/code/hermes-agent) [14% — 280/2000 chars]
+══════════════════════════════════════════════
+tests run with scripts/run_tests.sh
+```
+
+**Tool** — `project_memory`, so the agent can maintain the notes itself:
+
+```
+project_memory(action=add|replace|remove|read, content=..., old_text=..., project=...)
+```
+
+`project` defaults to the current session's project; pass a slug, name, or path to reach another.
+`replace` and `remove` match on unique wording inside an existing entry. Writes are scanned with the
+strict threat patterns (a note that looks like prompt injection or exfiltration is refused), and
+content containing the `§` entry delimiter is rejected.
+
+**Slash command** — `/project-memory`, available in CLI and gateway sessions:
+
+```
+/project-memory              # show this project's notes
+/project-memory list         # every project with notes
+/project-memory show [proj]  # notes for a project (slug, name, or path)
+/project-memory add <text>   # add a note to this project
+/project-memory remove <text># remove the entry containing <text>
+/project-memory path [proj]  # print the project's MEMORY.md path
+```
+
+**CLI** — the headless form:
+
+```bash
+eva project-memory list
+eva project-memory show /path/to/project
+eva project-memory add -p /path/to/project the note text
+eva project-memory remove -p /path/to/project the note text
+eva project-memory path
+```
+
+**State** — `$HERMES_HOME/memories/projects/<slug>/MEMORY.md`, next to a `project.json` that records
+the slug, name and absolute root the slug belongs to.
+
+**Budget** — 2000 characters per project by default (separate from the global memory budget). Raise
+or lower it in `config.yaml`:
+
+```yaml
+plugins:
+  entries:
+    project-memory:
+      settings:
+        char_limit: 3000
+```
+
+**Enabling:** `eva plugins enable project-memory`.
+
+**Disabling again:** `eva plugins disable project-memory` — stored notes stay on disk.
 
 ### Langfuse (moved to the plugin catalog)
 

@@ -289,6 +289,12 @@
       ]
     },
     {
+      "source": "plugins/index.md § Scan remembered text for prompt-injection threats",
+      "entries": [
+        "approval.threat_patterns:scan_for_threats"
+      ]
+    },
+    {
       "source": "plugins/index.md § Read a Retry-After header the way Hermes does",
       "entries": [
         "agent.retry_utils:parse_retry_after_seconds"

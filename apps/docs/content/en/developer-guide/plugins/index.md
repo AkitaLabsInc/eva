@@ -1522,6 +1522,24 @@ left, and assignments like `API_KEY=…` are masked. Patterns registered with
 `ctx.register_redaction_patterns()` apply too. Without `force`, a user who set
 `security.redact_secrets: false` gets the text back unchanged.
 
+### Scan remembered text for prompt-injection threats
+
+Text a plugin keeps and later inlines into the prompt or a tool result is a prompt-injection path.
+`approval.threat_patterns.scan_for_threats(text, scope=...)` returns the matched pattern IDs (`[]`
+when clean), including `invisible_unicode_U+XXXX` for codepoints hidden in the text. `scope="context"`
+(the default) adds promptware, C2 and role-hijack patterns for context files, memory and tool
+results; `scope="strict"` adds aggressive checks for memory writes, where refusing the write is an
+option. This is the library Eva's own memory, context-file and tool-result gates use, so a plugin
+that stores or reloads text can refuse the same payloads instead of keeping its own pattern list.
+
+```python
+from approval.threat_patterns import scan_for_threats
+
+def accept_note(text):
+    findings = scan_for_threats(text, scope="strict")
+    return None if not findings else f"refused: {findings[0]}"
+```
+
 ### Bundle skills
 
 Plugins can ship skill files that the agent loads via `skill_view("plugin:skill")`. Register them in your `__init__.py`:
