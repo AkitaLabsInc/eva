@@ -340,6 +340,19 @@ def _rewrite_skill_name(skill_md: Path, new_name: str) -> None:
     raise OSError(f"no name field in {skill_md}")
 
 
+def _renamed_usage_keys(usage: dict, old_name: str, new_name: str) -> dict[str, str]:
+    """Old -> new usage-record key for the retired skill. Records are keyed by load name
+    (``category/name``) or by the bare name, so both forms have to move."""
+    moves: dict[str, str] = {}
+    suffix = f"/{old_name}"
+    for key in usage:
+        if key == old_name:
+            moves[key] = new_name
+        elif key.endswith(suffix):
+            moves[key] = f"{key[: -len(old_name)]}{new_name}"
+    return moves
+
+
 def _rename_usage_record(old_name: str, new_name: str) -> None:
     """Carry .usage.json telemetry across a renamed bundled skill (best-effort; the usage file is
     resolved from this module's skills dir so a patched profile is honored)."""
@@ -349,9 +362,13 @@ def _rename_usage_record(old_name: str, new_name: str) -> None:
     try:
         with skill_file_lock(usage_file.with_suffix(".json.lock")):
             usage = json.loads(usage_file.read_text(encoding="utf-8-sig"))
-            if not isinstance(usage, dict) or old_name not in usage or new_name in usage:
+            if not isinstance(usage, dict):
                 return
-            usage[new_name] = usage.pop(old_name)
+            moves = {k: v for k, v in _renamed_usage_keys(usage, old_name, new_name).items() if v not in usage}
+            if not moves:
+                return
+            for key, new_key in moves.items():
+                usage[new_key] = usage.pop(key)
             atomic_write_text(usage_file, json.dumps(usage, indent=2, sort_keys=True, ensure_ascii=False),
                               tmp_prefix=".usage_", create_mode=0o600)
     except (OSError, ValueError):

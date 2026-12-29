@@ -423,7 +423,8 @@ class TestRenamedBundledSkillIdentity:
         manifest_file.write_text(f"hermes-agent:{origin_hash}\n")
         (skills_dir / ".bundled_references.json").write_text(json.dumps(
             {"hermes-agent": {"hash": origin_hash, "paths": ["references/cli.md"]}}))
-        (skills_dir / ".usage.json").write_text(json.dumps({"hermes-agent": {"uses": 3}}))
+        (skills_dir / ".usage.json").write_text(json.dumps(
+            {"cat/hermes-agent": {"uses": 3}, "hermes-agent": {"uses": 1}}))
         self._skill(bundled, "cat/eva", "eva", body="# Updated upstream\n", refs=("cli.md",))
 
         with self._patches(bundled, skills_dir, manifest_file):
@@ -440,7 +441,9 @@ class TestRenamedBundledSkillIdentity:
         assert set(manifest) == {"eva"}
         assert manifest["eva"] == dir_hash(bundled / "cat" / "eva")
         assert set(inventory) == {"eva"}
-        assert set(usage) == {"eva"} and usage["eva"]["uses"] == 3
+        # Usage records are keyed by load name (`category/name`) as well as the bare name.
+        assert set(usage) == {"cat/eva", "eva"}
+        assert usage["cat/eva"]["uses"] == 3 and usage["eva"]["uses"] == 1
 
     def test_local_reference_addition_survives_migration(self, tmp_path):
         bundled = tmp_path / "bundled"
