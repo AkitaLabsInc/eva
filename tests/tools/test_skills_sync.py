@@ -445,6 +445,23 @@ class TestRenamedBundledSkillIdentity:
         assert set(usage) == {"cat/eva", "eva"}
         assert usage["cat/eva"]["uses"] == 3 and usage["eva"]["uses"] == 1
 
+    def test_stale_usage_record_is_repaired_on_a_later_sync(self, tmp_path):
+        """An install that already moved to the new skill id keeps a usage record keyed by the
+        retired load name; the next sync must carry it over instead of leaving a dead entry."""
+        bundled = tmp_path / "bundled"
+        skills_dir = tmp_path / "user_skills"
+        manifest_file = skills_dir / ".bundled_manifest"
+        installed = self._skill(skills_dir, "cat/eva", "eva")
+        manifest_file.write_text(f"eva:{dir_hash(installed)}\n")
+        (skills_dir / ".usage.json").write_text(json.dumps({"cat/hermes-agent": {"use_count": 4}}))
+        self._skill(bundled, "cat/eva", "eva")
+
+        with self._patches(bundled, skills_dir, manifest_file):
+            sync_skills(quiet=True)
+
+        usage = json.loads((skills_dir / ".usage.json").read_text())
+        assert usage == {"cat/eva": {"use_count": 4}}
+
     def test_local_reference_addition_survives_migration(self, tmp_path):
         bundled = tmp_path / "bundled"
         skills_dir = tmp_path / "user_skills"

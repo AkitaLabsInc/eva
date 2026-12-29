@@ -379,16 +379,15 @@ def _migrate_renamed_skill(
     st: "_SyncState", old_name: str, new_name: str, dest: Path, skill_src: Path
 ) -> None:
     """Carry an install of a bundled skill renamed upstream (``old_name`` -> ``new_name``) to its
-    new identity: move the copy to the new canonical path, carry the manifest key, reference
-    inventory and usage record across, and keep the origin hash so the normal update pass either
-    refreshes a pristine copy (to the new bundled content and name) or protects a modified one."""
+    new identity: move the copy to the new canonical path, carry the manifest key and reference
+    inventory across, and keep the origin hash so the normal update pass either refreshes a
+    pristine copy (to the new bundled content and name) or protects a modified one."""
     origin_hash = st.manifest.get(old_name)
     if origin_hash is None:
         return
     inventory = st.reference_inventory.pop(old_name, None)
     if inventory is not None:
         st.reference_inventory.setdefault(new_name, inventory)
-    _rename_usage_record(old_name, new_name)
     for candidate in _active_skill_index(st).get(old_name, []):
         if candidate == dest or not candidate.is_dir():
             continue
@@ -636,6 +635,8 @@ def sync_skills(quiet: bool = False) -> dict:
     bundled_by_name = {name: src for name, src in bundled_skills}
     for old_name, new_name in RENAMED_BUNDLED_SKILLS.items():
         if (src := bundled_by_name.get(new_name)) is not None:
+            # Unconditional: repairs installs whose skill copy migrated before this ran.
+            _rename_usage_record(old_name, new_name)
             _migrate_renamed_skill(
                 st, old_name, new_name, _compute_relative_dest(src, bundled_dir), src)
 
