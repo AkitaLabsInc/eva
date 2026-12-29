@@ -220,7 +220,7 @@ def service_enabled(backend: str | None, *, system: bool | None = None) -> bool:
     if backend == "launchd":
         return _launchd_login_enabled(gw)
     if backend == "rcd":
-        return rcd.service().enabled()
+        return rcd.installed_service().enabled()
     if backend == "windows":
         return bool(gw._gw_windows().is_installed())
     return False

@@ -340,6 +340,17 @@ def step_rebuild_plugin_dependencies() -> dict:
     return plugin_deps_rebuild.step()
 
 
+def step_migrate_rc_d_service() -> dict:
+    """Carry a pre-rebrand ``hermes_gateway_*`` BSD rc.d service to the Eva service name."""
+    from hermes_platform.host.facts import is_bsd
+
+    if not is_bsd():
+        return {"ok": True, "renamed": False}
+    from hermes_cli import rcd
+
+    return rcd.migrate_legacy_service()
+
+
 # ---------------------------------------------------------------------------
 # step registries — boot_bootstrap gates each list with the matching record
 # ---------------------------------------------------------------------------
@@ -353,6 +364,7 @@ HOME_STEPS: tuple = (
     ("expose_cli", expose_cli),
     ("install_default_plugins", step_install_default_plugins),
     ("rebuild_plugin_dependencies", step_rebuild_plugin_dependencies),
+    ("migrate_rc_d_service", step_migrate_rc_d_service),
 )
 
 # Startup skill syncing belongs to each entry point. Boot bootstrap must

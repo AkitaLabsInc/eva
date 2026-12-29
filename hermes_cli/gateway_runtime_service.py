@@ -326,9 +326,9 @@ def _no_supervisor(home: Path, deadline: float) -> None:
 
 
 def _rcd(home: Path, deadline: float) -> ExistingService | None:
-    from hermes_cli.rcd import ServiceError, service
+    from hermes_cli.rcd import ServiceError, installed_service
 
-    unit = service(home)
+    unit = installed_service(home)
     try:
         if not unit.installed():
             return None

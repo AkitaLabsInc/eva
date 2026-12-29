@@ -1436,7 +1436,7 @@ def get_gateway_runtime_snapshot(system: bool = False) -> GatewayRuntimeSnapshot
     gateway_pids = tuple(find_gateway_pids())
     if is_termux():
         return GatewayRuntimeSnapshot(manager="Termux / manual process", gateway_pids=gateway_pids)
-    if is_bsd() and (service := rcd.service()).installed():
+    if is_bsd() and (service := rcd.installed_service()).installed():
         return GatewayRuntimeSnapshot("rc.d", True, service.running(), gateway_pids, "system")
 
     from hermes_constants import is_container
@@ -4592,7 +4592,7 @@ def _is_service_installed() -> bool:
 def _is_service_running() -> bool:
     """Check if the gateway service is currently running."""
     if is_bsd():
-        return rcd.service().running()
+        return rcd.installed_service().running()
     if supports_systemd_services():
         return _systemd_unit_is_active(False) or _systemd_unit_is_active(True)
     if is_macos() and get_launchd_plist_path().exists():
@@ -4626,7 +4626,7 @@ def _service_backend(*, windows: bool = True) -> str | None:
 def _service_call(backend: str, verb: str, system: bool | None = False) -> None:
     """Only systemd takes a scope. ``system=None`` omits it for wizard restarts."""
     if backend == "rcd":
-        return rcd.service().action(verb)
+        return rcd.installed_service().action(verb)
     if backend == "windows":
         return getattr(_gw_windows(), verb)()
     if backend == "launchd":
@@ -4775,7 +4775,7 @@ def _block_until_terminated() -> None:
 
 
 def _installed_service_kind_for(windows) -> str | None:
-    if is_bsd() and rcd.service().installed():
+    if is_bsd() and rcd.installed_service().installed():
         return "rcd"
     if _systemd_unit_installed():
         return "systemd"
@@ -5395,7 +5395,7 @@ def _cmd_status(args):
         elif kind == "launchd":
             launchd_status(deep)
         elif kind == "rcd":
-            rcd.service().action("status")
+            rcd.installed_service().action("status")
             _print_runtime_health()
         else:
             _gw_windows().status(deep=deep)

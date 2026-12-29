@@ -17,6 +17,9 @@ from hermes_platform.resolver.bsd import service_daemon, service_directory, serv
 INSTALL_HINT = ("For rc.d startup, have an administrator run eva gateway install "
                 "--run-as-user USER with this profile's HERMES_HOME.")
 
+_SERVICE_PREFIX = "eva_gateway_"
+_LEGACY_SERVICE_PREFIX = "hermes_gateway_"
+
 
 class ServiceError(RuntimeError):
     """A service operation that cannot safely proceed."""
@@ -155,9 +158,9 @@ export PATH={service_path()}
 name={self.name}
 rcvar={self.name}_enable
 pidfile={shlex.quote(pidfile)}
-start_cmd=hermes_start
+start_cmd=eva_start
 
-hermes_start() {{
+eva_start() {{
     if [ -n "$rc_pid" ]; then
         echo "$name is already running"
         return 0
@@ -176,6 +179,7 @@ run_rc_command "$1"
         import pwd
 
         _require_admin()
+        migrate_legacy_service(self.home)
         launcher = root / ".hermes/bin/hermes"
         if not os.access(launcher, os.X_OK):
             raise ServiceError(f"Complete the Eva source installation first. Missing launcher at {launcher}")
@@ -244,11 +248,80 @@ def service(home: Path | None = None) -> Service:
     # The caller and service account can have different default homes. Bind
     # both invocations to the same absolute profile, including custom roots.
     home = (home or get_hermes_home()).resolve()
-    name = "hermes_gateway_" + hashlib.sha256(os.fsencode(home)).hexdigest()[:16]
+    name = _service_name(home)
     return Service(home, service_directory() / name, Path("/etc/rc.conf.d") / name)
 
 
+def _service_name(home: Path, prefix: str = _SERVICE_PREFIX) -> str:
+    return prefix + hashlib.sha256(os.fsencode(home)).hexdigest()[:16]
+
+
+def _legacy_service(current: Service) -> Service:
+    name = _service_name(current.home, _LEGACY_SERVICE_PREFIX)
+    return Service(current.home, current.script.with_name(name), current.config.with_name(name),
+                   run_dir=current.run_dir)
+
+
+def installed_service(home: Path | None = None) -> Service:
+    """The service to operate on: the Eva one, or a pre-rebrand install awaiting migration."""
+    current = service(home)
+    if current.installed():
+        return current
+    legacy = _legacy_service(current)
+    return legacy if legacy.installed() else current
+
+
+def _rename_rc_conf(path: Path, old: str, new: str) -> None:
+    """Carry an ``<old>_enable=`` line in /etc/rc.conf over to the renamed service."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return
+    if f"{old}_enable" in text:
+        path.write_text(text.replace(f"{old}_enable", f"{new}_enable"), encoding="utf-8")
+
+
+def _migrate_service(legacy: Service, current: Service) -> dict:
+    """Move ``legacy``'s rc.d script, enable file and pid file onto ``current``'s name."""
+    body = _read(legacy.script)
+    if body is None:
+        return {"ok": True, "renamed": False}
+    enabled, was_running = legacy.enabled(), legacy.running()
+    if was_running:
+        legacy.action("stop")
+    new_body = (body.partition("\n")[2].partition("\n")[2]
+                .replace(legacy.name, current.name).replace("hermes_start", "eva_start"))
+    _publish(current.script, new_body, 0o755)
+    legacy.script.unlink()
+    if legacy.config.exists() and _read(legacy.config) is not None:
+        legacy.config.unlink()
+    _rename_rc_conf(Path("/etc/rc.conf"), legacy.name, current.name)
+    if enabled:
+        current.set_enabled(True)
+    legacy.pidfile.unlink(missing_ok=True)
+    if was_running:
+        current.action("start")
+    return {"ok": True, "renamed": True}
+
+
+def migrate_legacy_service(home: Path | None = None) -> dict:
+    """Rename a pre-rebrand ``hermes_gateway_<digest>`` rc.d service to ``eva_gateway_<digest>``.
+
+    The name is user-visible in ``eva gateway status``, ``/etc/rc.d`` and ``rc.conf.d``,
+    so an existing install is carried over instead of keeping the retired name. Writes to
+    the system service directories, so an unprivileged caller is a no-op.
+    """
+    home = (home or get_hermes_home()).resolve()
+    current = service(home)
+    legacy = _legacy_service(current)
+    if current.script.exists() or not legacy.script.exists():
+        return {"ok": True, "renamed": False}
+    if not is_root():
+        return {"ok": True, "renamed": False, "deferred": "requires an administrator"}
+    return _migrate_service(legacy, current)
+
+
 def disable_boot_start() -> None:
-    unit = service()
+    unit = installed_service()
     if unit.installed():
         unit.set_enabled(False)
