@@ -46,6 +46,15 @@ Per-invocation bypass without changing config:
 
 Note: YOLO / `approvals.mode: off` does NOT turn off secret redaction. They are independent.
 
+- `approvals.mode` is read live at decision time (the config cache is keyed by file stat), so
+  `eva config set approvals.mode off` takes effect in the running gateway with no restart.
+- In-session `/yolo` (and TUI Shift+Tab) is a **different, per-session** flag persisted as
+  `model_config.yolo_mode`, and only the surface can toggle it (TUI `/yolo` / Shift+Tab → gateway
+  RPC `config.set key=yolo`). An agent turn cannot flip that flag from a terminal call: if the
+  user types `.yolo` (a dot, so it arrives as chat text) or asks for YOLO mid-session, tell them
+  the toggle is theirs to press and offer the persistent `eva config set approvals.mode off`
+  instead — then verify with `eva config get approvals.mode`.
+
 ### "Reset permissions" / "make Eva ask again"
 
 The user usually means: wipe the accumulated "Always allow" state — NOT yolo

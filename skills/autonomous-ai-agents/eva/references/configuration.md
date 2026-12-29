@@ -21,6 +21,8 @@ Full reference: https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/doc
 | `delegation` | `model`, `provider`, `max_concurrent_children`, `max_iterations` (50), `max_spawn_depth` |
 | `checkpoints` | `enabled`, `max_snapshots` (50) |
 | `curator` | `enabled`, `consolidate` (false, opt-in aux-model consolidation), `interval_hours`, `stale_after_days` |
+| `updates` | `check` (true; `false` turns the periodic self-update check off), `check_interval_hours` (24; `0` disables), `auto_apply` (true), `pre_update_backup` (quick/full/off), `backup_keep` (5) |
+| `plugins` | `auto_update_check_hours` (24; `0` disables plugin update checks), `auto_apply` (true; `eva plugins auto-update off` opts out) |
 
 `eva config check` reports sections missing from an older config.
 

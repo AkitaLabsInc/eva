@@ -5,6 +5,14 @@ consumer (autocomplete, `/help`, Telegram menu, Slack mapping) derives from
 it. New commands land often; `/help` in-session is always authoritative.
 (CLI) = interactive CLI/TUI only. (GW) = gateway platforms only.
 
+**A command fires only when `/` is its first character.** A typo like `.yolo` is ordinary chat
+text delivered to the model — the session flag is not toggled, and the agent cannot flip the
+in-memory per-session toggle from a tool call (it lives in the gateway process; the TUI sends
+`config.set key=yolo session_id` over RPC). `/yolo` (or Shift+Tab in the TUI) is per-session and
+persists on the session row; the persistent global equivalent is
+`eva config set approvals.mode off` (values `off|smart|manual`, and the config cache is
+stat-keyed so the running gateway picks it up live).
+
 ### Session
 ```
 /new (/reset) [name]     Fresh session

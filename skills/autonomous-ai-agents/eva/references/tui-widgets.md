@@ -125,13 +125,36 @@ Contract essentials:
   parameter; `h(...)` builds elements.
 - Don't ship a modal without a close path (`Esc`/`q` returning `null`).
 - Ambient widgets must stay small (≤ ~6 rows) — the dock sits between the
-  transcript and the status bar.
+  transcript and the status bar. `Dialog` adds 4 rows of chrome (round border
+  2 + `paddingY` 2) and strips 6 columns (`paddingX` 2 each side + border):
+  build chart strings for `innerWidth = dialogWidth - 6`, and set the app's
+  `width` equal to the Dialog width — that is the number of columns a rail
+  reserves.
 - A thrown `register()` is logged and skipped; check
-  `~/.hermes/logs/tui_gateway_crash.log` if a widget never appears.
+  `~/.hermes/logs/tui_gateway_crash.log` if a widget never appears. The same
+  log shows a successful load as `[tui-parent] ... user widgets registered:
+  <id>` — grep it to confirm the TUI picked the file up.
+- Widgets run inside the TUI's Node process, so global `fetch` is available
+  with no import: poll a localhost HTTP endpoint from a `React.useEffect`
+  (`setTimeout` loop, `clearTimeout` on cleanup) and keep a rolling series in
+  `React.useState` — that is the whole pattern behind a data-backed card.
+- A brand-new `$HERMES_HOME/tui-widgets/` directory is fine: the TUI watches
+  the widgets dir, and when it does not exist yet watches its parent and
+  attaches on first creation — the first `.mjs` written there hot-loads with
+  no `/widgets-reload`.
 
 ## Verification
 
-Run `/widgets-reload` — the transcript line must list the file under
-`loaded:`. Then `/<id>`: an ambient widget appears docked right, above the
-status bar, while the composer keeps accepting input; `/<id>` again removes
-it.
+1. Offline sanity before relying on the TUI: `node --check <file>.mjs`, then
+   run `register` against a stub SDK so a throw is caught without the UI:
+
+   ```sh
+   node --input-type=module -e "const sdk={Box:'Box',Text:'Text',Dialog:'Dialog',React:{useState:()=>[null,()=>{}],useEffect:()=>{}},defineWidgetApp:a=>(console.log('app',a.id,a.zone,'width',a.width,'mode',a.mode),a),openWidget:a=>console.log('open',a.id),gauge:()=>'g',sparkRows:(v,w,r)=>Array.from({length:r},()=>' '.repeat(w)),h:(...a)=>a};(await import('file:///abs/path/<file>.mjs')).default(sdk)"
+   ```
+
+2. After writing the file, confirm the load: grep the parent log
+   `~/.hermes/logs/tui_gateway_crash.log` for `user widgets registered: <id>`
+   (or `/widgets-reload` and check the transcript lists the file under
+   `loaded:`).
+3. `/<id>`: an ambient widget appears docked above the status bar while the
+   composer keeps accepting input; `/<id>` again removes it.

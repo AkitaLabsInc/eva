@@ -10,6 +10,62 @@
 2. Some tools need env vars (check `.env`)
 3. `/reset` after enabling tools
 
+### A documented command reports "not an eva command"
+
+`which eva` decides what you get. Inside Eva's terminal the runtime PATH puts the install venv's
+`bin` first — its console script is an editable install pointing at the PM generation snapshot
+(`$HERMES_HOME/installs/<id>/environments/<gen>/workspace`), which can lag the git checkout. A
+login shell resolves `~/.local/bin/eva` → the checkout's launcher (`<checkout>/.hermes/bin/hermes`),
+which runs the checkout itself. The gateway also runs the checkout (`argv` is
+`<checkout>/hermes_cli/main.py`).
+
+1. Run `~/.local/bin/eva <cmd>` (the checkout launcher) before concluding the feature is absent;
+   its `eva --version` prints the checkout as the install directory and its `eva doctor` is the
+   truthful one.
+2. Diff `<gen>/workspace/hermes_cli/` against `<checkout>/hermes_cli/` (and count differing files)
+   to size the lag — commands like `host`, `diagnose`, `vpn` exist in the checkout first.
+3. `eva update` will NOT repair this when the source is already current: the dependency sync
+   stamps on the lock graph, not on source files, so it reports "already in sync" and leaves the
+   snapshot. Force a rebuild with `eva pm repair`, or reinstall; never hand-patch the snapshot.
+4. Report the gap and use the checkout launcher meanwhile.
+
+### Auto-updates never fire on their own
+
+The gateway's update awareness is gated twice: `updates.check` (default true — an
+explicit `false` in config means the gateway never checks) and the cadence
+`updates.check_interval_hours` (default 24, tracked by the `last-run` marker under
+`$HERMES_HOME/update-awareness/`). `updates.auto_apply` (default true) only matters
+once a check has run: it spawns the detached `eva update --gateway --yes` when the
+checkout is behind its own `origin`, the tree is clean and no update is in flight.
+Checks ride the gateway's 60 s housekeeping tick (`Eva self-update check`).
+
+1. `eva config get updates` — if `check: false`, nothing is ever checked. `eva config
+   set updates.check true` flips it without a restart (the config is read live each tick).
+2. Prove the loop: `$HERMES_HOME/update-awareness/status.json` holds `checked_at`,
+   `update_available`, `behind`, `current_sha`/`target_sha`, `apply`. To force a check
+   now, delete `$HERMES_HOME/update-awareness/last-run` and wait one tick (≤ 60 s) —
+   the gateway rewrites `status.json` with a fresh `checked_at`. (Calling
+   `hermes_cli.update_awareness.maybe_run_gateway_check()` in a scratch python proves
+   the check logic, not the gateway loop.)
+3. Plugin updates are a separate and separately-gated channel: `plugins.auto_update_check_hours`
+   (0 disables; default 24) and `plugins.auto_apply`.
+
+### What is actually active, and closing idle chat sessions
+
+- Active work is per turn: `$HERMES_HOME/gateway.sock`, one JSON line in, one out —
+  `{"protocol":1,"verb":"active-work","id":1}` lists running chat turns with pid/model/tool;
+  `status` and `identify` answer the same way. `runtime/active_sessions.json` holds the
+  routing leases.
+- Open chat sessions are the `state.db` `sessions` rows with `ended_at IS NULL` (also shown
+  by `eva sessions list`). A row that has no viewer and no active turn can be closed by
+  ending it with a non-empty reason through the store API, never raw SQL:
+  `hermes_state.SessionDB().end_session(session_id, 'tui_close')` (`tui_close` is the
+  TUI's own close stamp; history stays resumable). Run that script with the checkout first
+  on `sys.path` (`PYTHONPATH=<checkout> <venv>/bin/python script.py`) — the installed
+  venv's editable snapshot can lag and import the wrong `hermes_state`.
+- Never end a session that has a viewer or a live turn; the gateway reaps viewer-less
+  local sessions itself after its idle TTL.
+
 ### Model/provider issues
 1. `eva doctor` — check config and dependencies
 2. `eva auth` — re-authenticate OAuth providers (or `eva auth add <provider>`)
