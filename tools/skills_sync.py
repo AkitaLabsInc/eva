@@ -28,7 +28,7 @@ for _stream in (sys.stdout, sys.stderr):
             _reconfigure(encoding="utf-8", errors="replace")
 from hermes_constants import get_bundled_skills_dir, get_hermes_home, get_optional_skills_dir
 from agent.skill_utils import ESSENTIAL_SKILLS, is_excluded_skill_path
-from tools.skill_usage import read_skill_name
+from tools.skill_usage import read_skill_name, skill_file_lock
 from tools.skills_sync_optional import (
     _backfill_optional_provenance, _ignore_runtime_cache, _is_runtime_cache, _read_hub_install_paths,
 )
@@ -308,6 +308,105 @@ def _copy_dir(src: Path, dest: Path) -> None:
     shutil.copytree(src, dest, ignore=_ignore_runtime_cache)
 
 
+# Bundled skills renamed upstream: old name -> new name. An install that synced under the old ID
+# keeps that directory (and manifest key) forever otherwise, so the loader lists both and the
+# system prompt / background review keep reporting the retired name.
+RENAMED_BUNDLED_SKILLS = {"hermes-agent": "eva"}
+
+
+def _active_skill_index(st: "_SyncState") -> dict[str, list[Path]]:
+    """Frontmatter skill name -> skill dirs in the user's tree; built lazily (the scan is costly)."""
+    if st.active_index is None:  # by frontmatter name
+        st.active_index = {}
+        for md in _iter_active_skill_mds():
+            st.active_index.setdefault(read_skill_name(md, md.parent.name), []).append(md.parent)
+        st.hub_paths = _read_hub_install_paths()
+    return st.active_index
+
+
+def _rewrite_skill_name(skill_md: Path, new_name: str) -> None:
+    """Rewrite the frontmatter ``name:`` field in place — a skill's identity is read from there, so
+    a moved copy whose frontmatter still said the old name would keep reporting it."""
+    lines = skill_md.read_text(encoding="utf-8-sig").splitlines(keepends=True)
+    if not lines or lines[0].strip() != "---":
+        raise OSError(f"no frontmatter in {skill_md}")
+    for i, line in enumerate(lines[1:], start=1):
+        if line.strip() == "---":
+            break
+        if line.startswith("name:"):
+            lines[i] = f"name: {new_name}\n"
+            skill_md.write_text("".join(lines), encoding="utf-8")
+            return
+    raise OSError(f"no name field in {skill_md}")
+
+
+def _rename_usage_record(old_name: str, new_name: str) -> None:
+    """Carry .usage.json telemetry across a renamed bundled skill (best-effort; the usage file is
+    resolved from this module's skills dir so a patched profile is honored)."""
+    usage_file = _skills_dir() / ".usage.json"
+    if not usage_file.exists():
+        return
+    try:
+        with skill_file_lock(usage_file.with_suffix(".json.lock")):
+            usage = json.loads(usage_file.read_text(encoding="utf-8-sig"))
+            if not isinstance(usage, dict) or old_name not in usage or new_name in usage:
+                return
+            usage[new_name] = usage.pop(old_name)
+            atomic_write_text(usage_file, json.dumps(usage, indent=2, sort_keys=True, ensure_ascii=False),
+                              tmp_prefix=".usage_", create_mode=0o600)
+    except (OSError, ValueError):
+        logger.debug("Could not migrate skill usage record %s -> %s", old_name, new_name, exc_info=True)
+
+
+def _migrate_renamed_skill(
+    st: "_SyncState", old_name: str, new_name: str, dest: Path, skill_src: Path
+) -> None:
+    """Carry an install of a bundled skill renamed upstream (``old_name`` -> ``new_name``) to its
+    new identity: move the copy to the new canonical path, carry the manifest key, reference
+    inventory and usage record across, and keep the origin hash so the normal update pass either
+    refreshes a pristine copy (to the new bundled content and name) or protects a modified one."""
+    origin_hash = st.manifest.get(old_name)
+    if origin_hash is None:
+        return
+    inventory = st.reference_inventory.pop(old_name, None)
+    if inventory is not None:
+        st.reference_inventory.setdefault(new_name, inventory)
+    _rename_usage_record(old_name, new_name)
+    for candidate in _active_skill_index(st).get(old_name, []):
+        if candidate == dest or not candidate.is_dir():
+            continue
+        try:
+            rel = _rel_skills_posix(candidate)
+        except ValueError:
+            continue
+        if rel in st.hub_paths:  # the hub owns its install paths
+            continue
+        pristine = local_reference_additions(candidate, skill_src, origin_hash, inventory or {}) is not None
+        if dest.exists():
+            if pristine:
+                _rmtree_writable(candidate)
+                st.manifest.pop(old_name, None)
+                st.say(f"  ✓ {old_name} (renamed upstream to {new_name}; removed the retired copy)")
+            else:
+                st.say(
+                    f"  ⚠ {old_name}: renamed upstream to {new_name}, but your modified copy at {rel} "
+                    f"was kept — port your changes, then delete it (`eva skills reset {new_name}` "
+                    f"restores the bundled copy).")
+            continue
+        try:
+            _move_dir(candidate, dest)
+            if not pristine:  # the update pass won't refresh a modified copy, so fix its identity here
+                _rewrite_skill_name(dest / "SKILL.md", new_name)
+        except OSError:
+            logger.warning("Could not migrate renamed skill %s -> %s", candidate, dest, exc_info=True)
+            continue
+        logger.info("Migrated renamed bundled skill: %s -> %s", candidate, dest)
+        st.manifest.pop(old_name, None)
+        st.manifest[new_name] = origin_hash
+        st.relocated.append(new_name)
+        st.say(f"  → {new_name} (renamed from {old_name}: moved {rel} → {_rel_skills_posix(dest)})")
+
+
 def _recover_renamed_skill(
     st: "_SyncState", skill_name: str, dest: Path, skill_src: Path
 ) -> Optional[str]:
@@ -317,12 +416,7 @@ def _recover_renamed_skill(
     origin_hash = st.manifest.get(skill_name, "")
     if not origin_hash:
         return None
-    if st.active_index is None:  # by frontmatter name
-        st.active_index = {}
-        for md in _iter_active_skill_mds():
-            st.active_index.setdefault(read_skill_name(md, md.parent.name), []).append(md.parent)
-        st.hub_paths = _read_hub_install_paths()
-    for candidate in st.active_index.get(skill_name, []):
+    for candidate in _active_skill_index(st).get(skill_name, []):
         if candidate == dest or not candidate.is_dir():
             continue
         try:
@@ -502,7 +596,7 @@ def _seed_category_descriptions(bundled_dir: Path, only_dirs: Optional[set[Path]
 def sync_skills(quiet: bool = False) -> dict:
     """Sync bundled skills into ~/.hermes/skills/ using the manifest; returns the per-category
     result dict. Opted-out profiles seed ONLY ESSENTIAL_SKILLS (the system prompt always
-    points at ``hermes-agent``)."""
+    points at ``eva``)."""
     essential_only = (_hermes_home() / NO_BUNDLED_SKILLS_MARKER).exists()
     if essential_only and not quiet:
         print("  (profile opted out of bundled skills via .no-bundled-skills — seeding essential skills only)")
@@ -521,6 +615,12 @@ def sync_skills(quiet: bool = False) -> dict:
         quiet=quiet,
         reference_inventory=read_reference_inventory(_manifest_file()),
     )
+
+    bundled_by_name = {name: src for name, src in bundled_skills}
+    for old_name, new_name in RENAMED_BUNDLED_SKILLS.items():
+        if (src := bundled_by_name.get(new_name)) is not None:
+            _migrate_renamed_skill(
+                st, old_name, new_name, _compute_relative_dest(src, bundled_dir), src)
 
     for skill_name, skill_src in bundled_skills:
         # Curator-pruned built-ins must not resurrect on every update; essentials are exempt.

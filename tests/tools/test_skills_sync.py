@@ -391,6 +391,102 @@ class TestRenamedBundledSkillRecovery:
         assert "moved-skill" not in result.get("relocated", [])
 
 
+class TestRenamedBundledSkillIdentity:
+    """A bundled skill renamed upstream (frontmatter name + directory) must migrate the installed
+    copy: the retired ID otherwise lingers on disk and in the manifest, so the loader lists both
+    skills and every surface keeps reporting the old name."""
+
+    def _patches(self, bundled, skills_dir, manifest_file):
+        from contextlib import ExitStack
+        stack = ExitStack()
+        stack.enter_context(patch("tools.skills_sync._get_bundled_dir", return_value=bundled))
+        stack.enter_context(
+            patch("tools.skills_sync._get_optional_dir", return_value=bundled.parent / "optional-skills"))
+        stack.enter_context(patch("tools.skills_sync.SKILLS_DIR", skills_dir))
+        stack.enter_context(patch("tools.skills_sync.MANIFEST_FILE", manifest_file))
+        return stack
+
+    def _skill(self, root, rel, name, body="# Body\n", refs=()):
+        d = root / rel
+        (d / "references").mkdir(parents=True, exist_ok=True)
+        (d / "SKILL.md").write_text(f"---\nname: {name}\ndescription: Test skill.\n---\n{body}")
+        for ref in refs:
+            (d / "references" / ref).write_text("ref\n")
+        return d
+
+    def test_pristine_copy_migrates_to_new_identity(self, tmp_path):
+        bundled = tmp_path / "bundled"
+        skills_dir = tmp_path / "user_skills"
+        manifest_file = skills_dir / ".bundled_manifest"
+        old = self._skill(skills_dir, "cat/hermes-agent", "hermes-agent", refs=("cli.md",))
+        origin_hash = dir_hash(old)
+        manifest_file.write_text(f"hermes-agent:{origin_hash}\n")
+        (skills_dir / ".bundled_references.json").write_text(json.dumps(
+            {"hermes-agent": {"hash": origin_hash, "paths": ["references/cli.md"]}}))
+        (skills_dir / ".usage.json").write_text(json.dumps({"hermes-agent": {"uses": 3}}))
+        self._skill(bundled, "cat/eva", "eva", body="# Updated upstream\n", refs=("cli.md",))
+
+        with self._patches(bundled, skills_dir, manifest_file):
+            result = sync_skills(quiet=True)
+            manifest = _read_manifest()
+            inventory = json.loads((skills_dir / ".bundled_references.json").read_text())
+            usage = json.loads((skills_dir / ".usage.json").read_text())
+
+        new = skills_dir / "cat" / "eva"
+        assert new.exists() and not old.exists()
+        assert read_skill_name(new / "SKILL.md", "") == "eva"
+        assert "Updated upstream" in (new / "SKILL.md").read_text()
+        assert "eva" in result["relocated"]
+        assert set(manifest) == {"eva"}
+        assert manifest["eva"] == dir_hash(bundled / "cat" / "eva")
+        assert set(inventory) == {"eva"}
+        assert set(usage) == {"eva"} and usage["eva"]["uses"] == 3
+
+    def test_local_reference_addition_survives_migration(self, tmp_path):
+        bundled = tmp_path / "bundled"
+        skills_dir = tmp_path / "user_skills"
+        manifest_file = skills_dir / ".bundled_manifest"
+        old = self._skill(skills_dir, "cat/hermes-agent", "hermes-agent", refs=("cli.md",))
+        origin_hash = dir_hash(old)
+        (old / "references" / "sessions.md").write_text("curator notes\n")
+        manifest_file.write_text(f"hermes-agent:{origin_hash}\n")
+        (skills_dir / ".bundled_references.json").write_text(json.dumps(
+            {"hermes-agent": {"hash": origin_hash, "paths": ["references/cli.md"]}}))
+        self._skill(bundled, "cat/eva", "eva", body="# Updated upstream\n", refs=("cli.md",))
+
+        with self._patches(bundled, skills_dir, manifest_file):
+            sync_skills(quiet=True)
+
+        new = skills_dir / "cat" / "eva"
+        assert "Updated upstream" in (new / "SKILL.md").read_text()
+        assert (new / "references" / "sessions.md").read_text() == "curator notes\n"
+
+    def test_modified_copy_is_moved_renamed_and_stays_protected(self, tmp_path):
+        bundled = tmp_path / "bundled"
+        skills_dir = tmp_path / "user_skills"
+        manifest_file = skills_dir / ".bundled_manifest"
+        old = self._skill(skills_dir, "cat/hermes-agent", "hermes-agent")
+        origin_hash = dir_hash(old)
+        (old / "SKILL.md").write_text(
+            "---\nname: hermes-agent\ndescription: Test skill.\n---\n# My edits\n")
+        manifest_file.write_text(f"hermes-agent:{origin_hash}\n")
+        self._skill(bundled, "cat/eva", "eva", body="# Updated upstream\n")
+
+        with self._patches(bundled, skills_dir, manifest_file):
+            result = sync_skills(quiet=True)
+            manifest = _read_manifest()
+            # A second sync must not overwrite the kept copy.
+            sync_skills(quiet=True)
+
+        new = skills_dir / "cat" / "eva"
+        assert new.exists() and not old.exists()
+        text = (new / "SKILL.md").read_text()
+        assert read_skill_name(new / "SKILL.md", "") == "eva"
+        assert "My edits" in text and "Updated upstream" not in text
+        assert "eva" in result["user_modified"]
+        assert set(manifest) == {"eva"} and manifest["eva"] == origin_hash
+
+
 class TestSyncSkills:
     def _setup_bundled(self, tmp_path):
         """Create a fake bundled skills directory."""

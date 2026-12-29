@@ -15,7 +15,7 @@ Use, configure, theme, extend, and orchestrate Eva.
 | | |
 |---|---|
 | Source | Bundled (installed by default) |
-| Path | `skills/autonomous-ai-agents/hermes-agent` |
+| Path | `skills/autonomous-ai-agents/eva` |
 | Version | `3.3.0` |
 | Author | Hermes Agent + Teknium |
 | License | MIT |

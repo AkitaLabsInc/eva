@@ -284,9 +284,9 @@ def _home_relative(p: Path) -> Path:
     return p if p.is_absolute() else get_hermes_home() / p
 
 
-# Never disableable: `hermes-agent` is the agent's own operating manual and the
-# system prompt points at it unconditionally.
-ESSENTIAL_SKILLS: frozenset = frozenset({"hermes-agent"})
+# Never disableable: `eva` is the agent's own operating manual and the system prompt points at it
+# unconditionally. `hermes-agent` is its pre-rename ID, pinned until skills sync migrates a copy.
+ESSENTIAL_SKILLS: frozenset = frozenset({"eva", "hermes-agent"})
 
 
 def get_disabled_skill_names(platform: str | None = None) -> set[str]:

@@ -27,7 +27,7 @@ Eva 在执行 `eva update` 时也会同步内置技能，但同步清单会尊�
 |-------|-------------|------|
 | [`claude-code`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code) | 将编码任务委托给 Claude Code CLI（功能开发、PR）。 | `autonomous-ai-agents/claude-code` |
 | [`codex`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex) | 将编码任务委托给 OpenAI Codex CLI（功能开发、PR）。 | `autonomous-ai-agents/codex` |
-| [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent) | 配置、扩展或贡献 Eva。 | `autonomous-ai-agents/hermes-agent` |
+| [`eva`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-eva) | 配置、扩展或贡献 Eva。 | `autonomous-ai-agents/eva` |
 
 ## creative
 

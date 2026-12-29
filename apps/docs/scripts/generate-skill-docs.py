@@ -338,7 +338,6 @@ def render_skill_page(
     # Heuristic nicer title from name
     # Keep the installed skill ID stable for existing references.
     display_name = {
-        "hermes-agent": "Eva",
         "inspecting-hermes-desktop-dom": "Inspecting Eva Desktop DOM",
     }.get(name, name.replace("-", " ").replace("_", " ").title())
 

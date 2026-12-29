@@ -28,7 +28,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`claude-code`](../user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md) | Delegate coding to Claude Code CLI (features, PRs). | `autonomous-ai-agents/claude-code` |
 | [`codex`](../user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md) | Delegate coding to OpenAI Codex CLI (features, PRs). | `autonomous-ai-agents/codex` |
 | [`computer-use`](../user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use.md) | Drive desktop apps using screenshots and UI controls. | `autonomous-ai-agents/computer-use` |
-| [`hermes-agent`](../user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) | Use, configure, theme, extend, and orchestrate Eva. | `autonomous-ai-agents/hermes-agent` |
+| [`eva`](../user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-eva.md) | Use, configure, theme, extend, and orchestrate Eva. | `autonomous-ai-agents/eva` |
 
 ## creative
 
@@ -52,6 +52,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`host-awareness`](../user-guide/skills/bundled/devops/devops-host-awareness.md) | Sense this machine's health as Eva's own body. | `devops/host-awareness` |
 | [`sdlc-review`](../user-guide/skills/bundled/devops/devops-sdlc-review.md) | Review Kanban handoffs and route verified outcomes. | `devops/sdlc-review` |
 | [`self-healing`](../user-guide/skills/bundled/devops/devops-self-healing.md) | Triage host logs and security signals, then heal safely. | `devops/self-healing` |
+| [`vpn`](../user-guide/skills/bundled/devops/devops-vpn.md) | Own WireGuard and Tailscale links on this host. | `devops/vpn` |
 
 ## email
 

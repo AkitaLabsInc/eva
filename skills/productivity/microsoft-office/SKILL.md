@@ -52,7 +52,7 @@ Deeper notes: `references/revisions-and-comments.md` (Word review markup),
   exact block in every document skill so they all share one environment:
 
   ```bash
-  python -c "import docx, pptx, openpyxl" 2>/dev/null && PY=python || if command -v hermes >/dev/null 2>&1; then
+  python -c "import docx, pptx, openpyxl" 2>/dev/null && PY=python || if command -v eva >/dev/null 2>&1; then
     PY="$(eva pm environment documents --extra documents --extra documents-pdf)"
   else
     PY="$HOME/.cache/hermes-docs-venv/bin/python"

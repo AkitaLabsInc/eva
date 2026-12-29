@@ -21,7 +21,7 @@ Modify or debug s6 services in the Eva Docker image.
 | License | MIT |
 | Platforms | linux |
 | Tags | `docker`, `s6`, `supervision`, `gateway`, `profiles` |
-| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
+| Related skills | [`eva`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-eva.md) |
 
 ## Reference: full SKILL.md
 

@@ -188,15 +188,15 @@ def _strip_yaml_frontmatter(content: str) -> str:
 DEFAULT_AGENT_IDENTITY = DEFAULT_SOUL_MD
 
 HERMES_AGENT_HELP_GUIDANCE = (
-    # Injected only when skill_view exists AND the hermes-agent skill is installed (system_prompt.py slot
+    # Injected only when skill_view exists AND the eva skill is installed (system_prompt.py slot
     # resolution). No "when the two differ" clause: docs-are-authoritative already carries the precedence.
     # Names Eva without restating identity: SOUL.md already says who you are, while a custom
     # persona (no Eva identity line) still learns from "Eva itself" + "your own features" what it runs on.
     "For help with Eva itself — configuring, setting up, using, extending, or troubleshooting it — "
     "or to understand your own features, tools, or capabilities, use apps/docs/content/en/ in the Eva checkout. "
     "The documentation at https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/index.mdx is your "
-    "online reference. The `hermes-agent` "
-    "skill has the actual commands and proven workflows — load it with skill_view(name='hermes-agent') "
+    "online reference. The `eva` "
+    "skill has the actual commands and proven workflows — load it with skill_view(name='eva') "
     "before configuring, modifying, or troubleshooting Eva so you don't guess or invent workarounds."
 )
 

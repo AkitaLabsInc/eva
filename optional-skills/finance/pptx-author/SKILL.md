@@ -35,7 +35,7 @@ microsoft-office/pdf skills. Never `pip install` into the interpreter that
 runs Eva:
 
 ```bash
-python -c "import pptx" 2>/dev/null && PY=python || if command -v hermes >/dev/null 2>&1; then
+python -c "import pptx" 2>/dev/null && PY=python || if command -v eva >/dev/null 2>&1; then
   PY="$(eva pm environment documents --extra documents --extra documents-pdf)"
 else
   PY="$HOME/.cache/hermes-docs-venv/bin/python"
