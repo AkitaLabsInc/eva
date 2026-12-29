@@ -9,21 +9,29 @@ Eva falls back to building the Go module (``@latest``) when the Go toolchain is 
 from __future__ import annotations
 
 import configparser
+import contextlib
 import json
 import os
 import re
 import shutil
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Mapping, Sequence
+from typing import Callable, Iterator, Mapping, Sequence
 
 PROVIDERS = ("wireguard", "tailscale")
 _INTERFACE_RE = re.compile(r"^[A-Za-z0-9_=+.-]{1,15}$")
 _HOSTNAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
 _MAX_OUTPUT = 400
 _MAX_STATUS_BYTES = 512 * 1024
+# NetBSD has no `wg` cloner: wireguard-go owns a tun(4) device named tunN, addressed before it starts.
+_NETBSD_TUN_RE = re.compile(r"^tun\d{1,3}$")
+_NETBSD_TUN_LIMIT = 16
+_NETBSD_WG_MTU = "1420"
+_NETBSD_WG_WAIT_POLLS = 10
+_NETBSD_WG_WAIT_INTERVAL = 0.5
 
 # package manager -> (install argv prefix, {provider: packages})
 _PACKAGE_MANAGERS: dict[str, tuple[tuple[str, ...], dict[str, tuple[str, ...]]]] = {
@@ -293,9 +301,7 @@ def install_tools(
             entry["messages"].extend(lines)
             entry["commands"].extend(line.removeprefix("would run: ") for line in lines if line.startswith("would run:"))
             entry["compiled"] = any("built " in line for line in lines)
-            if dry_run and any("would run:" in line for line in lines):
-                entry["ok"] = True
-            elif entry["compiled"]:
+            if (dry_run and any("would run:" in line for line in lines)) or entry["compiled"]:
                 entry["ok"] = True
             elif not entry["messages"]:
                 entry["messages"].append("no package manager or Go toolchain available")
@@ -431,6 +437,193 @@ def _has_loose_permissions(path: Path) -> bool:
         return False
 
 
+@contextlib.contextmanager
+def _stripped_config_file(cfg: Path, *, dry_run: bool) -> Iterator[str]:
+    """Yield a 0600 temp copy of ``cfg`` without Address lines, for ``wg setconf``."""
+    if dry_run:
+        yield "<temporary config>"
+        return
+    fd, name = tempfile.mkstemp(prefix="eva-wg-", suffix=".conf")
+    temp_path = Path(name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(_strip_address_lines(cfg))
+        yield str(temp_path)
+    finally:
+        try:
+            temp_path.unlink()
+        except OSError:
+            pass
+
+
+def _wireguard_go_daemons(runner: Callable[..., CommandResult] | None) -> list[tuple[int, str]]:
+    """``(pid, tun)`` for each running ``wireguard-go`` daemon; empty when ``ps`` cannot tell."""
+    proc = _run(("ps", "-ax", "-o", "pid,command"), runner=runner, timeout=10)
+    if proc.returncode != 0:
+        return []
+    daemons: list[tuple[int, str]] = []
+    for line in proc.stdout.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) != 2 or not parts[0].isdigit():
+            continue
+        argv = parts[1].split()
+        if not argv or Path(argv[0]).name != "wireguard-go":
+            continue
+        tun = next((token for token in argv[1:] if not token.startswith("-")), "")
+        daemons.append((int(parts[0]), tun))
+    return daemons
+
+
+def _netbsd_tun_addresses(runner: Callable[..., CommandResult] | None) -> dict[str, set[str]]:
+    """Map each NetBSD interface to its addresses from read-only ``ifconfig -a``."""
+    proc = _run(("ifconfig", "-a"), runner=runner, timeout=10)
+    if proc.returncode != 0:
+        return {}
+    addresses: dict[str, set[str]] = {}
+    current = ""
+    for line in proc.stdout.splitlines():
+        if line[:1].strip():
+            current = line.split(":", 1)[0].strip()
+            addresses.setdefault(current, set())
+            continue
+        fields = line.split()
+        if current and len(fields) >= 2 and fields[0] in ("inet", "inet6"):
+            addresses[current].add(fields[1].split("/", 1)[0].split("->", 1)[0])
+    return addresses
+
+
+def _config_addresses(cfg: Path) -> set[str]:
+    try:
+        return {addr.split("/", 1)[0] for addr in _read_wireguard_config(cfg)["addresses"]}
+    except ValueError:
+        return set()
+
+
+def _netbsd_down_target(
+    interface: str,
+    cfg: Path,
+    runner: Callable[..., CommandResult] | None,
+    daemons: Sequence[tuple[int, str]],
+) -> str:
+    """Resolve which tun device a ``wireguard_down`` call means."""
+    if _NETBSD_TUN_RE.fullmatch(interface):
+        return interface
+    addresses = _config_addresses(cfg) if cfg.is_file() else set()
+    if addresses:
+        for name, found in _netbsd_tun_addresses(runner).items():
+            if addresses & found:
+                return name
+    return daemons[0][1] if len(daemons) == 1 else ""
+
+
+def _netbsd_wireguard_up(
+    *,
+    interface: str,
+    cfg: Path,
+    parsed: dict,
+    wg: str,
+    priv: tuple[str, ...],
+    result: dict,
+    runner: Callable[..., CommandResult] | None,
+    which: Callable[[str], str | None],
+    dry_run: bool,
+) -> dict:
+    """Bring up one WireGuard link on NetBSD: address a tun(4) device, then hand it to wireguard-go."""
+    wireguard_go = which("wireguard-go")
+    if not wireguard_go:
+        result["messages"].append("wireguard-go is needed for WireGuard on NetBSD (no wg(4) cloner): pkgin install wireguard-go")
+        return result
+    if not parsed["addresses"]:
+        result["messages"].append("WireGuard config needs an Address: a NetBSD tun device carries no traffic until addressed")
+        return result
+    candidates = [interface] if _NETBSD_TUN_RE.fullmatch(interface) else [
+        f"tun{index}" for index in range(_NETBSD_TUN_LIMIT)
+    ]
+    tun = candidates[0]
+    if dry_run:
+        result["commands"].append(" ".join([*priv, "ifconfig", tun, "create"]))
+        result["messages"].append("NetBSD names WireGuard links tunN; bring-up takes the first free device")
+    else:
+        tun = ""
+        not_free = ""
+        for candidate in candidates:
+            create = [*priv, "ifconfig", candidate, "create"]
+            result["commands"].append(" ".join(create))
+            proc = _run(create, runner=runner, timeout=30)
+            if proc.returncode == 0:
+                tun = candidate
+                break
+            not_free = _clean(proc.stderr or proc.stdout, 160)
+        if not tun:
+            result["messages"].append(not_free or "no free tun device: every tun candidate is in use")
+            return result
+    commands: list[list[str]] = [[*priv, "ifconfig", tun, "mtu", _NETBSD_WG_MTU]]
+    for index, addr in enumerate(parsed["addresses"]):
+        family = "inet6" if ":" in addr else "inet"
+        argv = [*priv, "ifconfig", tun, family, addr]
+        if index == 0:
+            argv.append("up")
+        commands.append(argv)
+    commands.append([*priv, wireguard_go, tun])
+    with _stripped_config_file(cfg, dry_run=dry_run) as setconf_source:
+        commands.append([*priv, wg, "setconf", tun, setconf_source])
+        result["commands"].extend(" ".join(cmd) for cmd in commands)
+        if dry_run:
+            result["ok"] = True
+            return result
+        for cmd in commands:
+            proc = _run(cmd, runner=runner, timeout=60)
+            if proc.returncode != 0:
+                result["messages"].append(_clean(proc.stderr or proc.stdout) or f"{cmd[0]} failed")
+                return result
+    result["ok"] = True
+    return result
+
+
+def _netbsd_wireguard_down(
+    *,
+    interface: str,
+    cfg: Path,
+    priv: tuple[str, ...],
+    result: dict,
+    runner: Callable[..., CommandResult] | None,
+    dry_run: bool,
+) -> dict:
+    """Stop wireguard-go before destroying its tun: destroying a held tun panics NetBSD."""
+    daemons = _wireguard_go_daemons(runner)
+    tun = _netbsd_down_target(interface, cfg, runner, daemons)
+    if not tun:
+        result["messages"].append(f"no WireGuard link found for {interface}")
+        return result
+    pids = [pid for pid, name in daemons if name == tun]
+    kill_error = ""
+    commands = [[*priv, "kill", "-TERM", str(pid)] for pid in pids]
+    commands.append([*priv, "ifconfig", tun, "destroy"])
+    result["commands"].extend(" ".join(cmd) for cmd in commands)
+    if dry_run:
+        result["ok"] = True
+        return result
+    for pid in pids:
+        proc = _run([*priv, "kill", "-TERM", str(pid)], runner=runner, timeout=15)
+        if proc.returncode != 0:
+            kill_error = _clean(proc.stderr or proc.stdout, 160)
+    for poll in range(_NETBSD_WG_WAIT_POLLS):
+        if not any(name == tun for _pid, name in _wireguard_go_daemons(runner)):
+            break
+        if poll + 1 == _NETBSD_WG_WAIT_POLLS:
+            detail = f" ({kill_error})" if kill_error else ""
+            result["messages"].append(
+                f"wireguard-go on {tun} did not exit{detail}; leaving the device up rather than destroying it"
+            )
+            return result
+        time.sleep(_NETBSD_WG_WAIT_INTERVAL)
+    proc = _run([*priv, "ifconfig", tun, "destroy"], runner=runner, timeout=30)
+    result["ok"] = proc.returncode == 0
+    if not result["ok"]:
+        result["messages"].append(_clean(proc.stderr or proc.stdout) or "WireGuard teardown failed")
+    return result
+
+
 def wireguard_up(
     *,
     interface: str = "wg0",
@@ -473,18 +666,14 @@ def wireguard_up(
     except ValueError as exc:
         result["messages"].append(str(exc))
         return result
-    cfg_text = _strip_address_lines(cfg)
-    temp_path: Path | None = None
-    try:
-        if not dry_run:
-            fd, name = tempfile.mkstemp(prefix="eva-wg-", suffix=".conf")
-            temp_path = Path(name)
-            os.chmod(name, 0o600)
-            with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                handle.write(cfg_text)
-        setconf_source = str(temp_path) if temp_path else "<temporary config>"
+    if sys_platform() == "netbsd":
+        return _netbsd_wireguard_up(
+            interface=interface, cfg=cfg, parsed=parsed, wg=wg, priv=priv, result=result,
+            runner=runner, which=which, dry_run=dry_run,
+        )
+    with _stripped_config_file(cfg, dry_run=dry_run) as setconf_source:
         commands: list[list[str]] = []
-        if sys_platform() in ("netbsd", "freebsd", "openbsd"):
+        if sys_platform() in ("freebsd", "openbsd"):
             commands.append([*priv, "ifconfig", interface, "create"])
             commands.append([*priv, wg, "setconf", interface, setconf_source])
             for addr in parsed["addresses"]:
@@ -510,12 +699,6 @@ def wireguard_up(
                 return result
         result["ok"] = True
         return result
-    finally:
-        if temp_path is not None:
-            try:
-                temp_path.unlink()
-            except OSError:
-                pass
 
 
 def wireguard_down(
@@ -537,7 +720,11 @@ def wireguard_down(
     wg_quick = which("wg-quick")
     if wg_quick and cfg.is_file():
         cmd = [*priv, wg_quick, "down", str(cfg)]
-    elif sys_platform() in ("netbsd", "freebsd", "openbsd"):
+    elif sys_platform() == "netbsd":
+        return _netbsd_wireguard_down(
+            interface=interface, cfg=cfg, priv=priv, result=result, runner=runner, dry_run=dry_run,
+        )
+    elif sys_platform() in ("freebsd", "openbsd"):
         cmd = [*priv, "ifconfig", interface, "destroy"]
     elif sys_platform() == "linux":
         cmd = [*priv, "ip", "link", "del", "dev", interface]

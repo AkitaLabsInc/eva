@@ -51,3 +51,9 @@ eva vpn down tailscale
 ```
 
 `up` and `down` need root or passwordless `sudo`; non-interactive sessions report when privilege escalation is unavailable instead of prompting.
+
+### On NetBSD
+
+NetBSD has no `wg` cloner, so a WireGuard link is a `tun(4)` device (`tun0`, `tun1`, …) owned by `wireguard-go`, not a `wgN` interface. `eva vpn up wireguard` takes the first free `tunN` (unless `--interface` already names a `tun` device), assigns the config's `Address` and MTU 1420 to it, starts `wireguard-go tunN`, then applies the peers with `wg setconf`. The config still needs an `Address:` line — an unaddressed `tun` carries no traffic.
+
+`eva vpn down wireguard` resolves the device by `--interface`, by the config's address, or by the single running `wireguard-go`, stops the daemon and only then destroys the device: destroying a `tun` that a daemon still holds panics the kernel. If the daemon does not exit, the device is left up and the reason reported.
