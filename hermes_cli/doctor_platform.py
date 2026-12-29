@@ -9,7 +9,9 @@ import shutil
 import ssl
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
+from hermes_cli._launchers import PUBLIC_COMMANDS, resolve_store_python, stage_launcher
 from hermes_cli.colors import Colors, color
 from hermes_cli.config import is_nix_install_method, recommended_update_command_for_method
 from hermes_cli.doctor_report import (
@@ -871,6 +873,24 @@ def _check_link_dir_on_path(
     f.manual_issues.append(f"Add {display} to your PATH (in {rc_display}: {path_cmd})")
 
 
+_LAUNCHER_NAMES = ("eva", PUBLIC_COMMANDS["eva"])
+
+
+def _launcher_in(directory: Path) -> Path:
+    for name in _LAUNCHER_NAMES:
+        entry = directory / name
+        if entry.is_file():
+            return entry
+    return directory / _LAUNCHER_NAMES[0]
+
+
+def _launchers_on_path() -> Iterator[tuple[str, str]]:
+    for name in _LAUNCHER_NAMES:
+        command = locate_command(name).command
+        if command:
+            yield name, command[0]
+
+
 def _bundled_launcher_target(project_root: Path) -> Path:
 
     root = Path(project_root).resolve()
@@ -880,13 +900,14 @@ def _bundled_launcher_target(project_root: Path) -> Path:
         return command_dir / cli_command_name(root)
     runtime = read_install_stamp(root).get("runtime")
     commands = runtime.get("commands") if isinstance(runtime, dict) else None
-    rel = commands.get("hermes") if isinstance(commands, dict) else None
-    if isinstance(rel, str) and rel:
-        candidate = (payload_root / rel).resolve()
-        if not candidate.is_relative_to(payload_root):
-            raise RuntimeError("payload launcher escapes its root")
-        return candidate
-    return payload_root / "bin" / "hermes"
+    for name in _LAUNCHER_NAMES:
+        rel = commands.get(name) if isinstance(commands, dict) else None
+        if isinstance(rel, str) and rel:
+            candidate = (payload_root / rel).resolve()
+            if not candidate.is_relative_to(payload_root):
+                raise RuntimeError("payload launcher escapes its root")
+            return candidate
+    return _launcher_in(payload_root / "bin")
 
 
 def _is_owned_bundle_link(link: Path, expected: Path) -> bool:
@@ -915,6 +936,17 @@ def _is_owned_bundle_link(link: Path, expected: Path) -> bool:
     )
 
 
+def _command_link(link: Path, expected: Path) -> Path:
+    """Accept an existing alias for this install without masking a broken or channel-specific link."""
+    if link.name not in _LAUNCHER_NAMES or link.is_symlink() or link.exists():
+        return link
+    for name in _LAUNCHER_NAMES:
+        other = link.with_name(name)
+        if other != link and other.is_symlink() and other.is_file() and other.resolve() == expected:
+            return other
+    return link
+
+
 def _replace_symlink(link: Path, target: Path) -> None:
     staged = link.with_name(f".{link.name}.doctor-{os.getpid()}.tmp")
     staged.unlink(missing_ok=True)
@@ -936,7 +968,6 @@ def _resolve_command_entry_point(project_root: Path, f: Finding) -> tuple[Path, 
             f.manual_issues.append("Reinstall the Eva desktop app bundle")
             return None
         return entry, entry.name, True, False
-    from hermes_cli._launchers import resolve_store_python
     from pm.environments import base_venv, selected_venv
 
     try:
@@ -946,8 +977,8 @@ def _resolve_command_entry_point(project_root: Path, f: Finding) -> tuple[Path, 
         f.manual_issues.append(_python_repair_hint())
         return None
     pm_launcher = selected != base_venv(project_root) or resolve_store_python(project_root) is not None
-    entry = project_root / "hermes" if pm_launcher else selected / "bin" / "hermes"
-    return entry, "hermes", False, pm_launcher
+    entry = _launcher_in(project_root if pm_launcher else selected / "bin")
+    return entry, entry.name, False, pm_launcher
 
 
 def _repair_command_link(
@@ -955,8 +986,6 @@ def _repair_command_link(
     *, project_root: Path, pm_launcher: bool, verb: str, f: Finding,
 ) -> None:
     if pm_launcher:
-        from hermes_cli._launchers import stage_launcher
-
         if stage_launcher(cmd_name, project_root, link_dir) is None:
             check_fail("Could not publish Eva launcher")
             f.manual_issues.append(
@@ -990,9 +1019,9 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
 
     method = detect_install_method(PROJECT_ROOT)
     if is_nix_install_method(method) or method in ("docker", "apt"):
-        command = shutil.which("hermes")
-        if command:
-            check_ok(f"Eva command managed by {method} ({command})")
+        launcher = next(_launchers_on_path(), None)
+        if launcher:
+            check_ok(f"Eva command managed by {method} ({launcher[1]})")
         else:
             check_warn(f"Eva command not on PATH ({method}-managed)")
             f.manual_issues.append(_python_repair_hint())
@@ -1008,7 +1037,9 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
     prefix = os.environ.get("PREFIX", "")
     termux = bool(prefix and (os.environ.get("TERMUX_VERSION") or "com.termux/files/usr" in prefix))
     link_dir, display = (Path(prefix) / "bin", "$PREFIX/bin") if termux else (Path.home() / ".local" / "bin", "~/.local/bin")
-    link, expected = link_dir / cmd_name, venv_bin.resolve()
+    expected = venv_bin.resolve()
+    link = _command_link(link_dir / cmd_name, expected)
+    cmd_name = link.name
     verb: str | None = None
     if link.is_symlink():
         target = link.resolve()
@@ -1019,7 +1050,11 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
             owned = (
                 _is_owned_bundle_link(link, expected)
                 if bundled
-                else target in {(PROJECT_ROOT / name / "bin" / "hermes").resolve() for name in ("venv", ".venv")}
+                else target in {
+                    (PROJECT_ROOT / venv / "bin" / launcher).resolve()
+                    for venv in ("venv", ".venv")
+                    for launcher in _LAUNCHER_NAMES
+                }
             )
             if not owned:
                 f.manual_issues.append(f"Review {display}/{cmd_name} manually; its target is user-managed and was not changed")
@@ -1030,8 +1065,8 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
     elif link.exists():
         check_ok(f"{display}/{cmd_name} exists (non-symlink)")
     else:
-        detail = f"({cmd_name} command may not work in a terminal)" if bundled else "(hermes command may not work outside the venv)"
-        check_fail(f"{display}/{cmd_name} not found", detail)
+        where = "in a terminal" if bundled else "outside the venv"
+        check_fail(f"{display}/{cmd_name} not found", f"({cmd_name} command may not work {where})")
         if not should_fix:
             f.issues.append(f"Missing {display}/{cmd_name} symlink — run '{cmd_name} doctor --fix'")
         else:
@@ -1069,7 +1104,7 @@ def _under(path: Path, folder: Path) -> bool:
 @doctor_check("")  # best-effort: an unreadable registry or PATH entry is no finding
 def _check_windows_profile_home_leftovers(should_fix: bool, f: Finding) -> None:
     """Leftovers of a copied or migrated PC (#125437 M): a user-level HERMES_HOME pinned to one profile
-    folder makes every Eva command (updates and repairs included) run as that profile, and a hermes.exe
+    folder makes every Eva command (updates and repairs included) run as that profile, and a launcher
     inside a profile folder first on PATH runs an old copy instead of this install."""
     if sys.platform != "win32":
         return
@@ -1091,11 +1126,13 @@ def _check_windows_profile_home_leftovers(should_fix: bool, f: Finding) -> None:
             f"user environment sets HERMES_HOME={pinned}. Remove it (Settings > System > About > Advanced system "
             "settings > Environment Variables, or `reg delete HKCU\\Environment /v HERMES_HOME /f`), open a new "
             f"terminal, and use `eva -p {expanded.name}` for that profile.")
-    first = shutil.which("hermes")
-    if first and _under(Path(first), profiles):
+    for name, first in _launchers_on_path():
+        if not _under(Path(first), profiles):
+            continue
         if not found:
             _section("Profile Leftovers")
-        check_warn(f"The first `hermes` on PATH is inside a profile folder: {first}")
+            found = True
+        check_warn(f"The first `{name}` on PATH is inside a profile folder: {first}")
         f.manual_issues.append(
-            f"`hermes` runs {first}, a copy inside a profile folder, not this install. Remove "
+            f"`{name}` runs {first}, a copy inside a profile folder, not this install. Remove "
             f"{Path(first).parent} from PATH (Environment Variables > Path), then open a new terminal.")

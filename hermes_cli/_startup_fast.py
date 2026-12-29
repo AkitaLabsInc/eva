@@ -138,12 +138,11 @@ def active_profile_may_override_home(hermes_root: str) -> bool:
     return bool(active and active != "default")
 
 
-def _default_home() -> str:
-    return os.path.join(os.path.expanduser("~"), ".hermes")
-
-
 def _resolved_home() -> str:
-    return os.environ.get("HERMES_HOME", "").strip() or _default_home()
+    # project_root_str also runs standalone, before the checkout is importable.
+    from hermes_constants import get_process_hermes_home
+
+    return str(get_process_hermes_home())
 
 
 # The NixOS module's root-owned copy of the routing file (``environment.etc``), outside every container
@@ -163,15 +162,11 @@ def container_mode_may_be_active() -> bool:
         return False
     if os.path.lexists(ROOT_CONTAINER_MODE):
         return True
-    hermes_home = os.environ.get("HERMES_HOME", "").strip()
-    if hermes_home:
-        if os.path.exists(os.path.join(hermes_home, ".container-mode")):
-            return True
-        parent_name = os.path.basename(os.path.dirname(os.path.normpath(hermes_home)))
-        return parent_name != "profiles" and active_profile_may_override_home(hermes_home)
-    default_home = _default_home()
-    return active_profile_may_override_home(default_home) or os.path.exists(
-        os.path.join(default_home, ".container-mode"))
+    hermes_home = _resolved_home()
+    if os.path.exists(os.path.join(hermes_home, ".container-mode")):
+        return True
+    parent_name = os.path.basename(os.path.dirname(os.path.normpath(hermes_home)))
+    return parent_name != "profiles" and active_profile_may_override_home(hermes_home)
 
 
 def _parse_openai_version_text(text: str) -> str | None:

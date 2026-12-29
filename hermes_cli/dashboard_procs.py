@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from hermes_cli._startup_fast import is_desktop_ssh_backend_argv
+from hermes_constants import _platform_default_hermes_home, home_env_value, profile_layout_root
 
 _PS_RUN_KWARGS = dict(capture_output=True, text=True, encoding="utf-8", errors="replace")
 
@@ -189,7 +190,6 @@ def _hermes_home_for_pid(pid: int, *, require_launch_identity: bool = False, arg
     if env is None:
         return None
     from hermes_cli.profiles import get_active_profile, normalize_profile_name, profile_root_for_env_home
-    from hermes_constants import profile_layout_root
     argv = argv_reader(pid)
     if require_launch_identity and argv is None:
         # The dashboard argv reader has no Windows implementation; psutil does.
@@ -198,7 +198,7 @@ def _hermes_home_for_pid(pid: int, *, require_launch_identity: bool = False, arg
     if require_launch_identity and not argv:
         return None
     argv = argv or []
-    env_home = env.get("HERMES_HOME", "").strip()
+    env_home = home_env_value(env)
     profile = _profile_flag_value(argv)
     if require_launch_identity:
         anchor = (env.get('LOCALAPPDATA') or env.get('USERPROFILE')) if sys.platform == 'win32' else env.get('HOME')
@@ -210,12 +210,13 @@ def _hermes_home_for_pid(pid: int, *, require_launch_identity: bool = False, arg
         profile_layout_root(Path(env_home)) != Path(env_home) or env.get("HERMES_UPDATE_POST_SWAP") == "1"
     ):
         return env_home
-    if sys.platform == "win32":
-        local_appdata = env.get("LOCALAPPDATA", "").strip()
-        base = Path(local_appdata) if local_appdata else Path(env.get("USERPROFILE") or Path.home()) / "AppData" / "Local"
-        default_home = base / "hermes"
-    else:
-        default_home = Path(env.get("HOME") or _pid_passwd_home(pid) or Path.home()) / ".hermes"
+
+    def user_home() -> Path:
+        if sys.platform == "win32":
+            return Path(env.get("USERPROFILE") or Path.home())
+        return Path(env.get("HOME") or _pid_passwd_home(pid) or Path.home())
+
+    default_home = _platform_default_hermes_home(env, user_home)
     root = profile_root_for_env_home(env_home, default_home)
     fixed_identity = any(env.get(k) for k in ("HERMES_SUPERVISED_CHILD", "HERMES_S6_SUPERVISED_CHILD",
                                                "HERMES_GATEWAY_EXTERNAL_SUPERVISOR",

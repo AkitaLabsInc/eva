@@ -242,7 +242,7 @@ async function locateHermes(ssh, remoteHermesPath) {
   const candidates: string[] = []
 
   try {
-    const found = (await ssh.exec(`bash -lc ${shq('command -v hermes')}`)).trim()
+    const found = (await ssh.exec(`bash -lc ${shq('command -v eva || command -v hermes')}`)).trim()
 
     if (found) {
       candidates.push(found.split('\n').pop().trim())
@@ -253,8 +253,9 @@ async function locateHermes(ssh, remoteHermesPath) {
 
   // Fallback candidates when the login-shell probe misses: the installer's
   // command locations (scripts/install.sh) — per-user, root/FHS, legacy venv.
-  candidates.push('~/.local/bin/hermes')
-  candidates.push('/usr/local/bin/hermes')
+  candidates.push('~/.local/bin/eva', '~/.local/bin/hermes')
+  candidates.push('/usr/local/bin/eva', '/usr/local/bin/hermes')
+  candidates.push('~/.eva/hermes-agent/venv/bin/eva')
   candidates.push('~/.hermes/hermes-agent/venv/bin/hermes')
 
   for (const candidate of candidates) {
@@ -309,14 +310,18 @@ async function probeRemotePlatform(ssh) {
   return { os: osName, arch }
 }
 
-// The HERMES_HOME the remote dashboard will use (explicit env wins, else
-// ~/.hermes). Recorded in the lockfile so a future reuse can tell it's the same
-// state store; best-effort.
+// Probe the same channel as the dashboard without launching it during an update.
 async function probeRemoteHermesHome(ssh) {
   try {
-    const out = (await ssh.exec('echo "${HERMES_HOME:-$HOME/.hermes}"')).trim().split('\n').pop()
+    const command = [
+      'current="$HOME/.eva$HERMES_DATA_DIR_SUFFIX"',
+      'legacy="$HOME/.hermes$HERMES_DATA_DIR_SUFFIX"',
+      'if [ ! -d "$current" ] && [ -d "$legacy" ]; then current="$legacy"; fi',
+      'printf "%s\\n" "${HERMES_HOME:-${EVA_HOME:-$current}}"'
+    ].join('; ')
+    const out = (await ssh.exec(command)).trim().split('\n').pop()
 
-    return out || '~/.hermes'
+    return out || '~/.eva'
   } catch (cause) {
     const error: any = new Error('Could not resolve the remote Eva home.')
     error.kind = 'transient-transport-error'

@@ -20,7 +20,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from hermes_cli import _startup_fast, gateway_service_owner, gateway_service_writes, rcd, setup_platforms, version_info
-from hermes_constants import is_container, is_termux, is_wsl
+from hermes_constants import _platform_default_hermes_home, is_container, is_termux, is_wsl
 from hermes_platform.host.facts import is_bsd
 
 # UV's bundled Python ships a minimal PATH; ensure launchctl/systemctl are discoverable.
@@ -2848,16 +2848,17 @@ def _build_wsl_interop_paths(path_entries: list[str]) -> list[str]:
     return result
 
 
-def _remap_path_for_user(path: str, target_home_dir: str) -> str:
-    """Swap the ``Path.home()`` prefix of *path* for *target_home_dir*; other paths return unchanged.
-    Intentionally does NOT resolve symlinks."""
-    current_home = Path.home()
+def _remap_path_for_user(path: str, target_home_dir: str, *, native_only: bool = False) -> str:
+    """Keep paths lexical while moving native data, profiles and tools to the target's layout."""
+    current_home, target_home = Path.home(), Path(target_home_dir)
     p = Path(path).expanduser()
-    try:
-        relative = p.relative_to(current_home)
-        return str(Path(target_home_dir) / relative)
-    except ValueError:
-        return str(p)
+    native = _platform_default_hermes_home(os.environ, lambda: current_home)
+    if p.is_relative_to(native):
+        target = _platform_default_hermes_home(os.environ, lambda: target_home)
+        return str(target / p.relative_to(native))
+    if not native_only and p.is_relative_to(current_home):
+        return str(target_home / p.relative_to(current_home))
+    return str(p)
 
 
 def _installed_unit_ld_library_path(system: bool) -> str:
@@ -2879,18 +2880,9 @@ def _ld_library_path_line(system: bool, target_home_dir: str | None = None) -> s
 
 
 def _hermes_home_for_target_user(target_home_dir: str) -> str:
-    """Remap the current HERMES_HOME (root's, under sudo) to the target user's equivalent:
-    ``/root/.hermes[/profiles/x]`` → ``/home/alice/.hermes[/profiles/x]``; custom paths kept as-is."""
-    current_hermes_raw = os.environ.get("HERMES_HOME", "").strip()
-    current_hermes = Path(current_hermes_raw).expanduser() if current_hermes_raw else get_hermes_home()
-    # Keep paths lexical: resolving a non-existent path can bake a different HERMES_HOME into the unit.
-    current_default = Path.home() / ".hermes"
-    target_default = Path(target_home_dir) / ".hermes"
-    try:
-        # Default ~/.hermes or a profile/subdir of it → preserve the relative structure under the target.
-        return str(target_default / current_hermes.relative_to(current_default))
-    except ValueError:
-        return str(current_hermes)  # Completely custom path (not under ~/.hermes) — keep as-is
+    """Remap a native home or profile to the service account's own default, keeping custom paths."""
+    home = os.environ.get("HERMES_HOME", "").strip() or str(get_hermes_home())
+    return _remap_path_for_user(home, target_home_dir, native_only=True)
 
 
 def _build_service_path_dirs(project_root: Path | None = None) -> list[str]:
@@ -3044,8 +3036,7 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
         if not group_name:  # Group= is rendered by name; refused like an unknown account
             raise ValueError(unknown_group(username))
         hermes_home = _hermes_home_for_target_user(home_dir)
-        # Profile arg relative to the TARGET user's ~/.hermes when hermes_home lives under it.
-        target_root = Path(home_dir) / ".hermes"
+        target_root = _platform_default_hermes_home(os.environ, lambda: Path(home_dir))
         try:
             Path(hermes_home).resolve().relative_to(target_root.resolve())
             profile_arg = _profile_arg(hermes_home, default_root=target_root)

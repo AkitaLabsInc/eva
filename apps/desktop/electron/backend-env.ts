@@ -93,6 +93,7 @@ function normalizeHermesHomeRoot(
 const PROCESS_ENV_NAMES = new Set([
   'APPDATA',
   'COMSPEC',
+  'EVA_HOME',
   'HERMES_HOME',
   'HERMES_MANAGED_DIR',
   'HOME',
@@ -160,7 +161,8 @@ function profileBackendParentEnv({
   }
 
   const fold = platform === 'win32' ? (value: string) => value.toUpperCase() : (value: string) => value
-  const inheritedHome = currentEnv?.HERMES_HOME ? resolveHermesHomePath(currentEnv.HERMES_HOME, { pathModule }) : null
+  const explicitHome = currentEnv?.HERMES_HOME?.trim() || currentEnv?.EVA_HOME?.trim()
+  const inheritedHome = explicitHome ? resolveHermesHomePath(explicitHome, { pathModule }) : null
   const launchHome = inheritedHome && isProfileHome(inheritedHome, pathModule) ? inheritedHome : hermesHome
   const name = profile || readTextOrEmpty(fsModule, pathModule.join(hermesHome, 'active_profile')).trim()
   const targetHome = !name || name === 'default' ? hermesHome : pathModule.join(hermesHome, 'profiles', name)

@@ -71,14 +71,30 @@ def _expand_hermes_home(path: str) -> Path:
     return Path(os.path.expanduser(os.path.expandvars(path)))
 
 
-def _platform_default_hermes_home(environ: Mapping[str, str], user_home: Callable[[], Path]) -> Path:
-    """The platform default that *environ* names, with the literal data-directory suffix."""
+def home_env_value(environ: Mapping[str, str]) -> str:
+    """The explicit home as written. Profile selection and older launchers set HERMES_HOME."""
+    return environ.get("HERMES_HOME", "").strip() or environ.get("EVA_HOME", "").strip()
+
+
+def platform_home_candidates(environ: Mapping[str, str], user_home: Callable[[], Path]) -> tuple[Path, Path]:
+    """The Eva and Hermes data directories for the same account and channel."""
     suffix = environ.get("HERMES_DATA_DIR_SUFFIX", "")
     if sys.platform == "win32":
         local_appdata = environ.get("LOCALAPPDATA", "").strip()
         base = Path(local_appdata) if local_appdata else user_home() / "AppData" / "Local"
-        return base / ("hermes" + suffix)
-    return user_home() / (".hermes" + suffix)
+        prefix = ""
+    else:
+        base, prefix = user_home(), "."
+    return base / (prefix + "eva" + suffix), base / (prefix + "hermes" + suffix)
+
+
+def _platform_default_hermes_home(environ: Mapping[str, str], user_home: Callable[[], Path]) -> Path:
+    """Prefer Eva for new installs, keeping each channel's existing Hermes home in place."""
+    current, legacy = platform_home_candidates(environ, user_home)
+    with contextlib.suppress(OSError):
+        if not current.is_dir() and legacy.is_dir():
+            return legacy
+    return current
 
 
 def _get_platform_default_hermes_home() -> Path:
@@ -183,7 +199,7 @@ def hermes_root_for_environment(environ: Mapping[str, str]) -> Path | None:
             raise LookupError("no user profile folder")
         return Path(profile)
 
-    raw = names.get("HERMES_HOME", "").strip()
+    raw = home_env_value(names)
     try:
         native_home = _platform_default_hermes_home(names, user_home)
         if not raw:
@@ -198,7 +214,7 @@ def hermes_root_for_environment(environ: Mapping[str, str]) -> Path | None:
 
 
 def sudo_invoker_default_home() -> Path | None:
-    """The invoking user's native ``~/.hermes`` when this process is root under ``sudo``, else None.
+    """The invoking user's default data directory under ``sudo``, else None.
 
     sudo strips HERMES_HOME and sets HOME=/root, so the process's own default is root's; the profile
     store and the system service being operated on belong to SUDO_USER.
@@ -211,9 +227,10 @@ def sudo_invoker_default_home() -> Path | None:
     import pwd
 
     try:
-        return Path(pwd.getpwnam(sudo_user).pw_dir) / ".hermes"
+        invoker_home = Path(pwd.getpwnam(sudo_user).pw_dir)
     except KeyError:  # SUDO_USER not in passwd (chroot/container)
         return None
+    return _platform_default_hermes_home(os.environ, lambda: invoker_home)
 
 
 def _warn_profile_fallback_once() -> None:
@@ -248,11 +265,11 @@ def _warn_profile_fallback_once() -> None:
 
 
 def get_hermes_home() -> Path:
-    """Hermes home: context-local override → ``HERMES_HOME`` env var → platform default."""
+    """Eva home: context-local override → HERMES_HOME → EVA_HOME → platform default."""
     override = get_hermes_home_override()
     if override:
         return Path(override)  # Bound profile directories are literal; expand at the input boundary.
-    if not os.environ.get("HERMES_HOME", "").strip():
+    if not home_env_value(os.environ):
         _warn_profile_fallback_once()
     return get_process_hermes_home()
 
@@ -304,7 +321,7 @@ def get_process_hermes_home() -> Path:
     ``HERMES_HOME`` live on purpose: routed-profile DECISIONS compare against
     :func:`get_routing_process_hermes_home` instead (#119242).
     """
-    val = os.environ.get("HERMES_HOME", "").strip()
+    val = home_env_value(os.environ)
     return _expand_hermes_home(val) if val else _get_platform_default_hermes_home()
 
 
@@ -362,7 +379,7 @@ def get_default_hermes_root(*, home: str | Path | None = None) -> Path:
     """Root of an explicit home, or the process home when none is supplied."""
     global _default_hermes_root_memo
     native_home = _get_platform_default_hermes_home()
-    env_home = str(home).strip() if home is not None else os.environ.get("HERMES_HOME", "").strip()
+    env_home = str(home).strip() if home is not None else home_env_value(os.environ)
     env_path = _expand_hermes_home(env_home) if env_home else None
     memo_key = (str(native_home), str(env_path) if env_path is not None else "")
     memo = _default_hermes_root_memo
@@ -382,11 +399,11 @@ _HERMES_HOME_MARKERS = ("config.yaml", ".env", "state.db")
 def _is_hermes_profiles_root(profiles_dir: Path) -> bool:
     """True when *profiles_dir* is provably ``<hermes-home>/profiles``.
 
-    Accepts the classic ``~/.hermes`` layout, a root carrying Hermes-home marker files, a
+    Accepts the Eva and legacy layouts, a root carrying Hermes-home marker files, a
     ``profiles/.deleted`` tombstone dir (only ``profile delete`` creates it), or the default root.
     """
     root = profiles_dir.parent
-    if root.name == ".hermes":
+    if root.name in (".eva", ".hermes"):
         return True
     try:
         # Markers first: a real root carries config.yaml, so the usual answer costs one stat.
@@ -947,7 +964,7 @@ def _norm_home_path(path: str | None) -> str:
 
 def _profile_home_path(env: dict[str, str] | None = None) -> str | None:
     """Return ``{HERMES_HOME}/home`` when the profile-home directory exists."""
-    hermes_home = get_hermes_home_override() or (env or {}).get("HERMES_HOME") or os.getenv("HERMES_HOME")
+    hermes_home = get_hermes_home_override() or home_env_value(env or {}) or home_env_value(os.environ)
     if not hermes_home:
         return None
     profile_home = str(_expand_hermes_home(hermes_home) / "home")
@@ -1115,7 +1132,7 @@ def socket_safe_tmpdir() -> str:
 # ``hermes_cli.config.reload_env``, ``agent.secret_sources.registry.apply_all`` (reported as
 # ``skipped_protected``) and ``onepassword.apply_onepassword_secrets``; refused by the ``.env``
 # writers (``validate_env_var_name_for_write``) and never mirrored by ``_publish_env_value``.
-LAUNCH_ONLY_ENV_KEYS = frozenset({"HERMES_MANAGED_DIR", "HERMES_HOME", "GATEWAY_STATUS_REPORT_URL",
+LAUNCH_ONLY_ENV_KEYS = frozenset({"HERMES_MANAGED_DIR", "HERMES_HOME", "EVA_HOME", "GATEWAY_STATUS_REPORT_URL",
                                   "HERMES_INSTALL_STATE_DIR", "HERMES_POOL_CLAIM_SECRET"})
 
 
@@ -1392,7 +1409,7 @@ def apply_scratch_tmp_env(env: MutableMapping[str, str]) -> bool:
         value = env.get(key, "").strip()
         if value and value != ours:
             return False
-    home = env.get("HERMES_HOME", "").strip()
+    home = home_env_value(env)
     try:
         scratch = str(get_scratch_dir(_expand_hermes_home(home) if home else get_process_hermes_home()))
     except (RuntimeError, OSError):

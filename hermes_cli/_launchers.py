@@ -454,9 +454,10 @@ def mint_launcher(
     site_packages: Path | None,
 ) -> Path | None:
     """Write a native launcher with the shared bootstrap script, or return None."""
-    module, func = ENTRY_POINTS[name]
+    entry_name = PUBLIC_COMMANDS.get(name, name)
+    module, func = ENTRY_POINTS[entry_name]
     out_dir = Path(out_dir)
-    script = _launcher_script(name, Path(repo_root), site_packages)
+    script = _launcher_script(entry_name, Path(repo_root), site_packages)
 
     if not _is_windows():
         return _mint_shell_launcher(name, out_dir, python_exe, script)
@@ -508,7 +509,7 @@ def mint_launcher(
                 if installed is not None:
                     return installed
                 if (sharing_violation and site_packages is None
-                        and _is_compatible_locked_exe(target, name, repo_root, python_exe)):
+                        and _is_compatible_locked_exe(target, entry_name, repo_root, python_exe)):
                     return target
         # distlib ran but produced no exe (unexpected) — fall through to cmd.
 
@@ -708,8 +709,8 @@ def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> s
         "        _early_recovery = None  # a tree without the repair: the imports below report real damage\n"
         f"    if _early_recovery is not None and _early_recovery.restore_interrupted_pull(Path({root!r})):\n"
         "        _early_recovery.relaunch_after_restore()\n"
-        "    from hermes_constants import get_default_hermes_root\n"
-        "    os.environ['HERMES_HOME'] = os.environ.get('HERMES_HOME') or str(get_default_hermes_root())\n"
+        "    from hermes_constants import get_process_hermes_home\n"
+        "    os.environ['HERMES_HOME'] = str(get_process_hermes_home())\n"
         "    from hermes_cli._launchers import print_runtime_command\n"
         f"    print_runtime_command(Path({root!r}), sys.argv[2:])\n"
         "    sys.exit(0)\n"

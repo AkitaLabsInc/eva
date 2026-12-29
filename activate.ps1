@@ -33,8 +33,13 @@ foreach ($candidate in @("$repo\.venv\Scripts\python.exe", "$repo\venv\Scripts\p
 }
 if (-not $py) {
     $roots = @($env:HERMES_RUNTIME_DIR, "$repo\..\tools")
-    $homeRoot = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\hermes" }
-    $roots += (Join-Path $homeRoot 'tools')
+    $homeRoot = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { $env:EVA_HOME }
+    if ($homeRoot) {
+        $roots += (Join-Path $homeRoot 'tools')
+    } else {
+        $roots += "$env:LOCALAPPDATA\eva$env:HERMES_DATA_DIR_SUFFIX\tools"
+        $roots += "$env:LOCALAPPDATA\hermes$env:HERMES_DATA_DIR_SUFFIX\tools"
+    }
     foreach ($root in $roots) {
         if (-not $root) { continue }
         foreach ($entry in @(Get-ChildItem -LiteralPath $root -Directory -Filter 'python-*' -ErrorAction SilentlyContinue)) {

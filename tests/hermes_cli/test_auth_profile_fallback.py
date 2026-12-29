@@ -13,11 +13,26 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
+
+
+@pytest.mark.parametrize("brand", ["eva", "hermes"])
+@pytest.mark.parametrize("suffix", ["", "-dev"])
+def test_pytest_refuses_both_default_auth_stores(tmp_path, monkeypatch, brand, suffix):
+    from hermes_cli.auth import _auth_file_path
+
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("HERMES_DATA_DIR_SUFFIX", suffix)
+    prefix = "" if sys.platform == "win32" else "."
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / (prefix + brand + suffix)))
+    with pytest.raises(RuntimeError, match="Refusing to touch real user auth store"):
+        _auth_file_path()
 
 
 def _make_auth_store(pool: dict | None = None, providers: dict | None = None) -> dict:

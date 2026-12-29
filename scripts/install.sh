@@ -27,7 +27,13 @@ INSTALL_COMMIT=""
 # official repository's main line) or main (every commit). An explicit choice is persisted.
 CHANNEL="${HERMES_INSTALL_CHANNEL:-}"
 INSTALL_DIR="${HERMES_INSTALL_DIR:-}"
-HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+# Resolve before creating the first log directory, just like the CLI.
+if [[ ${HERMES_HOME:-} != *[![:space:]]* ]]; then HERMES_HOME="${EVA_HOME:-}"; fi
+if [[ $HERMES_HOME != *[![:space:]]* ]]; then
+    HERMES_HOME="$HOME/.eva${HERMES_DATA_DIR_SUFFIX:-}"
+    legacy_home="$HOME/.hermes${HERMES_DATA_DIR_SUFFIX:-}"
+    if [[ ! -d "$HERMES_HOME" && -d "$legacy_home" ]]; then HERMES_HOME="$legacy_home"; fi
+fi
 STAGE=""
 WANT_MANIFEST=false
 JSON=false

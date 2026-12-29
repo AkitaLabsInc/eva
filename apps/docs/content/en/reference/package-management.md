@@ -115,9 +115,10 @@ provides its runtime through derivations. See the
 
 ## Writable state
 
-The platform default data root is `~/.hermes` on POSIX and
-`%LOCALAPPDATA%\hermes` on Windows. `HERMES_HOME` and agents can change
-which data root a process uses.
+Fresh installs use `~/.eva` on POSIX and `%LOCALAPPDATA%\eva` on Windows.
+If the new directory is absent, Eva reuses an existing `~/.hermes` or
+`%LOCALAPPDATA%\hermes` directory. Set `HERMES_HOME` to choose a root explicitly.
+`EVA_HOME` also works when `HERMES_HOME` is unset or blank.
 
 | State | Default location |
 |---|---|

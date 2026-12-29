@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from hermes_cli import update_cmd_fleet as fleet
-from hermes_cli import dashboard_procs
+from hermes_cli import dashboard_procs, update_fleet_scope
 
 FOREIGN_HOME = "/srv/other-account-home/.hermes"
 
@@ -33,6 +33,21 @@ def own_home(monkeypatch, tmp_path):
 
 def _pid_homes(monkeypatch, mapping: dict):
     monkeypatch.setattr(dashboard_procs, "_hermes_home_for_pid", lambda pid: mapping.get(pid))
+
+
+@pytest.mark.platforms("posix")
+def test_stopped_user_service_uses_its_own_channel_and_override(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(fleet, "_unit_main_pid", lambda *args, **kwargs: 0)
+    unit = subprocess.CompletedProcess([], 0, stdout="HERMES_DATA_DIR_SUFFIX=-next")
+    monkeypatch.setattr(fleet, "_systemctl", lambda *args, **kwargs: unit)
+    home = update_fleet_scope.systemd_unit_hermes_home
+
+    assert home(["--user"], "eva.service") == str(tmp_path / ".eva-next")
+    (tmp_path / ".hermes-next").mkdir()
+    assert home(["--user"], "eva.service") == str(tmp_path / ".hermes-next")
+    unit.stdout = f"EVA_HOME={tmp_path / 'custom'}"
+    assert home(["--user"], "eva.service") == str(tmp_path / "custom")
 
 
 def test_systemd_unit_of_another_home_is_left_alone(monkeypatch, own_home):

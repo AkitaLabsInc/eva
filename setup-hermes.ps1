@@ -40,7 +40,10 @@ if (-not $artifact) { throw "no uv artifact for $target" }
 $pyPin = $lock.packages.python
 $pyVersion = if ($pyPin) { ($pyPin.version -split '\+')[0] -replace '^(\d+\.\d+).*', '$1' } else { '3.11' }
 
-$store = if ($env:HERMES_RUNTIME_DIR) { $env:HERMES_RUNTIME_DIR } else { Join-Path $HOME '.hermes/tools' }
+$nativeHome = Join-Path $env:LOCALAPPDATA "eva$env:HERMES_DATA_DIR_SUFFIX"
+$legacyHome = Join-Path $env:LOCALAPPDATA "hermes$env:HERMES_DATA_DIR_SUFFIX"
+if (![IO.Directory]::Exists($nativeHome) -and [IO.Directory]::Exists($legacyHome)) { $nativeHome = $legacyHome }
+$store = if ($env:HERMES_RUNTIME_DIR) { $env:HERMES_RUNTIME_DIR } else { Join-Path $nativeHome 'tools' }
 $entry = Join-Path $store "uv-$($uvPin.version)-$target"
 $uv = Join-Path $entry 'uv.exe'
 
@@ -120,9 +123,10 @@ if (-not (Test-Path $envFile)) {
 }
 
 # ---------------------------------------------------------------------------
-# Seed bundled skills into ~/.hermes/skills/
+# Seed bundled skills into the selected home
 # ---------------------------------------------------------------------------
-$skillsDir = if ($env:HERMES_HOME) { Join-Path $env:HERMES_HOME 'skills' } else { Join-Path $HOME '.hermes/skills' }
+$dataHome = if ($env:HERMES_HOME) { $env:HERMES_HOME } elseif ($env:EVA_HOME) { $env:EVA_HOME } else { $nativeHome }
+$skillsDir = Join-Path $dataHome 'skills'
 New-Item -ItemType Directory -Force -Path $skillsDir | Out-Null
 $sync = Join-Path $repo 'tools/skills_sync.py'
 $venvPy = Join-Path $repo 'venv/Scripts/python.exe'

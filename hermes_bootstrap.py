@@ -673,10 +673,13 @@ def _pin_launcher_home() -> None:
     root. That needs ``hermes_constants`` from the checkout, so the launcher asks for it here, after
     the repair above: a merge killed while writing ``hermes_constants.py`` must not keep the repair
     from ever running. The flag name is ``_launchers.PIN_DEFAULT_HOME_FLAG``."""
-    if getattr(sys, "_hermes_pin_default_home", False) and not os.environ.get("HERMES_HOME"):
-        from hermes_constants import get_default_hermes_root
+    if os.environ.get("HERMES_HOME", "").strip():
+        return
+    # Normalize the alias before any raw HERMES_HOME reader, keeping an explicit profiles/<name>.
+    if os.environ.get("EVA_HOME", "").strip() or getattr(sys, "_hermes_pin_default_home", False):
+        from hermes_constants import get_process_hermes_home
 
-        os.environ["HERMES_HOME"] = str(get_default_hermes_root())
+        os.environ["HERMES_HOME"] = str(get_process_hermes_home())
 
 
 _pin_launcher_home()

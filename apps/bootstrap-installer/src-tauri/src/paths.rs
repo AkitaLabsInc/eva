@@ -1,34 +1,26 @@
 //! Filesystem paths + logging setup.
 //!
-//! Mirrors `hermes_constants.get_hermes_home()` from the Python CLI:
-//!   Windows: %LOCALAPPDATA%\hermes
-//!   macOS:   ~/.hermes
-//!   Linux:   ~/.hermes  (override via $HERMES_HOME)
-//!
-//! NOTE (macOS): Python's get_hermes_home(), scripts/install.sh, and the
-//! Electron desktop's resolveHermesHome() ALL use ~/.hermes on macOS — there
-//! is no ~/Library/Application Support branch anywhere else. An earlier
-//! version of this file used Application Support, which drifted from every
-//! other component: the installer wrote the install to one dir and the
-//! desktop looked for it in another, so first launch never found the backend.
-//!
-//! IMPORTANT: this must match exactly. Drift here means install.ps1
-//! writes to one place and the installer reads from another, breaking
-//! the bootstrap-complete check.
+//! Matches the CLI and install scripts so the completion check sees the same
+//! checkout. Prefer ~/.eva (%LOCALAPPDATA%\eva on Windows) for a fresh install,
+//! retaining an existing Hermes directory for each channel independently.
 
 use std::path::{Path, PathBuf};
 #[cfg(target_os = "macos")]
 use std::process::Command;
 use tracing_appender::non_blocking::WorkerGuard;
 
-/// Returns the canonical Hermes home directory, respecting $HERMES_HOME if set.
+fn configured_home() -> Option<String> {
+    ["HERMES_HOME", "EVA_HOME"]
+        .into_iter()
+        .filter_map(|name| std::env::var(name).ok())
+        .map(|value| value.trim().to_owned())
+        .find(|value| !value.is_empty())
+}
+
 pub fn hermes_home() -> PathBuf {
-    if let Ok(override_path) = std::env::var("HERMES_HOME") {
-        if !override_path.trim().is_empty() {
-            return PathBuf::from(override_path);
-        }
-    }
-    platform_default_home()
+    configured_home()
+        .map(PathBuf::from)
+        .unwrap_or_else(platform_default_home)
 }
 
 /// Root of the profile tree that holds this process's home. Mirrors
@@ -38,7 +30,7 @@ pub fn hermes_home() -> PathBuf {
 /// is its own root; unset means the platform default. Host-wide state (the
 /// update marker) must live here, never in a per-profile home.
 pub fn hermes_root() -> PathBuf {
-    let env_home = std::env::var("HERMES_HOME").ok();
+    let env_home = configured_home();
     hermes_root_from(env_home.as_deref(), &platform_default_home())
 }
 
@@ -71,22 +63,20 @@ fn platform_default_home() -> PathBuf {
 /// and with it their own update marker.
 fn platform_default_home_with(suffix: &str) -> PathBuf {
     #[cfg(target_os = "windows")]
-    {
-        // %LOCALAPPDATA%\hermes — matches scripts/install.ps1's $HermesHome.
-        if let Some(local_app_data) = dirs::data_local_dir() {
-            return local_app_data.join(format!("hermes{suffix}"));
-        }
+    if let Some(local) = dirs::data_local_dir() {
+        return data_home(&local, "", suffix);
     }
+    data_home(&dirs::home_dir().unwrap_or_default(), ".", suffix)
+}
 
-    // macOS + Linux + fallback: ~/.hermes (matches Python get_hermes_home(),
-    // install.sh, and the Electron desktop's resolveHermesHome()).
-    if let Some(home) = dirs::home_dir() {
-        return home.join(format!(".hermes{suffix}"));
+fn data_home(base: &Path, prefix: &str, suffix: &str) -> PathBuf {
+    let current = base.join(format!("{prefix}eva{suffix}"));
+    let legacy = base.join(format!("{prefix}hermes{suffix}"));
+    if !current.is_dir() && legacy.is_dir() {
+        legacy
+    } else {
+        current
     }
-
-    // Last resort — current dir, almost certainly wrong but at least
-    // doesn't panic.
-    PathBuf::from(format!(".hermes{suffix}"))
 }
 
 pub fn log_dir() -> PathBuf {
@@ -158,7 +148,10 @@ pub fn copy_self_to_hermes_home() -> std::io::Result<()> {
         _ => src == dest,
     };
     if same {
-        tracing::info!(?dest, "installer already at destination; skipping self-copy");
+        tracing::info!(
+            ?dest,
+            "installer already at destination; skipping self-copy"
+        );
         return Ok(());
     }
 
@@ -284,17 +277,15 @@ mod tests {
 
     #[test]
     fn data_dir_suffix_names_the_default_home_and_its_marker_root() {
-        let plain = platform_default_home_with("");
-        let channel = platform_default_home_with("-channel-build-x");
-        assert_eq!(channel.parent(), plain.parent());
-        assert_eq!(
-            channel.file_name().unwrap().to_string_lossy(),
-            format!(
-                "{}-channel-build-x",
-                plain.file_name().unwrap().to_string_lossy()
-            ),
-            "the suffix is appended to the leaf, as Python and the desktop do"
-        );
+        let base = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        let legacy = base.join(".hermes");
+        std::fs::create_dir_all(&legacy).unwrap();
+        assert_eq!(data_home(&base, ".", ""), legacy);
+        let channel = data_home(&base, ".", "-channel-build-x");
+        assert_eq!(channel, base.join(".eva-channel-build-x"));
+        std::fs::create_dir(base.join(".eva")).unwrap();
+        assert_eq!(data_home(&base, ".", ""), base.join(".eva"));
+        std::fs::remove_dir_all(base).unwrap();
         assert_eq!(hermes_root_from(None, &channel), channel);
     }
 }

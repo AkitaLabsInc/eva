@@ -28,13 +28,37 @@ from hermes_constants import (
 class TestGetDefaultHermesRoot:
     """Tests for get_default_hermes_root() — Docker/custom deployment awareness."""
 
-    @pytest.mark.platforms("linux")
+    @pytest.mark.platforms("posix")
     def test_no_hermes_home_returns_native(self, tmp_path, monkeypatch):
-        """When HERMES_HOME is not set, returns ~/.hermes."""
+        """Fresh installs use Eva, and upgrades can keep the legacy directory in place."""
         monkeypatch.delenv("HERMES_HOME", raising=False)
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        monkeypatch.setattr(hermes_constants, "_account_home", lambda: tmp_path)
+        environ = {"HOME": str(tmp_path)}
 
-        assert get_default_hermes_root() == tmp_path / ".hermes"
+        for folder, expected in [(None, ".eva"), (".hermes", ".hermes"), (".eva", ".eva")]:
+            if folder:
+                (tmp_path / folder).mkdir()
+            assert get_default_hermes_root() == get_process_hermes_home() == tmp_path / expected
+            assert hermes_constants.account_default_hermes_home() == tmp_path / expected
+            assert hermes_constants.hermes_root_for_environment(environ) == tmp_path / expected
+
+    def test_home_alias_preserves_named_profiles_and_existing_overrides(self, tmp_path, monkeypatch):
+        native = tmp_path / "native"
+        monkeypatch.setattr(Path, "home", lambda: native)
+        monkeypatch.setenv("LOCALAPPDATA", str(native))
+        monkeypatch.setenv("HOME", str(native))
+        monkeypatch.setenv("USERPROFILE", str(native))
+        monkeypatch.setenv("HERMES_HOME", "  ")
+        monkeypatch.setenv("EVA_HOME", " ~/custom/profiles/work ")
+        root = native / "custom"
+        assert get_hermes_home() == get_process_hermes_home() == root / "profiles" / "work"
+        assert get_default_hermes_root() == hermes_constants.hermes_root_for_environment(os.environ) == root
+
+        preferred = tmp_path / "explicit"
+        monkeypatch.setenv("HERMES_HOME", str(preferred))
+        assert get_process_hermes_home() == get_default_hermes_root() == preferred
+        assert hermes_constants.hermes_root_for_environment(os.environ) == preferred
 
     def test_expanded_custom_profile_returns_custom_root(self, tmp_path, monkeypatch):
         custom_root = tmp_path / "deployment"
@@ -154,13 +178,17 @@ class TestGetDefaultHermesRoot:
 
     @pytest.mark.platforms("windows")
     def test_no_hermes_home_returns_localappdata_root_on_windows(self, tmp_path, monkeypatch):
-        """Native Windows falls back to %LOCALAPPDATA%\\hermes, not ~/.hermes."""
+        """Native Windows keeps an existing LocalAppData home across the rename."""
         local_appdata = tmp_path / "LocalAppData"
         monkeypatch.delenv("HERMES_HOME", raising=False)
         monkeypatch.setenv("LOCALAPPDATA", str(local_appdata))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "Home")
 
+        assert get_default_hermes_root() == local_appdata / "eva"
+        (local_appdata / "hermes").mkdir(parents=True)
         assert get_default_hermes_root() == local_appdata / "hermes"
+        (local_appdata / "eva").mkdir()
+        assert get_default_hermes_root() == local_appdata / "eva"
 
     @pytest.mark.platforms("windows")
     def test_root_for_another_environment_ignores_this_process(self, tmp_path, monkeypatch):
@@ -171,16 +199,16 @@ class TestGetDefaultHermesRoot:
         user = tmp_path / "user"
         custom = tmp_path / "data"
         cases = [
-            ({"LOCALAPPDATA": str(local)}, local / "hermes"),
+            ({"LOCALAPPDATA": str(local)}, local / "eva"),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": str(local / "hermes" / "profiles" / "work")},
              local / "hermes"),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": str(custom / "profiles" / "work")}, custom),
-            ({"LOCALAPPDATA": str(local), "HERMES_DATA_DIR_SUFFIX": "-magic"}, local / "hermes-magic"),
+            ({"LOCALAPPDATA": str(local), "HERMES_DATA_DIR_SUFFIX": "-magic"}, local / "eva-magic"),
             ({"localappdata": str(local), "HERMES_HOME": "%LocalAppData%\\data"}, local / "data"),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "$LOCALAPPDATA\\data"}, local / "data"),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "${LOCALAPPDATA}\\data"}, local / "data"),
             ({"LOCALAPPDATA": str(local), "USERPROFILE": str(user), "HERMES_HOME": "~\\data"}, user / "data"),
-            ({"USERPROFILE": str(user)}, user / "AppData" / "Local" / "hermes"),
+            ({"USERPROFILE": str(user)}, user / "AppData" / "Local" / "eva"),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "relative\\data"}, None),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "%UNDEFINED%\\data"}, None),
             ({"LOCALAPPDATA": str(local), "HERMES_HOME": "~\\data"}, None),
@@ -209,14 +237,14 @@ class TestGetHermesHome:
 
     @pytest.mark.platforms("windows")
     def test_windows_fallback_uses_localappdata(self, tmp_path, monkeypatch):
-        """When HERMES_HOME is unset on Windows, use %LOCALAPPDATA%\\hermes."""
+        """Fresh Windows homes live under LocalAppData."""
         local_appdata = tmp_path / "LocalAppData"
         monkeypatch.delenv("HERMES_HOME", raising=False)
         monkeypatch.setenv("LOCALAPPDATA", str(local_appdata))
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "Home")
         monkeypatch.setattr(hermes_constants, "_profile_fallback_warned", False)
 
-        assert get_hermes_home() == local_appdata / "hermes"
+        assert get_hermes_home() == local_appdata / "eva"
 
 
 class TestGetProcessHermesHome:
@@ -722,7 +750,7 @@ class TestProjectVenvDirOutOfTree:
         assert hermes_constants.project_venv_dir(checkout) == checkout / ".venv"
 
 
-@pytest.mark.parametrize("name", ["HERMES_MANAGED_DIR", "hermes_managed_dir", "Hermes_Home", "HERMES_HOME"])
+@pytest.mark.parametrize("name", ["HERMES_MANAGED_DIR", "hermes_managed_dir", "Hermes_Home", "HERMES_HOME", "Eva_Home"])
 def test_is_launch_only_env_key_folds_case(name):
     """Windows env names are case-insensitive, so every guard must fold case (#135200)."""
     assert hermes_constants.is_launch_only_env_key(name)

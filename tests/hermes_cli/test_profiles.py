@@ -628,11 +628,11 @@ class TestDeleteProfile:
         # Typed partial success: the filesystem delete completed, the identity did not, and the
         # payload carries what a surfacing caller needs to report it and retry.
         assert ei.value.profile == "gone"
-        assert ei.value.retry_command == "hermes profile purge-identity gone"
+        assert ei.value.retry_command == "eva profile purge-identity gone"
         assert not ei.value.path.exists()
         assert isinstance(ei.value, RuntimeError)  # the CLI handler catches RuntimeError
 
-        assert "eva profile purge-identity gone" in capsys.readouterr().err
+        assert ei.value.retry_command in capsys.readouterr().err
         check = open_persistence(profile_scope(home=tmp_path / ".hermes"))
         try:
             # The CLI left the identity alone rather than racing the live owner.

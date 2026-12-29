@@ -87,10 +87,14 @@ def test_pm_generation_does_not_require_a_legacy_console_script(tmp_path, monkey
 
 
 @pytest.mark.platforms("posix")
+@pytest.mark.parametrize("name", ["eva", "hermes"])
 @pytest.mark.parametrize("prior", ["missing", "legacy"])
-def test_pm_fix_publishes_a_generation_aware_launcher(tmp_path, monkeypatch, capsys, prior):
+def test_pm_fix_publishes_a_generation_aware_launcher(tmp_path, monkeypatch, capsys, prior, name):
     project, home, command = _tree(tmp_path, monkeypatch)
     _pm_source(project, home)
+    if name == "eva":
+        shutil.copy2(project / "hermes", project / "eva")
+        command = command.with_name("eva")
     selected = _generation(project)
     (site_packages(selected) / "selected_probe.py").write_text("VALUE = 'selected'\n", encoding="utf-8")
     stale = project / "venv" / "bin" / "hermes"
@@ -108,6 +112,7 @@ def test_pm_fix_publishes_a_generation_aware_launcher(tmp_path, monkeypatch, cap
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.strip() == "selected"
     assert stale.is_file()
+    assert doctor.run_doctor(Namespace(fix=False)) == 0
 
 
 @pytest.mark.platforms("posix")
@@ -291,6 +296,18 @@ def test_bundled_payload_accepts_minimal_stamp_without_manifest(tmp_path, monkey
 
 
 @pytest.mark.platforms("posix")
+@pytest.mark.parametrize("name, alias", [("hermes", "eva"), ("eva", "hermes")])
+def test_unqualified_bundle_accepts_either_link_to_its_launcher(tmp_path, monkeypatch, name, alias):
+    _project, launcher, link_dir = _bundled_tree(
+        tmp_path, monkeypatch, cli_name=name, with_manifest=False, with_runtime_stamp=False,
+    )
+    (link_dir / alias).symlink_to(launcher)
+
+    assert doctor.run_doctor(Namespace(fix=False)) == 0
+    assert not (link_dir / name).exists()
+
+
+@pytest.mark.platforms("posix")
 def test_bundled_payload_respects_qualified_canary_command_name(tmp_path, monkeypatch, capsys):
     _project, launcher, link_dir = _bundled_tree(tmp_path, monkeypatch, cli_name="hermes-canary")
     other = tmp_path / "stable-hermes"
@@ -305,6 +322,9 @@ def test_bundled_payload_respects_qualified_canary_command_name(tmp_path, monkey
     assert "All checks passed" in out
     assert "~/.local/bin/hermes-canary → correct target" in out
     assert (link_dir / "hermes").resolve() == other.resolve()
+    (link_dir / "hermes-canary").unlink()
+    (link_dir / "eva").symlink_to(launcher)
+    assert doctor.run_doctor(Namespace(fix=False)) == 1
 
 
 @pytest.mark.platforms("posix")

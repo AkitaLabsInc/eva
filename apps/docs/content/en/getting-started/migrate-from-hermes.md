@@ -171,9 +171,11 @@ gateway responsible for each bot and schedule.
 
 ## Reuse the existing data directory
 
-The default is `~/.hermes`. Compare the two `config path` results. They should
-match exactly on the same account. If Eva appears empty, check the account,
-`HERMES_HOME` and the selected profile before writing any settings.
+Eva uses your existing `~/.hermes` directory when `~/.eva` is absent. On Windows,
+the corresponding directories are `%LOCALAPPDATA%\hermes` and `%LOCALAPPDATA%\eva`.
+If both exist, set `HERMES_HOME` to the existing Hermes directory to keep using it.
+Compare both `config path` results before writing any settings. They should match
+exactly for the same account and profile.
 
 Leave the directory and its `profiles/` tree in place. Eva can read them directly.
 You can skip `eva import` and [verify your profiles](#verify-your-profiles).

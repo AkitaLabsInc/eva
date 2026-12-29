@@ -78,16 +78,20 @@ _account_home() {
   [ -n "$account" ] && [ -d "$account" ] && [ ! "$account" -ef "$HOME" ] || return 1
   printf '%s\n' "$account"
 }
-# Prints the account home, then the pinned Python minor.
+# Prints the account's native data home, then the pinned Python minor.
 _account_tool_store() {
-  local account py_minor
+  local account native py_minor
   [ -z "${HERMES_RUNTIME_DIR:-}" ] || return 1
-  case "${HERMES_HOME:-}" in "" | "$HOME/.hermes" | "$HOME/.hermes/"*) ;; *) return 1 ;; esac
-  [ ! -f "$HOME/.hermes/tools/facts.json" ] || return 1
+  case "${HERMES_HOME:-${EVA_HOME:-}}" in
+    "" | "$HOME/.eva" | "$HOME/.eva/"* | "$HOME/.hermes" | "$HOME/.hermes/"*) ;;
+    *) return 1 ;;
+  esac
+  [ ! -f "$HOME/.eva/tools/facts.json" ] && [ ! -f "$HOME/.hermes/tools/facts.json" ] || return 1
   account="$(_account_home)" || return 1
-  [ -f "$account/.hermes/tools/facts.json" ] && [ -w "$account/.hermes/tools" ] || return 1
-  py_minor="$(_store_has_pins "$account/.hermes/tools")" || return 1
-  printf '%s\n%s\n' "$account" "$py_minor"
+  native="$(hermes_native_home "$account")"
+  [ -f "$native/tools/facts.json" ] && [ -w "$native/tools" ] || return 1
+  py_minor="$(_store_has_pins "$native/tools")" || return 1
+  printf '%s\n%s\n' "$native" "$py_minor"
 }
 # The pin rule covers a faked-HOME run that names the account's store itself.
 # An explicit HERMES_RUNTIME_DIR (the recipe lanes used before this runner
@@ -102,12 +106,14 @@ _account_tool_store() {
 # Prints the account's stores: its default home's, and the one
 # HERMES_DATA_DIR_SUFFIX selects (hermes_constants._platform_default_hermes_home).
 _account_stores() {
-  local account suffix
+  local account suffix leaf
   account="$(_account_home)" || return 0
   for suffix in "" ${HERMES_DATA_DIR_SUFFIX:+"$HERMES_DATA_DIR_SUFFIX"}; do
-    if [ -f "$account/.hermes$suffix/tools/facts.json" ]; then
-      printf '%s\n' "$account/.hermes$suffix/tools"
-    fi
+    for leaf in .eva .hermes; do
+      if [ -f "$account/$leaf$suffix/tools/facts.json" ]; then
+        printf '%s\n' "$account/$leaf$suffix/tools"
+      fi
+    done
   done
 }
 # Prints the store of the newline-separated STORES that PATH is, by identity.
@@ -176,7 +182,7 @@ except Exception as error:
 # Points HERMES_RUNTIME_DIR away from an account store that this run's
 # `pm install` would write other pins into; status 1 when it cannot.
 _avoid_account_stores() {
-  local stores target named fallback
+  local stores target named fallback bootstrap
   stores="$(_account_stores)"
   [ -n "$stores" ] || return 0
   # Both print one newline after the path; the x keeps a path's own from $(...).
@@ -185,16 +191,16 @@ _avoid_account_stores() {
     return 1
   fi
   target="${target%$'\nx'}"
-  # setup-hermes.sh stages its bootstrap uv into $HOME/.hermes/tools before pm
-  # runs; when that is the account's store, point it at the one pm provisions.
-  if [ -z "${HERMES_RUNTIME_DIR:-}" ] && _which_store "$HOME/.hermes/tools" "$stores" >/dev/null; then
+  # setup-hermes.sh stages uv before pm can redirect the store to a custom home.
+  bootstrap="$(hermes_native_home "$HOME" "${HERMES_DATA_DIR_SUFFIX:-}")/tools"
+  if [ -z "${HERMES_RUNTIME_DIR:-}" ] && _which_store "$bootstrap" "$stores" >/dev/null; then
     export HERMES_RUNTIME_DIR="$target"
   fi
   named="$(_which_store "$target" "$stores")" || return 0
   ! _store_has_pins "$named" >/dev/null || return 0
   # The suffix is appended literally (hermes_constants), `..` included.
-  if ! fallback="$(_resolved_path "$HOME/.hermes${HERMES_DATA_DIR_SUFFIX:-}/tools" && printf x)"; then
-    echo "error: faked HOME: $HOME/.hermes${HERMES_DATA_DIR_SUFFIX:-}/tools cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
+  if ! fallback="$(_resolved_path "$bootstrap" && printf x)"; then
+    echo "error: faked HOME: $bootstrap cannot be resolved (more than 40 symlinks, or a link readlink cannot read)" >&2
     return 1
   fi
   fallback="${fallback%$'\nx'}"
@@ -218,8 +224,8 @@ _store_has_pins() {
 _choose_tool_store() {
   local shared account
   shared="$(_account_tool_store)" || { _avoid_account_stores; return; }
-  account="${shared%%$'\n'*}"
-  export HERMES_RUNTIME_DIR="$account/.hermes/tools"
+  export HERMES_RUNTIME_DIR="${shared%%$'\n'*}/tools"
+  account="${HERMES_RUNTIME_DIR%/*/*}"
   # setup-hermes.sh's uv-managed bootstrap interpreter is the same kind of
   # cache, but only reused: a missing pinned minor would download into it.
   if [ -z "${UV_PYTHON_INSTALL_DIR:-}" ] && [ -w "$account/.local/share/uv/python" ] \

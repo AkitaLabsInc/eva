@@ -1486,13 +1486,14 @@ class TestSystemUnitHermesHome:
 
         assert 'Environment="LD_LIBRARY_PATH=/home/alice/cuda/lib:/opt/cuda/lib64"' in unit
 
-    def test_system_unit_uses_target_user_home_not_calling_user(self, monkeypatch, tmp_path):
+    @pytest.mark.parametrize("source, target", [(".hermes", ".hermes"), (".eva", ".hermes"), (".eva", ".eva")])
+    def test_system_unit_uses_target_user_home_not_calling_user(self, monkeypatch, tmp_path, source, target):
         caller_home = tmp_path / "root"
         target_home = tmp_path / "alice"
-        caller_home.mkdir()
-        target_home.mkdir()
+        (caller_home / source).mkdir(parents=True)
+        (target_home / target).mkdir(parents=True)
         monkeypatch.setattr(Path, "home", staticmethod(lambda: caller_home))
-        monkeypatch.setenv("HERMES_HOME", str(caller_home / ".hermes"))
+        monkeypatch.setenv("HERMES_HOME", str(caller_home / source))
         monkeypatch.setattr(
             gateway_cli, "_system_service_identity",
             lambda run_as_user=None: ("alice", "alice", str(target_home), 1001),
@@ -1504,8 +1505,8 @@ class TestSystemUnitHermesHome:
 
         unit = gateway_cli.generate_systemd_unit(system=True, run_as_user="alice")
 
-        assert f'HERMES_HOME={target_home / ".hermes"}' in unit
-        assert str(caller_home / ".hermes") not in unit
+        assert f'HERMES_HOME={target_home / target}' in unit
+        assert str(caller_home / source) not in unit
 
     def test_user_unit_unaffected_by_change(self):
         # User-scope units should still use the calling user's HERMES_HOME
@@ -1682,9 +1683,9 @@ class TestProfileArg:
     """Tests for _profile_arg — returns '--profile <name>' for named profiles."""
 
     def test_systemd_unit_for_target_user_includes_named_profile(self, tmp_path, monkeypatch):
-        """sudo system install must keep the target user's named profile in ExecStart."""
         root_home = tmp_path / "root"
         target_home = tmp_path / "home" / "alice"
+        (target_home / ".hermes").mkdir(parents=True)
         root_profile = root_home / ".hermes" / "profiles" / "mybot"
         root_profile.mkdir(parents=True)
 
@@ -1918,7 +1919,7 @@ class TestSystemUnitPathRemapping:
         venv_bin.mkdir(parents=True)
         (venv_bin / "python").write_text("")
 
-        target_home = "/home/alice"
+        target_home = str(tmp_path / "alice")
 
         monkeypatch.setattr(Path, "home", lambda: root_home)
         monkeypatch.setenv("HERMES_HOME", str(root_home / ".hermes"))
@@ -1933,16 +1934,10 @@ class TestSystemUnitPathRemapping:
 
         unit = gateway_cli.generate_systemd_unit(system=True)
 
-        # No root paths should leak into the unit
         assert str(root_home) not in unit
-        # Target user paths should be present
-        assert "/home/alice" in unit
-        # WorkingDirectory is anchored at the target user's HERMES_HOME (stable,
-        # always exists) — NOT the source checkout under it. Pinning cwd to the
-        # checkout is the rot bug fixed alongside this: a relocated/removed
-        # checkout would crash-loop the unit on CHDIR (status=200).
-        assert "WorkingDirectory=/home/alice/.hermes" in unit
-        assert "WorkingDirectory=/home/alice/.hermes/hermes-agent" not in unit
+        assert f"{target_home}/.hermes" not in unit
+        # A relocated checkout must not break CHDIR on service startup.
+        assert f"WorkingDirectory={target_home}/.eva\n" in unit
 
 
 class TestDockerAwareGateway:

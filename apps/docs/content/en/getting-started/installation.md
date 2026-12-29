@@ -339,15 +339,21 @@ directory; a failed step prints its last lines and the log path. CI (`CI` or
 
 | Method | Code | CLI entry point | Default user data |
 |---|---|---|---|
-| POSIX source script | `~/.hermes/hermes-agent/` | `~/.local/bin/eva` wrapper | `~/.hermes/` |
-| Windows source script | `%LOCALAPPDATA%\hermes\hermes-agent\` | `%LOCALAPPDATA%\hermes\bin\` | `%LOCALAPPDATA%\hermes\` |
+| POSIX source script | `~/.eva/hermes-agent/` | `~/.local/bin/eva` wrapper | `~/.eva/` |
+| Windows source script | `%LOCALAPPDATA%\eva\hermes-agent\` | `%LOCALAPPDATA%\eva\bin\` | `%LOCALAPPDATA%\eva\` |
 | Desktop bundle (macOS / Windows) | Inside the installed app package | Packaged launchers; Windows execution aliases | Platform default Eva data directory |
-| Linux AppImage bundle | `agent-payload` unpacked on each build's first FUSE-mounted launch into `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/` (default `~/.local/share/hermes/bundles/`); an extracted AppImage runs it in place | Symlinks in `~/.local/bin/`: `eva` (stable), `hermes-canary` (canary), `hermes-<short-sha>` (local and other commit builds) | `~/.hermes/` |
+| Linux AppImage bundle | `agent-payload` unpacked on each build's first FUSE-mounted launch into `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/` (default `~/.local/share/hermes/bundles/`); an extracted AppImage runs it in place | Symlinks in `~/.local/bin/`: `eva` (stable), `hermes-canary` (canary), `hermes-<short-sha>` (local and other commit builds) | `~/.eva/` |
 | Docker | `/opt/hermes/` | Image entrypoint and `eva` shim | Mounted `/opt/data/` |
-| Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.hermes/` |
+| Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.eva/` |
 
-`HERMES_HOME` selects user data. The POSIX script's `--dir` selects its source
-checkout independently. Windows provides `-HermesHome` and `-InstallDir`.
+These paths apply to fresh installs. If only the previous data directory exists
+(`~/.hermes` or `%LOCALAPPDATA%\hermes`), Eva continues to use it in place.
+When both directories exist, Eva uses the Eva directory by default. Each channel
+checks its own directory suffix independently.
+
+Set `HERMES_HOME` to select a different data directory. Eva also accepts
+`EVA_HOME` when `HERMES_HOME` is unset or blank. The POSIX script's `--dir`
+selects its source checkout independently. Windows provides `-HermesHome` and `-InstallDir`.
 Running the POSIX script as root does not select an automatic FHS layout:
 it uses root's home unless you provide an explicit source path.
 

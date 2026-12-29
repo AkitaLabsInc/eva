@@ -164,11 +164,12 @@ def _store_at_other_pins(store: Path) -> Path:
 
 @pytest.mark.platforms("posix")
 @pytest.mark.parametrize("named_by", ["HERMES_RUNTIME_DIR", "HERMES_HOME"])
-def test_faked_home_run_naming_the_account_store_never_provisions_other_pins_into_it(tmp_path, named_by):
+@pytest.mark.parametrize("leaf", [".eva", ".hermes"])
+def test_faked_home_run_naming_the_account_store_never_provisions_other_pins_into_it(tmp_path, named_by, leaf):
     """A lane that passes the account's store explicitly, or inherits the agent shell's HERMES_HOME,
     must not re-stage its checkout's pins over the ones the account's own Hermes runs on."""
     account, home = tmp_path / "account", tmp_path / "fakehome"
-    store = account / ".hermes" / "tools"
+    store = account / leaf / "tools"
     _matching_store(store)
     naming = {"HERMES_RUNTIME_DIR": str(store)} if named_by == "HERMES_RUNTIME_DIR" else {"HERMES_HOME": str(store.parent)}
     assert _provisioned_store(tmp_path, account, home, naming).samefile(store), \
@@ -178,7 +179,7 @@ def test_faked_home_run_naming_the_account_store_never_provisions_other_pins_int
     data["packages"]["chromium"]["version"] = "0+another-checkouts-pin"
     (store / "facts.json").write_text(json.dumps(data), encoding="utf-8")
     before = _snapshot(store)
-    assert _provisioned_store(tmp_path, account, home, naming) == (home / ".hermes" / "tools").resolve()
+    assert _provisioned_store(tmp_path, account, home, naming) == (home / ".eva" / "tools").resolve()
     assert _snapshot(store) == before
 
 
@@ -187,7 +188,7 @@ def _naming(named_by: str, store: Path) -> dict:
 
 
 @pytest.mark.platforms("posix")
-@pytest.mark.parametrize("alias", [".hermes", ".hermes/tools"])
+@pytest.mark.parametrize("alias", [".eva", ".eva/tools", ".hermes", ".hermes/tools"])
 def test_faked_home_whose_own_store_aliases_the_account_store_is_refused(tmp_path, alias):
     """The faked home's store is where a run naming the account's store is sent instead; when that
     path is itself a link into the account's store, provisioning it re-stages the account's store."""
@@ -214,7 +215,7 @@ def test_suffixed_account_store_is_protected_like_the_default_one(tmp_path, name
     naming = {"HERMES_DATA_DIR_SUFFIX": "-isolated", **_naming(named_by, store)}
     provisioned = _provisioned_store(tmp_path, account, home, naming)
     assert not provisioned.exists() or not provisioned.samefile(store)
-    assert provisioned == (home / ".hermes-isolated" / "tools").resolve()
+    assert provisioned == (home / ".eva-isolated" / "tools").resolve()
 
 
 @pytest.mark.platforms("posix")
@@ -238,7 +239,7 @@ def test_explicit_runtime_dir_is_checked_without_a_bootstrap_python(tmp_path):
     account, home = tmp_path / "account", tmp_path / "fakehome"
     store = _store_at_other_pins(account / ".hermes" / "tools")
     run, provisioned = _run_runner(tmp_path, account, home, _naming("HERMES_RUNTIME_DIR", store), bootstrap=False)
-    assert provisioned == (home / ".hermes" / "tools").resolve(), run.stdout + run.stderr
+    assert provisioned == (home / ".eva" / "tools").resolve(), run.stdout + run.stderr
 
 
 @pytest.mark.platforms("posix")
@@ -251,14 +252,14 @@ def test_runtime_dir_naming_the_account_store_through_a_missing_component_is_rec
     before = _snapshot(store)
     run, provisioned = _run_runner(tmp_path, account, home, {"HERMES_RUNTIME_DIR": str(store / "missing" / "..")},
                                    bootstrap=bootstrap)
-    assert provisioned == (home / ".hermes" / "tools").resolve(), run.stdout + run.stderr
+    assert provisioned == (home / ".eva" / "tools").resolve(), run.stdout + run.stderr
     assert _snapshot(store) == before
 
 
 @pytest.mark.platforms("posix")
 def test_suffix_leading_the_faked_homes_store_back_to_the_account_store_is_refused(tmp_path):
     """HERMES_DATA_DIR_SUFFIX is appended literally (hermes_constants), so ``/../..`` through the faked
-    home's missing ``.hermes`` reaches the account's store once pm resolves it."""
+    home's missing ``.eva`` reaches the account's store once pm resolves it."""
     account, home = tmp_path / "account", tmp_path / "fakehome"
     store = _store_at_other_pins(account / ".hermes" / "tools")
     before = _snapshot(store)
@@ -316,7 +317,7 @@ def test_runtime_dir_through_a_link_into_the_account_store_is_recognised(tmp_pat
     assert named.resolve() == store.resolve(), "control: pm reads the path as the account's store"
     before = _snapshot(store)
     run, provisioned = _run_runner(tmp_path, account, home, {"HERMES_RUNTIME_DIR": str(named)})
-    assert provisioned == (home / ".hermes" / "tools").resolve(), run.stdout + run.stderr
+    assert provisioned == (home / ".eva" / "tools").resolve(), run.stdout + run.stderr
     assert _snapshot(store) == before
 
 
@@ -346,7 +347,7 @@ def test_link_target_ending_in_a_newline_is_followed_as_named(tmp_path, readlink
     assert (home / "rt").resolve() == store.resolve(), "control: pm reads the path as the account's store"
     before = _snapshot(store)
     run, provisioned = _run_runner(tmp_path, account, home, {"HERMES_RUNTIME_DIR": str(home / "rt")})
-    assert provisioned == (home / ".hermes" / "tools").resolve(), run.stdout + run.stderr
+    assert provisioned == (home / ".eva" / "tools").resolve(), run.stdout + run.stderr
     assert _snapshot(store) == before
 
 
@@ -365,11 +366,11 @@ def test_resolved_store_preserves_its_final_newline(tmp_path, ends_in):
     else:
         store = _store_at_other_pins(account / ".hermes" / "tools")
         physical.mkdir()
-        (home / ".hermes").mkdir(parents=True)
-        (home / ".hermes" / "tools").symlink_to(physical)
+        (home / ".eva").mkdir(parents=True)
+        (home / ".eva" / "tools").symlink_to(physical)
     before = _snapshot(store)
     run, provisioned = _run_runner(tmp_path, account, home, {"HERMES_RUNTIME_DIR": str(store)})
-    assert provisioned == (home / ".hermes" / "tools").resolve(), run.stdout + run.stderr
+    assert provisioned == (home / ".eva" / "tools").resolve(), run.stdout + run.stderr
     assert _snapshot(store) == before
 
 
@@ -405,7 +406,7 @@ def test_relative_store_is_read_from_the_checkout_like_setup_reads_it(tmp_path, 
         else {"HERMES_HOME": "../account/.hermes"}
     before = _snapshot(store)
     run, provisioned = _run_runner(tmp_path, account, home, naming, cwd=caller)
-    assert provisioned == (home / ".hermes" / "tools").resolve(), run.stdout + run.stderr
+    assert provisioned == (home / ".eva" / "tools").resolve(), run.stdout + run.stderr
     assert _snapshot(store) == before
 
 

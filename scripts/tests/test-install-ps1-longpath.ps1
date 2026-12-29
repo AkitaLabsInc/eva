@@ -117,6 +117,8 @@ function Invoke-Normalization {
         APPDATA      = (Join-Parts @($root, 'AppData', 'Roaming'))
         USERPROFILE  = $root
         HERMES_HOME  = ''
+        EVA_HOME     = ''
+        HERMES_DATA_DIR_SUFFIX = ''
     }
     foreach ($key in $Environment.Keys) { $env0[$key] = $Environment[$key] }
 
@@ -269,7 +271,10 @@ Write-Host "-- every profile-rooted variable is covered, not just TEMP --"
 
 # The desktop stage derives InstallDir from %LOCALAPPDATA%; a short root there
 # fails the post-build probe after the build already succeeded (GH #52842).
+# A fresh channel keeps this assertion independent of any real install on the host.
+$suffix = '-' + [Guid]::NewGuid().ToString()
 $result = Invoke-Normalization @{
+    HERMES_DATA_DIR_SUFFIX = $suffix
     TEMP         = $shortTemp
     TMP          = $shortTemp
     LOCALAPPDATA = (Join-Parts @($shortProfile, 'AppData', 'Local'))
@@ -284,12 +289,24 @@ foreach ($name in @('TEMP', 'TMP', 'LOCALAPPDATA', 'APPDATA', 'USERPROFILE')) {
     Assert-Equal -Expected $false -Actual ($value -match '~\d') -Label "$name no longer carries an 8.3 alias"
 }
 
-# ...and the install paths derived from them are re-derived, not left short.
-# This is the difference between "the build works" and "the installer stops
-# claiming a successful build failed". Composed with literal backslashes
-# because that is how install.ps1 itself builds the default Windows path.
-$expectedInstallDir = "$($longRoot)${sep}AppData${sep}Local" + '\hermes\hermes-agent'
+$expectedInstallDir = Join-Parts @($longRoot, 'AppData', 'Local', "eva$suffix", 'hermes-agent')
 Assert-Equal -Expected $expectedInstallDir -Actual $result.InstallDir -Label "InstallDir is re-derived from the long LOCALAPPDATA"
+
+$localRoot = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
+try {
+    $current = Join-Path $localRoot 'eva'
+    $legacy = Join-Path $localRoot 'hermes'
+    $result = Invoke-Normalization @{ LOCALAPPDATA = $localRoot }
+    Assert-Equal -Expected $current -Actual $result.HermesHome -Label "fresh installs use Eva"
+    [void][IO.Directory]::CreateDirectory($legacy)
+    $result = Invoke-Normalization @{ LOCALAPPDATA = $localRoot }
+    Assert-Equal -Expected $legacy -Actual $result.HermesHome -Label "an existing Hermes home remains in place"
+    [void][IO.Directory]::CreateDirectory($current)
+    $result = Invoke-Normalization @{ LOCALAPPDATA = $localRoot }
+    Assert-Equal -Expected $current -Actual $result.HermesHome -Label "Eva wins when both directories exist"
+} finally {
+    if ([IO.Directory]::Exists($localRoot)) { [IO.Directory]::Delete($localRoot, $true) }
+}
 
 Write-Host ""
 Write-Host "-- substitution is scoped to the profile folder --"

@@ -131,7 +131,12 @@ async function probeWindowsFiles(ssh, explicitHermesPath = '') {
     // value (older install.ps1 persisted one) or a client path leaked over SSH otherwise fails
     // assertSafeRemoteHome as "Unsafe remote Hermes home" (#118988).
     '$hermesHome=$env:HERMES_HOME',
-    'if(-not $hermesHome -or -not (Test-Path -LiteralPath $hermesHome -PathType Container)){$hermesHome=Join-Path $env:LOCALAPPDATA "hermes"}',
+    'if(-not $hermesHome){$hermesHome=$env:EVA_HOME}',
+    'if(-not $hermesHome -or -not (Test-Path -LiteralPath $hermesHome -PathType Container)){',
+    '$hermesHome=Join-Path $env:LOCALAPPDATA "eva$env:HERMES_DATA_DIR_SUFFIX"',
+    '$legacy=Join-Path $env:LOCALAPPDATA "hermes$env:HERMES_DATA_DIR_SUFFIX"',
+    'if(![IO.Directory]::Exists($hermesHome) -and [IO.Directory]::Exists($legacy)){$hermesHome=$legacy}',
+    '}',
     'Assert-NoReparse $hermesHome $true',
     '$candidate=[IO.Path]::Combine($hermesHome, "hermes-agent\\venv\\Scripts\\hermes.exe")',
     '$candidatePython=[IO.Path]::Combine([IO.Path]::GetDirectoryName($candidate), "python.exe")',
@@ -145,10 +150,13 @@ async function probeWindowsFiles(ssh, explicitHermesPath = '') {
     '$fallbackProfileCandidate=Join-Path $HOME "hermes-agent\\.venv\\Scripts\\hermes.exe"',
     '$candidates=@()',
     'if($explicit){$candidates+=$explicit}',
-    // A bare `hermes` resolves through PATHEXT, so a published hermes.cmd counts as well as hermes.exe.
-    '$cmd=@(Get-Command hermes -CommandType Application -ErrorAction SilentlyContinue)|Select-Object -First 1',
+    // PATHEXT includes both published .cmd launchers and .exe entry points.
+    '$cmd=Get-Command eva -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1',
+    'if(-not $cmd){$cmd=Get-Command hermes -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1}',
     'if($cmd){Assert-NoReparse $cmd.Source $true;$cmdPython=[IO.Path]::Combine([IO.Path]::GetDirectoryName($cmd.Source), "python.exe");Assert-NoReparse $cmdPython $true;$candidates+=$cmd.Source}',
     // The installer's launchers, for an SSH session whose PATH lacks the user PATH entry.
+    '$candidates+=Join-Path $hermesHome "bin\\eva.exe"',
+    '$candidates+=Join-Path $hermesHome "bin\\eva.cmd"',
     '$candidates+=Join-Path $hermesHome "bin\\hermes.exe"',
     '$candidates+=Join-Path $hermesHome "bin\\hermes.cmd"',
     '$candidates+=$fallbackHomeCandidate',

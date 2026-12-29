@@ -18,6 +18,7 @@ Two invariants, each of which has been broken before:
 
 import json
 import os
+import re
 import runpy
 import shutil
 import subprocess
@@ -28,6 +29,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+_VERSION_LINE = re.compile(r"^Eva (?:v\d|git\.[0-9a-f]+)", re.MULTILINE)
 
 # Modules that must NEVER be imported by the fast path. Each one either
 # pulls yaml/argparse/logging config or is itself a god-module.
@@ -69,7 +71,7 @@ def test_cli_starts_from_a_deleted_cwd(tmp_path):
     finally:
         os.close(fd)
     assert result.returncode == 0, result.stderr
-    assert "Eva v" in result.stdout
+    assert _VERSION_LINE.search(result.stdout), result.stdout
     assert "FileNotFoundError" not in result.stderr
 
 
@@ -139,7 +141,7 @@ def test_fast_version_parity_on_termux(tmp_path):
         {"HERMES_HOME": str(home), "TERMUX_VERSION": "0.118"}
     )
     assert result.returncode == 0, result.stderr
-    assert "Eva v" in result.stdout
+    assert _VERSION_LINE.search(result.stdout), result.stdout
     assert "Traceback" not in result.stderr
 
 
@@ -152,7 +154,8 @@ def test_fast_version_reports_install_method_stamp(tmp_path):
     assert "Install method: git" in result.stdout
 
 
-def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
+@pytest.mark.parametrize("key", ["HERMES_HOME", "EVA_HOME"])
+def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path, key):
     """A literal ``~`` in HERMES_HOME (fish, or any quoted value) is expanded at process entry.
 
     Before the fix ``Path("~/.x")`` was relative, so the real CLI resolved it against cwd and
@@ -163,7 +166,9 @@ def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
     cwd = tmp_path / "project"
     fake_home.mkdir()
     cwd.mkdir()
-    env = {**os.environ, "HOME": str(fake_home), "USERPROFILE": str(fake_home), "HERMES_HOME": "~/.x"}
+    env = {**os.environ, "HOME": str(fake_home), "USERPROFILE": str(fake_home)}
+    env.pop("HERMES_HOME", None)
+    env[key] = "~/.x"
     env.pop("HERMES_DEV", None)
     env["PYTHONPATH"] = str(REPO_ROOT)
     result = subprocess.run(
@@ -238,7 +243,8 @@ def test_fast_version_parity(tmp_path):
     result = _run_version({"HERMES_HOME": str(home)})
     assert result.returncode == 0, result.stderr
     out = result.stdout
-    for field in ("Eva v", "Install directory:", "Python:", "OpenAI SDK:"):
+    assert _VERSION_LINE.search(out), out
+    for field in ("Install directory:", "Python:", "OpenAI SDK:"):
         assert field in out, f"fast --version output missing {field!r}:\n{out}"
     assert "Traceback" not in result.stderr
 

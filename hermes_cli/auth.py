@@ -32,7 +32,8 @@ from urllib.parse import urlparse
 
 from agent.auxiliary_unavailable import no_provider_message_for_profile
 from hermes_cli._subprocess_compat import pid_exists_stdlib
-from hermes_constants import OPENROUTER_BASE_URL, display_hermes_home, hermes_home_key, mkdir_under_hermes_home, secure_parent_dir
+from hermes_constants import (OPENROUTER_BASE_URL, display_hermes_home, hermes_home_key,
+                              mkdir_under_hermes_home, platform_home_candidates, secure_parent_dir)
 from agent.credential_persistence import sanitize_borrowed_credential_payload
 from hermes_cli.auth_store_paths import _resolved_key, open_lock_file, same_dir, store_lock_path
 from hermes_cli.auth_store_read import read_store_text
@@ -485,14 +486,13 @@ def _nonempty_str(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
-# ── Auth Store — persistence layer for ~/.hermes/auth.json ──────────────────────────────────────────
-
 def _auth_file_path() -> Path:
     path = get_hermes_home() / "auth.json"
-    # Seat belt: under pytest, refuse to touch the real user's auth store (tests that forgot to
-    # monkeypatch HERMES_HOME or escaped the hermetic conftest). In production: one dict lookup.
-    if (os.environ.get("PYTEST_CURRENT_TEST")
-            and _same_path(path, Path.home() / ".hermes" / "auth.json")):
+    # A test that escaped conftest isolation must not open either default store.
+    if os.environ.get("PYTEST_CURRENT_TEST") and any(
+        _same_path(path, root / "auth.json")
+        for root in {Path.home() / ".hermes", *platform_home_candidates(os.environ, Path.home)}  # health: allow HX001 -- Always protect the old account store, even on Windows or a suffixed channel.
+    ):
         raise RuntimeError(
             f"Refusing to touch real user auth store during test run: {path}. "
             "Set HERMES_HOME to a tmp_path in your test fixture, or run "

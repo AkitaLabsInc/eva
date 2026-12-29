@@ -23,6 +23,27 @@ def _frame(result):
     return json.loads(lines[0])
 
 
+@pytest.mark.platforms("posix")
+@pytest.mark.parametrize("existing", [(), (".hermes",), (".hermes", ".eva")])
+def test_config_stage_uses_the_same_home_as_the_cli(tmp_path, existing):
+    from hermes_constants import hermes_root_for_environment
+
+    env = _env(tmp_path)
+    env.pop("HERMES_HOME")
+    for name in existing:
+        (tmp_path / name).mkdir()
+    expected = tmp_path / (".hermes" if existing == (".hermes",) else ".eva")
+    result = subprocess.run(
+        ["bash", str(SCRIPT), "--stage", "config", "--non-interactive"], cwd=tmp_path,
+        env=env, text=True, capture_output=True, timeout=30, check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert (expected / ".env").is_file()
+    assert hermes_root_for_environment(env) == expected
+    assert (tmp_path / ".hermes").exists() == (".hermes" in existing)
+    assert (tmp_path / ".eva").exists() == (expected.name == ".eva")
+
+
 @pytest.mark.parametrize("case", ["explicit-failure", "write-failure", "unknown", "skipped", "success"])
 def test_stage_result_matches_the_actual_exit(tmp_path, case):
     env = _env(tmp_path)

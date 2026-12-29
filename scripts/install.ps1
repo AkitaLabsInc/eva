@@ -30,8 +30,8 @@ param(
     [string]$Branch = "main",
     [string]$Commit = "",
     [string]$Channel = $(if ($env:HERMES_INSTALL_CHANNEL) { $env:HERMES_INSTALL_CHANNEL } else { "" }),
-    [string]$HermesHome = $(if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\hermes" }),
-    [string]$InstallDir = $(if ($env:HERMES_HOME) { "$env:HERMES_HOME\hermes-agent" } else { "$env:LOCALAPPDATA\hermes\hermes-agent" }),
+    [string]$HermesHome,
+    [string]$InstallDir,
     [switch]$Manifest,
     [string]$Stage,
     [switch]$ProtocolVersion,
@@ -337,7 +337,15 @@ function Initialize-ResolvedPaths {
         ConvertTo-LongPath $HermesHome
     } else {
         ConvertTo-LongPath $(
-            if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\hermes" }
+            if (-not [string]::IsNullOrWhiteSpace($env:HERMES_HOME)) { $env:HERMES_HOME.Trim() }
+            elseif (-not [string]::IsNullOrWhiteSpace($env:EVA_HOME)) { $env:EVA_HOME.Trim() }
+            else {
+                $local = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { "$HOME\AppData\Local" }
+                $current = Join-Path $local "eva$env:HERMES_DATA_DIR_SUFFIX"
+                $legacy = Join-Path $local "hermes$env:HERMES_DATA_DIR_SUFFIX"
+                if (![IO.Directory]::Exists($current) -and [IO.Directory]::Exists($legacy)) { $legacy }
+                else { $current }
+            }
         )
     }
     $resolvedDir = if ($script:BoundParams.ContainsKey('InstallDir')) {

@@ -1160,11 +1160,13 @@ def test_a_unit_that_picks_a_profile_on_its_command_line_blocks(home, capsys):
     assert any("picks a profile" in b and "Identify the owner" in b for b in out["plan"]["blockers"])
 
 
+@pytest.mark.platforms("posix")
 def test_the_default_home_is_the_accounts_not_the_shells_root(tmp_path, monkeypatch):
     """A shell pinned to a custom root does not make that root the service account's default home."""
-    import getpass
     import pwd
-    account = Path(pwd.getpwnam(getpass.getuser()).pw_dir) / ".hermes"
+    monkeypatch.setattr(pwd, "getpwnam", lambda name: SimpleNamespace(pw_dir=str(tmp_path)))
+    account = tmp_path / ".hermes"
+    account.mkdir()
     custom = tmp_path / "custom-root"
     custom.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(custom))
@@ -1347,16 +1349,17 @@ def test_environment_file_lines_systemd_reads_differently_for_the_home_variables
     assert problem and str(unit_env) in problem
 
 
-def test_a_units_default_home_follows_its_own_home_and_suffix():
-    import getpass
+@pytest.mark.platforms("posix")
+def test_a_units_default_home_follows_its_own_home_and_suffix(tmp_path, monkeypatch):
     import pwd
-    account = Path(pwd.getpwnam(getpass.getuser()).pw_dir)
+    account, service = tmp_path / "account", tmp_path / "svc"
+    monkeypatch.setattr(pwd, "getpwnam", lambda name: SimpleNamespace(pw_dir=str(account)))
 
-    assert SystemHost(account / ".hermes").default_home({"HOME": "/srv/svc"}) is False
-    assert SystemHost(Path("/srv/svc/.hermes")).default_home({"HOME": "/srv/svc"}) is True
-    assert SystemHost(account / ".hermes-dev").default_home({"HERMES_DATA_DIR_SUFFIX": "-dev"}) is True
-    assert SystemHost(account / ".hermes").default_home({"HERMES_DATA_DIR_SUFFIX": "-dev"}) is False
-    assert SystemHost(account / ".hermes").default_home({"HOME": "relative/dir"}) is None
+    assert SystemHost(account / ".eva").default_home({"HOME": str(service)}) is False
+    assert SystemHost(service / ".eva").default_home({"HOME": str(service)}) is True
+    assert SystemHost(account / ".eva-dev").default_home({"HERMES_DATA_DIR_SUFFIX": "-dev"}) is True
+    assert SystemHost(account / ".eva").default_home({"HERMES_DATA_DIR_SUFFIX": "-dev"}) is False
+    assert SystemHost(account / ".eva").default_home({"HOME": "relative/dir"}) is None
 
 
 class UnresolvedHomeUnitHost(StoppedUnitHost):

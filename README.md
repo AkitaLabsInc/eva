@@ -46,9 +46,11 @@ Eva can keep a voice conversation going while you watch a remote screen or move 
 
 ## Migrate from Hermes to Eva
 
-**On the same machine, keep your existing data directory.** Eva reads the default
-`~/.hermes` directory or your custom `HERMES_HOME`, including named profiles,
-sessions, memories, skills, `SOUL.md` and scheduled jobs.
+**On the same machine, keep your existing data directory.** Fresh installs use
+`~/.eva` on macOS and Linux or `%LOCALAPPDATA%\eva` on Windows. Eva keeps using
+your existing `~/.hermes` or `%LOCALAPPDATA%\hermes` directory when the new one
+is absent. If both exist, set `HERMES_HOME` to choose the directory that holds
+your profiles, sessions, memories, skills, `SOUL.md` and scheduled jobs.
 
 1. Under the account that runs Hermes, record `hermes -p default config path` and
    `hermes profile list`. Close the clients and stop the default gateway with

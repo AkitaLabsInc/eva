@@ -27,6 +27,8 @@ import shlex
 from contextlib import suppress
 from pathlib import Path
 
+from hermes_constants import _platform_default_hermes_home, home_env_value
+
 
 def _resolved(path) -> Path | None:
     try:
@@ -139,12 +141,11 @@ def systemd_unit_hermes_home(scope_cmd: list, svc_name: str) -> str | None:
         tokens = shlex.split(env_line)
     except ValueError:
         tokens = env_line.split()
-    for token in tokens:
-        key, sep, value = token.partition("=")
-        if sep and key == "HERMES_HOME" and value.strip():
-            return value.strip()
+    env = dict(token.split("=", 1) for token in tokens if "=" in token)
+    if home := home_env_value(env):
+        return home
     if "--user" in scope_cmd:
-        return str(Path.home() / ".hermes")
+        return str(_platform_default_hermes_home(env, Path.home))
     return None
 
 

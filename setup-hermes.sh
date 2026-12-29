@@ -107,7 +107,13 @@ uv_version="$(pin version)"
 py_version="$(pin version python | cut -d+ -f1 | cut -d. -f1,2)"
 [ -n "$uv_version" ] || { echo -e "${RED}✗${NC} no uv pin in pm/lock.json" >&2; exit 1; }
 
-store="${HERMES_RUNTIME_DIR:-$HOME/.hermes/tools}"
+prefix="$HOME/."
+if [ "$os" = win32 ]; then prefix="${LOCALAPPDATA:-$HOME/AppData/Local}/"; fi
+native_home="${prefix}eva${HERMES_DATA_DIR_SUFFIX:-}"
+legacy_home="${prefix}hermes${HERMES_DATA_DIR_SUFFIX:-}"
+if [[ ! -d "$native_home" && -d "$legacy_home" ]]; then native_home="$legacy_home"; fi
+data_home="${HERMES_HOME:-${EVA_HOME:-$native_home}}"
+store="${HERMES_RUNTIME_DIR:-$native_home/tools}"
 entry="$store/uv-$uv_version-$target"
 uv="$entry/uv"; [ "$os" = win32 ] && uv="$entry/uv.exe"
 
@@ -231,7 +237,7 @@ echo -e "${CYAN}→${NC} Setting up eva command..."
 # Reuse the bootstrap interpreter only to run the shared launcher writer.
 bin_dir="$HOME/.local/bin"
 if [ "$os" = win32 ]; then
-    bin_dir="$(cygpath -am "${HERMES_HOME:-${LOCALAPPDATA:-$HOME/AppData/Local}/hermes}/bin")"
+    bin_dir="$(cygpath -am "$data_home/bin")"
 fi
 if ! "$boot_py" -I -X utf8 hermes_cli/_launchers.py "$bin_dir"; then
     echo -e "${RED}✗${NC} launcher publication failed" >&2
@@ -278,14 +284,14 @@ if [ "$os" != win32 ]; then
 fi
 
 # ============================================================================
-# Seed bundled skills into ~/.hermes/skills/
+# Seed bundled skills into the selected home
 # ============================================================================
 
-HERMES_SKILLS_DIR="${HERMES_HOME:-$HOME/.hermes}/skills"
+HERMES_SKILLS_DIR="$data_home/skills"
 mkdir -p "$HERMES_SKILLS_DIR"
 
 echo ""
-echo "Syncing bundled skills to ~/.hermes/skills/ ..."
+echo "Syncing bundled skills to $HERMES_SKILLS_DIR/ ..."
 if "$boot_py" -m tools.skills_sync 2>/dev/null; then
     echo -e "${GREEN}✓${NC} Skills synced"
 else

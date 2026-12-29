@@ -30,6 +30,13 @@ hermes_sync() {
     ) >&2
 }
 
+# Native POSIX home before Python is available. Keep channel directories independent.
+hermes_native_home() {
+    local current="$1/.eva${2:-}" legacy="$1/.hermes${2:-}"
+    if [[ ! -d "$current" && -d "$legacy" ]]; then current="$legacy"; fi
+    printf '%s\n' "$current"
+}
+
 # hermes_bootstrap_python REPO: print the interpreter that can run pm before
 # any dependency is importable. It only emits the environment; it installs nothing.
 hermes_bootstrap_python() {
@@ -53,7 +60,11 @@ hermes_bootstrap_python() {
                      "$repo/venv/bin/python" "$repo/venv/Scripts/python.exe"; do
         [ -x "$candidate" ] && { printf '%s\n' "$candidate"; return 0; }
     done
-    for store in "${HERMES_RUNTIME_DIR:-}" "$repo/../tools" "${HERMES_HOME:-$HOME/.hermes}/tools"; do
+    local data_home="${HERMES_HOME:-${EVA_HOME:-}}"
+    if [ -z "$data_home" ]; then
+        data_home="$(hermes_native_home "$HOME" "${HERMES_DATA_DIR_SUFFIX:-}")"
+    fi
+    for store in "${HERMES_RUNTIME_DIR:-}" "$repo/../tools" "$data_home/tools"; do
         [ -n "$store" ] || continue
         for candidate in "$store"/python-*/bin/python3 "$store"/python-*/python.exe \
                          "$store"/python-*/bin/python "$store"/python-*/bin/python.exe; do

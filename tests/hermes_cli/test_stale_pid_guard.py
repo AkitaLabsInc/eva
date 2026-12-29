@@ -200,20 +200,23 @@ def test_stop_only_targets_the_invoking_hermes_home(monkeypatch):
 class TestHermesHomeForPid:
     """Tri-state owner resolution: a readable environment always names a home."""
 
-    @pytest.mark.platforms("posix")  # POSIX default home is $HOME/.hermes
-    def test_readable_env_without_var_resolves_to_that_process_default_home(self, monkeypatch, tmp_path):
+    @pytest.mark.platforms("posix")
+    @pytest.mark.parametrize("leaf", [".eva", ".hermes"])
+    def test_readable_env_without_var_resolves_to_that_process_default_home(self, monkeypatch, tmp_path, leaf):
         """The common install shape exports no HERMES_HOME: the backend lives in its user's
         platform default home, and a default-home ``--stop`` must still find it (#113978)."""
         home = str(tmp_path / "alice")
+        if leaf == ".hermes":
+            (Path(home) / leaf).mkdir(parents=True)
         monkeypatch.setattr(dashboard_procs, "_pid_environ", lambda pid: {"HOME": home})
         from hermes_cli import main_dashboard
         monkeypatch.setattr(main_dashboard, "_dashboard_cmdline_for_pid",
                             lambda pid: ["hermes", "--profile", "work", "serve"] if pid == 2 else ["hermes", "serve"])
 
-        assert dashboard_procs._hermes_home_for_pid(1) == f"{home}/.hermes"
+        assert dashboard_procs._hermes_home_for_pid(1) == f"{home}/{leaf}"
         # ``-p``/``--profile`` is applied to os.environ after exec, invisible in /proc environ.
-        assert dashboard_procs._hermes_home_for_pid(2) == f"{home}/.hermes/profiles/work"
-        assert dashboard_procs._pids_owned_by_hermes_home([1, 2], f"{home}/.hermes") == [1]
+        assert dashboard_procs._hermes_home_for_pid(2) == f"{home}/{leaf}/profiles/work"
+        assert dashboard_procs._pids_owned_by_hermes_home([1, 2], f"{home}/{leaf}") == [1]
 
     # REGRESSION (#116906): a systemd/launchd unit with a scrubbed environment exports no HOME.
     # The target resolves its own default home from the password database, so attributing it to
@@ -221,32 +224,34 @@ class TestHermesHomeForPid:
     # `--stop` then acted on the wrong profile root.
     def _posix_scrubbed_unit(self, monkeypatch, tmp_path, passwd_home):
         """A unit whose environment carries neither HOME nor HERMES_HOME, on the POSIX branch."""
-        monkeypatch.setattr(dashboard_procs.sys, "platform", "linux")
         monkeypatch.setattr(dashboard_procs, "_pid_environ", lambda pid: {})
         monkeypatch.setattr(dashboard_procs, "_pid_passwd_home", lambda pid: passwd_home)
         monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "inspecting-user"))
         from hermes_cli import main_dashboard
         monkeypatch.setattr(main_dashboard, "_dashboard_cmdline_for_pid", lambda pid: ["hermes", "serve"])
 
+    @pytest.mark.platforms("posix")
     def test_scrubbed_unit_env_resolves_to_the_owners_passwd_home(self, monkeypatch, tmp_path):
         service_home = tmp_path / "hermes-service"
         self._posix_scrubbed_unit(monkeypatch, tmp_path, str(service_home))
 
-        assert Path(dashboard_procs._hermes_home_for_pid(1)) == service_home / ".hermes"
+        assert Path(dashboard_procs._hermes_home_for_pid(1)) == service_home / ".eva"
 
+    @pytest.mark.platforms("posix")
     def test_unreadable_passwd_entry_keeps_the_existing_fallback(self, monkeypatch, tmp_path):
         """No owner, no entry: the previous behaviour stands rather than resolving to nothing."""
         self._posix_scrubbed_unit(monkeypatch, tmp_path, None)
 
-        assert Path(dashboard_procs._hermes_home_for_pid(1)) == tmp_path / "inspecting-user" / ".hermes"
+        assert Path(dashboard_procs._hermes_home_for_pid(1)) == tmp_path / "inspecting-user" / ".eva"
 
-    def test_root_shaped_hermes_home_follows_the_flag_and_the_sticky_active_profile(self, monkeypatch, tmp_path):
+    @pytest.mark.parametrize("variable", ["HERMES_HOME", "EVA_HOME"])
+    def test_root_shaped_hermes_home_follows_the_flag_and_the_sticky_active_profile(self, monkeypatch, tmp_path, variable):
         """Mirror ``_apply_profile_override``: an exported root ``HERMES_HOME`` is the root, not the
         home — ``-p work`` and ``eva profile use work`` both land in ``<root>/profiles/work``."""
-        root = tmp_path / ".hermes"
+        root = tmp_path / "custom"
         root.mkdir()
         monkeypatch.setattr(dashboard_procs, "_pid_environ",
-                            lambda pid: {"HOME": str(tmp_path), "HERMES_HOME": str(root)})
+                            lambda pid: {"HOME": str(tmp_path), variable: str(root)})
         from hermes_cli import main_dashboard
         monkeypatch.setattr(main_dashboard, "_dashboard_cmdline_for_pid",
                             lambda pid: ["hermes", "-p", "work", "serve"] if pid == 2 else ["hermes", "serve"])

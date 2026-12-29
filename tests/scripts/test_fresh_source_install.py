@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.mark.platforms("linux")
-@pytest.mark.parametrize("fault", [None, "missing-wheel", "bad-hash"])
-def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, served, fault):
+@pytest.mark.parametrize("fault, legacy", [(None, False), (None, True), ("missing-wheel", True), ("bad-hash", True)])
+def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, served, fault, legacy):
     uv = shutil.which("uv")
     assert uv, "fresh-install acceptance requires real uv"
     python = Path(sys._base_executable).resolve()
@@ -44,8 +44,11 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
     shutil.copy2(python, bootstrap / f"bin/python{minor}")
     (bootstrap / "bin/python3").symlink_to(f"python{minor}")
     env = {"PATH": os.environ["PATH"], "HOME": str(home), "LANG": "C.UTF-8",
-           "HERMES_HOME": str(home / ".hermes"), "UV_PYTHON_INSTALL_DIR": str(managed),
-           "UV_PYTHON_DOWNLOADS": "never", "UV_CACHE_DIR": str(tmp_path / "cache")}
+           "UV_PYTHON_INSTALL_DIR": str(managed), "UV_PYTHON_DOWNLOADS": "never",
+           "UV_CACHE_DIR": str(tmp_path / "cache")}
+    data_home = home / (".hermes" if legacy else ".eva")
+    if legacy:
+        data_home.mkdir()
     canary = tmp_path / "ambient-bin"
     canary.mkdir()
     manager_called = tmp_path / "package-manager-called"
@@ -136,13 +139,13 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
     if fault:
         assert not (install / ".hermes-bootstrap-complete").exists()
         assert not (home / ".local/bin/hermes").exists()
-        for facts in (home / ".hermes/installs").glob("*/facts.json"):
+        for facts in (data_home / "installs").glob("*/facts.json"):
             assert "venv" not in json.loads(facts.read_text())["packages"]
         assert '"stage":"python-deps"' in result.stdout
         return
     assert '"stage":"python-deps"' in result.stdout
     assert json.loads((install / ".hermes-bootstrap-complete").read_text())["pinnedCommit"] == commit
-    facts = next((home / ".hermes/installs").glob("*/facts.json"))
+    facts = next((data_home / "installs").glob("*/facts.json"))
     selection = json.loads(facts.read_text())["packages"]["venv"]
     launcher = home / ".local/bin/hermes"
     child = json.loads(run([str(launcher), "from elsewhere"]).stdout)
@@ -167,3 +170,5 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
         marker.chmod(0o644)
     assert facts.read_bytes() == before
     assert json.loads(run([str(launcher), "offline"]).stdout)["argv"] == ["offline"]
+    assert json.loads(run([str(launcher.with_name("eva")), "offline"]).stdout)["argv"] == ["offline"]
+    assert not (home / (".eva" if legacy else ".hermes")).exists()
