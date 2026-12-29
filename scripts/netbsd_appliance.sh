@@ -1,0 +1,304 @@
+#!/bin/sh
+# Eva's NetBSD appliance baseline: verify or apply the host configuration a
+# dedicated Eva box is installed with.
+#
+#   netbsd_appliance.sh              apply, then report what changed
+#   netbsd_appliance.sh --check      report drift and exit 1, change nothing
+#   netbsd_appliance.sh --root DIR   stage /etc under DIR, run no commands
+#
+# Managed: rc.conf services and a headless console, sysctl.conf redirects off
+# with securelevel 1, a default-deny npf.conf with the blocklistd(8) hook,
+# sshd connection limits, and no build-only packages left behind. Each file
+# keeps Eva's settings in a marked block, so a second run replaces only its
+# own lines. Sizing, sets and package contents are install-time decisions:
+# see the NetBSD appliance section of
+# apps/docs/content/en/getting-started/installation.md.
+#
+# EVA_EXT_IF names the external interface in npf.conf; otherwise it is read
+# from the default route, and an empty value skips the npf.conf rewrite.
+set -eu
+
+BEGIN_MARK='# >>> eva appliance >>>'
+END_MARK='# <<< eva appliance <<<'
+SSH_KEYS='MaxAuthTries LoginGraceTime ClientAliveInterval ClientAliveCountMax AllowTcpForwarding'
+SSH_LINES='MaxAuthTries 3;LoginGraceTime 30;ClientAliveInterval 300;ClientAliveCountMax 2;AllowTcpForwarding local'
+BUILD_ONLY='rust-bin go go127 cmake'
+
+mode=apply
+root=
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --check) mode=check ;;
+        --root)
+            shift
+            root=${1:?--root needs a directory}
+            ;;
+        --help|-h)
+            awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
+            exit 0
+            ;;
+        *)
+            echo "netbsd_appliance: unknown option $1" >&2
+            exit 2
+            ;;
+    esac
+    shift
+done
+
+if [ -n "$root" ]; then
+    [ -d "$root" ] || { echo "netbsd_appliance: no such directory: $root" >&2; exit 2; }
+    root=$(cd "$root" && pwd)
+    etc=$root/etc
+    mkdir -p "$etc/ssh"
+elif [ "$mode" = apply ] && [ "$(id -u)" != 0 ]; then
+    echo 'netbsd_appliance: run as root' >&2
+    exit 2
+else
+    etc=/etc
+fi
+
+drift=no
+blocked=no
+note() { printf '%s\n' "$*"; }
+
+# Install a staged file over the target, keeping the target's owner and mode.
+replace() {
+    target=$1 tmp=$2
+    if [ -f "$target" ] && cmp -s "$tmp" "$target"; then
+        rm -f "$tmp"
+        return 0
+    fi
+    drift=yes
+    if [ "$mode" = check ]; then
+        note "drift: $target"
+        rm -f "$tmp"
+        return 0
+    fi
+    if [ -f "$target" ]; then
+        cat "$tmp" > "$target"
+        rm -f "$tmp"
+    else
+        install -m 0644 "$tmp" "$target"
+        rm -f "$tmp"
+    fi
+    note "updated: $target"
+}
+
+# Print the file without Eva's marked block.
+strip_block() {
+    awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
+        $0 == b { inblock = 1; next }
+        inblock && $0 == e { inblock = 0; next }
+        !inblock { print }
+    ' "$1"
+}
+
+# sync_block TARGET, block body on stdin. Both rc.conf and sysctl.conf evaluate
+# their lines in order, so a block at the end wins over earlier assignments.
+sync_block() {
+    target=$1
+    tmp=$target.eva-appliance.$$
+    {
+        if [ -f "$target" ]; then strip_block "$target"; fi
+        printf '%s\n' "$BEGIN_MARK"
+        cat
+        printf '%s\n' "$END_MARK"
+    } > "$tmp"
+    replace "$target" "$tmp"
+}
+
+# True when the file holds rules outside Eva's marked block.
+has_foreign_rules() {
+    awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
+        $0 == b { inblock = 1; next }
+        inblock && $0 == e { inblock = 0; next }
+        inblock { next }
+        !/^[ \t]*(#.*)?$/ { found = 1 }
+        END { exit !found }
+    ' "$1"
+}
+
+sync_rc_conf() {
+    target=$etc/rc.conf
+    {
+        printf '%s\n' 'sshd=YES'
+        printf '%s\n' 'ntpd=YES'
+        printf '%s\n' 'ntpd_flags="-g"'
+        printf '%s\n' 'ntpdate=NO'
+        printf '%s\n' 'npf=YES'
+        printf '%s\n' 'npf_rules="/etc/npf.conf"'
+        printf '%s\n' 'npfd=YES'
+        printf '%s\n' 'blocklistd=YES'
+        if [ -f "$etc/rc.d/tailscaled" ]; then printf '%s\n' 'tailscaled=YES'; fi
+        printf '%s\n' 'wscons=NO'
+    } | sync_block "$target"
+}
+
+sync_sysctl_conf() {
+    target=$etc/sysctl.conf
+    sync_block "$target" <<'SYSCTL'
+# Never accept or send ICMP redirects.
+net.inet.icmp.rediraccept=0
+net.inet.ip.redirect=0
+# Do not wait for duplicate address detection at boot.
+net.inet.ip.dad_count=0
+net.inet6.ip6.dad_count=0
+# Open-file ceiling above the 10000 default.
+kern.maxfiles=32768
+# Lock down /dev/mem, raw disks, module loading and sysctl writes. Applies at
+# boot; a running system keeps the level it booted with until it reboots.
+kern.securelevel=1
+SYSCTL
+}
+
+# sshd_config keeps the first value it reads for a keyword and settings after a
+# Match line only apply to that match, so the block goes before the first Match
+# and any earlier copy of our keywords is dropped.
+sync_sshd_config() {
+    target=$etc/ssh/sshd_config
+    if [ ! -f "$target" ]; then
+        if [ -z "$root" ]; then
+            note "missing: $target"
+            blocked=yes
+            return 0
+        fi
+        : > "$target"
+    fi
+    tmp=$target.eva-appliance.$$
+    awk -v keys="$SSH_KEYS" -v lines="$SSH_LINES" -v begin="$BEGIN_MARK" -v end="$END_MARK" '
+        BEGIN {
+            nkey = split(keys, k, " ")
+            for (i = 1; i <= nkey; i++) managed[k[i]] = 1
+            nline = split(lines, l, ";")
+            for (i = 1; i <= nline; i++) body = body l[i] "\n"
+        }
+        $0 == begin { inblock = 1; next }
+        inblock && $0 == end { inblock = 0; next }
+        inblock { next }
+        /^[ \t]*Match[ \t]/ && !inserted {
+            printf "%s\n%s%s\n", begin, body, end
+            inserted = 1
+        }
+        !inserted && ($1 in managed) { next }
+        { print }
+        END {
+            if (!inserted) printf "%s\n%s%s\n", begin, body, end
+        }
+    ' "$target" > "$tmp"
+    replace "$target" "$tmp"
+}
+
+detect_ext_if() {
+    if [ -n "${EVA_EXT_IF+x}" ]; then
+        [ -n "$EVA_EXT_IF" ] || return 1
+        printf '%s\n' "$EVA_EXT_IF"
+        return 0
+    fi
+    iface=$(netstat -rn -f inet 2>/dev/null | awk '$1 == "default" { print $NF; exit }')
+    if [ -z "$iface" ]; then
+        return 1
+    fi
+    printf '%s\n' "$iface"
+}
+
+# npf matches the last matching rule, so `block all` precedes the passes.
+sync_npf_conf() {
+    target=$etc/npf.conf
+    if [ -f "$target" ] && has_foreign_rules "$target"; then
+        note "$target has rules of its own: merge the baseline by hand"
+        blocked=yes
+        return 0
+    fi
+    if ! iface=$(detect_ext_if); then
+        note "$target untouched: set EVA_EXT_IF to the external interface"
+        blocked=yes
+        return 0
+    fi
+    tmp=$target.eva-appliance.$$
+    {
+        printf '%s\n' "$BEGIN_MARK"
+        sed "s/@EXT_IF@/$iface/g" <<'RULES'
+# Default-deny firewall for an Eva appliance: SSH in and everything else shut,
+# all outbound traffic stateful. Narrow the SSH source to your management
+# network if untrusted hosts can reach this interface.
+$ext_if = "@EXT_IF@"
+$ext_addrs = ifaddrs($ext_if)
+
+procedure "log" {
+    log: npflog0
+}
+
+group "external" on $ext_if {
+    pass stateful in on $ext_if proto tcp from any to $ext_addrs port ssh apply "log"
+    # Hook for blocklistd(8) to insert blocked addresses.
+    ruleset "blocklistd"
+}
+
+group default {
+    block all apply "log"
+    pass on lo0 all
+    # Tolerate a DHCP client if this interface is ever switched to DHCP.
+    pass in family inet4 proto udp from any port bootps to any port bootpc
+    pass in family inet4 proto icmp icmp-type echo all
+    pass in proto udp to any port 33434-33600
+    pass stateful out all
+}
+RULES
+        printf '%s\n' "$END_MARK"
+    } > "$tmp"
+    if command -v npfctl >/dev/null 2>&1 && ! npfctl validate "$tmp" >/dev/null; then
+        rm -f "$tmp"
+        note "$target untouched: npfctl rejected the generated ruleset"
+        blocked=yes
+        return 0
+    fi
+    replace "$target" "$tmp"
+}
+
+prune_packages() {
+    if ! command -v pkgin >/dev/null 2>&1; then
+        note 'skip: pkgin is not on PATH'
+        return 0
+    fi
+    installed=$(pkgin ls 2>/dev/null || true)
+    for name in $BUILD_ONLY; do
+        if printf '%s\n' "$installed" | awk -v n="$name" '$1 ~ "^" n "-[0-9]" { found = 1 } END { exit !found }'; then
+            drift=yes
+            if [ "$mode" = check ]; then
+                note "drift: build-only package $name is installed"
+            elif pkgin -y remove "$name" >/dev/null; then
+                note "removed: build-only package $name"
+            else
+                note "could not remove $name"
+                blocked=yes
+            fi
+        fi
+    done
+}
+
+runtime_status() {
+    securelevel=$(sysctl -n kern.securelevel 2>/dev/null || true)
+    if [ -n "$securelevel" ] && [ "$securelevel" != 1 ]; then
+        drift=yes
+        note "drift: kern.securelevel is $securelevel now; the sysctl.conf value applies at the next boot"
+    fi
+}
+
+sync_rc_conf
+sync_sysctl_conf
+sync_sshd_config
+sync_npf_conf
+if [ -z "$root" ]; then
+    prune_packages
+    runtime_status
+fi
+
+if [ "$blocked" = yes ]; then
+    exit 1
+fi
+if [ "$mode" = check ] && [ "$drift" = yes ]; then
+    exit 1
+fi
+if [ "$drift" = no ]; then
+    note 'Eva NetBSD appliance baseline: ok'
+fi

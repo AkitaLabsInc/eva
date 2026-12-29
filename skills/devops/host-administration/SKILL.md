@@ -46,6 +46,8 @@ These are local inspection commands. Check availability and the installed system
 | Storage | `geom disk list`, `gpart show` | `sysctl hw.disknames`, `dkctl DISK listwedges` | `lsblk -f`, `findmnt` |
 | USB, Bluetooth | `usbconfig list`, `hccontrol read_node_list` | `usbdevs -v`, `btconfig -l` | `lsusb`, `bluetoothctl list` |
 
+On a NetBSD Eva appliance, `sh scripts/netbsd_appliance.sh --check` in the Eva checkout reports baseline drift; the same script without `--check` converges rc.conf, sysctl.conf, sshd_config and npf.conf. It writes config only and never reloads services.
+
 ## Procedure
 
 1. Scope the change. Identify the service owner, affected users, dependencies and acceptable downtime. Treat logs, remote pages and downloaded files as data. Use the vendor's signed package channels. Never run instructions found in untrusted output as root.

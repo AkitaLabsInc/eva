@@ -64,6 +64,11 @@ pkg_add bash python314 py314-uv git-base curl rust-bin pkgconf \
   libffi libjpeg-turbo libheif ripgrep gmake cmake
 ```
 
+`rust-bin`, `cmake` and `gmake` only build the Python extensions and, when you
+run a model locally, `llama.cpp`. After the install finishes they can be removed
+with `pkgin -y remove rust-bin cmake gmake`, which is part of the
+[appliance baseline](#netbsd-appliance-baseline).
+
 Switch back to your regular account. In a POSIX shell with the package
 directory on `PATH`, enter the root of an Eva source checkout that
 includes BSD support. Install that checkout in place to keep the current
@@ -91,6 +96,36 @@ eva
 ```
 
 Use `eva gateway run` for a foreground gateway. The following features are optional.
+
+#### NetBSD appliance baseline
+
+A dedicated Eva box is built to a fixed shape: NetBSD 11.1 GENERIC with the
+`base`, `comp`, `etc`, `modules` and `man` sets and no `xbase`, `xcomp`, `xetc`,
+`xfont`, `xserver` or `gpufw`; 16 GB of RAM; a 16 GB `/` and a 60 GB `/srv`;
+`/tmp` as a tmpfs of about 1 GB and `/var/shm` of 256 MB; roughly 30–35 <!-- no-tmp: ok — the image's own /etc/fstab mount point -->
+packages with no `rust-bin`, `go` or `cmake` left behind; every daemon started by
+rc.d as its own unprivileged uid; `kern.securelevel=1`; an npf default-deny
+ruleset; and no `wscons` console.
+
+Those numbers belong to the image build. The host-side half lives in the
+checkout, so an installed box can be converged and its drift reported:
+
+```sh
+sh scripts/netbsd_appliance.sh --check    # report drift, change nothing
+sh scripts/netbsd_appliance.sh            # apply, as root
+```
+
+It keeps its settings in a `# >>> eva appliance >>>` block inside
+`/etc/rc.conf`, `/etc/sysctl.conf`, `/etc/ssh/sshd_config` and `/etc/npf.conf`,
+so a second run replaces only its own lines, and an `/etc/npf.conf` that already
+holds rules of its own is left for you to merge. `EVA_EXT_IF` names the external
+interface for the ruleset, and `--root DIR` stages the files under a directory.
+Service and firewall changes take effect at the next boot; securelevel 1 can
+only be raised, never lowered.
+
+`rust-bin`, `cmake` and `gmake` are build-time dependencies of the install, and
+`go` or `go127` come along with some image builds. The script removes them once
+the install has finished.
 
 #### Start the gateway at boot
 
