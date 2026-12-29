@@ -224,6 +224,10 @@ sync_npf_conf() {
 $ext_if = "@EXT_IF@"
 $ext_addrs = ifaddrs($ext_if)
 
+# securelevel 1 stops npfctl loading the bpfjit module, so take the
+# interpreter up front instead of reloading with a warning every time.
+set bpf.jit off
+
 procedure "log" {
     log: npflog0
 }

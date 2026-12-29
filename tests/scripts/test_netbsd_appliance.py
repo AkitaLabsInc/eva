@@ -113,6 +113,8 @@ def test_apply_writes_managed_blocks_and_keeps_operator_lines(staged: Path):
     assert '$ext_if = "vioif0"' in npf
     assert "@EXT_IF@" not in npf
     assert 'ruleset "blocklistd"' in npf
+    # securelevel 1 blocks loading bpfjit, so the ruleset must not ask for it.
+    assert "set bpf.jit off" in npf.splitlines()
     # npf applies the last matching rule, so the default deny comes first.
     assert npf.index("block all apply") < npf.index("pass stateful out all")
 
