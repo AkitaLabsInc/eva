@@ -31,6 +31,27 @@ def test_fix_logs_warning_when_httpx_missing(
     )
 
 
+def test_missing_node_is_debug_not_warning(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """An unconfigured platform is normal pre-setup state, so the startup probe
+    must not raise a warning about the missing node binary."""
+    monkeypatch.setattr(adapter_mod, "HTTPX_AVAILABLE", True)
+    monkeypatch.setattr(adapter_mod, "_get_scoped_secret", lambda key: None)
+    monkeypatch.setattr(adapter_mod, "find_node_executable", lambda command: None)
+    monkeypatch.setattr(sidecar_paths, "_SIDECAR_DIR", tmp_path)
+    monkeypatch.setattr("pm.lazy_installs_allowed", lambda: False)
+
+    with caplog.at_level(logging.DEBUG, logger="plugins.platforms.photon.adapter"):
+        result = adapter_mod.check_requirements()
+
+    assert result is False
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+    assert any("node binary" in r.message for r in caplog.records)
+
+
 def test_sidecar_deps_installed_false_on_empty_node_modules(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

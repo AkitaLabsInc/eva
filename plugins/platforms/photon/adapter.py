@@ -264,7 +264,10 @@ def check_requirements() -> bool:
         logger.warning("photon: httpx not installed — pip install httpx")
         return False
     if not (_get_scoped_secret("PHOTON_NODE_BIN") or find_node_executable("node") or can_prepare):
-        logger.warning("photon: node binary not found on PATH, in the pm store, or via PHOTON_NODE_BIN")
+        # DEBUG: normal pre-setup state for an unconfigured platform, and check_fn is polled at startup.
+        logger.debug(
+            "photon: node binary not found in the pm store — run `eva pm install node` or set PHOTON_NODE_BIN"
+        )
         return False
     if not sidecar_deps_installed():
         # spectrum-ts not installed yet, or node_modules/ was partially created
