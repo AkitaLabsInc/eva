@@ -147,6 +147,29 @@ def test_check_reports_drift_and_writes_nothing(tmp_path: Path):
     assert "ok" in clean.stdout
 
 
+def test_check_fails_when_only_rc_conf_has_drifted(staged: Path):
+    assert run(staged).returncode == 0
+    rc_conf = staged / "etc" / "rc.conf"
+    changed = rc_conf.read_text(encoding="utf-8").replace("wscons=NO", "wscons=YES")
+    rc_conf.write_text(changed, encoding="utf-8")
+
+    result = run(staged, "--check")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert f"drift: {rc_conf}" in result.stdout
+    assert "baseline: ok" not in result.stdout
+    assert rc_conf.read_text(encoding="utf-8") == changed
+
+
+def test_check_leaves_an_empty_staging_root_empty(tmp_path: Path):
+    root = tmp_path / "root"
+    root.mkdir()
+
+    result = run(root, "--check")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert f"drift: {root / 'etc/ssh/sshd_config'}" in result.stdout
+    assert not list(root.iterdir())
+
+
 def test_sshd_block_precedes_match_and_replaces_stale_limits(tmp_path: Path):
     root = stage(
         tmp_path / "root",

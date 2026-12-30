@@ -49,7 +49,7 @@ if [ -n "$root" ]; then
     [ -d "$root" ] || { echo "netbsd_appliance: no such directory: $root" >&2; exit 2; }
     root=$(cd "$root" && pwd)
     etc=$root/etc
-    mkdir -p "$etc/ssh"
+    if [ "$mode" = apply ]; then mkdir -p "$etc/ssh"; fi
 elif [ "$mode" = apply ] && [ "$(id -u)" != 0 ]; then
     echo 'netbsd_appliance: run as root' >&2
     exit 2
@@ -57,29 +57,29 @@ else
     etc=/etc
 fi
 
+# A read-only check must also work when the caller cannot write to /etc.
+tmp=$(mktemp -t eva-appliance.XXXXXXXX)
+trap 'rm -f "$tmp"' EXIT
+
 drift=no
 blocked=no
 note() { printf '%s\n' "$*"; }
 
 # Install a staged file over the target, keeping the target's owner and mode.
 replace() {
-    target=$1 tmp=$2
+    target=$1
     if [ -f "$target" ] && cmp -s "$tmp" "$target"; then
-        rm -f "$tmp"
         return 0
     fi
     drift=yes
     if [ "$mode" = check ]; then
         note "drift: $target"
-        rm -f "$tmp"
         return 0
     fi
     if [ -f "$target" ]; then
         cat "$tmp" > "$target"
-        rm -f "$tmp"
     else
         install -m 0644 "$tmp" "$target"
-        rm -f "$tmp"
     fi
     note "updated: $target"
 }
@@ -93,18 +93,17 @@ strip_block() {
     ' "$1"
 }
 
-# sync_block TARGET, block body on stdin. Both rc.conf and sysctl.conf evaluate
-# their lines in order, so a block at the end wins over earlier assignments.
+# Run the renderer in this shell so replace can propagate drift to the caller.
+# Both files evaluate assignments in order, so the last block wins.
 sync_block() {
     target=$1
-    tmp=$target.eva-appliance.$$
     {
         if [ -f "$target" ]; then strip_block "$target"; fi
         printf '%s\n' "$BEGIN_MARK"
-        cat
+        "$2"
         printf '%s\n' "$END_MARK"
     } > "$tmp"
-    replace "$target" "$tmp"
+    replace "$target"
 }
 
 # True when the file holds rules outside Eva's marked block.
@@ -118,25 +117,23 @@ has_foreign_rules() {
     ' "$1"
 }
 
-sync_rc_conf() {
-    target=$etc/rc.conf
-    {
-        printf '%s\n' 'sshd=YES'
-        printf '%s\n' 'ntpd=YES'
-        printf '%s\n' 'ntpd_flags="-g"'
-        printf '%s\n' 'ntpdate=NO'
-        printf '%s\n' 'npf=YES'
-        printf '%s\n' 'npf_rules="/etc/npf.conf"'
-        printf '%s\n' 'npfd=YES'
-        printf '%s\n' 'blocklistd=YES'
-        if [ -f "$etc/rc.d/tailscaled" ]; then printf '%s\n' 'tailscaled=YES'; fi
-        printf '%s\n' 'wscons=NO'
-    } | sync_block "$target"
+render_rc_conf() {
+    cat <<'RC'
+sshd=YES
+ntpd=YES
+ntpd_flags="-g"
+ntpdate=NO
+npf=YES
+npf_rules="/etc/npf.conf"
+npfd=YES
+blocklistd=YES
+RC
+    if [ -f "$etc/rc.d/tailscaled" ]; then printf '%s\n' 'tailscaled=YES'; fi
+    printf '%s\n' 'wscons=NO'
 }
 
-sync_sysctl_conf() {
-    target=$etc/sysctl.conf
-    sync_block "$target" <<'SYSCTL'
+render_sysctl_conf() {
+    cat <<'SYSCTL'
 # Never accept or send ICMP redirects.
 net.inet.icmp.rediraccept=0
 net.inet.ip.redirect=0
@@ -156,15 +153,15 @@ SYSCTL
 # and any earlier copy of our keywords is dropped.
 sync_sshd_config() {
     target=$etc/ssh/sshd_config
+    input=$target
     if [ ! -f "$target" ]; then
         if [ -z "$root" ]; then
             note "missing: $target"
             blocked=yes
             return 0
         fi
-        : > "$target"
+        input=/dev/null
     fi
-    tmp=$target.eva-appliance.$$
     awk -v keys="$SSH_KEYS" -v lines="$SSH_LINES" -v begin="$BEGIN_MARK" -v end="$END_MARK" '
         BEGIN {
             nkey = split(keys, k, " ")
@@ -184,8 +181,8 @@ sync_sshd_config() {
         END {
             if (!inserted) printf "%s\n%s%s\n", begin, body, end
         }
-    ' "$target" > "$tmp"
-    replace "$target" "$tmp"
+    ' "$input" > "$tmp"
+    replace "$target"
 }
 
 detect_ext_if() {
@@ -214,7 +211,6 @@ sync_npf_conf() {
         blocked=yes
         return 0
     fi
-    tmp=$target.eva-appliance.$$
     {
         printf '%s\n' "$BEGIN_MARK"
         sed "s/@EXT_IF@/$iface/g" <<'RULES'
@@ -251,12 +247,11 @@ RULES
         printf '%s\n' "$END_MARK"
     } > "$tmp"
     if command -v npfctl >/dev/null 2>&1 && ! npfctl validate "$tmp" >/dev/null; then
-        rm -f "$tmp"
         note "$target untouched: npfctl rejected the generated ruleset"
         blocked=yes
         return 0
     fi
-    replace "$target" "$tmp"
+    replace "$target"
 }
 
 prune_packages() {
@@ -288,8 +283,8 @@ runtime_status() {
     fi
 }
 
-sync_rc_conf
-sync_sysctl_conf
+sync_block "$etc/rc.conf" render_rc_conf
+sync_block "$etc/sysctl.conf" render_sysctl_conf
 sync_sshd_config
 sync_npf_conf
 if [ -z "$root" ]; then

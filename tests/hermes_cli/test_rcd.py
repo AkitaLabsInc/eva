@@ -88,7 +88,13 @@ def test_rendered_service_starts_through_eva_named_functions(monkeypatch, tmp_pa
     monkeypatch.setattr(rcd, "service_daemon", lambda: tmp_path / "detach")
     unit = rcd.Service(tmp_path, tmp_path / "eva_gateway_1", tmp_path / "config", run_dir=tmp_path)
     body = unit.render(tmp_path / "launcher", "operator", str(tmp_path))
-    assert "start_cmd=eva_start\neva_start() {" in body and "hermes_start" not in body
+    rcd._publish(unit.script, body, 0o700)
+    # Let rc.subr load the service without starting it, then resolve its start hook.
+    probe = 'service_file=$1; set -- onercvar; . "$service_file" >/dev/null; command -v "$start_cmd"'
+    result = subprocess.run(
+        ["/bin/sh", "-c", probe, "sh", unit.script], text=True, capture_output=True, timeout=10, check=True,
+    )
+    assert result.stdout.strip() == "eva_start"
 
 
 @pytest.mark.platforms("posix")
@@ -126,26 +132,32 @@ def _service_pair(tmp_path, home):
     return legacy, current
 
 
-def _publish_legacy(legacy):
+def _publish_legacy(legacy, *, original_header=False):
     body = (f"# PROVIDE: {legacy.name}\nname={legacy.name}\nrcvar={legacy.name}_enable\n"
             "start_cmd=hermes_start\nhermes_start() {\n    :\n}\n"
             # Every rc.subr verb fails, so the service reads as stopped.
             "exit 1\n")
     rcd._publish(legacy.script, body, 0o755)
     rcd._publish(legacy.config, f"{legacy.name}_enable=YES\n", 0o644)
+    if original_header:
+        # Hermes used the same body digest before Eva renamed the service.
+        for path in (legacy.script, legacy.config):
+            path.write_text(path.read_text().replace("# Eva gateway rc.d ", "# Hermes gateway rc.d ", 1))
     legacy.pidfile.write_text("1234\n")
 
 
 @pytest.mark.platforms("posix")
-def test_legacy_hermes_service_is_renamed_to_eva(monkeypatch, tmp_path):
+@pytest.mark.parametrize("original_header", [True, False], ids=["hermes", "eva"])
+def test_legacy_hermes_service_is_renamed_to_eva(monkeypatch, tmp_path, original_header):
     home = tmp_path / "home"
     home.mkdir()
     legacy, current = _service_pair(tmp_path, home)
-    _publish_legacy(legacy)
+    _publish_legacy(legacy, original_header=original_header)
     _as_root_owned(monkeypatch)
     monkeypatch.setattr(rcd, "is_root", lambda: True)
     monkeypatch.setattr(rcd, "service", lambda home=None: current)
 
+    assert rcd.installed_service(home).enabled()
     assert rcd.migrate_legacy_service(home) == {"ok": True, "renamed": True}
 
     assert not legacy.script.exists() and not legacy.config.exists() and not legacy.pidfile.exists()
@@ -198,6 +210,21 @@ def test_migration_refuses_an_edited_legacy_script(monkeypatch, tmp_path):
     with pytest.raises(rcd.ServiceError, match="foreign"):
         rcd.migrate_legacy_service(home)
     assert legacy.script.read_text() == "#!/bin/sh\n# hand written\n" and not current.script.exists()
+
+
+@pytest.mark.platforms("posix")
+def test_migration_keeps_an_edited_hermes_service_in_place(monkeypatch, tmp_path):
+    legacy, current = _service_pair(tmp_path, tmp_path)
+    _publish_legacy(legacy, original_header=True)
+    edited = legacy.script.read_text() + "# local change\n"
+    legacy.script.write_text(edited)
+    _as_root_owned(monkeypatch)
+    monkeypatch.setattr(rcd, "is_root", lambda: True)
+    monkeypatch.setattr(rcd, "service", lambda home=None: current)
+
+    with pytest.raises(rcd.ServiceError, match="foreign"):
+        rcd.migrate_legacy_service(tmp_path)
+    assert legacy.script.read_text() == edited and not current.script.exists()
 
 
 @pytest.mark.platforms("posix")

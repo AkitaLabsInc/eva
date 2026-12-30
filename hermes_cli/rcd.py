@@ -25,20 +25,25 @@ class ServiceError(RuntimeError):
     """A service operation that cannot safely proceed."""
 
 
-def _managed(body: str) -> str:
+def _managed(body: str, *, brand: str = "Eva") -> str:
     digest = hashlib.sha256(body.encode()).hexdigest()
-    return f"#!/bin/sh\n# Eva gateway rc.d {digest}\n{body}"
+    return f"#!/bin/sh\n# {brand} gateway rc.d {digest}\n{body}"
 
 
 def _read(path: Path) -> str | None:
+    """Return the verified body so callers can compare settings across the rename."""
     try:
         info = path.lstat()
     except FileNotFoundError:
         return None
     if stat.S_ISREG(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o022:
         data = path.read_text(encoding="utf-8-sig")
-        if _managed(data.partition("\n")[2].partition("\n")[2]) == data:
-            return data
+        body = data.partition("\n")[2].partition("\n")[2]
+        if _managed(body) == data:
+            return body
+        # Both headers shipped under the old service name, including in rc.conf.d.
+        if path.name.startswith(_LEGACY_SERVICE_PREFIX) and _managed(body, brand="Hermes") == data:
+            return body
     raise ServiceError(f"Refusing to manage a foreign or edited file at {path}")
 
 
@@ -110,7 +115,7 @@ class Service:
         return _read(self.script) is not None
 
     def enabled(self) -> bool:
-        return self.installed() and _read(self.config) == _managed(f"{self.name}_enable=YES\n")
+        return self.installed() and _read(self.config) == f"{self.name}_enable=YES\n"
 
     def running(self, timeout: float = 5) -> bool:
         return self.installed() and subprocess.run(
@@ -204,7 +209,7 @@ run_rc_command "$1"
         body = self.render(launcher, user.pw_name, user.pw_dir)
         previous = _read(self.script)
         _read(self.config)
-        changed = previous is not None and previous != _managed(body)
+        changed = previous is not None and previous != body
         if changed and not force:
             raise ServiceError("The installed gateway differs. Review the service, then use --force to replace it.")
         if changed and self.running():
@@ -289,8 +294,7 @@ def _migrate_service(legacy: Service, current: Service) -> dict:
     enabled, was_running = legacy.enabled(), legacy.running()
     if was_running:
         legacy.action("stop")
-    new_body = (body.partition("\n")[2].partition("\n")[2]
-                .replace(legacy.name, current.name).replace("hermes_start", "eva_start"))
+    new_body = body.replace(legacy.name, current.name).replace("hermes_start", "eva_start")
     _publish(current.script, new_body, 0o755)
     legacy.script.unlink()
     if legacy.config.exists() and _read(legacy.config) is not None:
