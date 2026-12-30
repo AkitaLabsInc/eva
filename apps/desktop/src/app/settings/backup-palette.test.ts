@@ -1,25 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { en } from '@/i18n/en'
 
 import { backupPaletteEntries, backupSettingsHrefForLegacy } from './backup-palette'
 
-const host = vi.hoisted(() => ({ cloud: false }))
-
-vi.mock('@/lib/hermes-cloud-host', () => ({ servedByHermesCloud: () => host.cloud }))
-
-afterEach(() => {
-  host.cloud = false
-})
-
-describe('Backup & Transfer entry points', () => {
-  it('lists exactly one ⌘K row per task', () => {
-    expect(backupPaletteEntries(en).map(entry => entry.id)).toEqual(['backup-agent', 'transfer-to-cloud'])
-  })
-
-  it('offers only the backup row on a Webapp Hermes Cloud serves', () => {
-    host.cloud = true
-
+describe('Backup entry points', () => {
+  it('offers a file backup without a cloud transfer in Eva', () => {
     expect(backupPaletteEntries(en).map(entry => entry.id)).toEqual(['backup-agent'])
   })
 

@@ -132,6 +132,18 @@ export interface FirstTimeCopy {
   }
 }
 
+const artworkNames: Record<Artwork, string> = {
+  signal: 'Signal',
+  orbit: 'Orbit',
+  terrain: 'Terrain',
+  niagara: 'Niagara',
+  aurora: 'Aurora',
+  ember: 'Ember',
+  bloom: 'Bloom',
+  solstice: 'Solstice',
+  prism: 'Prism'
+}
+
 const en: FirstTimeCopy = {
   splash: {
     eyebrow: 'Eva',
@@ -182,11 +194,7 @@ const en: FirstTimeCopy = {
       artwork: {
         title: 'Make it beautiful',
         selected: 'Selected',
-        names: {
-          signal: 'Signal',
-          orbit: 'Orbit',
-          terrain: 'Terrain'
-        }
+        names: artworkNames
       }
     },
     ready: 'Ready to get started?',
@@ -339,11 +347,7 @@ const fr: FirstTimeCopy = {
       artwork: {
         title: 'Rendez-le beau',
         selected: 'Choisi',
-        names: {
-          signal: 'Signal',
-          orbit: 'Orbit',
-          terrain: 'Terrain'
-        }
+        names: artworkNames
       }
     },
     ready: 'Prêt à commencer ?',
@@ -496,11 +500,7 @@ const de: FirstTimeCopy = {
       artwork: {
         title: 'Mach es schön',
         selected: 'Ausgewählt',
-        names: {
-          signal: 'Signal',
-          orbit: 'Orbit',
-          terrain: 'Terrain'
-        }
+        names: artworkNames
       }
     },
     ready: 'Bereit loszulegen?',
@@ -654,11 +654,7 @@ const es: FirstTimeCopy = {
       artwork: {
         title: 'Hazlo bonito',
         selected: 'Elegida',
-        names: {
-          signal: 'Signal',
-          orbit: 'Orbit',
-          terrain: 'Terrain'
-        }
+        names: artworkNames
       }
     },
     ready: '¿Listo para empezar?',
@@ -810,11 +806,7 @@ const ja: FirstTimeCopy = {
       artwork: {
         title: '美しく彩る',
         selected: '選択中',
-        names: {
-          signal: 'Signal',
-          orbit: 'Orbit',
-          terrain: 'Terrain'
-        }
+        names: artworkNames
       }
     },
     ready: 'さっそく始めますか？',
@@ -966,11 +958,7 @@ const zh: FirstTimeCopy = {
       artwork: {
         title: '让它更美',
         selected: '已选',
-        names: {
-          signal: 'Signal',
-          orbit: 'Orbit',
-          terrain: 'Terrain'
-        }
+        names: artworkNames
       }
     },
     ready: '准备好开始了吗？',
@@ -1122,11 +1110,7 @@ const zhHant: FirstTimeCopy = {
       artwork: {
         title: '讓它更美',
         selected: '已選',
-        names: {
-          signal: 'Signal',
-          orbit: 'Orbit',
-          terrain: 'Terrain'
-        }
+        names: artworkNames
       }
     },
     ready: '準備好開始了嗎？',
@@ -1279,11 +1263,7 @@ const ru: FirstTimeCopy = {
       artwork: {
         title: 'Сделайте красиво',
         selected: 'Выбрано',
-        names: {
-          signal: 'Signal',
-          orbit: 'Orbit',
-          terrain: 'Terrain'
-        }
+        names: artworkNames
       }
     },
     ready: 'Готовы начать?',
@@ -1436,11 +1416,7 @@ const ar: FirstTimeCopy = {
       artwork: {
         title: 'اجعله جميلًا',
         selected: 'محدد',
-        names: {
-          signal: 'Signal',
-          orbit: 'Orbit',
-          terrain: 'Terrain'
-        }
+        names: artworkNames
       }
     },
     ready: 'هل أنت مستعد للبدء؟',

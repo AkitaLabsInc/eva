@@ -25,34 +25,23 @@ import { signInForLiveEngine } from '@/store/voice-live'
 import { settingsScopeProfile, useSettingsRequestScope } from './profile-scope'
 import { useVoiceKindsCopy } from './voice-kinds-copy'
 
-/** What the profile holds for one engine (never the credentials); `nous` only for an engine with a
- *  Nous route. */
 interface HeldCredentials {
   apiKey: boolean
-  nous?: boolean
   subscription: boolean
 }
 
-/** Which credential the next call on an engine uses, from what the profile holds and the
- *  preference being edited (the saved status lags the draft by the autosave). Mirrors
- *  `speech/voice/live_auth.py` `_ORDER`: the user's own credentials first (the subscription
- *  sign-in, then the API key), a paid Nous account last. */
-export function nextLiveCredential(auth: LiveAuthMode, held: HeldCredentials): LiveCredentialKind | null {
-  return liveCredentialChain(auth, held)[0] ?? null
-}
+type DirectCredential = Exclude<LiveCredentialKind, 'nous'>
 
 /** Every held credential `auth` would try, in the backend's order (speech/voice/live_auth.py `_ORDER`). */
-function liveCredentialChain(auth: LiveAuthMode, held: HeldCredentials): LiveCredentialKind[] {
-  const order: Record<LiveAuthMode, readonly LiveCredentialKind[]> = {
+function liveCredentialChain(auth: LiveAuthMode, held: HeldCredentials): DirectCredential[] {
+  const order: Record<LiveAuthMode, readonly DirectCredential[]> = {
     api_key: ['api_key'],
-    auto: ['subscription', 'api_key', 'nous'],
-    nous: ['nous'],
+    auto: ['subscription', 'api_key'],
     subscription: ['subscription']
   }
 
-  const holds: Record<LiveCredentialKind, boolean> = {
+  const holds: Record<DirectCredential, boolean> = {
     api_key: held.apiKey,
-    nous: held.nous === true,
     subscription: held.subscription
   }
 
@@ -155,7 +144,6 @@ export function LiveVoiceAccess({ authFor, onAuthChange, profile }: LiveVoiceAcc
           key={mode}
           keysEditable={keysEditable}
           mode={mode}
-          nousRefresh={status.engines[mode]?.nousLogin === 'refresh'}
           onAuthChange={onAuthChange}
           ready={status.engines[mode]?.available === true}
           scope={scope}
@@ -167,8 +155,6 @@ export function LiveVoiceAccess({ authFor, onAuthChange, profile }: LiveVoiceAcc
 
 interface EngineAccessRowProps {
   authFor: (key: string) => unknown
-  /** The Nous login has expired and the next call refreshes it. */
-  nousRefresh: boolean
   held: HeldCredentials
   keysEditable: boolean
   mode: LiveEngineMode
@@ -177,16 +163,9 @@ interface EngineAccessRowProps {
   scope?: ProfileScope
 }
 
-/** What a live engine that is not ready still needs: a Nous sign-in (an engine with a Nous route),
- *  its subscription sign-in or its API key. */
-function EngineNeeds({ account, nous, vendor }: { account?: string; nous: boolean; vendor: string }) {
+function EngineNeeds({ account, vendor }: { account?: string; vendor: string }) {
   const kinds = useVoiceKindsCopy()
-
-  const text = nous
-    ? kinds.needsNousOrSignInOrKey(account ?? vendor, vendor)
-    : account
-      ? kinds.needsSignInOrKey(account, vendor)
-      : kinds.needsKey(vendor)
+  const text = account ? kinds.needsSignInOrKey(account, vendor) : kinds.needsKey(vendor)
 
   return (
     <span className="text-muted-foreground text-xs" data-testid="voice-engine-needs">
@@ -206,15 +185,13 @@ function nextCallLine(
 ): string {
   const chain = liveCredentialChain(auth, held)
 
-  const lines: Record<LiveCredentialKind, () => string> = {
+  const lines: Record<DirectCredential, () => string> = {
     api_key: () => c.voiceAccessNextApiKey(vendor),
-    nous: () => c.voiceAccessNextNous,
     subscription: () => c.voiceAccessNextSubscription(plan)
   }
 
-  const steps: Record<LiveCredentialKind, string> = {
+  const steps: Record<DirectCredential, string> = {
     api_key: c.voiceAccessStepApiKey(vendor),
-    nous: c.voiceAccessStepNous,
     subscription: c.voiceAccessStepPlan(plan)
   }
 
@@ -228,26 +205,7 @@ function nextCallLine(
     return lines[chain[0]]()
   }
 
-  return held.apiKey || held.subscription || held.nous ? c.voiceAccessNextPinned : c.voiceAccessNextNone
-}
-
-/** The row's runs-on menu labels; Auto names Nous last on an engine the Nous gateway serves. */
-function authModeLabels(c: Translations['composer'], vendor: string, nousRoute: boolean): Record<LiveAuthMode, string> {
-  return {
-    api_key: c.voiceAccessApiKeyOnly(vendor),
-    auto: nousRoute ? c.voiceAccessAutoNous : c.voiceAccessAuto,
-    nous: c.voiceAccessNousOnly,
-    subscription: c.voiceAccessSubscriptionOnly
-  }
-}
-
-/** The ready badge: ready on the Nous account (what a Nous sign-in alone makes ready) says so. */
-function readinessLabel(kinds: ReturnType<typeof useVoiceKindsCopy>, ready: boolean, onNous: boolean): string {
-  if (!ready) {
-    return kinds.notReady
-  }
-
-  return onNous ? kinds.readyNous : kinds.ready
+  return held.apiKey || held.subscription ? c.voiceAccessNextPinned : c.voiceAccessNextNone
 }
 
 function EngineAccessRow({
@@ -255,7 +213,6 @@ function EngineAccessRow({
   held,
   keysEditable,
   mode,
-  nousRefresh,
   onAuthChange,
   ready,
   scope
@@ -267,30 +224,30 @@ function EngineAccessRow({
   const vendor = KEY_NAME[mode]
   const raw = signIn ? authFor(signIn.authKey) : 'api_key'
   const auth: LiveAuthMode = (LIVE_AUTH_MODES as readonly unknown[]).includes(raw) ? (raw as LiveAuthMode) : 'auto'
-  // `nous` is offered only where the Nous tool gateway serves the engine AND the backend knows it
-  // (it reports `credentials.nous`): an older backend would read a saved `nous` as `auto`.
-  const nousRoute = Boolean(signIn?.nous) && typeof held.nous === 'boolean'
-  const authModes = LIVE_AUTH_MODES.filter(value => value !== 'nous' || nousRoute)
-  const authLabels = authModeLabels(c, vendor, nousRoute)
-  const badge = readinessLabel(kinds, ready, nousRoute && nextLiveCredential(auth, held) === 'nous')
+  const retired = raw === 'nous'
+  const authLabels: Record<LiveAuthMode, string> = {
+    api_key: c.voiceAccessApiKeyOnly(vendor),
+    auto: c.voiceAccessAuto,
+    subscription: c.voiceAccessSubscriptionOnly
+  }
 
   return (
     <div className="grid gap-1 rounded-md border px-3 py-2 text-sm" data-engine={mode}>
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2">
           <span className="shrink-0 font-medium whitespace-nowrap">{engineShortName(c, mode)}</span>
-          <StatusLabel tone={ready ? 'ok' : 'neutral'}>{badge}</StatusLabel>
+          <StatusLabel tone={ready ? 'ok' : 'neutral'}>{ready ? kinds.ready : kinds.notReady}</StatusLabel>
         </span>
         {signIn ? (
-          <Select onValueChange={value => onAuthChange(signIn.authKey, value as LiveAuthMode)} value={auth}>
+          <Select onValueChange={value => onAuthChange(signIn.authKey, value as LiveAuthMode)} value={retired ? '' : auth}>
             <SelectTrigger
               aria-label={c.voiceAccessUse(engineShortName(c, mode))}
               className="w-auto min-w-0 max-w-[65%]"
             >
-              <SelectValue />
+              <SelectValue placeholder={kinds.notReady} />
             </SelectTrigger>
             <SelectContent>
-              {authModes.map(value => (
+              {LIVE_AUTH_MODES.map(value => (
                 <SelectItem key={value} value={value}>
                   {authLabels[value]}
                 </SelectItem>
@@ -299,7 +256,7 @@ function EngineAccessRow({
           </Select>
         ) : null}
       </div>
-      {ready ? null : <EngineNeeds account={signIn?.account} nous={nousRoute} vendor={vendor} />}
+      {ready ? null : <EngineNeeds account={signIn?.account} vendor={vendor} />}
       <div className="flex items-center justify-between gap-2">
         <span className="text-muted-foreground">
           {signIn
@@ -324,12 +281,7 @@ function EngineAccessRow({
           </Button>
         )}
       </div>
-      {nousRoute ? (
-        <span className="text-muted-foreground" data-testid="voice-engine-nous">
-          {nousRefresh ? c.voiceAccessNousRefresh : c.voiceAccessNous(held.nous === true)}
-        </span>
-      ) : null}
-      <span className="text-xs">{nextCallLine(c, auth, held, signIn?.plan ?? vendor, vendor)}</span>
+      <span className="text-xs">{retired ? c.voiceAccessNextPinned : nextCallLine(c, auth, held, signIn?.plan ?? vendor, vendor)}</span>
     </div>
   )
 }

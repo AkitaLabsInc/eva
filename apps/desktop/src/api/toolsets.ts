@@ -35,11 +35,22 @@ export function setToolsetEnabled(
   })
 }
 
-export function getToolsetConfig(name: string, profile?: ProfileScope): Promise<ToolsetConfig> {
-  return window.hermesDesktop.api<ToolsetConfig>({
+export async function getToolsetConfig(name: string, profile?: ProfileScope): Promise<ToolsetConfig> {
+  const config = await window.hermesDesktop.api<ToolsetConfig>({
     ...capabilityScoped(profile),
     path: `/api/tools/toolsets/${encodeURIComponent(name)}/config`
   })
+
+  // Older machines can still advertise managed or subscription-only rows.
+  const providers = config.providers.filter(
+    row => !row.requires_nous_auth && !row.managed_nous_feature && row.stt_provider !== 'nous' && row.tts_provider !== 'nous'
+  )
+
+  return {
+    ...config,
+    active_provider: providers.some(row => row.name === config.active_provider) ? config.active_provider : null,
+    providers
+  }
 }
 
 export function getToolsetModels(

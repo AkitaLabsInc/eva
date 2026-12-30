@@ -71,8 +71,7 @@ def _elevenlabs_live_session(req: LiveSessionRequest, voice: dict[str, Any]) -> 
 LIVE_ENGINES: dict[str, LiveEngine] = {
     engine.mode: engine
     for engine in (
-        LiveEngine("gpt-live", frozenset({"gptlive", "live", "openai"}), live.gpt_live_status, _gpt_live_session,
-                   live.release_session),
+        LiveEngine("gpt-live", frozenset({"gptlive", "live", "openai"}), live.gpt_live_status, _gpt_live_session),
         LiveEngine("grok-live", frozenset({"grok", "groklive", "grok-voice", "xai"}),
                    grok_live.grok_live_status, _grok_live_session),
         LiveEngine("gemini-live", frozenset({"geminilive", "gemini"}),
@@ -83,8 +82,6 @@ LIVE_ENGINES: dict[str, LiveEngine] = {
 }
 # Auto picks the first engine the profile can start. ElevenLabs is opt-in only: its key is the
 # one many profiles already hold for TTS/STT, and auto must not start billing call minutes on it.
-# GPT-Live goes first and is ready on a Nous account with paid access alone (``live_auth``: Nous
-# credits last under ``voice.gpt_live.auth: auto``), so signing in to Nous makes calls live.
 AUTO_ORDER = ("gpt-live", "grok-live", "gemini-live")
 VOICE_CHAT_MODES = (AUTO_MODE, CHAINED_MODE, *LIVE_ENGINES)
 _ALIASES = {alias: engine.mode for engine in LIVE_ENGINES.values() for alias in engine.aliases}
@@ -149,9 +146,9 @@ def create_live_session(req: LiveSessionRequest) -> dict[str, Any]:
 
 def release_live_session(engine: str, release_id: str) -> dict[str, Any]:
     """End the session ``release_id`` names on ``engine`` (hang-up) under the current profile scope:
-    ``{"outcome", "usage"}`` (``live.RELEASE_*``). An engine with nothing to release answers
+    ``{"outcome", "usage"}``. An engine with nothing to release answers
     ``unknown``. Raises ``ValueError`` for an unknown engine."""
     row = LIVE_ENGINES.get(normalize_voice_chat_mode(engine) or "")
     if row is None:
         raise ValueError(f"unknown live voice engine: {engine!r}")
-    return row.release(release_id) if row.release and release_id else {"outcome": live.RELEASE_UNKNOWN, "usage": None}
+    return row.release(release_id) if row.release and release_id else {"outcome": "unknown", "usage": None}

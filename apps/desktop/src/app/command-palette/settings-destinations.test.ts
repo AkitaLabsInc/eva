@@ -31,20 +31,19 @@ const matches = (row: { keywords: string[]; label: string }, query: string) => {
 it('names Settings destinations as the redesign rail does, with classic names still searchable', () => {
   const rows = items(true)
 
-  const billing = rows.find(row => row.tab === 'billing')!
+  expect(rows.some(row => row.tab === 'billing')).toBe(false)
+  expect(matches(rows.find(row => row.tab === 'providers&pview=accounts')!, 'OpenRouter')).toBe(true)
   const sessions = rows.find(row => row.tab === 'sessions')!
   const gateway = rows.find(row => row.tab === 'gateway')!
   const about = rows.find(row => row.tab === 'about')!
 
-  expect([billing.label, sessions.label, gateway.label, about.label]).toEqual([
-    rail.billing,
+  expect([sessions.label, gateway.label, about.label]).toEqual([
     rail.sessions,
     rail.gateway,
     rail.about
   ])
 
   // The classic names survive as search terms in the redesign.
-  expect(billing.keywords).toContain(TRANSLATIONS.en.settings.nav.billing)
   expect(sessions.keywords).toContain(TRANSLATIONS.en.settings.nav.archivedChats)
   expect(gateway.keywords).toContain(TRANSLATIONS.en.settings.nav.gateway)
   expect(matches(sessions, 'Archived Chats')).toBe(true)
@@ -54,7 +53,7 @@ it('names Settings destinations as the redesign rail does, with classic names st
 it('keeps classic’s destination names and search terms unchanged', () => {
   const rows = items(false)
 
-  expect(rows.find(row => row.tab === 'billing')!.label).toBe(TRANSLATIONS.en.settings.nav.billing)
+  expect(rows.some(row => row.tab === 'billing')).toBe(false)
   expect(rows.find(row => row.tab === 'sessions')!.label).toBe(TRANSLATIONS.en.settings.nav.archivedChats)
   expect(rows.find(row => row.tab === 'gateway')!.label).toBe(TRANSLATIONS.en.settings.nav.gateway)
   expect(rows.find(row => row.tab === 'about')!.label).toBe(TRANSLATIONS.en.settings.nav.about)

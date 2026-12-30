@@ -15,9 +15,7 @@ from utils import base_url_host_matches
 
 @dataclass
 class BillingBlock:
-    """Structured billing-wall descriptor shared across every surface. ``is_nous`` is the routing bit:
-    Nous has an in-app billing surface (Settings → Billing, ``/billing topup``) preferred over ``billing_url``;
-    third-party providers have none, so ``billing_url`` is the deep link needed."""
+    """A provider recovery link. The legacy is_nous bit tells older clients to stay in-app."""
 
     provider: str
     provider_label: str
@@ -67,13 +65,10 @@ def is_nous_inference_route(provider: str, base_url: str) -> bool:
     return (provider or "").strip().lower() == "nous" or base_url_host_matches(str(base_url or ""), "inference-api.nousresearch.com")
 
 
-def _nous_billing_url() -> Optional[str]:
-    """Best-effort Nous portal billing URL (text-surface fallback; Nous prefers the in-app flow)."""
-    try:
-        from hermes_cli.nous_account import nous_portal_billing_url
-        return nous_portal_billing_url(None)
-    except Exception:
-        return "https://portal.nousresearch.com/billing"
+RETIRED_PROVIDER_GUIDANCE = (
+    "This provider is no longer available in Eva. Choose OpenRouter, Ollama, or another provider "
+    "in Settings → Providers or with `eva model`."
+)
 
 
 def _resolve_provider_link(slug: str, base_url: str) -> tuple[str, Optional[str]]:
@@ -92,7 +87,7 @@ def build_billing_block(*, provider: str, base_url: str, model: str, message: st
     slug = (provider or "").strip().lower()
     model = (model or "").strip()
     if is_nous_inference_route(slug, base_url):
-        return BillingBlock(slug or "nous", "Nous Portal", model, _nous_billing_url(), True, message or "")
+        return BillingBlock(slug or "nous", "Unavailable provider", model, None, True, RETIRED_PROVIDER_GUIDANCE)
     label, url = _resolve_provider_link(slug, base_url)
     return BillingBlock(slug, label, model, url, False, message or "")
 
@@ -101,6 +96,10 @@ def format_provider_billing_guidance(*, provider: str, base_url: str, model: str
     """Actionable text guidance for a third-party billing/entitlement failure."""
     slug = (provider or "").strip().lower()
     model_label = (model or "").strip() or "the selected model"
+    if is_nous_inference_route(slug, base_url):
+        return RETIRED_PROVIDER_GUIDANCE
+    if slug in ("ollama-local", "ollama_local"):
+        return "Check your local Ollama server and model, or choose another provider with `eva model`."
     if slug in ("google-ai-ultra", "google-account"):
         return "\n".join([
             f"A Google AI Ultra plan is required to use {model_label} with your Google Account.",

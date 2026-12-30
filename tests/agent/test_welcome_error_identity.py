@@ -170,15 +170,13 @@ def test_auxiliary_anonymous_cooldown_does_not_outlive_signing_in(tmp_path, monk
 
 
 @pytest.mark.parametrize("tier", ["anonymous", "free"])
-def test_401_diagnostics_follow_request_identity_on_welcome_host(tier, capsys, monkeypatch):
-    import agent.conversation_loop as loop
+def test_401_diagnostics_offer_current_providers_on_a_retired_host(tier, capsys):
     from agent.turn_recovery import _print_nous_401_diagnostics
 
-    monkeypatch.setattr(loop, "_print_nous_entitlement_guidance", lambda *a: False)
     _print_nous_401_diagnostics(agent_for(make_jwt(account_tier=tier), WELCOME), Exception("unauthorized"))
     output = capsys.readouterr().out
-    assert ("Eva couldn't start a new one" in output) == (tier == "anonymous")
-    assert ("eva auth add nous" in output) == (tier != "anonymous")
+    assert "OpenRouter" in output and "Ollama" in output
+    assert "eva auth add nous" not in output and "nousresearch.com" not in output
 
 
 def test_anonymous_claim_does_not_classify_other_providers_as_nous():

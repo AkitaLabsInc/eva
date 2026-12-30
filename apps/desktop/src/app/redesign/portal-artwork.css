@@ -6,7 +6,7 @@
   --artwork-over-blend: normal;
   --artwork-image-blend: normal;
   --artwork-paint:
-    var(--artwork-over), var(--artwork-image) center / cover no-repeat fixed,
+    var(--artwork-over), var(--artwork-image) var(--artwork-position, center) / cover no-repeat fixed,
     linear-gradient(var(--portal-surface-canvas), var(--portal-surface-canvas));
   /* The ground is the stack's own last layer, not the painter's background-color: Window Glass
      clears the shell's colour (styles.css), and an artwork blended against nothing paints its
@@ -30,12 +30,12 @@
     linear-gradient(var(--portal-raw-accent));
   --artwork-ink-blend: saturation, hue;
 
-  &:not([data-artwork-dark='none']) {
+  &:is([data-artwork-dark='signal'], [data-artwork-dark='orbit'], [data-artwork-dark='terrain']) {
     --artwork-over: var(--artwork-ink);
     --artwork-over-blend: var(--artwork-ink-blend);
   }
 
-  & .discovery-artwork:not([data-artwork='none']) {
+  & .discovery-artwork:is([data-artwork='signal'], [data-artwork='orbit'], [data-artwork='terrain']) {
     background-image: var(--artwork-ink), var(--discovery-artwork-image);
     background-blend-mode: var(--artwork-ink-blend), normal;
   }
@@ -45,11 +45,7 @@
 
 /* The new chat can show the scene clearly. Keep the navigation, settings
    and conversation on quieter surfaces so text stays legible. */
-:root[data-shell='portal']:not([data-artwork-disabled]):is(
-    [data-artwork-dark='signal'],
-    [data-artwork-dark='orbit'],
-    [data-artwork-dark='terrain']
-  ) {
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark]:not([data-artwork-dark='none']) {
   --portal-status-chip-fill: var(--portal-surface-stage);
 
   & [data-slot='global-nav'].portal-rail {
@@ -63,11 +59,16 @@
 
   &:not(.dark) {
     --portal-surface-canvas: var(--portal-artwork-ground-light);
-    --artwork-image-blend: difference;
-    --artwork-over: linear-gradient(var(--portal-raw-accent-ink-light)), linear-gradient(var(--portal-raw-gray));
-    --artwork-over-blend: lighten, saturation;
+    /* Lift the full-colour scenes against a pale ground without inverting their palette. */
+    --artwork-over: linear-gradient(color-mix(in srgb, var(--portal-artwork-ground-light) 43%, transparent));
     --artwork-new-chat-veil: color-mix(in srgb, var(--portal-surface-stage) 63%, transparent);
   }
+}
+
+:root[data-shell='portal']:not(.dark):not([data-artwork-disabled]):is([data-artwork-dark='signal'], [data-artwork-dark='orbit'], [data-artwork-dark='terrain']) {
+  --artwork-image-blend: difference;
+  --artwork-over: linear-gradient(var(--portal-raw-accent-ink-light)), linear-gradient(var(--portal-raw-gray));
+  --artwork-over-blend: lighten, saturation;
 }
 
 :root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='signal'],
@@ -86,6 +87,48 @@
 :root[data-shell='portal'] .discovery-artwork[data-artwork='terrain'] {
   --artwork-image: url('../../assets/artwork-terrain.svg');
   --discovery-artwork-image: var(--artwork-image);
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='niagara'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='niagara'] {
+  --artwork-image: url('../../assets/artwork-niagara.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: 76% center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='aurora'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='aurora'] {
+  --artwork-image: url('../../assets/artwork-aurora.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: 64% center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='ember'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='ember'] {
+  --artwork-image: url('../../assets/artwork-ember.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: 74% center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='bloom'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='bloom'] {
+  --artwork-image: url('../../assets/artwork-bloom.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: 71% center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='solstice'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='solstice'] {
+  --artwork-image: url('../../assets/artwork-solstice.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: 78% center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='prism'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='prism'] {
+  --artwork-image: url('../../assets/artwork-prism.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: 68% center;
 }
 
 :root[data-shell='portal']:not(.dark)

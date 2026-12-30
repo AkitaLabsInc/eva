@@ -28,6 +28,7 @@ def test_web_collapses_env_dump_into_one_provider_sentence():
     lines = tool_availability_warning_lines([_WEB], terminal_reason=None, terminal_backend="local")
     text = "\n".join(lines)
     assert "EXA_API_KEY" not in text
+    assert "Nous" not in text and "DuckDuckGo" in text
     assert "Web search is off" in text and "eva setup tools" in text
 
 

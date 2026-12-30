@@ -168,7 +168,7 @@ it('keeps mobile promotions out of the tray when the gateway connects', () => {
     </MemoryRouter>
   )
   fireEvent.click(bell())
-  expect(within(tray()).queryByText(copy.mobileApp.title)).toBeNull()
+  expect(within(tray()).queryByText('Eva on your phone')).toBeNull()
 })
 
 describe('backend update waiting card in the notifications tray', () => {

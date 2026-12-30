@@ -101,7 +101,7 @@ export function VoiceEngineRows({ disabled }: { disabled: boolean }) {
         </DropdownMenuItem>
       ))}
       {missing.length === 0 ? null : (
-        <p className="text-muted-foreground max-w-72 px-2 pb-1.5 text-xs">{c.voiceEngineNotInNous}</p>
+        <p className="text-muted-foreground max-w-72 px-2 pb-1.5 text-xs">{c.voiceEngineProviderHint}</p>
       )}
       {signIns.map(({ account, provider }) => (
         <DropdownMenuItem

@@ -747,7 +747,7 @@ def _migrate_to_39(config: dict[str, Any], results: dict[str, Any], quiet: bool)
             "removed retired 'bfl' toolset from saved toolset lists",
             "  ✓ Removed the retired BFL FLUX 3 toolset from saved toolset "
             "lists — video generation now lives under `eva tools` → "
-            "Video Generation (Nous Subscription or FAL).")
+            "Video Generation.")
 
 
 def _migrate_to_41(config: dict[str, Any], results: dict[str, Any], quiet: bool) -> None:
@@ -1086,22 +1086,17 @@ def _migrate_to_59(config: dict[str, Any], results: dict[str, Any], quiet: bool)
         return
     del live["model"]
     _record(results, quiet, "removed voice.gpt_live.model=gpt-live-1 (now per credential)",
-            "  ✓ GPT-Live left the deprecated gpt-live-1 (the old default): it now uses gpt-live-1.2 on "
-            "Nous credits and gpt-live-1.1 on an OpenAI key. Set voice.gpt_live.model: gpt-live-1 to pin the "
-            "old model.")
+            "  ✓ Removed the deprecated gpt-live-1 default. OpenAI API keys now use gpt-live-1.1.")
 
 
 def _migrate_to_61(config: dict[str, Any], results: dict[str, Any], quiet: bool) -> None:
-    # 60 → 61: voice.gpt_live.model defaults to unset (gpt-live-1.2 on Nous credits, gpt-live-1.1 on
-    # an OpenAI key). A saved "gpt-live-1.1" is the old default full-config saves wrote, so it is
-    # dropped and the call follows the credential's default; any other pick is the user's.
+    # Full-config saves wrote the old default here. Preserve other explicit choices.
     live = _dict_at(_dict_at(config, "voice"), "gpt_live")
     if live.get("model") != "gpt-live-1.1":
         return
     del live["model"]
     _record(results, quiet, "removed voice.gpt_live.model=gpt-live-1.1 (now per credential)",
-            "  ✓ GPT-Live on Nous credits now uses gpt-live-1.2 (an OpenAI key keeps gpt-live-1.1). "
-            "Set voice.gpt_live.model: gpt-live-1.1 to pin the older model everywhere.")
+            "  ✓ GPT-Live now follows the configured credential’s default model.")
 
 
 _LSP_DEFAULTS = (

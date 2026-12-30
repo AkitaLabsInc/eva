@@ -233,18 +233,19 @@ describe('Transfer to Hermes Cloud', () => {
     expect(mocks.cloudStatus).not.toHaveBeenCalled()
   })
 
-  it('asks a login without the Hermes Cloud scope for that access, not for a sign-in', async () => {
-    mocks.machines = {
-      snapshot: async () => ({
+  it('does not ask for a Portal login or additional consent on a legacy connection', async () => {
+    const snapshot = vi.fn(async () => ({
         accounts: [{ account: { id: 'acct' }, error: 'scope', errorCode: 'cloud_scope_required', listedAt: null,
                      machines: [], state: 'error' }],
         portalBaseUrl: '',
         self: { machineId: null }
-      })
-    }
+      }))
+    mocks.machines = { snapshot }
     renderPage()
 
-    expect(await screen.findByRole('button', { name: 'Allow access to your Hermes Cloud machines' })).toBeTruthy()
+    await waitFor(() => expect(snapshot).toHaveBeenCalled())
+    expect(screen.getByRole('button', { name: 'Back up' })).toHaveProperty('disabled', false)
+    expect(screen.queryByRole('button', { name: 'Allow access to your Hermes Cloud machines' })).toBeNull()
     expect(screen.queryByText('Sign in to Hermes Cloud')).toBeNull()
   })
 

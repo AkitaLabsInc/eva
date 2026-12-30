@@ -7,7 +7,7 @@ import { persistentAtom } from '@/lib/persisted'
 import { readJson, writeJson } from '@/lib/storage'
 import { $portalShell } from '@/store/shell-variant'
 
-export const ARTWORKS = ['signal', 'orbit', 'terrain'] as const
+export const ARTWORKS = ['signal', 'orbit', 'terrain', 'niagara', 'aurora', 'ember', 'bloom', 'solstice', 'prism'] as const
 const DEFAULT_ARTWORK = ARTWORKS[0]
 
 export type Artwork = (typeof ARTWORKS)[number]

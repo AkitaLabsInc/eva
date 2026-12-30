@@ -51,7 +51,7 @@ function firstBillingLine(text: string): string {
  * we cache it per-session, which drives the out-of-credits banner above the
  * composer. A wall in a session that is NOT on screen also raises one sticky,
  * billing-specific toast — never the generic "Hermes error" — with a smart CTA
- * (Nous → in-app Settings → Billing, other providers → their billing page); on
+ * (provider billing link or in-app Providers); on
  * screen the banner and the turn's card carry it, so no toast repeats them.
  */
 function surfaceBillingBlock(sessionId: string, raw: unknown, toast: boolean): void {
@@ -73,7 +73,7 @@ function surfaceBillingBlock(sessionId: string, raw: unknown, toast: boolean): v
 
   const ctaCopy = {
     addCredits: translateNow('billingBlock.addCredits'),
-    openBilling: translateNow('billingBlock.openBilling')
+    providers: translateNow('settings.nav.providers')
   }
 
   notify({
@@ -82,9 +82,11 @@ function surfaceBillingBlock(sessionId: string, raw: unknown, toast: boolean): v
     kind: 'warning',
     icon: 'credit-card',
     title: block.is_nous
-      ? translateNow('billingBlock.titleNous')
+      ? ctaCopy.providers
       : translateNow('billingBlock.titleProvider', block.provider_label),
-    message: firstBillingLine(block.message) || translateNow('billingBlock.fallbackMessage'),
+    message: block.is_nous
+      ? translateNow('pageDescriptions.providers')
+      : firstBillingLine(block.message) || translateNow('billingBlock.fallbackMessage'),
     // Sticky: a credit wall blocks every turn until resolved.
     durationMs: 0,
     action: { label: billingCtaLabel(block, ctaCopy), onClick: () => runBillingRecovery(block) }

@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from agent.conversation_compression import COMPRESSION_RETRY_CONTEXT_REDUCED_STATUS_TEMPLATE
 from agent.audio_eviction_policy import recover_audio_too_large
+from agent.billing_links import RETIRED_PROVIDER_GUIDANCE, is_nous_inference_route
 from agent.image_replay import recover_replay_too_large
 from agent.native_video import recover_video_refused
 from agent.credential_auth_recovery import key_was_judged, refresh_after_401
@@ -339,40 +340,8 @@ def recover_before_classification(
 
 
 def _print_nous_401_diagnostics(agent: Any, api_error: Exception) -> None:
-    """Nous 401 that survived a credential refresh: likely Portal OAuth expired/revoked,
-    no credits, or agent key blocked."""
-    from agent.conversation_loop import _print_nous_entitlement_guidance
-    from hermes_constants import display_hermes_home
-    _body_text = ""
-    try:
-        _body = getattr(api_error, "body", None) or getattr(api_error, "response", None)
-        if _body is not None:
-            _body_text = str(_body)[:200]
-    except Exception:
-        pass
-    _plines(agent, "🔐 Nous 401 — Portal authentication failed.")
-    if _body_text:
-        _plines(agent, f"   Response: {_body_text}")
-    try:
-        from hermes_cli.anon_auth import is_anonymous_agent
-        if is_anonymous_agent(agent):
-            # The free tier has no credits, no agent key and no auth.json to inspect: its session
-            # ended and could not be replaced. The two doors are a sign-in or another provider.
-            _plines(agent, "   Your session ended and Eva couldn't start a new one.",
-                    "   Sign in with a Nous account (it's free), or switch providers with /model.")
-            return
-    except Exception:
-        pass
-    if not _print_nous_entitlement_guidance(agent, "Nous model access"):
-        _plines(agent, "   Most likely: Portal OAuth expired, account out of credits, or agent key revoked.")
-    _plines(
-        agent,
-        "   Troubleshooting:",
-        "     • Re-authenticate: eva auth add nous",
-        "     • Check credits / billing: https://portal.nousresearch.com",
-        f"     • Verify stored credentials: {display_hermes_home()}/auth.json",
-        "     • Switch providers temporarily: /model <model> --provider openrouter",
-    )
+    """Old sessions can still refer to the retired sign-in."""
+    _plines(agent, RETIRED_PROVIDER_GUIDANCE)
 
 
 def _print_anthropic_401_diagnostics(agent: Any, key: Any) -> None:
@@ -705,7 +674,6 @@ def recover_after_classification(
     strip → Anthropic OAuth 1M-beta disable → per-provider 401 credential refresh →
     format-recovery strips.
     Returns ``(retry_now, recovered_with_pool)``; the latter feeds the Nous rate-limit guard."""
-    from agent.conversation_loop import _is_nous_inference_route
 
     # The 402 clamp runs before pool rotation (which would bench a credential with credit). A ``reasoning.context``
     # 400 is reasoning_mandatory, whose rung drops the whole reasoning config; omit only the all_turns opt-in first.
@@ -730,7 +698,7 @@ def recover_after_classification(
         classified.reason == FailoverReason.billing
         # A usage-window 402 is the plan's own limit: refreshing credentials cannot lift it.
         and not (getattr(classified, "error_context", None) or {}).get("usage_window")
-        and _is_nous_inference_route(
+        and is_nous_inference_route(
             getattr(agent, "provider", "") or "", getattr(agent, "base_url", "") or ""
         )
         and not _retry.nous_paid_entitlement_refresh_attempted
@@ -893,16 +861,17 @@ def _print_nonretryable_auth_guidance(
     """Actionable guidance for a terminal auth / billing error."""
     if (getattr(classified, "error_context", None) or {}).get("usage_window"):
         return  # a plan limit's refusal line and limit panel are its guidance: no second copy, no portal fetch
-    from agent.conversation_loop import _print_billing_or_entitlement_guidance, _print_nous_entitlement_guidance
+    from agent.conversation_loop import _print_billing_or_entitlement_guidance
 
     if classified.reason == FailoverReason.billing and _print_billing_or_entitlement_guidance(
         agent, capability="model access", provider=provider, base_url=str(base_url),
         model=model, unverified=classified.billing_unverified,
     ):
         return
-    if provider == "nous" and _print_nous_entitlement_guidance(agent, "Nous model access"):
+    if provider == "nous":
+        _vlines(agent, RETIRED_PROVIDER_GUIDANCE)
         return
-    if provider in {"openai-codex", "xai-oauth", "nous"} and (
+    if provider in {"openai-codex", "xai-oauth"} and (
         status_code == 401 or _is_xai_bad_credentials_403(provider, status_code, api_error)
     ):
         if provider == "openai-codex":
@@ -920,23 +889,6 @@ def _print_nonretryable_auth_guidance(
                 f"   💡 xAI OAuth token was rejected (HTTP {status_code}). To fix:",
                 "      re-authenticate with xAI Grok OAuth (SuperGrok / Premium+) from `eva model`.",
             )
-        else:  # nous
-            _vlines(
-                agent,
-                "   💡 Nous Portal OAuth token was rejected (HTTP 401). Your token may be",
-                "      expired, revoked, or your account may be out of credits. To fix:",
-                "      1. Re-authenticate: eva portal",
-                "      2. Check your portal account: https://portal.nousresearch.com",
-            )
-            # ``:free`` is OpenRouter slug syntax; Nous Portal will reject the model
-            # name even after a successful re-auth.
-            if isinstance(model, str) and model.endswith(":free"):
-                _vlines(
-                    agent,
-                    f"      ⚠️  Note: `{model}` looks like an OpenRouter slug (`:free` suffix).",
-                    "         Nous Portal won't recognize that model name. Either switch to a",
-                    f"         Nous catalog model, or run `/model openrouter:{model}` to use OpenRouter.",
-                )
         return
     from agent.turn_failure_copy import discontinued_login_remedy, oauth_relogin_command
     from hermes_cli.auth_plugin_providers import plugin_profile, plugin_refresh_hook

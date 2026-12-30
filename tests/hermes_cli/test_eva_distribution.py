@@ -2,7 +2,7 @@
 
 import pytest
 
-from hermes_cli import plugin_catalog, telegram_managed_bot
+from hermes_cli import plugin_catalog, telegram_managed_bot, tools_config_providers
 from hermes_cli.plugins_provenance import Provenance, ProvenanceClass
 from hermes_cli.plugins_updates import check_provenanced
 
@@ -35,3 +35,11 @@ def test_telegram_defaults_to_manual_pairing(monkeypatch):
     monkeypatch.delenv(telegram_managed_bot.TELEGRAM_ONBOARDING_URL_ENV, raising=False)
     monkeypatch.setattr(telegram_managed_bot.httpx, "post", lambda *_a, **_kw: pytest.fail("no pairing service"))
     assert telegram_managed_bot.create_pairing() is None
+
+
+def test_provider_menu_keeps_direct_plugins_and_excludes_managed_routes(monkeypatch):
+    direct = {"name": "OpenRouter", "imagegen_backend": "openrouter"}
+    managed = {"name": "Legacy", "managed_nous_feature": "image_gen"}
+    catalog = {"name": "Image Generation", "providers": [{"requires_nous_auth": True}]}
+    monkeypatch.setitem(tools_config_providers._PLUGIN_ROW_BUILDERS, catalog["name"], lambda: [managed, direct])
+    assert tools_config_providers._visible_providers(catalog, {}) == [direct]

@@ -1784,7 +1784,7 @@ if (IS_WINDOWS) {
 // covers the first open and any non-menu invocation path. Never seed empty:
 // an empty applicationVersion falls back to the bundle version, which is the
 // 0.0.0 placeholder on local builds (#124581).
-const publisherDetails = 'Akita Labs Inc. · www.akitalabs.ca\n4551 Zimmerman Ave., Niagara Falls, Ontario'
+const publisherDetails = 'Akita Labs Inc. · www.akitalabs.ca\n4551 Zimmerman Ave., Niagara Falls, Ontario L2E 3M5'
 
 app.setAboutPanelOptions({
   applicationName: APP_NAME,

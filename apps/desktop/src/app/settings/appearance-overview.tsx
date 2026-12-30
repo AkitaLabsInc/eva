@@ -79,9 +79,6 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
         >
           <div className="portal-section-head global-settings-section-head">
             <h3>{t.settings.appearance.themeTitle}</h3>
-            <div className="portal-section-trailing">
-              <span className="portal-section-meta">{forHost(pages.savedHere)}</span>
-            </div>
           </div>
           {/* Color mode, accent and sidebar view as titled rows (HADESK-644); Spacing stays in Layout
               below, since it also sizes every other list. */}

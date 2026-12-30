@@ -428,10 +428,38 @@ def test_gpt_live_auth_preference_orders_the_credentials(openai_creds, auth, inl
     section = {**({"api_key": inline} if inline else {}), **({"auth": auth} if auth else {})}
     status = live.gpt_live_status({"gpt_live": section})
     assert (status["available"], status["source"], status["auth"]) == (source is not None, source, auth or "auto")
-    assert status["credentials"] == {"subscription": signed_in, "api_key": bool(inline or api_key), "nous": False}
+    assert status["credentials"] == {"subscription": signed_in, "api_key": bool(inline or api_key)}
     assert not any(secret in json.dumps(status) for secret in ("sk-inline", "sk-env", _SIGN_IN))
     if source is None:
         assert status["reason"]
+
+
+def test_retired_voice_route_does_not_bill_a_different_credential(openai_creds, monkeypatch):
+    openai_creds.api_key = "sk-env"
+    voice = {"gpt_live": {"auth": "nous"}}
+    _use_config(monkeypatch, voice)
+    status = live.gpt_live_status(voice)
+    assert not status["available"]
+    assert "voice.gpt_live.auth" in status["reason"] and "Nous" not in status["reason"]
+    monkeypatch.setattr(live, "open_credentialed_url", lambda *a, **k: pytest.fail("unexpected billing"))
+    with pytest.raises(MissingLiveCredential):
+        create_live_session(LiveSessionRequest(engine="gpt-live", sdp="v=0 offer"))
+
+
+def test_auto_never_queries_a_managed_account(openai_creds, monkeypatch):
+    from tools import managed_tool_gateway
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("unexpected managed route")
+
+    monkeypatch.setattr(managed_tool_gateway, "nous_route_readiness", unexpected)
+    monkeypatch.setattr(managed_tool_gateway, "resolve_managed_tool_gateway", unexpected)
+    _use_config(monkeypatch, {})
+    status = live.gpt_live_status({})
+    assert not status["available"] and "OpenAI API key" in status["reason"]
+    with pytest.raises(MissingLiveCredential):
+        create_live_session(LiveSessionRequest(engine="gpt-live", sdp="v=0 offer"))
+    assert live_engines.release_live_session("gpt-live", "old") == {"outcome": "unknown", "usage": None}
 
 
 def test_chatgpt_sign_in_dials_the_subscription_live_call(openai_creds, monkeypatch):
@@ -572,3 +600,32 @@ def test_a_status_probe_does_not_warn_per_poll_about_a_missing_sign_in(openai_cr
         live.gpt_live_status({})
     assert [r for r in caplog.records if r.levelno >= logging.WARNING
             and "sign-in is unavailable (OSError)" in r.getMessage()]
+
+
+def test_a_session_start_fits_every_fallback_inside_one_budget_below_desktops_wait(openai_creds, monkeypatch):
+    """Auto moves on after a timed-out credential, but the whole start shares one budget below
+    Desktop's 45 s wait: each attempt gets what is left (capped per attempt), and once too little is
+    left the call stops with the structured error."""
+    from types import SimpleNamespace
+
+    openai_creds.signed_in, openai_creds.api_key = True, "sk-env"
+    _use_config(monkeypatch, {"voice_chat_mode": "gpt-live", "gpt_live": {"auth": "auto"}})
+    now = [1000.0]
+    tried: list[tuple[str, float]] = []
+
+    def times_out(req, timeout=0):
+        where = "chatgpt" if "chatgpt.com" in req.full_url else "key"
+        tried.append((where, timeout))
+        now[0] += timeout
+        raise urllib.error.URLError(TimeoutError("timed out"))
+
+    monkeypatch.setattr(live_auth, "time", SimpleNamespace(monotonic=lambda: now[0]))
+    monkeypatch.setattr(live, "open_credentialed_url", times_out)
+
+    with pytest.raises(RuntimeError) as err:
+        create_live_session(LiveSessionRequest(engine="gpt-live", sdp="v=0 offer"))
+
+    assert tried == [("chatgpt", live.SESSION_REQUEST_TIMEOUT_S),
+                     ("key", live_auth.STARTUP_BUDGET_S - live.SESSION_REQUEST_TIMEOUT_S)]
+    assert sum(timeout for _where, timeout in tried) <= live_auth.STARTUP_BUDGET_S < 45
+    assert str(err.value).startswith("GPT-Live: could not reach OpenAI")

@@ -16,7 +16,6 @@ export const zhHantCommandCenter = {
     settings: '設定',
     allAgents: '所有智慧體',
     agentLabel: '智慧體',
-    portalBilling: '帳單與額度在入口網站中管理',
     status: '狀態',
     troubleshooting: '疑難排解',
     logs: '記錄',

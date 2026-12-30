@@ -57,3 +57,13 @@ def test_gemini_api_key_still_resolves_aistudio_billing():
     assert block.is_nous is False
     assert block.provider_label == "Google AI"
     assert block.billing_url == "https://aistudio.google.com/app/billing"
+
+
+def test_recovery_links_only_apply_to_active_services():
+    direct = build_billing_block(provider="openrouter", base_url="", model="example")
+    assert direct.billing_url == "https://openrouter.ai/settings/credits"
+    local = build_billing_block(provider="ollama-local", base_url="", model="example")
+    assert local.billing_url is None
+    legacy = build_billing_block(provider="nous", base_url="", model="example", message="Buy credits")
+    assert legacy.billing_url is None
+    assert "OpenRouter" in legacy.message and "Ollama" in legacy.message

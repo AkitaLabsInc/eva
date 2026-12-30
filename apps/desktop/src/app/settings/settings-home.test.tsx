@@ -25,9 +25,6 @@ import { settingsHomeCopy } from './settings-home-copy'
 import { SettingsView } from './index'
 
 const pluginEntries = vi.hoisted(() => ({ current: [] as PluginSettingsEntry[] }))
-const servedByCloud = vi.hoisted(() => vi.fn(() => false))
-
-vi.mock('@/lib/hermes-cloud-host', () => ({ servedByHermesCloud: servedByCloud }))
 
 vi.mock('./plugin-settings', async importOriginal => ({
   ...(await importOriginal<typeof PluginSettingsModule>()),
@@ -83,8 +80,6 @@ beforeEach(() => {
   $commandPalettePage.set(null)
   $commandPaletteSeed.set(null)
   pluginEntries.current = []
-  servedByCloud.mockClear()
-  servedByCloud.mockReturnValue(false)
   vi.mocked(openExternalLink).mockClear()
   window.hermesDesktop = {
     ...originalDesktop,
@@ -104,7 +99,6 @@ afterEach(() => {
   $commandPalettePage.set(null)
   $commandPaletteSeed.set(null)
   pluginEntries.current = []
-  servedByCloud.mockReset()
 })
 
 describe('the full-page Settings home (HADESK-440)', () => {
@@ -120,10 +114,9 @@ describe('the full-page Settings home (HADESK-440)', () => {
   })
 
   it.each([
-    ['Account & Plan', 'billing'],
     ['Usage', 'usage'],
     ['Chats & History', 'sessions'],
-    ['Backup & Transfer', 'backup'],
+    ['Backup', 'backup'],
     ['Models & fallbacks', 'config:model'],
     ['Appearance', 'config:appearance'],
     ['Notifications', 'notifications'],
@@ -155,16 +148,9 @@ describe('the full-page Settings home (HADESK-440)', () => {
     expect(params.get('panel')).toBe('settings')
   })
 
-  it('names Backup & Transfer as Backup on a Hermes Cloud-served Webapp, and opens its tab', () => {
-    servedByCloud.mockReturnValue(true)
+  it('offers usage and backup without account billing or cloud transfer', () => {
     renderSettings('/settings')
-
-    expect(within(home()).queryByRole('button', { name: /^Backup & Transfer/ })).toBeNull()
-    fireEvent.click(within(home()).getByRole('button', { name: /^Backup/ }))
-
-    const { pathname, params } = location()
-    expect(pathname).toBe('/settings')
-    expect(params.get('tab')).toBe('backup')
+    expect(within(home()).queryByRole('button', { name: /Account & Plan|Backup & Transfer/ })).toBeNull()
   })
 
   it('shows Plugin settings only when plugin settings pages exist, and opens the Plugins tab', () => {

@@ -196,9 +196,9 @@ export function AdvancedGlobalLinks() {
     <SettingsGroup description="Additional workspace-wide tools and plugin configuration." title="More settings">
       <SettingsCard data-slot="advanced-global-links">
         <SettingsLinkRow
-          description="Back up or transfer your Eva setup and agents"
+          description="Save a backup of your Eva setup and agents"
           onClick={() => void navigate(`${SETTINGS_ROUTE}?tab=backup`)}
-          title={t.settings.nav.backup}
+          title={t.settings.nav.backupOnly}
         />
         <SettingsLinkRow
           description="Tool credentials, provider keys, and custom environment variables"

@@ -26,7 +26,7 @@ scheduled reports to a chat. [Explore the documentation](apps/docs/content/en/in
 ## Eva updates and support
 
 Eva is maintained by [Akita Labs Inc.](https://www.akitalabs.ca) at 4551 Zimmerman Ave.,
-Niagara Falls, Ontario. Eva checks for application updates only in
+Niagara Falls, Ontario L2E 3M5. Eva checks for application updates only in
 [sh4un-dot-com/hermes-agent](https://github.com/sh4un-dot-com/hermes-agent).
 Use `eva update --check` to check your installation. The default source channel is
 `main`. Eva Market ships with the checkout. Installing a community plugin still

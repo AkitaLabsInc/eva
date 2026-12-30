@@ -359,18 +359,17 @@ describe('the first-time splash in the shell', () => {
     fireEvent.click(within(artworks).getByRole('radio', { name: 'No background' }))
     expect($artworkChoice.get()).toBe('none')
 
-    fireEvent.click(within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.terrain }))
-    expect($artworkChoice.get()).toBe('terrain')
+    fireEvent.click(within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.bloom }))
+    expect($artworkChoice.get()).toBe('bloom')
     expect(
-      (within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.terrain }) as HTMLInputElement)
+      (within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.bloom }) as HTMLInputElement)
         .checked
     ).toBe(true)
-    expect(within(artworks).getByText(copy.splash.theme.artwork.selected)).toBeTruthy()
 
-    expect(within(artworks).getAllByRole('radio')).toHaveLength(4)
+    expect(within(artworks).getAllByRole('radio')).toHaveLength(10)
     fireEvent.click(within(mode).getByRole('radio', { name: en.settings.modeOptions.light.label }))
-    expect(within(artworks).getAllByRole('radio')).toHaveLength(4)
-    expect(within(artworks).getByRole('radio', { name: 'Terrain', checked: true })).toBeTruthy()
+    expect(within(artworks).getAllByRole('radio')).toHaveLength(10)
+    expect(within(artworks).getByRole('radio', { name: 'Bloom', checked: true })).toBeTruthy()
     disposeArtwork()
   })
 

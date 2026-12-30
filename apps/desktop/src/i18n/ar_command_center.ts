@@ -16,7 +16,6 @@ export const arCommandCenter = {
     settings: 'الإعدادات',
     allAgents: 'كل الوكلاء',
     agentLabel: 'الوكيل',
-    portalBilling: 'تُدار الفوترة والأرصدة في البوابة',
     status: 'الحالة',
     troubleshooting: 'استكشاف الأخطاء',
     logs: 'السجلات',

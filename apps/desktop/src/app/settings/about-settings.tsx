@@ -49,7 +49,7 @@ function PublisherCard() {
         <div className="min-w-0 text-sm">
           <h3 className="font-semibold">Akita Labs Inc.</h3>
           <address className="my-1 text-xs text-(--ui-text-secondary) not-italic">
-            4551 Zimmerman Ave., Niagara Falls, Ontario
+            4551 Zimmerman Ave., Niagara Falls, Ontario L2E 3M5
           </address>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <ExternalLink href={EVA_SITE_URL} showExternalIcon>

@@ -1,4 +1,3 @@
-import { LiveTiming, noteVoiceTraffic } from './voice-network'
 import {
   capabilityScoped,
   hermesApiAs,
@@ -14,6 +13,8 @@ import { LiveCommentaryQueue } from '@/lib/voice-live-commentary'
 import { LiveUtteranceHold } from '@/lib/voice-live-utterance-hold'
 import { decodeServerEvent, encodeClientEvent, type LiveWireProtocol, parseWireProtocol } from '@/lib/voice-live-wire'
 import { openTalkOverTap, TalkOverHold, type TalkOverTap } from '@/lib/voice-talk-over'
+
+import { LiveTiming, noteVoiceTraffic } from './voice-network'
 
 /**
  * GPT-Live voice chat: the full-duplex voice frontend that DELEGATES to Hermes.
@@ -41,13 +42,11 @@ export type LiveEngineMode = (typeof LIVE_ENGINE_MODES)[number]
 /** The subscription sign-in that also runs an engine (GPT-Live on ChatGPT, Grok Voice on a
  *  SuperGrok / X Premium+ account). Gemini Live has none: no Google plan covers Live. */
 export const LIVE_ENGINE_SIGN_IN: Partial<
-  Record<LiveEngineMode, { account: string; authKey: string; nous?: boolean; plan: string; provider: string }>
+  Record<LiveEngineMode, { account: string; authKey: string; plan: string; provider: string }>
 > = {
-  // `nous`: the Nous tool gateway also runs GPT-Live on the user's paid Nous credits.
   'gpt-live': {
     account: 'ChatGPT',
     authKey: 'voice.gpt_live.auth',
-    nous: true,
     plan: 'ChatGPT',
     provider: 'openai-codex'
   },
@@ -55,7 +54,7 @@ export const LIVE_ENGINE_SIGN_IN: Partial<
 }
 
 /** The env key each live engine reads; a missing-key row opens Providers → API keys on that
- *  vendor's card (GPT-Live's Nous-credits route needs no key of the user's). */
+ *  vendor's card. */
 const ENGINE_KEY: Record<LiveEngineMode, string> = {
   'elevenlabs-live': 'ELEVENLABS_API_KEY',
   'gemini-live': 'GEMINI_API_KEY',
@@ -83,9 +82,7 @@ export function isLiveEngineMode(mode: unknown): mode is LiveEngineMode {
   return typeof mode === 'string' && (LIVE_ENGINE_MODES as readonly string[]).includes(mode)
 }
 
-/** `voice.<engine>.auth`: which credential a live engine runs on (`speech/voice/live_auth.py`);
- *  `nous` only for an engine whose `LIVE_ENGINE_SIGN_IN` row says `nous`. */
-export const LIVE_AUTH_MODES = ['auto', 'subscription', 'api_key', 'nous'] as const
+export const LIVE_AUTH_MODES = ['auto', 'subscription', 'api_key'] as const
 
 export type LiveAuthMode = (typeof LIVE_AUTH_MODES)[number]
 
@@ -842,7 +839,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
         const loud = peak > 6
         quietFrames = loud ? 0 : quietFrames + 1
 
-        if (!this.micMuted) noteVoiceTraffic()
+        if (!this.micMuted) {noteVoiceTraffic()}
         if (loud) {
           this.commentary.voiceHeard()
           this.timing.mark('first_audio')

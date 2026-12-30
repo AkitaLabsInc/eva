@@ -19,19 +19,9 @@ describe('a call Auto moved to another credential', () => {
     expect(parseAuthFallback(null)).toBeNull()
   })
 
-  it('says a call the OpenAI key could not take runs on Nous credits, billed per second', () => {
-    const message = notice({ detail: 'Incorrect API key provided', from: 'api_key', reason: 'refused', to: 'nous' })
-
-    expect(message).toContain('OpenAI API key')
-    expect(message).toContain('Nous credits (billed per second)')
-    expect(message).not.toContain('ChatGPT')
-  })
-
-  it('says a call the ChatGPT plan could not take runs on Nous credits', () => {
-    const message = notice({ detail: 'Voice is unavailable', from: 'subscription', reason: 'quota', to: 'nous' })
-
-    expect(message).toContain('ChatGPT plan')
-    expect(message).toContain('Nous credits (billed per second)')
+  it('ignores obsolete managed routes from an older machine', () => {
+    expect(notice({ from: 'api_key', reason: 'refused', to: 'nous' })).toBeNull()
+    expect(notice({ from: 'subscription', reason: 'quota', to: 'nous' })).toBeNull()
   })
 
   it('keeps the plan-to-key notice for a spent or refused plan', () => {
@@ -40,6 +30,6 @@ describe('a call Auto moved to another credential', () => {
   })
 
   it('has no notice on an engine without a sign-in', () => {
-    expect(authFallbackNotice(en, parseAuthFallback({ to: 'nous' })!, 'gemini-live')).toBeNull()
+    expect(authFallbackNotice(en, parseAuthFallback({ to: 'api_key' })!, 'gemini-live')).toBeNull()
   })
 })

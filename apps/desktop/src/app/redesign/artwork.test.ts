@@ -18,18 +18,18 @@ import {
 } from './artwork'
 
 describe('the launch rotation', () => {
-  it('cycles through the three Eva backgrounds in order', () => {
+  it('cycles through all nine Eva backgrounds in order', () => {
     let stored: unknown = null
     const seen: Artwork[] = []
 
-    for (let index = 0; index < 4; index += 1) {
+    for (let index = 0; index <= ARTWORKS.length; index += 1) {
       const launch = artworkForLaunch(stored, `launch-${index}`)
 
       seen.push(launch.artwork)
       stored = JSON.parse(JSON.stringify(launch))
     }
 
-    expect(seen).toEqual(['signal', 'orbit', 'terrain', 'signal'])
+    expect(seen).toEqual(['signal', 'orbit', 'terrain', 'niagara', 'aurora', 'ember', 'bloom', 'solstice', 'prism', 'signal'])
     expect(seen.slice(0, -1)).toEqual(ARTWORKS)
   })
 
@@ -102,7 +102,7 @@ describe('installArtworkAttributes', () => {
 
   it('advances in the theme the window opens in', () => {
     localStorage.setItem('hermes-boot-color-scheme', 'light')
-    localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'terrain' }))
+    localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'prism' }))
     dispose = installArtworkAttributes(root)
 
     expect(root.dataset.artworkLight).toBe('signal')

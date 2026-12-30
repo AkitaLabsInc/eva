@@ -152,8 +152,8 @@ _SCHEMA_OVERRIDES: dict[str, dict[str, Any]] = {
         *AUTH_MODES),
     "voice.gpt_live.model": {
         "type": "string",
-        "description": ("OpenAI GPT-Live voice model (unset: gpt-live-1.2 on Nous credits, gpt-live-1.1 on an "
-                        "OpenAI key; a ChatGPT sign-in always runs gpt-live-1.1-codex)"),
+        "description": ("Leave blank to use gpt-live-1.1 with an OpenAI key. "
+                        "ChatGPT sign-in uses its own model."),
     },
     "voice.gpt_live.voice": {
         "type": "string",
@@ -640,21 +640,6 @@ def _resolve_assignment_credentials(model_cfg: dict, provider: str, provider_ent
         model_cfg["api_key"] = raw_key if raw_key.startswith("${") and raw_key.endswith("}") else provider_entry["api_key"]
 
 
-def _apply_nous_gateway_defaults(cfg: dict) -> list:
-    """Mirror the CLI's post-model-selection behaviour when switching main to Nous: route
-    *unconfigured* tools through the Nous Tool Gateway. Purely additive — tools with a direct
-    key or explicit backend are skipped. Failures never block saving the assignment."""
-    try:
-        from hermes_cli.nous_subscription import apply_nous_managed_defaults
-        from tools.toolsets import _get_platform_tools
-
-        enabled = _get_platform_tools(cfg, "cli", include_default_mcp_servers=False)
-        return sorted(apply_nous_managed_defaults(cfg, enabled_toolsets=enabled, force_fresh=True))
-    except Exception:
-        _log.debug("apply_nous_managed_defaults skipped", exc_info=True)
-        return []
-
-
 def _endpoint_known_to_config(cfg: dict, base_url: str) -> bool:
     """True when *base_url* is already an endpoint fact in *cfg*: the inline ``model.base_url``,
     a ``providers.<slug>`` entry, or a ``custom_providers`` row. Comparison is trailing-slash
@@ -811,7 +796,6 @@ def _apply_main_assignment_sync(cfg: dict, provider: str, model: str, base_url: 
             repoint_endpoint_key_env(cfg, result.base_url, shared_env, env_name)
 
     new_provider = provider.strip().lower()
-    gateway_tools = _apply_nous_gateway_defaults(cfg) if new_provider == "nous" else []
     # One route: a model.* key locked by the time the save runs (even after the preflight guard
     # above, or on its CAS retry) refuses the whole save instead of being omitted from it.
     with refusing_locked_omissions("model"):
@@ -827,7 +811,7 @@ def _apply_main_assignment_sync(cfg: dict, provider: str, model: str, base_url: 
         "provider": provider,
         "model": model,
         "base_url": model_cfg.get("base_url", ""),
-        "gateway_tools": gateway_tools,
+        "gateway_tools": [],
         "stale_aux": _stale_aux_pins(cfg, new_provider),
     }
 

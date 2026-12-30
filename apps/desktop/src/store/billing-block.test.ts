@@ -8,6 +8,7 @@ import { openExternalLink } from '@/lib/external-link'
 import {
   $billingBlock,
   $billingSettingsRequest,
+  billingCtaLabel,
   clearBillingBlock,
   runBillingRecovery,
   setBillingBlock
@@ -63,4 +64,14 @@ test('runBillingRecovery falls back to in-app settings when a provider has no UR
   runBillingRecovery(makeBlock({ billing_url: null, provider: 'custom' }))
   expect(openExternalLink).not.toHaveBeenCalled()
   expect($billingSettingsRequest.get()).toBe(1)
+})
+
+test('routes stale portal links and local models to Providers', () => {
+  for (const url of ['https://portal.nousresearch.com/billing', null]) {
+    const block = makeBlock({ billing_url: url })
+    expect(billingCtaLabel(block, { addCredits: 'Add credits', providers: 'Providers' })).toBe('Providers')
+    runBillingRecovery(block)
+  }
+  expect($billingSettingsRequest.get()).toBe(2)
+  expect(openExternalLink).not.toHaveBeenCalled()
 })

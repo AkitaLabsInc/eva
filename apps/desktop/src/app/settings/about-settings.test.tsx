@@ -392,7 +392,7 @@ describe('AboutSettings', (): void => {
     $shellChoice.set(redesign)
     render(<AboutSettings />)
     expect(screen.getByText('Akita Labs Inc.')).toBeTruthy()
-    expect(screen.getByText('4551 Zimmerman Ave., Niagara Falls, Ontario')).toBeTruthy()
+    expect(screen.getByText('4551 Zimmerman Ave., Niagara Falls, Ontario L2E 3M5')).toBeTruthy()
     expect(screen.getByRole('link', { name: /www.akitalabs.ca/ }).getAttribute('href')).toBe('https://www.akitalabs.ca')
   })
 

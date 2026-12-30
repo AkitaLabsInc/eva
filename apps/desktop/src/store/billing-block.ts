@@ -21,7 +21,7 @@ export const $billingBlock = atom<ActiveBillingBlock | null>(null)
 /**
  * Navigation intent counter. A toast fired outside React (or any surface
  * without router context) bumps this to ask the shell — which owns
- * `useNavigate` — to open Settings → Billing in-app. See `contrib/wiring.tsx`.
+ * `useNavigate` — to open Settings → Providers in-app. See `contrib/wiring.tsx`.
  */
 export const $billingSettingsRequest = atom(0)
 
@@ -49,28 +49,27 @@ export function requestBillingSettings(): void {
   $billingSettingsRequest.set($billingSettingsRequest.get() + 1)
 }
 
-/**
- * The single recovery action for a billing wall, shared by the toast and the
- * in-chat banner so both behave identically: Nous routes to the in-app
- * Settings → Billing surface; a third-party provider deep-links to its own
- * billing page (falling back to the in-app surface only if we have no URL).
- */
-export function runBillingRecovery(block: BillingBlock): void {
-  if (block.is_nous) {
-    requestBillingSettings()
-
-    return
+/** A legacy account or a server with no billing page needs a different provider. */
+function billingUrl(block: BillingBlock): string | null {
+  if (!block.billing_url || block.is_nous) {
+    return null
   }
 
-  if (block.billing_url) {
-    openExternalLink(block.billing_url)
+  const url = URL.parse(block.billing_url)
 
-    return
-  }
-
-  requestBillingSettings()
+  return url?.protocol === 'https:' && !/(^|\.)nousresearch\.com\.?$/i.test(url.hostname) ? url.href : null
 }
 
-export function billingCtaLabel(block: BillingBlock, copy: { addCredits: string; openBilling: string }): string {
-  return block.is_nous ? copy.openBilling : copy.addCredits
+export function runBillingRecovery(block: BillingBlock): void {
+  const url = billingUrl(block)
+
+  if (url) {
+    openExternalLink(url)
+  } else {
+    requestBillingSettings()
+  }
+}
+
+export function billingCtaLabel(block: BillingBlock, copy: { addCredits: string; providers: string }): string {
+  return billingUrl(block) ? copy.addCredits : copy.providers
 }

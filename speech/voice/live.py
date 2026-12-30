@@ -12,14 +12,7 @@ Division of labour (the Live API has no tools of its own in client mode):
   step the API requires — exchanging the browser's SDP offer for an answer with the project key
   (``POST /v1/live/sessions``), or on a ChatGPT subscription with the ``openai-codex`` sign-in
   (``POST chatgpt.com/backend-api/codex/realtime/calls``), so the credential never reaches the client.
-  A Nous account with paid access runs the same API call through the Nous tool gateway
-  (``openai-live`` route, ``POST {gateway}/v1/live/sessions`` with the Nous access token, the same
-  ``session.*`` data-channel events), billed per second to the user's Nous credits; the gateway's
-  opaque session id comes back as ``release_id`` and ``release_session`` closes that session on the
-  gateway at hang-up (best effort: the gateway's 5-minute sweep settles a missed close). ``voice.gpt_live.auth`` picks among them
-  (``speech.voice.live_auth``): by default the user's own credentials first, the ChatGPT sign-in
-  then the key, and the Nous account last, which also takes the call when those fail (so a Nous
-  sign-in alone still makes GPT-Live ready);
+  By default Eva tries the ChatGPT sign-in before the API key.
 * the renderer turns each ``session.delegation.created`` into a normal ``prompt.submit`` on the
   active session (surface ``voice-live``) and streams the reply back as
   ``session.commentary.append`` — Eva' answer is what the voice speaks.
@@ -28,10 +21,7 @@ One row of the engine table in ``speech.voice.live_engines``; the persona and de
 every engine shares are in ``speech.voice.live_policy``.
 
 Vendor contract: https://developers.openai.com/api/docs/guides/live (+ live-delegation,
-voice-webrtc). On an OpenAI key billing is $0.05/min of session time, separate from the Eva
-turn; on the ChatGPT sign-in it counts against the plan's voice allowance instead; on Nous credits
-the gateway bills per second. The Nous-managed *audio* proxy (``openai-audio``, speech-to-text and
-text-to-speech) does not carry ``/live/sessions``; the separate ``openai-live`` route does. The
+voice-webrtc). The
 subscription call shape is OpenAI Codex's (``codex-rs/codex-api/src/endpoint/realtime_call.rs``),
 first mapped for Eva by dr3007 in #166296 (the API's ``/v1/live/sessions`` refuses the sign-in:
 403 "Session access denied").
@@ -42,23 +32,19 @@ from __future__ import annotations
 import http.client
 import json
 import logging
-import threading
 import urllib.error
 import urllib.request
 import uuid
-from collections import OrderedDict
 from dataclasses import dataclass
-from urllib.parse import quote
 
 import httpx
 from typing import Any, Optional
 
 from agent.codex_headers import codex_cloudflare_headers
 from agent.voice_turn_route import voice_instructions
-from hermes_cli import auth_codex, nous_account
+from hermes_cli import auth_codex
 from hermes_cli.auth_constants import AuthError
 from hermes_cli.urllib_security import open_credentialed_url
-from hermes_constants import get_hermes_home
 from speech.voice import live_auth
 from speech.voice.live_auth import LiveCredential
 from speech.voice.live_policy import (
@@ -67,15 +53,11 @@ from speech.voice.live_policy import (
     voice_live_turn_note,  # re-exported: the tools.voice_live compat move resolves it here
     voice_section,
 )
-from tools import managed_tool_gateway, tool_backend_helpers
+from tools import tool_backend_helpers
 
 logger = logging.getLogger(__name__)
 
-# The model a call runs when ``voice.gpt_live.model`` is unset, per credential: an OpenAI key keeps
-# gpt-live-1.1, Nous credits run gpt-live-1.2 (same audio price; the gateway refuses its video), and
-# the ChatGPT sign-in always sends ``CHATGPT_LIVE_MODEL``. A set model wins on the key and on Nous.
 DEFAULT_LIVE_MODEL = "gpt-live-1.1"
-NOUS_LIVE_MODEL = "gpt-live-1.2"
 # Suggestions for the model field (free text stays allowed): newest first, gpt-live-1 is deprecated.
 GPT_LIVE_MODELS = ("gpt-live-1.2", "gpt-live-1.1", "gpt-live-1")
 DEFAULT_LIVE_VOICE = "cedar"
@@ -110,23 +92,10 @@ SESSION_REQUEST_TIMEOUT_S = 30.0
 SOURCE_CONFIG = "voice.gpt_live.api_key"
 SOURCE_API_KEY = "OpenAI API key"
 SOURCE_CHATGPT = "ChatGPT subscription"
-SOURCE_NOUS = "Nous subscription"
-# The Nous tool gateway route for GPT-Live (``tool-gateway.<TOOL_GATEWAY_DOMAIN>/api/passthrough/openai-live``).
-NOUS_GATEWAY_VENDOR = "openai-live"
-NO_CREDENTIAL_REASON = ("Sign in to a paid Nous account (eva auth add nous), sign in with ChatGPT, "
-                        "or add an OpenAI API key (eva auth add openai-codex, OPENAI_API_KEY or "
-                        "voice.gpt_live.api_key)")
+NO_CREDENTIAL_REASON = ("Sign in with ChatGPT (eva auth add openai-codex) or add an OpenAI API key "
+                        "(OPENAI_API_KEY or voice.gpt_live.api_key).")
 ACCESS = live_auth.EngineAccess(engine="GPT-Live", account="ChatGPT", vendor="OpenAI",
-                                config_key="voice.gpt_live.auth", sign_in="eva auth add openai-codex",
-                                nous=True)
-# Gateway sessions this process opened on Nous credits and has not closed yet, newest last: the
-# profile home that opened each and the credential it was opened with. Hang-up closes with that
-# credential, so a Nous account switch mid-call still closes the session the old account owns, and
-# never under another profile. One best-effort close each: a missed close is billed at most until
-# the gateway's 5-minute sweep settles it. Bounded for a renderer that never hangs up.
-_OPEN_LIMIT = 64
-_opened: OrderedDict[str, tuple[str, LiveCredential]] = OrderedDict()
-_opened_lock = threading.Lock()
+                                config_key="voice.gpt_live.auth", sign_in="eva auth add openai-codex")
 
 
 def _chatgpt_sign_in(read_only: bool) -> Optional[LiveCredential]:
@@ -149,8 +118,7 @@ def _chatgpt_sign_in(read_only: bool) -> Optional[LiveCredential]:
 
 def _api_key(live: dict[str, Any]) -> Optional[LiveCredential]:
     """``voice.gpt_live.api_key``, else the OpenAI audio chain the STT/TTS providers use
-    (``VOICE_TOOLS_OPENAI_KEY`` → ``OPENAI_API_KEY`` → pool). The Nous-managed audio proxy does
-    not carry ``/live/sessions``."""
+    (``VOICE_TOOLS_OPENAI_KEY`` → ``OPENAI_API_KEY`` → pool)."""
     base_url = str(live.get("base_url") or DEFAULT_LIVE_BASE_URL).strip().rstrip("/")
     explicit = str(live.get("api_key") or "").strip()
     if explicit:
@@ -160,61 +128,11 @@ def _api_key(live: dict[str, Any]) -> Optional[LiveCredential]:
 
 
 @dataclass(frozen=True)
-class _NousLogin:
-    credential: Optional[LiveCredential] = None
-    # Status only: an expired login the next call refreshes (startable, not yet verified).
-    refresh: bool = False
-    # A signed-in account that cannot run live voice on Nous credits: why, in the user's words.
-    refusal: str = ""
-
-
-def _nous_refusal(account: Any) -> str:
-    """Why a signed-in Nous account cannot run GPT-Live on its credits, or "" when it is not signed in."""
-    if not (account and account.logged_in):
-        return ""
-    if account.paid_service_access is False:
-        return ("GPT-Live: live voice on Nous credits needs a paid Nous subscription or purchased credits. "
-                "Upgrade your Nous plan, or add an OpenAI API key.")
-    return (nous_account.format_nous_portal_entitlement_message(account, capability="GPT-Live on Nous credits",
-                                                                in_chat=True)
-            or "GPT-Live could not verify your Nous login: sign in again (eva auth add nous).")
-
-
-def _nous_login(read_only: bool) -> _NousLogin:
-    """The profile's Nous login on the ``openai-live`` gateway route. Paid access only (the gateway
-    refuses the free tier): the same entitlement, URL and token readers every managed tool uses.
-    ``read_only`` (status) never refreshes, rewrites or fetches: the account as this machine knows
-    it (cached snapshot, else the stored token's claims), a stored expired-but-refreshable login
-    counted as startable (``refresh``), and a peek at the token. A call resolves the login for real."""
-    refresh = False
-    try:
-        if read_only:  # the passive check managed speech-to-text reads too
-            readiness = managed_tool_gateway.nous_route_readiness(
-                NOUS_GATEWAY_VENDOR, managed_tool_gateway.build_vendor_passthrough_url)
-            account, refresh, gateway = readiness.account, readiness.refresh, readiness.gateway
-            origin, token = (gateway.gateway_origin, gateway.nous_user_token) if gateway else ("", None)
-        else:
-            account = nous_account.get_nous_portal_account_info()
-            gateway = managed_tool_gateway.resolve_managed_tool_gateway(
-                NOUS_GATEWAY_VENDOR, gateway_builder=managed_tool_gateway.build_vendor_passthrough_url)
-            origin, token = (gateway.gateway_origin, gateway.nous_user_token) if gateway else ("", None)
-    except (ValueError, OSError) as exc:  # a bad TOOL_GATEWAY_SCHEME or an unreadable auth store: no Nous credits
-        logger.warning("GPT-Live: Nous credits are unavailable (%s)", exc)
-        return _NousLogin()
-    entitled = refresh or bool(account and account.logged_in and account.tool_gateway_entitled_for(NOUS_GATEWAY_VENDOR))
-    if entitled and origin and token:
-        return _NousLogin(LiveCredential(token, f"{origin.rstrip('/')}/v1", live_auth.KIND_NOUS, SOURCE_NOUS), refresh)
-    refusal = "" if entitled else _nous_refusal(account)
-    return _NousLogin(refusal=refusal)
-
-
-@dataclass(frozen=True)
 class _Credentials:
     preference: str
     candidates: list[LiveCredential]
     sign_in: Optional[LiveCredential]
     key: Optional[LiveCredential]
-    nous: _NousLogin
 
 
 def _resolve_credentials(live: dict[str, Any], *, read_only: bool = False) -> _Credentials:
@@ -224,16 +142,14 @@ def _resolve_credentials(live: dict[str, Any], *, read_only: bool = False) -> _C
     uses = live_auth.kinds(preference)
     sign_in = _chatgpt_sign_in(read_only) if read_only or live_auth.KIND_SUBSCRIPTION in uses else None
     key = _api_key(live)
-    nous = _nous_login(read_only) if read_only or live_auth.KIND_NOUS in uses else _NousLogin()
-    return _Credentials(preference, live_auth.ordered(preference, sign_in, key, nous.credential), sign_in, key, nous)
+    return _Credentials(preference, live_auth.ordered(preference, sign_in, key), sign_in, key)
 
 
 def live_model(live: dict[str, Any], kind: Optional[str]) -> str:
     """The model a call on a credential of *kind* sends (``live_auth.KIND_*``; None = the key's)."""
     if kind == live_auth.KIND_SUBSCRIPTION:
         return CHATGPT_LIVE_MODEL
-    return str(live.get("model") or "").strip() or (NOUS_LIVE_MODEL if kind == live_auth.KIND_NOUS
-                                                      else DEFAULT_LIVE_MODEL)
+    return str(live.get("model") or "").strip() or DEFAULT_LIVE_MODEL
 
 
 def _chatgpt_voice(live: dict[str, Any]) -> str:
@@ -258,17 +174,14 @@ def gpt_live_status(voice: dict[str, Any]) -> dict[str, Any]:
     first = creds.candidates[0].kind if creds.candidates else None
     subscription = first == live_auth.KIND_SUBSCRIPTION
     return {
-        **live_auth.access_status(ACCESS, creds.preference, creds.sign_in, creds.key, NO_CREDENTIAL_REASON,
-                                  creds.nous.credential),
-        # "refresh": an expired Nous login the next call refreshes; "ready": a verified one.
-        "nous_login": ("refresh" if creds.nous.refresh else "ready") if creds.nous.credential else None,
+        **live_auth.access_status(ACCESS, creds.preference, creds.sign_in, creds.key, NO_CREDENTIAL_REASON),
         "model": live_model(live, first),
         "voice": _chatgpt_voice(live) if subscription else _api_voice(live),
     }
 
 
 def _api_voice(live: dict[str, Any]) -> str:
-    """The configured API/Nous voice, trimmed: what status reports and the session request sends."""
+    """The configured API voice, trimmed: what status reports and the session request sends."""
     return str(live.get("voice") or "").strip() or DEFAULT_LIVE_VOICE
 
 
@@ -359,102 +272,22 @@ def _open(cred: LiveCredential, sdp_offer: str, history: Optional[list], timeout
         raise live_auth.VendorUnreachable(str(getattr(exc, "reason", None) or exc)) from exc
 
 
-def _open_and_track(cred: LiveCredential, sdp_offer: str, history: Optional[list],
-                    timeout_s: float) -> dict[str, Any]:
-    """``_open``; a session on Nous credits is remembered with its credential (and its id handed
-    back as ``release_id``) so hang-up can end it on the gateway."""
-    result = _open(cred, sdp_offer, history, timeout_s)
-    release_id = str((result.get("session") or {}).get("id") or "")
-    if cred.kind != live_auth.KIND_NOUS or not release_id:
-        return result
-    with _opened_lock:
-        _opened[release_id] = (str(get_hermes_home()), cred)
-        while len(_opened) > _OPEN_LIMIT:
-            dropped, _held = _opened.popitem(last=False)
-            logger.warning("GPT-Live: forgot Nous session %s unreleased (the gateway's sweep settles it)", dropped)
-    return {**result, "release_id": release_id}
-
-
 def create_webrtc_session(sdp_offer: str, history: Optional[list] = None) -> dict[str, Any]:
     """Exchange the renderer's SDP offer for the Live session answer.
 
     Returns the vendor response ``{"session": {"id": ...}, "transport": {"type": "webrtc",
     "sdp": ...}}`` (the ChatGPT call is reshaped to match), plus ``auth_fallback`` when the
-    credential the call tried first refused it and the call moved on, and
-    ``release_id`` for a session on Nous credits (``release_session`` at hang-up).
+    credential the call tried first refused it and the call moved on.
     Raises ``MissingLiveCredential`` for a missing credential and ``RuntimeError`` (with the
     vendor status/detail and the way out) for a rejected request.
     """
     creds = _resolve_credentials(_live_section())
     candidates = creds.candidates
     if not candidates:
-        if creds.nous.refusal and creds.preference in (live_auth.AUTH_AUTO, live_auth.AUTH_NOUS):
-            raise RuntimeError(creds.nous.refusal)
-        status = live_auth.access_status(ACCESS, creds.preference, creds.sign_in, creds.key, NO_CREDENTIAL_REASON,
-                                         creds.nous.credential)
+        status = live_auth.access_status(ACCESS, creds.preference, creds.sign_in, creds.key, NO_CREDENTIAL_REASON)
         raise MissingLiveCredential(f"GPT-Live needs a credential: {status['reason']}")
     result, fallback = live_auth.open_with_fallback(
         ACCESS, creds.preference, candidates,
-        lambda cred, timeout_s: _open_and_track(cred, sdp_offer, history, timeout_s),
+        lambda cred, timeout_s: _open(cred, sdp_offer, history, timeout_s),
         api_key_exists=creds.key is not None, attempt_cap_s=SESSION_REQUEST_TIMEOUT_S)
     return {**result, **({"auth_fallback": fallback} if fallback else {})}
-
-
-# What the gateway's close answers: 200 confirmed (with usage), 202 handed off (the gateway keeps
-# closing and settles it itself), anything else (404: unknown id or another account's) unconfirmed.
-RELEASE_CONFIRMED = "confirmed"
-RELEASE_HANDED_OFF = "handed_off"
-RELEASE_UNCONFIRMED = "unconfirmed"
-RELEASE_UNKNOWN = "unknown"
-
-
-def _close_bearer(opening: LiveCredential) -> str:
-    """The token the close sends: the session stays pinned to the Nous account that opened it (the
-    gateway answers another account's close with 404), but a call can outlive the token it opened
-    with, so the current login's (refreshed) token is used when it is that same account. Another
-    account now, or a token that does not name its account, keeps the opening token."""
-    try:
-        current = managed_tool_gateway.read_nous_access_token()
-    except OSError as exc:  # an unreadable auth store: the opening token is all there is
-        logger.debug("GPT-Live: the current Nous login is unreadable at hang-up (%s)", exc)
-        return opening.bearer
-    account = nous_account.nous_token_account(opening.bearer)
-    if current and account is not None and nous_account.nous_token_account(current) == account:
-        return current
-    return opening.bearer
-
-
-def _close_on_gateway(cred: LiveCredential, release_id: str) -> dict[str, Any]:
-    """One ``POST {base}/live/sessions/{id}/close`` for the account that opened the session."""
-    req = urllib.request.Request(f"{cred.base_url}/live/sessions/{quote(release_id, safe='')}/close",
-                                 data=b"{}", method="POST",
-                                 headers={"Authorization": f"Bearer {_close_bearer(cred)}",
-                                          "Content-Type": "application/json"})
-    try:
-        with open_credentialed_url(req, timeout=20) as resp:
-            status = resp.status
-            raw = resp.read(65536).decode("utf-8", "replace")
-    except (urllib.error.URLError, OSError) as exc:  # HTTPError included: 404 is unconfirmed, not settled
-        logger.warning("GPT-Live: the Nous gateway did not confirm closing %s (%s); its sweep settles it",
-                       release_id, getattr(exc, "code", exc))
-        return {"outcome": RELEASE_UNCONFIRMED, "usage": None}
-    if status == 202:
-        return {"outcome": RELEASE_HANDED_OFF, "usage": None}
-    try:
-        usage = json.loads(raw or "{}").get("usage")
-    except (ValueError, AttributeError):
-        usage = None
-    return {"outcome": RELEASE_CONFIRMED, "usage": usage if isinstance(usage, dict) else None}
-
-
-def release_session(release_id: str) -> dict[str, Any]:
-    """End a Nous-credits session on the gateway at hang-up, once, best effort: ``{"outcome",
-    "usage"}`` (``RELEASE_*``). An id this process did not open under this profile, or already
-    released, is ``unknown`` and never reaches the gateway."""
-    home = str(get_hermes_home())
-    with _opened_lock:
-        opened = _opened.get(release_id)
-        if not opened or opened[0] != home:
-            return {"outcome": RELEASE_UNKNOWN, "usage": None}
-        del _opened[release_id]
-    return _close_on_gateway(opened[1], release_id)

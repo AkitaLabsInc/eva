@@ -1,16 +1,4 @@
-"""Which credential a live voice engine runs on: the user's subscription sign-in, an API key, or
-(GPT-Live only) the user's Nous credits through the Nous tool gateway.
-
-``voice.<engine>.auth`` (``gpt_live`` and ``grok_live``; Gemini Live has no subscription path):
-
-* ``auto`` (default) — the user's own credentials first: the subscription sign-in, then the API
-  key, then (on an engine with a managed route, GPT-Live) a Nous account with paid access last, so
-  a Nous sign-in alone still makes the engine ready while ChatGPT-plan and key users keep their own
-  billing. Any failure of a credential that has a next one (refused, quota, a bad key, a server
-  error, no answer) moves the call on to the next with a notice;
-* ``subscription`` — the sign-in only; a refusal says how to switch to the key instead;
-* ``api_key`` — the key only, the sign-in is never tried;
-* ``nous`` — the Nous credits only (engines with a managed route).
+"""Auto tries the vendor sign-in, then the API key.
 
 An explicit pick lists one credential, so it never moves: its failure is the error.
 
@@ -40,14 +28,6 @@ AUTH_MODES_WITH_NOUS = (*AUTH_MODES, AUTH_NOUS)
 
 KIND_SUBSCRIPTION = "subscription"
 KIND_API_KEY = "api_key"
-KIND_NOUS = "nous"
-
-# The Nous tool gateway's refusals: no credits left, an account without paid access, too many
-# concurrent live sessions on the account.
-NOUS_NO_CREDITS = 402
-NOUS_NOT_ENTITLED = 403
-NOUS_TOO_MANY = 429
-NOUS_LOGIN_REFUSED = 401
 # A plan answers a spent voice allowance with 429 (any other refusal reads as "refused").
 QUOTA_STATUSES = frozenset({429})
 # Where Desktop edits a vendor key; the env name in the message serves the CLI.
@@ -66,10 +46,10 @@ STARTUP_BUDGET_S = 40.0
 MIN_ATTEMPT_S = 5.0
 
 _ORDER = {
-    AUTH_AUTO: (KIND_SUBSCRIPTION, KIND_API_KEY, KIND_NOUS),
+    AUTH_AUTO: (KIND_SUBSCRIPTION, KIND_API_KEY),
     AUTH_SUBSCRIPTION: (KIND_SUBSCRIPTION,),
     AUTH_API_KEY: (KIND_API_KEY,),
-    AUTH_NOUS: (KIND_NOUS,),
+    AUTH_NOUS: (),  # A retired explicit choice must never charge a different account.
 }
 
 
@@ -77,7 +57,7 @@ _ORDER = {
 class LiveCredential:
     bearer: str
     base_url: str
-    kind: str  # KIND_SUBSCRIPTION | KIND_API_KEY | KIND_NOUS
+    kind: str  # KIND_SUBSCRIPTION | KIND_API_KEY
     source: str  # what status shows ("ChatGPT subscription", "xAI API key"); never the credential
     key_name: str = ""  # where a refused API key is replaced: the env var it came from or its voice.* path
 
@@ -91,7 +71,6 @@ class EngineAccess:
     vendor: str  # whose API key: "OpenAI"
     config_key: str  # "voice.gpt_live.auth"
     sign_in: str  # the CLI sign-in: "eva auth add openai-codex"
-    nous: bool = False  # a Nous tool gateway route serves this engine on the user's Nous credits
 
 
 class VendorRefusal(Exception):
@@ -121,30 +100,24 @@ def kinds(preference: str) -> tuple[str, ...]:
     return _ORDER[preference]
 
 
-def ordered(preference: str, subscription: Optional[LiveCredential], api_key: Optional[LiveCredential],
-            nous: Optional[LiveCredential] = None) -> list[LiveCredential]:
+def ordered(preference: str, subscription: Optional[LiveCredential], api_key: Optional[LiveCredential]) -> list[LiveCredential]:
     """The credentials to try, in ``preference`` order, skipping the ones that do not exist."""
-    by_kind = {KIND_SUBSCRIPTION: subscription, KIND_API_KEY: api_key, KIND_NOUS: nous}
+    by_kind = {KIND_SUBSCRIPTION: subscription, KIND_API_KEY: api_key}
     return [cred for kind in _ORDER[preference] if (cred := by_kind[kind]) and cred.bearer]
 
 
 def access_status(access: EngineAccess, preference: str, subscription: Optional[LiveCredential],
-                  api_key: Optional[LiveCredential], missing_reason: str,
-                  nous: Optional[LiveCredential] = None) -> dict[str, Any]:
-    """The non-secret status fields every engine reports: the preference, which credentials exist,
-    the one the next call starts on, and why none can when none can. An engine with a Nous route
-    also reports ``credentials.nous``."""
-    candidates = ordered(preference, subscription, api_key, nous)
+                  api_key: Optional[LiveCredential], missing_reason: str) -> dict[str, Any]:
+    """Show the direct credentials the profile holds and which one it can use."""
+    candidates = ordered(preference, subscription, api_key)
     has_sub = bool(subscription and subscription.bearer)
     has_key = bool(api_key and api_key.bearer)
     held = {"subscription": has_sub, "api_key": has_key}
-    if access.nous:
-        held["nous"] = bool(nous and nous.bearer)
     if candidates:
         reason = None
     elif preference == AUTH_NOUS:
-        reason = (f"{access.engine} is set to use your Nous credits: sign in to a Nous account with paid "
-                  f"access (eva auth add nous), or set {access.config_key} to auto")
+        reason = (f"{access.engine} uses a retired credential. Choose a sign-in or API key in Settings → Voice "
+                  f"or set {access.config_key} to auto.")
     elif preference == AUTH_SUBSCRIPTION:
         reason = (f"{access.engine} is set to use your {access.account} sign-in: sign in "
                   f"({access.sign_in})" + (f", or set {access.config_key} to api_key to use your {access.vendor} "
@@ -205,26 +178,9 @@ class KeyRejected(RuntimeError):
         self.key = key
 
 
-def nous_refusal_message(access: EngineAccess, exc: VendorRefusal) -> str:
-    """The Nous tool gateway refused the session: why, in the user's words, and the way out."""
-    said = vendor_reason(exc.detail)
-    what, way_out = {
-        NOUS_NO_CREDITS: ("you are out of Nous credits",
-                          f"Top up your Nous account, or add an {access.vendor} API key"),
-        NOUS_NOT_ENTITLED: ("live voice on Nous credits needs a paid Nous subscription or purchased credits",
-                            f"Upgrade your Nous plan, or add an {access.vendor} API key"),
-        NOUS_TOO_MANY: ("your Nous account has too many live calls open",
-                        "Hang up another live call and try again"),
-        NOUS_LOGIN_REFUSED: ("Nous refused your login", "Sign in again (eva auth add nous)"),
-    }.get(exc.status, ("the Nous tool gateway refused the call", "Try again in a moment"))
-    return f"{access.engine}: {what} ({exc.status}: {said}). {way_out}."
-
-
 def refusal_message(access: EngineAccess, preference: str, cred: LiveCredential, exc: VendorRefusal,
                     has_key: bool) -> str:
     """What the user reads when the call cannot start, naming the way out."""
-    if cred.kind == KIND_NOUS:
-        return nous_refusal_message(access, exc)
     if cred.kind != KIND_SUBSCRIPTION:
         return f"{access.engine} session creation failed ({exc.status}): {vendor_reason(exc.detail)}"
     what = (f"your {access.account} plan's voice allowance is used up" if exc.status in QUOTA_STATUSES
@@ -265,7 +221,7 @@ def open_with_fallback(access: EngineAccess, preference: str, candidates: list[L
         except VendorRefusal as exc:
             if not _moves_on(preference) or deadline - time.monotonic() < MIN_ATTEMPT_S:
                 raise _refused(access, preference, cred, exc, api_key_exists) from exc
-            quota = exc.status == NOUS_NO_CREDITS if cred.kind == KIND_NOUS else exc.status in QUOTA_STATUSES
+            quota = exc.status in QUOTA_STATUSES
             detail = exc.detail if cred.kind == KIND_SUBSCRIPTION else vendor_reason(exc.detail)
             fallback = {"reason": "quota" if quota else "refused", "status": exc.status or None,
                         "detail": detail, "from": cred.kind, "to": following.kind}
@@ -289,7 +245,7 @@ def _refused(access: EngineAccess, preference: str, cred: LiveCredential, exc: V
              api_key_exists: bool) -> RuntimeError:
     logger.warning("%s session creation failed (%s): %s %s", access.engine, cred.source, exc.status, exc.detail)
     if isinstance(exc, VendorUnreachable):
-        where = {KIND_NOUS: "the Nous tool gateway", KIND_SUBSCRIPTION: access.account}.get(cred.kind, access.vendor)
+        where = access.account if cred.kind == KIND_SUBSCRIPTION else access.vendor
         return RuntimeError(f"{access.engine}: could not reach {where} ({exc.detail}). "
                             "Check your connection and try again.")
     if cred.kind == KIND_API_KEY and rejects_key(exc.status, exc.detail):

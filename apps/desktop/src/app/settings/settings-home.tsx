@@ -7,14 +7,12 @@ import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
-import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
 import {
   Activity,
   Archive,
   BarChart3,
   Bell,
   Book,
-  CloudUpload,
   Cpu,
   ExternalLink,
   Gateway,
@@ -22,7 +20,6 @@ import {
   Keyboard,
   Palette,
   Settings2,
-  Users,
   Zap
 } from '@/lib/icons'
 import type { IconComponent } from '@/lib/icons'
@@ -138,9 +135,6 @@ export function SettingsHome() {
   const activeProfile = useStore($activeGatewayProfile)
   const pluginEntries = usePluginSettingsEntries()
   const navigate = useNavigate()
-  // A Webapp Hermes Cloud serves is backup only: that tab IS a cloud agent (settings/index.tsx).
-  const cloudServed = servedByHermesCloud()
-  const backupLabel = cloudServed ? t.settings.nav.backupOnly : t.settings.nav.backup
 
   const openTab = (tab: string) => void navigate(`${SETTINGS_ROUTE}?tab=${tab}`)
   const openProviders = () =>
@@ -176,9 +170,9 @@ export function SettingsHome() {
         },
         {
           id: 'backup',
-          label: backupLabel,
+          label: t.settings.nav.backupOnly,
           description: copy.rows.backup,
-          icon: cloudServed ? Archive : CloudUpload,
+          icon: Archive,
           onSelect: () => openTab('backup')
         }
       ]

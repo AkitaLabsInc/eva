@@ -32,7 +32,7 @@ import { type OAuthPendingState, ToolsetPostSetupAction, useToolsetOAuth } from 
 const STT_KEY = 'stt.provider'
 const LEGACY_OWNED_KEYS = [STT_KEY]
 // Plans live in Settings > Billing; a plan without speech-to-text is fixed there, not by signing in.
-const PLANS_ROUTE = '/settings?tab=billing'
+const PLANS_ROUTE = '/settings?tab=providers'
 
 /** The `stt.provider` value a picker row writes: the managed row stores `nous`. */
 export function sttSelectionValue(row: ToolProvider): string {

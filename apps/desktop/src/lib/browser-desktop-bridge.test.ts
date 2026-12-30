@@ -78,6 +78,7 @@ describe('browser-hosted Desktop bridge', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     expect(installBrowserDesktopBridge()).toBe(true)
+    expect(win.hermesDesktop!.cloud).toBeUndefined()
     await win.hermesDesktop!.api({ path: '/api/status' })
 
     const [requestUrl, init] = fetchMock.mock.calls[0] as [URL, RequestInit]

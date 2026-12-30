@@ -148,13 +148,12 @@ def _visible_providers(
     cat: dict, config: dict, *, force_fresh: bool = False, features: Optional[NousSubscriptionFeatures] = None,
 ) -> list[dict]:
     """Offer locally configured providers, including directly authenticated vendor plugins."""
-    visible = [p for p in cat.get("providers", []) if not (p.get("requires_nous_auth") or p.get("managed_nous_feature"))]
-
-    # Plugin-registered rows render BELOW the hardcoded rows (for web/browser they are the only real provider rows).
+    rows = list(cat.get("providers", []))
     builder = _PLUGIN_ROW_BUILDERS.get(cat.get("name"))
     if builder is not None:
-        visible.extend(builder())
-    return visible
+        rows.extend(builder())
+    # Legacy plugins can supply managed rows too. Keep the relative order of direct providers.
+    return [p for p in rows if not (p.get("requires_nous_auth") or p.get("managed_nous_feature"))]
 
 
 def provider_readiness_status(provider: dict, config: dict, *, features=None, is_active: Optional[bool] = None) -> str:

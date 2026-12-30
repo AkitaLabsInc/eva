@@ -11,16 +11,7 @@ function firstLine(text: string): string {
   return (text || '').split('\n')[0]?.trim() ?? ''
 }
 
-/**
- * Persistent, in-stack billing wall for THIS session. Rendered as a shared
- * {@link StatusRow} — same chrome as its status-stack siblings, so it reads as
- * one piece with the composer card (no bordered alert-in-a-card). It never
- * disables the composer — slash commands (`/billing topup`, `/model`, `/login`) stay
- * usable — it only offers recovery: Nous opens Settings → Billing in-app, other
- * providers deep-link out. The failed turn's card also names the wall (it can't
- * know whether this banner is on screen: a collapsed drawer, a popped-out
- * composer); a wall in a background chat also raises a sticky toast.
- */
+/** Keep recovery visible until the next turn without blocking the composer. */
 export function BillingBanner({ sessionId }: { sessionId: null | string }) {
   const active = useStore($billingBlock)
   const { t } = useI18n()
@@ -31,8 +22,8 @@ export function BillingBanner({ sessionId }: { sessionId: null | string }) {
 
   const { block } = active
   const copy = t.billingBlock
-  const title = block.is_nous ? copy.titleNous : copy.titleProvider(block.provider_label)
-  const message = firstLine(block.message) || copy.fallbackMessage
+  const title = block.is_nous ? t.settings.nav.providers : copy.titleProvider(block.provider_label)
+  const message = block.is_nous ? t.pageDescriptions.providers : firstLine(block.message) || copy.fallbackMessage
 
   return (
     <StatusRow
@@ -46,7 +37,7 @@ export function BillingBanner({ sessionId }: { sessionId: null | string }) {
             type="button"
             variant="text"
           >
-            {billingCtaLabel(block, copy)}
+            {billingCtaLabel(block, { addCredits: copy.addCredits, providers: t.settings.nav.providers })}
           </Button>
           <Button
             aria-label={copy.dismiss}

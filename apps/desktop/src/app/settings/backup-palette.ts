@@ -1,6 +1,5 @@
 import type { Translations } from '@/i18n'
-import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
-import { Archive, CloudUpload, type IconComponent } from '@/lib/icons'
+import { Archive, type IconComponent } from '@/lib/icons'
 
 export const BACKUP_SETTINGS_HREF = '/settings?tab=backup'
 
@@ -28,8 +27,6 @@ export interface BackupPaletteEntry {
   label: string
 }
 
-/** The ⌘K rows that open Settings ▸ Backup & Transfer: one per task. A Webapp Hermes Cloud serves
- *  is a cloud agent itself, so it gets the backup row only. */
 export function backupPaletteEntries(t: Translations): BackupPaletteEntry[] {
   const copy = t.settings.backup
 
@@ -39,16 +36,6 @@ export function backupPaletteEntries(t: Translations): BackupPaletteEntry[] {
       id: 'backup-agent',
       keywords: ['backup', 'export', 'archive', 'save', 'download', 'settings'],
       label: copy.backupCommand
-    },
-    ...(servedByHermesCloud()
-      ? []
-      : [
-          {
-            icon: CloudUpload,
-            id: 'transfer-to-cloud',
-            keywords: ['move', 'migrate', 'cloud', 'eva cloud', 'upload', 'transfer', 'replace', 'settings'],
-            label: copy.transferCommand
-          }
-        ])
+    }
   ]
 }

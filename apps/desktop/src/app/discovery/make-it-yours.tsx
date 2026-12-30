@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useId } from 'react'
 
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -139,7 +139,7 @@ export function AccentSwatches({ legend }: { legend: string }) {
   )
 }
 
-/** The artwork strip (the default theme's backgrounds, plus none), shared by Make it yours and Appearance. */
+/** The artwork grid (the default theme's backgrounds, plus none), shared by Make it yours and Appearance. */
 export function ArtworkPicker({
   disabled = false,
   disabledNote,
@@ -158,48 +158,7 @@ export function ArtworkPicker({
   const group = useId()
   const titleId = useId()
   const noArtworkSelected = choice === NO_ARTWORK
-  const trackRef = useRef<HTMLDivElement>(null)
-  const [scrollEdges, setScrollEdges] = useState({ left: false, right: false })
 
-  const syncScrollEdges = useCallback(() => {
-    const el = trackRef.current
-
-    if (!el) {
-      return
-    }
-
-    const left = el.scrollLeft > 4
-    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
-
-    setScrollEdges(prev => (prev.left === left && prev.right === right ? prev : { left, right }))
-  }, [])
-
-  useEffect(() => {
-    const el = trackRef.current
-
-    if (!el) {
-      return
-    }
-
-    syncScrollEdges()
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(syncScrollEdges)
-    observer?.observe(el)
-
-    // No wheel handler: vertical wheel input belongs to the page. The strip
-    // scrolls natively on horizontal gestures (trackpad swipe, shift+wheel) and
-    // from the previous/next buttons; onScroll keeps those buttons current.
-    return () => observer?.disconnect()
-  }, [syncScrollEdges])
-
-  const scrollTrack = (direction: -1 | 1) => {
-    const el = trackRef.current
-
-    if (!el) {
-      return
-    }
-
-    el.scrollBy({ behavior: 'smooth', left: direction * 280 })
-  }
   return (
     <div className="discovery-artworks-block">
       <div className="discovery-artworks-heading">
@@ -224,7 +183,7 @@ export function ArtworkPicker({
           data-disabled={disabled ? 'true' : undefined}
           disabled={disabled}
         >
-          <div className="discovery-artworks-track" onScroll={syncScrollEdges} ref={trackRef}>
+          <div className="discovery-artworks-track">
             {BACKGROUNDS.map(entry => {
               if (entry === NO_ARTWORK) {
                 return (
@@ -249,7 +208,7 @@ export function ArtworkPicker({
                     />
                     {noArtworkSelected && (
                       <span aria-hidden className="discovery-artwork-tag">
-                        {copy.artwork.selected}
+                        <Codicon name="check" />
                       </span>
                     )}
                     <span aria-hidden className="discovery-artwork-none-label">
@@ -286,7 +245,7 @@ export function ArtworkPicker({
                   </span>
                   {selected && (
                     <span aria-hidden className="discovery-artwork-tag">
-                      {copy.artwork.selected}
+                      <Codicon name="check" />
                     </span>
                   )}
                 </label>
@@ -294,28 +253,6 @@ export function ArtworkPicker({
             })}
           </div>
         </fieldset>
-        {scrollEdges.left && (
-          <button
-            aria-label="Scroll backgrounds left"
-            className="discovery-artworks-nav"
-            data-dir="prev"
-            onClick={() => scrollTrack(-1)}
-            type="button"
-          >
-            <Codicon aria-hidden name="chevron-left" />
-          </button>
-        )}
-        {scrollEdges.right && (
-          <button
-            aria-label="Scroll backgrounds right"
-            className="discovery-artworks-nav"
-            data-dir="next"
-            onClick={() => scrollTrack(1)}
-            type="button"
-          >
-            <Codicon aria-hidden name="chevron-right" />
-          </button>
-        )}
       </div>
     </div>
   )

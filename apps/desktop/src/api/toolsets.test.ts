@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from './client'
-import { getComputerUseStatus, grantComputerUsePermissions } from './toolsets'
+import { getComputerUseStatus, getToolsetConfig, grantComputerUsePermissions } from './toolsets'
 
 afterEach(() => {
   setApiRequestConnection(null)
@@ -35,3 +35,22 @@ it.each(['local', 'homelab'])(
     })
   }
 )
+
+it('keeps direct tools from older machines while leaving obsolete providers unselected', async () => {
+  const api = vi.fn().mockResolvedValue({
+    active_provider: 'Nous Subscription',
+    has_category: true,
+    name: 'image_gen',
+    providers: [
+      { name: 'Nous Subscription', managed_nous_feature: 'image_gen' },
+      { name: 'OpenRouter' },
+      { name: 'Older portal', requires_nous_auth: true }
+    ]
+  })
+  vi.stubGlobal('hermesDesktop', { api })
+
+  const result = await getToolsetConfig('image_gen')
+
+  expect(result.active_provider).toBeNull()
+  expect(result.providers).toEqual([{ name: 'OpenRouter' }])
+})

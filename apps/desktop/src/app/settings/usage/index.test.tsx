@@ -60,11 +60,6 @@ vi.mock('../../chat/sidebar/use-simplified-agents', () => ({
   useSimplifiedOwner: () => 'local'
 }))
 
-vi.mock('../billing/use-billing-state', () => ({
-  FALLBACK_PORTAL_BILLING_URL: 'https://portal.example/billing',
-  useBillingState: () => ({ data: { data: { portal_url: 'https://portal.example/billing' }, ok: true } })
-}))
-
 beforeEach(() => $shellChoice.set(true))
 afterEach(() => {
   cleanup()
@@ -80,6 +75,7 @@ it('fetches once with the deduplicated machine scopes and settles without a rend
   )
 
   expect(await screen.findByText('4')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Providers' }).getAttribute('href')).toBe('/settings?tab=providers')
   await waitFor(() => expect(mocks.loadUsageAnalytics).toHaveBeenCalledTimes(1))
   const settle = Promise.withResolvers<void>()
   setTimeout(settle.resolve, 50)

@@ -830,7 +830,7 @@ export function useStatusbarItems({
         variant: 'text'
       },
       {
-        // Window plans only: today's allowance (else the one that binds) at a glance; opens Billing.
+        // Window plans only: today's allowance (else the one that binds) at a glance; opens Providers.
         className:
           planUsed >= 0.8
             ? 'text-ds-danger'
@@ -846,7 +846,7 @@ export function useStatusbarItems({
         title: planGauge
           ? copy.planUsageTitle(formatPercentUsed(planUsed), formatResetsIn(planGauge.resets_at_ms) ?? '')
           : undefined,
-        to: `${SETTINGS_ROUTE}?tab=billing`,
+        to: `${SETTINGS_ROUTE}?tab=providers`,
         // Listed in the bar's show/hide menu only for window plans; everyone else never sees the entry.
         toggleLabel: planGauge ? copy.togglePlanUsage : undefined,
         variant: 'action'

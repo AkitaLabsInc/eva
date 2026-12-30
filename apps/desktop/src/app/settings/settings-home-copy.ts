@@ -3,7 +3,6 @@ import { redesignCopy } from '@/i18n/redesign-copy'
 
 /** Every destination row on the full-page Settings home (HADESK-440), keyed by destination. */
 export type SettingsHomeRowId =
-  | 'billing'
   | 'usage'
   | 'sessions'
   | 'models'
@@ -63,8 +62,8 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     sections: {
       account: {
-        title: 'Your account and data',
-        description: 'Who is signed in, your plan, what you have used, and your past chats.'
+        title: 'Usage and data',
+        description: 'Review model usage, manage past chats, and save a backup.'
       },
       models: {
         title: 'Models',
@@ -85,7 +84,6 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Models & fallbacks',
     rows: {
-      billing: 'Your Nous account, plan and billing',
       usage: 'How much AI you have used, by model and by agent',
       sessions: 'Archiving old chats, and where new chats start',
       models: 'Main model, fallback chain, subagent delegation, and auxiliary models',
@@ -141,7 +139,6 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Modèles et secours',
     rows: {
-      billing: 'Votre compte Nous, votre forfait et votre facturation',
       usage: 'La quantité d’IA utilisée, par modèle et par agent',
       sessions: 'L’archivage des anciennes conversations et le point de départ des nouvelles',
       models: 'Modèle principal, chaîne de secours, délégation et modèles auxiliaires',
@@ -196,7 +193,6 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Modelle & Fallbacks',
     rows: {
-      billing: 'Dein Nous-Konto, Tarif und Abrechnung',
       usage: 'Wie viel KI du genutzt hast, nach Modell und Agent',
       sessions: 'Alte Chats archivieren und wo neue Chats beginnen',
       models: 'Hauptmodell, Fallback-Kette, Subagenten-Delegation und Hilfsmodelle',
@@ -253,7 +249,6 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Modelos y respaldos',
     rows: {
-      billing: 'Tu cuenta Nous, tu plan y tu facturación',
       usage: 'Cuánta IA has usado, por modelo y por agente',
       sessions: 'Archivar chats antiguos y dónde empiezan los nuevos',
       models: 'Modelo principal, cadena de respaldo, delegación y modelos auxiliares',
@@ -308,7 +303,6 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'モデルとフォールバック',
     rows: {
-      billing: 'Nous アカウント、プラン、請求',
       usage: 'モデル別・エージェント別の AI 使用量',
       sessions: '古いチャットのアーカイブと、新しいチャットの開始場所',
       models: 'メインモデル、フォールバック順序、サブエージェント、補助モデル',
@@ -361,7 +355,6 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: '模型与备用回退',
     rows: {
-      billing: '你的 Nous 账户、套餐和账单',
       usage: '你已使用的 AI 用量，按模型和智能体划分',
       sessions: '归档旧对话，以及新对话的起始位置',
       models: '主模型、回退链、子智能体委派与辅助模型',
@@ -414,7 +407,6 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: '模型與備用回退',
     rows: {
-      billing: '你的 Nous 帳戶、方案和帳單',
       usage: '你已使用的 AI 用量，依模型和智慧體劃分',
       sessions: '封存舊對話，以及新對話的起始位置',
       models: '主模型、回退鏈、子智慧體委派與輔助模型',
@@ -470,7 +462,6 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Модели и резервы',
     rows: {
-      billing: 'Ваш аккаунт Nous, тариф и оплата',
       usage: 'Сколько ИИ вы использовали, по моделям и агентам',
       sessions: 'Архивирование старых чатов и место начала новых',
       models: 'Основная модель, цепочка резервов, делегирование и вспомогательные модели',
@@ -525,7 +516,6 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'النماذج والبدائل',
     rows: {
-      billing: 'حساب Nous وخطتك وفوترتك',
       usage: 'مقدار الذكاء الاصطناعي الذي استخدمته، حسب النموذج والوكيل',
       sessions: 'أرشفة المحادثات القديمة وأين تبدأ المحادثات الجديدة',
       models: 'النموذج الرئيسي وسلسلة البدائل وتفويض الوكلاء الفرعيين والنماذج المساعدة',
