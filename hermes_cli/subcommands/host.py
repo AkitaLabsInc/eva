@@ -14,8 +14,8 @@ def build_host_parser(subparsers, *, cmd_host: Callable) -> None:
         "--json", dest="json", action="store_true",
         help="Emit machine-readable JSON (identity + vitals) for scripts")
     host_parser.add_argument("body_action", nargs="?", choices=(
-        "setup", "check", "maintain", "sample", "boot", "shutdown", "history", "autopsy", "watch", "watchdog", "review"),
-        help="Inspect the daily review or watch live readings. The watchdog runs under rc.d. Omit for current vitals.")
+        "setup", "check", "maintain", "sample", "boot", "shutdown", "history", "autopsy", "watch", "watchdog", "review", "selfcheck"),
+        help="Inspect the daily review, read the self-check note or watch live readings. The watchdog runs under rc.d. Omit for current vitals.")
     host_parser.add_argument("--policy", choices=("observe", "heal", "inbox", "both"),
                              help="Setup policy. Preserve the installed policy or observe on a new system.")
     host_parser.add_argument("--stage", metavar="DIR", help="Preview or stage setup in a POSIX directory without live services")

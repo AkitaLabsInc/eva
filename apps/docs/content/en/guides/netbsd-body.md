@@ -29,6 +29,10 @@ With Inbox delivery enabled, the worker queues a summary in the background. The 
 
 The first regular sample each UTC day writes `body/review.md` and a journal entry. `eva host review` reads the saved note. `eva host review --json` includes the measurements and proposals, also available in `eva host history --json` under `review`. Check its timestamp after an outage. The review uses the current worker and HTTP checks and counts recent events in the last MiB each of the journal, `gateway.log` and `errors.log`. It reports missing or truncated sources and keeps log text out of the note. The two logs can contain the same event.
 
+## Self-check note
+
+`eva host selfcheck` writes `body/selfcheck.md` — the standing note a later session reads first after time away. It combines the live reading, the service inventory, open alerts, the readiness check, the last 24 hours of journal events, the log counters and the latest daily review, and starts with a verdict (`all clear` or `attention needed`). It only reads and writes the note; `--json` returns the same data. Schedule it from root cron every two hours so the note is never older than the schedule even when the gateway is down.
+
 Eva compares up to seven completed UTC dates on the same boot, reading at most 8 MiB per daily file before rotation. Each two-minute slot counts once. An hour needs at least 15 measured slots. A day needs at least 12 such hours for that metric. Eva takes the median of the hourly medians. Only successful web probes contribute latency. Missing days interrupt the comparison.
 
 A proposal needs at least three consecutive comparable days ending yesterday. Daily medians must hold steady or rise, with at least two increases of one eighth of the total threshold or more. The minimum total increase is 8 percentage points for memory, 3 points for either filesystem, 0.25 for load per CPU or 150 ms for either web listener. A proposal suggests a read-only check. Continuing trends stay in the note. Only new trends join the optional Inbox queue. A missing proposal does not establish recovery.

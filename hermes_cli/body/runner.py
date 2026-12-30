@@ -339,6 +339,10 @@ def dispatch(args) -> None:
             report = store.load(_folder()).get("review") or {}
             print(json.dumps(report, indent=2, sort_keys=True) if args.json else "\n".join(review.render(report)))
             return
+        if args.body_action == "selfcheck":
+            from hermes_cli.body import selfcheck
+            selfcheck.run(as_json=args.json)
+            return
         if args.body_action == "history":
             result = store.history(_folder(), args.limit)
         else:
