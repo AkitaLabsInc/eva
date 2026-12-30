@@ -536,6 +536,9 @@ export const DEFAULT_SKIN_NAME = platinumTheme.name
 /** The redesigned shell's out-of-the-box skin: its Figma palette. */
 export const PORTAL_SKIN_NAME = 'portal'
 
+/** Both Eva palettes support the redesigned artwork. Imported skins control their own canvas. */
+export const supportsArtwork = (name: string) => name === PORTAL_SKIN_NAME || name === DEFAULT_SKIN_NAME
+
 /** Whether `name` belongs to this shell's skin set. The Portal skin is the redesign's own
  *  palette: classic neither lists nor paints it (its picker is main's), so a stored Portal pick
  *  reads as "no pick" there — classic paints its default and the pick returns with the redesign. */

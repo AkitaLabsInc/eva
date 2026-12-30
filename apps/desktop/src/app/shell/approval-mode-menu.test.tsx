@@ -110,11 +110,11 @@ describe('approval mode statusbar item', () => {
       })
       expect(screen.getByRole('button', { name: 'Per profile' })).toBeTruthy()
       act(() => $hiddenTreePanes.set(new Set([room])))
-      await waitFor(() => expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy())
+      await waitFor(() => expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy())
       act(() => $hiddenTreePanes.set(new Set()))
 
       act(() => $activeTreeGroup.set('chat'))
-      await waitFor(() => expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy())
+      await waitFor(() => expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy())
 
       act(() => {
         $layoutTree.set(layout(room))
@@ -122,7 +122,7 @@ describe('approval mode statusbar item', () => {
       })
       expect(screen.getByRole('button', { name: 'Per profile' })).toBeTruthy()
       act(() => $hiddenTreePanes.set(new Set([room])))
-      expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy()
       act(() => $hiddenTreePanes.set(new Set()))
 
       // A workspace that declares no approval scope keeps the profile's menu.
@@ -130,7 +130,7 @@ describe('approval mode statusbar item', () => {
         $layoutTree.set(layout(room, true))
         $activeTreeGroup.set('plugin')
       })
-      expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy()
 
       // A preview covering the remembered chat keeps the chat's menu while a room is visible beside it.
       const chatBehindPreview = (active: string) =>
@@ -141,7 +141,7 @@ describe('approval mode statusbar item', () => {
         $activeTreeGroup.set('chat')
       })
       act(() => $layoutTree.set(chatBehindPreview('preview')))
-      expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy()
       expect(configReads()).toBe(1)
     } finally {
       cleanup()
@@ -190,7 +190,7 @@ describe('approval mode statusbar item', () => {
 
     await waitFor(() => {
       expect(requestGateway).toHaveBeenCalledWith('config.get', { key: 'approvals.mode', profile: 'boot' })
-      expect(screen.getByRole('button', { name: /off/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'YOLO' })).toBeTruthy()
     })
   })
 })
@@ -238,7 +238,9 @@ describe('approval mode Off on the redesign status bar', () => {
     const chipFor = async (mode: 'manual' | 'off' | 'smart') => {
       act(() => $approvalModes.set({ 'local::default': mode }))
       const view = render(<Harness requestGateway={vi.fn(async () => ({ value: mode }))} />)
-      const button = await waitFor(() => screen.getByRole('button', { name: new RegExp(`^${mode}$`, 'i') }))
+      const button = await waitFor(() =>
+        screen.getByRole('button', { name: mode === 'off' ? 'YOLO' : new RegExp(`^${mode}$`, 'i') })
+      )
       // The bar puts each item's element straight into its chip box.
       const chip = button.ownerDocument.createElement('div')
       chip.dataset.slot = 'portal-status-bar-chip'

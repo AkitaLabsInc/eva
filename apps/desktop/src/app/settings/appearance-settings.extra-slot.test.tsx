@@ -17,6 +17,7 @@ import { modePref, ThemeProvider } from '@/themes/context'
 import { APPEARANCE_AREAS } from './appearance-contrib'
 import { AppearanceSettings } from './appearance-settings'
 import { SETTING_IDS, settingElementId } from './settings-manifest'
+import { settingsSubpages } from './subpages'
 
 const disposers: Array<() => void> = []
 const initialChoice = $shellChoice.get()
@@ -69,7 +70,7 @@ describe('AppearanceSettings extra slot', () => {
       )
     })
 
-    const { unmount } = renderPage('pet')
+    const { unmount } = renderPage('chat-display')
 
     expect(screen.queryByText('Extra controls')).toBeNull()
     unmount()
@@ -81,6 +82,12 @@ describe('AppearanceSettings extra slot', () => {
 })
 
 describe('Appearance overview', () => {
+  it('keeps the pet controls out of the redesigned page and its navigation', () => {
+    renderPage()
+    expect(settingsSubpages('config:appearance').some(item => item.id === 'pet')).toBe(false)
+    expect(window.document.getElementById(settingElementId(SETTING_IDS.appearance.pet))).toBeNull()
+  })
+
   it('shows the Simple / Advanced interface mode control on the overview itself', () => {
     setInterfaceMode('simple')
 

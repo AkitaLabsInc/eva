@@ -36,12 +36,12 @@ function launches(mode: ArtworkMode, count: number): Artwork[] {
 }
 
 describe('the launch rotation', () => {
-  it('walks every dark artwork in Figma order, then starts over', () => {
-    expect(launches('dark', 11)).toEqual([...ARTWORKS, 'ascend'])
-  })
+  it.each(['light', 'dark'] as const)('cycles through every available %s background before repeating', mode => {
+    const choices = artworksFor(mode)
+    const rotation = launches(mode, choices.length + 1)
 
-  it('alternates the two light artworks', () => {
-    expect(launches('light', 4)).toEqual(['ascend', 'vanilla', 'ascend', 'vanilla'])
+    expect(rotation.slice(0, -1)).toEqual(choices)
+    expect(rotation.at(-1)).toBe(choices[0])
   })
 
   it('never paints the same artwork on two launches in a row, even across a theme change', () => {
@@ -65,8 +65,8 @@ describe('the launch rotation', () => {
   })
 
   it('starts the cycle over from an unreadable record', () => {
-    expect(artworkForLaunch({ launch: 'old', artwork: 'retired' }, 'now', 'dark').artwork).toBe('ascend')
-    expect(artworkForLaunch('garbage', 'now', 'light').artwork).toBe('ascend')
+    expect(artworkForLaunch({ launch: 'old', artwork: 'retired' }, 'now', 'dark').artwork).toBe('signal')
+    expect(artworkForLaunch('garbage', 'now', 'light').artwork).toBe('signal')
   })
 
   it('maps a pick onto the other theme by name, else to the next artwork that theme draws', () => {
@@ -90,7 +90,7 @@ describe('installArtworkAttributes', () => {
     root = document.createElement('html')
     localStorage.clear()
     localStorage.setItem('hermes-boot-color-scheme', 'dark')
-    // Rotation tests explicitly opt into launch rotation (null); fresh installs default to NO_ARTWORK.
+    // Rotation tests explicitly opt into launch rotation (null); fresh installs start with Signal.
     $artworkChoice.set(null)
   })
 
@@ -101,16 +101,16 @@ describe('installArtworkAttributes', () => {
     localStorage.clear()
   })
 
-  it('defaults to no background on a fresh install without touching the rotation', async () => {
+  it('starts a fresh install on Signal in either theme without touching the rotation', async () => {
     vi.resetModules()
     const fresh = await import('./artwork')
     const { $shellChoice: freshShell } = await import('@/store/shell-variant')
     freshShell.set(true)
     const disposeFresh = fresh.installArtworkAttributes(root)
 
-    expect(fresh.$artworkChoice.get()).toBe('none')
-    expect(root.dataset.artworkDark).toBe('none')
-    expect(root.dataset.artworkLight).toBe('none')
+    expect(fresh.$artworkChoice.get()).toBe('signal')
+    expect(root.dataset.artworkDark).toBe('signal')
+    expect(root.dataset.artworkLight).toBe('signal')
     expect(localStorage.getItem(ARTWORK_KEY)).toBeNull()
     disposeFresh()
     freshShell.set(null)
@@ -140,7 +140,7 @@ describe('installArtworkAttributes', () => {
     localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'vanilla' }))
     dispose = installArtworkAttributes(root)
 
-    expect(root.dataset.artworkLight).toBe('ascend')
+    expect(root.dataset.artworkLight).toBe('signal')
   })
 
   it('leaves classic windows without artwork and without touching the rotation', () => {
@@ -151,7 +151,7 @@ describe('installArtworkAttributes', () => {
     expect(localStorage.getItem(ARTWORK_KEY)).toBeNull()
 
     $shellChoice.set(true)
-    expect(root.dataset.artworkDark).toBe('ascend')
+    expect(root.dataset.artworkDark).toBe('signal')
     $shellChoice.set(false)
     expect(root.dataset.artworkDark).toBeUndefined()
   })
@@ -239,6 +239,7 @@ describe('installArtworkAttributes', () => {
 
 describe('appearanceArtBucket', () => {
   it('reads the rotating default (and a missing choice) as the default artwork', () => {
+    expect(appearanceArtBucket('signal')).toBe('appearance_art_default')
     expect(appearanceArtBucket('rotate')).toBe('appearance_art_default')
     expect(appearanceArtBucket(null)).toBe('appearance_art_default')
     expect(appearanceArtBucket(undefined)).toBe('appearance_art_default')
@@ -254,6 +255,6 @@ describe('appearanceArtBucket', () => {
 describe('artworksFor', () => {
   it('offers only what the mode draws, in the cycle order', () => {
     expect(artworksFor('dark')).toEqual(ARTWORKS)
-    expect(artworksFor('light')).toEqual(['ascend', 'vanilla'])
+    expect(artworksFor('light')).toEqual(['signal', 'orbit', 'terrain', 'ascend', 'vanilla'])
   })
 })

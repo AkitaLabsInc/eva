@@ -66,6 +66,7 @@ describe('Make it yours appearance modes', () => {
     renderModes()
     expect(isDark()).toBe(true)
 
+    fireEvent.click(radio(labels.system.label))
     setSystemDark(false)
     expect(isDark()).toBe(false)
     expect(radio(labels.system.label).checked).toBe(true)

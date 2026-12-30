@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 
 import { TRANSLATIONS } from '@/i18n'
 import { $shellChoice } from '@/store/shell-variant'
@@ -108,7 +108,29 @@ describe('settings subpage routing', () => {
     }
   })
 
-  it('makes every manifest row a routed, translated palette hit on a real page', () => {
+  it('routes old pet links to General in the redesign and keeps the classic page available', () => {
+    const view = 'config:appearance'
+    const id = SETTING_IDS.appearance.pet
+    const query = new URLSearchParams(settingsSearchTargetQuery({ view, setting: id }))
+    const listed = () => settingSearchTargets(TRANSLATIONS.en).some(target => target.id === id)
+    const previous = $shellChoice.get()
+
+    try {
+      $shellChoice.set(false)
+      expect(listed()).toBe(true)
+      expect(resolveSettingsSubpage(view, query)).toBe('pet')
+      $shellChoice.set(true)
+      expect(listed()).toBe(false)
+      expect(resolveSettingsSubpage(view, query)).toBe('general')
+    } finally {
+      $shellChoice.set(previous)
+    }
+  })
+
+  it.each([true, false])('routes every offered setting to a translated page (redesign %s)', portal => {
+    const previous = $shellChoice.get()
+    onTestFinished(() => $shellChoice.set(previous))
+    $shellChoice.set(portal)
     const manifestViews: SettingsView[] = [...views, 'system']
 
     for (const viewKey of Object.keys(SETTINGS_MANIFEST) as ManifestViewKey[]) {
@@ -122,7 +144,9 @@ describe('settings subpage routing', () => {
         expect(settingDefinition(view, id)).toBe(setting)
         expect(setting.keywords.length).toBeGreaterThan(0)
 
-        if (setting.subpage) {
+        const available = settingDefinition(view, id)?.available?.(portal) ?? true
+
+        if (setting.subpage && available) {
           expect(subpages).toContain(setting.subpage)
           expect(
             resolveSettingsSubpage(view, new URLSearchParams(settingsSearchTargetQuery({ view, setting: id })))

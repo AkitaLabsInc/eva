@@ -444,7 +444,7 @@ export function AppearanceSettings({ subpage }: AppearanceSettingsProps = {}) {
 
   return (
     <InterfaceModeFeedbackContext value={{ showFeedback: showFeedback && !redesign, setShowFeedback }}>
-      {redesign && (subpage === undefined || subpage === 'general') ? (
+      {redesign && (subpage === undefined || subpage === 'general' || subpage === 'pet') ? (
         <AppearanceOverview advanced={<AppearanceAdvancedSettings />} search={search} />
       ) : (
         <AppearanceSettingsDetail search={search} subpage={subpage} />
@@ -1454,9 +1454,6 @@ export function AppearanceAdvancedSettings() {
           <FileBrowserRow />
           <ComposerPopoutRow />
           <ResumeLastSessionSetting />
-          <div className="global-settings-card-body pt-3" id={settingElementId(ids.pet)}>
-            <PetSettings />
-          </div>
         </SettingsCard>
       </SettingsGroup>
       <AppearanceExtraSlot />
@@ -1516,15 +1513,6 @@ function AppearanceSettingsDetail({ search, subpage }: AppearanceSettingsDetailP
     </>
   )
 
-  const petRow = show('pet') && (
-    <div
-      className={cn(subpage === undefined ? 'mt-6' : 'global-settings-card-body')}
-      id={settingElementId(ids.pet)}
-    >
-      <PetSettings />
-    </div>
-  )
-
   if (redesign && subpage !== undefined) {
     const page = APPEARANCE_SUBPAGES.find(entry => entry.id === subpage)
 
@@ -1533,16 +1521,19 @@ function AppearanceSettingsDetail({ search, subpage }: AppearanceSettingsDetailP
         <AppearanceSearchScope placeholder={t.settings.search.appearancePlaceholder} search={search}>
           <SettingsOverview>
             <SettingsGroup title={page ? t.settings.subpages[page.labelKey] : a.title}>
-              <SettingsCard>
-                {bodyRows}
-                {petRow}
-              </SettingsCard>
+              <SettingsCard>{bodyRows}</SettingsCard>
             </SettingsGroup>
           </SettingsOverview>
         </AppearanceSearchScope>
       </SettingsContent>
     )
   }
+
+  const petRow = show('pet') && (
+    <div className={cn(subpage === undefined ? 'mt-6' : 'global-settings-card-body')} id={settingElementId(ids.pet)}>
+      <PetSettings />
+    </div>
+  )
 
   const content = (
     <>

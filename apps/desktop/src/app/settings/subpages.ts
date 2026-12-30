@@ -29,6 +29,7 @@ import {
   Volume2,
   Wrench
 } from '@/lib/icons'
+import { portalPresentation } from '@/store/shell-presentation'
 
 import { APPEARANCE_SUBPAGES } from './appearance-subpages'
 import { CONFIG_SUBPAGES, configSubpageForField } from './config-subpages'
@@ -97,7 +98,7 @@ export function settingsSubpageIcon(page: SettingsSubpage, fallback: IconCompone
 
 export function settingsSubpages(view: SettingsView): readonly SettingsSubpage[] {
   if (view === 'config:appearance') {
-    return APPEARANCE_SUBPAGES
+    return portalPresentation() ? APPEARANCE_SUBPAGES.filter(page => page.id !== 'pet') : APPEARANCE_SUBPAGES
   }
 
   if (view.startsWith('config:')) {

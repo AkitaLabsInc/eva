@@ -15,7 +15,7 @@ import { recordIaAction } from '@/store/ia-metrics'
 import { $spentTipCount, $tipsEnabled, resetTips, setTipsEnabled } from '@/store/tips'
 import { $toursEnabled, setToursEnabled } from '@/store/tours'
 import { useTheme } from '@/themes/context'
-import { PORTAL_SKIN_NAME } from '@/themes/presets'
+import { PORTAL_SKIN_NAME, supportsArtwork } from '@/themes/presets'
 
 import { ArtworkPicker } from '../discovery/make-it-yours'
 import { $artworkChoice, NO_ARTWORK, setArtworkShown } from '../redesign/artwork'
@@ -46,7 +46,7 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
   const copy = appearanceOverviewCopy(locale)
   const pages = useSettingsPagesCopy()
   const { setTheme, themeName } = useTheme()
-  const ownsArtwork = themeName === PORTAL_SKIN_NAME
+  const ownsArtwork = supportsArtwork(themeName)
   const chatTextScale = useStore($chatTextScale)
   const composerAutopredict = useStore($composerAutopredict)
   const edgeHoverReveal = useStore($edgeHoverReveal)

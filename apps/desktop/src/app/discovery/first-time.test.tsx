@@ -338,9 +338,9 @@ describe('the first-time splash in the shell', () => {
     expect($portalAccent.get()).toBe('cyan')
 
     const mode = screen.getByRole('group', { name: en.settings.appearance.colorMode })
-    // A new install has never picked: Auto (follow the OS) is the pick on screen.
+    // New Eva profiles start dark. Auto remains an explicit choice.
     expect(
-      (within(mode).getByRole('radio', { name: en.settings.modeOptions.system.label }) as HTMLInputElement).checked
+      (within(mode).getByRole('radio', { name: en.settings.modeOptions.dark.label }) as HTMLInputElement).checked
     ).toBe(true)
     fireEvent.click(within(mode).getByRole('radio', { name: en.settings.modeOptions.dark.label }))
     expect(window.document.documentElement.classList.contains('dark')).toBe(true)
@@ -351,6 +351,8 @@ describe('the first-time splash in the shell', () => {
     fireEvent.click(within(spacing).getByRole('radio', { name: 'Comfortable' }))
 
     const artworks = screen.getByRole('group', { name: copy.splash.theme.artwork.title })
+    fireEvent.click(within(artworks).getByRole('radio', { name: 'Orbit' }))
+    expect($artworkChoice.get()).toBe('orbit')
     fireEvent.click(within(artworks).getByRole('radio', { name: 'No background' }))
     expect($artworkChoice.get()).toBe('none')
 

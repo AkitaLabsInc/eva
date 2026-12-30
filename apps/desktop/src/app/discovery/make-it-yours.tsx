@@ -9,7 +9,7 @@ import { themeModePick } from '@/store/ia-metrics-contract'
 import { $visibleAccent, pickPortalAccent, PORTAL_ACCENTS } from '@/store/portal-accent'
 import { $portalDensity, PORTAL_DENSITIES, setPortalDensity } from '@/store/portal-density'
 import { useTheme } from '@/themes/context'
-import { PORTAL_SKIN_NAME } from '@/themes/presets'
+import { PORTAL_SKIN_NAME, supportsArtwork } from '@/themes/presets'
 
 import {
   $artworkChoice,
@@ -25,7 +25,7 @@ import { appearanceOverviewCopy } from '../settings/appearance-overview-copy'
 
 import { CustomAccentSwatch } from './custom-accent-swatch'
 import { useFirstTimeCopy } from './first-time-copy'
-// Automatic follows the OS (`prefers-color-scheme`), the default for someone who has never picked.
+// Automatic follows the OS when selected.
 const MODES = ['system', 'light', 'dark'] as const
 
 /**
@@ -43,7 +43,7 @@ export function MakeItYours() {
     compact: t.settings.appearance.sessionDensityCompact
   }
   const { mode, setMode, setTheme, themeName } = useTheme()
-  const ownsArtwork = themeName === PORTAL_SKIN_NAME
+  const ownsArtwork = supportsArtwork(themeName)
   const density = useStore($portalDensity)
   const group = useId()
 
@@ -291,6 +291,9 @@ export function ArtworkPicker({
                     type="radio"
                     value={entry}
                   />
+                  <span aria-hidden className="discovery-artwork-name">
+                    {copy.artwork.names[entry]}
+                  </span>
                   {selected && (
                     <span aria-hidden className="discovery-artwork-tag">
                       {copy.artwork.selected}

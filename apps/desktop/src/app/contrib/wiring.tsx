@@ -1442,14 +1442,12 @@ export function ContribWiring({ children }: { children: ReactNode }) {
           so a dead system-browser click is never silent. */}
         <ExternalOpenFailedDialog />
 
-        {/* Petdex floating mascot — renders nothing unless installed + enabled.
-          Never in the HUD: that window is the chat bar and nothing else. */}
-        {!isHudWindow() && !isBrowserWindow() && <FloatingPet />}
-
-        {/* In-app tips. Renders nothing until the app is quiet and has something
-          to point at, and nothing at all once they're off or all retired. The
-          HUD and browser windows have none of the surfaces a tip talks about. */}
-        {!isHudWindow() && !isBrowserWindow() && <TipHost />}
+        {!isHudWindow() && !isBrowserWindow() && (
+          <>
+            {!portal && <FloatingPet />}
+            <TipHost />
+          </>
+        )}
       </ContribWiringContext.Provider>
     </StableNavigateContext>
   )

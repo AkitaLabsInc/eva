@@ -1,4 +1,7 @@
+import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { providePortalPresentation } from '@/store/shell-presentation'
 
 import SLASH_EXEC from '../../../shared/src/slash-exec-verdicts.json'
 
@@ -71,6 +74,22 @@ const REGISTRY_CATALOG = registryCatalog(
   },
   { '/tasks': '/agents', '/background': '/bg', '/q': '/queue' }
 )
+
+it('keeps classic pet commands callable but out of redesigned suggestions', () => {
+  const redesign = atom(false)
+  providePortalPresentation(redesign)
+
+  try {
+    expect(isDesktopSlashSuggestion('/pet')).toBe(true)
+    redesign.set(true)
+    expect(isDesktopSlashSuggestion('/pet')).toBe(false)
+    expect(isDesktopSlashSuggestion('/hatch')).toBe(false)
+    expect(isDesktopSlashCommand('/pet')).toBe(true)
+    expect(isDesktopSlashSuggestion('/my-extension')).toBe(true)
+  } finally {
+    redesign.set(false)
+  }
+})
 
 describe('desktop slash command curation', () => {
   beforeEach(() => {

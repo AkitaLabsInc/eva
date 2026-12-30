@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 880" fill="none">
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#07111d"/>
+      <stop offset=".43" stop-color="#16404e"/>
+      <stop offset=".7" stop-color="#70999c"/>
+      <stop offset="1" stop-color="#2f5c74"/>
+    </linearGradient>
+    <linearGradient id="slope" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#2d6d76"/>
+      <stop offset="1" stop-color="#0c1123"/>
+    </linearGradient>
+    <path id="ridge" d="M-50 410 53 349 68 350 150 294 199 312 345 220 368 234 430 211 495 265 513 262 653 364 723 329 763 367 798 373 887 454 938 441 1002 481 1071 472 1116 419 1150 423 1340 214"/>
+    <g id="terrace">
+      <use href="#ridge"/>
+      <use href="#ridge" y="7"/>
+      <use href="#ridge" y="14"/>
+      <use href="#ridge" y="21"/>
+      <use href="#ridge" y="28"/>
+      <use href="#ridge" y="35"/>
+    </g>
+    <g id="ranges">
+      <use href="#terrace"/>
+      <use href="#terrace" y="42"/>
+      <use href="#terrace" y="84"/>
+      <use href="#terrace" y="126"/>
+      <use href="#terrace" y="168"/>
+      <use href="#terrace" y="210"/>
+      <use href="#terrace" y="252"/>
+    </g>
+    <pattern id="grid" width="84" height="84" patternUnits="userSpaceOnUse">
+      <path d="M38 42h8m-4 -4v8" stroke="#8ebecf" opacity=".35"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="880" fill="url(#dusk)"/>
+  <rect width="1280" height="880" fill="url(#grid)"/>
+  <circle cx="943" cy="277" r="148" fill="#acebdc" opacity=".48"/>
+  <circle cx="943" cy="277" r="165" stroke="#9edee3" stroke-dasharray="1 6" stroke-width="2"/>
+  <circle cx="943" cy="277" r="191" stroke="#a3d7ea" opacity=".38"/>
+  <path d="m-10 451 211 -171 147 69 100 -77 150 111 124 -76 68 27 84 -75 23 4 85 -86 82 78 62 -27 172 148v515H-10Z" fill="url(#slope)"/>
+  <use href="#ranges" transform="matrix(-1.08 0 0 1 1391 51)" stroke="#61c3ba" opacity=".65"/>
+  <path d="M-20 606 226 439 274 451 343 403 449 443 590 361 703 456 812 508 948 434 994 439 1110 365 1140 373 1296 282V900H-20Z" fill="url(#slope)"/>
+  <use href="#ranges" y="186" stroke="#83e0dd" opacity=".72"/>
+  <path d="M-30 470 189 530 253 507 403 628 421 614 535 685 672 590 740 635 936 521 989 579 1080 552 1242 434 1290 438V920H-30Z" fill="#101f33"/>
+  <use href="#ranges" transform="matrix(-1 0 0 1 1280 352)" stroke="#4283a2" opacity=".82"/>
+</svg>

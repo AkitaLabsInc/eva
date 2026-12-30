@@ -2,6 +2,7 @@ import { hyphenatedSlashName, lookupSlashName } from '@hermes/shared/slash'
 
 import { translateNow } from '@/i18n/runtime'
 import { peekCachedSlashCompletion } from '@/lib/slash-completion-cache'
+import { portalPresentation } from '@/store/shell-presentation'
 
 import {
   canonicalSlashName,
@@ -921,6 +922,11 @@ export function isDesktopSlashSuggestion(command: string): boolean {
  */
 export function isDesktopSlashSuggestionWithOptions(command: string, options: { exactAlias?: string } = {}): boolean {
   const normalized = normalizeCommand(command)
+
+  // Keep typed commands compatible without advertising classic mascot controls.
+  if (portalPresentation() && ['/pet', '/hatch', '/generate-pet'].includes(normalized)) {
+    return false
+  }
 
   if (desktopRetiredSlashNotice(normalized)) {
     return false

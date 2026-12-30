@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 880" fill="none">
+  <defs>
+    <radialGradient id="limb">
+      <stop offset=".67" stop-color="#070b18"/>
+      <stop offset=".91" stop-color="#101f41"/>
+      <stop offset=".968" stop-color="#234877"/>
+      <stop offset=".992" stop-color="#4b94c7"/>
+      <stop offset="1" stop-color="#e0faff"/>
+    </radialGradient>
+    <radialGradient id="sky">
+      <stop offset=".55" stop-color="#227dde"/>
+      <stop offset=".715" stop-color="#152f57"/>
+      <stop offset=".87" stop-color="#101229"/>
+      <stop offset="1" stop-color="#050814"/>
+    </radialGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#fff"/>
+      <stop offset=".1" stop-color="#e9feff"/>
+      <stop offset=".2" stop-color="#94d9ff" stop-opacity=".8"/>
+      <stop offset=".5" stop-color="#67bbff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#378dff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moon" x1="1" y1="1" x2=".3" y2=".2">
+      <stop stop-color="#bbebff"/>
+      <stop offset=".16" stop-color="#536db0"/>
+      <stop offset=".47" stop-color="#182648"/>
+      <stop offset="1" stop-color="#070b15"/>
+    </linearGradient>
+    <pattern id="stars" width="411" height="269" patternUnits="userSpaceOnUse" patternTransform="rotate(17)">
+      <path stroke="#add6ff" stroke-linecap="round" stroke-width="1.5" d="M15 28h.1m92 106h.1m214 -95h.1m65 102h.1M62 197h.1m123 42h.1M224 79h.1M273 176h.1"/>
+      <path stroke="#d0f1ff" stroke-linecap="round" stroke-width="2.4" d="M143 64h.1M395 213h.1M201 152h.1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="880" fill="#050814"/>
+  <circle cx="910" cy="1540" r="1670" fill="url(#sky)"/>
+  <rect width="1280" height="880" fill="url(#stars)" opacity=".65"/>
+  <g stroke="#81c5fc" transform="rotate(-19 838 404)">
+    <ellipse cx="838" cy="404" rx="580" ry="194" opacity=".45"/>
+    <ellipse cx="838" cy="404" rx="602" ry="211" stroke-dasharray="1 11" stroke-width="2" opacity=".65"/>
+    <ellipse cx="838" cy="404" rx="661" ry="277" opacity=".24"/>
+  </g>
+  <circle cx="1034" cy="169" r="66" fill="url(#moon)" stroke="#6f8cb0"/>
+  <circle cx="616" cy="282" r="9" fill="#c5ecff"/>
+  <circle cx="910" cy="1540" r="1063" stroke="#5fb8ff" opacity=".35"/>
+  <circle cx="910" cy="1540" r="1040" fill="url(#limb)"/>
+  <circle cx="1107" cy="519" r="127" fill="url(#sun)"/>
+  <path d="M883 519h448" stroke="#b9edff" opacity=".55"/>
+</svg>

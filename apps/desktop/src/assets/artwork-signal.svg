@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 880" fill="none">
+  <defs>
+    <radialGradient id="field">
+      <stop stop-color="#235890"/>
+      <stop offset=".53" stop-color="#16294f"/>
+      <stop offset="1" stop-color="#070b16" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fibre" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#315ca0"/>
+      <stop offset=".38" stop-color="#7978ef"/>
+      <stop offset=".57" stop-color="#9beaff"/>
+      <stop offset=".71" stop-color="#568aff"/>
+      <stop offset=".88" stop-color="#adfbff"/>
+      <stop offset="1" stop-color="#7671dc"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#e4ffff"/>
+      <stop offset=".08" stop-color="#8ce2ff" stop-opacity=".95"/>
+      <stop offset=".36" stop-color="#63bbff" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#527fff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="thread" d="M-200 506C197 -9 310 962 669 594S1015 12 1504 351"/>
+    <g id="ribbon">
+      <use href="#thread"/>
+      <use href="#thread" transform="rotate(.8 856 326)"/>
+      <use href="#thread" transform="rotate(1.6 856 326)"/>
+      <use href="#thread" transform="rotate(2.4 856 326)"/>
+      <use href="#thread" transform="rotate(3.2 856 326)"/>
+      <use href="#thread" transform="rotate(4 856 326)"/>
+    </g>
+    <g id="wave" stroke="url(#fibre)" stroke-width="1.15">
+      <use href="#ribbon" opacity=".36"/>
+      <use href="#ribbon" transform="rotate(5 856 326)" opacity=".55"/>
+      <use href="#ribbon" transform="rotate(10 856 326)" opacity=".85"/>
+      <use href="#ribbon" transform="rotate(15 856 326)" opacity=".62"/>
+      <use href="#ribbon" transform="rotate(20 856 326)" opacity=".42"/>
+      <use href="#ribbon" transform="rotate(25 856 326)" opacity=".22"/>
+    </g>
+    <g id="spark">
+      <circle r="34" fill="url(#light)"/>
+      <circle r="2" fill="white"/>
+    </g>
+  </defs>
+  <rect width="1280" height="880" fill="#070b16"/>
+  <ellipse cx="1050" cy="214" rx="728" ry="487" fill="url(#field)"/>
+  <ellipse cx="564" cy="687" rx="626" ry="436" fill="url(#field)" opacity=".65"/>
+  <use href="#wave" transform="translate(-43 14) rotate(-16 856 326)" opacity=".64"/>
+  <use href="#wave" transform="translate(0 928) scale(1 -.9)" opacity=".58"/>
+  <use href="#wave"/>
+  <use href="#thread" stroke="#abf2ff" stroke-width="2" stroke-dasharray="1 13" stroke-linecap="round" transform="rotate(-6 856 326)"/>
+  <use href="#spark" x="669" y="594"/>
+  <use href="#spark" x="864" y="358" opacity=".8"/>
+  <use href="#spark" x="1113" y="191"/>
+  <use href="#spark" x="429" y="591" opacity=".7"/>
+</svg>

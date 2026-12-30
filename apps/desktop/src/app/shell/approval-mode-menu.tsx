@@ -144,7 +144,9 @@ export function useApprovalModeStatusbarItem(
         {(['manual', 'smart', 'off'] as const).map(value => (
           <DropdownMenuRadioItem className="items-start gap-2" key={value} value={value}>
             <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-xs text-foreground">{labels[value]}</span>
+              <span className="text-xs text-foreground">
+                {value === 'off' ? `${labels[value]} (YOLO)` : labels[value]}
+              </span>
               <span className="text-[0.6875rem] leading-snug text-(--ui-text-tertiary)">{descriptions[value]}</span>
             </span>
           </DropdownMenuRadioItem>
@@ -171,7 +173,7 @@ export function useApprovalModeStatusbarItem(
     className: mode === 'off' ? 'approval-mode-off bg-(--chrome-action-hover) text-foreground' : undefined,
     icon: mode === 'off' ? <ShieldOff className="size-3.5" /> : <Shield className="size-3.5 opacity-70" />,
     id: 'approval-mode',
-    label: labels[mode],
+    label: mode === 'off' ? 'YOLO' : labels[mode],
     menuAlign: 'end',
     menuClassName: 'w-72 p-1',
     menuContent: menu,

@@ -397,6 +397,7 @@ export const SETTINGS_MANIFEST = {
     },
     pet: {
       subpage: 'pet',
+      available: portal => !portal,
       keywords: ['pet', 'mascot', 'petdex', 'companion', 'buddy'],
       copy: t => ({ label: t.settings.appearance.pet.chooseTitle, description: t.settings.appearance.pet.chooseDesc })
     }

@@ -1,7 +1,5 @@
-// The redesign's artwork (Figma "Prod - Desktop" › Brand, frame 16292:10764): every app launch
-// paints the next artwork of the theme's set behind the shell, until the person chooses one in "Make
-// it yours" (Onboarding 18695:18059), which it then paints for good. The art itself is CSS
-// (portal-artwork.css); this module only decides which one and mirrors it onto <html>.
+// The redesigned shell paints the same selection across all panes. Only an explicit
+// rotation advances it between launches. The images live in portal-artwork.css.
 import { randomUuid } from '@hermes/shared'
 import { atom, computed } from 'nanostores'
 
@@ -9,11 +7,11 @@ import { persistentAtom } from '@/lib/persisted'
 import { readJson, readKey, writeJson } from '@/lib/storage'
 import { $portalShell } from '@/store/shell-variant'
 
-/** The cycle every theme walks, and the order "Make it yours" offers them: the picker's own order
- *  (Onboarding 18695:18059, 18695:18219: Ascend, Cathedral, Forest, Angel, Sword, Throne, Lattice),
- *  then the Brand rows it does not show, with Vanilla (a faint watermark, close to no artwork) last so
- *  a first launch opens on a picture. */
+const EVA_ARTWORKS = ['signal', 'orbit', 'terrain'] as const
+const DEFAULT_ARTWORK = EVA_ARTWORKS[0]
+
 export const ARTWORKS = [
+  ...EVA_ARTWORKS,
   'ascend',
   'cathedral',
   'forest',
@@ -29,11 +27,9 @@ export const ARTWORKS = [
 export type Artwork = (typeof ARTWORKS)[number]
 export type ArtworkMode = 'dark' | 'light'
 
-/** Light draws two of them (Brand rows "Light/Ascend" and "Light/Wing", the latter Vanilla's hatch);
- *  the Brand page draws no light version of the others. */
 const MODE_ARTWORKS: Record<ArtworkMode, ReadonlySet<Artwork>> = {
   dark: new Set(ARTWORKS),
-  light: new Set(['vanilla', 'ascend'])
+  light: new Set([...EVA_ARTWORKS, 'vanilla', 'ascend'])
 }
 
 /** The first artwork after `previous` in the cycle that `mode` draws; the cycle's first without one. */
@@ -68,8 +64,8 @@ export const ROTATE_ARTWORK = 'rotate'
 export type ArtworkChoice = Artwork | typeof NO_ARTWORK
 export type StoredArtworkChoice = ArtworkChoice | typeof ROTATE_ARTWORK
 
-/** The three background states telemetry reports, daily-unique: the rotating default (art on, no explicit
- *  pick), a picked artwork, or none. */
+/** The three background states telemetry reports, daily-unique: the default or rotating artwork,
+ *  another selection, or none. */
 export type AppearanceArtBucket = 'appearance_art_custom' | 'appearance_art_default' | 'appearance_art_none'
 
 export function appearanceArtBucket(choice: StoredArtworkChoice | null | undefined): AppearanceArtBucket {
@@ -77,14 +73,16 @@ export function appearanceArtBucket(choice: StoredArtworkChoice | null | undefin
     return 'appearance_art_none'
   }
 
-  return choice && choice !== ROTATE_ARTWORK && isArtwork(choice) ? 'appearance_art_custom' : 'appearance_art_default'
+  return choice && choice !== ROTATE_ARTWORK && choice !== DEFAULT_ARTWORK && isArtwork(choice)
+    ? 'appearance_art_custom'
+    : 'appearance_art_default'
 }
 
-/** The artwork the person chose (defaults to NO_ARTWORK / no background on fresh installs), or
+/** New installs start with Signal. Stored choices include a plain canvas and
  *  ROTATE_ARTWORK / null when the user explicitly re-enables rotating launches via Settings' switch. */
 export const ARTWORK_CHOICE_KEY = 'hermes.desktop.portalArtwork.v1'
 
-export const $artworkChoice = persistentAtom<StoredArtworkChoice | null>(ARTWORK_CHOICE_KEY, NO_ARTWORK, {
+export const $artworkChoice = persistentAtom<StoredArtworkChoice | null>(ARTWORK_CHOICE_KEY, DEFAULT_ARTWORK, {
   decode: raw => (raw === NO_ARTWORK || raw === ROTATE_ARTWORK || isArtwork(raw) ? raw : NO_ARTWORK),
   encode: value => value
 })
@@ -130,8 +128,8 @@ const LAUNCH_ID = window.hermesDesktop?.launchId ?? randomUuid()
 
 /** Mirrors the artwork onto `<html data-artwork-dark/-light>` before the first paint, so a theme
  *  switch is a class flip with nothing to decide: the person's choice, else the launch's pick, made
- *  the first time this window renders the redesign without a choice. Classic windows (and the Browser,
- *  which renders classic) get none; the transparent HUD has no canvas to show its pick on. */
+ *  the first time this window renders the redesign without a choice. Classic windows
+ *  get none; the transparent HUD has no canvas to show its pick on. */
 export function installArtworkAttributes(root: HTMLElement = document.documentElement): () => void {
   let launchPick: Artwork | null = null
 

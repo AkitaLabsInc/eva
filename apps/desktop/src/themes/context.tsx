@@ -46,12 +46,13 @@ import { $chatFontFamily, chosenChatFontFamily, resolveChatFontFamily } from './
 import { harmonize, normalizeHex, readableInk } from './color'
 import {
   BUILTIN_THEME_LIST,
-  DEFAULT_TYPOGRAPHY,
   DEFAULT_SKIN_NAME,
+  DEFAULT_TYPOGRAPHY,
   platinumTheme,
   PORTAL_SKIN_NAME,
   RETIRED_SKINS,
-  skinInShell
+  skinInShell,
+  supportsArtwork
 } from './presets'
 import { $pendingModeApply } from './request'
 import { retintTheme } from './retint'
@@ -390,11 +391,13 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
   // shell out of its own seeds. The attribute is the CSS switch (tokens/color.css,
   // portal-artwork.css) and is absent for the default Portal skin, so its dark and light modes stay
   // exactly as drawn. An accent-retinted copy of Portal is still Portal (it only moves the accent).
-  const customSkin = (theme.accentOf ?? skinName) !== PORTAL_SKIN_NAME
+  const paletteName = theme.accentOf ?? skinName
+  const customSkin = paletteName !== PORTAL_SKIN_NAME
 
   holdTransitionsThroughSwitch(root, skinName, rendered)
   root.style.setProperty('color-scheme', rendered)
   root.dataset.hermesTheme = skinName
+  root.toggleAttribute('data-artwork-disabled', !supportsArtwork(paletteName))
   root.dataset.hermesMode = rendered
 
   if (customSkin) {

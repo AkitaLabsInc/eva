@@ -182,6 +182,9 @@ const en: FirstTimeCopy = {
         title: 'Make it beautiful',
         selected: 'Selected',
         names: {
+          signal: 'Signal',
+          orbit: 'Orbit',
+          terrain: 'Terrain',
           ascend: 'Ascend',
           cathedral: 'Cathedral',
           forest: 'Forest',
@@ -345,6 +348,9 @@ const fr: FirstTimeCopy = {
         title: 'Rendez-le beau',
         selected: 'Choisi',
         names: {
+          signal: 'Signal',
+          orbit: 'Orbit',
+          terrain: 'Terrain',
           ascend: 'Ascend',
           cathedral: 'Cathedral',
           forest: 'Forest',
@@ -508,6 +514,9 @@ const de: FirstTimeCopy = {
         title: 'Mach es schön',
         selected: 'Ausgewählt',
         names: {
+          signal: 'Signal',
+          orbit: 'Orbit',
+          terrain: 'Terrain',
           ascend: 'Ascend',
           cathedral: 'Cathedral',
           forest: 'Forest',
@@ -672,6 +681,9 @@ const es: FirstTimeCopy = {
         title: 'Hazlo bonito',
         selected: 'Elegida',
         names: {
+          signal: 'Signal',
+          orbit: 'Orbit',
+          terrain: 'Terrain',
           ascend: 'Ascend',
           cathedral: 'Cathedral',
           forest: 'Forest',
@@ -835,6 +847,9 @@ const ja: FirstTimeCopy = {
         title: '美しく彩る',
         selected: '選択中',
         names: {
+          signal: 'Signal',
+          orbit: 'Orbit',
+          terrain: 'Terrain',
           ascend: 'Ascend',
           cathedral: 'Cathedral',
           forest: 'Forest',
@@ -998,6 +1013,9 @@ const zh: FirstTimeCopy = {
         title: '让它更美',
         selected: '已选',
         names: {
+          signal: 'Signal',
+          orbit: 'Orbit',
+          terrain: 'Terrain',
           ascend: 'Ascend',
           cathedral: 'Cathedral',
           forest: 'Forest',
@@ -1161,6 +1179,9 @@ const zhHant: FirstTimeCopy = {
         title: '讓它更美',
         selected: '已選',
         names: {
+          signal: 'Signal',
+          orbit: 'Orbit',
+          terrain: 'Terrain',
           ascend: 'Ascend',
           cathedral: 'Cathedral',
           forest: 'Forest',
@@ -1324,6 +1345,9 @@ const ru: FirstTimeCopy = {
         title: 'Сделайте красиво',
         selected: 'Выбрано',
         names: {
+          signal: 'Signal',
+          orbit: 'Orbit',
+          terrain: 'Terrain',
           ascend: 'Ascend',
           cathedral: 'Cathedral',
           forest: 'Forest',
@@ -1487,6 +1511,9 @@ const ar: FirstTimeCopy = {
         title: 'اجعله جميلًا',
         selected: 'محدد',
         names: {
+          signal: 'Signal',
+          orbit: 'Orbit',
+          terrain: 'Terrain',
           ascend: 'Ascend',
           cathedral: 'Cathedral',
           forest: 'Forest',

@@ -68,6 +68,7 @@ it('renders the preview orb with Choose artwork, Upload photo, and conditional R
   const actions = container.querySelector<HTMLElement>('.agent-avatar-setting .agent-avatar-setting-actions')!
 
   expect(actions.querySelector('[data-slot="agent-orb"]')).not.toBeNull()
+  expect(screen.queryByRole('button', { name: /pet/i })).toBeNull()
   expect(screen.getByRole('button', { name: 'Choose artwork' })).toBeTruthy()
   expect(screen.getByRole('button', { name: 'Upload photo' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Remove photo' })).toBeNull()

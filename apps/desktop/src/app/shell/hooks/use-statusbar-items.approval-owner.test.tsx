@@ -128,14 +128,14 @@ describe("approval chip follows the selected chat's own gateway (#166589)", () =
   it("shows the Box agent's mode while a Box chat is selected, though This device is in front", async () => {
     act(() => $selectedStoredSessionId.set('local-chat'))
     render(<ApprovalChip />, { wrapper })
-    await waitFor(() => expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy())
 
     act(() => $selectedStoredSessionId.set('box-chat'))
     await waitFor(() => expect(screen.getByRole('button', { name: /^smart$/i })).toBeTruthy())
     expect(calls.filter(call => call.method === 'config.get').map(call => call.connectionId)).toContain('box')
 
     act(() => $selectedStoredSessionId.set('local-chat'))
-    await waitFor(() => expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy())
   })
 
   it("writes a pick to the selected chat's gateway and leaves the same-named agent elsewhere alone", async () => {
@@ -157,7 +157,7 @@ describe("approval chip follows the selected chat's own gateway (#166589)", () =
     expect(configured['local::default']).toBe('off')
 
     act(() => $selectedStoredSessionId.set('local-chat'))
-    await waitFor(() => expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy())
   })
 
   it("re-reads when the selected chat's gateway reconnects, and shows no mode while it is down", async () => {
@@ -177,7 +177,7 @@ describe("approval chip follows the selected chat's own gateway (#166589)", () =
     expect(screen.getByRole('button', { name: /^unknown$/i })).toBeTruthy()
 
     act(() => boxReads.pending.splice(0).forEach(land => land()))
-    await waitFor(() => expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy())
   })
 
   it("reads once the selected chat's gateway comes up after it was down when selected", async () => {
@@ -192,6 +192,6 @@ describe("approval chip follows the selected chat's own gateway (#166589)", () =
     act(() => boxSocket.emit('connecting'))
     act(() => boxSocket.emit('open'))
 
-    await waitFor(() => expect(screen.getByRole('button', { name: /^off$/i })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('button', { name: /^YOLO$/ })).toBeTruthy())
   })
 })

@@ -68,7 +68,7 @@ it('follows a highlight preview and restores the committed skin on clear', () =>
   expect(window.document.documentElement.hasAttribute('data-custom-skin')).toBe(false)
 })
 
-it('keeps the Portal artwork gallery visible but disabled on a non-Portal skin', async () => {
+it('allows artwork on both Eva palettes and disables it for other skins', async () => {
   const { MakeItYours } = await import('@/app/discovery/make-it-yours')
   $shellChoice.set(true)
 
@@ -93,11 +93,16 @@ it('keeps the Portal artwork gallery visible but disabled on a non-Portal skin',
   expect(gallery()!.disabled).toBe(false)
   expect(container.textContent).not.toContain(copy.artworkDisabledNote)
 
+  act(() => seen?.setTheme('platinum'))
+  expect(gallery()!.disabled).toBe(false)
+  expect(window.document.documentElement.hasAttribute('data-artwork-disabled')).toBe(false)
+
   for (const skin of ['noir', 'everforest']) {
     act(() => seen?.setTheme(skin))
 
     expect(gallery()).not.toBeNull()
     expect(gallery()!.disabled).toBe(true)
+    expect(window.document.documentElement.hasAttribute('data-artwork-disabled')).toBe(true)
     expect(gallery()!.getAttribute('data-disabled')).toBe('true')
     expect(container.textContent).toContain(copy.artworkDisabledNote)
     expect(radios().length).toBeGreaterThan(1)

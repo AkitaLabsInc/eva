@@ -915,6 +915,19 @@
   scroll-snap-align: start;
 }
 
+:root[data-shell='portal'] .discovery-artwork-name {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  inset-block-end: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--portal-radius-control);
+  background-color: var(--portal-surface-stage);
+  color: var(--portal-text-primary);
+  font-family: var(--portal-font-body);
+  font-size: var(--portal-type-meta-size);
+  font-weight: var(--portal-weight-medium);
+}
+
 :root[data-shell='portal'] .discovery-artwork[data-artwork='none'] {
   display: flex;
   align-items: flex-end;
