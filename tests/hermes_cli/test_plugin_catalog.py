@@ -203,6 +203,9 @@ def _serve_with(monkeypatch, handler):
     runs on top, whichever httpx entry point the fetch uses."""
     import httpx
 
+    monkeypatch.setattr(pc, "_LIVE_CATALOG_HOSTS", frozenset({
+        "hermes-assets.nousresearch.com", "hermes-agent.nousresearch.com", "nousresearch.github.io"}))
+
     def handle(self, request):
         resp = handler(request)
         if resp.is_stream_consumed:  # an in-memory body; the network hands back an unread stream
@@ -381,9 +384,10 @@ def test_the_docs_host_redirect_to_github_pages_is_followed(tmp_path, monkeypatc
 
 
 def test_the_cdn_mirror_is_read_first_and_the_docs_url_when_it_is_down(tmp_path, monkeypatch):
-    """Shipped URL order: hermes-assets first; a failing mirror falls back to the docs host's redirect."""
+    """When mirrors are explicitly provided, try the second on a failed first request."""
     import httpx
-    shipped = pc.LIVE_CATALOG_URLS
+    shipped = ("https://hermes-assets.nousresearch.com/api/plugin-catalog.json",
+               "https://hermes-agent.nousresearch.com/docs/api/plugin-catalog.json")
     cache = _fresh_cache(tmp_path, monkeypatch, {"entries": [], "removed": []})
     cache.unlink()
     monkeypatch.setattr(pc, "LIVE_CATALOG_URLS", shipped)

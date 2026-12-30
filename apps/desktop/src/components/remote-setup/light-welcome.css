@@ -1,5 +1,3 @@
-/* Light is shown before the shell has a connected stage. Use its own veil and the
-   Throne illustration from the onboarding design (812:3166), not a mock sidebar. */
 .light-setup [data-step='welcome'] {
   max-inline-size: var(--portal-column-landing, 40rem);
 }
@@ -31,14 +29,6 @@
   background-color: var(--portal-surface-canvas);
   background-blend-mode: normal, normal, var(--artwork-blend);
   color: var(--portal-text-primary);
-}
-
-:root.dark[data-shell='portal']:not([data-custom-skin]) .light-setup {
-  --light-setup-veil: color-mix(in srgb, var(--portal-surface-elevated) 88%, transparent);
-  background:
-    linear-gradient(var(--light-setup-veil)),
-    var(--artwork-panel-noise),
-    url('../../assets/artwork-throne.avif') center 41% / cover no-repeat var(--portal-surface-canvas);
 }
 
 :root[data-shell='portal'] .light-setup [data-variant][data-size] {

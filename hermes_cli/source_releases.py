@@ -14,7 +14,9 @@ import urllib.request
 from hermes_cli.update_channel import STABLE_TAG_RE, is_canary_tag
 
 logger = logging.getLogger(__name__)
-OFFICIAL_REPOSITORY = "NousResearch/hermes-agent"
+OFFICIAL_REPOSITORY = "sh4un-dot-com/hermes-agent"
+OFFICIAL_REPO_URL = f"https://github.com/{OFFICIAL_REPOSITORY}.git"
+ORIGIN_ERROR = f"Eva updates require origin to point to {OFFICIAL_REPO_URL}. Check git remote get-url origin."
 _GITHUB_ORIGIN = re.compile(
     r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)"
     r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", re.IGNORECASE,
@@ -25,20 +27,27 @@ _SHA = re.compile(r"[0-9a-f]{40}")
 _TAG_PROBE_ATTEMPTS = 3
 
 
-def source_repository(git_cmd=None, cwd=None) -> str:
-    """GitHub forks own their releases; other origins must mirror official tags."""
+def is_eva_origin(url: str | None) -> bool:
+    """Accept the HTTPS and SSH forms of Eva's repository, including a trailing .git."""
+    match = _GITHUB_ORIGIN.fullmatch(url or "")
+    return bool(match and match[1].lower() == OFFICIAL_REPOSITORY)
+
+
+def source_repository(git_cmd=None, cwd=None, *, repository: str | None = None) -> str:
+    """A checkout must resolve to Eva after Git applies any insteadOf rules."""
+    if repository is not None and repository.lower() != OFFICIAL_REPOSITORY:
+        raise ValueError(ORIGIN_ERROR)
     if git_cmd is not None:
         from hermes_cli.source_check import source_git_env
 
         result = subprocess.run(
-            [*git_cmd, "config", "--get", "remote.origin.url"], cwd=cwd,
+            [*git_cmd, "remote", "get-url", "origin"], cwd=cwd,
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
             stdin=subprocess.DEVNULL, env=source_git_env(),
             check=False,
         )
-        match = _GITHUB_ORIGIN.fullmatch(result.stdout.strip())
-        if result.returncode == 0 and match:
-            return match[1]
+        if result.returncode or not is_eva_origin(result.stdout.strip()):
+            raise ValueError(ORIGIN_ERROR)
     return OFFICIAL_REPOSITORY
 
 
@@ -152,7 +161,7 @@ def _resolve_source_target(channel: str, git_cmd=None, cwd=None, *, repository=N
     from hermes_cli.release_channels import validate_name
 
     validate_name(channel)
-    repository = repository or source_repository(git_cmd, cwd)
+    repository = source_repository(git_cmd, cwd, repository=repository)
     if channel == "stable":
         return _resolve_stable(repository, git_cmd, cwd)
     if channel == "main":
@@ -340,7 +349,7 @@ def _resolve_release(channel: str, git_cmd=None, cwd=None, *, repository=None,
     """``resolve_source_release`` that raises the failure instead of returning ``(None, None)``."""
     if channel not in ("stable", "canary"):
         raise ValueError(f"Not a release channel: {channel}")
-    repository = repository or source_repository(git_cmd, cwd)
+    repository = source_repository(git_cmd, cwd, repository=repository)
     base = f"https://api.github.com/repos/{repository}"
     tag, pinned_sha = (_release_pointer(channel)
                        if pointer and repository.lower() == OFFICIAL_REPOSITORY.lower() else (None, None))

@@ -88,8 +88,8 @@ async function stampExeIdentity(
     'version-string': {
       ProductName: 'Eva',
       FileDescription: 'Eva',
-      CompanyName: 'Nous Research',
-      LegalCopyright: 'Copyright (c) 2026 Nous Research'
+      CompanyName: 'Akita Labs Inc.',
+      LegalCopyright: 'Akita Labs Inc. and contributors'
     }
   }
 

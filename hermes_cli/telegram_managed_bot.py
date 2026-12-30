@@ -4,7 +4,6 @@ service (no BotFather copy-paste); the raw Telegram token is saved locally after
 from __future__ import annotations
 
 from pm import install_hint
-import os
 import re
 import sys
 import time
@@ -13,8 +12,8 @@ from typing import Optional
 
 import httpx
 
-# Nous-hosted pairing API; override for PoC/staging with TELEGRAM_ONBOARDING_URL.
-DEFAULT_API_URL = "https://setup.hermes-agent.nousresearch.com"
+from agent.secret_scope import get_secret_str
+
 TELEGRAM_ONBOARDING_URL_ENV = "TELEGRAM_ONBOARDING_URL"
 DEFAULT_BOT_NAME = "Eva"
 DEFAULT_POLL_TIMEOUT = 180
@@ -43,8 +42,8 @@ class TelegramBotSetupResult:
 
 
 def _api_url(api_url: str | None = None) -> str:
-    """Resolve the onboarding API URL, honoring the PoC env override."""
-    return (api_url or os.environ.get(TELEGRAM_ONBOARDING_URL_ENV) or DEFAULT_API_URL).rstrip("/")
+    """Only contact an onboarding server explicitly configured by this operator."""
+    return (api_url or get_secret_str(TELEGRAM_ONBOARDING_URL_ENV)).strip().rstrip("/")
 
 
 def is_valid_telegram_bot_token(token: object) -> bool:
@@ -89,8 +88,11 @@ def create_pairing(
     api_url: str | None = None, bot_name: str = DEFAULT_BOT_NAME, timeout: float = 10.0
 ) -> TelegramPairing | None:
     """POST a pairing; the returned poll token is only used as a bearer credential while polling."""
+    url = _api_url(api_url)
+    if not url:
+        return None
     try:
-        resp = httpx.post(f"{_api_url(api_url)}/v1/telegram/pairings", json={"bot_name": bot_name}, timeout=timeout)
+        resp = httpx.post(f"{url}/v1/telegram/pairings", json={"bot_name": bot_name}, timeout=timeout)
         if resp.status_code not in (200, 201):
             return None
         data = resp.json()
@@ -151,6 +153,8 @@ def auto_setup_telegram_bot_result(
     """Run the full automatic Telegram bot creation flow."""
     _ = manager_bot, profile_name  # accepted for callers; the service decides both
     resolved_api_url = _api_url(api_url)
+    if not resolved_api_url:
+        return None
     print(f"\n  Contacting Eva Telegram onboarding service: {resolved_api_url}")
     sys.stdout.flush()
     pairing = create_pairing(resolved_api_url)

@@ -4,7 +4,6 @@ and Telegram onboarding state.
 
 import functools
 import logging
-import os
 import subprocess
 import threading
 from dataclasses import dataclass
@@ -15,6 +14,7 @@ from hermes_cli.config_provider_env import core_declared_env_names
 from hermes_cli.config import (
     OPTIONAL_ENV_VARS, _manifest_env_info, _platform_plugin_manifests, write_platform_config_field)
 from hermes_cli.setup_hidden_env import is_setup_hidden_env as _is_setup_hidden_env
+from hermes_cli.telegram_managed_bot import _api_url as _telegram_api_url
 from hermes_cli.version_info import hermes_user_agent
 
 # Same logger the code used before extraction (record parity).
@@ -256,7 +256,6 @@ def _restart_gateway_after_whatsapp_onboarding(profile: Optional[str] = None) ->
     return _restart_gateway_after(profile, what="WhatsApp onboarding", label="WhatsApp onboarding")
 
 
-_TELEGRAM_ONBOARDING_DEFAULT_URL = "https://setup.hermes-agent.nousresearch.com"
 
 
 @dataclass
@@ -274,7 +273,10 @@ _telegram_onboarding_lock = threading.RLock()
 
 
 def _telegram_onboarding_base_url() -> str:
-    return os.getenv("TELEGRAM_ONBOARDING_URL", _TELEGRAM_ONBOARDING_DEFAULT_URL).strip().rstrip("/")
+    url = _telegram_api_url()
+    if not url:
+        raise HTTPException(status_code=503, detail="Use a Telegram bot token from BotFather to connect Eva.")
+    return url
 
 
 def _telegram_onboarding_error_message(error: str, fallback: str) -> str:

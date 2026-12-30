@@ -5,6 +5,9 @@ import { UpdateStatusCard, VersionBundleNotice, VersionHero } from '@/components
 import { hasVersionDetailRows, VersionDetails } from '@/components/version-details'
 import type { DesktopVersionInfo } from '@/global'
 import { useI18n } from '@/i18n'
+import { EVA_PORTRAIT_URL } from '@/lib/agent-portrait'
+import { EVA_REPO_URL, EVA_SITE_URL } from '@/lib/docs'
+import { ExternalLink } from '@/lib/external-link'
 import { RefreshCw } from '@/lib/icons'
 import { $cloudOwnsUpdates } from '@/store/cloud-updates'
 import { notifyError } from '@/store/notifications'
@@ -37,6 +40,30 @@ import { useSettingsPagesCopy } from './settings-pages-copy'
 import { UninstallSection } from './uninstall-section'
 import { UpdateChannelRow } from './update-channel-row'
 import { useSettingDeepLink } from './use-setting-deep-link'
+
+function PublisherCard() {
+  return (
+    <SettingsCard classicClassName="mb-6 rounded-xl border">
+      <div className="flex items-center gap-4 p-4">
+        <img alt="" className="size-14 shrink-0 rounded-xl" src={EVA_PORTRAIT_URL} />
+        <div className="min-w-0 text-sm">
+          <h3 className="font-semibold">Akita Labs Inc.</h3>
+          <address className="my-1 text-xs text-(--ui-text-secondary) not-italic">
+            4551 Zimmerman Ave., Niagara Falls, Ontario
+          </address>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            <ExternalLink href={EVA_SITE_URL} showExternalIcon>
+              www.akitalabs.ca
+            </ExternalLink>
+            <ExternalLink href={EVA_REPO_URL} showExternalIcon>
+              GitHub
+            </ExternalLink>
+          </div>
+        </div>
+      </div>
+    </SettingsCard>
+  )
+}
 
 interface AboutSettingsProps {
   subpage?: string
@@ -103,6 +130,7 @@ function AppUpdatesSettings({ includeUninstall }: AppUpdatesSettingsProps): Reac
     <SettingsContent>
       <VersionHero version={version} />
       <div className="mx-auto mt-4 w-full max-w-2xl">
+        <PublisherCard />
         {!cloudOwned.client && (
           <>
             <SectionHeading icon={RefreshCw} title={t.settings.about.updates} />
@@ -140,7 +168,13 @@ interface RedesignAboutProps {
  *  and its own Update (This device's is the app's, with What's new), plus Update all; then the
  *  update channel and background-prepare rows, build details under Advanced, then uninstall.
  *  Applying an update still runs in the updates overlay. */
-function RedesignAbout({ clientOwned, includeUninstall, remote, showBackend, version }: RedesignAboutProps): ReactElement {
+function RedesignAbout({
+  clientOwned,
+  includeUninstall,
+  remote,
+  showBackend,
+  version
+}: RedesignAboutProps): ReactElement {
   const { t } = useI18n()
   const pages = useSettingsPagesCopy()
   const clientStatus = useStore($updateStatus)
@@ -161,6 +195,7 @@ function RedesignAbout({ clientOwned, includeUninstall, remote, showBackend, ver
     <SettingsContent>
       <SettingsPageDescription>{pages.intro.about}</SettingsPageDescription>
       <SettingsOverview>
+        <PublisherCard />
         <VersionBundleNotice version={version} />
         <MachineVersionList
           checkWindowBackend={showBackend}

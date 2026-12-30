@@ -1,10 +1,8 @@
-/**
- * docs.ts — canonical docs-site links used by the renderer's recovery and
- * setup surfaces. Single authority so the "reinstall the app" affordance
- * (bundled installs with a damaged payload) and any future doc links point
- * at the same place.
- */
-export const DESKTOP_DOCS_URL = 'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/desktop.md'
-
-/** The docs home, for a general "Documentation" link. */
-export const DOCS_URL = 'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/index.mdx'
+/** Eva's public destinations. Release notes and source links follow the same repository as the installer. */
+export const EVA_REPOSITORY = 'sh4un-dot-com/hermes-agent'
+export const EVA_REPO_URL = `https://github.com/${EVA_REPOSITORY}`
+export const EVA_RELEASES_URL = `${EVA_REPO_URL}/releases`
+export const EVA_SITE_URL = 'https://www.akitalabs.ca'
+export const DOCS_BASE = `${EVA_REPO_URL}/blob/main/apps/docs/content/en`
+export const DESKTOP_DOCS_URL = `${DOCS_BASE}/user-guide/desktop.md`
+export const DOCS_URL = `${DOCS_BASE}/index.mdx`

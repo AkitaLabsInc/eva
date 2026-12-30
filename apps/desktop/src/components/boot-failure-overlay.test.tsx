@@ -95,7 +95,9 @@ describe('BootFailureOverlay', () => {
   it.each([true, false])('Light recovery never suggests a local fallback (envOverride=%s)', async envOverride => {
     const restore = stubDesktop({ ...remoteToken, envOverride }, { remoteOnlyBackend: true })
     try {
-      await act(async () => { render(<BootFailureOverlay />) })
+      await act(async () => {
+        render(<BootFailureOverlay />)
+      })
       expect(screen.getByRole('button', { name: en.boot.failure.retry })).toBeTruthy()
       expect(screen.queryByText(/local gateway|repair install|local machine/i)).toBeNull()
       expect(Boolean(screen.queryByRole('button', { name: en.install.connectExistingTitle }))).toBe(!envOverride)
@@ -486,11 +488,8 @@ describe('BootFailureOverlay', () => {
       render(<BootFailureOverlay />)
       // Cloud-specific title + actionable recovery instead of the generic
       // remote-failure copy.
-      expect(await screen.findByText(/Nous Cloud agent is down/i)).toBeTruthy()
-      // Portal and Discord are dedicated action buttons (localized labels
-      // can't drift the URLs, which live in code).
-      expect(screen.getByRole('button', { name: /check portal status/i })).toBeTruthy()
-      expect(screen.getByRole('button', { name: /get help on discord/i })).toBeTruthy()
+      expect(await screen.findByText(en.boot.failure.cloudDownTitle)).toBeTruthy()
+      expect(screen.queryByRole('button', { name: /check portal status|get help on discord/i })).toBeNull()
       // Cloud-down is a remote failure: local-only Repair is dropped; the
       // actionable paths are Gateway settings + Use local gateway.
       expect(screen.queryByRole('button', { name: /repair/i })).toBeNull()
@@ -537,7 +536,9 @@ describe('BootFailureOverlay', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /reinstall the app/i }))
       await waitFor(() =>
-        expect(openExternal).toHaveBeenCalledWith('https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/desktop.md')
+        expect(openExternal).toHaveBeenCalledWith(
+          'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/desktop.md'
+        )
       )
     } finally {
       restore()
@@ -678,7 +679,7 @@ describe('BootFailureOverlay', () => {
 
     try {
       render(<BootFailureOverlay />)
-      expect(await screen.findByRole('heading', { name: /Nous Cloud agent is down/i })).toBeTruthy()
+      expect(await screen.findByRole('heading', { name: en.boot.failure.cloudDownTitle })).toBeTruthy()
       expect(screen.getByRole('button', { name: /retry/i })).toBeTruthy()
       expect(screen.queryByRole('button', { name: /gateway settings/i })).toBeNull()
       expect(screen.queryByRole('button', { name: /use local gateway/i })).toBeNull()

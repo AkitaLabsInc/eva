@@ -1,16 +1,12 @@
-"""Plugin catalog — curated, Nous-approved Eva plugins shipped with the repo.
+"""Plugin catalog — curated Eva plugins shipped with the repo.
 
 One YAML file per entry under the in-tree ``plugin-catalog/`` directory, pinned to an exact
 40-character commit SHA. Presence in the directory IS the human-merged approval gate; SHA bumps are
 new, re-reviewed PRs; ``removed.yaml`` is the kill list (installs of a removed name/repo are refused
 with the recorded reason). Full policy: ``plugin-catalog/README.md``.
 
-Live refresh: the docs build publishes the same data as ONE JSON document
-(``apps/docs/scripts/extract-plugins.py`` → ``/docs/api/plugin-catalog.json``, like the skills index), so
-an installed Eva sees new entries and removals without updating. The doc is built from the same merged
-directory on ``main``, so it is trusted only as served over HTTPS by the docs host or its GitHub Pages
-origin (redirects elsewhere are refused). A fetch failure reuses the last valid
-cached copy regardless of age, then falls back to the in-tree copy when no valid cache exists.
+Eva reads the snapshot included in its own release. Remote refresh and reuse of
+legacy feeds are disabled, including the previous publisher's cached pins.
 """
 
 from __future__ import annotations
@@ -56,11 +52,8 @@ _DOWNLOAD_DEADLINE_SECONDS = 60.0
 # client that refuses it silently installs its own in-tree pins and misses newer removals. 16 MiB leaves
 # room for roughly 9,000 entries while still bounding a hostile or broken response.
 _MAX_LIVE_BYTES = 16 * 1024 * 1024
-# The docs host 301s the document to GitHub Pages. A redirect anywhere else (or to plain http) is
-# refused: the document names the repo + sha every catalog install clones, so its integrity rests on
-# HTTPS to hosts Nous publishes to, and an open redirect must not extend that trust to a third host.
-_LIVE_CATALOG_HOSTS = frozenset({
-    "hermes-assets.nousresearch.com", "hermes-agent.nousresearch.com", "nousresearch.github.io"})
+# Eva ships its reviewed pins with the checkout. No remote hosts are trusted.
+_LIVE_CATALOG_HOSTS: frozenset[str] = frozenset()
 _MAX_LIVE_REDIRECTS = 5
 
 _SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -240,6 +233,8 @@ def entry_from_mapping(data: Any, label: str) -> Optional[PluginCatalogEntry]:
         return None
     name = str(data.get("name") or "")
     repo = str(data.get("repo") or "")
+    if retired_plugin_source(repo):
+        return None
     sha = str(data.get("sha") or "").strip().lower()
     tier = str(data.get("tier") or "community")
     category = str(data.get("category") or "desktop")
@@ -261,11 +256,11 @@ def entry_from_mapping(data: Any, label: str) -> Optional[PluginCatalogEntry]:
         logger.warning("Plugin catalog: %s: ignoring version %r (max 32 chars of [A-Za-z0-9._+-])", label, version)
         version = ""
     image = str(data.get("image") or "").strip()
-    if image and not is_allowed_image_url(image):
+    if image and (not is_allowed_image_url(image) or retired_plugin_source(image)):
         logger.warning("Plugin catalog: %s: ignoring image %r (must be https on a GitHub host)", label, image)
         image = ""
     docs_url = str(data.get("docs_url") or "").strip()
-    if docs_url and not is_https_url(docs_url):
+    if docs_url and (not is_https_url(docs_url) or retired_plugin_source(docs_url)):
         logger.warning("Plugin catalog: %s: ignoring docs_url %r (must be an https URL)", label, docs_url)
         docs_url = ""
     default = _default_here(data.get("default"))
@@ -273,7 +268,7 @@ def entry_from_mapping(data: Any, label: str) -> Optional[PluginCatalogEntry]:
         logger.warning("Plugin catalog: %s: ignoring default: true (tier %s; only %s entries ship by default)",
                        label, tier, "/".join(sorted(DEFAULT_TIERS)))
         default = False
-    screenshots = [s for s in _str_list(data.get("screenshots")) if is_allowed_image_url(s)]
+    screenshots = [s for s in _str_list(data.get("screenshots")) if is_allowed_image_url(s) and not retired_plugin_source(s)]
     if len(screenshots) != len(_str_list(data.get("screenshots"))):
         logger.warning("Plugin catalog: %s: ignoring screenshots off GitHub hosts", label)
     return PluginCatalogEntry(
@@ -405,6 +400,16 @@ def _normalize_repo(url: str) -> str:
     host = host.lower().removeprefix("www.")
     path = path.strip("/").removesuffix(".git").rstrip("/").lower()
     return f"{host}/{path}" if host else path
+
+
+def retired_plugin_source(url: str) -> bool:
+    """Match old publisher URLs in both the shipped catalog and existing installation records."""
+    host, _, path = _normalize_repo(url).partition("/")
+    if host in {"github.com", "raw.githubusercontent.com", "api.github.com", "codeload.github.com"}:
+        return path.removeprefix("repos/").split("/", 1)[0] == "nousresearch"
+    return host == "nousresearch" or host.endswith((".nousresearch.com", ".hermesagent.com")) or host in {
+        "nousresearch.com", "hermesagent.com", "nousresearch.github.io"
+    }
 
 
 def find_removed(name_or_repo: str, catalog_dir: Optional[Path] = None) -> Optional[RemovedEntry]:
@@ -745,6 +750,8 @@ def load_catalog_cached(max_age: float = LIVE_CATALOG_TTL_SECONDS) -> Optional[l
     """Merged catalog entries from the on-disk live cache when younger than *max_age* (default
     :data:`LIVE_CATALOG_TTL_SECONDS`), with ZERO network I/O. Returns ``None`` when the cache is missing,
     older, or unreadable."""
+    if not LIVE_CATALOG_URLS:
+        return None
     cache = _live_cache_path()
     try:
         if time.time() - cache.stat().st_mtime >= max_age:

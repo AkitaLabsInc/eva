@@ -5,7 +5,7 @@ import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { frontendArgs, isMain, productOutput, withProduct, workspaceTool } from './frontend-common.mjs'
-import { buildInputs, outputIntact, recordProduct, sourceHash } from './freshness.mjs'
+import { catalogInputs, buildInputs, outputIntact, recordProduct, sourceHash } from './freshness.mjs'
 
 // Vite's build manifest (apps/desktop/vite.config.ts names it too): the files a generation emitted.
 const manifestName = 'renderer-manifest.json'
@@ -71,7 +71,7 @@ export async function buildWebapp({ source, workspace, out }) {
   ;({ source, out } = productOutput(source, out, [
     // The output lives inside the Desktop workspace: protect its siblings, not the directory.
     ...readdirSync(join(resolve(source), app)).filter(name => !['dist', 'dist-webapp', 'build'].includes(name)).map(name => `${app}/${name}`),
-    'apps/shared', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'scripts/build', 'node_modules',
+    ...catalogInputs, 'apps/shared', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'scripts/build', 'node_modules',
     // Compiling in place (a desktop bundle build's checkout) leaves no separate workspace to protect.
     ...[relative(resolve(source), workspace)].filter(Boolean),
   ]))

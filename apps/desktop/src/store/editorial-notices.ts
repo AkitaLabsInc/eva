@@ -13,6 +13,7 @@
 
 import { atom, computed, type ReadableAtom } from 'nanostores'
 
+import { EVA_REPO_URL, EVA_SITE_URL } from '@/lib/docs'
 import type { PixelIconName } from '@/lib/pixel-icon-registry'
 
 import { $trayCleared, $traySeen, trayToken } from './notification-tray'
@@ -79,25 +80,7 @@ export function editorialNoticeGlyph(category: string): PixelIconName {
   return GLYPHS[category] ?? UNKNOWN_EDITORIAL_GLYPH
 }
 
-/** The hosts an editorial link may leave for. Company domains accept their subdomains; the social
- *  and code hosts must match exactly, so `github.com.evil.example` is refused. */
-const EDITORIAL_HOSTS: ReadonlySet<string> = new Set([
-  'discord.com',
-  'discord.gg',
-  'github.com',
-  'hermesagent.com',
-  'nousresearch.com',
-  'twitter.com',
-  'x.com'
-])
-
-const EDITORIAL_SUBDOMAINS: ReadonlySet<string> = new Set(['hermesagent.com', 'nousresearch.com'])
-
-/**
- * A safe destination for a CMS-authored card, or null to drop the link. Unlike
- * `sanitizePortalNoticeUrl` (which stays strictly `https://portal.nousresearch.com` for the
- * free-tier notices), editorial cards may point at Hermes' own properties and its communities.
- */
+/** Editorial links may point to Akita Labs and Eva's source and releases. */
 export function sanitizeEditorialNoticeUrl(raw: string | null | undefined): string | null {
   if (!raw) {
     return null
@@ -115,10 +98,10 @@ export function sanitizeEditorialNoticeUrl(raw: string | null | undefined): stri
     return null
   }
 
-  const host = url.hostname.toLowerCase().replace(/^www\./, '')
-  const allowedSubdomain = [...EDITORIAL_SUBDOMAINS].some(domain => host.endsWith(`.${domain}`))
+  const website = url.origin === EVA_SITE_URL || url.origin === 'https://akitalabs.ca'
+  const source = url.href === EVA_REPO_URL || url.href.startsWith(`${EVA_REPO_URL}/`)
 
-  if (!EDITORIAL_HOSTS.has(host) && !allowedSubdomain) {
+  if (!website && !source) {
     return null
   }
 

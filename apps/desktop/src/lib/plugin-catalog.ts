@@ -1,37 +1,20 @@
-/**
- * The curated Hermes plugin catalog as the Desktop sees it.
- *
- * `PLUGIN_CATALOG_URL` (`/docs/api/plugins.json`, generated from the repo's
- * `plugin-catalog/` directory at site build) is the catalog the Capabilities →
- * Plugins card catalog browses. A `hermes://plugin/install?catalog=<name>`
- * deep link resolves against the SAME document so a link and an in-app pick
- * always agree on the repo, subdir and reviewed pin for a name.
- *
- * The lookup asks the backend (`plugins.catalog.lookup`), which reads the live
- * catalog with its cache, kill list and in-tree fallback: the same catalog the
- * install resolves its pin from. A renderer fetch of the JSON also depends on
- * the docs host's cross-origin redirect carrying a CORS header, which it did
- * not until 2026-10-13 (hermes-agent 136483). Only a backend that predates the
- * method falls back to the direct fetch.
- *
- * Everything here only classifies — nothing installs. Callers open the Install
- * Plugin dialog, which still requires the user's explicit confirmation.
- */
-
+/** Catalog lookups use the gateway's reviewed pin. Older gateways can fall back
+ *  to the snapshot shipped with the renderer, including when offline. */
 import { type ConnectionState, PLUGIN_CATALOG_NAME_RE } from '@hermes/shared'
 import type { ReadableAtom } from 'nanostores'
 
+import { DOCS_BASE, EVA_REPO_URL } from '@/lib/docs'
 import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { BACKEND_BOOT_WAIT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 import { requestGatewayForActiveRoute } from '@/store/active-route-request'
 import { activeGatewayProfileKey } from '@/store/gateway'
 import { $gatewayState } from '@/store/session'
 
-export const CATALOG_ORIGIN = 'https://hermes-agent.nousresearch.com'
-export const PLUGIN_CATALOG_URL = `${CATALOG_ORIGIN}/docs/api/plugins.json`
-export const PLUGIN_CATALOG_DOCS_URL = `${CATALOG_ORIGIN}/docs/user-guide/features/plugin-catalog`
-export const SKILLS_DOCS_URL = `${CATALOG_ORIGIN}/docs/user-guide/features/skills`
-export const SUBMIT_MOD_URL = 'https://github.com/NousResearch/hermes-agent/compare'
+export const CATALOG_BASE = `${import.meta.env.BASE_URL}catalog`
+export const PLUGIN_CATALOG_URL = `${CATALOG_BASE}/plugins.json`
+export const PLUGIN_CATALOG_DOCS_URL = `${EVA_REPO_URL}/tree/main/plugin-catalog`
+export const SKILLS_DOCS_URL = `${DOCS_BASE}/user-guide/features/skills.md`
+export const SUBMIT_MOD_URL = `${EVA_REPO_URL}/compare`
 
 const FETCH_TIMEOUT_MS = 15_000
 const LOOKUP_TIMEOUT_MS = 20_000
@@ -53,7 +36,8 @@ export interface PluginCatalogEntry {
 export type PluginCatalogLookupError = 'invalid_name' | 'unavailable' | 'unknown'
 
 export type PluginCatalogLookup =
-  { ok: false; error: PluginCatalogLookupError } | { ok: true; entry: PluginCatalogEntry }
+  | { ok: false; error: PluginCatalogLookupError }
+  | { ok: true; entry: PluginCatalogEntry }
 
 /** Mirrors `plugin_catalog_presence._first_sentence`, so the dialog and the setup card agree. */
 function firstSentence(text: string): string | undefined {

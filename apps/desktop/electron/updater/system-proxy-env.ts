@@ -39,7 +39,6 @@ export const UPDATE_HOSTS = [
   'codeload.github.com',
   'objects.githubusercontent.com',
   'release-assets.githubusercontent.com',
-  'hermes-assets.nousresearch.com',
   'registry.npmjs.org',
   'pypi.org',
   'files.pythonhosted.org',
@@ -118,7 +117,10 @@ function noProxyEnv(
   isWindows: boolean
 ): { env: NodeJS.ProcessEnv; added: string[] } {
   const userValues = valuesAnyCase(userEnv, 'no_proxy')
-  const entries = userValues.join(',').split(',').map((entry: string): string => entry.trim())
+  const entries = userValues
+    .join(',')
+    .split(',')
+    .map((entry: string): string => entry.trim())
   const value = [...new Set([...entries.filter(Boolean), ...LOCAL_BYPASS, ...direct])].join(',')
   const env: NodeJS.ProcessEnv = {}
   const added: string[] = []

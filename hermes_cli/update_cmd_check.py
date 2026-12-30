@@ -147,26 +147,8 @@ def tracking_refspec(remote: str, branch: str) -> str:
     return f"+refs/heads/{branch}:refs/remotes/{remote}/{branch}"
 
 
-def _fetch(git_cmd: list[str], root: Path, depth_args: list[str], remote: str, branch: str):
-    print(f"→ Fetching from {remote}...")
-    return _git(
-        git_cmd, root, ["fetch", *depth_args, remote, tracking_refspec(remote, branch)],
-        **_uc()._no_prompt_git_kwargs())
-
-
 def fetch_compare_branch(git_cmd: list[str], root: Path, branch: str, depth_args: list[str]):
-    """Fetch only ``branch`` and return ``(fetch_result, compare_ref)``.
-
-    A bare ``git fetch <remote>`` pulls every ref, and this repo has thousands of auto-generated
-    branches. ``main`` prefers upstream as the canonical reference; other branches go straight
-    to origin, because a fork's branch usually has no upstream counterpart.
-    """
-    if branch == "main":
-        # A local probe (~6 ms) spares non-fork installs a failed network fetch (~0.3-1 s).
-        if _git(git_cmd, root, ["remote", "get-url", "upstream"]).returncode == 0:
-            fetch_result = _fetch(git_cmd, root, depth_args, "upstream", branch)
-            if fetch_result.returncode == 0:
-                return fetch_result, f"upstream/{branch}"
+    """Fetch only the requested branch from the verified origin, even on a developer checkout."""
     from hermes_cli.gitlock import fetch_with_partial_clone_recovery
     # Marking the unmarked packs clears the git 2.53+ partial-clone pack-objects crash (#124272).
     print("→ Fetching from origin...")

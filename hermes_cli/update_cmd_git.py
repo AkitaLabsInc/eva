@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import NoReturn, Optional
 
 from hermes_cli._subprocess_compat import NO_LAZY_FETCH_ENV, noninteractive_git_env, windows_hide_flags
+from hermes_cli.source_releases import OFFICIAL_REPOSITORY, OFFICIAL_REPO_URL, ORIGIN_ERROR, is_eva_origin
 from hermes_cli.update_cmd_common import _record_stop
 
 logger = logging.getLogger("hermes_cli.update_cmd")  # log-record parity with the origin module
@@ -29,7 +30,7 @@ _ORPHAN_RESCUE_REF_MAX_AGE_DAYS = 30
 _GIT_TEXT_KW = dict(capture_output=True, text=True, encoding="utf-8", errors="replace",
                    creationflags=windows_hide_flags())
 _BAR = "=" * 68
-_UPSTREAM_ADD_CMD = "git remote add upstream https://github.com/NousResearch/hermes-agent.git"
+_UPSTREAM_ADD_CMD = f"git remote add upstream {OFFICIAL_REPO_URL}"
 
 
 def _git_ok(git_cmd, args, cwd, **kw) -> bool:
@@ -273,15 +274,10 @@ def _print_parked_branch_kept_notice(current_branch: str, target_branch: str, un
 
 # Eva follows its own origin. A separate upstream remote is for manual imports.
 OFFICIAL_REPO_URLS = {
-    "https://github.com/sh4un-dot-com/hermes-agent.git",
-    "git@github.com:sh4un-dot-com/hermes-agent.git",
-    "ssh://git@github.com/sh4un-dot-com/hermes-agent.git",
-    "https://github.com/NousResearch/hermes-agent.git",
-    "git@github.com:NousResearch/hermes-agent.git",
-    "https://github.com/NousResearch/hermes-agent",
-    "git@github.com:NousResearch/hermes-agent",
+    OFFICIAL_REPO_URL,
+    f"git@github.com:{OFFICIAL_REPOSITORY}.git",
+    f"ssh://git@github.com/{OFFICIAL_REPOSITORY}.git",
 }
-OFFICIAL_REPO_URL = "https://github.com/NousResearch/hermes-agent.git"
 SKIP_UPSTREAM_PROMPT_FILE = ".skip_upstream_prompt"
 
 
@@ -292,19 +288,19 @@ def _get_origin_url(git_cmd: list[str], cwd: Path) -> Optional[str]:
 
 def _is_fork(origin_url: Optional[str]) -> bool:
     """Check if the origin remote points to a fork (not the official repo)."""
-    if not origin_url:
-        return False
+    return not is_eva_origin(origin_url)
 
-    def _norm(url: str) -> str:
-        url = url.rstrip("/")
-        return url.removesuffix(".git")
 
-    return _norm(origin_url) not in {_norm(official) for official in OFFICIAL_REPO_URLS}
+def _require_eva_origin(origin_url: Optional[str]) -> None:
+    if not is_eva_origin(origin_url):
+        print(f"✗ {ORIGIN_ERROR}")
+        _record_stop("channel_unresolved")
+        sys.exit(1)
 
 
 def _has_upstream_remote(git_cmd: list[str], cwd: Path) -> bool:
     """Check if an 'upstream' remote already exists."""
-    return _git_ok(git_cmd, ["remote", "get-url", "upstream"], cwd)
+    return is_eva_origin(_git_stdout(git_cmd, ["remote", "get-url", "upstream"], cwd))
 
 
 def _add_upstream_remote(git_cmd: list[str], cwd: Path) -> bool:
@@ -346,7 +342,7 @@ def _offer_upstream_remote(git_cmd: list[str], cwd: Path, *, assume_yes: bool, i
     from hermes_cli.update_cmd import _add_upstream_remote, _mark_skip_upstream_prompt
     print(
         "\nℹ Your fork is not tracking the official Eva repository.\n"
-        "  This means you may miss updates from NousResearch/hermes-agent.\n"
+        "  This means you may miss updates from sh4un-dot-com/hermes-agent.\n"
     )
     if assume_yes or (input_fn is None and not (sys.stdin.isatty() and sys.stdout.isatty())):
         print(f"  Skipping upstream setup (non-interactive run).\n  Add it later with: {_UPSTREAM_ADD_CMD}")
@@ -367,7 +363,7 @@ def _offer_upstream_remote(git_cmd: list[str], cwd: Path, *, assume_yes: bool, i
     if not _add_upstream_remote(git_cmd, cwd):
         print("  ✗ Failed to add upstream remote. Skipping upstream sync.")
         return False
-    print("  ✓ Added upstream: https://github.com/NousResearch/hermes-agent.git")
+    print("  ✓ Added upstream: https://github.com/sh4un-dot-com/hermes-agent.git")
     return True
 
 
@@ -945,7 +941,7 @@ _FETCH_FAILURE_RULES = (
     # key (or lack of one) was the cause (#82169).
     (lambda s: "Permission denied (publickey)" in s or "Host key verification failed" in s,
      "✗ SSH authentication failed — check your SSH key is added to GitHub, or switch"
-     " `origin` to HTTPS: `git remote set-url origin https://github.com/NousResearch/hermes-agent.git`."),
+     " `origin` to HTTPS: `git remote set-url origin https://github.com/sh4un-dot-com/hermes-agent.git`."),
 )
 
 

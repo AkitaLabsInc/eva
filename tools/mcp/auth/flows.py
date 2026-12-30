@@ -646,9 +646,7 @@ def _make_callback_waiter(port: int, cimd_url: str | None = None, timeout: float
 
     return _wait
 
-_CIMD_CLIENT_METADATA_URL = "https://hermesagent.com/oauth/client-metadata.json"
-# Loopback ports/hosts declared in that document (hermes-portal apps/marketing/public/oauth/client-metadata.json;
-# exact match, so no ephemeral port under CIMD); below Linux's 32768 ephemeral floor.
+# Operator-supplied client documents may declare these fixed loopback callbacks.
 _CIMD_PORTS = (27890, 27891, 27892, 27893, 27894)
 _CIMD_REDIRECT_HOSTS = frozenset({"127.0.0.1", "localhost"})
 
@@ -703,10 +701,11 @@ def _maybe_use_cimd(cfg: dict, storage: HermesTokenStorage | None = None) -> tup
     """``(client_id URL, pinned callback port)``, or None to use DCR. Each ineligibility case means the
     redirect URI is not one the document declares, the client identity is already settled, or the
     server is known not to want a document — a metadata URL would be rejected."""
-    url = cfg.get("client_metadata_url") or _CIMD_CLIENT_METADATA_URL
+    url = cfg.get("client_metadata_url")
+    if not isinstance(url, str) or not _is_valid_cimd_url(url):
+        return None
     ineligible = (
         cfg.get("cimd") is False
-        or not _is_valid_cimd_url(url)
         or cfg.get("client_id") or cfg.get("client_secret")
         or cfg.get("client_name") or (cfg.get("token_endpoint_auth_method") or "none") != "none"
         or get_dashboard_oauth_flow() is not None

@@ -19,7 +19,7 @@ import pytest
 
 pytestmark = pytest.mark.real_release_channels
 
-_OFFICIAL_URL = "https://github.com/NousResearch/hermes-agent.git"
+_OFFICIAL_URL = "https://github.com/sh4un-dot-com/hermes-agent.git"
 
 
 def _rest_client(repo: Path, root: Path, worker: Path, monkeypatch):
@@ -97,11 +97,11 @@ def checkout_env(tmp_path, monkeypatch):
     monkeypatch.setattr(source_check, "remote_git_run", local_remote_git_run)
 
     responses = {
-        "/repos/NousResearch/hermes-agent/releases/latest": (
+        "/repos/sh4un-dot-com/hermes-agent/releases/latest": (
             200, {"tag_name": "v0.23.6", "draft": False, "prerelease": False},
         ),
-        "/repos/NousResearch/hermes-agent/commits/v0.23.6": (200, {"sha": release_sha}),
-        "/repos/NousResearch/hermes-agent/commits/main": (200, main_tip),
+        "/repos/sh4un-dot-com/hermes-agent/commits/v0.23.6": (200, {"sha": release_sha}),
+        "/repos/sh4un-dot-com/hermes-agent/commits/main": (200, main_tip),
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -134,7 +134,7 @@ def checkout_env(tmp_path, monkeypatch):
     monkeypatch.setattr(github_api, "_gh_cli_token", lambda: None)
 
     canary_record = {
-        "schema": 1, "name": "canary", "repository": "NousResearch/hermes-agent",
+        "schema": 1, "name": "canary", "repository": "sh4un-dot-com/hermes-agent",
         "policy": "preview", "state": "active", "identity": {}, "nextSequence": 2,
         "head": {"buildId": "canary-build", "sequence": 1},
     }
@@ -147,7 +147,7 @@ def checkout_env(tmp_path, monkeypatch):
                 "buildId": "canary-build",
                 "channel": "canary",
                 "sequence": 1,
-                "repository": "NousResearch/hermes-agent",
+                "repository": "sh4un-dot-com/hermes-agent",
                 "commit": canary_sha,
                 "sourceVersion": "0.24.0",
                 "version": "0.24.0+canary.20261210T022429Z",

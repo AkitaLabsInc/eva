@@ -514,7 +514,7 @@ check_platform() {
     # install the phone cannot run (no Android wheels in the lock). The
     # signed APT package is the only supported shape there.
     if [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux/files/usr*) true ;; *) false ;; esac; then
-        fail "Termux is installed from its APT repository, not install.sh: pkg install hermes-agent (setup: https://hermes-agent.nousresearch.com/docs/getting-started/termux)" unsupported_platform
+        fail "Termux is installed from its APT repository, not install.sh: pkg install hermes-agent (setup: https://github.com/sh4un-dot-com/hermes-agent/tree/main/scripts/termux)" unsupported_platform
     fi
     case "$(uname -s 2>/dev/null)" in
         Linux*) : ;;
@@ -734,11 +734,10 @@ chosen_channel() {
         }' "$config" | grep -E '^[a-z0-9]+(-[a-z0-9]+)*$' || :
 }
 
-# Only the legacy upstream defaults to stable. Eva and other forks follow main
-# unless a channel was chosen, matching hermes_cli.update_channel.default_channel.
+# Check Git’s effective URL as well as the input, including any insteadOf rewrite.
 is_official_repo() {
-    printf '%s' "$1" | tr '[:upper:]' '[:lower:]' \
-        | grep -Eq '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)nousresearch/hermes-agent(\.git)?/?$'
+    [[ "$1" != *$'\n'* ]] && printf '%s' "$1" | tr '[:upper:]' '[:lower:]' \
+        | grep -Eq '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)sh4un-dot-com/hermes-agent(\.git)?/?$'
 }
 
 # The latest published stable release (vX.Y.Z), the release `eva update` resolves for the
@@ -775,11 +774,7 @@ valid_stable_tag() {
 # repository's main line. $1 is the origin URL.
 stable_target() {
     [ -z "$INSTALL_COMMIT" ] || return 0
-    case "$CHANNEL" in
-        main) return 0 ;;
-        stable) ;;
-        *) [ "$BRANCH" = main ] && is_official_repo "$1" || return 0 ;;
-    esac
+    [ "$CHANNEL" = stable ] || return 0
     local release
     release="$(latest_stable_release "$1")"
     printf '%s' "${release:--}"
@@ -826,6 +821,9 @@ stage_repository() {
         progress=--progress
     fi
     drop_git_location_env
+    if ! is_official_repo "$REPO_URL" || ! is_official_repo "$(git ls-remote --get-url "$REPO_URL")"; then
+        fail "Eva installs require github.com/sh4un-dot-com/hermes-agent" git_fetch_failed
+    fi
     # An interrupted clone from an older installer can leave a .git with no
     # initial commit, where stash/checkout abort ("You do not have the
     # initial commit yet", #40998); a killed update or a sync tool can leave
@@ -855,11 +853,9 @@ stage_repository() {
         if [ -n "${HERMES_REPO_URL:-}" ]; then
             git -C "$INSTALL_DIR" remote set-url origin "$REPO_URL" || fail "cannot update origin URL" git_fetch_failed
         fi
-        # No recorded choice: an official checkout tracks stable, as `eva update` does.
+        origin="$(git -C "$INSTALL_DIR" remote get-url origin 2>/dev/null)" || origin=""
+        is_official_repo "$origin" || fail "Eva updates require origin to point to github.com/sh4un-dot-com/hermes-agent" git_fetch_failed
         if [ -z "$channel" ]; then
-            # The configured URL, as hermes_cli.update_channel reads it (`remote get-url`
-            # applies insteadOf rewrites).
-            origin="$(git -C "$INSTALL_DIR" config --get remote.origin.url 2>/dev/null)" || origin=""
             release="$(stable_target "$origin")"
         fi
         [ "$channel" != main ] || channel=""

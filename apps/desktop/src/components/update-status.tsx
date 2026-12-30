@@ -7,6 +7,7 @@ import { Codicon } from '@/components/ui/codicon'
 import { LogView } from '@/components/ui/log-view'
 import type { DesktopUpdateStatus, DesktopVersionInfo } from '@/global'
 import { type Translations, useI18n } from '@/i18n'
+import { EVA_RELEASES_URL, EVA_REPO_URL } from '@/lib/docs'
 import { AlertTriangle, CheckCircle2, ExternalLink, Loader2, RefreshCw } from '@/lib/icons'
 import { rollbackRelease } from '@/lib/update-copy'
 import { cn } from '@/lib/utils'
@@ -26,8 +27,7 @@ import {
   type UpdateTarget
 } from '@/store/updates'
 
-const RELEASE_NOTES_URL = 'https://github.com/NousResearch/hermes-agent/releases'
-const INSTALLER_URL = 'https://hermes-agent.nousresearch.com/'
+const INSTALLER_URL = `${EVA_REPO_URL}#quick-install`
 
 export type UpdateStatusTone = 'idle' | 'available' | 'error' | 'unsupported'
 
@@ -160,7 +160,15 @@ function ordinaryUpdateStatus({
   }
 
   if (applying) {
-    return { applying, line: u.installing, prestaging: false, readyToRestart: false, supported, tone: 'available', updateAvailable }
+    return {
+      applying,
+      line: u.installing,
+      prestaging: false,
+      readyToRestart: false,
+      supported,
+      tone: 'available',
+      updateAvailable
+    }
   }
 
   if (updateAvailable) {
@@ -541,10 +549,10 @@ function UpdateStatusCardBody({
           {showReleaseNotes && (
             <Button asChild className="ml-auto" size="sm" variant="text">
               <a
-                href={RELEASE_NOTES_URL}
+                href={EVA_RELEASES_URL}
                 onClick={event => {
                   event.preventDefault()
-                  void window.hermesDesktop?.openExternal?.(RELEASE_NOTES_URL)
+                  void window.hermesDesktop?.openExternal?.(EVA_RELEASES_URL)
                 }}
                 rel="noreferrer"
                 target="_blank"

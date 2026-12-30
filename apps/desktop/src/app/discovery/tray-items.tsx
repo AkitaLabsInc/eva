@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react'
 import { computed } from 'nanostores'
-import { type ComponentType, createContext, use, useEffect, useId } from 'react'
+import { type ComponentType, createContext, use, useId } from 'react'
 import { useNavigate } from 'react-router'
 
 import { FreeTierNoticePill } from '@/components/free-tier/notice-pill'
@@ -22,7 +22,6 @@ import {
   sanitizeEditorialNoticeUrl
 } from '@/store/editorial-notices'
 import { $firstTimeSplashReopenable, reopenFirstTimeSplash } from '@/store/first-time-splash'
-import { $freeTierRoute } from '@/store/free-tier'
 import {
   $trayFreeTierNotice,
   dismissFreeTierNotice,
@@ -30,19 +29,9 @@ import {
   sanitizePortalNoticeUrl
 } from '@/store/free-tier-notices'
 import { openFreeTierSignIn } from '@/store/free-tier-sign-in'
-import {
-  $mobileAppPlan,
-  $mobileAppPlanEpoch,
-  $mobileAppRoute,
-  checkMobileAppPaidPlan,
-  cloudMoveApplies,
-  HERMES_MOBILE_URL,
-  mobileAppPaidHere
-} from '@/store/mobile-app-notice'
 import { $newVersionReady } from '@/store/new-version'
-import { createNotificationTray, type TrayItemSource, type TrayItemState } from '@/store/notification-tray'
+import { createNotificationTray, type TrayItemSource } from '@/store/notification-tray'
 import { $renameSplashReopenable, reopenRenameSplash } from '@/store/rename-splash'
-import { $connection, $gatewayState } from '@/store/session'
 import { $updateSignal } from '@/store/update-signal'
 import { $backendUpdateApply, $updateOverlayOpen, openUpdateOverlayFor, startActiveUpdate } from '@/store/updates'
 import { $usageStatsOfferPlace, clearUsageStatsOffer, openUsageStatsDetails } from '@/store/usage-stats-offer'
@@ -53,12 +42,10 @@ import { CRON_ROUTE, NEW_CHAT_ROUTE } from '../routes'
 import { latestRoutineResult, routineTitle } from '../routines/routine-model'
 import { useAgentLabel } from '../routines/routine-parts'
 import { refOf, selectRoutine } from '../routines/routines-store'
-import { TRANSFER_SETTINGS_HREF } from '../settings/backup-palette'
-import { useBillingApi } from '../settings/billing/api'
 
 import { useDiscoveryCopy } from './discovery-copy'
 import { useFirstTimeCopy } from './first-time-copy'
-import { MOBILE_APP_DOWNLOAD_URL, type TrayCardQr, TrayQrAttachment } from './tray-qr'
+import { type TrayCardQr, TrayQrAttachment } from './tray-qr'
 import { useUsageStatsCopy } from './usage-stats-copy'
 
 export interface TrayCardProps {
@@ -111,7 +98,7 @@ export interface TrayCardData {
   /** Optional scannable QR code attached to the card (reusable across native and editorial cards). */
   qr?: TrayCardQr
   cta?: { label: string; run: () => void; emphasis?: TrayCtaEmphasis; external?: boolean }
-  /** Optional second action beside the primary CTA (e.g. Hermes Cloud transfer on mobile promo). */
+  /** Optional second action beside the primary CTA. */
   secondaryCta?: { label: string; run: () => void; emphasis?: TrayCtaEmphasis; external?: boolean }
   /** An item with its own way out (it answers a question, say) overrides the tray's clear. */
   dismiss?: { label: string; run: () => void }
@@ -121,11 +108,7 @@ export interface TrayCardData {
 }
 
 /** The card's own × when the item brings one, else the tray's clear (unless it is a live condition). */
-function resolveDismiss(
-  data: TrayCardData,
-  clearItem: null | (() => void),
-  label: string
-): TrayCardData['dismiss'] {
+function resolveDismiss(data: TrayCardData, clearItem: null | (() => void), label: string): TrayCardData['dismiss'] {
   if (data.dismiss) {
     return data.dismiss
   }
@@ -287,7 +270,15 @@ export function TrayCard({ data, onRead, unseen }: { data: TrayCardData; onRead?
   )
 }
 
-function TrayCta({ cta, emphasis, onRun }: { cta: NonNullable<TrayCardData['cta']>; emphasis: TrayCtaEmphasis; onRun: () => void }) {
+function TrayCta({
+  cta,
+  emphasis,
+  onRun
+}: {
+  cta: NonNullable<TrayCardData['cta']>
+  emphasis: TrayCtaEmphasis
+  onRun: () => void
+}) {
   const copy = useDiscoveryCopy()
   const label = (
     <>
@@ -695,69 +686,6 @@ export function EditorialTrayCard({
   )
 }
 
-/** Hermes Mobile is out (store/mobile-app-notice.ts): news once for every install that reaches this
- *  version, listed while a backend whose agents the phone could reach is connected. Its × clears it
- *  for good: the token never changes, and the tray keeps it while the item is away. */
-const $mobileAppItem = computed($gatewayState, (state): null | TrayItemState =>
-  state === 'open' ? { news: 'v1' } : null
-)
-
-/** The mobile app's download page, and for a person on a paid Nous Portal plan a way to move their
- *  agents to Hermes Cloud, where they stay on for the app. The plan is read while the row shows,
- *  again for each route or account the window moves to. The card brings news rather than demanding
- *  anything, so its action is the quiet one: the loud primary is for the update that needs doing. */
-function MobileAppCard({ close, unseen }: TrayCardProps) {
-  const copy = useDiscoveryCopy().mobileApp
-  const api = useBillingApi()
-  const navigate = useNavigate()
-  const plan = useStore($mobileAppPlan)
-  const epoch = useStore($mobileAppPlanEpoch)
-  const connection = useStore($connection)
-  const freeTierRoute = useStore($freeTierRoute)
-  const route = useStore($mobileAppRoute)
-  // A boolean, not the descriptor: window state (fullscreen, maximize) rides on it too.
-  const cloudApplies = cloudMoveApplies(connection)
-  const offerCloud = mobileAppPaidHere(plan, route, connection)
-
-  useEffect(() => {
-    void checkMobileAppPaidPlan({ fetchSubscriptionState: api.fetchSubscriptionState })
-  }, [api, cloudApplies, epoch, freeTierRoute, route])
-
-  return (
-    <TrayCard
-      data={{
-        category: 'mobile',
-        cta: {
-          emphasis: 'secondary',
-          external: true,
-          label: copy.action,
-          run: () => {
-            close()
-            openExternalLink(HERMES_MOBILE_URL)
-          }
-        },
-        headline: copy.title,
-        qr: {
-          label: copy.qrLabel,
-          url: MOBILE_APP_DOWNLOAD_URL
-        },
-        secondaryCta: offerCloud
-          ? {
-              emphasis: 'secondary',
-              label: copy.cloudAction,
-              run: () => {
-                close()
-                void navigate(TRANSFER_SETTINGS_HREF)
-              }
-            }
-          : undefined,
-        summary: offerCloud ? copy.cloudDescription : copy.description
-      }}
-      unseen={unseen}
-    />
-  )
-}
-
 /** The tray's items, in the order they list. */
 export const TRAY_ITEMS: readonly TrayItemDefinition[] = [
   { Card: SignUpCard, $state: $signUpItem, id: 'sign-up', section: 'from-hermes' },
@@ -792,8 +720,7 @@ export const TRAY_ITEMS: readonly TrayItemDefinition[] = [
     $state: computed($checkInReopenable, reopenable => (reopenable ? { news: 'v1' } : null)),
     id: 'check-in',
     section: 'from-hermes'
-  },
-  { Card: MobileAppCard, $state: $mobileAppItem, id: 'mobile-app', keepWhileAbsent: true, section: 'from-hermes' }
+  }
 ]
 
 export const notificationTray = createNotificationTray(TRAY_ITEMS)

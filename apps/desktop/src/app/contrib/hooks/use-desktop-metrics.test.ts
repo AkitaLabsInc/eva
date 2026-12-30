@@ -9,7 +9,7 @@ describe('appearanceStateAreas', () => {
   it('reports the color mode, background art and interface mode in a Portal window with its own skin', () => {
     expect(
       appearanceStateAreas({
-        artwork: 'ascend',
+        artwork: 'orbit',
         customSkin: false,
         interfaceMode: 'simple',
         mode: 'dark',
@@ -21,7 +21,7 @@ describe('appearanceStateAreas', () => {
   it('leaves background art out when a custom skin paints the Portal shell', () => {
     expect(
       appearanceStateAreas({
-        artwork: 'ascend',
+        artwork: 'orbit',
         customSkin: true,
         interfaceMode: 'advanced',
         mode: 'light',

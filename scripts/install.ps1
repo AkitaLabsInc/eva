@@ -1029,14 +1029,9 @@ function Get-LatestStableRelease([string]$Origin) {
 }
 
 # The stable release this run installs, '' to follow the branch, or '-' when stable applies but no
-# release could be looked up: an explicit -Channel, else stable for the official repository's main line (forks and mirrors publish no official
-# releases; hermes_cli.update_channel.default_channel decides the same way).
+# release could be looked up. Eva follows main unless stable is explicitly selected.
 function Get-StableTarget([string]$Origin) {
-    if ($Commit -or $Channel -ceq 'main') { return '' }
-    if ($Channel -cne 'stable') {
-        if ($Branch -cne 'main') { return '' }
-        if ($Origin -notmatch '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)NousResearch/hermes-agent(\.git)?/?$') { return '' }
-    }
+    if ($Commit -or $Channel -cne 'stable') { return '' }
     $release = Get-LatestStableRelease $Origin
     if ($release) { return $release }
     return '-'
@@ -1110,6 +1105,10 @@ function Stage-Repository {
         }
     }
     if (-not (Ensure-Git)) { Fail "no pinned Git artifact for this Windows architecture" unsupported_platform }
+    $evaSource = '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)sh4un-dot-com/hermes-agent(\.git)?/?$'
+    if ($RepoUrl -notmatch $evaSource -or "$(Invoke-Native { git ls-remote --get-url $RepoUrl })".Trim() -notmatch $evaSource) {
+        Fail "Eva installs require github.com/sh4un-dot-com/hermes-agent" git_fetch_failed
+    }
     # An interrupted clone from an older installer can leave a .git with no
     # initial commit, where stash/checkout abort ("You do not have the initial
     # commit yet", #40998); a killed update or a sync tool can leave one git
@@ -1149,13 +1148,9 @@ function Stage-Repository {
             Invoke-Native { git -C $InstallDir remote set-url origin $RepoUrl }
             if ($LASTEXITCODE) { Fail "cannot update origin URL" git_fetch_failed }
         }
-        # No recorded choice: an official checkout tracks stable, as `hermes update` does.
-        if (-not $chosen) {
-            # The configured URL, as hermes_cli.update_channel reads it (`remote get-url`
-            # applies insteadOf rewrites).
-            $origin = "$(Invoke-Native { git -C $InstallDir config --get remote.origin.url 2>$null })".Trim()
-            $release = Get-StableTarget $origin
-        }
+        $origin = "$(Invoke-Native { git -C $InstallDir remote get-url origin 2>$null })".Trim()
+        if ($origin -notmatch $evaSource) { Fail "Eva updates require origin to point to github.com/sh4un-dot-com/hermes-agent" git_fetch_failed }
+        if (-not $chosen) { $release = Get-StableTarget $origin }
         if ($chosen -ceq 'main') { $chosen = '' }
         if ($release -ceq '-') {
             Confirm-StableUnreachable "could not look up the latest stable release"

@@ -61,7 +61,7 @@ def _render_status(status: dict, cfg: dict) -> str:
     interfaces = wg.get("interfaces") or []
     lines.extend([
         _field("WireGuard", f"{tool_text}; interfaces: {', '.join(interfaces) if interfaces else 'none'}"),
-        _field("WG configured", f"{str(wg_cfg.get('interface') or 'wg0')} "
+        _field("WG configured", f"{wg_cfg.get('interface') or 'wg0'!s} "
                               f"({'enabled' if wg_cfg.get('enabled') else 'disabled'})"),
     ])
     if wg.get("error"):

@@ -34,6 +34,16 @@ const notice = (overrides: Record<string, unknown> = {}) => ({
 
 describe('editorial links', () => {
   it.each([
+    'https://akitalabs.ca/',
+    'https://www.akitalabs.ca/',
+    'https://github.com/sh4un-dot-com/hermes-agent/releases'
+  ])('allows %s', url => {
+    expect(sanitizeEditorialNoticeUrl(url)).toBe(new URL(url).toString())
+  })
+
+  it.each([
+    'https://www.akitalabs.ca.evil.example/',
+    'https://github.com/sh4un-dot-com/hermes-agent-fork',
     'https://nousresearch.com/blog',
     'https://www.nousresearch.com/blog',
     'https://hermesagent.com/blog/guide',
@@ -42,12 +52,7 @@ describe('editorial links', () => {
     'https://twitter.com/nousresearch',
     'https://github.com/NousResearch',
     'https://discord.gg/hermes',
-    'https://discord.com/invite/hermes'
-  ])('allows %s', url => {
-    expect(sanitizeEditorialNoticeUrl(url)).toBe(new URL(url).toString())
-  })
-
-  it.each([
+    'https://discord.com/invite/hermes',
     'javascript:alert(1)',
     'data:text/html,<script>alert(1)</script>',
     'http://nousresearch.com/blog',
@@ -106,14 +111,16 @@ describe('sanitizing a delivery', () => {
   })
 
   it('keeps internal routes and marks external actions', () => {
-    expect(sanitizeEditorialNotice(notice({ cta: { destination: '/routines', label: 'Open routines' } }))?.cta).toEqual({
-      destination: '/routines',
-      external: false,
-      label: 'Open routines'
-    })
+    expect(sanitizeEditorialNotice(notice({ cta: { destination: '/routines', label: 'Open routines' } }))?.cta).toEqual(
+      {
+        destination: '/routines',
+        external: false,
+        label: 'Open routines'
+      }
+    )
     expect(
       sanitizeEditorialNotice(
-        notice({ cta: { destination: 'https://hermesagent.com/blog/guide', external: true, label: 'Read' } })
+        notice({ cta: { destination: 'https://www.akitalabs.ca/blog/guide', external: true, label: 'Read' } })
       )?.cta
     ).toMatchObject({ external: true })
   })

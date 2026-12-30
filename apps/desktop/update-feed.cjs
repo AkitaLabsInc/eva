@@ -34,6 +34,16 @@ function linuxFeed(channel, arch) {
   }
 }
 
+const repository = 'sh4un-dot-com/hermes-agent'
+
+/** @param {string} value */
+function requireEvaFeed(value) {
+  const repo = `https://github.com/${repository}`
+  if (value !== repo && !value.startsWith(`${repo}/releases/`) && value !== `${repo}/releases`) {
+    throw new TypeError(`Eva updates must come from ${repo}`)
+  }
+}
+
 // The feed origin is baked into app-update.yml and trusted by every
 // installed client for the life of the build, so the CI var must be a
 // canonical https base: no credentials, query, or fragment, spelled exactly
@@ -53,7 +63,8 @@ function feedBaseUrl(raw) {
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || canonical !== raw.replace(/\/+$/, '')) {
     throw new TypeError(`CLOUDFLARE_R2_PUBLIC_URL must be a canonical https base (got ${raw}, expected ${canonical})`)
   }
+  requireEvaFeed(canonical)
   return canonical
 }
 
-module.exports = { darwinFeed, linuxFeed, feedBaseUrl }
+module.exports = { darwinFeed, linuxFeed, feedBaseUrl, repository, requireEvaFeed }

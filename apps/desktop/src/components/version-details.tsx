@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode } from 'react'
 import type { DesktopVersionInfo, RuntimeSource } from '@/global'
 import { useI18n } from '@/i18n'
 import { distributionLabelKey } from '@/lib/distribution-label'
+import { EVA_REPO_URL } from '@/lib/docs'
 import { ExternalLink } from '@/lib/external-link'
 import { shortVersion } from '@/lib/version-label'
 import { $backendUpdateStatus, $updateStatus, type UpdateTarget } from '@/store/updates'
@@ -80,14 +81,14 @@ export function hasVersionDetailRows(
     showVersions ||
     Boolean(
       version.commit ||
-        channel ||
-        version.source ||
-        version.distribution === 'nix' ||
-        version.distribution === 'docker' ||
-        distributionLabelKey(version) ||
-        version.hermesRuntime?.type === 'embedded' ||
-        version.hermesRuntime?.type === 'external' ||
-        version.installId
+      channel ||
+      version.source ||
+      version.distribution === 'nix' ||
+      version.distribution === 'docker' ||
+      distributionLabelKey(version) ||
+      version.hermesRuntime?.type === 'embedded' ||
+      version.hermesRuntime?.type === 'external' ||
+      version.installId
     )
   )
 }
@@ -162,10 +163,7 @@ function formatDistributionLabel(
   return distributionKey ? u[distributionKey] : null
 }
 
-function formatRuntimeLabel(
-  version: DesktopVersionInfo,
-  u: ReturnType<typeof useI18n>['t']['updates']
-): string | null {
+function formatRuntimeLabel(version: DesktopVersionInfo, u: ReturnType<typeof useI18n>['t']['updates']): string | null {
   if (version.hermesRuntime?.type === 'embedded') {
     return u.versionDetailsRuntimeEmbedded
   }
@@ -210,7 +208,7 @@ function VersionDetailsList({
           <dd className="break-all text-right">
             <ExternalLink
               className="break-all font-mono text-xs"
-              href={`https://github.com/NousResearch/hermes-agent/commit/${version.commit}`}
+              href={`${EVA_REPO_URL}/commit/${version.commit}`}
               native
             >
               {version.commit.slice(0, 14)}

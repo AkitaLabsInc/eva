@@ -204,7 +204,7 @@ def _send_imap_id(imap: imaplib.IMAP4) -> None:
         except Exception:
             version = "0"
         imap.xatom("ID", f'("name" "hermes-agent" "version" "{version}" '
-                         '"vendor" "NousResearch" "support-email" "noreply@nousresearch.com")')
+                         '"vendor" "Akita Labs Inc." "support-url" "https://www.akitalabs.ca")')
     except Exception as e:
         logger.debug("[Email] IMAP ID command not accepted: %s", e)
 

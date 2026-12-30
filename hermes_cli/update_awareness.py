@@ -15,7 +15,7 @@ import os
 import threading
 import time
 from contextlib import suppress
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -152,7 +152,7 @@ def _commit_summaries(commits: Any) -> list[str]:
 
 
 def _iso_time(now: float) -> str:
-    return datetime.fromtimestamp(now, timezone.utc).isoformat(timespec="seconds")
+    return datetime.fromtimestamp(now, UTC).isoformat(timespec="seconds")
 
 
 def _normalise_status(result: dict, now: float) -> dict[str, Any]:
@@ -248,7 +248,7 @@ def _log_check_result(status: dict, log) -> None:
 
 def _claim_time(path: Path) -> Optional[float]:
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(path.read_text(encoding="utf-8-sig"))
         return float(payload.get("created"))
     except (OSError, ValueError, TypeError, AttributeError):
         try:
@@ -452,7 +452,7 @@ def maybe_run_gateway_check(
 def read_status() -> Optional[dict[str, Any]]:
     """Read the last persisted status receipt. Never performs network I/O and never raises."""
     try:
-        data = json.loads(_status_path().read_text(encoding="utf-8"))
+        data = json.loads(_status_path().read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return None
     return data if isinstance(data, dict) else None

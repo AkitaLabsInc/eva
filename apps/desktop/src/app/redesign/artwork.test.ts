@@ -11,73 +11,38 @@ import {
   ARTWORK_CHOICE_KEY,
   ARTWORK_KEY,
   artworkForLaunch,
-  artworkForMode,
-  type ArtworkMode,
   ARTWORKS,
-  artworksFor,
   chooseArtwork,
   installArtworkAttributes,
-  nextArtwork,
   setArtworkShown
 } from './artwork'
 
-function launches(mode: ArtworkMode, count: number): Artwork[] {
-  let stored: unknown = null
-  const seen: Artwork[] = []
-
-  for (let index = 0; index < count; index += 1) {
-    const launch = artworkForLaunch(stored, `launch-${index}`, mode)
-
-    seen.push(launch.artwork)
-    stored = JSON.parse(JSON.stringify(launch))
-  }
-
-  return seen
-}
-
 describe('the launch rotation', () => {
-  it.each(['light', 'dark'] as const)('cycles through every available %s background before repeating', mode => {
-    const choices = artworksFor(mode)
-    const rotation = launches(mode, choices.length + 1)
-
-    expect(rotation.slice(0, -1)).toEqual(choices)
-    expect(rotation.at(-1)).toBe(choices[0])
-  })
-
-  it('never paints the same artwork on two launches in a row, even across a theme change', () => {
+  it('cycles through the three Eva backgrounds in order', () => {
     let stored: unknown = null
-    let previous: Artwork | null = null
+    const seen: Artwork[] = []
 
-    for (let index = 0; index < 12; index += 1) {
-      const launch = artworkForLaunch(stored, `launch-${index}`, index % 3 === 0 ? 'light' : 'dark')
+    for (let index = 0; index < 4; index += 1) {
+      const launch = artworkForLaunch(stored, `launch-${index}`)
 
-      expect(launch.artwork).not.toBe(previous)
-      previous = launch.artwork
-      stored = launch
+      seen.push(launch.artwork)
+      stored = JSON.parse(JSON.stringify(launch))
     }
+
+    expect(seen).toEqual(['signal', 'orbit', 'terrain', 'signal'])
+    expect(seen.slice(0, -1)).toEqual(ARTWORKS)
   })
 
   it('keeps the pick for every window of one launch', () => {
-    const first = artworkForLaunch({ launch: 'old', artwork: 'angel' }, 'now', 'dark')
+    const first = artworkForLaunch({ launch: 'old', artwork: 'signal' }, 'now')
 
-    expect(first.artwork).toBe('sword')
-    expect(artworkForLaunch(first, 'now', 'dark')).toEqual(first)
+    expect(first.artwork).toBe('orbit')
+    expect(artworkForLaunch(first, 'now')).toEqual(first)
   })
 
   it('starts the cycle over from an unreadable record', () => {
-    expect(artworkForLaunch({ launch: 'old', artwork: 'retired' }, 'now', 'dark').artwork).toBe('signal')
-    expect(artworkForLaunch('garbage', 'now', 'light').artwork).toBe('signal')
-  })
-
-  it('maps a pick onto the other theme by name, else to the next artwork that theme draws', () => {
-    expect(artworkForMode('vanilla', 'light')).toBe('vanilla')
-    expect(artworkForMode('ascend', 'light')).toBe('ascend')
-    expect(artworkForMode('wing', 'light')).toBe('vanilla')
-    expect(artworkForMode('angel', 'light')).toBe('vanilla')
-    expect(artworkForMode('throne', 'light')).toBe('vanilla')
-    expect(artworkForMode('karborn', 'light')).toBe('vanilla')
-    expect(artworkForMode('karborn', 'dark')).toBe('karborn')
-    expect(nextArtwork('karborn', 'dark')).toBe('vanilla')
+    expect(artworkForLaunch({ launch: 'old', artwork: 'retired' }, 'now').artwork).toBe('signal')
+    expect(artworkForLaunch('garbage', 'now').artwork).toBe('signal')
   })
 })
 
@@ -117,12 +82,12 @@ describe('installArtworkAttributes', () => {
   })
 
   it('names the launch artwork for both themes before the first paint, and records the launch', () => {
-    localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'wing' }))
+    localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'orbit' }))
     dispose = installArtworkAttributes(root)
 
-    expect(root.dataset.artworkDark).toBe('karborn')
-    expect(root.dataset.artworkLight).toBe('vanilla')
-    expect(JSON.parse(localStorage.getItem(ARTWORK_KEY) ?? 'null')).toMatchObject({ artwork: 'karborn' })
+    expect(root.dataset.artworkDark).toBe('terrain')
+    expect(root.dataset.artworkLight).toBe('terrain')
+    expect(JSON.parse(localStorage.getItem(ARTWORK_KEY) ?? 'null')).toMatchObject({ artwork: 'terrain' })
   })
 
   it('gives a second window of the same launch the same artwork', () => {
@@ -137,7 +102,7 @@ describe('installArtworkAttributes', () => {
 
   it('advances in the theme the window opens in', () => {
     localStorage.setItem('hermes-boot-color-scheme', 'light')
-    localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'vanilla' }))
+    localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'terrain' }))
     dispose = installArtworkAttributes(root)
 
     expect(root.dataset.artworkLight).toBe('signal')
@@ -158,29 +123,28 @@ describe('installArtworkAttributes', () => {
 
   it('paints a chosen artwork at once, in both themes, and keeps the choice', () => {
     dispose = installArtworkAttributes(root)
-    chooseArtwork('karborn')
+    chooseArtwork('terrain')
 
-    // Light does not draw Karborn: it paints the next artwork it does, as a theme switch would.
-    expect(root.dataset.artworkDark).toBe('karborn')
-    expect(root.dataset.artworkLight).toBe('vanilla')
-    expect($paintedArtwork.get()).toEqual({ dark: 'karborn', light: 'vanilla' })
-    expect(localStorage.getItem(ARTWORK_CHOICE_KEY)).toBe('karborn')
+    expect(root.dataset.artworkDark).toBe('terrain')
+    expect(root.dataset.artworkLight).toBe('terrain')
+    expect($paintedArtwork.get()).toEqual('terrain')
+    expect(localStorage.getItem(ARTWORK_CHOICE_KEY)).toBe('terrain')
   })
 
   it('beats the rotation on every later launch, which it leaves where it was', async () => {
-    localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'wing' }))
-    localStorage.setItem(ARTWORK_CHOICE_KEY, 'ascend')
+    localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'orbit' }))
+    localStorage.setItem(ARTWORK_CHOICE_KEY, 'orbit')
     vi.resetModules()
     const fresh = await import('./artwork')
     const { $shellChoice: freshShell } = await import('@/store/shell-variant')
     freshShell.set(true)
     const disposeFresh = fresh.installArtworkAttributes(root)
 
-    expect(root.dataset.artworkDark).toBe('ascend')
-    expect(root.dataset.artworkLight).toBe('ascend')
+    expect(root.dataset.artworkDark).toBe('orbit')
+    expect(root.dataset.artworkLight).toBe('orbit')
     expect(JSON.parse(localStorage.getItem(ARTWORK_KEY) ?? 'null')).toEqual({
       launch: 'previous-launch',
-      artwork: 'wing'
+      artwork: 'orbit'
     })
     disposeFresh()
     freshShell.set(null)
@@ -192,7 +156,7 @@ describe('installArtworkAttributes', () => {
 
     expect(root.dataset.artworkDark).toBe('none')
     expect(root.dataset.artworkLight).toBe('none')
-    expect($paintedArtwork.get()).toEqual({ dark: 'none', light: 'none' })
+    expect($paintedArtwork.get()).toEqual('none')
     expect(localStorage.getItem(ARTWORK_KEY)).toBeNull()
   })
 
@@ -220,18 +184,17 @@ describe('installArtworkAttributes', () => {
     disposeFresh()
     freshShell.set(null)
   })
-  // What a build without the "none" choice does with one stored by a build that has it (a revert,
-  // or an older client reading the synced preference): any value it does not know is no choice.
-  it('reads a stored choice it does not know as no background', async () => {
-    localStorage.setItem(ARTWORK_CHOICE_KEY, 'no-such-artwork')
+  it('replaces a retired wallpaper with Signal in both themes', async () => {
+    localStorage.setItem(ARTWORK_CHOICE_KEY, 'ascend')
     vi.resetModules()
     const fresh = await import('./artwork')
     const { $shellChoice: freshShell } = await import('@/store/shell-variant')
     freshShell.set(true)
     const disposeFresh = fresh.installArtworkAttributes(root)
 
-    expect(fresh.$artworkChoice.get()).toBe('none')
-    expect(root.dataset.artworkDark).toBe('none')
+    expect(fresh.$artworkChoice.get()).toBe('signal')
+    expect(root.dataset.artworkDark).toBe('signal')
+    expect(root.dataset.artworkLight).toBe('signal')
     disposeFresh()
     freshShell.set(null)
   })
@@ -246,15 +209,8 @@ describe('appearanceArtBucket', () => {
   })
 
   it('separates a chosen artwork from no artwork at all', () => {
-    expect(appearanceArtBucket('ascend')).toBe('appearance_art_custom')
-    expect(appearanceArtBucket('throne')).toBe('appearance_art_custom')
+    expect(appearanceArtBucket('orbit')).toBe('appearance_art_custom')
+    expect(appearanceArtBucket('terrain')).toBe('appearance_art_custom')
     expect(appearanceArtBucket('none')).toBe('appearance_art_none')
-  })
-})
-
-describe('artworksFor', () => {
-  it('offers only what the mode draws, in the cycle order', () => {
-    expect(artworksFor('dark')).toEqual(ARTWORKS)
-    expect(artworksFor('light')).toEqual(['signal', 'orbit', 'terrain', 'ascend', 'vanilla'])
   })
 })

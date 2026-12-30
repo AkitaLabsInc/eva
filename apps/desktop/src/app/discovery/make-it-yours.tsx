@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -14,8 +14,7 @@ import { PORTAL_SKIN_NAME, supportsArtwork } from '@/themes/presets'
 import {
   $artworkChoice,
   $paintedArtwork,
-  type Artwork,
-  artworksFor,
+  ARTWORKS,
   chooseArtwork,
   NO_ARTWORK,
   setArtworkShown
@@ -25,7 +24,7 @@ import { appearanceOverviewCopy } from '../settings/appearance-overview-copy'
 
 import { CustomAccentSwatch } from './custom-accent-swatch'
 import { useFirstTimeCopy } from './first-time-copy'
-// Automatic follows the OS when selected.
+const BACKGROUNDS = [NO_ARTWORK, ...ARTWORKS] as const
 const MODES = ['system', 'light', 'dark'] as const
 
 /**
@@ -154,7 +153,6 @@ export function ArtworkPicker({
   onResetTheme?: () => void
 }) {
   const copy = useFirstTimeCopy().splash.theme
-  const { renderedMode } = useTheme()
   const choice = useStore($artworkChoice)
   const painted = useStore($paintedArtwork)
   const group = useId()
@@ -162,14 +160,6 @@ export function ArtworkPicker({
   const noArtworkSelected = choice === NO_ARTWORK
   const trackRef = useRef<HTMLDivElement>(null)
   const [scrollEdges, setScrollEdges] = useState({ left: false, right: false })
-
-  const modeArtworks = useMemo(() => artworksFor(renderedMode), [renderedMode])
-  const activeArtwork = !noArtworkSelected && painted ? painted[renderedMode] : null
-  const selectedArtwork: Artwork | null =
-    activeArtwork && activeArtwork !== NO_ARTWORK && modeArtworks.includes(activeArtwork) ? activeArtwork : null
-
-  // Stable order: "No background" always leads, followed by the mode's artworks without jumping on selection.
-  const orderedItems = useMemo<Array<Artwork | typeof NO_ARTWORK>>(() => [NO_ARTWORK, ...modeArtworks], [modeArtworks])
 
   const syncScrollEdges = useCallback(() => {
     const el = trackRef.current
@@ -199,7 +189,7 @@ export function ArtworkPicker({
     // scrolls natively on horizontal gestures (trackpad swipe, shift+wheel) and
     // from the previous/next buttons; onScroll keeps those buttons current.
     return () => observer?.disconnect()
-  }, [orderedItems, syncScrollEdges])
+  }, [syncScrollEdges])
 
   const scrollTrack = (direction: -1 | 1) => {
     const el = trackRef.current
@@ -235,7 +225,7 @@ export function ArtworkPicker({
           disabled={disabled}
         >
           <div className="discovery-artworks-track" onScroll={syncScrollEdges} ref={trackRef}>
-            {orderedItems.map(entry => {
+            {BACKGROUNDS.map(entry => {
               if (entry === NO_ARTWORK) {
                 return (
                   <label className="discovery-artwork" data-artwork="none" key={NO_ARTWORK}>
@@ -269,7 +259,7 @@ export function ArtworkPicker({
                 )
               }
 
-              const selected = selectedArtwork === entry
+              const selected = painted === entry
 
               return (
                 <label className="discovery-artwork" data-artwork={entry} key={entry}>

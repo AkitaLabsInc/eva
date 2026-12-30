@@ -27,6 +27,8 @@ declare function linuxFeed(channel: string, arch: string): NativeFeed
 declare function feedBaseUrl(raw: string | undefined): string | undefined
 
 declare const contract: {
+  repository: string
+  requireEvaFeed: (value: string) => void
   darwinFeed: typeof darwinFeed
   linuxFeed: typeof linuxFeed
   feedBaseUrl: typeof feedBaseUrl

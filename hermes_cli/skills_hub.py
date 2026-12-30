@@ -815,7 +815,7 @@ def _is_official_adapter(matched_source) -> bool:
 
 def _scan_source_for_install(bundle, meta, identifier: str, matched_source) -> tuple[str, str | None]:
     """``(scan source, explicit trust tier or None)`` for a resolved hub bundle. Builtin trust only for the
-    official adapter's own optional-skills bytes (local, or its NousResearch/hermes-agent live-repo fallback): a
+    official adapter's own optional-skills bytes (local, or its sh4un-dot-com/hermes-agent live-repo fallback): a
     catalog stub's upstream bundle is live third-party content labelled ``trusted``, so a dangerous verdict blocks."""
     if _is_official_adapter(matched_source):
         bundle_trust = getattr(bundle, "trust_level", "")
@@ -856,7 +856,7 @@ _INSTALL_PANELS = {
     "upstream": (
         "[bold yellow]This catalog entry installs third-party content from "
         "[cyan]https://github.com/{repo}[/] (live default branch).[/]\n\n"
-        "It is listed in the Eva optional-skills catalog but is not maintained by Nous Research.\n"
+        "It is listed in the Eva optional-skills catalog but is maintained separately from Eva.\n"
         "Review the installed files before use.\n\n",
         "Third-Party Skill", "yellow"),
     "external": (
@@ -1140,7 +1140,7 @@ def _install_skill(identifier: str, category: str, force: bool, c: Console, skip
     # keeps only the tail (the dashboard's action log) still shows it after a long file list.
     if official and (upstream_repo := _upstream_repo(bundle)) and (force or skip_confirm):
         c.print(f"[yellow]Third-party content:[/] '{_display_value(bundle.name)}' installs the live default branch of "
-                f"[cyan]https://github.com/{_display_value(upstream_repo, before_tag=True)}[/] (not maintained by Nous Research).", emoji=False)
+                f"[cyan]https://github.com/{_display_value(upstream_repo, before_tag=True)}[/] (maintained separately from Eva).", emoji=False)
     c.print()
     _announce_blueprint(c, bundle.name)
     _finish_change(c, invalidate_cache, "Skill will be available", "activate")

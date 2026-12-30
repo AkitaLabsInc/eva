@@ -60,10 +60,14 @@ it('leaves fallback selection available for missing, invalid or non-string confi
 it('holds a configured feed base to the update-origin rule and refuses the rest', (): void => {
   expect(resolveFeedBaseUrl('')).toBe('')
   expect(resolveFeedBaseUrl('  ')).toBe('')
-  expect(resolveFeedBaseUrl('https://mirror.example/updates')).toBe('https://mirror.example/updates')
-  expect(resolveFeedBaseUrl('http://127.0.0.1:8443/feed')).toBe('http://127.0.0.1:8443/feed')
+  const releases = 'https://github.com/sh4un-dot-com/hermes-agent/releases'
+  expect(resolveFeedBaseUrl(releases)).toBe(releases)
 
   for (const bad of [
+    'https://github.com/NousResearch/hermes-agent/releases',
+    'https://github.com/sh4un-dot-com/hermes-agent-other/releases',
+    'https://mirror.example/updates',
+    'http://127.0.0.1:8443/feed',
     'http://evil.example/feed',
     'https://user:pw@mirror.example/feed',
     'https://mirror.example/../feed'

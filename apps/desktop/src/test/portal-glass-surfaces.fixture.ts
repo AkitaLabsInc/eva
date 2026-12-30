@@ -15,7 +15,7 @@ type GlassScope = 'sidebar' | 'window'
 const root = document.documentElement
 root.dataset.shell = 'portal'
 root.classList.add('dark')
-root.dataset.artworkDark = 'vanilla'
+root.dataset.artworkDark = 'signal'
 
 document.getElementById('root')!.innerHTML = `
   <div data-contrib-shell="" class="flex h-full min-h-0 w-screen flex-col bg-(--ui-bg-chrome) text-(--ui-text-primary)">

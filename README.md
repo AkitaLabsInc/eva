@@ -23,6 +23,22 @@ Use the same profile in the terminal, dashboard, Desktop and messaging gateway.
 Eva can search previous sessions, turn a workflow into a reusable skill and deliver
 scheduled reports to a chat. [Explore the documentation](apps/docs/content/en/index.mdx).
 
+## Eva updates and support
+
+Eva is maintained by [Akita Labs Inc.](https://www.akitalabs.ca) at 4551 Zimmerman Ave.,
+Niagara Falls, Ontario. Eva checks for application updates only in
+[sh4un-dot-com/hermes-agent](https://github.com/sh4un-dot-com/hermes-agent).
+Use `eva update --check` to check your installation. The default source channel is
+`main`. Eva Market ships with the checkout. Installing a community plugin still
+downloads its pinned code from the plugin author's repository.
+
+The optional graphical sandbox uses a local image. Build it from this checkout
+before choosing the desktop sandbox:
+
+```sh
+docker build -f docker/sandbox-desktop.Dockerfile -t localhost/eva-sandbox:desktop .
+```
+
 ## What's new in Eva
 
 Eva can keep a voice conversation going while you watch a remote screen or move a backup. Update both ends to use the new transfer and audio formats. Older clients and gateways can still use the existing formats.

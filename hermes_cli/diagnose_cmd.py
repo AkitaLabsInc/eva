@@ -16,7 +16,7 @@ import threading
 from collections import Counter
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
@@ -1275,7 +1275,7 @@ def collect_diagnosis(since_str: str = "24h") -> Diagnosis:
     return Diagnosis(
         hostname=reading.hostname or facts.machine_name() or "unknown",
         since=str(since_str).strip(),
-        generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        generated_at=datetime.now(UTC).isoformat(timespec="seconds"),
         findings=findings,
         sources=sources,
         firewall=evidence.firewall,
@@ -1417,7 +1417,7 @@ def _ledger_lock(path: Path):
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _parse_record(line: str) -> dict[str, Any] | None:

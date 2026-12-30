@@ -1,9 +1,5 @@
 import { useEffect, useState } from 'react'
 
-/** Store-aware mobile download endpoint: redirects iOS/Android cameras straight to the store and
- *  falls back to the Hermes Mobile landing page on desktop browsers. */
-export const MOBILE_APP_DOWNLOAD_URL = 'https://hermesagent.com/mobile/download'
-
 /** Reusable QR payload any notification tray card can render via `TrayCardData['qr']`. */
 export interface TrayCardQr {
   /** Destination URL encoded into the QR code (must be `https:`). */

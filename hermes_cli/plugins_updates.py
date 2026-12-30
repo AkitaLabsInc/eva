@@ -25,6 +25,7 @@ from typing import Any, Callable, Optional
 
 from packaging.version import InvalidVersion, Version
 
+from hermes_cli.plugin_catalog import retired_plugin_source
 from hermes_cli.plugins_provenance import (
     Provenance,
     ProvenanceClass,
@@ -162,6 +163,10 @@ def check_provenanced(
     row = prov.row or {}
     catalog_value = row.get("catalog")
     catalog: dict = catalog_value if isinstance(catalog_value, dict) else {}
+    sources = (catalog.get("repo"), row.get("source"), row.get("update_url"), prov.origin_url, prov.saved_update_url)
+    if any(retired_plugin_source(str(source)) for source in sources if source):
+        return CheckResult(name=prov.name, klass=prov.klass.value, current=row.get("revision"),
+                           reason="retired plugin source, installed pin retained")
     from hermes_cli.plugins_cmd_catalog import recorded_catalog_name
     catalog_name = recorded_catalog_name(prov.name, row)
     if catalog_name:

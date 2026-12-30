@@ -214,11 +214,12 @@ describe('the first-time splash in the shell', () => {
     const connections = placeRow('connections')
     // jsdom never reports :focus-visible, so say this focus arrived by keyboard.
     const native = Element.prototype.matches
-    const matches = vi
-      .spyOn(Element.prototype, 'matches')
-      .mockImplementation(function (this: Element, selector: string) {
-        return selector === ':focus-visible' ? this === connections : native.call(this, selector)
-      })
+    const matches = vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+      this: Element,
+      selector: string
+    ) {
+      return selector === ':focus-visible' ? this === connections : native.call(this, selector)
+    })
 
     fireEvent.focus(connections)
     expect(spotlight()?.dataset.dim).toBe('true')
@@ -263,18 +264,20 @@ describe('the first-time splash in the shell', () => {
 
     // jsdom has no layout: show the rail and the sidebar as visible, and let the hit test pick a place.
     const nativeComputed = window.getComputedStyle.bind(window)
-    vi.stubGlobal('getComputedStyle', (element: Element) =>
-      new Proxy(nativeComputed(element), {
-        get(target, property) {
-          if (property === 'overflowX' || property === 'overflowY') {
-            return 'visible'
+    vi.stubGlobal(
+      'getComputedStyle',
+      (element: Element) =>
+        new Proxy(nativeComputed(element), {
+          get(target, property) {
+            if (property === 'overflowX' || property === 'overflowY') {
+              return 'visible'
+            }
+
+            const value = Reflect.get(target, property)
+
+            return typeof value === 'function' ? value.bind(target) : value
           }
-
-          const value = Reflect.get(target, property)
-
-          return typeof value === 'function' ? value.bind(target) : value
-        }
-      })
+        })
     )
     const nativeFromPoint = window.document.elementFromPoint
     const restoreFromPoint = () => {
@@ -356,21 +359,18 @@ describe('the first-time splash in the shell', () => {
     fireEvent.click(within(artworks).getByRole('radio', { name: 'No background' }))
     expect($artworkChoice.get()).toBe('none')
 
-    fireEvent.click(within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.karborn }))
-    expect($artworkChoice.get()).toBe('karborn')
+    fireEvent.click(within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.terrain }))
+    expect($artworkChoice.get()).toBe('terrain')
     expect(
-      (within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.karborn }) as HTMLInputElement)
+      (within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.terrain }) as HTMLInputElement)
         .checked
     ).toBe(true)
     expect(within(artworks).getByText(copy.splash.theme.artwork.selected)).toBeTruthy()
 
-    // Light offers only what it draws (+ No background).
+    expect(within(artworks).getAllByRole('radio')).toHaveLength(4)
     fireEvent.click(within(mode).getByRole('radio', { name: en.settings.modeOptions.light.label }))
-    expect(
-      within(screen.getByRole('group', { name: copy.splash.theme.artwork.title })).queryByRole('radio', {
-        name: copy.splash.theme.artwork.names.karborn
-      })
-    ).toBeNull()
+    expect(within(artworks).getAllByRole('radio')).toHaveLength(4)
+    expect(within(artworks).getByRole('radio', { name: 'Terrain', checked: true })).toBeTruthy()
     disposeArtwork()
   })
 

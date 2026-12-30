@@ -2,7 +2,12 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
-import type { DesktopUpdatePrestagePreference, DesktopUpdateStatus, DesktopVersionInfo, HermesConnection } from '@/global'
+import type {
+  DesktopUpdatePrestagePreference,
+  DesktopUpdateStatus,
+  DesktopVersionInfo,
+  HermesConnection
+} from '@/global'
 import { I18nProvider } from '@/i18n'
 import { en } from '@/i18n/en'
 import { $confirmRequest, settleConfirm } from '@/store/confirm'
@@ -82,7 +87,9 @@ vi.mock('@/store/updates', async (): Promise<Record<string, unknown>> => {
     refreshDesktopVersion: vi.fn<() => Promise<DesktopVersionInfo | null>>().mockResolvedValue(null),
     refreshPrestagePreference: vi.fn<() => Promise<DesktopUpdatePrestagePreference | null>>().mockResolvedValue(null),
     setBackendUpdateChannel: vi.fn<() => Promise<DesktopUpdateStatus | null>>().mockResolvedValue(null),
-    setPrestagePreference: vi.fn<(enabled: boolean) => Promise<DesktopUpdatePrestagePreference | null>>().mockResolvedValue(null),
+    setPrestagePreference: vi
+      .fn<(enabled: boolean) => Promise<DesktopUpdatePrestagePreference | null>>()
+      .mockResolvedValue(null),
     setUpdateChannel: vi.fn<() => Promise<DesktopUpdateStatus | null>>().mockResolvedValue(null),
     openUpdateOverlayFor: vi.fn(),
     openUpdatesWindow: vi.fn(),
@@ -241,7 +248,7 @@ describe('AboutSettings', (): void => {
     expect(screen.queryByRole('button', { name: about.stable })).toBeNull()
     expect(screen.queryByRole('button', { name: about.main })).toBeNull()
     expect(screen.getByRole('link', { name: about.downloadCanary }).getAttribute('href')).toBe(
-      'https://hermes-assets.nousresearch.com/releases/canary/index.html'
+      'https://github.com/sh4un-dot-com/hermes-agent/releases'
     )
   })
 
@@ -264,9 +271,9 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(en.updates.channels.stable)).toBeTruthy()
       expect(screen.getByText(about.packagedStableDescription)).toBeTruthy()
       const canaryLink = screen.getByRole('link', { name: about.downloadCanary })
-      expect(canaryLink.getAttribute('href')).toBe('https://hermes-assets.nousresearch.com/releases/canary/index.html')
+      expect(canaryLink.getAttribute('href')).toBe('https://github.com/sh4un-dot-com/hermes-agent/releases')
       fireEvent.click(canaryLink)
-      expect(openExternal).toHaveBeenCalledWith('https://hermes-assets.nousresearch.com/releases/canary/index.html')
+      expect(openExternal).toHaveBeenCalledWith('https://github.com/sh4un-dot-com/hermes-agent/releases')
 
       $desktopVersion.set({
         ...$desktopVersion.get()!,
@@ -301,9 +308,9 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(en.updates.channels.canary)).toBeTruthy()
       expect(screen.getByText(about.packagedCanaryDescription)).toBeTruthy()
       const stableLink = screen.getByRole('link', { name: about.downloadStable })
-      expect(stableLink.getAttribute('href')).toBe('https://hermesagent.com/')
+      expect(stableLink.getAttribute('href')).toBe('https://github.com/sh4un-dot-com/hermes-agent/releases')
       fireEvent.click(stableLink)
-      expect(openExternal).toHaveBeenCalledWith('https://hermesagent.com/')
+      expect(openExternal).toHaveBeenCalledWith('https://github.com/sh4un-dot-com/hermes-agent/releases')
 
       $desktopVersion.set({
         ...$desktopVersion.get()!,
@@ -317,9 +324,9 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText('beta')).toBeTruthy()
       expect(screen.getByText(about.packagedChannelDescription('beta'))).toBeTruthy()
       const customStableLink = screen.getByRole('link', { name: about.downloadStable })
-      expect(customStableLink.getAttribute('href')).toBe('https://hermesagent.com/')
+      expect(customStableLink.getAttribute('href')).toBe('https://github.com/sh4un-dot-com/hermes-agent/releases')
       fireEvent.click(customStableLink)
-      expect(openExternal).toHaveBeenLastCalledWith('https://hermesagent.com/')
+      expect(openExternal).toHaveBeenLastCalledWith('https://github.com/sh4un-dot-com/hermes-agent/releases')
       expect(setUpdateChannel).not.toHaveBeenCalled()
     } finally {
       vi.unstubAllGlobals()
@@ -381,6 +388,14 @@ describe('AboutSettings', (): void => {
     expect(screen.getByText(en.updates.latestBodyBackend)).toBeTruthy()
   })
 
+  it.each([true, false])('identifies the publisher and its website in About (redesign %s)', redesign => {
+    $shellChoice.set(redesign)
+    render(<AboutSettings />)
+    expect(screen.getByText('Akita Labs Inc.')).toBeTruthy()
+    expect(screen.getByText('4551 Zimmerman Ave., Niagara Falls, Ontario')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /www.akitalabs.ca/ }).getAttribute('href')).toBe('https://www.akitalabs.ca')
+  })
+
   describe('in the redesign', (): void => {
     const pages = settingsPagesCopy('en')
 
@@ -396,9 +411,23 @@ describe('AboutSettings', (): void => {
       $connectionsRegistry.set({ connections, primary: 'local', version: 2 } as never)
 
     const FLEET = [
-      { id: 'studio', kind: 'remote', label: 'Studio box', tokenPreview: null, tokenSet: true, url: 'http://studio:9119' },
+      {
+        id: 'studio',
+        kind: 'remote',
+        label: 'Studio box',
+        tokenPreview: null,
+        tokenSet: true,
+        url: 'http://studio:9119'
+      },
       { id: 'local', kind: 'local', label: 'This device', tokenPreview: null, tokenSet: false },
-      { id: 'lab', kind: 'cloud', label: 'Cloud box', tokenPreview: null, tokenSet: true, url: 'https://lab.agents.nousresearch.com' }
+      {
+        id: 'lab',
+        kind: 'cloud',
+        label: 'Cloud box',
+        tokenPreview: null,
+        tokenSet: true,
+        url: 'https://lab.agents.nousresearch.com'
+      }
     ]
 
     const rowTitles = (container: HTMLElement) =>
@@ -450,7 +479,15 @@ describe('AboutSettings', (): void => {
       $connection.set({ ...connection('remote'), connectionId: 'studio' })
       // An earlier answer said current; the live check (say, after a channel switch) has a release waiting.
       $machineVersions.set({
-        studio: { behind: false, checked: true, cloud: false, current: '1.0.3', state: 'known', target: null, updatable: true }
+        studio: {
+          behind: false,
+          checked: true,
+          cloud: false,
+          current: '1.0.3',
+          state: 'known',
+          target: null,
+          updatable: true
+        }
       })
       $backendUpdateStatus.set({ supported: true, behind: 2, currentVersion: '1.0.3', latestTag: 'v1.0.4' })
       const { container } = render(<AboutSettings />)

@@ -22,10 +22,12 @@ import sys
 import tarfile
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from hermes_cli._startup_fast import project_root_str
+from hermes_cli.source_releases import is_eva_origin
 from hermes_cli.update_lock import HANDOFF_PID_ENV, UpdateLock, checkout_lock_fds
 
 EVA_REPO_URL = "https://github.com/sh4un-dot-com/hermes-agent.git"
@@ -150,8 +152,7 @@ def _safe_ref(value: str | None, label: str) -> str | None:
 
 def _normalize_origin(url: str) -> str:
     raw = url.strip().rstrip("/")
-    if raw.endswith(".git"):
-        raw = raw[:-4]
+    raw = raw.removesuffix(".git")
     lowered = raw.lower()
     if lowered.startswith("git@") and ":" in lowered:
         lowered = lowered[4:].replace(":", "/", 1)
@@ -269,8 +270,8 @@ def _validate_source(source: Path, branch: str | None, commit: str | None, runne
 def _validate_remote(repo_url: str, branch: str | None, commit: str | None) -> dict[str, str | None]:
     _safe_ref(branch, "branch")
     _safe_ref(commit, "commit")
-    if not repo_url.strip() or repo_url.strip().startswith("-"):
-        raise ReplaceError(f"invalid repository URL: {repo_url!r}")
+    if not is_eva_origin(repo_url.strip()):
+        raise ReplaceError(f"Remote replacement requires {EVA_REPO_URL}")
     return {"repo_url": repo_url.strip(), "branch": branch, "commit": commit}
 
 
@@ -341,12 +342,10 @@ def _discover_rcd_services(
         if path.is_symlink() or not path.is_file():
             continue
         try:
-            text = path.read_text(encoding="utf-8", errors="replace")
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
         except OSError:
             continue
-        if path.name.startswith(named):
-            pass
-        elif path.name.startswith(related) and (str(old_root) in text or str(home) in text):
+        if path.name.startswith(named) or path.name.startswith(related) and (str(old_root) in text or str(home) in text):
             pass
         else:
             continue
@@ -413,9 +412,10 @@ def _start_service(svc: dict[str, Any], runner: Runner) -> None:
         cmd = [*_privileged_prefix(runner), "systemctl", "start", ident]
     elif kind in ("launchd_gateway", "launchd_dashboard"):
         plist = svc.get("path")
-        if not plist:
+        getuid = getattr(os, "getuid", None)
+        if not plist or getuid is None:
             return
-        cmd = ["launchctl", "bootstrap", f"gui/{os.getuid()}", plist]
+        cmd = ["launchctl", "bootstrap", f"gui/{getuid()}", plist]
     elif kind == "windows_task":
         cmd = ["schtasks", "/Run", "/TN", ident]
     elif kind == "rcd":
@@ -525,7 +525,7 @@ def _stop_processes(
             control.sleep(0.2)
     if remaining and force_stop:
         for pid in remaining:
-            control.signal(pid, signal.SIGKILL)
+            control.signal(pid, getattr(signal, "SIGKILL", signal.SIGTERM))
         control.sleep(0.2)
     elif remaining:
         raise ReplaceError(f"could not stop old-install processes: {remaining}")
@@ -585,7 +585,7 @@ def _create_backup(
 ) -> dict[str, Any]:
     backup_dir.mkdir(parents=True, exist_ok=True)
     os.chmod(backup_dir, 0o700)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     token = os.urandom(4).hex()
     archive = backup_dir / f"eva-replace-{home.name}-{stamp}-{token}.tar.gz"
     manifest_path = backup_dir / f"eva-replace-{home.name}-{stamp}-{token}.manifest.json"
@@ -638,7 +638,7 @@ def _create_backup(
                 })
         manifest = {
             "schema": 1,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "hermes_home": str(home),
             "old_install": str(old_root),
             "old_commit": old_commit,
@@ -694,6 +694,10 @@ def _stage_clone(
     if stage.exists():
         raise ReplaceError(f"staging path already exists: {stage}")
     if repo_url:
+        _validate_remote(repo_url, branch, commit)
+        effective = _git(runner, "ls-remote", "--get-url", repo_url).stdout.strip()
+        if not is_eva_origin(effective):
+            raise ReplaceError(f"Git must resolve the Eva source to {EVA_REPO_URL}")
         argv = ["git", "clone", "--no-hardlinks"]
         if branch:
             argv.extend(["--branch", branch])
@@ -789,7 +793,7 @@ def _verify_installed(
 def _read_version(checkout: Path, runner: Runner) -> str:
     pyproject = checkout / "pyproject.toml"
     try:
-        text = pyproject.read_text(encoding="utf-8", errors="replace")
+        text = pyproject.read_text(encoding="utf-8-sig", errors="replace")
     except OSError:
         return "unknown"
     for line in text.splitlines():
@@ -1087,7 +1091,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--old-install", type=Path, help="old Hermes checkout (default: <HERMES_HOME>/hermes-agent)")
     parser.add_argument("--hermes-home", type=Path, default=Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes")))
     parser.add_argument("--source", type=Path, help="local Eva checkout to install (default: this checkout)")
-    parser.add_argument("--repo-url", help=f"git URL to clone (default local source; Eva: {EVA_REPO_URL})")
+    parser.add_argument("--repo-url", help=f"clone {EVA_REPO_URL} (default uses the local checkout)")
     parser.add_argument("--branch", help="branch to install from")
     parser.add_argument("--commit", help="commit to install from")
     parser.add_argument("--backup-dir", type=Path, help="backup directory (default: sibling .eva-migration-backups)")
@@ -1109,7 +1113,7 @@ def options_from_args(args: argparse.Namespace) -> ReplaceOptions:
     if args.source is not None:
         source = _abs(args.source)
     elif args.repo_url is None:
-        source = Path(__file__).resolve().parents[1]
+        source = Path(project_root_str())
     else:
         source = None
     return ReplaceOptions(

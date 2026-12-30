@@ -36,7 +36,9 @@ const tuiInputs = [
 
 // The browser renderer compiles Desktop and its shared package in a prepared
 // workspace. Release metadata (pyproject.toml, uv.lock, icons) is not its input.
+export const catalogInputs = ['plugin-catalog', 'skills', 'optional-skills']
 const webappInputs = [
+  ...catalogInputs,
   'apps/desktop', 'apps/shared', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', 'pm/lock.json',
   'scripts/build/webapp.mjs', 'scripts/build/node-deps.mjs', 'scripts/build/node-deps-lock.mjs',
   'scripts/build/node-deps-heartbeat.mjs', 'scripts/build/node-deps-watcher.mjs', 'scripts/build/node-deps-relay.mjs',
@@ -49,6 +51,7 @@ function productInputs(product) {
   const workspace = workspaces[product]
   if (!workspace) throw new Error(`Unknown frontend product: ${product}`)
   return [
+    ...(product === 'desktop' ? catalogInputs : []),
     workspace, 'apps/shared', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', 'pm/lock.json',
     'scripts/build',
     'scripts/generate-icons.mjs', 'scripts/generate_icons.py',
@@ -62,6 +65,10 @@ function skipInput(product) {
   return name => {
     // Build scripts are inputs; workspace build directories are outputs.
     const parts = name.split('/')
+    if (catalogInputs.includes(parts[0]) && parts.length > 1 && ['webapp', 'desktop'].includes(product)) {
+      if (parts[0] === 'plugin-catalog') return parts.length > 2 || !name.endsWith('.yaml')
+      if (parts.at(-1).includes('.') && parts.at(-1) !== 'SKILL.md') return true
+    }
     return (!name.startsWith('scripts/') && parts.some(part => generated.has(part)))
       || (product === 'tui' && (parts.includes('__tests__') || /\.(test|spec)(-d)?\.[cm]?[jt]sx?$/.test(name)))
       || parts.some(part => part.startsWith('.dist-') || part.startsWith('.staging-') || part === '__pycache__')

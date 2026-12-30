@@ -16,14 +16,14 @@ import pytest
 
 pytestmark = pytest.mark.real_release_channels
 
-_OFFICIAL_URL = "https://github.com/NousResearch/hermes-agent.git"
+_OFFICIAL_URL = "https://github.com/sh4un-dot-com/hermes-agent.git"
 _STABLE_CHANNEL = "/releases/channels/stable.json"
 _MAIN_CHANNEL = "/releases/channels/main.json"
 
 
 def _source_main_record() -> dict:
     return {
-        "schema": 1, "name": "main", "repository": "NousResearch/hermes-agent",
+        "schema": 1, "name": "main", "repository": "sh4un-dot-com/hermes-agent",
         "policy": "source-branch", "state": "active", "revision": 1, "nextSequence": 1,
         "identity": None, "head": None, "delivery": {"kind": "source-branch", "branch": "main"},
     }
@@ -31,7 +31,7 @@ def _source_main_record() -> dict:
 
 def _stable_release_record(commit: str, version: str = "0.23.6") -> dict:
     return {
-        "schema": 1, "name": "stable", "repository": "NousResearch/hermes-agent",
+        "schema": 1, "name": "stable", "repository": "sh4un-dot-com/hermes-agent",
         "policy": "release", "state": "active", "revision": 1, "nextSequence": 1,
         "identity": {"version": version, "tag": f"v{version}", "commit": commit, "buildId": "a" * 32},
         "head": {"version": version, "tag": f"v{version}", "commit": commit, "buildId": "a" * 32},
@@ -109,14 +109,14 @@ def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
     responses = {
         _STABLE_CHANNEL: (200, _stable_release_record(release_sha, "0.23.6")),
         _MAIN_CHANNEL: (200, _source_main_record()),
-        "/repos/NousResearch/hermes-agent/releases/latest": (
+        "/repos/sh4un-dot-com/hermes-agent/releases/latest": (
             200, {"tag_name": "v0.23.6", "draft": False, "prerelease": False},
         ),
-        "/repos/NousResearch/hermes-agent/commits/v0.23.6": (
+        "/repos/sh4un-dot-com/hermes-agent/commits/v0.23.6": (
             200, {"sha": release_sha},
         ),
-        "/repos/NousResearch/hermes-agent/commits/main": (200, upstream_sha),
-        f"/repos/NousResearch/hermes-agent/compare/{installed_sha}...{upstream_sha}": (
+        "/repos/sh4un-dot-com/hermes-agent/commits/main": (200, upstream_sha),
+        f"/repos/sh4un-dot-com/hermes-agent/compare/{installed_sha}...{upstream_sha}": (
             200,
             {
                 "ahead_by": 1,
@@ -220,7 +220,9 @@ def test_named_profile_source_check_and_rest_invalidate_poisoned_stable_cache(of
     cache_file = env.worker / "source-checks" / f"{sha16}.json"
 
     # Seed the exact live poisoned cache: unconfigured root + absent profile record -> implicit stable (forwardOnly=True).
-    seeded = check_for_updates(install_root=env.repo, home=env.worker)
+    with monkeypatch.context() as legacy:
+        legacy.setattr("hermes_cli.update_channel.default_channel", lambda *_: "stable")
+        seeded = check_for_updates(install_root=env.repo, home=env.worker)
     assert seeded["behind"] == 0
     assert seeded["updateAvailable"] is False
     assert seeded["channel"] == "stable"
@@ -281,15 +283,15 @@ def test_root_channel_beats_conflicting_profile_record_across_check_and_cli(offi
     assert release_sha is None
     assert target_is_head is False
 
-    # Distinct precedence check: unconfigured root rides implicit forward-only stable even when profile pins stable.
+    # With no root record, Eva follows main even when the active profile pins stable.
     (env.root / "config.yaml").unlink()
     unconfigured_req = {"home": str(env.worker), "source": str(env.repo), "branch": "main"}
     target_ref2, release_sha2, target_is_head2, _repo2 = update_cmd_check.select_apply_target(
         SimpleNamespace(branch=None, channel=None), "main", unconfigured_req, git_cmd=["git"], stop=lambda: None,
     )
-    assert target_is_head2 is True
-    assert target_ref2 == env.installed_sha
-    assert release_sha2 == env.installed_sha
+    assert target_is_head2 is False
+    assert target_ref2 == "origin/main"
+    assert release_sha2 is None
 
 
 def test_set_install_channel_and_adopt_retired_channel_write_only_root_config(official_checkout, monkeypatch):
@@ -383,7 +385,7 @@ def test_malformed_root_config_fails_closed_and_banner_omits_false_channel(offic
 
     # Banner must return plain base version without fabricating "· stable" or "· main".
     label = banner.format_banner_version_label()
-    assert label.startswith("Eva v")
+    assert label.startswith(("Eva v", "Eva git."))
     assert "· stable" not in label
     assert "· main" not in label
 
@@ -414,7 +416,7 @@ def test_root_config_outage_only_drops_the_channel_from_display_reads(official_c
     monkeypatch.setattr(shared_metrics_install, "_project_root", lambda: env.repo)
 
     label = banner.format_banner_version_label()
-    assert label.startswith("Eva v") and "·" not in label
+    assert label.startswith(("Eva v", "Eva git.")) and "·" not in label
     assert shared_metrics_install.install_v4_snapshot_fields({})["release_channel"] == "unknown"
     _check_channel_record_hygiene()
     assert "Channel-record hygiene unreadable" in capsys.readouterr().out

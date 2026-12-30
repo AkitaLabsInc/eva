@@ -8,7 +8,7 @@ import { checkDistBuilt } from '../../apps/desktop/scripts/assert-dist-built.mjs
 import { classifyNativeBinary } from '../../apps/desktop/scripts/stage-native-deps.mjs'
 import { copyNativeTree } from '../../apps/desktop/scripts/prepared-native-deps.mjs'
 import { frontendArgs, isMain, productOutput, withProduct, workspaceTool } from './frontend-common.mjs'
-import { recordProduct, buildInputs, rendererCurrent } from './freshness.mjs'
+import { catalogInputs, recordProduct, buildInputs, rendererCurrent } from './freshness.mjs'
 
 function validateNativeTree(nativeDeps, platform) {
   const pty = join(nativeDeps, 'node-pty')
@@ -49,7 +49,7 @@ export async function buildDesktop({ source, out, icons, stamp, nativeDeps, type
     // canonical paths, but leave generated dist/build trees to productOutput.
     ...readdirSync(join(resolve(source), app)).filter(name => !['dist', 'build'].includes(name)).map(name => `${app}/${name}`),
     `${app}/scripts`, 'scripts/build', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml',
-    'apps/shared', 'node_modules',
+    ...catalogInputs, 'apps/shared', 'node_modules',
     ...[join(resolve(icons), app, 'public'), stamp, nativeDeps].map(input => relative(resolve(source), resolve(input))),
   ]))
   const publicIcons = join(resolve(icons), app, 'public')

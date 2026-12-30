@@ -221,7 +221,10 @@ function hasExistingGitCheckout(activeRoot) {
 }
 
 function cachedScriptPath(hermesHome, cacheKey) {
-  return path.join(bootstrapCacheDir(hermesHome), `install-${cacheKey}.${process.platform === 'win32' ? 'ps1' : 'sh'}`)
+  return path.join(
+    bootstrapCacheDir(hermesHome),
+    `eva-install-${cacheKey}.${process.platform === 'win32' ? 'ps1' : 'sh'}`
+  )
 }
 
 function downloadInstallScript(ref, destPath) {
@@ -229,7 +232,7 @@ function downloadInstallScript(ref, destPath) {
   // install, the branch for an existing checkout or a non-git fallback stamp
   // (never the all-zero placeholder, which is not a real GitHub commit).
   const scriptName = installScriptName()
-  const url = `https://raw.githubusercontent.com/NousResearch/hermes-agent/${ref}/scripts/${scriptName}`
+  const url = `https://raw.githubusercontent.com/sh4un-dot-com/hermes-agent/${ref}/scripts/${scriptName}`
 
   return new Promise((resolve, reject) => {
     fs.mkdirSync(path.dirname(destPath), { recursive: true })
@@ -237,38 +240,6 @@ function downloadInstallScript(ref, destPath) {
     const out = fs.createWriteStream(tmpPath)
     https
       .get(url, res => {
-        if ((res.statusCode === 301 || res.statusCode === 302) && res.headers.location) {
-          // GitHub raw shouldn't redirect for a SHA URL, but follow once
-          // defensively.
-          const redirectUrl = res.headers.location
-          out.close()
-          fs.unlinkSync(tmpPath)
-          https
-            .get(redirectUrl, res2 => {
-              if (res2.statusCode !== 200) {
-                reject(
-                  new Error(
-                    `Failed to download ${scriptName}: HTTP ${res2.statusCode} from redirect ${redirectUrl}`
-                  )
-                )
-
-                return
-              }
-
-              const out2 = fs.createWriteStream(tmpPath)
-              res2.pipe(out2)
-              out2.on('finish', () => {
-                out2.close()
-                fs.renameSync(tmpPath, destPath)
-                resolve(destPath)
-              })
-              out2.on('error', reject)
-            })
-            .on('error', reject)
-
-          return
-        }
-
         if (res.statusCode !== 200) {
           out.close()
 

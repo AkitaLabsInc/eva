@@ -170,7 +170,7 @@ def remove_wrapper_script():
     """Remove the hermes wrapper script if it exists."""
     from hermes_cli._launchers import PUBLIC_COMMANDS, _owns_launcher
 
-    root = Path(__file__).resolve().parents[1]
+    root = Path(project_root_str())
     wrapper_paths = [
         *(directory / command for command in PUBLIC_COMMANDS
           for directory in (Path.home() / ".local" / "bin", Path("/usr/local/bin"))),

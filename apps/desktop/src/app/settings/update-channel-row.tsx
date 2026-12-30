@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import type { HermesConnection } from '@/global'
 import { useI18n } from '@/i18n'
+import { EVA_RELEASES_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
 import { triggerHaptic } from '@/lib/haptics'
 import { ExternalLink } from '@/lib/icons'
@@ -34,9 +35,10 @@ import {
 
 import { ListRow, Pill } from './primitives'
 
-export const CANARY_DOWNLOADS_URL = 'https://hermes-assets.nousresearch.com/releases/canary/index.html'
-export const CANARY_DOCS_URL = 'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
-export const STABLE_DOWNLOADS_URL = 'https://hermesagent.com/'
+export const CANARY_DOWNLOADS_URL = EVA_RELEASES_URL
+export const CANARY_DOCS_URL =
+  'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
+export const STABLE_DOWNLOADS_URL = EVA_RELEASES_URL
 
 interface SourceUpdateChannelRowProps {
   saved: SourceUpdateChannel

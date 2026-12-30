@@ -86,13 +86,7 @@
   /* Window canvas (rails, titlebar band): the skin's own canvas, else its chrome. Under the launch's
      artwork (portal-artwork.css) it is that artwork's ground instead. */
   --portal-surface-canvas: var(--portal-skin-window, var(--ui-bg-chrome));
-  /* The artworks' grounds (Prod - Desktop › Brand 16291:10506, each row's Background fill): brand blue
-     under black .94 and white .05 (Vanilla 16292:10768), black .90 (Wing 16292:13812), black .96
-     (Angel 16292:17116, Ascend 16292:20301); Karborn lays black .98 on the blue and lightens it with a
-     blue .10 filter (16292:35757). Light paints #f2f2f2 under both of its artworks (16292:26683).
-     HADESK-861 "After B" darkens the rail's default (Vanilla / no artwork) ground to white .02 /
-     black .94 / the brand tint at .20 over the navy, the first rung of the three-column ladder. */
-  --portal-artwork-ground-vanilla: color-mix(
+  --portal-artwork-ground-plain: color-mix(
     in srgb,
     var(--portal-raw-pure-white) 2%,
     color-mix(
@@ -101,20 +95,10 @@
       color-mix(in srgb, var(--portal-surface-tint) 20%, var(--portal-raw-navy))
     )
   );
-  --portal-artwork-ground-wing: color-mix(
-    in srgb,
-    var(--portal-raw-pure-white) 5%,
-    color-mix(in srgb, var(--portal-raw-black) 90%, var(--portal-surface-tint))
-  );
-  --portal-artwork-ground-photo: color-mix(
+  --portal-artwork-ground-dark: color-mix(
     in srgb,
     var(--portal-raw-pure-white) 5%,
     color-mix(in srgb, var(--portal-raw-black) 96%, var(--portal-surface-tint))
-  );
-  --portal-artwork-ground-karborn: color-mix(
-    in srgb,
-    var(--portal-surface-tint) 10%,
-    color-mix(in srgb, var(--portal-raw-black) 98%, var(--portal-surface-tint))
   );
   --portal-artwork-ground-light: var(--portal-raw-white);
   /* Panels over the artwork are veils, Figma's three-layer fills (top layer first), so the art reads

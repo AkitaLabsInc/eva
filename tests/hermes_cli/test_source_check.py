@@ -1,5 +1,6 @@
 """Exercise the passive checker with real linked worktrees and loopback HTTP."""
 import json
+import os
 import shutil
 import subprocess
 import threading
@@ -44,6 +45,16 @@ def installation(tmp_path, monkeypatch):
     monkeypatch.delenv("HERMES_MANAGED", raising=False)
     # Git probes may use real local remotes, never the external network.
     monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
+    # Local bare repositories stand in for Eva in branch-deletion and ancestry tests.
+    # Keep the real repository policy for every remote URL and the separate origin tests.
+    from hermes_cli import source_check
+    allowed = source_releases.is_eva_origin
+
+    def fixture_origin(url):
+        return allowed(url) or bool(url and url.startswith(str(tmp_path) + os.sep))
+
+    monkeypatch.setattr(source_releases, "is_eva_origin", fixture_origin)
+    monkeypatch.setattr(source_check, "is_eva_origin", fixture_origin)
 
     def git(*args, cwd=root):
         return subprocess.check_output([
@@ -56,7 +67,7 @@ def installation(tmp_path, monkeypatch):
     base = git("rev-parse", "HEAD")
     git("commit", "--allow-empty", "-m", "local")
     head = git("rev-parse", "HEAD")
-    git("remote", "add", "origin", "https://github.com/fixture/fork.git")
+    git("remote", "add", "origin", "https://github.com/sh4un-dot-com/hermes-agent.git")
     linked = tmp_path / "linked"
     git("worktree", "add", "-b", "feature/gui", str(linked))
     responses = {MAIN_CHANNEL: (200, lambda: source_channel(
@@ -114,7 +125,7 @@ def installation(tmp_path, monkeypatch):
     thread.join()
 
 
-def test_target_worktree_owns_admission_and_fork_comparison(installation, monkeypatch):
+def test_target_worktree_owns_admission_and_comparison(installation, monkeypatch):
     from hermes_cli.source_check import check_for_updates
 
     root, linked, home, _base, head, responses, requests, git = installation
@@ -122,8 +133,8 @@ def test_target_worktree_owns_admission_and_fork_comparison(installation, monkey
     (linked / "install-stamp.json").write_text(json.dumps({"updateMechanism": "self"}))
     cache = home / "shared-cache.json"
     target = "a" * 40
-    responses["/repos/fixture/fork/commits/feature%2Fgui"] = (200, target)
-    responses[f"/repos/fixture/fork/compare/{head}...{target}"] = (200, {"ahead_by": 3, "commits": []})
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/feature%2Fgui"] = (200, target)
+    responses[f"/repos/sh4un-dot-com/hermes-agent/compare/{head}...{target}"] = (200, {"ahead_by": 3, "commits": []})
     commands = []
     original = subprocess.run
 
@@ -139,8 +150,8 @@ def test_target_worktree_owns_admission_and_fork_comparison(installation, monkey
     assert status["behind"] == 3
     assert status["hermesRoot"] == str(linked)
     assert check_for_updates(install_root=root, home=home, cache_path=cache)["supported"] is False
-    assert requests == ["/repos/fixture/fork/commits/feature%2Fgui",
-                        f"/repos/fixture/fork/compare/{head}...{target}"]
+    assert requests == ["/repos/sh4un-dot-com/hermes-agent/commits/feature%2Fgui",
+                        f"/repos/sh4un-dot-com/hermes-agent/compare/{head}...{target}"]
     assert all(not any(arg in {"fetch", "checkout", "reset", "update-ref", "stash"} for arg in cmd) for cmd in commands)
     assert git("rev-parse", "HEAD", cwd=linked) == head
     assert {str(p.relative_to(root)): p.read_bytes() for p in (root / ".git").rglob("*") if p.is_file()} == before
@@ -155,7 +166,7 @@ def test_bare_git_off_path_reads_through_the_updaters_git(installation, monkeypa
     from hermes_cli.source_check import check_for_updates
 
     root, _linked, home, _base, head, responses, _requests, _git = installation
-    responses["/repos/fixture/fork/commits/main"] = (200, head)
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/main"] = (200, head)
     store_git = shutil.which("git")
     empty = tmp_path / "no-git-on-path"
     empty.mkdir()
@@ -176,14 +187,14 @@ def test_counts_are_honest_without_fetch(installation, tip_kind, compare, expect
     from hermes_cli.source_check import check_for_updates
     root, _linked, home, base, head, responses, requests, _git = installation
     target = {"head": head, "base": base, "unknown": "a" * 40}[tip_kind]
-    responses["/repos/fixture/fork/commits/main"] = (200, "\ufeff" + target)
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/main"] = (200, "\ufeff" + target)
     if compare is not None:
-        responses[f"/repos/fixture/fork/compare/{head}...{target}"] = (200, "\ufeff" + json.dumps(compare))
+        responses[f"/repos/sh4un-dot-com/hermes-agent/compare/{head}...{target}"] = (200, "\ufeff" + json.dumps(compare))
     status = check_for_updates(install_root=root, home=home)
     assert status["behind"] == expected
     assert status["updateAvailable"] is (expected != 0)
     if tip_kind != "unknown":
-        assert requests == ["/repos/fixture/fork/commits/main"]
+        assert requests == ["/repos/sh4un-dot-com/hermes-agent/commits/main"]
 
 
 def test_cache_force_expiry_and_passive_opt_out(installation, monkeypatch):
@@ -191,7 +202,7 @@ def test_cache_force_expiry_and_passive_opt_out(installation, monkeypatch):
     root, _linked, home, _base, head, responses, requests, git = installation
     clock = [1000000.0]
     monkeypatch.setattr(source_check.time, "time", lambda: clock[0])
-    url = "/repos/fixture/fork/commits/main"
+    url = "/repos/sh4un-dot-com/hermes-agent/commits/main"
     responses[url] = (200, head)
     check = lambda **kw: source_check.check_for_updates(install_root=root, home=home, **kw)
     assert check()["behind"] == 0
@@ -237,7 +248,7 @@ def test_explicit_and_current_branch_heal_only_after_confirmed_absence(installat
     assert failed["branch"] == "deleted"
     assert failed["error"] == "fetch-failed"
     assert git("branch", "--show-current", cwd=linked) == "feature/gui"
-    assert requests == []
+    assert all(path.startswith("/repos/sh4un-dot-com/hermes-agent/commits/") for path in requests)
 
 
 def test_hosted_preview_disabled_without_network_or_branch_fallback(installation):
@@ -265,7 +276,7 @@ def test_dynamic_source_channel_preserves_branch_precedence(installation, select
     _root, linked, home, _base, head, responses, requests, git = installation
     name = "branch-" + uuid4().hex[:12]
     channel_path = f"/releases/channels/{name}.json"
-    responses[channel_path] = (200, source_channel(name, "fixture/fork", "channel-default"))
+    responses[channel_path] = (200, source_channel(name, "sh4un-dot-com/hermes-agent", "channel-default"))
     branch_file = home / "desktop-update.json"
     if selection in {"explicit", "configured"}:
         branch_file.write_text(json.dumps({"branch": "desktop-choice"}))
@@ -273,7 +284,7 @@ def test_dynamic_source_channel_preserves_branch_precedence(installation, select
         git("checkout", "--detach", cwd=linked)
     expected = {"explicit": "explicit-choice", "configured": "desktop-choice",
                 "current": "feature/gui", "detached": "channel-default"}[selection]
-    branch_path = f"/repos/fixture/fork/commits/{expected.replace('/', '%2F')}"
+    branch_path = f"/repos/sh4un-dot-com/hermes-agent/commits/{expected.replace('/', '%2F')}"
     responses[branch_path] = (200, head)
 
     status = check_for_updates(install_root=linked, home=home, channel=name,
@@ -299,14 +310,14 @@ def test_channel_failure_never_probes_or_heals_a_branch(installation, name, fail
     _root, linked, home, _base, head, responses, requests, _git = installation
     name = name or "preview-" + uuid4().hex[:12]
     channel_path = f"/releases/channels/{name}.json"
-    body = source_channel(name, "fixture/fork")
+    body = source_channel(name, "sh4un-dot-com/hermes-agent")
     code = 200
     if failure == "missing":
         code = 404
     elif failure == "malformed":
         body = "not JSON"
     elif failure == "foreign":
-        body["repository"] = "NousResearch/hermes-agent"
+        body["repository"] = "fixture/fork"
     else:
         body["policy"] = "preview"
         del body["delivery"]
@@ -317,7 +328,7 @@ def test_channel_failure_never_probes_or_heals_a_branch(installation, name, fail
             "windowsExecutableName": "Fixture",
         }
     responses[channel_path] = (code, body)
-    responses["/repos/fixture/fork/commits/main"] = (200, head)
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/main"] = (200, head)
     branch_file = home / "desktop-update.json"
     branch_file.write_text(json.dumps({"branch": "deleted"}))
     status = check_for_updates(install_root=linked, home=home, channel=name,
@@ -337,7 +348,7 @@ def test_main_follows_the_branch_without_reading_a_channel_record(installation):
     _root, linked, home, _base, head, responses, requests, _git = installation
     # Even a record that would answer is never read.
     responses[MAIN_CHANNEL] = (403, {"message": "blocked by WAF"})
-    branch_path = "/repos/fixture/fork/commits/desktop-choice"
+    branch_path = "/repos/sh4un-dot-com/hermes-agent/commits/desktop-choice"
     responses[branch_path] = (200, head)
     branch_file = home / "desktop-update.json"
     branch_file.write_text(json.dumps({"branch": "desktop-choice"}))
@@ -356,12 +367,12 @@ def test_running_revision_is_not_applied_to_an_explicit_target(installation, mon
     root, linked, home, _base, head, responses, _requests, _git = installation
     monkeypatch.setenv("HERMES_REVISION", "e" * 40)
     monkeypatch.setenv("HERMES_INSTALL_ROOT", str(root))
-    responses["/repos/fixture/fork/commits/feature%2Fgui"] = (200, head)
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/feature%2Fgui"] = (200, head)
     assert check_for_updates(install_root=linked, home=home)["currentSha"] == head
     # Default invocation retains the Nix revision probe even without a Git checkout.
     monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: home)
-    responses[MAIN_CHANNEL] = (200, source_channel("main", "NousResearch/hermes-agent"))
-    responses["/repos/NousResearch/hermes-agent/commits/main"] = (200, "e" * 40)
+    responses[MAIN_CHANNEL] = (200, source_channel("main", "sh4un-dot-com/hermes-agent"))
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/main"] = (200, "e" * 40)
     assert check_for_updates(home=home)["behind"] == 0
 
 
@@ -423,7 +434,7 @@ def test_never_pushed_branch_keeps_its_pin(installation, pinned_by):
         assert json.loads(branch_file.read_text()) == {"branch": "local-work"}
     else:
         assert not branch_file.exists()
-    assert requests == []
+    assert requests == ["/repos/sh4un-dot-com/hermes-agent/commits/local-work"]
 
 
 @pytest.mark.parametrize("merge", ["fast-forward", "rebase", "unmerged"])
@@ -445,6 +456,7 @@ def test_deleted_remote_branch_heals_only_when_its_commits_are_in_main(installat
     git("push", "-q", "origin", "--delete", "pushed")
     git("fetch", "-q", "--prune", "origin")
     assert git("for-each-ref", "refs/remotes/origin/pushed") == ""
+    _responses["/repos/sh4un-dot-com/hermes-agent/commits/main"] = (200, git("rev-parse", "origin/main"))
     branch_file = home / "desktop-update.json"
     branch_file.write_text(json.dumps({"branch": "pushed"}))
     status = check_for_updates(install_root=root, home=home, branch_config_path=branch_file)
@@ -463,7 +475,7 @@ def test_deleted_remote_branch_heals_only_when_its_commits_are_in_main(installat
 def test_inherited_git_target_cannot_redirect_an_explicit_install(installation, monkeypatch):
     from hermes_cli.source_check import check_for_updates
     root, linked, home, _base, head, responses, _requests, _git = installation
-    responses["/repos/fixture/fork/commits/feature%2Fgui"] = (200, head)
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/feature%2Fgui"] = (200, head)
     monkeypatch.setenv("GIT_DIR", str(root / ".git"))
     monkeypatch.setenv("GIT_WORK_TREE", str(root))
     status = check_for_updates(install_root=linked, home=home)
@@ -477,10 +489,10 @@ def test_source_admission_is_stamp_owned_not_path_owned(installation, mechanism)
     _root, linked, home, _base, head, responses, requests, _git = installation
     if mechanism:
         (linked / "install-stamp.json").write_text(json.dumps({"updateMechanism": mechanism, "distribution": "nix" if mechanism == "external" else "source"}))
-    responses["/repos/fixture/fork/commits/feature%2Fgui"] = (200, head)
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/feature%2Fgui"] = (200, head)
     status = check_for_updates(install_root=linked, home=home)
     assert status["supported"] is (mechanism in ("self", None))
-    assert requests == (["/repos/fixture/fork/commits/feature%2Fgui"]
+    assert requests == (["/repos/sh4un-dot-com/hermes-agent/commits/feature%2Fgui"]
                         if status["supported"] else [])
     empty = home / "no-source"
     empty.mkdir()
@@ -494,7 +506,7 @@ def test_embedded_revision_keeps_https_ref_advertisement_recovery(installation, 
     monkeypatch.setenv("HERMES_REVISION", head)
     monkeypatch.setattr("hermes_cli.config.get_project_root", lambda: home)
     monkeypatch.setattr("hermes_cli.config.detect_install_method", lambda root: "nix")
-    responses[MAIN_CHANNEL] = (200, source_channel("main", "NousResearch/hermes-agent"))
+    responses[MAIN_CHANNEL] = (200, source_channel("main", "sh4un-dot-com/hermes-agent"))
     probes = []
 
     def advertise(args, **kwargs):
@@ -506,7 +518,7 @@ def test_embedded_revision_keeps_https_ref_advertisement_recovery(installation, 
     assert check_for_updates(home=home)["behind"] == 0
     assert len(probes) == 1
     assert "ls-remote" in probes[0][0]
-    assert "https://github.com/NousResearch/hermes-agent.git" in probes[0][0]
+    assert "https://github.com/sh4un-dot-com/hermes-agent.git" in probes[0][0]
     assert probes[0][1]["owned"] is True
     assert probes[0][1]["env"]["GIT_TERMINAL_PROMPT"] == "0"
 
@@ -515,8 +527,8 @@ def test_malformed_optional_changelog_and_cache_do_not_hide_the_update(installat
     from hermes_cli.source_check import check_for_updates
     root, _linked, home, _base, head, responses, requests, _git = installation
     cache = home / "cache.json"
-    responses["/repos/fixture/fork/commits/main"] = (200, "a" * 40)
-    responses[f"/repos/fixture/fork/compare/{head}...{'a' * 40}"] = (200, {
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/main"] = (200, "a" * 40)
+    responses[f"/repos/sh4un-dot-com/hermes-agent/compare/{head}...{'a' * 40}"] = (200, {
         "ahead_by": 2, "commits": [{"sha": "b" * 40, "commit": 42}],
     })
     status = check_for_updates(install_root=root, home=home, cache_path=cache)
@@ -526,30 +538,28 @@ def test_malformed_optional_changelog_and_cache_do_not_hide_the_update(installat
     data["status"] = None
     cache.write_text(json.dumps(data))
     assert check_for_updates(install_root=root, home=home, cache_path=cache)["behind"] == 2
-    assert requests == ["/repos/fixture/fork/commits/main",
-                        f"/repos/fixture/fork/compare/{head}...{'a' * 40}"] * 2
+    assert requests == ["/repos/sh4un-dot-com/hermes-agent/commits/main",
+                        f"/repos/sh4un-dot-com/hermes-agent/compare/{head}...{'a' * 40}"] * 2
 
 
-@pytest.mark.parametrize("repository,heals", [("NousResearch/hermes-agent", True), ("fixture/fork", False)])
+@pytest.mark.parametrize("repository,heals", [("sh4un-dot-com/hermes-agent", True), ("fixture/fork", False)])
 def test_official_ssh_healing_uses_public_https_without_retargeting_forks(installation, monkeypatch, repository, heals):
     from hermes_cli.source_check import check_for_updates
     from hermes_cli.update_channel import set_install_channel
     root, linked, home, _base, head, responses, _requests, git = installation
     git("remote", "set-url", "origin", f"git@github.com:{repository}.git")
-    git("config", f"url.{root.as_uri()}.insteadOf", "https://github.com/NousResearch/hermes-agent.git")
-    # The branch heal is a main-channel concern; an official checkout's default is stable.
+    git("config", f"url.{root.as_uri()}.insteadOf", "https://github.com/sh4un-dot-com/hermes-agent.git")
     set_install_channel("main", linked)
     monkeypatch.setenv("GIT_SSH_COMMAND", "false")
     branch_file = home / "desktop-update.json"
     branch_file.write_text(json.dumps({"branch": "deleted"}))
     responses[f"/repos/{repository}/commits/main"] = (200, head)
     status = check_for_updates(install_root=linked, home=home, branch_config_path=branch_file)
-    assert status["branch"] == ("main" if heals else "deleted")
-    assert json.loads(branch_file.read_text())["branch"] == status["branch"]
     if heals:
-        assert status["behind"] == 0
+        assert status["branch"] == "main" and status["behind"] == 0
     else:
-        assert status["error"] == "fetch-failed"
+        assert status["error"] == "unsupported-origin"
+    assert json.loads(branch_file.read_text())["branch"] == ("main" if heals else "deleted")
 
 
 def github_authorizations(installation, path):
@@ -560,7 +570,7 @@ def github_authorizations(installation, path):
 def test_github_calls_carry_the_configured_token_and_retry_anonymously_on_401(installation, monkeypatch):
     from hermes_cli.source_check import check_for_updates
     root, _linked, home, _base, head, responses, _requests, _git = installation
-    url = "/repos/fixture/fork/commits/main"
+    url = "/repos/sh4un-dot-com/hermes-agent/commits/main"
     responses[url] = (200, head)
     monkeypatch.setenv("GITHUB_TOKEN", "  ghp_fixture  ")
     assert check_for_updates(install_root=root, home=home)["behind"] == 0
@@ -582,7 +592,7 @@ def test_the_desktop_probe_entry_sends_the_home_dotenv_token(installation, monke
     from hermes_cli import source_check
 
     root, _linked, home, _base, head, responses, _requests, _git = installation
-    url = "/repos/fixture/fork/commits/main"
+    url = "/repos/sh4un-dot-com/hermes-agent/commits/main"
     responses[url] = (200, head)
     (home / ".env").write_text("GITHUB_TOKEN=ghp_home_dotenv\n", encoding="utf-8")
     monkeypatch.setattr(sys, "argv", ["source_check", "--install-root", str(root), "--home", str(home),
@@ -600,7 +610,7 @@ def test_the_desktop_probe_entry_never_resolves_external_secret_sources(installa
     from hermes_cli import env_loader, source_check
 
     root, _linked, home, _base, head, responses, _requests, _git = installation
-    responses["/repos/fixture/fork/commits/main"] = (200, head)
+    responses["/repos/sh4un-dot-com/hermes-agent/commits/main"] = (200, head)
     resolved = []
     monkeypatch.setattr(env_loader, "_apply_external_secret_sources", lambda home_path: resolved.append(home_path))
     monkeypatch.setattr(sys, "argv", ["source_check", "--install-root", str(root), "--home", str(home),
@@ -613,7 +623,7 @@ def test_the_desktop_probe_entry_never_resolves_external_secret_sources(installa
 def test_branch_tip_failure_names_the_cause(installation):
     from hermes_cli.source_check import check_for_updates
     root, _linked, home, _base, _head, responses, _requests, _git = installation
-    url = "/repos/fixture/fork/commits/main"
+    url = "/repos/sh4un-dot-com/hermes-agent/commits/main"
     responses[url] = (403, {})
     installation.response_headers[url] = {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "4102444800"}
     status = check_for_updates(install_root=root, home=home)
@@ -640,7 +650,7 @@ def test_stable_release_the_checkout_already_contains_is_a_rollback(installation
     git("tag", "v1.2.3", shas[release], cwd=bare)
     git("remote", "set-url", "origin", str(bare))
     git("checkout", "-q", "--detach", shas[on])
-    api = "/repos/NousResearch/hermes-agent"
+    api = "/repos/sh4un-dot-com/hermes-agent"
     responses[f"{api}/releases/latest"] = (200, {"draft": False, "prerelease": False, "tag_name": "v1.2.3"})
     responses[f"{api}/commits/v1.2.3"] = (200, {"sha": shas[release]})
 
@@ -682,7 +692,7 @@ def test_stable_release_the_updater_refuses_is_held_not_offered(
     git("checkout", "-q", "main")
     if ledgered:
         _ledgered_store(sibling)
-    api = "/repos/NousResearch/hermes-agent"
+    api = "/repos/sh4un-dot-com/hermes-agent"
     responses[f"{api}/releases/latest"] = (200, {"draft": False, "prerelease": False, "tag_name": "v1.2.3"})
     responses[f"{api}/commits/v1.2.3"] = (200, {"sha": release})
 
@@ -738,15 +748,15 @@ def test_an_unfetched_release_is_judged_from_github(installation, tmp_path, monk
     git("remote", "set-url", "origin", str(bare))
     assert subprocess.run(["git", "cat-file", "-e", f"{release}^{{commit}}"], cwd=root,
                           stderr=subprocess.DEVNULL, check=False).returncode != 0
-    api = "/repos/NousResearch/hermes-agent"
+    api = "/repos/sh4un-dot-com/hermes-agent"
     responses[f"{api}/releases/latest"] = (200, {"draft": False, "prerelease": False, "tag_name": "v1.2.3"})
     responses[f"{api}/commits/v1.2.3"] = (200, {"sha": release})
     responses[f"{api}/compare/{git('rev-parse', 'HEAD')}...{release}"] = (200, {"status": "diverged"})
     responses[f"{api}/git/trees/{release}"] = (200, {"truncated": False, "tree": [
         {"path": "hermes_state.py", "type": "blob"}, {"path": "hermes_state_common.py", "type": "blob"},
         {"path": "run_agent.py", "type": "blob"}]})
-    responses[f"/NousResearch/hermes-agent/{release}/hermes_state.py"] = (200, "from hermes_state_common import *\n")
-    responses[f"/NousResearch/hermes-agent/{release}/hermes_state_common.py"] = (
+    responses[f"/sh4un-dot-com/hermes-agent/{release}/hermes_state.py"] = (200, "from hermes_state_common import *\n")
+    responses[f"/sh4un-dot-com/hermes-agent/{release}/hermes_state_common.py"] = (
         200, "SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS sessions (id)'\n")
     if ledgered:
         _ledgered_store(home)
@@ -793,14 +803,14 @@ def test_an_unfetched_release_costs_no_missing_object_lookup(installation, tmp_p
         f'case " $* " in *{release}*) case " $* " in *" --missing=print "*) ;; *) sleep 60;; esac;; esac\n'
         'exec git "$@"\n', encoding="utf-8")
     walking_git.chmod(0o755)
-    api = "/repos/NousResearch/hermes-agent"
+    api = "/repos/sh4un-dot-com/hermes-agent"
     responses[f"{api}/releases/latest"] = (200, {"draft": False, "prerelease": False, "tag_name": "v1.2.3"})
     responses[f"{api}/commits/v1.2.3"] = (200, {"sha": release})
     # Beside this checkout's history: the default channel's forward-only pin offers it, not HEAD.
     responses[f"{api}/compare/{release}...{git('rev-parse', 'HEAD')}"] = (200, {"status": "diverged"})
     responses[f"{api}/git/trees/{release}"] = (200, {"truncated": False, "tree": [
         {"path": "hermes_state.py", "type": "blob"}]})
-    responses[f"/NousResearch/hermes-agent/{release}/hermes_state.py"] = (
+    responses[f"/sh4un-dot-com/hermes-agent/{release}/hermes_state.py"] = (
         200, "SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS sessions (id)'\n")
     _ledgered_store(home)
 
@@ -817,7 +827,7 @@ def test_runtime_lookup_has_one_deadline_with_bounded_parallel_reads(installatio
     from hermes_cli import source_check
 
     _root, _linked, home, _base, sha, responses, _requests, _git = installation
-    tree = f"/repos/fixture/fork/git/trees/{sha}"
+    tree = f"/repos/sh4un-dot-com/hermes-agent/git/trees/{sha}"
     paths = [f"hermes_state_{i}.py" for i in range(12)]
     responses[tree] = (200, {"tree": [{"path": path, "type": "blob"} for path in paths]})
     release = threading.Event()
@@ -845,12 +855,12 @@ def test_runtime_lookup_has_one_deadline_with_bounded_parallel_reads(installatio
     if blocked == "tree":
         responses[tree] = stalled
     for path in paths:
-        responses[f"/fixture/fork/{sha}/{path}"] = stalled
+        responses[f"/sh4un-dot-com/hermes-agent/{sha}/{path}"] = stalled
     monkeypatch.setattr(source_check, "_RUNTIME_LOOKUP_SECONDS", 3.0)
 
     def check():
         try:
-            verdicts.append(source_check._github_predates_runtime("fixture/fork", sha, home / "runtime.json"))
+            verdicts.append(source_check._github_predates_runtime("sh4un-dot-com/hermes-agent", sha, home / "runtime.json"))
         finally:
             finished.set()
 
@@ -877,7 +887,7 @@ def test_a_release_with_the_state_store_inside_the_package_is_judged_by_its_pack
 
     _root, _linked, home, _base, sha, responses, requests, _git = installation
     shell, store = "hermes_state.py", "hermes_agent/hermes_state/common.py"
-    trees = "/repos/fixture/fork/git/trees"
+    trees = "/repos/sh4un-dot-com/hermes-agent/git/trees"
     # A tree listing is one directory, as GitHub answers without ``recursive``; a release's full
     # recursive listing is several MiB, beyond what the reader takes in one response.
     responses[f"{trees}/{sha}"] = (200, {"truncated": False, "tree": [
@@ -885,10 +895,10 @@ def test_a_release_with_the_state_store_inside_the_package_is_judged_by_its_pack
         {"path": "pad", "type": "blob", "size": 3 * 1024 * 1024}]})
     responses[f"{trees}/t-pkg"] = (200, {"tree": [{"path": "hermes_state", "type": "tree", "sha": "t-state"}]})
     responses[f"{trees}/t-state"] = (200, {"tree": [{"path": "common.py", "type": "blob"}]})
-    responses[f"/fixture/fork/{sha}/{shell}"] = (200, "from hermes_agent.compat import finder\n")
-    responses[f"/fixture/fork/{sha}/{store}"] = (200, SCHEMA_SQL if runtime else "SCHEMA_SQL = 'old schema'")
+    responses[f"/sh4un-dot-com/hermes-agent/{sha}/{shell}"] = (200, "from hermes_agent.compat import finder\n")
+    responses[f"/sh4un-dot-com/hermes-agent/{sha}/{store}"] = (200, SCHEMA_SQL if runtime else "SCHEMA_SQL = 'old schema'")
 
-    assert source_check._github_predates_runtime("fixture/fork", sha, home / "runtime.json") is (not runtime)
+    assert source_check._github_predates_runtime("sh4un-dot-com/hermes-agent", sha, home / "runtime.json") is (not runtime)
     assert not any("recursive" in path for path in requests)
 
 
@@ -900,15 +910,15 @@ def test_unknown_runtime_verdict_expires_but_definite_verdict_does_not(installat
     _root, _linked, home, _base, sha, responses, requests, _git = installation
     clock = [1000000.0]
     monkeypatch.setattr(source_check.time, "time", lambda: clock[0])
-    tree = f"/repos/fixture/fork/git/trees/{sha}"
-    module = f"/fixture/fork/{sha}/hermes_state_common.py"
+    tree = f"/repos/sh4un-dot-com/hermes-agent/git/trees/{sha}"
+    module = f"/sh4un-dot-com/hermes-agent/{sha}/hermes_state_common.py"
     responses[tree] = (200, {"tree": [{"path": "hermes_state_common.py", "type": "blob"}]})
     schema = "SCHEMA_SQL = '''CREATE TABLE IF NOT EXISTS session_admissions (seq INTEGER)'''\n"
     responses[module] = (200, schema if runtime else "SCHEMA_SQL = 'old schema'")
     failed_path = tree if failure == "tree" else module
     good = responses[failed_path]
     responses[failed_path] = (503, {})
-    check = lambda: source_check._github_predates_runtime("fixture/fork", sha, home / "runtime.json")
+    check = lambda: source_check._github_predates_runtime("sh4un-dot-com/hermes-agent", sha, home / "runtime.json")
 
     assert check() is None
     seen = list(requests)
@@ -927,12 +937,12 @@ def test_a_release_whose_ledger_is_only_in_the_backend_schema_does_not_predate_t
     from hermes_cli import source_check
 
     _root, _linked, home, _base, sha, responses, _requests, _git = installation
-    responses[f"/repos/fixture/fork/git/trees/{sha}"] = (200, {"tree": [
+    responses[f"/repos/sh4un-dot-com/hermes-agent/git/trees/{sha}"] = (200, {"tree": [
         {"path": "hermes_state.py", "type": "blob"}, {"path": "persistence", "type": "tree", "sha": "t-pers"}]})
-    responses["/repos/fixture/fork/git/trees/t-pers"] = (200, {"tree": [{"path": "sqlite", "type": "tree", "sha": "t-sqlite"}]})
-    responses["/repos/fixture/fork/git/trees/t-sqlite"] = (200, {"tree": [{"path": "_schema_ddl.py", "type": "blob"}]})
-    responses[f"/fixture/fork/{sha}/hermes_state.py"] = (200, "from persistence_assembly import open_persistence\n")
-    responses[f"/fixture/fork/{sha}/persistence/sqlite/_schema_ddl.py"] = (
+    responses["/repos/sh4un-dot-com/hermes-agent/git/trees/t-pers"] = (200, {"tree": [{"path": "sqlite", "type": "tree", "sha": "t-sqlite"}]})
+    responses["/repos/sh4un-dot-com/hermes-agent/git/trees/t-sqlite"] = (200, {"tree": [{"path": "_schema_ddl.py", "type": "blob"}]})
+    responses[f"/sh4un-dot-com/hermes-agent/{sha}/hermes_state.py"] = (200, "from persistence_assembly import open_persistence\n")
+    responses[f"/sh4un-dot-com/hermes-agent/{sha}/persistence/sqlite/_schema_ddl.py"] = (
         200, "SCHEMA_SQL = 'CREATE TABLE IF NOT EXISTS session_admissions (seq INTEGER)'\n")
 
-    assert source_check._github_predates_runtime("fixture/fork", sha, home / "runtime.json") is False
+    assert source_check._github_predates_runtime("sh4un-dot-com/hermes-agent", sha, home / "runtime.json") is False

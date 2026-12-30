@@ -196,10 +196,9 @@ export function validateChannelName(name: string): string {
 
 export function channelPublicBase(value: string): string {
   const url = new URL(value)
-  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
 
   if (
-    (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) ||
+    url.protocol !== 'https:' ||
     url.username ||
     url.password ||
     url.search ||
@@ -207,10 +206,13 @@ export function channelPublicBase(value: string): string {
     /[%\\;\s]/.test(value) ||
     value.split('/').some((part: string): boolean => part === '.' || part === '..')
   ) {
-    throw new Error('Channel archive must use HTTPS or loopback HTTP without credentials or traversal')
+    throw new Error('Channel archive must use HTTPS without credentials or traversal')
   }
 
-  return value.replace(/\/+$/, '')
+  const base = value.replace(/\/+$/, '')
+  feedContract.requireEvaFeed(base)
+
+  return base
 }
 
 export function channelKey(value: string): string {

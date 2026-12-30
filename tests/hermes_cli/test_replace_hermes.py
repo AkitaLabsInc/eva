@@ -264,8 +264,10 @@ def test_remote_and_ref_validation_rejects_option_injection():
         _validate_remote("https://example.invalid/repo.git", "main\nnext", None)
     with pytest.raises(ReplaceError):
         _validate_remote("https://example.invalid/repo.git", None, "abc def")
-    assert _validate_remote(" https://example.invalid/repo.git ", "main", "abc123") == {
-        "repo_url": "https://example.invalid/repo.git", "branch": "main", "commit": "abc123",
+    with pytest.raises(ReplaceError):
+        _validate_remote("https://example.invalid/repo.git", "main", "abc123")
+    assert _validate_remote(" https://github.com/sh4un-dot-com/hermes-agent.git ", "main", "abc123") == {
+        "repo_url": "https://github.com/sh4un-dot-com/hermes-agent.git", "branch": "main", "commit": "abc123",
     }
 
 

@@ -533,7 +533,8 @@
 /* The lit row's place, drawn on the rail button itself (Figma 18924:28709: no connector, the place
    glows): the brand selection fill, a crisp brand rim and a soft brand glow, all from existing
    tokens; the rim is inset so lighting the button moves nothing. */
-:root[data-shell='portal'][data-discovery-splash] [data-slot='global-nav']
+:root[data-shell='portal'][data-discovery-splash]
+  [data-slot='global-nav']
   .portal-chrome-button[data-splash-highlight='true'] {
   background-color: var(--portal-surface-brand-selected);
   box-shadow:
@@ -700,7 +701,9 @@
   background: conic-gradient(in hsl longer hue, var(--portal-raw-red), var(--portal-raw-red));
 }
 
-:root[data-shell='portal'] .discovery-theme-color[data-accent='custom'][aria-pressed='true'] .discovery-theme-swatch::after {
+:root[data-shell='portal']
+  .discovery-theme-color[data-accent='custom'][aria-pressed='true']
+  .discovery-theme-swatch::after {
   content: '';
   position: absolute;
   inset: 0.5625rem;
@@ -904,7 +907,7 @@
 :root[data-shell='portal'] .discovery-artwork {
   position: relative;
   flex: none;
-  inline-size: 8.4375rem;
+  inline-size: clamp(6.75rem, calc((100% - 3.75rem) / 4), 8.4375rem);
   block-size: 12.5rem;
   border-radius: var(--portal-radius-tile);
   background:
@@ -1125,9 +1128,7 @@
 
 /* Section 03's own buttons (Onboarding / Button 18677:32714): 36px, 12 across, 6 corners, Nous/Compact
    SemiBold at the 14px body; the primary in the accent, the secondary ink 5 with no rim. */
-:root[data-shell='portal']
-  .discovery-check-in-answers
-  .discovery-landing-action[data-size][data-variant] {
+:root[data-shell='portal'] .discovery-check-in-answers .discovery-landing-action[data-size][data-variant] {
   min-block-size: 2.25rem;
   padding-block: 0;
   padding-inline: 0.75rem;

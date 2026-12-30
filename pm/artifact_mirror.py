@@ -14,7 +14,8 @@ KEY_PREFIX = _LAYOUT["prefix"]
 PUBLIC_PREFIX = _LAYOUT["origin"] + "/" + KEY_PREFIX if _LAYOUT["origin"] else ""
 SIGNED_KEY_PREFIX = _LAYOUT.get("signed_prefix", "signed/sha256/")
 # The signed Windows distribution has its own digests and cannot use the unsigned originals.
-SIGNED_PUBLIC_PREFIX = _LAYOUT.get("signed_origin", _LAYOUT["origin"]) + "/" + SIGNED_KEY_PREFIX
+_SIGNED_ORIGIN = _LAYOUT.get("signed_origin", _LAYOUT["origin"])
+SIGNED_PUBLIC_PREFIX = _SIGNED_ORIGIN + "/" + SIGNED_KEY_PREFIX if _SIGNED_ORIGIN else ""
 SIGNED_ARTIFACTS_PATH = Path(__file__).with_name("signed-artifacts.json")
 SIGNED_ARTIFACTS_SCHEMA = 1
 _SHA256_RE = re.compile(r"[a-f0-9]{64}")
@@ -40,6 +41,8 @@ def signed_object_key(sha256: str) -> str:
 
 
 def signed_mirror_url(sha256: str) -> str:
+    if not SIGNED_PUBLIC_PREFIX:
+        raise ValueError("No signed artifact mirror is configured")
     return SIGNED_PUBLIC_PREFIX + _require_sha256(sha256)
 
 
@@ -71,7 +74,7 @@ def pinned_source(url: str, dest: Path, sha256: str) -> Source:
 
 
 def resolve_artifacts(artifacts: list[dict], target: str, *, path: Path | None = None) -> list[dict]:
-    if not target.startswith("win32-") or not artifacts:
+    if not SIGNED_PUBLIC_PREFIX or not target.startswith("win32-") or not artifacts:
         return list(artifacts)
     mapping = load_signed_artifacts(path)
     if not mapping:
