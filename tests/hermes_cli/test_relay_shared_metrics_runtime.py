@@ -831,6 +831,7 @@ def test_real_binding_correlates_plugin_approval_denial_to_tool_metric(
         return []
 
     monkeypatch.setattr(plugins, "invoke_hook", plugin_hook)
+    monkeypatch.setattr(approval_context, "_get_approval_mode", lambda: "manual")
     monkeypatch.setattr(approval, "_YOLO_MODE_FROZEN", False)
     monkeypatch.setattr(approval, "is_current_session_yolo_enabled", lambda: False)
     monkeypatch.setattr(approval, "is_approved", lambda *args: False)
@@ -1034,13 +1035,14 @@ def test_execution_adapters_do_not_create_relay_host_without_a_consumer(
 
 
 
-def test_core_runtime_is_fail_open_without_a_published_binding(monkeypatch, caplog):
+@pytest.mark.parametrize("missing,warn", [("nemo_relay", False), ("relay_dependency", True)])
+def test_core_runtime_is_fail_open_without_a_published_binding(monkeypatch, caplog, missing, warn):
     relay_shared_metrics._reset_for_tests()
     relay_runtime._reset_for_tests()
 
     def missing_relay(name: str):
         assert name == "nemo_relay"
-        raise ModuleNotFoundError(name)
+        raise ModuleNotFoundError(f"No module named {missing!r}", name=missing)
 
     monkeypatch.setattr(relay_runtime.importlib, "import_module", missing_relay)
 
@@ -1048,14 +1050,10 @@ def test_core_runtime_is_fail_open_without_a_published_binding(monkeypatch, capl
     host = relay_runtime.HOST_REGISTRY.for_profile()
     assert isinstance(host, relay_runtime.NoopRelayRuntime)
     assert host.profile_key == relay_runtime.current_profile_key()
-    assert "nemo_relay" in host.reason
-    assert host.apply_tool_request_intercepts(
-        session_id="s1",
-        tool_name="terminal",
-        args={"command": "true"},
-    ) == {"command": "true"}
-    # A host without nemo-relay wheels is the expected case off the few wheel platforms: fail open quietly.
-    assert "Eva Relay runtime initialization failed" not in caplog.text
+    assert missing in host.reason
+    args = {"command": "true"}
+    assert host.apply_tool_request_intercepts(session_id="s1", tool_name="terminal", args=args.copy()) == args
+    assert ("Eva Relay runtime initialization failed" in caplog.text) is warn
     relay_runtime._reset_for_tests()
 
 
