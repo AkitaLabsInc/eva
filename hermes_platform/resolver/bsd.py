@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 from hermes_platform.host.facts import os_family
@@ -23,15 +24,35 @@ def package_python() -> Path | None:
     return package_command("python3.14")
 
 
+@dataclass(frozen=True)
+class _ServicePaths:
+    directory: Path
+    prefix: str
+    daemon: Path
+
+
+_SERVICE_PATHS = {
+    "freebsd": _ServicePaths(Path("/usr/local/etc/rc.d"), "/usr/local", Path("/usr/sbin/daemon")),
+    "netbsd": _ServicePaths(Path("/etc/rc.d"), "/usr/pkg", Path("/usr/pkg/sbin/daemonize")),
+}
+
+
+def _service_paths(family: str) -> _ServicePaths:
+    paths = _SERVICE_PATHS.get(family)
+    if paths is None:
+        raise RuntimeError(f"Eva rc.d services are unsupported on {family}. Supported systems are FreeBSD and NetBSD.")
+    return paths
+
+
 def service_directory() -> Path:
     """Local rc scripts live in the ports prefix on FreeBSD and the base tree on NetBSD."""
-    return Path({"freebsd": "/usr/local/etc/rc.d", "netbsd": "/etc/rc.d"}[os_family()])
+    return _service_paths(os_family()).directory
 
 
 def service_path() -> str:
-    prefix = {"freebsd": "/usr/local", "netbsd": "/usr/pkg"}[os_family()]
+    prefix = _service_paths(os_family()).prefix
     return f"/sbin:/bin:/usr/sbin:/usr/bin:{prefix}/sbin:{prefix}/bin"
 
 
 def service_daemon() -> Path:
-    return Path({"freebsd": "/usr/sbin/daemon", "netbsd": "/usr/pkg/sbin/daemonize"}[os_family()])
+    return _service_paths(os_family()).daemon
