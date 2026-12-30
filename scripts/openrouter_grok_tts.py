@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -25,6 +26,30 @@ DEFAULT_MODEL = "x-ai/grok-voice-tts-1.0"
 DEFAULT_VOICE = "eve"
 VOICES = ("eve", "ara", "rex", "sal", "leo")
 ENDPOINT = "https://openrouter.ai/api/v1/audio/speech"
+
+
+def _read_audio(request: urllib.request.Request, timeout: float) -> bytes:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def _synthesize(request: urllib.request.Request) -> bytes:
+    # Once playback starts, the web client cannot replay the reply without repeating
+    # earlier sentences. Retry just this request, before any of its audio is delivered.
+    timeout = 110
+    delay = 0.4
+    deadline = time.monotonic() + timeout
+    try:
+        return _read_audio(request, timeout)
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (502, 503, 504) or (exc.headers and exc.headers.get("Retry-After")):
+            raise
+        remaining = deadline - time.monotonic() - delay
+        if remaining <= 0:
+            raise
+        exc.close()
+    time.sleep(delay)
+    return _read_audio(request, min(10, remaining))
 
 
 def main() -> int:
@@ -59,9 +84,9 @@ def main() -> int:
                                      headers={"Authorization": f"Bearer {key}",
                                               "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(request, timeout=110) as response:
-            audio = response.read()
+        audio = _synthesize(request)
     except urllib.error.HTTPError as exc:
+        exc.close()
         print(f"OpenRouter TTS failed: HTTP {exc.code}", file=sys.stderr)
         return 1
     except OSError as exc:

@@ -29,6 +29,8 @@ tts:
 
 Change the voice with `eva config set --force tts.providers.grok_eve.voice ara` (custom provider keys want `--force`), then speak again. `--speed` (0.7–1.5) can be added to the command if a different pace is wanted.
 
+If OpenRouter returns HTTP 502, 503 or 504, the command waits 0.4 seconds and retries the affected text once with the same voice. It skips the retry if the server sends `Retry-After` or the request has run out of time. The retry uses up to 10 seconds of the remaining request timeout. If the service stays unavailable, you can still read the reply in chat.
+
 ## Listening: OpenRouter Grok STT or local whisper.cpp
 
 On a small VM, local whisper.cpp is slow: `base` takes about 8 s for a 4-second clip on two threads (about 3.7 s on six). OpenRouter's transcription endpoint answers in under a second and needs no model download:

@@ -3,6 +3,7 @@ from io import BytesIO
 import json
 import subprocess
 import sys
+from urllib.error import HTTPError
 
 import pytest
 
@@ -64,3 +65,51 @@ def test_tts_accepts_bom_and_writes_audio(tmp_path, monkeypatch):
     monkeypatch.setattr(tts.urllib.request, "urlopen", reply)
     assert tts.main() == 0
     assert output.read_bytes().startswith(b"ID3")
+
+
+def test_tts_retries_a_gateway_failure_with_the_same_voice_and_text(tmp_path, monkeypatch):
+    source, output = tmp_path / "sentence", tmp_path / "reply.mp3"
+    source.write_text("One sentence.", encoding="utf-8")
+    monkeypatch.setenv("OR_TTS_KEY", "example")
+    monkeypatch.setattr(sys, "argv", ["tts", str(source), str(output), "--voice", "eve"])
+    attempts = []
+    audio = b"ID3" + b"0" * 300
+
+    def reply(req, timeout):
+        assert not output.exists()
+        attempts.append((json.loads(req.data), timeout))
+        if len(attempts) == 1:
+            raise HTTPError(req.full_url, 502, "Bad Gateway", {}, BytesIO())
+        return BytesIO(audio)
+
+    monkeypatch.setattr(tts.urllib.request, "urlopen", reply)
+    assert tts.main() == 0
+    first, retry = attempts
+    assert first[0] == retry[0]
+    assert retry[0]["voice"] == "eve" and retry[0]["input"] == "One sentence."
+    assert 0 < retry[1] < first[1]
+    assert output.read_bytes() == audio
+
+
+@pytest.mark.parametrize(("status", "headers", "expected"), [
+    (502, {}, 2), (504, {}, 2), (503, {"Retry-After": "30"}, 1), (401, {}, 1), (402, {}, 1), (429, {}, 1),
+])
+def test_tts_stops_on_persistent_errors_and_respects_provider_limits(
+    tmp_path, monkeypatch, capsys, status, headers, expected,
+):
+    source, output = tmp_path / "sentence", tmp_path / "reply.mp3"
+    source.write_text("Test sentence", encoding="utf-8")
+    output.write_bytes(b"previous audio")
+    monkeypatch.setenv("OR_TTS_KEY", "example")
+    monkeypatch.setattr(sys, "argv", ["tts", str(source), str(output)])
+    attempts = []
+
+    def unavailable(req, timeout):
+        attempts.append(timeout)
+        raise HTTPError(req.full_url, status, "internal provider detail", headers, BytesIO())
+
+    monkeypatch.setattr(tts.urllib.request, "urlopen", unavailable)
+    assert tts.main() == 1
+    assert len(attempts) == expected
+    assert output.read_bytes() == b"previous audio"
+    assert capsys.readouterr().err.strip() == f"OpenRouter TTS failed: HTTP {status}"
