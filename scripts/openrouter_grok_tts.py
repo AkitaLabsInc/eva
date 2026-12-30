@@ -5,9 +5,13 @@ Usage: openrouter_grok_tts.py <text-file> <output-file> [--voice VOICE] [--model
 
 Calls https://openrouter.ai/api/v1/audio/speech with the configured Grok Voice TTS
 model (default x-ai/grok-voice-tts-1.0) and voice (default "eve"), writing the
-returned MP3 bytes to <output-file>. Voice and model come from the
+audio to <output-file>. Voice and model come from the
 tts.providers.grok_eve config block via {voice}/{model} placeholders, so they can
 be changed without editing this script (voices: eve, ara, rex, sal, leo).
+
+``--format wav`` asks the API for raw PCM (``response_format: pcm``, 24 kHz mono
+int16) and wraps it in a WAV header here. A WAV needs no ffmpeg decode downstream,
+which saves about a third of a second per spoken sentence on the speak stream.
 
 Pass the command's OR_TTS_KEY through env_passthrough.
 """
@@ -20,10 +24,12 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import wave
 from pathlib import Path
 
 DEFAULT_MODEL = "x-ai/grok-voice-tts-1.0"
 DEFAULT_VOICE = "eve"
+PCM_RATE = 24000  # OpenRouter Grok Voice returns 24 kHz mono int16 for response_format pcm
 VOICES = ("eve", "ara", "rex", "sal", "leo")
 ENDPOINT = "https://openrouter.ai/api/v1/audio/speech"
 
@@ -59,6 +65,7 @@ def main() -> int:
     parser.add_argument("--voice", default=os.environ.get("GROK_TTS_VOICE") or DEFAULT_VOICE)
     parser.add_argument("--model", default=os.environ.get("GROK_TTS_MODEL") or DEFAULT_MODEL)
     parser.add_argument("--speed", type=float, default=None)
+    parser.add_argument("--format", choices=("mp3", "wav"), default="mp3")
     args = parser.parse_args()
     voice = (args.voice or DEFAULT_VOICE).strip().lower()
     model = (args.model or DEFAULT_MODEL).strip()
@@ -77,7 +84,8 @@ def main() -> int:
     if not key:
         print("Configure OR_TTS_KEY and add it to the command provider’s env_passthrough.", file=sys.stderr)
         return 3
-    payload = {"model": model, "input": text, "voice": voice, "response_format": "mp3"}
+    payload = {"model": model, "input": text, "voice": voice,
+               "response_format": "pcm" if args.format == "wav" else "mp3"}
     if args.speed is not None and 0.7 <= args.speed <= 1.5:
         payload["speed"] = args.speed
     request = urllib.request.Request(ENDPOINT, data=json.dumps(payload).encode("utf-8"),
@@ -92,6 +100,18 @@ def main() -> int:
     except OSError as exc:
         print(f"OpenRouter TTS transport failed: {type(exc).__name__}", file=sys.stderr)
         return 1
+    if args.format == "wav":
+        if len(audio) < 3200 or len(audio) % 2:
+            print(f"OpenRouter TTS returned {len(audio)} bytes of PCM; refusing to write", file=sys.stderr)
+            return 1
+        out = Path(args.output_file)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(out), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(PCM_RATE)
+            wf.writeframes(audio)
+        return 0
     if len(audio) < 200 or not (audio.startswith(b"ID3") or (audio[0] == 0xff and audio[1] & 0xe0 == 0xe0)):
         print(f"OpenRouter TTS returned {len(audio)} bytes; refusing to write", file=sys.stderr)
         return 1

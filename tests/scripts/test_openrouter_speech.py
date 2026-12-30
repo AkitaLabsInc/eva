@@ -3,6 +3,7 @@ from io import BytesIO
 import json
 import subprocess
 import sys
+import wave
 from urllib.error import HTTPError
 
 import pytest
@@ -65,6 +66,23 @@ def test_tts_accepts_bom_and_writes_audio(tmp_path, monkeypatch):
     monkeypatch.setattr(tts.urllib.request, "urlopen", reply)
     assert tts.main() == 0
     assert output.read_bytes().startswith(b"ID3")
+
+
+def test_tts_wav_format_wraps_raw_pcm_without_an_mp3_container(tmp_path, monkeypatch):
+    source, output = tmp_path / "text", tmp_path / "voice.wav"
+    source.write_text("Hello", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["tts", str(source), str(output), "--format", "wav"])
+    monkeypatch.setenv("OR_TTS_KEY", "example")
+
+    def reply(req, timeout):
+        assert json.loads(req.data)["response_format"] == "pcm"
+        return BytesIO(b"\x00\x01" * 2000)
+
+    monkeypatch.setattr(tts.urllib.request, "urlopen", reply)
+    assert tts.main() == 0
+    with wave.open(str(output)) as wav:
+        assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (1, 2, 24000)
+        assert wav.getnframes() == 2000
 
 
 def test_tts_retries_a_gateway_failure_with_the_same_voice_and_text(tmp_path, monkeypatch):

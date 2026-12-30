@@ -11,7 +11,7 @@ belongs in `config.yaml`. The scripts do not read the agent's credential files.
 
 ## Speaking: OpenRouter Grok Voice TTS
 
-`scripts/openrouter_grok_tts.py` calls `POST https://openrouter.ai/api/v1/audio/speech` with `x-ai/grok-voice-tts-1.0` and writes the returned MP3. Voices are `eve`, `ara`, `rex`, `sal` and `leo`; `mp3` or 24 kHz mono `pcm` are the supported response formats.
+`scripts/openrouter_grok_tts.py` calls `POST https://openrouter.ai/api/v1/audio/speech` with `x-ai/grok-voice-tts-1.0` and writes the returned audio. Voices are `eve`, `ara`, `rex`, `sal` and `leo`; `mp3` or 24 kHz mono `pcm` are the supported response formats. Add `--format wav` (with `format: wav` in the provider block) to request `pcm` and wrap it in a WAV header here: the speak stream then reads it with the stdlib and skips the ffmpeg decode, about a third of a second per sentence.
 
 ```yaml
 tts:
@@ -20,11 +20,11 @@ tts:
     grok_eve:
       type: command
       env_passthrough: [OR_TTS_KEY]
-      format: mp3
+      format: wav
       voice: eve
       model: x-ai/grok-voice-tts-1.0
       timeout: 120
-      command: "/usr/pkg/bin/python3.14 /srv/eva-agent/scripts/openrouter_grok_tts.py {text_path} {output_path} --voice {voice} --model {model}"
+      command: "/usr/pkg/bin/python3.14 /srv/eva-agent/scripts/openrouter_grok_tts.py {text_path} {output_path} --voice {voice} --model {model} --format wav"
 ```
 
 Change the voice with `eva config set --force tts.providers.grok_eve.voice ara` (custom provider keys want `--force`), then speak again. `--speed` (0.7–1.5) can be added to the command if a different pace is wanted.
