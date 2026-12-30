@@ -51,7 +51,7 @@ def collect(state: dict, now: int) -> dict:
         "disks": {row.path: round(row.percent_used, 1) if row.percent_used is not None else None for row in reading.disks},
         "blocks": native["npf"]["blocks"], "npf_state": native["npf"]["state"],
         "services": services.inventory(), **logs.signals(state.setdefault("cursor", {})),
-        "configs": sensors.configs(),
+        "configs": sensors.configs(get_hermes_home() / "config.yaml"),
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
                                          "entropy_needed_bits", "sockets")},
     }
@@ -91,6 +91,8 @@ def _examine(state: dict, retry: bool) -> tuple[list[str], list[str]]:
 def tick(state: dict, point: dict, *, heal: bool, inbox: bool, boot: bool = False) -> list[str]:
     events, notices = _boot(state, point)
     events.extend(monitor.changes(state, point, sensors.packages()))
+    # Keep configuration fingerprints in the private comparison state only.
+    point.pop("configs", None)
     opened, closed = monitor.evaluate(state, point)
     recent = [row for row in state.get("recent", []) if row["boot"] == point["boot"]
               and 0 < point["at"] - row["at"] <= 3600]
@@ -100,6 +102,9 @@ def tick(state: dict, point: dict, *, heal: bool, inbox: bool, boot: bool = Fals
     transitions = alerts.transitions(state, opened, closed)
     events.extend(transitions)
     notices.extend(transitions)
+    for key in opened:
+        if detail := state["active"][key].get("detail"):
+            events.append(f"Local evidence for {key} — {detail}.")
     if heal:
         actions = alerts.heal(state, point)
         events.extend(actions)

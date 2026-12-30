@@ -10,6 +10,7 @@ about what missed ("too long", "hedged when I wanted a call") instead of guessin
 from __future__ import annotations
 
 import argparse
+import json
 from typing import Any, Optional
 
 from . import feedback as fb
@@ -99,6 +100,7 @@ def _handle_slash(
 
 def _cli_register(parser: argparse.ArgumentParser) -> None:
     subs = parser.add_subparsers(dest="feedback_command")
+    subs.add_parser("review", help="Seven days of feedback and host event counts as JSON")
     p_list = subs.add_parser("list", help="Show recent verdicts")
     p_list.add_argument("-n", "--limit", type=int, default=10, help="How many entries (default 10)")
     p_summary = subs.add_parser("summary", help="Tallies and notes over a time window")
@@ -111,6 +113,8 @@ def _cli_dispatch(args: argparse.Namespace) -> int:
         print(_list_text(str(args.limit)))
     elif sub == "summary":
         print(_summary_text(str(args.days)))
+    elif sub == "review":
+        print(json.dumps(fb.weekly_review()))
     else:
         print(_HELP_TEXT)
     return 0

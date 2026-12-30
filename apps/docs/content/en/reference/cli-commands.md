@@ -814,6 +814,14 @@ and `shutdown` to record lifecycle events. `autopsy` retries offline analysis of
 kernel and core. See the [NetBSD body monitor guide](../guides/netbsd-body.md) for alert
 thresholds, optional service starts with `--heal` and model-backed summaries with `--inbox`.
 
+For a profile with `security.root_access_acknowledged: true`, a root process reports
+`vitals.is_root` and `vitals.root_access_acknowledged` as true. Host checks, startup and
+`eva diagnose` omit the routine root warning. All other checks still apply.
+
+With the feedback plugin enabled, `eva feedback review` prints JSON for the last seven days.
+The report includes verdict counts, up to 20 short redacted notes and counts of recognised
+body journal events. The weekly scheduler skips the model call when `wakeAgent` is false.
+
 The static identity line (`Host body: ...`) is also part of the local terminal system prompt.
 
 ## `eva diagnose`

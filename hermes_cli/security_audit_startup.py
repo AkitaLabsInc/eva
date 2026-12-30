@@ -27,8 +27,24 @@ def _is_root() -> bool:
         return False
 
 
-def _running_as_root() -> Optional[str]:
-    return None if not _is_root() else (
+def posture_config() -> dict:
+    """Host diagnostics must still work if the profile's configuration is damaged."""
+    from hermes_cli.config import load_config_readonly
+
+    try:
+        return load_config_readonly()
+    except Exception:
+        logger.debug("Could not load the profile for the posture audit", exc_info=True)
+        return {}
+
+
+def root_access_acknowledged(config: Optional[dict]) -> bool:
+    security = config.get("security") if isinstance(config, dict) else None
+    return isinstance(security, dict) and security.get("root_access_acknowledged") is True
+
+
+def _running_as_root(config: Optional[dict]) -> Optional[str]:
+    return None if not _is_root() or root_access_acknowledged(config) else (
         "Running as ROOT. The agent's terminal/file tools execute with full root privileges — a single "
         "prompt-injection or exposed endpoint is a full host compromise. Run Eva as an unprivileged user "
         "(or in a sandboxed terminal backend / container with a non-root user).")
@@ -144,7 +160,7 @@ def run_security_audit(*, hermes_home: Optional[Path] = None, config: Optional[d
     raises simply contributes no finding.
     """
     findings: list[str] = []
-    for check in (_running_as_root, _ssh_password_auth_enabled, lambda: _container_no_volume_mount(hermes_home),
+    for check in (lambda: _running_as_root(config), _ssh_password_auth_enabled, lambda: _container_no_volume_mount(hermes_home),
                   lambda: _network_listener_without_auth(config)):
         try:
             r = check()

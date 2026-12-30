@@ -25,7 +25,7 @@ from hermes_cli import update_awareness
 from hermes_cli.colors import Colors, color
 from hermes_cli.host_cmd import format_bytes
 from hermes_cli.security_advisories import AdvisoryHit, detect_compromised, get_acked_ids
-from hermes_cli.security_audit_startup import run_security_audit
+from hermes_cli.security_audit_startup import posture_config, root_access_acknowledged, run_security_audit
 from hermes_constants import display_hermes_home, get_hermes_home, mkdir_under_hermes_home
 from hermes_platform.host import facts, vitals
 from hermes_platform.host.observability import (
@@ -548,7 +548,7 @@ def _vitals_power_findings(reading: vitals.HostVitals) -> list[Finding]:
 def findings_from_vitals(reading: vitals.HostVitals) -> tuple[Finding, ...]:
     """Deterministic findings from one host vitals reading."""
     out: list[Finding] = []
-    if reading.is_root:
+    if reading.is_root and not reading.root_access_acknowledged:
         out.append(
             Finding(
                 "host:root",
@@ -1229,18 +1229,6 @@ def _safe_acked_ids() -> frozenset[str]:
         return frozenset()
 
 
-def _security_warnings() -> tuple[str, ...]:
-    config = None
-    try:
-        from hermes_cli.config import load_config
-
-        loaded = load_config()
-        config = loaded if isinstance(loaded, dict) else None
-    except Exception:
-        logger.debug("Could not load config for diagnosis posture audit", exc_info=True)
-    return tuple(run_security_audit(hermes_home=Path(get_hermes_home()), config=config))
-
-
 def collect_diagnosis(since_str: str = "24h") -> Diagnosis:
     """Collect bounded evidence and produce deterministic findings for one snapshot."""
     hours = _parse_since(since_str)
@@ -1251,6 +1239,9 @@ def collect_diagnosis(since_str: str = "24h") -> Diagnosis:
         raise ValueError(f"Invalid --since value: {since_str!r}")
     evidence = collect_host_evidence(since_hours=hours)
     reading = vitals.read_host_vitals(_disk_paths())
+    config = posture_config()
+    if root_access_acknowledged(config):
+        reading = vitals.acknowledge_root(reading)
     error_source, raw_errors = _tail_log(eva_logs.log_file_path("errors"), "eva-errors")
     update_source, raw_update = _tail_log(eva_logs.log_file_path("update"), "eva-update")
     errors_window = _filter_log_window(raw_errors, cutoff)
@@ -1261,7 +1252,7 @@ def collect_diagnosis(since_str: str = "24h") -> Diagnosis:
             *findings_from_vitals(reading),
             *findings_from_evidence(
                 evidence,
-                security_warnings=_security_warnings(),
+                security_warnings=run_security_audit(hermes_home=Path(get_hermes_home()), config=config),
                 advisory_hits=_safe_advisory_hits(),
                 acked_ids=_safe_acked_ids(),
                 eva_errors=errors_window,

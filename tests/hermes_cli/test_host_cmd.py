@@ -76,6 +76,26 @@ def _pin_readers(monkeypatch, reading: host_vitals.HostVitals) -> list[tuple[str
     return calls
 
 
+def test_acknowledged_root_stays_visible_without_a_repeated_incident(capsys, tmp_path, monkeypatch):
+    from dataclasses import replace
+    from hermes_cli import diagnose_cmd
+    from hermes_cli.config import atomic_config_write
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    atomic_config_write(tmp_path / "config.yaml", {"security": {"root_access_acknowledged": True}})
+    sample = replace(_sample_vitals(), is_root=True, temperature_c=99)
+    sample = replace(sample, warnings=host_vitals.vitals_warnings(sample))
+    _pin_readers(monkeypatch, sample)
+    assert "host:root" in {row.fingerprint for row in diagnose_cmd.findings_from_vitals(sample)}
+    host_cmd.cmd_host(SimpleNamespace(json=True))
+    report = json.loads(capsys.readouterr().out)["vitals"]
+    assert report["is_root"] and report["root_access_acknowledged"]
+    assert len(report["warnings"]) == 1 and "hot" in report["warnings"][0]
+    result = diagnose_cmd.collect_diagnosis()
+    found = {row.fingerprint for row in result.findings}
+    assert "host:thermal" in found and "host:root" not in found
+
+
 def test_host_parser_wires_json_flag_to_main_handler():
     from hermes_cli.main import _build_cli_parser, _single_subcommand_target, cmd_host
 

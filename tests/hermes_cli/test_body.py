@@ -30,6 +30,66 @@ def test_trends_never_cross_a_boot():
     assert trends([*rows, point(500, boot=410)])["memory_change_pp"] is None
 
 
+def test_forecast_needs_a_current_reading_and_at_least_half_an_hour_of_growth():
+    rows = [point(200 + n * 600, disks={"/": 30, "/srv": 45 + n}) for n in range(4)]
+    assert "disk_days_to_90" not in trends(rows[:3])
+    assert trends(rows)["disk_days_to_90"] == {"/srv": 0.3}
+    assert "disk_days_to_90" not in trends([*rows, point(2600, disks={"/srv": None})])
+
+
+def test_config_drift_is_recorded_by_path_without_exposing_fingerprints():
+    from hermes_cli.body.monitor import changes
+
+    state = {}
+    prior = point(200, configs={"/etc/rc.conf": "first"})
+    later = point(300, configs={"/etc/rc.conf": "second"})
+    changes(state, prior, [])
+    assert changes(state, later, []) == ["Configuration changed: /etc/rc.conf."]
+    assert changes(state, later, []) == []
+
+
+def test_hot_leader_must_persist_across_two_readings_within_one_boot():
+    state = {}
+
+    def tick(at, pid, cpu=85, boot=100):
+        top = [{"name": "worker", "pid": pid, "cpu_pct": cpu}] if pid else []
+        return evaluate(state, point(at, top_cpu=top, boot=boot))
+
+    assert tick(120, 11) == ([], [])
+    assert tick(240, 11) == (["proc-cpu"], [])
+    assert tick(300, None) == ([], [])
+    assert tick(360, 11, 55) == ([], [])
+    assert tick(480, 11, 86) == ([], [])
+    assert tick(600, 12) == ([], ["proc-cpu"])
+    assert tick(720, 12) == (["proc-cpu"], [])
+    assert "pid 12" in state["active"]["proc-cpu"]["detail"]
+    assert tick(840, None) == ([], [])
+    assert tick(960, 12, boot=900) == ([], ["proc-cpu"])
+    assert tick(1080, 12, boot=900) == (["proc-cpu"], [])
+    assert tick(1200, 12, 20, boot=900) == ([], ["proc-cpu"])
+    assert tick(1320, 13, boot=900) == ([], [])
+    assert tick(1440, 13, boot=1400) == ([], [])
+    assert tick(1560, None, boot=1400) == ([], [])
+    assert tick(1680, 13, boot=1400) == ([], [])
+
+
+def test_leader_details_stay_local_when_scheduling_an_inbox_summary(monkeypatch):
+    from hermes_cli.body import runner
+    from cron import scheduler
+
+    sent = []
+    monkeypatch.setattr(scheduler, "create_job_with_scheduler_registration",
+                        lambda **job: sent.append(job["prompt"]) or {"id": "one"})
+    monkeypatch.setattr(runner.alerts, "record_findings", lambda *args, **kwargs: 0)
+    monkeypatch.setattr(runner.sensors, "packages", list)
+    state = {"last": point(110)}
+    for at in (120, 240):
+        item = point(at, top_cpu=[{"pid": 41, "name": "private-worker", "cpu_pct": 95}])
+        events = runner.tick(state, item, heal=False, inbox=True, boot=True)
+    assert "private-worker" in str(events)
+    assert len(sent) == 1 and "proc-cpu" in sent[0] and "private-worker" not in sent[0]
+
+
 @pytest.mark.platforms("posix")
 def test_record_changes_then_clear_an_alert_in_another_process_state(tmp_path, monkeypatch):
     import json

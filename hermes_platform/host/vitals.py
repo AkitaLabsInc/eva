@@ -87,6 +87,7 @@ class HostVitals:
     processes: int | None
     is_root: bool
     warnings: tuple[str, ...] = ()
+    root_access_acknowledged: bool = False
 
 
 def _psutil():
@@ -310,10 +311,18 @@ def _disk_warnings(disk: DiskReading) -> list[str]:
     return []
 
 
+def acknowledge_root(reading: HostVitals) -> HostVitals:
+    """A profile's explicit acknowledgement changes the alert, never the observed UID."""
+    if not reading.is_root:
+        return reading
+    acknowledged = replace(reading, root_access_acknowledged=True)
+    return replace(acknowledged, warnings=vitals_warnings(acknowledged))
+
+
 def vitals_warnings(vitals: HostVitals) -> tuple[str, ...]:
     """Deterministic stability and security warnings derived from one reading."""
     warnings: list[str] = []
-    if vitals.is_root:
+    if vitals.is_root and not vitals.root_access_acknowledged:
         warnings.append("Running as root (effective UID 0): privileged local execution; verify the target and scope.")
     memory_percent = vitals.memory.percent_used
     if memory_percent is not None and memory_percent >= MEMORY_PRESSURE_PERCENT:
@@ -393,5 +402,6 @@ def vitals_to_dict(vitals: HostVitals) -> dict:
         },
         "processes": vitals.processes,
         "is_root": vitals.is_root,
+        **({"root_access_acknowledged": True} if vitals.root_access_acknowledged else {}),
         "warnings": list(vitals.warnings),
     }

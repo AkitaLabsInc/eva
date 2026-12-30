@@ -18,7 +18,9 @@ def trends(rows: list[dict]) -> dict:
     # A cautious capacity forecast: linear growth only, and only when the window
     # is long enough and the trend is clearly upward.
     forecast = {}
-    for path in (last.get("disks") or {}):
+    for path, current in (last.get("disks") or {}).items():
+        if current is None:
+            continue
         series = [(row["at"], row["disks"][path]) for row in window
                   if row.get("disks") and row["disks"].get(path) is not None]
         if len(series) >= 4 and series[-1][0] - series[0][0] >= 1800:
@@ -59,29 +61,34 @@ def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, 
     pulse = point.get("services", {}).get("pulse", {}).get("enabled")
     if pulse is not None:
         values["pulse-unavailable"] = (int(pulse and point.get("pulse") is None), 1, 1)
-    # Blame the CPU leader only when the same process is hot on two consecutive samples:
-    # a single spike (a build, a sample itself) is not a fault.
+    values["proc-cpu"] = (_leader_cpu(state, point), 70, 50)
+    return values
+
+
+def _leader_cpu(state: dict, point: dict) -> float | None:
+    """Require consecutive high readings for one leader. A missing sample proves no recovery."""
     top = point.get("top_cpu") or []
-    leader = top[0] if top else None
-    cpu = leader.get("cpu_pct") if leader else None
-    if cpu is not None:
-        hot = float(cpu)
-        if hot >= 70:
-            seen = state.get("hot", {})
-            same = seen.get("pid") == leader["pid"] and seen.get("name") == leader["name"]
-            count = seen.get("count", 0) + 1 if same else 1
-            state["hot"] = {"pid": leader["pid"], "name": leader["name"], "count": count}
-            if count >= 2:
-                point["hot_proc"] = {"pid": leader["pid"], "name": leader["name"], "cpu_pct": hot}
-                values["proc-cpu"] = (hot, 70, 50)
-            else:
-                values["proc-cpu"] = (min(hot, 60.0), 70, 50)
-        else:
+    active = "proc-cpu" in state.get("active", {})
+    prior = state.get("hot", {})
+    if not top or top[0].get("cpu_pct") is None:
+        if not active:
             state.pop("hot", None)
-            values["proc-cpu"] = (hot, 70, 50)
+        return None
+    leader = top[0]
+    cpu = float(leader["cpu_pct"])
+    identity = {"pid": leader["pid"], "name": leader["name"], "boot": point["boot"]}
+    prior_boot = prior.get("boot", state.get("last", {}).get("boot"))
+    same = (prior_boot == point["boot"] and prior.get("name") == leader["name"]
+            and prior.get("pid") == leader["pid"])
+    if cpu >= 70 or (active and same and cpu >= 50):
+        state["hot"] = identity
+        if same:
+            point["hot_proc"] = leader
+            return cpu
     else:
         state.pop("hot", None)
-    return values
+    # The previous leader dropped below the clear threshold or lost the lead.
+    return 0.0
 
 
 def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:

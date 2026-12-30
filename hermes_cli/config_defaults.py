@@ -1696,10 +1696,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "codex_login_flow": "device_code",
     },
     "security": {  # Security: URL/private-network guards, redaction and approval presentation.
+        "root_access_acknowledged": False,  # Records intentional root use. Grants no permissions.
         "allow_private_urls": False,  # private IPs for web/vision/media + cloud/CDP browsers; not local/sidecar Chromium
-        # CIDR blocks a local TUN proxy answers DNS with (Mihomo/Clash fake-ip, Surge enhanced).
-        # Answers inside these blocks are the proxy's sentinels, not internal hosts, so the guard
-        # dials them instead of rejecting them as private. Empty = normal private-address verdict.
+        # Local TUN proxies (Mihomo/Clash fake-ip, Surge enhanced) can return synthetic DNS addresses.
+        # The guard allows their configured CIDRs. Leave empty for normal private-address checks.
         "fake_ip_ranges": [],
         "redact_secrets": True,
         "redact_phone_numbers": True,  # false: E.164 numbers shown in replies/chat only, never other secrets

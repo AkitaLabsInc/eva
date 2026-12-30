@@ -8,6 +8,7 @@ reads, so the review sees *why* an answer missed in the user's own words, not ju
 from __future__ import annotations
 
 import json
+from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -34,17 +35,21 @@ def _message_text(content: Any) -> str:
     return ""
 
 
-def last_message_excerpt(messages: Iterable[Any] | None, role: str, limit: int = EXCERPT_LIMIT) -> str:
-    """The newest message from ``role``, whitespace-collapsed, secrets redacted, capped at ``limit``."""
+def _redacted_excerpt(text: str, limit: int) -> str:
     from agent.redact import redact_sensitive_text
 
+    redacted = redact_sensitive_text(text, force=True)
+    return redacted if len(redacted) <= limit else redacted[: limit - 1] + "…"
+
+
+def last_message_excerpt(messages: Iterable[Any] | None, role: str, limit: int = EXCERPT_LIMIT) -> str:
+    """The newest message from ``role``, whitespace-collapsed, secrets redacted, capped at ``limit``."""
     for msg in reversed(list(messages or ())):
         if not isinstance(msg, dict) or msg.get("role") != role:
             continue
         text = " ".join(_message_text(msg.get("content")).split())
         if text:
-            redacted = redact_sensitive_text(text, force=True)
-            return redacted if len(redacted) <= limit else redacted[: limit - 1] + "…"
+            return _redacted_excerpt(text, limit)
     return ""
 
 
@@ -118,8 +123,9 @@ class Summary:
 
 
 def summarize(days: int = 30, now: Optional[datetime] = None) -> Summary:
-    cutoff = (now or datetime.now(UTC)) - timedelta(days=days)
-    entries = [e for e in load() if (t := _entry_time(e)) is not None and t >= cutoff]
+    end = now or datetime.now(UTC)
+    cutoff = end - timedelta(days=days)
+    entries = [e for e in load() if (t := _entry_time(e)) is not None and cutoff <= t <= end]
     up = sum(1 for e in entries if e["verdict"] == "up")
     down = len(entries) - up
     per_model: dict[str, list[int]] = {}
@@ -133,6 +139,53 @@ def summarize(days: int = 30, now: Optional[datetime] = None) -> Summary:
         notes=tuple(e for e in entries if e.get("note")),
         models=tuple((name, tally[0], tally[1]) for name, tally in sorted(per_model.items())),
     )
+
+
+_EVENTS = {
+    "Boot ": "boots", "Alert ": "alerts", "Cleared ": "cleared", "Recovery ": "recovery_attempts",
+    "Installed ": "install_events", "Removed ": "removal_events", "Saved crash ": "crash_reports",
+    "Configuration added:": "config_changes", "Configuration changed:": "config_changes",
+    "Configuration removed:": "config_changes",
+    "Historical panic ": "historical_panic_records", "Incomplete or unsafe dump ": "incomplete_dumps",
+    "eva_dashboard ": "service_observations", "eva_gateway_": "service_observations",
+    "eva_model ": "service_observations", "pulse ": "service_observations",
+}
+
+
+def _journal_counts(end: datetime) -> tuple[dict[str, int], str]:
+    """Only send known event categories. Journal lines may contain arbitrary host data."""
+    journal = get_hermes_home() / "body" / "journal.md"
+    cutoff = end - timedelta(days=7)
+    counts: Counter[str] = Counter()
+    try:
+        with journal.open("rb") as handle:
+            offset = max(0, handle.seek(0, 2) - 2**20)
+            handle.seek(offset)
+            if offset:
+                handle.readline()
+            for line in handle:
+                stamp, _, detail = line.decode(errors="replace").removeprefix("- ").partition("  ")
+                when = _entry_time({"ts": stamp})
+                if when is not None and cutoff <= when <= end:
+                    for prefix, label in _EVENTS.items():
+                        if detail.startswith(prefix):
+                            counts[label] += 1
+                            break
+    except FileNotFoundError:
+        return {}, "absent"
+    return dict(counts), "limited to last MiB" if offset else "available"
+
+
+def weekly_review(now: Optional[datetime] = None) -> dict[str, Any]:
+    """Bound the model input. Never forward conversation excerpts or raw journal lines."""
+    end = now or datetime.now(UTC)
+    summary = summarize(7, end)
+    events, journal = _journal_counts(end)
+    notes = [{"verdict": row["verdict"], "note": _redacted_excerpt(" ".join(str(row["note"]).split()), 240)}
+             for row in summary.notes[-20:]]
+    return {"wakeAgent": bool(summary.total or events), "days": 7, "through": end.isoformat(),
+            "feedback": {"up": summary.up, "down": summary.down}, "notes": notes,
+            "journal": journal, "events": events}
 
 
 def _tally(up: int, down: int) -> str:

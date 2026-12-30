@@ -54,6 +54,32 @@ def _load_plugin_init():
     return mod
 
 
+def test_weekly_feedback_limits_the_window_and_omits_chat_and_journal_content(_isolate_env):
+    lib = _load_lib()
+    now = datetime(2026, 12, 30, 12, tzinfo=UTC)
+    lib.record("up", note="too old", now=now - timedelta(days=8))
+    lib.record("down", note="missed the deadline", asked="private question", answer="private answer", now=now)
+    body = _isolate_env / "body"
+    body.mkdir()
+    (body / "journal.md").write_text(
+        "- 2026-12-10T11:00:00+00:00  Alert disk:/ (91).\n"
+        "- 2026-12-29T11:00:00+00:00  Alert load (1.7). private evidence\n"
+        "- 2026-12-29T12:00:00+00:00  Cleared load on a fresh reading.\n"
+    )
+    result = lib.weekly_review(now)
+    assert result["feedback"] == {"up": 0, "down": 1}
+    assert result["events"] == {"alerts": 1, "cleared": 1}
+    assert "missed the deadline" in str(result) and "private" not in str(result)
+    assert result["wakeAgent"] is True
+
+
+def test_weekly_review_skips_empty_weeks_and_future_notes():
+    lib = _load_lib()
+    now = datetime(2026, 12, 30, 12, tzinfo=UTC)
+    lib.record("up", note="from the future", now=now + timedelta(days=1))
+    assert lib.weekly_review(now)["wakeAgent"] is False
+
+
 class _FakeAgent:
     model = "deepseek/deepseek-chat"
 

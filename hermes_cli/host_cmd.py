@@ -6,6 +6,7 @@ import json
 import os
 
 from hermes_cli.colors import Colors, color
+from hermes_cli.security_audit_startup import posture_config, root_access_acknowledged
 from hermes_platform.host import facts, summary, vitals
 
 _GIB = 2**30
@@ -168,6 +169,7 @@ def _identity_rows(identity: dict, reading: vitals.HostVitals) -> list[tuple[str
         ("Memory", _ram_summary(machine.get("ram_gb"))),
         ("GPU", summary.gpu_label(machine.get("gpu_class")) or "not detected"),
         ("Runtime", ", ".join(runtime) or "native"),
+        *([("Host access", "root (UID 0, acknowledged)")] if reading.root_access_acknowledged else []),
     ]
 
 
@@ -219,6 +221,8 @@ def cmd_host(args) -> None:
         from hermes_cli.body import runner
         body = runner.snapshot()
     reading = vitals.read_host_vitals(paths)
+    if reading.is_root and root_access_acknowledged(posture_config()):
+        reading = vitals.acknowledge_root(reading)
     identity = _identity()
     if getattr(args, "json", False):
         payload = {"identity": identity, "vitals": vitals.vitals_to_dict(reading)}

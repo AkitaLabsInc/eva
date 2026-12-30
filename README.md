@@ -141,6 +141,11 @@ records boot evidence, package changes and alerts every two minutes, including
 when chat is closed. Use `eva host history` to catch up and `eva host autopsy`
 to review saved crash evidence.
 
+On a dedicated appliance, `security.root_access_acknowledged` records that root
+access is intentional. The [NetBSD guide](apps/docs/content/en/guides/netbsd-body.md)
+covers the weekly feedback review, browser setup, local speech and repairing a
+stale dependency snapshot.
+
 ## Getting Started
 
 | Command | What it opens |
