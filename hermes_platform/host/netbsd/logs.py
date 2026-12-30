@@ -13,6 +13,7 @@ from pathlib import Path
 from hermes_platform.host.netbsd.sensors import command
 
 _AUTH = re.compile(r"failed (?:password|publickey|login)|authentication (?:failure|error)|login failed|invalid user", re.IGNORECASE)
+_ACCEPT = re.compile(r"\bAccepted \S+ for \S+ from [\w.:]+ port \d+")
 _KERNEL = re.compile(r"\b(?:panic:|fatal (?:page fault|trap)|I/O error|device timeout|read-only file system|"
                      r"out of memory|uncorrectable|watchdog timeout|filesystem full|disk error)", re.IGNORECASE)
 _LIMIT = 262144
@@ -31,16 +32,16 @@ def _failures(raw: bytes) -> int:
     return sum(bool(_AUTH.search(line)) for line in raw.decode(errors="replace").splitlines())
 
 
-def _rotated(path: Path, position: int) -> tuple[int, bool]:
+def _rotated(path: Path, position: int) -> bytes | None:
     # newsyslog compresses authlog.0. Never decompress an unbounded predecessor.
     try:
         with gzip.open(str(path) + ".0.gz", "rb") as f:
             previous = f.read(4 * _LIMIT + 1)
         if position <= len(previous) <= 4 * _LIMIT:
-            return _failures(previous[position:]), False
+            return previous[position:]
     except (OSError, EOFError, zlib.error):
         pass
-    return 0, True
+    return None
 
 
 def auth_window(path: Path, cursor: dict) -> tuple[int | None, bool]:
@@ -49,14 +50,26 @@ def auth_window(path: Path, cursor: dict) -> tuple[int | None, bool]:
             inode, size = os.fstat(f.fileno()).st_ino, f.seek(0, 2)
             old = cursor.get("auth")
             offset = old[1] if old and old[0] == inode and old[1] <= size else 0
-            extra, gap = _rotated(path, old[1]) if old and old[0] != inode else (0, False)
+            extra, gap = b"", False
+            if old and old[0] != inode:
+                rotated = _rotated(path, old[1])
+                extra, gap = (rotated, False) if rotated is not None else (b"", True)
             start = max(offset, size - _LIMIT)
             f.seek(start)
             raw = f.read(size - start)
             cursor["auth"] = [inode, f.tell()]
     except OSError:
         return None, False
-    return (_failures(raw) + extra if old else 0), gap or (bool(old) and start > offset)
+    # Count each file separately: a predecessor without a final newline must not hide a match.
+    chunks = (extra, raw) if old else ()
+    cursor["auth_accepts"] = sum(len(_ACCEPT.findall(data.decode(errors="replace"))) for data in chunks)
+    return sum(_failures(data) for data in chunks), gap or (bool(old) and start > offset)
+
+
+def blocklistd() -> int | None:
+    """Count blocked entries only, without retaining addresses or rule names."""
+    out = command("/sbin/blocklistctl", "dump", "-bnw")
+    return None if out is None else sum(bool(line.strip()) for line in out.splitlines())
 
 
 def kernel_window(output: str | None, cursor: dict) -> int | None:
@@ -117,7 +130,9 @@ def capture_records(handle, offset: int, size: int) -> dict | None:
 def signals(cursor: dict) -> dict:
     auth, gap = auth_window(Path("/var/log/authlog"), cursor)
     return {"auth_failures": auth, "auth_gap": gap, "npflog": _pcap(cursor),
-            "kernel_errors": kernel_window(command("/sbin/dmesg"), cursor)}
+            "auth_accepts": cursor["auth_accepts"] if auth is not None else None,
+            "kernel_errors": kernel_window(command("/sbin/dmesg"), cursor),
+            "blocklistd": blocklistd()}
 
 
 def boot_check() -> dict:

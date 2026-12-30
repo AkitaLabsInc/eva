@@ -102,3 +102,33 @@ def test_missing_pidfile_does_not_start_an_existing_supervisor(monkeypatch):
     monkeypatch.setattr(services, "command", lambda *args, **kwargs: calls.append(args))
     assert "withheld" in services.start_missing("eva_dashboard")
     assert not calls
+
+
+def test_login_summary_keeps_names_and_addresses_out_of_samples_and_journal(tmp_path, monkeypatch):
+    from hermes_cli.body import monitor
+    from hermes_platform.host.netbsd import logs
+
+    path = tmp_path / "authlog"
+    path.write_text("Accepted password for old from 192.0.2.8 port 22\n")
+    cursor = {}
+    original = logs.auth_window
+    monkeypatch.setattr(logs, "auth_window", lambda _, cursor: original(path, cursor))
+    monkeypatch.setattr(logs, "_pcap", lambda _: None)
+    monkeypatch.setattr(logs, "command", lambda *args: "rule\t192.0.2.8/32:22\tOK\t7\tx\n"
+                        if args[0] == "/sbin/blocklistctl" else "")
+    logs.signals(cursor)
+    with path.open("a") as stream:
+        stream.write("Accepted publickey for loguser from 192.0.2.8 port 22\n")
+        stream.write("Failed password for loguser from 192.0.2.8 port 22\n")
+    sample = logs.signals(cursor)
+    state = {}
+    events = monitor.changes(state, {**sample, "services": {}, "blind": []}, None)
+    for value in (sample, events, state):
+        assert "192.0.2.8" not in str(value) and "loguser" not in str(value)
+    assert sample["auth_failures"] == sample["auth_accepts"] == sample["blocklistd"] == 1
+    assert any("Accepted logins: 1" in event for event in events)
+    assert logs.signals(cursor)["auth_accepts"] == 0
+    monkeypatch.setattr(logs, "command", lambda *args: "")
+    assert logs.blocklistd() == 0
+    monkeypatch.setattr(logs, "command", lambda *args: None)
+    assert logs.blocklistd() is None

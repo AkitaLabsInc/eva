@@ -171,6 +171,18 @@ def changes(state: dict, point: dict, packages: list[str] | None) -> list[str]:
                 elif configs[path] != prior[path]:
                     events.append(f"Configuration changed: {path}.")
         state["configs"] = configs
+    if point.get("auth_failures"):
+        events.append(f"Authentication failure records: {point['auth_failures']}.")
+    if point.get("auth_accepts"):
+        events.append(f"Accepted logins: {point['auth_accepts']}.")
+    blocked = point.get("blocklistd")
+    if blocked is not None:
+        prior = state.get("blocklistd")
+        if not isinstance(prior, int):
+            events.append(f"Blocklist baseline: {blocked} active block(s).")
+        elif blocked != prior:
+            events.append(f"Active blocklist entries: {prior} → {blocked}.")
+        state["blocklistd"] = blocked
     if point.get("blind") != previous.get("blind") and (point.get("blind") or previous):
         events.append("Unavailable sensors: " + (", ".join(point["blind"]) or "none"))
     return events
