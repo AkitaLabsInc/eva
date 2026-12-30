@@ -59,6 +59,15 @@ def _managed(name: str, settings: tuple[str, ...]) -> bool | None:
     return True
 
 
+def inbox_enabled() -> bool:
+    """Recheck the installed policy at each live crossing, including after a downgrade."""
+    try:
+        settings = _settings(Path("/etc/rc.conf.d/eva_body"), _MONITOR, live=True)
+    except (OSError, ValueError):
+        return False
+    return settings[-1] == "eva_body_inbox=YES"
+
+
 @dataclass(frozen=True)
 class Installer:
     """Use the stock appliance installer for both staging and live verification."""

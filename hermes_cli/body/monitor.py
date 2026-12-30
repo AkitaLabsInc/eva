@@ -327,6 +327,10 @@ def changes(state: dict, point: dict, packages: list[str] | None) -> list[str]:
     previous = state.get("last", {})
     events = service_changes(previous.get("services", {}), point["services"])
     events.extend(_sampling_changes(state, point))
+    prior_time = previous.get("kernel_boot", previous.get("boot"))
+    if (prior_time and point.get("kernel_boot") and previous.get("boot") == point["boot"]
+            and prior_time != point["kernel_boot"]):
+        events.append("Kernel boot timestamp adjusted. The same init process is running.")
     events.extend(_device_changes(state, point.get("hardware", {})))
     if packages is not None:
         prior = state.get("packages")

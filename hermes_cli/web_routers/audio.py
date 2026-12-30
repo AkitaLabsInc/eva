@@ -688,6 +688,53 @@ async def transcribe_stream_ws(ws: WebSocket) -> None:
         await ws.close()
 
 
+def _speech_phrases(text_q: queue.Queue, stop: threading.Event, cfg: dict, batch_cap: int):
+    """Send the opener immediately. A command bridge pays one round trip per request,
+    so combine only short follow-ups already available, without waiting for more text.
+    """
+    from speech.synthesis.streaming import SentenceChunker
+    from speech.synthesis.text_normalize import _strip_markdown_for_tts
+
+    chunker = SentenceChunker.from_config(cfg)
+    idle_polls = 0
+    first = True
+    pending = ""
+    while not stop.is_set():
+        try:
+            delta = text_q.get(timeout=0.2)
+        except queue.Empty:
+            # During a tool run an opener without trailing whitespace could otherwise
+            # wait until end-of-turn. Preserve the two-second limit for unfinished text.
+            idle_polls += 1
+            buffered = chunker.buf.strip()
+            if not buffered or ("<think" in chunker.buf and "</think>" not in chunker.buf):
+                continue
+            if idle_polls < 10 and not buffered.endswith((".", "!", "?", "…", ":")):
+                continue
+            sentences = chunker.flush()
+            delta = ""
+        else:
+            idle_polls = 0
+            sentences = chunker.flush() if delta is None else chunker.feed(delta)
+        for sentence in sentences:
+            cleaned = _strip_markdown_for_tts(sentence)
+            if not cleaned:
+                continue
+            if pending and len(pending) + 1 + len(cleaned) > batch_cap:
+                yield pending
+                pending = ""
+            if first or len(cleaned) >= batch_cap:
+                first = False
+                yield cleaned
+            else:
+                pending = f"{pending} {cleaned}" if pending else cleaned
+        if pending and (delta is None or text_q.empty()):
+            yield pending
+            pending = ""
+        if delta is None:
+            return
+
+
 @router.websocket("/api/audio/speak-stream")
 async def speak_stream_ws(ws: WebSocket) -> None:
     """Streaming TTS for the desktop: text in, raw int16 PCM frames out.
@@ -728,19 +775,22 @@ async def speak_stream_ws(ws: WebSocket) -> None:
     loop = asyncio.get_running_loop()
 
     def _resolve():
+        from speech.command_provider import _resolve_command_provider_config
         from speech.synthesis.streaming import resolve_streaming_provider
         from tools.tts_tool import _get_provider, _load_tts_config, _resolve_max_text_length
         with grant_home_scope(grant), _config_profile_scope(profile):
             cfg = _load_tts_config()
             streamer = resolve_streaming_provider(cfg)
-            cap = _resolve_max_text_length(_get_provider(cfg), cfg)
-        return streamer, cap, cfg
+            provider = _get_provider(cfg)
+            cap = _resolve_max_text_length(provider, cfg)
+            command = streamer is None and _resolve_command_provider_config(provider, cfg)
+        return streamer, cap, cfg, min(cap, 180) if command else 0
 
     try:
-        streamer, cap, cfg = await asyncio.to_thread(_resolve)
+        streamer, cap, cfg, batch_cap = await asyncio.to_thread(_resolve)
     except Exception:
         _log.exception("speak-stream provider resolution failed")
-        streamer, cap, cfg = None, 0, {}
+        streamer, cap, cfg, batch_cap = None, 0, {}, 0
     if streamer is None:
         # Edge (the default) and every other non-chunked provider still have a
         # documented per-sentence path. type=fallback here is what makes Desktop
@@ -781,45 +831,11 @@ async def speak_stream_ws(ws: WebSocket) -> None:
 
     def _synthesize():
         nonlocal produced_audio, synthesis_failed, synthesis_error, encoder
-        from speech.synthesis.streaming import SentenceChunker
-        from speech.synthesis.text_normalize import _strip_markdown_for_tts
-
-        chunker = SentenceChunker.from_config(cfg)  # the requesting profile's tts.streaming.min_len
-
-        # The session stays open for a whole agent turn and no text arrives
-        # during tool execution, so without an idle flush a narration line with
-        # no trailing whitespace ("Let me check.") sits in the chunker until
-        # end-of-turn. Mirror the CLI speaker pipeline: poll with a timeout and
-        # flush when the producer goes idle — immediately when the buffer ends
-        # on sentence punctuation, after a longer quiet spell otherwise.
-        idle_poll_seconds = 0.2
-        idle_polls_before_force_flush = 10  # ~2s of silence
-
-        def _sentences():
-            idle_polls = 0
-            while not stop.is_set():
-                try:
-                    delta = text_q.get(timeout=idle_poll_seconds)
-                except queue.Empty:
-                    idle_polls += 1
-                    buffered = chunker.buf.strip()
-                    if not buffered or ("<think" in chunker.buf and "</think>" not in chunker.buf):
-                        continue
-                    if buffered.endswith((".", "!", "?", "…", ":")) or idle_polls >= idle_polls_before_force_flush:
-                        yield from chunker.flush()
-                    continue
-                idle_polls = 0
-                if delta is None:
-                    yield from chunker.flush()
-                    return
-                yield from chunker.feed(delta)
-
         try:
-            for sentence in _sentences():
-                cleaned = _strip_markdown_for_tts(sentence)
-                if not cleaned:
-                    continue
+            for cleaned in _speech_phrases(text_q, stop, cfg, batch_cap):
                 for piece in _split_text_for_speak_stream(cleaned, cap):
+                    if stop.is_set():
+                        return
                     for chunk in streamer.stream(piece):
                         if stop.is_set():
                             return

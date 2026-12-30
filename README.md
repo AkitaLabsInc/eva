@@ -48,11 +48,13 @@ For example, if the dashboard goes down at night, the monitor records the missin
 ```sh
 eva host check               # Is the appliance ready, and what needs attention?
 eva host history --limit 12  # What changed while I was away?
+eva host watch --limit 20    # Follow ten seconds of CPU and memory readings
+eva host review              # Read the daily service check and trend proposals
 eva host --json              # Which processes are busy? What do the sensors show?
 eva host maintain --json     # What has Eva learned? Is a repair waiting for verification?
 ```
 
-The [EvaOS integration kit](apps/docs/content/en/guides/evaos.md) covers native `rc.d` services, kernel counters, hardware sensors, NPF, service recovery and crash analysis. Start with a [NetBSD installation](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd) in a VM or on a dedicated machine. The monitor runs locally every two minutes without a chat session or model call. Optional Inbox summaries use your configured provider.
+The [EvaOS integration kit](apps/docs/content/en/guides/evaos.md) covers native `rc.d` services, kernel counters, hardware sensors, NPF, service recovery and crash analysis. Start with a [NetBSD installation](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd) in a VM or on a dedicated machine. A local worker measures CPU and memory twice a second. Every two minutes Eva checks services and records a broader sample. Each day she reviews the journal, log counts and up to seven completed days of measurements. These checks run without an open chat or a model call. Optional Inbox summaries use your configured provider.
 
 Over time Eva learns this machine’s normal load, memory use and local web response times. Her history shows when checks ran late, how long they took and which repairs held. A gap in monitoring resets the evidence needed to start a missing service. If a worker comes back but its web endpoint stays down, Eva records a failed recovery and backs off.
 

@@ -198,6 +198,25 @@ def test_a_sample_from_the_previous_boot_is_stale_even_after_a_fast_restart(monk
     assert store.sample_freshness({"last": {"at": 995, "boot": 500}}, boot=998)["sample_status"] == "stale"
 
 
+def test_kernel_clock_adjustment_keeps_the_boot_only_with_matching_init(tmp_path, monkeypatch):
+    from hermes_cli.body import runner, store
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setattr(store.time, "time", lambda: 1000)
+    monkeypatch.setattr(runner.services, "inventory", dict)
+    folder = tmp_path / "body"
+    folder.mkdir()
+    store.save(folder, {"last": {"at": 995, "boot": 500, "init_started_us": 501000001}})
+    kernel = {"boot": 503, "init_started_us": 501000001}
+    monkeypatch.setattr(runner.sensors, "kernel", kernel.copy)
+    body = runner.snapshot()
+    assert body["boot"] == 500 and body["kernel_boot"] == 503 and body["sample_status"] == "fresh"
+    kernel["init_started_us"] = 504000001
+    assert runner.snapshot()["sample_status"] == "stale"
+    del kernel["init_started_us"]
+    assert runner.snapshot()["sample_status"] == "stale"
+
+
 def test_a_disabled_service_reads_disabled_not_down():
     from hermes_cli.body import runner
 

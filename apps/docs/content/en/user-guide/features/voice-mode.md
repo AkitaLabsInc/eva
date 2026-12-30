@@ -8,6 +8,8 @@ description: "Real-time voice conversations with Eva — CLI, Telegram, Discord 
 
 Eva supports full voice interaction across CLI and messaging platforms. Talk to the agent using your microphone, hear spoken replies, and have live voice conversations in Discord voice channels.
 
+In Desktop and the Web app, voice replies using a command-based speech provider send the opening sentence as soon as it is ready. Short follow-up sentences already waiting for synthesis can share a request up to 180 characters or the provider’s lower limit. This reduces repeated calls without waiting for more text. Interrupting a reply stops queued speech from starting another request. Transcription and synthesis still use your configured providers.
+
 If you want a practical setup walkthrough with recommended configurations and real usage patterns, see [Use Voice Mode with Eva](../../guides/use-voice-mode-with-hermes.md).
 
 For hands-free session start — saying "hey eva" (or any phrase) to open a fresh voice session on the CLI, TUI, or desktop app — see [Wake Word](./wake-word.md).

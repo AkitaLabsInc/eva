@@ -7,7 +7,7 @@ from pathlib import Path
 
 from gateway.webapp_listener import webapp_settings
 from hermes_cli import rcd
-from hermes_cli.body import alerts, monitor, readiness, store
+from hermes_cli.body import alerts, live, monitor, readiness, review, store
 from hermes_cli.config import load_config_readonly
 from hermes_cli.runtime_provider_backends import _openrouter_endpoint
 from hermes_constants import OPENROUTER_BASE_URL, get_hermes_home
@@ -23,7 +23,9 @@ def _folder() -> Path:
 def snapshot() -> dict:
     state = store.load(_folder())
     body = sensors.kernel()
+    body.update(sensors.boot_identity(body, state.get("last", {})))
     body.update(store.sample_freshness(state, boot=body.get("boot")))
+    body.update(watch=live.read(_folder(), body.get("boot"), int(time.time())), review=state.get("review"))
     body.update(learning=state.get("learning", {}), services=services.inventory(), active=state.get("active", {}), trends=state.get("trends", {}),
                 last_sample=state.get("last"), last_boot_check=state.get("boot_check"))
     return body
@@ -83,6 +85,18 @@ def _learning_lines(learned: dict, pending: list[str]) -> list[str]:
     return lines if len(lines) > 2 else []
 
 
+def _continuity_lines(body: dict) -> list[str]:
+    watch = body.get("watch", {})
+    active = ", ".join(watch.get("active", [])) or "none"
+    status = watch.get("status", "unavailable")
+    if status == "fresh":
+        status = f"watching every 0.5s · heartbeat {watch['age_seconds']}s ago · active alerts {active}"
+    daily = body.get("review")
+    day = (f"{store.timestamp(daily['at'])} · {len(daily['decisions'])} proposals"
+           if daily else "awaiting first scheduled sample")
+    return [f"  Live monitor     {status}", f"  Daily review     {day} · eva host review"]
+
+
 def render(body: dict) -> list[str]:
     names = ", ".join(_service_label(name, row) for name, row in body["services"].items())
     top = ", ".join(f"{p['name']} ({p['pid']}) {p['cpu_pct']}%" for p in body["top_cpu"])
@@ -98,6 +112,7 @@ def render(body: dict) -> list[str]:
             f"  NPF              {body['npf']['state']}, blocked {body['npf']['blocks']}",
             f"  Stored sample    {_sample_label(body)}",
             f"  Last packet log  {capture_label}",
+            *_continuity_lines(body),
             f"  Recorded alerts  {', '.join(body['active']) or 'none recorded'}",
             *_timing_lines(body.get("trends", {}))]
 
@@ -153,7 +168,8 @@ def _blind(point: dict) -> list[str]:
 
 def collect(state: dict, now: int) -> dict:
     native = sensors.kernel()
-    boot = native["boot"]
+    identity = sensors.boot_identity(native, state.get("last", {}))
+    boot = identity["boot"]
     if boot is None:
         raise OSError("No NetBSD boot timestamp. Refusing to mix samples from different boots.")
     if state.get("last", {}).get("boot") != boot:
@@ -162,7 +178,7 @@ def collect(state: dict, now: int) -> dict:
     load = reading.load_average
     rows = services.inventory()
     point = {
-        "at": now, "boot": boot, "cpu_pct": reading.cpu_percent,
+        "at": now, **identity, "cpu_pct": reading.cpu_percent,
         "load_per_cpu": round(load[0] / reading.cpu_count, 3) if load and reading.cpu_count else None,
         "memory_pct": reading.memory.percent_used, "swap_pct": reading.memory.swap_percent_used,
         "disks": {row.path: round(row.percent_used, 1) if row.percent_used is not None else None for row in reading.disks},
@@ -173,6 +189,7 @@ def collect(state: dict, now: int) -> dict:
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
                                          "entropy_needed_bits", "sockets")},
     }
+    point["watch"] = live.read(_folder(), boot, int(time.time()))
     point["blind"] = _blind(point)
     return point
 
@@ -234,6 +251,14 @@ def tick(state: dict, point: dict, *, heal: bool, inbox: bool, boot: bool = Fals
         crash_events, crash_alerts = _examine(state, False)
         events.extend(crash_events)
         notices.extend(crash_alerts)
+        try:
+            notes, proposals = review.update(_folder(), state, point)
+            events.extend(notes)
+            notices.extend(proposals)
+        except (ValueError, OSError) as exc:
+            events.append(f"Daily review unavailable ({type(exc).__name__}). Will retry on the next sample.")
+    if point.get("watch", {}).get("status") == "fresh":
+        notices.extend(live.notices(state, point["watch"]))
     if inbox:
         events.extend(alerts.notify(state, point["at"], notices))
     return events
@@ -291,10 +316,10 @@ def _history_lines(result: dict) -> list[str]:
 
 
 def dispatch(args) -> None:
-    if facts.os_family() != "netbsd" and args.body_action not in ("history", "setup"):
+    if facts.os_family() != "netbsd" and args.body_action not in ("history", "review", "setup"):
         raise SystemExit("Host monitoring requires NetBSD.")
     if not 1 <= args.limit <= 240:
-        raise SystemExit("Choose a history limit from 1 to 240.")
+        raise SystemExit("Choose a sample limit from 1 to 240.")
     if (args.heal or args.inbox) and args.body_action not in ("sample", "boot"):
         raise SystemExit("Use --heal or --inbox only with host sample or boot.")
     try:
@@ -306,6 +331,14 @@ def dispatch(args) -> None:
             return maintenance.dispatch(args)
         if args.body_action == "check":
             return _check(args.json)
+        if args.body_action == "watchdog":
+            return live.supervise(_folder())
+        if args.body_action == "watch":
+            return live.follow(_folder(), args.limit, args.json)
+        if args.body_action == "review":
+            report = store.load(_folder()).get("review") or {}
+            print(json.dumps(report, indent=2, sort_keys=True) if args.json else "\n".join(review.render(report)))
+            return
         if args.body_action == "history":
             result = store.history(_folder(), args.limit)
         else:

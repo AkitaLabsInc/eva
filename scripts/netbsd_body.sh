@@ -120,6 +120,7 @@ if [ "$mode" = plan ]; then
     echo "  Register the appliance gateway at boot if missing, respecting saved choices."
     echo "  Provision optional on-demand Tor separately from gateway startup."
     echo "  /etc/rc.d/eva_body after LOGIN savecore$after and before cron"
+    echo "  Local half-second CPU and memory stream, daily review and seven-day drift checks"
     echo "  /etc/rc.conf.d/eva_body    heal=$heal  inbox=$inbox"
     echo "  /etc/rc.conf.d/savecore    compressed dumps in /srv/crash"
     echo "  Root cron    $entry"

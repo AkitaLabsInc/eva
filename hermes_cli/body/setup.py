@@ -17,7 +17,7 @@ from hermes_platform.host.netbsd import appliance, operations
 _TARGETS = {
     "gateway": "register and start the missing gateway at boot",
     "policy": "monitor policy in /etc/rc.conf.d/eva_body",
-    "service": "startup order and monitor in /etc/rc.d/eva_body",
+    "service": "startup order, live watchdog and daily review in /etc/rc.d/eva_body",
     "savecore": "compressed dumps in /etc/rc.conf.d/savecore",
     "archive": "private /srv/crash directory and space reserve",
     "schedule": "one two-minute entry in the root crontab",

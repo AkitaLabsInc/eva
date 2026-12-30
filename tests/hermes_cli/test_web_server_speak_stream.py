@@ -236,6 +236,48 @@ def test_long_text_is_split_across_provider_requests(stream_client, monkeypatch)
         assert fragment in joined
 
 
+def test_command_voice_speaks_the_opener_immediately_then_groups_ready_phrases(stream_client, monkeypatch):
+    calls = []
+
+    def synthesize(text):
+        calls.append(text)
+        return b"\x01\x00", 24000
+
+    cfg = {"provider": "localvoice", "providers": {"localvoice": {"type": "command", "command": "voice"}},
+           "streaming": {"min_len": 6}}
+    monkeypatch.setattr("tools.tts_tool._load_tts_config", lambda: cfg)
+    monkeypatch.setattr("speech.synthesis.streaming.resolve_streaming_provider", lambda cfg: None)
+    monkeypatch.setattr("hermes_cli.web_routers.audio._sync_sentence_to_pcm", synthesize)
+    with stream_client.websocket_connect(_url()) as conn:
+        conn.send_json({"text": "Good morning. "})
+        assert conn.receive_json()["type"] == "start"
+        assert conn.receive_bytes() == b"\x01\x00"
+        conn.send_json({"text": "The server is online. The gateway is ready. All checks passed. ", "done": True})
+        while (frame := conn.receive()).get("bytes"):
+            continue
+        assert json.loads(frame["text"]) == {"type": "end"}
+    assert calls == ["Good morning.", "The server is online. The gateway is ready. All checks passed."]
+
+
+def test_followup_batching_respects_provider_limits_and_cancellation():
+    import queue
+    import threading
+    from hermes_cli.web_routers.audio import _speech_phrases
+
+    text = queue.Queue()
+    stop = threading.Event()
+    text.put("Good morning. ")
+    text.put("Check one. ")
+    text.put("Check two. ")
+    text.put("Check three. ")
+    text.put(None)
+    phrases = _speech_phrases(text, stop, {"streaming": {"min_len": 6}}, 22)
+    assert next(phrases) == "Good morning."
+    assert next(phrases) == "Check one. Check two."
+    stop.set()
+    assert list(phrases) == []
+
+
 def test_split_text_respects_cap_and_preserves_content():
     text = "Alpha beta. Gamma delta epsilon. Zeta eta theta iota kappa."
     pieces = _web_server_gateway._split_text_for_speak_stream(text, 30)

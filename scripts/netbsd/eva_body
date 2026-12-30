@@ -17,6 +17,26 @@ marker=/var/run/eva_body.enabled
 export HOME=/root HERMES_HOME=/srv/eva-home
 export PATH=/root/.local/bin:/sbin:/bin:/usr/sbin:/usr/bin:/usr/pkg/sbin:/usr/pkg/bin:/usr/local/bin
 umask 077
+watch_state="$HERMES_HOME/body/watch.json"
+watch_socket="$HERMES_HOME/body/watch.sock"
+
+watch_fresh() {
+    [ -S "$watch_socket" ] && [ -f "$watch_state" ] || return 1
+    last_watch=$(stat -f %m "$watch_state") || return 1
+    watch_age=$(($(date +%s) - last_watch))
+    [ "$watch_age" -ge 0 ] && [ "$watch_age" -le 75 ]
+}
+
+body_watch() {
+    # Cron can restore a lost worker. The independent writer lock prevents duplicates.
+    watch_fresh && return 0
+    (
+        trap '' HUP
+        cd /root || exit 1
+        /root/.local/bin/eva host watchdog ||
+            logger -p daemon.err -t eva_body "Live monitor stopped unexpectedly. Check eva host watch."
+    ) </dev/null >/dev/null 2>&1 &
+}
 
 body_run() {
     cd /root || return 1
@@ -39,16 +59,23 @@ body_run() {
 body_start() {
     echo "Starting Eva body monitor."
     : >"$marker" || return 1
+    body_watch
     body_run boot
 }
 
 body_sample() {
     [ -f "$marker" ] || return 0
+    body_watch
     body_run sample
 }
 
 body_stop() {
     rm -f "$marker"
+    # Let the lock owner close its socket before a restart recreates the marker.
+    for attempt in 1 2 3 4; do
+        [ -S "$watch_socket" ] || break
+        sleep 1
+    done
     body_run shutdown
 }
 
@@ -57,6 +84,11 @@ body_status() {
         last=$(stat -f %m "$HERMES_HOME/body/state.json") || return 1
         age=$(($(date +%s) - last))
         echo "Eva body last wrote state ${age}s ago."
+        if ! watch_fresh; then
+            echo "Live monitor heartbeat missing or stale."
+            return 1
+        fi
+        echo "Live monitor heartbeat ${watch_age}s ago."
         [ "$age" -ge 0 ] && [ "$age" -lt 360 ]
         return
     fi

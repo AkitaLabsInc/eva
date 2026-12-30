@@ -19,6 +19,12 @@ def timestamp(at: int) -> str:
 
 @contextmanager
 def exclusive(folder: Path, *, maintenance: bool = False):
+    with writer_lock(folder, ".maintenance.lock" if maintenance else ".lock"):
+        yield
+
+
+@contextmanager
+def writer_lock(folder: Path, name: str):
     import fcntl
 
     mkdir_under_hermes_home(folder)
@@ -27,7 +33,7 @@ def exclusive(folder: Path, *, maintenance: bool = False):
     folder.chmod(0o700)
     # A slow backup or upgrade must never block sampling. Journal writes are
     # independent append operations and only the sampler lock protects state.
-    lock = folder / (".maintenance.lock" if maintenance else ".lock")
+    lock = folder / name
     fd = os.open(lock, os.O_APPEND | os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
     with os.fdopen(fd, "ab") as file:
         fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -113,6 +119,7 @@ def history(folder: Path, limit: int) -> dict:
             break
     state = load(folder)
     return {**sample_freshness(state), "journal": _tail(folder / "journal.md", limit), "samples": samples[::-1],
+            "review": state.get("review"),
             "pending_repairs": sorted(state.get("pending_repairs", {})),
             "active": state.get("active", {}), "trends": state.get("trends", {}),
             "learning": state.get("learning", {}), "autopsies": state.get("autopsies", {}), "latest_delivery": state.get("delivery")}

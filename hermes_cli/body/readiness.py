@@ -17,6 +17,7 @@ _CHECKS = {
     "savecore": "Check the managed savecore settings for /srv/crash.",
     "archive": "Check ownership, mode 0700 and free space above /srv/crash/minfree.",
     "freshness": "Look for a sample from this boot less than six minutes old.",
+    "watchdog": "Check /etc/rc.d/eva_body status. Preview eva host setup if the watchdog is missing.",
     "gateway": "Inspect eva gateway status for this profile.",
     "workers": "Check each enabled Eva worker with eva host.",
     "listeners": "Inspect the enabled dashboard and web workspace on loopback.",
@@ -54,6 +55,10 @@ def report(body: dict, gateway: str, probes: dict, installation: dict) -> dict:
         results["listeners"] = all(probes.values())
     if services.get("pulse", {}).get("enabled") is True:
         results["pulse"] = body.get("pulse") is not None
+    if "watch" in body:
+        watch = body["watch"]
+        results["watchdog"] = (watch.get("status") == "fresh" and watch.get("cpu_pct") is not None
+                               and watch.get("memory_pct") is not None and not watch.get("active"))
     checks = {key: {"status": {True: "ok", False: "attention", None: "unavailable"}[value],
                     "advice": None if value else _CHECKS[key]} for key, value in results.items()}
     return {"ready": all(results.values()), "checks": checks, "hardware": body["hardware"],

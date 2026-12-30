@@ -12,6 +12,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from hermes_platform.host import vitals
 from hermes_platform.host.netbsd import guard, hardware
 
 
@@ -188,10 +189,34 @@ def firewall() -> dict:
             "blocks": blocked_packets(command("/sbin/npfctl", "stats") or "")}
 
 
+def boot_reading() -> dict:
+    result = {"boot": _integer("kern.boottime")}
+    ps = vitals._psutil()
+    if ps is not None:
+        try:
+            result["init_started_us"] = round(ps.Process(1).create_time() * 1_000_000)
+        except (ps.Error, OSError, ValueError):
+            return result
+    return result
+
+
+def boot_identity(reading: dict, previous: dict) -> dict:
+    # The wall-clock boot estimate can shift while init and all workers keep running.
+    # A close timestamp alone cannot distinguish that from a real fast reboot.
+    kernel = reading.get("boot")
+    result = {"boot": kernel, "kernel_boot": kernel}
+    started = reading.get("init_started_us")
+    if type(started) is int and started > 0:
+        result["init_started_us"] = started
+        if kernel is not None and previous.get("init_started_us") == started and previous.get("boot"):
+            result["boot"] = previous["boot"]
+    return result
+
+
 def kernel() -> dict:
     rows = _processes()
     return {
-        "boot": _integer("kern.boottime"),
+        **boot_reading(),
         "pulse": pulse(),
         "hardware": hardware.read(command, disk_paths()),
         "entropy_needed_bits": _integer("kern.entropy.needed"),

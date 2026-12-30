@@ -15,6 +15,22 @@ Check `body.sample_status` and `body.sample_age_seconds` in `eva host --json`, o
 
 A separate job may write `logs/host-health.json`. Verify its own `at` timestamp against that job’s schedule. The body monitor reads its own state independently.
 
+## Follow live pressure
+
+`eva host watch --limit 20` follows about ten seconds of readings over the profile’s private `body/watch.sock`. Add `--json` for one JSON object per line. The default is 30 readings and the maximum is 240. Each frame includes `at_ms`, CPU and memory percentages, active alerts, threshold crossings and recent peaks. The worker accepts up to eight local subscribers and disconnects slow readers. It opens no network port.
+
+The `eva_body` service starts this worker at boot. It targets a half-second interval. CPU at or above 95% or memory at or above 92% for five seconds opens a live alert. Ten seconds below 80% CPU or 88% memory clears the respective alert. Missing values, a clock discontinuity or a gap over 1.5 seconds interrupt the evidence. A busy or suspended VM can still miss short spikes.
+
+The worker publishes to connected readers immediately and journals crossings even while the gateway is down. It saves a heartbeat every 30 seconds and on changes. `eva host --json` includes that snapshot under `body.watch`. Detailed service, disk, network and kernel checks keep their two-minute interval. With Inbox delivery enabled, the worker queues a summary in the background. The scheduled sampler can pick up pending crossings from the last 48 events. Both share a delivery cursor and 15-minute cooldown. An Inbox summary can arrive later than the live event. A live crossing alone cannot trigger a service restart.
+
+## Daily review
+
+The first regular sample each UTC day writes `body/review.md` and a journal entry. `eva host review` reads the saved note. `eva host review --json` includes the measurements and proposals, also available in `eva host history --json` under `review`. Check its timestamp after an outage. The review uses the current worker and HTTP checks and counts recent events in the last MiB each of the journal, `gateway.log` and `errors.log`. It reports missing or truncated sources and keeps log text out of the note. The two logs can contain the same event.
+
+Eva compares up to seven completed UTC dates on the same boot, reading at most 8 MiB per daily file before rotation. Each two-minute slot counts once. An hour needs at least 15 measured slots. A day needs at least 12 such hours for that metric. Eva takes the median of the hourly medians. Only successful web probes contribute latency. Missing days interrupt the comparison.
+
+A proposal needs at least three consecutive comparable days ending yesterday. Daily medians must hold steady or rise, with at least two increases of one eighth of the total threshold or more. The minimum total increase is 8 percentage points for memory, 3 points for either filesystem, 0.25 for load per CPU or 150 ms for either web listener. A proposal suggests a read-only check. Continuing trends stay in the note. Only new trends join the optional Inbox queue. A missing proposal does not establish recovery.
+
 ## Install on the appliance
 
 The monitor runs independently of chat and the gateway. It uses the root-owned Eva launcher at `/root/.local/bin/eva`, the profile at `/srv/eva-home`, a mounted `/srv`, NetBSD cron and the system’s rc.d scripts. Review the checkout and service ownership before installing as root. Back up the root crontab and any existing rc.conf.d overrides. The installer refuses to overwrite a foreign service or savecore override.
@@ -45,7 +61,7 @@ Use `/etc/rc.d/eva_body stop` before intentional maintenance and `/etc/rc.d/eva_
 
 ## What gets recorded
 
-- **Boot.** The journal identifies the boot by kernel boot time. It records available shutdown evidence, filesystem check messages from `/var/run/rc.log`, disk use, dump settings, packages and service workers. Two reboot records with no shutdown between them leave the cause unknown. A skipped filesystem check stays marked as skipped.
+- **Boot.** The journal records the kernel boot time. If that estimate shifts while the start time of PID 1 remains identical, Eva records a clock adjustment and keeps the same boot history. `kernel_boot` preserves the raw reading. The monitor records available shutdown evidence, filesystem check messages from `/var/run/rc.log`, disk use, dump settings, packages and service workers. Two reboot records with no shutdown between them leave the cause unknown. A skipped filesystem check stays marked as skipped.
 - **Every sample.** Eva reads load per CPU, memory, swap and free-space pressure on `/` and `/srv`. The CPU and RSS rankings show process names and PIDs without command arguments. A multithreaded process can exceed 100% CPU. Compare successive samples before attributing a spike.
 - **Hardware.** The monitor records disk inventory and carrier changes, inode and file table use, and valid NetBSD temperatures and fan speeds. Read `body.hardware` for the live values. New samples include the same fields. When `envstat` reports no registered drivers, Eva records that change once and sets `hardware.environment_status` to `no_drivers`. Failed reads still appear in the unavailable sensor list. Missing data leaves the last known device inventory intact.
 - **Service checks.** Eva checks the running, enabled dashboard on port 9119 and the current profile’s enabled web workspace on its configured IPv4 loopback port. A missing response raises an alert. A skipped check leaves any existing alert open.

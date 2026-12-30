@@ -105,6 +105,8 @@ eva host check
 eva host check --json
 eva host --json
 eva host history --limit 3 --json
+eva host watch --limit 10
+eva host review
 ```
 
 `eva host check` is a read-only commissioning check for the dedicated layout. Exit status 0 means the checks passed. A report with `ready: false` exits 1. Inspect `checks` for the affected entries and advice. Each entry has a status of `ok`, `attention` or `unavailable`. A required check that cannot be read prevents a ready result. A regular NetBSD workstation can use `eva host` without meeting the appliance requirements.
@@ -114,10 +116,16 @@ eva host history --limit 3 --json
 | Installation | Selected profile, mounted volume, launcher, managed overrides and monitor marker |
 | Startup and scheduling | [rcorder](https://man.netbsd.org/rcorder.8) places Eva after LOGIN, savecore and installed workers, ahead of cron. Cron runs and the managed entry occurs once. |
 | Runtime | Current profile’s gateway, enabled workers, applicable local HTTP endpoints, active NPF filtering, a live blocklistd hook, agreement with the validated policy and Pulse when enabled |
-| Continuity | A sample from this boot less than six minutes old, no outstanding body incidents and no observed hardware threshold crossings |
+| Continuity | A sample from this boot less than six minutes old, a live watchdog heartbeat within 75 seconds, readable CPU and memory, no active pressure or body incidents and no observed hardware threshold crossings |
 | Crash preservation | [Dump device](https://man.netbsd.org/swapctl.8), panic setting, [savecore](https://man.netbsd.org/savecore.8) policy and a private archive with free space above its reserve |
 
 Repeat the history check after two scheduled samples. Confirm timestamps advance. The normal two-minute freshness indicator is stricter than the six-minute commissioning grace period. A passing archive check does not guarantee a complete dump will fit. Review available space against the expected dump size before relying on it.
+
+## Upgrade an existing monitor
+
+Run `eva host setup` to preview changes and `eva host setup --apply` to install the updated `eva_body` service. Omitting `--policy` preserves the existing choice. Check `/etc/rc.d/eva_body status` after startup, then run `eva host watch --limit 10`. Expect about five seconds of readings. The first scheduled sample writes the [daily review](./netbsd-body.md#daily-review).
+
+If the heartbeat goes stale, the next scheduled sample attempts to start a missing worker. One writer owns the private stream. For a deliberate refresh after changing the watcher code, run `/etc/rc.d/eva_body restart` in a maintenance window. The web gateway and dashboard are separate services.
 
 ## Read the hardware
 
