@@ -1,2 +1,2 @@
-"""NetBSD monitoring. monitor owns detection, store owns history, alerts owns delivery and runner coordinates."""
+"""NetBSD monitoring. monitor owns detection, store owns history, alerts delivers, readiness checks EvaOS and runner coordinates."""
 __all__ = []

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from statistics import mean
 
+from hermes_platform.host.vitals import HOT_TEMPERATURE_C
+
 
 def trends(rows: list[dict]) -> dict:
     if not rows:
@@ -32,6 +34,16 @@ def trends(rows: list[dict]) -> dict:
     return result
 
 
+def hardware_readings(hardware: dict) -> dict[str, tuple[float | None, float, float]]:
+    readings = {"open-files": ((hardware.get("files") or {}).get("percent"), 90, 85)}
+    for path, used in hardware.get("inodes_pct", {}).items():
+        readings[f"inodes:{path}"] = (used, 90, 85)
+    environment = hardware.get("environment") or {}
+    for sensor, temperature in environment.get("temperature_c", {}).items():
+        readings[f"temperature:{sensor}"] = (temperature, HOT_TEMPERATURE_C, HOT_TEMPERATURE_C - 5)
+    return readings
+
+
 def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, float]]:
     # (value, open at or above, clear below). Keep a margin on noisy gauges.
     previous = state.get("last", {})
@@ -49,6 +61,7 @@ def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, 
         "auth": (point["auth_failures"], 5, 5),
         "kernel": (point["kernel_errors"], 1, 1),
     }
+    values.update(hardware_readings(point.get("hardware", {})))
     for path, percent in point["disks"].items():
         values[f"disk:{path}"] = (percent, 90, 87)
     for name, service in point["services"].items():
@@ -143,9 +156,32 @@ def service_changes(previous: dict, current: dict) -> list[str]:
     return events
 
 
+def _device_changes(state: dict, hardware: dict) -> list[str]:
+    events = []
+    if (disks := hardware.get("disks")) is not None:
+        previous = state.get("disk_devices")
+        if previous is None:
+            events.append(f"Disk inventory recorded ({', '.join(disks)}).")
+        else:
+            for name in sorted(set(disks) - set(previous)):
+                events.append(f"Disk device added to inventory ({name}).")
+            for name in sorted(set(previous) - set(disks)):
+                events.append(f"Disk device removed from inventory ({name}).")
+        state["disk_devices"] = disks
+    if links := hardware.get("links"):
+        previous_links = state.setdefault("link_states", {})
+        for name, status in links.items():
+            prior = previous_links.get(name)
+            if prior and prior != status:
+                events.append(f"Link {name} changed from {prior} to {status}.")
+            previous_links[name] = status
+    return events
+
+
 def changes(state: dict, point: dict, packages: list[str] | None) -> list[str]:
     previous = state.get("last", {})
     events = service_changes(previous.get("services", {}), point["services"])
+    events.extend(_device_changes(state, point.get("hardware", {})))
     if packages is not None:
         prior = state.get("packages")
         if prior is None:

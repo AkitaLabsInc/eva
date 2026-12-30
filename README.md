@@ -5,11 +5,13 @@
 <h1 align="center">Eva</h1>
 
 <p align="center">
-  <strong>A self-hosted AI agent for Linux, FreeBSD and NetBSD</strong>
+  <strong>A self-hosted AI agent that remembers your work and looks after the machine she runs on</strong>
 </p>
 
 <p align="center">
   <a href="https://akitalabsinc.github.io/eva/">Meet Eva</a> ·
+  <a href="#evaos-on-netbsd">EvaOS</a> ·
+  <a href="#hardware-from-akita-labs">Hardware</a> ·
   <a href="#quick-install">Setup</a> ·
   <a href="#eva-market">Eva Market</a> ·
   <a href="#moving-an-existing-host">Migration</a> ·
@@ -19,15 +21,41 @@
 
 <p align="center" dir="ltr"><strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ur-pk.md">اردو</a></p>
 
-Eva works on a machine you control. Ask her to summarize a project, schedule a weekly report or tell you what happened on your NetBSD host overnight. The terminal, browser workspace, Desktop and messaging gateway can all use the same profile.
+**Eva is Akita Labs’ independent fork of Hermes Agent.** Run her on Linux, FreeBSD or NetBSD. Start a project in the terminal, review the changes in the browser and ask for a progress report from your phone. Your conversations, skills and scheduled work follow the same profile.
 
-| Try asking Eva | How it works |
+## Why choose Eva?
+
+If you already use Hermes, you can bring your history with you. Eva adds a workspace for managing your own hosts and a NetBSD edition that keeps watch between conversations.
+
+| What matters to you | What Eva offers |
 | --- | --- |
-| “Where did we leave this project?” | Search earlier sessions and recall saved preferences. |
-| “Send me the changes every Friday.” | [Schedule a job](apps/docs/content/en/user-guide/features/cron.md) and deliver its result to a chat. |
-| “Did the dashboard recover?” | On NetBSD, inspect the [host journal](apps/docs/content/en/guides/netbsd-body.md), service status and recent alerts. |
+| Keep years of work | [Preview the migration](#migrate-from-hermes-to-eva) from a Hermes Git install. Eva backs up your data, keeps the old checkout and reuses your profiles, credentials and memories. |
+| Run your own infrastructure | [EvaOS](#evaos-on-netbsd) records boots, tracks service workers and checks whether a recovery actually held. The journal stays on your machine. |
+| Work across machines | Use the [web workspace or Desktop](apps/docs/content/en/user-guide/desktop.md) to talk to a remote gateway, inspect files and manage backups. |
+| Keep useful extensions | [Eva Market](#eva-market) recognises original plugin identifiers. Inspect a community plugin’s author, source and pinned revision before installing it. |
+| Choose where requests go | Use **Ollama** for local inference or **OpenRouter** for hosted models. Eva checks for application updates only at [AkitaLabsInc/eva](https://github.com/AkitaLabsInc/eva). |
 
-Use **Ollama** with a local model for on-device inference or **OpenRouter** for hosted models. External tools and plugins can contact their own services. Choose `eva model` to review your provider.
+Use `eva model` to review the active provider. External tools, plugins and messaging services can contact their own services even with a local model.
+
+## EvaOS on NetBSD
+
+> **“Did anything break overnight, and how do we know it’s working again?”**
+
+**EvaOS** is Eva integrated with stock NetBSD. This is where Eva has her deepest host integration. On Linux and FreeBSD, `eva host` gives you live vitals. On an EvaOS appliance, NetBSD’s boot system and scheduler also give her a history she can consult after a restart, even if the gateway was down.
+
+For example, if the dashboard goes down at night, the monitor records the missing worker. With recovery enabled, it can start the service after a second observation. A later sample verifies the worker, and a separate check tests the local web endpoint. In the morning you can inspect the evidence.
+
+```sh
+eva host check               # Is the appliance ready, and what needs attention?
+eva host history --limit 12  # What changed while I was away?
+eva host --json              # Which processes are busy? What do the sensors show?
+```
+
+The [EvaOS integration kit](apps/docs/content/en/guides/evaos.md) covers native `rc.d` services, kernel counters, hardware sensors, NPF, service recovery and crash analysis. Start with a [NetBSD installation](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd) in a VM or on a dedicated machine. The monitor runs locally every two minutes without a chat session or model call. Optional Inbox summaries use your configured provider.
+
+### Hardware from Akita Labs
+
+[Akita Labs Inc.](https://www.akitalabs.ca/) offers Eva on a range of hardware, including **1U rackmount servers**. For help choosing a configuration, tell us which models you want to run locally, how many people will use the host and how much storage you need for projects, backups and crash recovery.
 
 ## Eva Market
 
@@ -53,7 +81,8 @@ before choosing the desktop sandbox.
 docker build -f docker/sandbox-desktop.Dockerfile -t localhost/eva-sandbox:desktop .
 ```
 
-## What's new in Eva
+<details>
+<summary><strong>Recent improvements to voice, remote sessions and backups</strong></summary>
 
 Eva can keep a voice conversation going while you watch a remote screen or move a backup. Update both ends to use the new transfer and audio formats. Older clients and gateways can still use the existing formats.
 
@@ -73,6 +102,8 @@ Eva can keep a voice conversation going while you watch a remote screen or move 
 - **Git follows the working directory.** Commands in Eva's local terminal use the repository you opened, even if the process that started Eva had another Git worktree selected. Explicit Git overrides still work.
 - **Scheduled reports keep useful context.** A [chained job](apps/docs/content/en/user-guide/features/cron.md#chaining-jobs-with-context_from) skips an empty reply and looks for an earlier answer.
 - **A stalled installer can recover.** If a pinned `uv` download stalls, the shell installer retries the original download once or uses a configured mirror. It checks the same SHA-256 digest either way.
+
+</details>
 
 ## Moving an existing host
 
@@ -125,11 +156,11 @@ Start with the [native BSD installation guide](apps/docs/content/en/getting-star
 It covers Python 3.14, uv, packages, `rc.d` registration and portable UI builds for both systems.
 On BSD, `eva desktop` opens the browser workspace. Native Electron features such as parallel file downloads require the native app on a supported client. You can connect that client to a BSD gateway.
 
-On the NetBSD appliance, `eva host --json` shows Pulse rates, NPF counters, busy
-processes and Eva’s service workers. The optional [body monitor](apps/docs/content/en/guides/netbsd-body.md)
-records boot evidence, package changes and alerts every two minutes, including
-when chat is closed. Use `eva host history` to catch up and `eva host autopsy`
-to review saved crash evidence.
+For the [EvaOS integration kit](apps/docs/content/en/guides/evaos.md), preview the service, schedule and crash archive from the checkout on a prepared NetBSD appliance.
+
+```sh
+sh scripts/netbsd_body.sh --plan
+```
 
 On a dedicated appliance, `security.root_access_acknowledged` records that root
 access is intentional. The [NetBSD guide](apps/docs/content/en/guides/netbsd-body.md)
@@ -198,6 +229,7 @@ Browse the [Eva guides](apps/docs/content/en/index.mdx) or jump to a topic below
 
 | Section | What's Covered |
 | --- | --- |
+| [EvaOS integration kit](apps/docs/content/en/guides/evaos.md) | NetBSD appliance setup, hardware, readiness and rollback |
 | [Quickstart](apps/docs/content/en/getting-started/quickstart.mdx) | Install, configure a provider and start a conversation |
 | [Desktop](apps/docs/content/en/user-guide/desktop.md) | Remote machines, file downloads, backups and Bot Screen |
 | [Voice mode](apps/docs/content/en/user-guide/features/voice-mode.md) | Microphone setup, Opus, live calls and troubleshooting |

@@ -789,6 +789,7 @@ platforms the gateway would start, and scheduled jobs. No key values are printed
 
 ```bash
 eva host [--json]
+eva host check [--json]
 eva host history [--limit 30] [--json]
 eva host sample [--heal] [--inbox] [--json]
 eva host boot [--heal] [--inbox] [--json]
@@ -807,7 +808,11 @@ disk pressure, low battery, heat, high load) print under `Attention`.
 |--------|-------------|
 | `--json` | Emit `{"identity": ..., "vitals": ...}` JSON for scripts. |
 
-On NetBSD the JSON report also includes `body` with kernel counters, current service workers,
+On the dedicated NetBSD appliance, `eva host check` verifies [EvaOS readiness](../guides/evaos.md#verify-the-installation)
+without recording a sample or starting services. With `--json`, inspect `ready`, `checks` and `hardware`.
+A ready report exits 0. A report needing attention exits 1.
+
+On NetBSD the JSON report also includes `body` with kernel counters, hardware sensors, current service workers,
 busy processes, the most recent sample and one-hour trends. `history` reads the persistent
 journal and up to 240 samples. `sample` records a reading. The rc.d service uses `boot`
 and `shutdown` to record lifecycle events. `autopsy` retries offline analysis of a saved

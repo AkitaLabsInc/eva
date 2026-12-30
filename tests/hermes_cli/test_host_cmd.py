@@ -269,3 +269,12 @@ def test_cmd_host_reads_real_host_under_isolated_home(capsys, monkeypatch, tmp_p
         "disks", "battery", "temperature_c", "network", "processes", "is_root", "warnings",
     }
     assert isinstance(payload["vitals"]["warnings"], list)
+
+
+def test_native_temperature_and_health_warning_agree_without_hiding_a_hotter_reading():
+    reading = _sample_vitals()
+    hot = {"environment": {"temperature_c": {"cpu0.sensor0": 92.0, "cpu1.sensor0": 82.0}}}
+    result = host_cmd._with_hardware(reading, hot)
+    assert result.temperature_c == 92.0 and any("92" in warning for warning in result.warnings)
+    assert host_cmd._with_hardware(result, {"environment": None}) == result
+    assert host_cmd._with_hardware(result, {"environment": {"temperature_c": {"cpu1.sensor0": 42.0}}}) == result

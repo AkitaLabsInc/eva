@@ -1,8 +1,8 @@
 ---
 name: self-healing
 description: Triage host logs and security signals, then heal safely.
-version: 1.2.0
-author: sh4un (@sh4un-dot-com) + Hermes Agent
+version: 1.3.0
+author: sh4un (@sh4un-dot-com) + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd]
 metadata:
@@ -41,6 +41,8 @@ Use `eva feedback review` when the feedback plugin is enabled. Compare the last 
 For a NetBSD body alert, first distinguish an Inbox summary from an interactive repair. The automated summary is tool-free. Report the observation, any verified response and what still needs checking. Never treat an attempted start as recovery.
 
 In a maintenance session read `eva host history --json`, `eva host --json` and `eva diagnose --history --json`. The `body:` incident keys close only on a fresh reading. Check the worker, its start time and the next scheduled sample before acting again. The appliance monitor can start a missing enabled Pulse, dashboard or gateway after two observations if the operator installed it with `--heal`. Respect disabled services and maintenance stops.
+
+On EvaOS use `eva host check --json` to isolate installation and runtime issues. For `open-files` and `inodes` alerts, distinguish exhausted file handles or inodes from disk byte pressure before proposing cleanup. For a temperature alert, verify the same sensor on a later sample. Missing readings cannot confirm cooling. Review disk and carrier changes in the local journal before attributing an outage to hardware.
 
 For a panic, inspect the journal for the savecore receipt and symbolic frames. Preserve both kernel and core locally. Retry a deferred report with `eva host autopsy --json` once there is space. Never upload dumps or infer the root cause from a single frame. Check NPF filtering, new blocks and recent authentication failures separately from lifetime counters.
 

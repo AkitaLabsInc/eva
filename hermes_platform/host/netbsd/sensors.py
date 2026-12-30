@@ -10,6 +10,8 @@ import socket
 import subprocess
 from pathlib import Path
 
+from hermes_platform.host.netbsd import hardware
+
 
 _CONFIG_PATHS = ("/etc/rc.conf", "/etc/npf.conf", "/etc/ssh/sshd_config", "/var/cron/tabs/root")
 
@@ -153,6 +155,7 @@ def kernel() -> dict:
     return {
         "boot": _integer("kern.boottime"),
         "pulse": pulse(),
+        "hardware": hardware.read(command, disk_paths()),
         "entropy_needed_bits": _integer("kern.entropy.needed"),
         "sockets": _socket_counts(),
         "process_count": len(rows) or None,

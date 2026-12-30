@@ -1,5 +1,7 @@
 # Eva’s NetBSD body journal
 
+Start with the [EvaOS integration kit](./evaos.md) for a new appliance, installation preview, hardware checks and rollback. On a commissioned host, `eva host check` verifies readiness without advancing the journal.
+
 On the dedicated NetBSD appliance, start with these two commands after a restart or an overnight alert.
 
 ```sh
@@ -20,6 +22,7 @@ The monitor runs independently of chat and the gateway. It uses the root-owned E
 From the Eva checkout, choose the monitoring policy. The basic installation requires no model calls.
 
 ```sh
+sh scripts/netbsd_body.sh --plan
 sh scripts/netbsd_body.sh
 /etc/rc.d/eva_body status
 eva host history --json --limit 2
@@ -40,6 +43,7 @@ Use `/etc/rc.d/eva_body stop` before intentional maintenance and `/etc/rc.d/eva_
 
 - **Boot.** The journal identifies the boot by kernel boot time. It records available shutdown evidence, filesystem check messages from `/var/run/rc.log`, disk use, dump settings, packages and service workers. Two reboot records with no shutdown between them leave the cause unknown. A skipped filesystem check stays marked as skipped.
 - **Every sample.** Eva reads load per CPU, memory, swap and free-space pressure on `/` and `/srv`. The CPU and RSS rankings show process names and PIDs without command arguments. A multithreaded process can exceed 100% CPU. Compare successive samples before attributing a spike.
+- **Hardware.** The monitor records disk inventory and carrier changes, inode and file table use, and valid NetBSD temperatures and fan speeds. Read `body.hardware` for the live values. New samples include the same fields. Missing data leaves the last known device inventory intact.
 - **Service checks.** Eva checks the running, enabled dashboard on port 9119 and the current profile’s enabled web workspace on its configured IPv4 loopback port. A missing response raises an alert. A skipped check leaves any existing alert open.
 - **OpenRouter reachability.** When the profile explicitly selects OpenRouter at its public endpoint, the monitor attempts a TCP connection to `openrouter.ai:443`. It sends no credentials or model request. Two consecutive failures during one boot open an `egress` alert. A successful connection clears it. This check skips other providers, automatic selection and custom mirrors. A successful connection alone cannot verify inference or account access.
 - **Kernel.** An existing Pulse service on loopback port 9137 supplies `faults_s`, `ctxsw_s` and `syscalls_s` from `/vitals`. The interval depends on Pulse’s sampling cadence. NetBSD supplies entropy still needed, IPv4 and IPv6 socket counts, process count and boot time. Missing Pulse, battery or thermal support is visible in the report.
@@ -131,6 +135,9 @@ Local speech can use command providers in `tts.providers` and `stt.providers`. U
 | Memory used | At least 92% | Below 88% |
 | Swap used | At least 80% | Below 70% |
 | Disk used per monitored filesystem | At least 90% | Below 87% |
+| Inodes used per monitored filesystem | At least 90% | Below 85% |
+| System open file table used | At least 90% | Below 85% |
+| Temperature per NetBSD sensor | At least 85 °C | Below 80 °C on the same sensor |
 | New authentication failure lines | 5 per check | Fewer than 5 |
 | New NPF blocks | 100 per check | Fewer than 100 |
 | New matching kernel errors | 1 per check | No new matches |

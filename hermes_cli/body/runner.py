@@ -7,12 +7,12 @@ from pathlib import Path
 
 from gateway.webapp_listener import webapp_settings
 from hermes_cli import rcd
-from hermes_cli.body import alerts, monitor, store
+from hermes_cli.body import alerts, monitor, readiness, store
 from hermes_cli.config import load_config_readonly
 from hermes_cli.runtime_provider_backends import _openrouter_endpoint
 from hermes_constants import OPENROUTER_BASE_URL, get_hermes_home
 from hermes_platform.host import facts, vitals
-from hermes_platform.host.netbsd import crashes, logs, sensors, services
+from hermes_platform.host.netbsd import appliance, crashes, logs, sensors, services
 from utils.urls import same_base_url_origin
 
 
@@ -48,7 +48,8 @@ def render(body: dict) -> list[str]:
     rates = body["pulse"]
     pulse = (f"{rates['faults_s']} faults/s, {rates['ctxsw_s']} context switches/s, "
              f"{rates['syscalls_s']} syscalls/s") if rates else "unavailable"
-    return ["", "◆ NetBSD body", f"  Pulse            {pulse}", f"  Services         {names or 'unavailable'}",
+    return ["", "◆ EvaOS · NetBSD body", *readiness.hardware_lines(body.get("hardware", {})),
+            f"  Pulse            {pulse}", f"  Services         {names or 'unavailable'}",
             f"  CPU leaders      {top or 'unavailable'}",
             f"  NPF              {body['npf']['state']}, blocked {body['npf']['blocks']}",
             f"  Stored sample    {_sample_label(body)}",
@@ -106,6 +107,7 @@ def collect(state: dict, now: int) -> dict:
         "memory_pct": reading.memory.percent_used, "swap_pct": reading.memory.swap_percent_used,
         "disks": {row.path: round(row.percent_used, 1) if row.percent_used is not None else None for row in reading.disks},
         "blocks": native["npf"]["blocks"], "npf_state": native["npf"]["state"],
+        "hardware": native.get("hardware", {}),
         "services": rows, "probes": _probes(rows), **logs.signals(state.setdefault("cursor", {})),
         "configs": sensors.configs(get_hermes_home() / "config.yaml"),
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
@@ -114,6 +116,8 @@ def collect(state: dict, now: int) -> dict:
     if _direct_openrouter():
         point["egress"] = sensors.egress()
     point["blind"] = sorted(k for k, v in point.items() if v is None or v == "unknown")
+    hardware = point["hardware"]
+    point["blind"].extend(f"hardware.{name}" for name, value in hardware.items() if value is None)
     return point
 
 
@@ -199,6 +203,16 @@ def run(action: str, *, heal: bool = False, inbox: bool = False) -> dict:
             "last_sample": state.get("last"), "autopsies": state.get("autopsies", {})}
 
 
+def _check(as_json: bool) -> None:
+    body = snapshot()
+    home = get_hermes_home()
+    rows = body["services"]
+    result = readiness.report(body, rcd.service(home).name, _probes(rows), appliance.inspect(home, rows))
+    print(json.dumps(result, indent=2, sort_keys=True) if as_json else "\n".join(readiness.render(result)))
+    if not result["ready"]:
+        raise SystemExit(1)
+
+
 def dispatch(args) -> None:
     if facts.os_family() != "netbsd" and args.body_action != "history":
         raise SystemExit("Host monitoring requires NetBSD.")
@@ -207,6 +221,8 @@ def dispatch(args) -> None:
     if (args.heal or args.inbox) and args.body_action not in ("sample", "boot"):
         raise SystemExit("Use --heal or --inbox only with host sample or boot.")
     try:
+        if args.body_action == "check":
+            return _check(args.json)
         if args.body_action == "history":
             result = store.history(_folder(), args.limit)
         else:

@@ -1,5 +1,5 @@
-"""NetBSD host evidence. sensors reads counters, services tracks rc.d, logs reads bounded
-event windows, and crashes inspects matching savecore pairs offline.
+"""NetBSD host evidence. sensors and hardware read counters, appliance verifies installation,
+services tracks rc.d, logs reads bounded events and crashes inspects matching savecore pairs offline.
 """
 
 __all__ = []

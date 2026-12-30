@@ -105,8 +105,8 @@
           </article>
           <article>
             <svg class="icon" aria-hidden="true"><use href="#pulse" /></svg>
-            <h3>Watch your host</h3>
-            <p>On NetBSD, Eva can record boot events, flag sustained load, and check whether a service recovered.</p>
+            <h3>Watch your host with EvaOS</h3>
+            <p>On NetBSD, Eva tracks boots, hardware and services. She can spot a stopped worker and verify its recovery.</p>
           </article>
         </div>
         <div class="example" id="example">
@@ -122,10 +122,10 @@
             <div class="reply">
               <img src="./assets/avatar.png" width="34" height="34" loading="lazy" alt="Eva" />
               <p>
-                The dashboard stopped at 02:14. I restarted it and checked that it responded. The gateway stayed online.
+                The dashboard stopped at 02:14. I started it at 02:16 and verified it answered at 02:18. The gateway stayed online.
               </p>
             </div>
-            <div class="trace"><span></span>02:15 &nbsp; Dashboard check passed</div>
+            <div class="trace"><span></span>02:18 &nbsp; Dashboard check passed</div>
           </div>
         </div>
       </section>
@@ -202,6 +202,20 @@
             <p>
               Eva runs on your own host. Use the terminal, a web workspace, the desktop app, or a connected messaging
               service to work with her.
+            </p>
+          </details>
+          <details>
+            <summary>What is EvaOS?</summary>
+            <p>
+              EvaOS pairs Eva with stock NetBSD. The host keeps a local journal even when chat is closed. Ask Eva what
+              changed overnight, which process was busy and whether a service came back online.
+            </p>
+          </details>
+          <details>
+            <summary>Can I get Eva on dedicated hardware?</summary>
+            <p>
+              Yes. <a href="https://www.akitalabs.ca/">Akita Labs</a> offers Eva on a range of hardware, including
+              1U rackmount servers. Tell us about your models, storage needs and the number of people using the host.
             </p>
           </details>
           <details>

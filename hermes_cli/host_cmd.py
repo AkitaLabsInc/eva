@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import replace
 
 from hermes_cli.colors import Colors, color
 from hermes_cli.security_audit_startup import posture_config, root_access_acknowledged
@@ -207,6 +208,18 @@ def _render_report(identity: dict, reading: vitals.HostVitals) -> str:
     return "\n".join(lines)
 
 
+def _with_hardware(reading: vitals.HostVitals, hardware: dict) -> vitals.HostVitals:
+    """Include NetBSD envsys in the portable hottest-sensor reading and warnings."""
+    temperatures = (hardware.get("environment") or {}).get("temperature_c", {})
+    if not temperatures:
+        return reading
+    hottest = max(temperatures.values())
+    if reading.temperature_c is not None and reading.temperature_c >= hottest:
+        return reading
+    updated = replace(reading, temperature_c=hottest)
+    return replace(updated, warnings=vitals.vitals_warnings(updated))
+
+
 def cmd_host(args) -> None:
     """Print the host body report, or JSON when ``--json`` was passed."""
     if getattr(args, "body_action", None):
@@ -221,6 +234,8 @@ def cmd_host(args) -> None:
         from hermes_cli.body import runner
         body = runner.snapshot()
     reading = vitals.read_host_vitals(paths)
+    if body is not None:
+        reading = _with_hardware(reading, body.get("hardware", {}))
     if reading.is_root and root_access_acknowledged(posture_config()):
         reading = vitals.acknowledge_root(reading)
     identity = _identity()

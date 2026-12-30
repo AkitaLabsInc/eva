@@ -99,7 +99,11 @@ Use `eva gateway run` for a foreground gateway. The following features are optio
 
 #### NetBSD appliance baseline
 
-A dedicated Eva box is built to a fixed shape: NetBSD 11.1 GENERIC with the
+For dedicated hardware or a VM, the [EvaOS integration kit](../guides/evaos.md)
+covers the NetBSD gateway, boot monitoring, crash archive and readiness checks.
+The image configuration below is optional. Actual hardware and VM sizes vary.
+
+The reference appliance uses NetBSD 11.1 GENERIC with the
 `base`, `comp`, `etc`, `modules` and `man` sets and no `xbase`, `xcomp`, `xetc`,
 `xfont`, `xserver` or `gpufw`; 16 GB of RAM; a 16 GB `/` and a 60 GB `/srv`;
 `/tmp` as a tmpfs of about 1 GB and `/var/shm` of 256 MB; roughly 30–35 <!-- no-tmp: ok — the image's own /etc/fstab mount point -->

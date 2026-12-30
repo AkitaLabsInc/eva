@@ -1,11 +1,11 @@
 #!/bin/sh
-# Install the NetBSD appliance monitor. --root stages the same files without running host commands.
+# EvaOS monitor installer. --root stages the same files without running host commands.
 set -eu
 umask 077
 root=
 heal=NO
 inbox=NO
-check=no
+mode=install
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --root) shift; root=${1:?supply a staging directory}
@@ -14,8 +14,8 @@ while [ "$#" -gt 0 ]; do
                 [ "$root" != / ] || exit 2 ;;
         --heal) heal=YES ;;
         --inbox) inbox=YES ;;
-        --check) check=yes ;;
-        *) echo "Usage: $0 [--root DIR] [--check] [--heal] [--inbox]" >&2; exit 2 ;;
+        --check|--plan) [ "$mode" = install ] || exit 2; mode=${1#--} ;;
+        *) echo "Usage: $0 [--root DIR] [--check | --plan] [--heal] [--inbox]" >&2; exit 2 ;;
     esac
     shift
 done
@@ -33,6 +33,11 @@ marker='# Eva body monitor (managed by scripts/netbsd_body.sh)'
 archive="$root/srv/crash"
 etc="$root/etc"
 table="$root/var/cron/tabs/root"
+backups="$root/var/backups/evaos"
+for path in /etc /etc/rc.d /etc/rc.conf.d /srv /var /var/backups /var/backups/evaos /var/cron /var/cron/tabs; do
+    [ ! -L "$root$path" ] || fail "Refusing symlink $root$path"
+done
+[ ! -L "$table" ] || fail "Refusing symlink $table"
 for target in "$etc/rc.conf.d/eva_body" "$etc/rc.conf.d/savecore" "$etc/rc.d/eva_body"; do
     [ ! -L "$target" ] || fail "Refusing symlink $target"
     if [ -e "$target" ]; then
@@ -40,6 +45,9 @@ for target in "$etc/rc.conf.d/eva_body" "$etc/rc.conf.d/savecore" "$etc/rc.d/eva
     fi
 done
 [ ! -L "$archive" ] && [ ! -L "$archive/minfree" ] || fail "Unsafe crash directory."
+if [ -e "$archive/minfree" ]; then
+    [ -f "$archive/minfree" ] && grep -Eq '^[0-9]+$' "$archive/minfree" || fail "Review $archive/minfree."
+fi
 if [ -z "$root" ]; then
     if ! crontab -l > "$work/old" 2>"$work/error"; then
         grep -qi 'no crontab' "$work/error" || fail "Unable to read root crontab."
@@ -73,13 +81,42 @@ for service in "$etc"/rc.d/eva_gateway_* "$etc"/rc.d/eva_model "$etc"/rc.d/eva_d
 done
 sed "s/^# REQUIRE: LOGIN savecore$/# REQUIRE: LOGIN savecore$after/" "$template" > "$work/service"
 sh -n "$work/service"
-if [ "$check" = yes ]; then
+current() {
     cmp -s "$work/config" "$etc/rc.conf.d/eva_body" &&
     cmp -s "$work/savecore" "$etc/rc.conf.d/savecore" &&
     cmp -s "$work/service" "$etc/rc.d/eva_body" &&
     [ -x "$etc/rc.d/eva_body" ] && [ -s "$archive/minfree" ] &&
-    cmp -s "$work/tab" "$work/old" || fail "Eva body configuration drift."
+    cmp -s "$work/tab" "$work/old"
+}
+if [ "$mode" = check ]; then
+    current || fail "Eva body configuration drift."
     exit 0
+fi
+if [ "$mode" = plan ]; then
+    echo "EvaOS on NetBSD"
+    echo "  /etc/rc.d/eva_body after LOGIN savecore$after and before cron"
+    echo "  /etc/rc.conf.d/eva_body    heal=$heal  inbox=$inbox"
+    echo "  /etc/rc.conf.d/savecore    compressed dumps in /srv/crash"
+    echo "  Root cron    $entry"
+    if current; then
+        echo "The managed files and schedule match."
+    else
+        echo "Changes pending. Installation backs up existing settings under /var/backups/evaos."
+    fi
+    echo "Preview only. No files installed or services started."
+    exit 0
+fi
+
+if ! current && { [ -s "$work/old" ] || [ -e "$etc/rc.d/eva_body" ] ||
+        [ -e "$etc/rc.conf.d/eva_body" ] || [ -e "$etc/rc.conf.d/savecore" ]; }; then
+    mkdir -p "$backups"
+    saved=$(mktemp -d "$backups/$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX")
+    mkdir -p "$saved/etc/rc.d" "$saved/etc/rc.conf.d"
+    for file in etc/rc.d/eva_body etc/rc.conf.d/eva_body etc/rc.conf.d/savecore; do
+        if [ -f "$root/$file" ]; then cp -p "$root/$file" "$saved/$file"; fi
+    done
+    install -m 600 "$work/old" "$saved/root.crontab"
+    echo "Previous EvaOS settings saved in $saved"
 fi
 mkdir -p "$etc/rc.d" "$etc/rc.conf.d" "$archive"
 chmod 700 "$archive"

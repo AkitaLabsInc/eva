@@ -43,3 +43,26 @@ def test_foreign_savecore_config_is_untouched(tmp_path):
     assert result.returncode != 0
     assert policy.read_text() == "savecore_dir=/managed\n"
     assert not (tmp_path / "etc/rc.d/eva_body").exists()
+
+
+@pytest.mark.platforms("posix")
+def test_evaos_plan_is_read_only_and_policy_changes_preserve_the_previous_state(tmp_path):
+    def run(*options):
+        return subprocess.run(["sh", str(SCRIPT), "--root", str(tmp_path), *options],
+                              capture_output=True, text=True, check=True).stdout
+
+    before = set(tmp_path.iterdir())
+    plan = run("--plan", "--heal")
+    assert "eva_body" in plan and "heal=YES" in plan and "inbox=NO" in plan
+    assert set(tmp_path.iterdir()) == before
+    run("--heal")
+    previous = (tmp_path / "etc/rc.conf.d/eva_body").read_bytes()
+    run("--inbox")
+    backups = list((tmp_path / "var/backups/evaos").iterdir())
+    assert len(backups) == 1
+    assert backups[0].stat().st_mode & 0o777 == 0o700
+    assert (backups[0] / "etc/rc.conf.d/eva_body").read_bytes() == previous
+    assert (backups[0] / "root.crontab").is_file()
+    run("--inbox")
+    run("--check", "--inbox")
+    assert list((tmp_path / "var/backups/evaos").iterdir()) == backups

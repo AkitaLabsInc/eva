@@ -292,3 +292,63 @@ def test_egress_needs_consecutive_failures_in_one_boot_and_a_real_success_to_cle
     assert evaluate(state, point(720, boot=400)) == ([], [])
     assert evaluate(state, point(840, egress=False, boot=400)) == ([], [])
     assert evaluate(state, point(960, egress=True, boot=400)) == ([], ["egress"])
+
+
+def test_hardware_pressure_needs_the_same_sensor_to_clear_and_a_margin():
+    state = {}
+
+    def sample(at, temp, inodes, files, name="cpu0.sensor0"):
+        hardware = {"environment": {"temperature_c": {name: temp}}, "inodes_pct": {"/srv": inodes},
+                    "files": {"percent": files}}
+        return evaluate(state, point(at, hardware=hardware))
+
+    opened, closed = sample(110, 86, 93, 91)
+    expected = {"temperature:cpu0.sensor0", "inodes:/srv", "open-files"}
+    assert set(opened) == expected and not closed
+    assert evaluate(state, point(120, hardware={"environment": None, "files": None})) == ([], [])
+    assert sample(130, 45, 88, 87, "cpu1.sensor0") == ([], [])
+    assert sample(140, 81, 88, 87) == ([], [])
+    opened, closed = sample(150, 75, 70, 70)
+    assert not opened and set(closed) == expected
+
+
+def test_device_changes_survive_an_unreadable_tick_without_spurious_removals():
+    from hermes_cli.body.monitor import changes
+
+    state = {}
+
+    def observe(disks, links):
+        return changes(state, point(100, hardware={"disks": disks, "links": links}), None)
+
+    observe(["ld0", "ld1"], {"vioif0": "active"})
+    assert observe(None, None) == []
+    changes_seen = observe(["ld0", "ld2"], {"vioif0": "no carrier"})
+    assert any("ld1" in event and "removed" in event for event in changes_seen)
+    assert any("ld2" in event and "added" in event for event in changes_seen)
+    assert any("vioif0" in event and "no carrier" in event for event in changes_seen)
+    assert observe(["ld2", "ld0"], {"vioif0": "no carrier"}) == []
+
+
+def test_evaos_check_tolerates_a_vm_but_requires_this_boot_and_the_profiles_gateway():
+    from hermes_cli.body import readiness
+
+    gateway = "eva_gateway_0123456789abcdef"
+    body = {"boot": 100, "last_sample": {"boot": 100}, "sample_age_seconds": 121, "active": {},
+            "services": {gateway: {"enabled": True, "status": "running"},
+                         "eva_model": {"enabled": False, "status": "down"}},
+            "hardware": {"environment": None, "files": {"percent": 10}}, "pulse": None, "npf": {"state": "active"}}
+
+    def check():
+        return readiness.report(body, gateway, {"webapp": True}, {"archive": True})
+
+    assert check()["ready"]
+    body["last_sample"]["boot"] = 99
+    assert not check()["ready"]
+    body["last_sample"]["boot"] = 100
+    body["services"]["another_gateway"] = body["services"].pop(gateway)
+    assert not check()["ready"]
+    body["services"][gateway] = body["services"].pop("another_gateway")
+    assert not readiness.report(body, gateway, {"webapp": False}, {"archive": True})["ready"]
+    assert not readiness.report(body, gateway, {}, {"archive": None})["ready"]
+    body["active"] = {"memory": {"value": 99}}
+    assert not check()["ready"]
