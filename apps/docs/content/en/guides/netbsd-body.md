@@ -66,9 +66,25 @@ The job runs at 9 a.m. on Mondays in Toronto, including daylight saving changes.
 
 ## Verify the runtime
 
-Run `command -v eva`, `eva host history --limit 1`, `eva diagnose --help` and `eva vpn --help` inside Eva's own terminal. The appliance launchers use the live checkout. A dependency generation also contains an editable snapshot used by direct Python imports outside that checkout. If these disagree after an update, back up the selected generation and its facts, run `eva pm repair` from the checkout, then restart idle services and retest. Give the repair access to the existing build cache first.
+Run `command -v eva`, `eva host history --limit 1`, `eva diagnose --help` and `eva vpn --help` inside Eva’s own terminal. The appliance launchers use the live checkout. A Python interpreter started outside the checkout can import an older editable snapshot from the dependency generation, even when the dependencies are current.
 
-For cache maintenance, check `du -sh /srv/eva-home/cache/uv` and `df -h /srv`. The PM owns this cache. With no build running, `python3.14 -m pm.build_env --prune-cache --ci --cache /srv/eva-home/cache/uv` removes regenerable downloads. Retain source-built wheels that are costly to rebuild on NetBSD. Recheck free space and a fresh invocation of Eva.
+For an appliance script that needs the current source, activate the selected dependencies from the checkout before importing Eva. The path printed by this check should start with `/srv/eva-agent/`.
+
+```sh
+. /srv/setup/env
+cd /srv/eva-agent
+/usr/pkg/bin/python3.14 - <<'PYTHON'
+from pathlib import Path
+from pm.environments import activate_dependencies
+activate_dependencies(Path.cwd())
+from hermes_cli.body import runner
+print(runner.__file__)
+PYTHON
+```
+
+After a source update, restart idle services and repeat the terminal checks in a fresh session. Use `eva pm doctor` to check dependencies. Reserve `eva pm repair` for damaged dependencies. It replays the recorded build inputs, including their source snapshot, and may require the NetBSD build toolchain again. Back up the selected generation and its facts before rebuilding.
+
+For cache maintenance, check `du -sh /srv/eva-home/cache/uv` and `df -h /srv`. Save a private copy of costly NetBSD wheels before pruning, including those under older cache versions. With no build running, run `python3.14 -m pm.build_env --prune-cache --ci --cache /srv/eva-home/cache/uv` from the checkout, then recheck free space and a fresh invocation of Eva.
 
 For browser access, preview `pkgin -n install chromium` and resolve missing system sets first. If compiler-rt requires i386 libraries on amd64, verify the matching NetBSD release's `base32` set before installing it. Check `browser_exec` with a local test form that requires JavaScript. No login information is needed.
 

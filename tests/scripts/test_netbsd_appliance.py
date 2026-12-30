@@ -223,3 +223,24 @@ def test_tailscaled_only_enabled_when_the_rc_script_exists(tmp_path: Path):
     (root / "etc" / "rc.d" / "tailscaled").unlink()
     assert run(root).returncode == 0
     assert "tailscaled=YES" not in (root / "etc" / "rc.conf").read_text(encoding="utf-8")
+
+
+def test_preserve_disabled_tailscale_in_managed_block(staged: Path):
+    assert run(staged).returncode == 0
+    rc = staged / "etc" / "rc.conf"
+    disabled = rc.read_text().replace("tailscaled=YES", "tailscaled=NO")
+    rc.write_text(disabled)
+
+    assert run(staged, "--check").returncode == 0
+    assert run(staged).returncode == 0
+    assert rc.read_text() == disabled
+
+
+def test_respect_local_tailscale_assignment_across_reruns(tmp_path: Path):
+    local = 'tailscaled="NO"  # pending kernel fix'
+    root = stage(tmp_path / "root", rc_conf=RC_CONF + local + "\n")
+    assert run(root).returncode == 0
+    text = (root / "etc" / "rc.conf").read_text()
+    assert local in text
+    assert "tailscaled=" not in block_of(text)
+    assert run(root, "--check").returncode == 0

@@ -117,6 +117,25 @@ has_foreign_rules() {
     ' "$1"
 }
 
+# A host may have disabled the tunnel after a kernel fault. Keep a local
+# assignment in place, or retain the one in our block without sourcing rc.conf.
+render_tailscaled() {
+    [ -f "$etc/rc.d/tailscaled" ] || return 0
+    if [ ! -f "$etc/rc.conf" ]; then
+        printf '%s\n' 'tailscaled=YES'
+        return 0
+    fi
+    awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
+        $0 == b { inblock = 1; next }
+        $0 == e { inblock = 0; next }
+        /^[[:space:]]*(export[[:space:]]+)?tailscaled=/ {
+            if (!inblock) { custom = 1; exit }
+            managed = $0
+        }
+        END { if (!custom) print (managed ? managed : "tailscaled=YES") }
+    ' "$etc/rc.conf"
+}
+
 render_rc_conf() {
     cat <<'RC'
 sshd=YES
@@ -128,7 +147,7 @@ npf_rules="/etc/npf.conf"
 npfd=YES
 blocklistd=YES
 RC
-    if [ -f "$etc/rc.d/tailscaled" ]; then printf '%s\n' 'tailscaled=YES'; fi
+    render_tailscaled
     printf '%s\n' 'wscons=NO'
 }
 

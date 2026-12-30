@@ -103,9 +103,11 @@ A dedicated Eva box is built to a fixed shape: NetBSD 11.1 GENERIC with the
 `base`, `comp`, `etc`, `modules` and `man` sets and no `xbase`, `xcomp`, `xetc`,
 `xfont`, `xserver` or `gpufw`; 16 GB of RAM; a 16 GB `/` and a 60 GB `/srv`;
 `/tmp` as a tmpfs of about 1 GB and `/var/shm` of 256 MB; roughly 30–35 <!-- no-tmp: ok — the image's own /etc/fstab mount point -->
-packages with no `rust-bin`, `go` or `cmake` left behind; every daemon started by
-rc.d as its own unprivileged uid; `kern.securelevel=1`; an npf default-deny
-ruleset; and no `wscons` console.
+packages with no `rust-bin`, `go` or `cmake` left behind. The image uses
+`kern.securelevel=1`, an npf default-deny ruleset and no `wscons` console.
+Services run under the accounts configured in rc.d. A dedicated appliance may
+deliberately run Eva as root. See [acknowledging root access](../guides/netbsd-body.md)
+for the profile setting and maintenance precautions.
 
 Those numbers belong to the image build. The host-side half lives in the
 checkout, so an installed box can be converged and its drift reported:
@@ -120,8 +122,10 @@ It keeps its settings in a `# >>> eva appliance >>>` block inside
 so a second run replaces only its own lines, and an `/etc/npf.conf` that already
 holds rules of its own is left for you to merge. `EVA_EXT_IF` names the external
 interface for the ruleset, and `--root DIR` stages the files under a directory.
-Service and firewall changes take effect at the next boot; securelevel 1 can
-only be raised, never lowered.
+When `/etc/rc.d/tailscaled` exists, the script defaults to enabling Tailscale.
+It respects an existing `tailscaled=NO` in `rc.conf`, including inside its managed
+block. An assignment outside the block takes precedence. Service and firewall
+changes take effect at the next boot. Securelevel 1 can only be raised.
 
 `rust-bin`, `cmake` and `gmake` are build-time dependencies of the install, and
 `go` or `go127` come along with some image builds. The script removes them once
