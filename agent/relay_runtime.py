@@ -892,6 +892,12 @@ class RelayHostRegistry:
                 return host
             try:
                 host = RelayRuntime(profile_key=key)
+            except ModuleNotFoundError as exc:
+                # nemo-relay only ships wheels for a few platforms (see pyproject markers); on
+                # the rest its absence is expected, not a fault.
+                if exc.name != "nemo_relay":
+                    logger.warning("Eva Relay runtime initialization failed", exc_info=True)
+                host = NoopRelayRuntime(profile_key=key, reason=str(exc))
             except Exception as exc:
                 logger.warning("Eva Relay runtime initialization failed", exc_info=True)
                 host = NoopRelayRuntime(profile_key=key, reason=str(exc))
