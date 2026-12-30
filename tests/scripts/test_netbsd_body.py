@@ -66,3 +66,20 @@ def test_evaos_plan_is_read_only_and_policy_changes_preserve_the_previous_state(
     run("--inbox")
     run("--check", "--inbox")
     assert list((tmp_path / "var/backups/evaos").iterdir()) == backups
+
+
+@pytest.mark.platforms("posix")
+def test_later_cron_jobs_do_not_move_the_monitor_or_inherit_different_settings(tmp_path):
+    table = tmp_path / "var/cron/tabs/root"
+    table.parent.mkdir(parents=True)
+    entry = "*/2 * * * * /etc/rc.d/eva_body sample\n"
+    expected = "MAILTO=root\n" + entry + "MAILTO=operator\n0 4 * * * /etc/daily\n"
+    args = ["sh", str(SCRIPT), "--root", str(tmp_path), "--heal", "--inbox"]
+    subprocess.run(args, check=True)
+    table.write_text(expected)
+    subprocess.run([*args, "--check"], check=True)
+    table.write_text(expected + entry)
+    assert subprocess.run([*args, "--check"], check=False).returncode != 0
+    subprocess.run(args, check=True)
+    assert table.read_text() == expected
+    subprocess.run([*args, "--check"], check=True)

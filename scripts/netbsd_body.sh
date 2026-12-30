@@ -58,8 +58,13 @@ else
     : > "$work/old"
 fi
 entry='*/2 * * * * /etc/rc.d/eva_body sample'
-awk -v entry="$entry" '$0 != entry' "$work/old" > "$work/tab"
-printf '%s\n' "$entry" >> "$work/tab"
+# Keep the first matching entry in its original environment. Later crontab
+# assignments (MAILTO, PATH, etc.) can change a job moved to the end.
+awk -v entry="$entry" '
+    $0 == entry { if (seen) next; seen = 1 }
+    { print }
+    END { if (!seen) print entry }
+' "$work/old" > "$work/tab"
 cat >"$work/config" <<EOF
 $marker
 eva_body=YES
