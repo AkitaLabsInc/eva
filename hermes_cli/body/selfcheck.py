@@ -26,7 +26,7 @@ _RECENT = 8
 def _journal_lines(folder: Path, now: int) -> tuple[int, list[str]]:
     """(event count in the window, the last few event lines) — (-1, []) without a journal."""
     try:
-        raw = (folder / "journal.md").read_text(encoding="utf-8", errors="replace").splitlines()
+        raw = (folder / "journal.md").read_text(encoding="utf-8-sig", errors="replace").splitlines()
     except OSError:
         return -1, []
     count, recent = 0, []
