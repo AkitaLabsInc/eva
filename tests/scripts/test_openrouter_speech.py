@@ -36,7 +36,7 @@ def test_stt_cleans_conversion_and_preserves_names_by_default(tmp_path, monkeypa
     def reply(req, timeout):
         data = json.loads(req.data)
         assert data["input_audio"]["format"] == "wav"
-        return BytesIO(b'{"text":"Sean and Shawn"}')
+        return BytesIO(b'{"text":"Cathy and Kathi"}')
 
     monkeypatch.setattr(subprocess, "run", convert)
     monkeypatch.setenv("OR_TTS_KEY", "example")
@@ -44,11 +44,11 @@ def test_stt_cleans_conversion_and_preserves_names_by_default(tmp_path, monkeypa
     argv = ["stt", str(source), str(output)]
     monkeypatch.setattr(sys, "argv", argv)
     assert stt.main() == 0
-    assert output.read_bytes() == b"Sean and Shawn\n"
+    assert output.read_bytes() == b"Cathy and Kathi\n"
     assert not converted[0].parent.exists() and source.exists()
-    monkeypatch.setattr(sys, "argv", [*argv, "--replace-name", "Shawn=Shaun"])
+    monkeypatch.setattr(sys, "argv", [*argv, "--replace-name", "Cathy=Kathy"])
     assert stt.main() == 0
-    assert output.read_bytes() == b"Sean and Shaun\n"
+    assert output.read_bytes() == b"Kathy and Kathi\n"
 
 
 def test_tts_accepts_bom_and_writes_audio(tmp_path, monkeypatch):

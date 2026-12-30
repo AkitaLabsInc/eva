@@ -51,7 +51,7 @@ stt:
       command: "/usr/pkg/bin/ffmpeg -nostdin -v error -protocol_whitelist file,pipe -i {input_path} -map 0:a:0 -ar 16000 -ac 1 -c:a pcm_s16le {output_dir}/speech.wav && /usr/local/bin/eva-whisper-cli -m /srv/models/ggml-base.bin -f {output_dir}/speech.wav -l {language} -t 6 -nt -ng -np -otxt -of {output_dir}/transcript"
 ```
 
-`openrouter_grok_stt.py` uploads the recording in its own container (wav, mp3, webm, ogg, m4a, flac, aac) and converts anything else with ffmpeg. By default the command leaves names as transcribed. To opt into a personal spelling, append `--replace-name Sean=Shaun --replace-name Shawn=Shaun` to the transcription command. This changes every matching name.
+`openrouter_grok_stt.py` uploads the recording in its own container (wav, mp3, webm, ogg, m4a, flac, aac) and converts anything else with ffmpeg. By default the command leaves names as transcribed. To opt into a personal spelling, append `--replace-name Cathy=Kathy` to the transcription command (repeat the flag for more names). The first spelling is what the model produced; the second is the preferred one. Each flag changes every matching name.
 
 ## Voice chat mode
 
