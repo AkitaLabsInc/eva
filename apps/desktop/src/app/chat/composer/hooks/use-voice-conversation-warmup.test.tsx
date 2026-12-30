@@ -82,6 +82,8 @@ vi.mock('@/store/voice-prefs', async () => {
     $autoSpeakReplies: atom(false),
     $bargeInEnabled: atom(true),
     $bargeInThresholdMultiplier: atom(1),
+    $voiceAcknowledgements: atom(true),
+    $voiceAckPhrases: atom([]),
     $voiceSilenceMs: atom(1250)
   }
 })

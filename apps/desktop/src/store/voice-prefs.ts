@@ -50,7 +50,9 @@ export const $voiceStopPhrase = atom<string | null>(BACKEND_DEFAULT_STOP_PHRASES
 
 /** How the desktop matcher should treat `voice.stop_phrases` (#117801). */
 export type VoiceStopPhraseConfig =
-  { mode: 'default' } | { mode: 'custom'; phrases: readonly string[] } | { mode: 'disabled' }
+  | { mode: 'default' }
+  | { mode: 'custom'; phrases: readonly string[] }
+  | { mode: 'disabled' }
 
 // Full matcher config — kept in sync with `$voiceStopPhrase` so the spoken
 // stop recognizer honours the same list the notice advertises.
@@ -141,12 +143,12 @@ export function applyVoiceAckPhrasesFromConfig(config: ConfigPayload) {
   const raw = voiceValue(config, 'ack_phrases')
   const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : []
 
-  $voiceAckPhrases.set(
-    list
-      .filter(entry => typeof entry === 'string' || typeof entry === 'number')
-      .map(entry => String(entry).trim())
-      .filter(entry => entry.length > 0)
-  )
+  const phrases = list
+    .filter(entry => typeof entry === 'string' || typeof entry === 'number')
+    .map(entry => String(entry).trim())
+    .filter(entry => entry.length > 0)
+
+  $voiceAckPhrases.set([...new Set(phrases)])
 }
 
 // `voice.barge_in_threshold_multiplier` — barge-in sensitivity shared with the

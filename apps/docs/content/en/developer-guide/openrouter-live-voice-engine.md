@@ -4,7 +4,7 @@ This note records how an `openrouter-live` engine would slot into Eva's live voi
 
 ## Why
 
-Today the appliance speaks through the chained path: local or cloud STT → one Hermes turn → `tts.provider` (currently OpenRouter Grok Voice TTS). Sentence-level streaming already exists (`/api/audio/speak-stream`; the desktop feeds reply deltas and the server speaks each sentence as it completes), so the remaining wait is the double round trip: transcription first, then synthesis. A live engine removes that by keeping one WebSocket open for the whole conversation.
+Today the appliance speaks through the chained path: local or cloud STT → one Eva turn → `tts.provider` (currently OpenRouter Grok Voice TTS). Sentence-level streaming already exists (`/api/audio/speak-stream`; the desktop feeds reply deltas and the server speaks each sentence as it completes), so the remaining wait is the double round trip: transcription first, then synthesis. A live engine removes that by keeping one WebSocket open for the whole conversation.
 
 OpenRouter's Realtime (alpha) API exposes xAI's Grok Voice (`x-ai/grok-voice`) at `wss://openrouter.ai/api/alpha/realtime?model=x-ai/grok-voice`, authenticated with the profile's existing `OPENROUTER_API_KEY`. No xAI subscription is involved.
 

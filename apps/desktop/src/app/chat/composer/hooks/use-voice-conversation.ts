@@ -26,7 +26,13 @@ import { createVoiceTurnClock, type VoiceTurnClock } from '@/lib/voice-timing'
 import { isTtsEcho, MIN_FRAGMENT_LENGTH_FOR_ECHO } from '@/lib/voice-tts-echo'
 import { notify, notifyError } from '@/store/notifications'
 import { $voicePlayback } from '@/store/voice-playback'
-import { $bargeInEnabled, $bargeInThresholdMultiplier, $voiceAcknowledgements, $voiceAckPhrases, $voiceSilenceMs } from '@/store/voice-prefs'
+import {
+  $bargeInEnabled,
+  $bargeInThresholdMultiplier,
+  $voiceAcknowledgements,
+  $voiceAckPhrases,
+  $voiceSilenceMs
+} from '@/store/voice-prefs'
 import type { VoicePrompts } from '@/store/voice-prompts'
 
 import { useComposerScope } from '../scope'
@@ -193,10 +199,21 @@ const voiceProgressCopy = (voiceCopy: VoiceCopy) =>
 function speakVoiceAck(
   text: string,
   owner: OwnerScope,
-  ackLines: readonly string[],
+  voiceCopy: VoiceCopy,
   timing: VoiceTurnClock,
-  show: null | ((text: string) => void)
+  beginSpokenLine: VoiceConversationOptions['beginSpokenLine']
 ): Promise<boolean> {
+  if (!$voiceAcknowledgements.get()) {
+    return Promise.resolve(false)
+  }
+
+  const show = beginSpokenLine?.()
+  const ackLines = [
+    ...initialAckLines(voiceCopy.ackCode, voiceCopy.ackDefault, voiceCopy.ackWeb),
+    ...Object.values(voiceProgressCopy(voiceCopy)).flat(),
+    voiceCopy.ackSteer
+  ]
+
   return playSpeechText(text, {
     ...owner,
     onFirstAudio: () => {
@@ -206,6 +223,13 @@ function speakVoiceAck(
     prerendered: () => cachedVoiceAck(text, owner, ackLines),
     source: 'voice-conversation'
   })
+}
+
+// Warm only the short opening lines. Progress and steering replies stay on demand.
+function initialAckLines(code: string, fallback: string, web: string) {
+  const custom = $voiceAckPhrases.get()
+
+  return [code, web, ...(custom.length ? custom : [fallback])]
 }
 
 /** How often a voice conversation looks for a card (clarify, approval) to ask aloud. */
@@ -349,45 +373,13 @@ export function useVoiceConversation({
   // (lib/voice-acknowledgement.ts). Played through the normal playback layer,
   // so barge-in and the echo guard see it like reply audio.
   // The lines are pre-synthesized at start() and played from memory (lib/voice-ack-cache.ts).
-  const lastAckPhraseRef = useRef<null | string>(null)
-  const pickAckPhrase = () => {
-    const pool = $voiceAckPhrases.get()
-
-    if (pool.length === 0) {
-      return voiceCopy.ackDefault
-    }
-
-    const choices = pool.length > 1 ? pool.filter(phrase => phrase !== lastAckPhraseRef.current) : pool
-    const pick = choices[Math.floor(Math.random() * choices.length)] ?? pool[0]
-    lastAckPhraseRef.current = pick
-
-    return pick
-  }
-
-  const ackCopy = () => ({ code: voiceCopy.ackCode, default: pickAckPhrase(), web: voiceCopy.ackWeb })
-
-  const progressCopy = () => voiceProgressCopy(voiceCopy)
-
-  // Every cached line: the acknowledgements, the long-tool progress lines and the steer confirm.
-  const ackLines = () => [
-    voiceCopy.ackCode,
-    voiceCopy.ackDefault,
-    voiceCopy.ackWeb,
-    ...$voiceAckPhrases.get(),
-    ...Object.values(progressCopy()).flat(),
-    voiceCopy.ackSteer
-  ]
-
   const { gate: ackGate, $phase: $ackPhase } = useVoiceAcknowledgement({
     activeTool: () => activeToolLabel?.() ?? null,
-    copy: ackCopy,
-    progressCopy,
+    copy: () => ({ code: voiceCopy.ackCode, default: voiceCopy.ackDefault, web: voiceCopy.ackWeb }),
+    progressCopy: () => voiceProgressCopy(voiceCopy),
     steerCopy: () => voiceCopy.ackSteer,
     hasReplyText: () => responseIdRef.current !== null || pendingResponse() !== null,
-    speak: text =>
-      $voiceAcknowledgements.get()
-        ? speakVoiceAck(text, ownerRef.current, ackLines(), timing, beginSpokenLine?.() ?? null)
-        : Promise.resolve()
+    speak: text => speakVoiceAck(text, ownerRef.current, voiceCopy, timing, beginSpokenLine)
   })
 
   const beforeMicOpenRef = useRef(beforeMicOpen)
@@ -1473,56 +1465,62 @@ export function useVoiceConversation({
     [ackGate, awaitFallbackSpeech, ensureBargeMonitor, feedSpeechSession, settleAfterSpeech, timing]
   )
 
-  const start = useCallback(async (pinned: false | null | OwnerScope = null) => {
-    if (!onTranscribeAudio) {
-      notify({
-        kind: 'warning',
-        title: voiceCopy.unavailable,
-        message: voiceCopy.configureSpeechToText
-      })
-      onFatalError?.()
+  const start = useCallback(
+    async (pinned: false | null | OwnerScope = null) => {
+      if (!onTranscribeAudio) {
+        notify({
+          kind: 'warning',
+          title: voiceCopy.unavailable,
+          message: voiceCopy.configureSpeechToText
+        })
+        onFatalError?.()
 
-      return
-    }
+        return
+      }
 
-    // `pinned` is the call's owner (`callOwner`). False: the composer already left that agent (in
-    // the same tick), the call is ending, and nothing of it, not even the warm-up, may reach the
-    // agent shown now.
-    if (pinned === false) {
-      return
-    }
+      // `pinned` is the call's owner (`callOwner`). False: the composer already left that agent (in
+      // the same tick), the call is ending, and nothing of it, not even the warm-up, may reach the
+      // agent shown now.
+      if (pinned === false) {
+        return
+      }
 
-    setMuted(false)
-    awaitingSpokenResponseRef.current = false
-    owedRef.current = owedNothing()
-    dropSpeechSession()
-    consumePendingResponse()
-    ackGate.reset()
-    clearVoiceSpeechFailure()
-    // A fresh conversation: its owner is resolved now and kept to the end.
-    // Replacing the ref also fences any continuation of a previous one.
-    const owner = resolveOwnerNow(pinned ?? ownerRef.current)
-    conversationRef.current = { owner, speaks: true, warmup: Promise.resolve() }
-    stopPendingRef.current = false
-    listener.probeStreaming(owner)
-    whenCallCannotSpeak(conversationRef)
-    void warmVoiceAcks([...ackLines()], owner, { fresh: true })
+      setMuted(false)
+      awaitingSpokenResponseRef.current = false
+      owedRef.current = owedNothing()
+      dropSpeechSession()
+      consumePendingResponse()
+      ackGate.reset()
+      clearVoiceSpeechFailure()
+      // A fresh conversation: its owner is resolved now and kept to the end.
+      // Replacing the ref also fences any continuation of a previous one.
+      const owner = resolveOwnerNow(pinned ?? ownerRef.current)
+      conversationRef.current = { owner, speaks: true, warmup: Promise.resolve() }
+      stopPendingRef.current = false
+      listener.probeStreaming(owner)
+      whenCallCannotSpeak(conversationRef)
+      if ($voiceAcknowledgements.get()) {
+        const lines = initialAckLines(voiceCopy.ackCode, voiceCopy.ackDefault, voiceCopy.ackWeb)
+        void warmVoiceAcks(lines, owner, { fresh: true })
+      }
 
-    pendingStartRef.current = true
-    await startListening()
-  }, [
-    ackGate,
-    consumePendingResponse,
-    listener,
-    onFatalError,
-    onTranscribeAudio,
-    startListening,
-    voiceCopy.ackCode,
-    voiceCopy.ackDefault,
-    voiceCopy.ackWeb,
-    voiceCopy.configureSpeechToText,
-    voiceCopy.unavailable
-  ])
+      pendingStartRef.current = true
+      await startListening()
+    },
+    [
+      ackGate,
+      consumePendingResponse,
+      listener,
+      onFatalError,
+      onTranscribeAudio,
+      startListening,
+      voiceCopy.ackCode,
+      voiceCopy.ackDefault,
+      voiceCopy.ackWeb,
+      voiceCopy.configureSpeechToText,
+      voiceCopy.unavailable
+    ]
+  )
 
   const end = useCallback(async () => {
     pendingStartRef.current = false

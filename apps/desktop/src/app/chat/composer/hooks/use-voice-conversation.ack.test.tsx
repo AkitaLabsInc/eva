@@ -3,17 +3,23 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { $autoSpeakReplies } from '@/store/voice-prefs'
+import {
+  $autoSpeakReplies,
+  applyVoiceAcknowledgementsFromConfig,
+  applyVoiceAckPhrasesFromConfig
+} from '@/store/voice-prefs'
 
 import type { MicRecording } from './use-mic-recorder'
 import { useVoiceConversation } from './use-voice-conversation'
 
 const mocks = vi.hoisted(() => ({
+  warmVoiceAcks: vi.fn(),
   playSpeechText: vi.fn(async (_text: string, _options: unknown) => true),
   startThinkingSound: vi.fn(),
   stopThinkingSound: vi.fn()
 }))
 
+vi.mock('@/lib/voice-ack-cache', () => ({ cachedVoiceAck: vi.fn(), warmVoiceAcks: mocks.warmVoiceAcks }))
 vi.mock('@/lib/voice-barge-in', () => ({ monitorSpeechDuringPlayback: () => vi.fn() }))
 vi.mock('@/lib/voice-playback', () => ({
   markVoicePlaybackInterrupted: vi.fn(),
@@ -49,6 +55,7 @@ vi.mock('./use-mic-recorder', async () => ({
 }))
 
 let tool: null | string
+const activeToolLabel = vi.fn(() => tool)
 let reply: null | { id: string; pending: boolean; text: string }
 
 async function thinkingTurn() {
@@ -57,7 +64,7 @@ async function thinkingTurn() {
   const hook = renderHook(
     ({ busy }) =>
       useVoiceConversation({
-        activeToolLabel: () => tool,
+        activeToolLabel,
         busy,
         consumePendingResponse: vi.fn(),
         enabled: true,
@@ -93,15 +100,37 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  applyVoiceAcknowledgementsFromConfig({})
+  applyVoiceAckPhrasesFromConfig({})
   $autoSpeakReplies.set(false)
   cleanup()
 })
 
 describe('useVoiceConversation spoken acknowledgement', () => {
+  it('skips synthesis of holding lines when the profile disables acknowledgements', async () => {
+    applyVoiceAcknowledgementsFromConfig({ voice: { acknowledgements: false } })
+    await thinkingTurn()
+    expect(mocks.warmVoiceAcks).not.toHaveBeenCalled()
+    tool = 'web_search'
+    await waitFor(() => expect(activeToolLabel).toHaveReturnedWith('web_search'))
+    expect(ackCalls()).toEqual([])
+  })
+
+  it('warms the configured waiting phrase in place of the default and speaks it on a slow reply', async () => {
+    applyVoiceAckPhrasesFromConfig({ voice: { ack_phrases: ['  Let me check. ', ''] } })
+    await thinkingTurn()
+    const [lines] = mocks.warmVoiceAcks.mock.calls[0]
+
+    expect(lines).toContain('Let me check.')
+    expect(lines).not.toContain('One moment.')
+    await waitFor(() => expect(ackCalls()).toEqual(['Let me check.']), { timeout: 3000 })
+  })
+
   it('says a short line once when a tool starts before any reply text', async () => {
     await thinkingTurn()
     tool = 'web_search'
 
+    expect(mocks.warmVoiceAcks).toHaveBeenCalledOnce()
     await waitFor(() => expect(ackCalls()).toEqual(['Checking that now.']))
     // Another tool and more waiting in the same turn: still one line, and no blips after it.
     tool = 'web_extract'

@@ -8,6 +8,7 @@ import {
   type VoiceAckPhase
 } from '@/lib/voice-acknowledgement'
 import type { VoiceProgressKind } from '@/lib/voice-progress'
+import { $voiceAckPhrases } from '@/store/voice-prefs'
 
 interface VoiceAcknowledgementOptions {
   activeTool: () => null | string
@@ -38,11 +39,27 @@ export function useVoiceAcknowledgement(options: VoiceAcknowledgementOptions): V
   if (!ackRef.current) {
     const $phase = atom<VoiceAckPhase>('idle')
 
+    // Keep the rotation local to this gate. Tool-specific lines don't consume a phrase.
+    let lastPhrase: null | string = null
+    const openingLine = (kind: VoiceAckKind) => {
+      const pool = $voiceAckPhrases.get()
+
+      if (kind !== 'default' || !pool.length) {
+        return optionsRef.current.copy()[kind]
+      }
+
+      const choices = pool.length > 1 ? pool.filter(phrase => phrase !== lastPhrase) : pool
+      const pick = choices[Math.floor(Math.random() * choices.length)] ?? pool[0]
+      lastPhrase = pick
+
+      return pick
+    }
+
     const gate = createVoiceAckGate({
       activeTool: () => optionsRef.current.activeTool(),
       hasReplyText: () => optionsRef.current.hasReplyText(),
       onPhase: phase => $phase.set(phase),
-      speak: kind => optionsRef.current.speak(optionsRef.current.copy()[kind]),
+      speak: kind => optionsRef.current.speak(openingLine(kind)),
       speakProgress: (kind, later) => optionsRef.current.speak(optionsRef.current.progressCopy()[kind][later ? 1 : 0]),
       speakSteer: () => optionsRef.current.speak(optionsRef.current.steerCopy())
     })

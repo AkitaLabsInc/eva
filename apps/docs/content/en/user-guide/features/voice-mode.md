@@ -213,6 +213,21 @@ This does not change speech recognition, language hints, editable transcription,
 
 In a Desktop voice conversation, if the model goes quiet before saying anything (a tool starts, or about 0.7 seconds pass), Eva says one short line itself ("Checking that now.", "Working on it." or "One moment.") so you know it heard you. The lines are synthesized with your TTS voice when the conversation starts (and again after a TTS provider or voice change), so the line plays the moment it is due instead of waiting on synthesis. It does this at most once per turn and never after the model has started talking. After that line, a tool that keeps running for more than 4 seconds with no reply yet gets a short progress line for what it is doing ("Searching the web.", "Reading that page.", "Running a command.", "Still working on it."), at most one every 10 seconds; talking over it cuts it like any reply. A long answer is not read out whole: Voice Chat speaks about the first 60 words (of a list, the intro and the first item; of a table or code, the intro) and then says "The full answer is in the chat."; the live engines do the same and let the voice close it in a sentence or two ("there are three more; the full comparison is in the chat"). Speaking while a turn is still running does not throw that work away: a side question ("what's twelve squared?") or "how's it going?" is handed to the running turn as a note, and the agent answers it in one short sentence and carries on. Only a cancel ("stop", "cancel that", "never mind") interrupts the turn. The agent runtime's own status lines ("Operation interrupted: …") are never read aloud. When speech fails (for example the TTS provider rejects your key), the voice strip says so ("Can't speak replies: ElevenLabs rejected the key.") and the reply stays in the chat as text.
 
+To turn off spoken waiting and progress lines in Desktop’s chained voice conversations, set `voice.acknowledgements` to `false` in the profile’s `config.yaml`. The default is `true`. With the setting off, starting a call skips synthesis of the waiting lines. Eva still speaks the answer. The thinking sound has its own `voice.thinking_sound` setting.
+
+```yaml
+voice:
+  acknowledgements: false
+```
+
+With acknowledgements on, `voice.ack_phrases` can supply a list of short phrases for the default waiting line. Eva picks one at random and avoids repeating the last phrase when alternatives exist. An empty list uses the built-in line for the current language. The code and web search lines remain specific to the task. Keep the list short since the selected speech provider can synthesize each line when the call starts.
+
+```yaml
+voice:
+  acknowledgements: true
+  ack_phrases: ["Let me check.", "On it."]
+```
+
 ### Voice instructions
 
 Tell Eva how to talk with you in every voice conversation, in your own words. They go with each spoken turn (after the response guidance above, so they win where they differ) and are added to the live persona of every live engine (GPT-Live, Grok Voice, Gemini Live, ElevenLabs Realtime). Typed messages never see them.
