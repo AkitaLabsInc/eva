@@ -95,7 +95,7 @@ export const zhHantSettings = {
         serverNotConnected: (server, reason) => `MCP 伺服器 ${server} 未連線${reason ? `：${reason}` : '。'}`,
         verified: '已驗證',
         unverified: '未驗證',
-        reviewedByNous: '已由 Nous 審核。',
+        catalogPin: '版本已在 Eva Market 中鎖定。',
         installsAndEnables: profile => `安裝到 ${profile}，並立即啟用。`,
         installsOnly: profile => `安裝到 ${profile}。`,
         advanced: '進階',

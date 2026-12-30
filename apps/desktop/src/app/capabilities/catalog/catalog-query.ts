@@ -111,6 +111,8 @@ export function filterCatalog(
   )
 }
 
+const compareTitle = (a: CatalogEntry, b: CatalogEntry) => (a.displayName ?? a.name).localeCompare(b.displayName ?? b.name)
+
 /** Returns a new array; `discover` keeps the feed's curated order. `relevance` is most starred
  *  first, keeping feed order among equal or unknown stars; rankCatalogMatches puts the name-first
  *  search tiers on top of whichever order is chosen. */
@@ -128,21 +130,21 @@ export function sortCatalog(entries: CatalogEntry[], sort: CatalogSort, kind: Ca
   }
 
   if (sort === 'usage') {
-    return [...entries].sort((a, b) => (b.usage ?? -1) - (a.usage ?? -1) || a.name.localeCompare(b.name))
+    return [...entries].sort((a, b) => (b.usage ?? -1) - (a.usage ?? -1) || compareTitle(a, b))
   }
 
   if (sort === 'name') {
-    return [...entries].sort((a, b) => a.name.localeCompare(b.name))
+    return [...entries].sort(compareTitle)
   }
 
   if (sort === 'stars') {
-    return [...entries].sort((a, b) => (b.stars ?? -1) - (a.stars ?? -1) || a.name.localeCompare(b.name))
+    return [...entries].sort((a, b) => (b.stars ?? -1) - (a.stars ?? -1) || compareTitle(a, b))
   }
 
   const field = sort === 'newest' ? 'addedAt' : 'updatedAt'
   const time = new Map(entries.map(entry => [entry.id, Date.parse(entry[field] ?? '') || 0]))
 
-  return [...entries].sort((a, b) => time.get(b.id)! - time.get(a.id)! || a.name.localeCompare(b.name))
+  return [...entries].sort((a, b) => time.get(b.id)! - time.get(a.id)! || compareTitle(a, b))
 }
 
 // Relevance tiers, best first. A displayed name beats metadata; free-text mentions come last.

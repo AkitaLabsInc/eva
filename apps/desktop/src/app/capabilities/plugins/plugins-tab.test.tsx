@@ -754,7 +754,7 @@ describe('PluginsTab catalog UX', () => {
     await selectCatalogEntry('garden-plugin')
 
     expect(fetchCatalog).toHaveBeenCalledTimes(1)
-    expect(fetchCatalog.mock.calls[0][0]).toMatch(/\/docs\/api\/plugins\.json$/)
+    expect(fetchCatalog.mock.calls[0][0]).toBe('/catalog/plugins.json')
     expect(fetchCatalog.mock.calls[0][1]).toMatchObject({ credentials: 'omit' })
     expect($pluginInstallRequest.get()).toBeNull()
   })

@@ -623,7 +623,7 @@ function InstallView(props: InstallViewProps) {
 
   // Retrying reruns an install or a read that failed; it cannot add a capability this environment lacks.
   const retryable = Boolean(installError) || !(probe?.unavailable || nothing)
-  const line = `${verified ? m.reviewedByNous : m.securityIntro} ${(enable ? m.installsAndEnables : m.installsOnly)(targetLabel)}`
+  const line = `${verified ? m.catalogPin : m.securityIntro} ${(enable ? m.installsAndEnables : m.installsOnly)(targetLabel)}`
 
   const install = async (withoutReviewedCommit = false) => {
     setInstallFailure(null)

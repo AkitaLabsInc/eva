@@ -181,3 +181,21 @@ describe('search relevance', () => {
     expect(ordered('name')).toEqual(['kanban-board', 'kanban-gantt', 'alpha-kanban', 'zebra-prose'])
   })
 })
+
+it('finds a plugin by its market title or its original key even if another publisher uses the same title', () => {
+  const rows = parseCatalog('plugins', [
+    { name: 'hermes-feed', title: 'RSS Reader for Hermes', tier: 'community' },
+    { name: 'rss-reader', title: 'RSS Reader', tier: 'community' }
+  ])
+  const find = (query: string) => filterCatalog(rows, EMPTY_FACETS, query, () => false, 'plugins').map(row => row.identifier)
+
+  expect(find('rss reader')).toEqual(['hermes-feed', 'rss-reader'])
+  expect(find('hermes-feed')).toEqual(['hermes-feed'])
+})
+
+it('sorts an untitled compatibility package by its visible name and retains its install key', () => {
+  const rows = parseCatalog('plugins', [{ name: 'beta' }, { name: 'hermes-address-book' }])
+  const [first] = sortCatalog(rows, 'name', 'plugins')
+
+  expect(first).toMatchObject({ name: 'hermes-address-book', displayName: 'Address Book' })
+})

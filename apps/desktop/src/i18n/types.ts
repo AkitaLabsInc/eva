@@ -731,7 +731,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
         repoLabel: string
         verified: string
         unverified: string
-        reviewedByNous: string
+        catalogPin: string
         installsAndEnables: (profile: string) => string
         installsOnly: (profile: string) => string
         advanced: string

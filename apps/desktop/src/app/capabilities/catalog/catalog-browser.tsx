@@ -288,7 +288,7 @@ function CatalogEntryInstall({
       installed={installed}
       installing={installing}
       labeled={labeled}
-      name={entry.name}
+      name={entry.displayName ?? entry.name}
       onInstall={onInstall}
     />
   )
@@ -1074,7 +1074,7 @@ function AgentCatalog({
                 description={entry.description}
                 entryId={entry.id}
                 key={entry.id}
-                name={entry.name}
+                name={entry.displayName ?? entry.name}
                 onOpen={() => open(entry)}
                 tags={agentCatalogTags(kind, entry)}
               />

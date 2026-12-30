@@ -13,6 +13,7 @@ export type CatalogKind = 'skills' | 'plugins'
 export interface CatalogEntry {
   id: string
   name: string
+  displayName?: string
   description: string
   overview: string
   category: string
@@ -91,6 +92,21 @@ function webUrl(value: unknown): string | null {
 export const catalogLabel = (value: string) =>
   value.includes('.') ? value : value.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 
+/** A title can change or collide. Only the original name identifies an install or update. */
+function pluginDisplayName(name: string, title: string): string | undefined {
+  const label = title.trim() || name
+  const short = label
+    .replace(/^hermes(?: agent)?[\s:_-]+(?:for\s+)?/i, '')
+    .replace(/(?:\s+(?:for|on|in))?[\s_-]+hermes(?: (?:agent|desktop))?$/i, '')
+    .trim()
+
+  if (!short || short === name) {
+    return undefined
+  }
+
+  return label === name ? catalogLabel(short) : short
+}
+
 /** The author line beside the source badge: empty when there is no author or it would only repeat the badge.
  *  A provider row's badge is its provider label (`catalog-metadata.tsx`), so that label counts as the badge too. */
 export const catalogAuthor = ({
@@ -161,6 +177,7 @@ function catalogEntry(kind: CatalogKind, row: any): CatalogEntry {
   // Registry rows occasionally carry a stray front-matter delimiter ("---")
   // as their name; show the slug instead of a blank title.
   const name = /[\p{L}\p{N}]/u.test(rawName) ? rawName : text(row.identifier) || rawName
+  const displayName = kind === 'plugins' ? pluginDisplayName(name, text(row.title)) : undefined
   const source = text(kind === 'plugins' ? row.tier : row.source)
   const identifier = text(row.identifier) || rawName
   const caps = row.capabilities ?? {}
@@ -180,6 +197,7 @@ function catalogEntry(kind: CatalogKind, row: any): CatalogEntry {
     ...(row.provider ? { provider: row.provider as CatalogProvider } : {}),
     id: row.provider ? identifier : `${source}:${identifier}`,
     name,
+    ...(displayName ? { displayName } : {}),
     description,
     overview: text(row.overview),
     category,
@@ -203,6 +221,7 @@ function catalogEntry(kind: CatalogKind, row: any): CatalogEntry {
     ...catalogLinks(kind, row, rawName, source),
     ...catalogSignals(kind, row),
     search: [
+      displayName,
       name,
       identifier,
       catalogLabel(name),
@@ -226,7 +245,7 @@ function catalogEntry(kind: CatalogKind, row: any): CatalogEntry {
     // Normalized once here, off the typing path: per-keystroke normalization of a 100k-row feed
     // cost ~180 ms on a one-letter search. The display label (`catalogLabel`) normalizes to the
     // same text as the name, so name and identifier cover it.
-    searchNames: searchNames(name, identifier),
+    searchNames: displayName ? [searchText(displayName), ...searchNames(name, identifier)] : searchNames(name, identifier),
     searchMetadata: searchText(
       [...tools, ...commands, category, categoryLabel, author, ...tags].filter(Boolean).join(' ')
     )

@@ -94,7 +94,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
     },
     plugins: {
       bannerTitle: 'Extend Eva with plugins',
-      bannerBody: count => `${count} plugins from Nous and the community.`,
+      bannerBody: count => `${count} plugins in Eva Market.`,
       browse: 'Browse the plugin catalog',
       onAgent: 'On this agent',
       onAgentDesc: 'This agent’s copy of each plugin. Removing one here doesn’t affect other agents.',
@@ -144,7 +144,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
     },
     plugins: {
       bannerTitle: 'Étendez Eva avec des plugins',
-      bannerBody: count => `${count} plugins de Nous et de la communauté.`,
+      bannerBody: count => `${count} plugins dans Eva Market.`,
       browse: 'Parcourir les plugins',
       onAgent: 'Sur cet agent',
       onAgentDesc: 'La copie de chaque plugin pour cet agent. En retirer un n’affecte pas les autres agents.',
@@ -193,7 +193,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
     },
     plugins: {
       bannerTitle: 'Erweitere Eva mit Plugins',
-      bannerBody: count => `${count} Plugins von Nous und der Community.`,
+      bannerBody: count => `${count} Plugins im Eva Market.`,
       browse: 'Plugin-Katalog durchsuchen',
       onAgent: 'Bei diesem Agenten',
       onAgentDesc: 'Die Kopie jedes Plugins für diesen Agenten. Entfernen betrifft keine anderen Agenten.',
@@ -242,7 +242,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
     },
     plugins: {
       bannerTitle: 'Amplía Eva con plugins',
-      bannerBody: count => `${count} plugins de Nous y la comunidad.`,
+      bannerBody: count => `${count} plugins en Eva Market.`,
       browse: 'Explorar plugins',
       onAgent: 'En este agente',
       onAgentDesc: 'La copia de cada plugin para este agente. Quitar uno no afecta a otros agentes.',
@@ -291,7 +291,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
     },
     plugins: {
       bannerTitle: 'プラグインで Eva を拡張',
-      bannerBody: count => `Nous とコミュニティによる${count}個のプラグイン。`,
+      bannerBody: count => `Eva Market のプラグインは ${count} 件です。`,
       browse: 'プラグインカタログを見る',
       onAgent: 'このエージェント',
       onAgentDesc: '各プラグインのこのエージェント用コピー。削除しても他のエージェントには影響しません。',
@@ -339,7 +339,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
     },
     plugins: {
       bannerTitle: '用插件扩展 Eva',
-      bannerBody: count => `来自 Nous 和社区的 ${count} 个插件。`,
+      bannerBody: count => `Eva Market 中有 ${count} 个插件。`,
       browse: '浏览插件目录',
       onAgent: '此智能体上的插件',
       onAgentDesc: '每个插件在此智能体上的副本。在这里移除不会影响其他智能体。',
@@ -387,7 +387,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
     },
     plugins: {
       bannerTitle: '用外掛擴充 Eva',
-      bannerBody: count => `來自 Nous 和社群的 ${count} 個外掛。`,
+      bannerBody: count => `Eva Market 中有 ${count} 個外掛。`,
       browse: '瀏覽外掛目錄',
       onAgent: '此智慧體上的外掛',
       onAgentDesc: '每個外掛在此智慧體上的副本。在這裡移除不會影響其他智慧體。',
@@ -436,7 +436,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
     },
     plugins: {
       bannerTitle: 'Расширьте Eva плагинами',
-      bannerBody: count => `Плагинов от Nous и сообщества: ${count}.`,
+      bannerBody: count => `Плагинов в Eva Market: ${count}.`,
       browse: 'Открыть каталог плагинов',
       onAgent: 'У этого агента',
       onAgentDesc: 'Копия каждого плагина для этого агента. Удаление здесь не затронет других агентов.',
@@ -485,7 +485,7 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
     },
     plugins: {
       bannerTitle: 'وسّع Eva بالإضافات',
-      bannerBody: count => `${count} إضافة من Nous والمجتمع.`,
+      bannerBody: count => `${count} إضافة في Eva Market.`,
       browse: 'تصفح كتالوج الإضافات',
       onAgent: 'لدى هذا الوكيل',
       onAgentDesc: 'نسخة هذا الوكيل من كل إضافة. إزالة إحداها هنا لا تؤثر في الوكلاء الآخرين.',

@@ -1,8 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
 
 import { CatalogCard } from './catalog-card'
-import type { CatalogEntry } from './catalog-data'
+import { type CatalogEntry, parseCatalog } from './catalog-data'
 
 const entry = {
   id: 'plugins:demo',
@@ -69,4 +69,37 @@ it('a card whose author is a real publisher keeps the author line beside the sou
 
   expect(screen.getAllByText('Jane Doe')).toHaveLength(1)
   expect(screen.getAllByText('Community')).toHaveLength(1)
+})
+
+it('opens the original pinned package when its market title differs from the install key', () => {
+  const row = {
+    name: 'hermes-daily-log',
+    title: 'Daily Notes for Hermes',
+    tier: 'community',
+    maintainer: 'Notebook Maintainer',
+    repo: 'https://github.com/example/hermes-daily-log',
+    subdir: 'plugins/daily-log',
+    sha: 'b'.repeat(40),
+    requiresHermes: '>=0.19'
+  }
+  const [plugin] = parseCatalog('plugins', [row])
+  const open = vi.fn()
+
+  render(
+    <CatalogCard
+      accentIndex={0}
+      action={null}
+      entry={plugin}
+      onCategory={() => {}}
+      onOpen={open}
+      onSearch={() => {}}
+      onTag={() => {}}
+    />
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: 'Daily Notes' }))
+  expect(screen.getByText(row.maintainer)).toBeTruthy()
+  expect(open).toHaveBeenCalledWith(expect.objectContaining({
+    name: row.name, identifier: row.name, repo: row.repo, subdir: row.subdir, sha: row.sha, requiresHermes: row.requiresHermes
+  }))
 })

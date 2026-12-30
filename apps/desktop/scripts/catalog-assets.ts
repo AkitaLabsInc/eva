@@ -31,6 +31,7 @@ function plugins(root: string) {
     const caps = row.capabilities ?? {}
     entries.push({
       name: row.name,
+      title: row.title,
       description: row.description,
       repo: row.repo,
       sha: row.sha,
