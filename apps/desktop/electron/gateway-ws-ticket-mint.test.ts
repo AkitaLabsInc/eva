@@ -53,7 +53,9 @@ async function mintThroughMainWiring(scenario: Scenario) {
       refreshGatewayTokens: async () => {
         calls.exchanges++
         const result = await scenario.exchange()
-        if (scenario.bindingCurrent?.() === false) throw new NativeAuthChangedError()
+        if (scenario.bindingCurrent?.() === false) {
+          throw new NativeAuthChangedError()
+        }
         return result
       }
     })

@@ -1,7 +1,6 @@
 import http from 'node:http'
 import https from 'node:https'
 
-import { openFile } from './gateway-range-download'
 import { downloadAgentFor } from './api-transport'
 import type {
   GatewayDownloadResponse,
@@ -10,6 +9,7 @@ import type {
   GatewayFileSaveResult
 } from './gateway-file-download'
 import { destroyStalledBody, finalizeGatewayDownload, type StallWatchableBody } from './gateway-file-download'
+import { openFile } from './gateway-range-download'
 import { DEFAULT_FETCH_TIMEOUT_MS, resolveTimeoutMs } from './hardening'
 
 export interface GatewayDownloadOptions {

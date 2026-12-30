@@ -14,7 +14,9 @@ export function createNativeTokenCoordinatorDeps(deps: DesktopNativeTokenDeps): 
   return {
     ...store,
     loadTokens: baseUrl => {
-      if (isRetiredUrl(baseUrl)) return null
+      if (isRetiredUrl(baseUrl)) {
+        return null
+      }
       // Upgrades preserve the token store. Never reuse a hosted bearer for a direct gateway.
       const tokens = loadTokens(baseUrl)
       return tokens?.provider === CLOUD_AGENT_TOKEN_PROVIDER || tokens?.provider === PORTAL_TOKEN_PROVIDER ? null : tokens

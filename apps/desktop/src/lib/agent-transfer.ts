@@ -396,7 +396,9 @@ class ArchiveReader {
       throw new Error(BACKUP_CHANGED)
     }
     // A failed speculative read takes the bounded retry path only if still needed.
-    if (revision && !done && !voiceTrafficActive()) this.ahead = this.read(end).catch(() => null)
+    if (revision && !done && !voiceTrafficActive()) {
+      this.ahead = this.read(end).catch(() => null)
+    }
     return { part, end }
   }
 
@@ -405,8 +407,12 @@ class ArchiveReader {
   }
 
   adapt(elapsed: number) {
-    if (elapsed < 400 && !voiceTrafficActive()) this.bytes = Math.min(MAX_CHUNK_BYTES, this.bytes * 2)
-    if (elapsed > 2000) this.bytes = Math.max(128 * 1024, this.bytes / 2)
+    if (elapsed < 400 && !voiceTrafficActive()) {
+      this.bytes = Math.min(MAX_CHUNK_BYTES, this.bytes * 2)
+    }
+    if (elapsed > 2000) {
+      this.bytes = Math.max(128 * 1024, this.bytes / 2)
+    }
   }
 }
 
@@ -457,20 +463,26 @@ export async function copyArchive(
       previous = await retry(() => appendChunk(request, target, part, end, previous), timing, signal)
     } catch (error) {
       const received = offsetGap(error)
-      if (received === null || resyncs >= RESYNCS) throw error
+      if (received === null || resyncs >= RESYNCS) {
+        throw error
+      }
 
       resyncs += 1
       reader.rewind()
       // Resume from what the target holds. A new upload always negotiates again.
       const resume = received >= 0 && received <= offset && previous !== null
       offset = resume ? received : 0
-      if (!resume) previous = null
+      if (!resume) {
+        previous = null
+      }
       continue
     }
     reader.adapt(performance.now() - started)
     offset = end
     onFraction(end / part.size)
-    if (part.done) return { size: part.size, uploadId: previous.upload_id }
+    if (part.done) {
+      return { size: part.size, uploadId: previous.upload_id }
+    }
   }
 }
 

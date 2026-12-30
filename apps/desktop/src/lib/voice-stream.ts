@@ -1,8 +1,9 @@
-import { noteVoiceTraffic } from './voice-network'
 import { openGatewaySocket } from '@/api/canonical-protocol'
 import type { ResolvedOwner } from '@/hermes'
-import { microphoneCodec, opusMicrophone } from '@/lib/voice-codecs'
 import { resolveSiblingWsUrl } from '@/lib/sibling-ws-url'
+import { microphoneCodec, opusMicrophone } from '@/lib/voice-codecs'
+
+import { noteVoiceTraffic } from './voice-network'
 
 /**
  * Live dictation STT: mic PCM streams to the host's `/api/audio/transcribe-stream` WebSocket
@@ -117,7 +118,9 @@ export async function openDictationStream(
     if (message.type === 'codec' && message.codec === 'opus' && config && !pending && !encoder) {
       try {
         encoder = opusMicrophone(config, packet => {
-          if (!settled && ws.readyState === WebSocket.OPEN) ws.send(packet)
+          if (!settled && ws.readyState === WebSocket.OPEN) {
+            ws.send(packet)
+          }
         }, fail)
       } catch {
         // The host stays in PCM until it sees our switch, including on old runtimes.
@@ -201,10 +204,15 @@ export async function openDictationStream(
 
         pending = { reject, resolve }
         const end = () => {
-          if (!settled && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ eos: true }))
+          if (!settled && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ eos: true }))
+          }
         }
-        if (encoder) void encoder.flush().then(end, fail)
-        else end()
+        if (encoder) {
+          void encoder.flush().then(end, fail)
+        } else {
+          end()
+        }
       })
     },
     cancel

@@ -23,7 +23,9 @@ function describe(response: IncomingMessage): Version | null {
   const match = /^bytes 0-\d+\/(\d+)$/.exec(response.headers['content-range'] ?? '')
   const size = Number(match?.[1])
   const etag = response.headers.etag
-  if (!Number.isSafeInteger(size) || size <= 0 || !etag || !/^"[^"]+"$/.test(etag)) return null
+  if (!Number.isSafeInteger(size) || size <= 0 || !etag || !/^"[^"]+"$/.test(etag)) {
+    return null
+  }
   return { size, etag }
 }
 
@@ -41,11 +43,15 @@ async function readPart(response: IncomingMessage, version: Version, start: numb
   const bytes = Buffer.allocUnsafe(length)
   let offset = 0
   for await (const part of response) {
-    if (offset + part.length > length) throw new RepresentationChanged()
+    if (offset + part.length > length) {
+      throw new RepresentationChanged()
+    }
     bytes.set(part, offset)
     offset += part.length
   }
-  if (offset !== length) throw new Error('Incomplete file range')
+  if (offset !== length) {
+    throw new Error('Incomplete file range')
+  }
   return bytes
 }
 
@@ -64,7 +70,9 @@ function rangeDownload(
         const response = initial && !attempt ? initial : await load(`bytes=${start}-${end}`, version.etag)
         return await readPart(response, version, start, end)
       } catch (error) {
-        if (error instanceof RepresentationChanged || attempt >= 1) throw error
+        if (error instanceof RepresentationChanged || attempt >= 1) {
+          throw error
+        }
       }
     }
   }
@@ -83,8 +91,12 @@ function rangeDownload(
       }
       const parts = await Promise.all(group)
       const ms = performance.now() - start
-      if (ms < 400) length = Math.min(length * 2, 4 * MIB)
-      if (ms > 2000) length = Math.max(length / 2, MIB / 4)
+      if (ms < 400) {
+        length = Math.min(length * 2, 4 * MIB)
+      }
+      if (ms > 2000) {
+        length = Math.max(length / 2, MIB / 4)
+      }
       yield* parts
     }
   }

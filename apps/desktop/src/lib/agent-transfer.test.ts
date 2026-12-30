@@ -187,7 +187,9 @@ it('overlaps one verified read with the pending write and refuses a replaced sou
       reads++
       return { ...response, revision: String(reads), sha256: 'f'.repeat(64) }
     }
-    if (req.path === '/api/ops/transfer/chunk') readAhead = reads === 2
+    if (req.path === '/api/ops/transfer/chunk') {
+      readAhead = reads === 2
+    }
     return response
   }
   await expect(transferAgent(request, SOURCE, TARGET, () => undefined, { timing: instant })).rejects.toThrow(/changed/)

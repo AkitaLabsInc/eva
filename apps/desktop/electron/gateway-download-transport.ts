@@ -2,8 +2,8 @@ import http from 'node:http'
 import https from 'node:https'
 
 import { downloadAgentFor, withRetry } from './api-transport'
-import { openFile } from './gateway-range-download'
 import { destroyStalledBody } from './gateway-file-download'
+import { openFile } from './gateway-range-download'
 import { DEFAULT_FETCH_TIMEOUT_MS, resolveTimeoutMs } from './hardening'
 import { nativeGatewayHttpHeaders } from './local-gateway'
 

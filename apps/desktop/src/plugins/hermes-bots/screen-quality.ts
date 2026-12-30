@@ -24,11 +24,17 @@ export function adaptScreenQuality(client: ScreenSettings, realtime: () => boole
     const limited = constrained()
     const quality = limited ? 3 : realtime() ? 5 : 7
     // Require three quiet samples before increasing bandwidth again.
-    if (quality > client.qualityLevel && ++quiet < 3) return
+    if (quality > client.qualityLevel && ++quiet < 3) {
+      return
+    }
     quiet = 0
     const compression = limited ? 5 : 2
-    if (client.qualityLevel !== quality) client.qualityLevel = quality
-    if (client.compressionLevel !== compression) client.compressionLevel = compression
+    if (client.qualityLevel !== quality) {
+      client.qualityLevel = quality
+    }
+    if (client.compressionLevel !== compression) {
+      client.compressionLevel = compression
+    }
   }
   update()
   const timer = globalThis.setInterval(update, 1000)

@@ -1,9 +1,8 @@
-import { captureFrames, type MicCapture } from './voice-frame-capture'
-import { LiveTiming, PlayoutBuffer } from './voice-network'
 import type { OwnerScope } from '@/api/client'
 
 import { GeminiCaptionFilter } from './gemini-live-captions'
 import { base64FromBytes, bytesFromBase64, float32ToPcm16, resampleLinear } from './live-pcm'
+import { captureFrames, type MicCapture } from './voice-frame-capture'
 import {
   chunkForCommentary,
   greetingInstruction,
@@ -16,6 +15,7 @@ import {
   wrapUpInstruction
 } from './voice-live'
 import { mintLiveGrant, takeLiveGrant } from './voice-live-grant'
+import { LiveTiming, PlayoutBuffer } from './voice-network'
 import { openTalkOverTap, TalkOverHold, type TalkOverTap } from './voice-talk-over'
 
 /**
@@ -627,7 +627,9 @@ export class GeminiLiveSession implements VoiceLiveTransport {
     const context = this.micCtx
     this.micSource = context.createMediaStreamSource(stream)
     const capture = await captureFrames(context, this.micSource, 1, ([samples]) => {
-      if (this.micCtx === context) this.handleMicSamples(samples, context.sampleRate)
+      if (this.micCtx === context) {
+        this.handleMicSamples(samples, context.sampleRate)
+      }
     })
     if (this.micCtx !== context) {
       capture.disconnect()

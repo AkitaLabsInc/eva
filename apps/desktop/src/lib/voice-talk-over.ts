@@ -1,5 +1,5 @@
-import { captureFrames, type MicCapture } from './voice-frame-capture'
 import { resampleLinear } from './live-pcm'
+import { captureFrames, type MicCapture } from './voice-frame-capture'
 
 /**
  * Talk-over detection shared by every voice engine's mic.
@@ -45,7 +45,9 @@ export class EchoRoute {
     if (voicePlaying && cancelledRms < QUIET_RMS) {
       const quiet = uncancelledRms < QUIET_RMS
       this.evidence.push(quiet)
-      if (quiet) this.quiet++
+      if (quiet) {
+        this.quiet++
+      }
 
       if (this.evidence.length * this.frameMs > 6_000 && this.evidence.shift()) {
         this.quiet--
@@ -132,7 +134,9 @@ export async function cutMicFrames(
     const merged = input.map((samples, index) => {
       const data = resampleLinear(samples, audio.sampleRate, rate)
       const tail = carry[index]
-      if (!tail.length) return data
+      if (!tail.length) {
+        return data
+      }
       const joined = new Float32Array(tail.length + data.length)
       joined.set(tail)
       joined.set(data, tail.length)

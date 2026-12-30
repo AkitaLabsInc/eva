@@ -1,12 +1,11 @@
-import { noteVoiceTraffic, PlayoutBuffer } from './voice-network'
 import { resolveGatewayWsUrl } from '@hermes/shared'
 
 import { openGatewaySocket } from '@/api/canonical-protocol'
 import type { OwnerScope } from '@/api/client'
 import { getApiRequestConnection, getApiRequestProfile, speakText } from '@/hermes'
 import { endAudibleSpeech, markSpeechAudible } from '@/lib/voice-audible-speech'
-import { opusSpeaker, playbackUrl } from '@/lib/voice-codecs'
 import { directTtsConfig, type DirectTtsConfig } from '@/lib/voice-client-direct'
+import { opusSpeaker, playbackUrl } from '@/lib/voice-codecs'
 import { openClientDirectSpeechSession } from '@/lib/voice-direct-speech'
 import { clearVoiceSpeechFailure, reportVoiceSpeechFailure } from '@/lib/voice-speech-failure'
 import { RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
@@ -18,6 +17,7 @@ import {
 } from '@/store/voice-playback'
 
 import { sanitizeTextForSpeech } from './speech-text'
+import { noteVoiceTraffic, PlayoutBuffer } from './voice-network'
 
 // Free Edge TTS occasionally hands back audio that never fires `playing`/`ended`
 // nor `error` — leaving voice mode stuck "speaking" forever. Reject if playback
@@ -508,7 +508,9 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
   }
 
   const play = (samples: Float32Array, rate: number) => {
-    if (!context || settled) return
+    if (!context || settled) {
+      return
+    }
     const buffer = context.createBuffer(1, samples.length, rate)
     noteVoiceTraffic()
     buffer.getChannelData(0).set(samples)
@@ -535,21 +537,34 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
 
   const fail = () => settle(started ? 'done' : 'fallback')
   const drain = (complete: boolean) => {
-    if (draining || settled) return
+    if (draining || settled) {
+      return
+    }
     draining = true
     const finish = () => {
-      if (complete || started) finishWhenDrained(complete)
-      else fail()
+      if (complete || started) {
+        finishWhenDrained(complete)
+      } else {
+        fail()
+      }
     }
-    if (decoder) void decoder.flush().then(finish, fail)
-    else finish()
+    if (decoder) {
+      void decoder.flush().then(finish, fail)
+    } else {
+      finish()
+    }
   }
 
   ws.onmessage = event => {
-    if (settled || draining) return
+    if (settled || draining) {
+      return
+    }
     if (typeof event.data !== 'string') {
-      if (decoder) decoder.decode(event.data as ArrayBuffer)
-      else schedule(event.data as ArrayBuffer)
+      if (decoder) {
+        decoder.decode(event.data as ArrayBuffer)
+      } else {
+        schedule(event.data as ArrayBuffer)
+      }
 
       return
     }

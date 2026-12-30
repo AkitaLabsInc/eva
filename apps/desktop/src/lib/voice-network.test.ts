@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { PlayoutBuffer, LiveTiming, voiceTrafficActive } from './voice-network'
+import { LiveTiming, PlayoutBuffer, voiceTrafficActive } from './voice-network'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -12,7 +12,9 @@ test('keeps continuous packets gapless and absorbs repeated short stalls without
   expect(buffer.start(0, 0)).toBe(0.02)
   expect(buffer.start(0.03, 0.04)).toBe(0.04)
   expect(buffer.start(0.08, 0.06)).toBeGreaterThan(0.1)
-  for (let i = 1; i < 12; ++i) expect(buffer.start(i, i - 0.15)).toBeLessThanOrEqual(i + 0.1)
+  for (let i = 1; i < 12; ++i) {
+    expect(buffer.start(i, i - 0.15)).toBeLessThanOrEqual(i + 0.1)
+  }
   expect(buffer.start(14, 11)).toBe(14.02)
   expect(buffer.start(15, 0)).toBe(15.02)
 })

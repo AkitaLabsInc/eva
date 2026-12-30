@@ -23,7 +23,9 @@ export class LiveTiming {
 
   mark(stage: 'ready' | 'first_mic_send' | 'first_audio' | 'mic_ready') {
     noteVoiceTraffic()
-    if (this.stages.has(stage)) return
+    if (this.stages.has(stage)) {
+      return
+    }
     this.stages.add(stage)
     const ms = Math.round(performance.now() - this.startAt)
     console.warn(`[voice-timing] engine=${this.engine} call_start→${stage}=${ms}ms`)

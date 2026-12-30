@@ -12,7 +12,9 @@ class VoiceFrameProcessor extends AudioWorkletProcessor {
 
   process(inputs: Float32Array[][]): boolean {
     const channels = inputs[0]
-    if (!channels?.length) return true
+    if (!channels?.length) {
+      return true
+    }
 
     let at = 0
     while (at < channels[0].length) {

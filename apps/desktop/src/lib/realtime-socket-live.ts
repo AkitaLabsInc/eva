@@ -1,5 +1,3 @@
-import { LiveTiming } from './voice-network'
-import { FRAME_MS } from './voice-frame-capture'
 import type { OwnerScope } from '@/api/client'
 
 import { base64FromBytes, float32ToPcm16 } from './live-pcm'
@@ -13,6 +11,7 @@ import {
   type RealtimeSocketEngine,
   type RealtimeSocketVendor
 } from './realtime-socket-vendors'
+import { FRAME_MS } from './voice-frame-capture'
 import {
   chunkForCommentary,
   type LiveHistoryMessage,
@@ -25,6 +24,7 @@ import {
   wrapUpInstruction
 } from './voice-live'
 import { takeLiveGrant } from './voice-live-grant'
+import { LiveTiming } from './voice-network'
 
 /**
  * The OpenAI-Realtime-shaped WebSocket engines as the voice of Hermes: Grok
@@ -267,7 +267,9 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
         this.send(sessionUpdate)
         this.startKeepAlive()
 
-        if (this.pendingFrames.length) this.timing.mark('first_mic_send')
+        if (this.pendingFrames.length) {
+          this.timing.mark('first_mic_send')
+        }
         for (const frame of this.pendingFrames) {
           this.send({ audio: frame, type: 'input_audio_buffer.append' })
         }
@@ -575,7 +577,9 @@ export class RealtimeSocketLiveSession implements VoiceLiveTransport {
       this.spokenItem(event.item_id).audioMs += pcm16Ms(audio)
     }
 
-    if (audio) this.timing.mark('first_audio')
+    if (audio) {
+      this.timing.mark('first_audio')
+    }
     this.playback.play(audio, String(event.item_id ?? ''), Number(event.content_index ?? 0))
   }
 

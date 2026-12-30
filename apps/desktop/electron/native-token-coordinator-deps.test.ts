@@ -24,7 +24,9 @@ function makeWiring(opts: { refreshGateway?: () => Promise<NativeTokenSet> } = {
       isRetiredUrl: url => url === 'https://retired.example.test',
       refreshGatewayTokens: async baseUrl => {
         gatewayRefreshes.push(baseUrl)
-        if (opts.refreshGateway) return opts.refreshGateway()
+        if (opts.refreshGateway) {
+          return opts.refreshGateway()
+        }
         throw httpStatusError(401, 'gateway refresh rejected')
       }
     })

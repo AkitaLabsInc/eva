@@ -7,7 +7,9 @@ function remote(url: URL): boolean {
 }
 
 export async function playbackUrl(raw: string): Promise<string> {
-  if (typeof AudioDecoder === 'undefined') return raw
+  if (typeof AudioDecoder === 'undefined') {
+    return raw
+  }
   const url = new URL(raw)
   if (remote(url) && (await AudioDecoder.isConfigSupported(OUTPUT).catch(() => null))?.supported) {
     url.searchParams.set('codec', 'opus')
@@ -43,7 +45,9 @@ export function opusMicrophone(config: AudioEncoderConfig, send: (packet: ArrayB
 
   return {
     encode(data: ArrayBuffer) {
-      if (encoder.state !== 'configured' || encoder.encodeQueueSize > 50) return fail()
+      if (encoder.state !== 'configured' || encoder.encodeQueueSize > 50) {
+        return fail()
+      }
       const count = data.byteLength / 2
       const frame = new AudioData({
         data, format: 's16', numberOfChannels: 1, numberOfFrames: count, sampleRate: config.sampleRate,
@@ -58,7 +62,9 @@ export function opusMicrophone(config: AudioEncoderConfig, send: (packet: ArrayB
     },
     flush: () => encoder.flush(),
     close() {
-      if (encoder.state !== 'closed') encoder.close()
+      if (encoder.state !== 'closed') {
+        encoder.close()
+      }
     }
   }
 }
@@ -81,13 +87,17 @@ export function opusSpeaker(play: (samples: Float32Array, rate: number) => void,
 
   return {
     decode(data: ArrayBuffer) {
-      if (decoder.state !== 'configured') return fail()
+      if (decoder.state !== 'configured') {
+        return fail()
+      }
       decoder.decode(new EncodedAudioChunk({ type: 'key', timestamp, duration: FRAME_US, data }))
       timestamp += FRAME_US
     },
     flush: () => decoder.flush(),
     close() {
-      if (decoder.state !== 'closed') decoder.close()
+      if (decoder.state !== 'closed') {
+        decoder.close()
+      }
     }
   }
 }

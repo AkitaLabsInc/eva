@@ -14,9 +14,10 @@
 // ~0.2 s in, that the user is talking over the voice.
 
 import { closeMeterContext } from '@/lib/mic-meter-context'
-import { captureFrames, type MicCapture } from './voice-frame-capture'
 import { startVoiceLevelMeter } from '@/lib/voice-level-meter'
 import { cutMicFrames, type TalkFrame } from '@/lib/voice-talk-over'
+
+import { captureFrames, type MicCapture } from './voice-frame-capture'
 
 type BrowserAudioContext = typeof AudioContext
 
@@ -170,7 +171,9 @@ export async function createSharedMic(stream: MediaStream, talkOver: SharedMicTa
 
           pcmListeners.forEach(listener => listener(chunk))
         })
-        if (released) tap.disconnect()
+        if (released) {
+          tap.disconnect()
+        }
       }
     } catch {
       fail()
@@ -194,7 +197,9 @@ export async function createSharedMic(stream: MediaStream, talkOver: SharedMicTa
     const io = { onFrame, voicePlaying: talkOver.voiceAudible }
     try {
       talkTap = await cutMicFrames(context, TALK_FRAME_RATE, [stream, uncancelled], io, () => false)
-      if (released) talkTap.disconnect()
+      if (released) {
+        talkTap.disconnect()
+      }
     } catch {
       uncancelled.getTracks().forEach(track => track.stop())
     }
