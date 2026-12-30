@@ -50,6 +50,33 @@ def render(body: dict) -> list[str]:
             f"  Recorded alerts  {', '.join(body['active']) or 'none recorded'}"]
 
 
+def _probes(rows: dict) -> dict[str, bool]:
+    """Answer 'is the running service actually talking on its loopback port?'
+
+    Only services that are enabled and running are probed, so a deliberately stopped
+    service never looks unresponsive. Ports follow the rc.d dashboard launch (9119)
+    and config ``webapp.port`` (9120 default).
+    """
+    webapp_port = 9120
+    try:
+        from hermes_cli.config import load_config
+        webapp_port = int(((load_config() or {}).get("webapp") or {}).get("port") or 9120)
+    except Exception:
+        pass
+    probes: dict[str, bool] = {}
+    dashboard = rows.get("eva_dashboard") or {}
+    if dashboard.get("enabled") is True and dashboard.get("status") == "running":
+        ok = sensors.http_probe(9119)
+        if ok is not None:
+            probes["dashboard"] = ok
+    gateway = next((row for name, row in rows.items() if name.startswith("eva_gateway_")), None)
+    if gateway and gateway.get("enabled") is True and gateway.get("status") == "running":
+        ok = sensors.http_probe(webapp_port)
+        if ok is not None:
+            probes["webapp"] = ok
+    return probes
+
+
 def collect(state: dict, now: int) -> dict:
     native = sensors.kernel()
     boot = native["boot"]
@@ -59,13 +86,14 @@ def collect(state: dict, now: int) -> dict:
         state["cursor"] = {}
     reading = vitals.read_host_vitals(sensors.disk_paths())
     load = reading.load_average
+    rows = services.inventory()
     point = {
         "at": now, "boot": boot, "cpu_pct": reading.cpu_percent,
         "load_per_cpu": round(load[0] / reading.cpu_count, 3) if load and reading.cpu_count else None,
         "memory_pct": reading.memory.percent_used, "swap_pct": reading.memory.swap_percent_used,
         "disks": {row.path: round(row.percent_used, 1) if row.percent_used is not None else None for row in reading.disks},
         "blocks": native["npf"]["blocks"], "npf_state": native["npf"]["state"],
-        "services": services.inventory(), **logs.signals(state.setdefault("cursor", {})),
+        "services": rows, "probes": _probes(rows), **logs.signals(state.setdefault("cursor", {})),
         "configs": sensors.configs(get_hermes_home() / "config.yaml"),
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
                                          "entropy_needed_bits", "sockets")},

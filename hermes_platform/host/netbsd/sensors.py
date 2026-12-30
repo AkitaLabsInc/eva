@@ -51,6 +51,22 @@ def command(*argv: str, timeout: float = 3) -> str | None:
     return result.stdout.decode(errors="replace")
 
 
+def http_probe(port: int, path: str = "/", timeout: float = 1.5) -> bool | None:
+    """True when a loopback HTTP server answers below 500, False when it refuses or stalls."""
+    if not 0 < port < 65536:
+        return None
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
+    try:
+        conn.request("GET", path)
+        response = conn.getresponse()
+        response.read(64)
+        return response.status < 500
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        conn.close()
+
+
 def pulse_rates(data: object) -> dict | None:
     if not isinstance(data, dict):
         return None

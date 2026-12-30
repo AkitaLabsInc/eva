@@ -62,6 +62,11 @@ def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, 
     if pulse is not None:
         values["pulse-unavailable"] = (int(pulse and point.get("pulse") is None), 1, 1)
     values["proc-cpu"] = (_leader_cpu(state, point), 70, 50)
+    # A process that is alive but no longer answering on its port is stalled, not healthy.
+    probes = point.get("probes")
+    if probes is not None:
+        for name in ("dashboard", "webapp"):
+            values[f"probe:{name}"] = (int(probes.get(name) is False), 1, 1)
     return values
 
 
@@ -101,6 +106,8 @@ def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
             entry = {"since": point["at"], "value": value}
             if key == "proc-cpu" and point.get("hot_proc"):
                 entry["detail"] = f"{point['hot_proc']['name']} (pid {point['hot_proc']['pid']})"
+            elif key.startswith("probe:"):
+                entry["detail"] = "no HTTP answer on its loopback port"
             active[key] = entry
             opened.append(key)
         elif value < clear and key in active:
