@@ -19,9 +19,9 @@ VOICE_DEFAULTS = {
     # The live voice greets you ("Hey, what can I do?") as soon as a call connects.
     "greeting": True,
     # Voice chat speaks short holding lines ("One moment.", "Still working on it.")
-    # while a reply is pending. False keeps the wait silent; the reply text still
-    # streams in the chat.
-    "acknowledgements": True,
+    # while a reply is pending. Off by default so the wait stays silent; set true
+    # to hear them. The reply text still streams in the chat either way.
+    "acknowledgements": False,
     # Optional pool of holding lines for the default acknowledgement, picked at
     # random (never the same one twice in a row). Empty = the localized built-in
     # line. Example: ["One moment.", "On it.", "Let me check."]
