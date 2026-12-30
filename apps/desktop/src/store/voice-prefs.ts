@@ -126,12 +126,14 @@ export function applyBargeInEnabledFromConfig(config: ConfigPayload) {
 }
 
 // `voice.acknowledgements` — whether voice chat speaks its short holding lines
-// ("One moment.", "Still working on it.") while a reply is pending. Absent → enabled.
-export const $voiceAcknowledgements = atom<boolean>(true)
+// ("One moment.", "Still working on it.") while a reply is pending. Stay quiet until configured.
+export const $voiceAcknowledgements = atom<boolean>(false)
 
 /** Seed the spoken-acknowledgement gate from a loaded config payload. */
-export function applyVoiceAcknowledgementsFromConfig(config: ConfigPayload) {
-  $voiceAcknowledgements.set(voiceValue(config, 'acknowledgements') !== false)
+export function applyVoiceAcknowledgementsFromConfig(config: ConfigPayload, defaults?: ConfigPayload) {
+  const enabled = voiceValue(config, 'acknowledgements') ?? voiceValue(defaults, 'acknowledgements')
+
+  $voiceAcknowledgements.set(enabled === true)
 }
 
 // `voice.ack_phrases` — optional pool of holding lines for the default

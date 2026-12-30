@@ -12,14 +12,29 @@ import { isVoiceStopCommand } from '@/lib/voice-stop-word'
 import {
   $bargeInEnabled,
   $bargeInThresholdMultiplier,
+  $voiceAcknowledgements,
   $voiceSilenceMs,
   $voiceStopPhrase,
   $voiceStopPhraseConfig,
   applyBargeInEnabledFromConfig,
   applyBargeInThresholdFromConfig,
+  applyVoiceAcknowledgementsFromConfig,
   applyVoiceSilenceMsFromConfig,
   applyVoiceStopPhraseFromConfig
 } from './voice-prefs'
+
+it('honours a connected gateway’s voice default until a profile overrides it', () => {
+  const enabled = { voice: { acknowledgements: true } }
+
+  applyVoiceAcknowledgementsFromConfig({}, enabled)
+  expect($voiceAcknowledgements.get()).toBe(true)
+  applyVoiceAcknowledgementsFromConfig({ voice: { acknowledgements: false } }, enabled)
+  expect($voiceAcknowledgements.get()).toBe(false)
+  applyVoiceAcknowledgementsFromConfig(enabled)
+  expect($voiceAcknowledgements.get()).toBe(true)
+  applyVoiceAcknowledgementsFromConfig({})
+  expect($voiceAcknowledgements.get()).toBe(false)
+})
 
 it('keeps the desktop toggle local across config refreshes', async () => {
   for (const fails of [false, true]) {

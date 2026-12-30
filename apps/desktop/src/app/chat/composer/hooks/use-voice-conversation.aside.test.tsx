@@ -3,7 +3,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { $autoSpeakReplies } from '@/store/voice-prefs'
+import { $autoSpeakReplies, applyVoiceAcknowledgementsFromConfig } from '@/store/voice-prefs'
 
 import type { MicRecording } from './use-mic-recorder'
 import { useVoiceConversation } from './use-voice-conversation'
@@ -117,12 +117,14 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  applyVoiceAcknowledgementsFromConfig({})
   $autoSpeakReplies.set(false)
   cleanup()
 })
 
 describe('chained Voice Chat: speech while a turn runs', () => {
-  it('a side question joins the running turn instead of interrupting it, confirmed with a short "Got it."', async () => {
+  it.each([false, true])('a side question joins the running turn with acknowledgements set to %s', async enabled => {
+    applyVoiceAcknowledgementsFromConfig({ voice: { acknowledgements: enabled } })
     const { acks, hook, onAside, onInterrupt, onSubmit } = await runningTurn(
       "While you're on that, what's twelve squared?"
     )
@@ -136,7 +138,7 @@ describe('chained Voice Chat: speech while a turn runs', () => {
     })
     const said = mocks.playSpeechText.mock.calls.slice(acks).map(([text]) => text)
     expect(said).not.toContain('One moment.')
-    expect(said).toEqual(['Got it.'])
+    expect(said).toEqual(enabled ? ['Got it.'] : [])
   })
 
   it('"cancel that" still interrupts the running turn', async () => {
@@ -232,7 +234,9 @@ describe('chained Voice Chat: speech while a turn runs', () => {
 
     pending = prompt
     await waitFor(() =>
-      expect(mocks.playSpeechText.mock.calls.map(([text]) => text)).toContain('Eva wants to run rm -rf build. Say yes or no.')
+      expect(mocks.playSpeechText.mock.calls.map(([text]) => text)).toContain(
+        'Eva wants to run rm -rf build. Say yes or no.'
+      )
     )
     await act(async () => {
       mocks.barge[0].onSpeech(false)

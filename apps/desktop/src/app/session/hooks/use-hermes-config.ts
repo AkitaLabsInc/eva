@@ -175,7 +175,7 @@ export function useHermesConfig({ activeSessionIdRef }: HermesConfigOptions) {
         applyVoiceStopPhraseFromConfig(config, defaults)
         applyBargeInEnabledFromConfig(config)
         applyBargeInThresholdFromConfig(config)
-        applyVoiceAcknowledgementsFromConfig(config)
+        applyVoiceAcknowledgementsFromConfig(config, defaults)
         applyVoiceAckPhrasesFromConfig(config)
         applyThinkingSoundFromConfig(config)
         applyVoiceSilenceMsFromConfig(config, defaults)

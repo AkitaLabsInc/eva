@@ -94,6 +94,7 @@ const ackCalls = () => mocks.playSpeechText.mock.calls.map(([text]) => text)
 
 beforeEach(() => {
   $autoSpeakReplies.set(true)
+  applyVoiceAcknowledgementsFromConfig({ voice: { acknowledgements: true } })
   vi.clearAllMocks()
   tool = null
   reply = null
@@ -107,8 +108,8 @@ afterEach(() => {
 })
 
 describe('useVoiceConversation spoken acknowledgement', () => {
-  it('skips synthesis of holding lines when the profile disables acknowledgements', async () => {
-    applyVoiceAcknowledgementsFromConfig({ voice: { acknowledgements: false } })
+  it.each([{}, { voice: { acknowledgements: false } }])('skips holding lines without opt-in (%j)', async config => {
+    applyVoiceAcknowledgementsFromConfig(config)
     await thinkingTurn()
     expect(mocks.warmVoiceAcks).not.toHaveBeenCalled()
     tool = 'web_search'

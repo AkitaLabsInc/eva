@@ -4,7 +4,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { $autoSpeakReplies } from '@/store/voice-prefs'
+import { $autoSpeakReplies, applyVoiceAcknowledgementsFromConfig } from '@/store/voice-prefs'
 
 import type { MicRecording } from './use-mic-recorder'
 import { useVoiceConversation } from './use-voice-conversation'
@@ -50,10 +50,12 @@ vi.mock('./use-mic-recorder', async () => ({
 
 beforeEach(() => {
   $autoSpeakReplies.set(true)
+  applyVoiceAcknowledgementsFromConfig({ voice: { acknowledgements: true } })
   vi.clearAllMocks()
 })
 
 afterEach(() => {
+  applyVoiceAcknowledgementsFromConfig({})
   $autoSpeakReplies.set(false)
   cleanup()
 })
