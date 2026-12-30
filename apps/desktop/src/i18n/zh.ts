@@ -326,7 +326,7 @@ export const zhOverrides = {
       noSpeechDetected: '没有检测到语音',
       playbackFailed: '语音播放失败',
       ackCode: '正在处理。',
-      ackDefault: '请稍等。',
+      ackDefault: '马上处理。',
       ackSteer: '好的，我加上。',
       ackWeb: '我这就查一下。',
       promptApproval: what => `Eva 想要${what}。要继续吗？请说是或否。`,

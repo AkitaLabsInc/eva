@@ -1542,10 +1542,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
             "ack_enabled": True,  # speak a short phrase before the first tool call
             "ack_phrases": [  # picked at random; [] disables phrases
                 "Let me look into that.",
-                "One moment.",
                 "Checking on that now.",
                 "Give me a sec.",
-                "On it.",
+                "Right away.",
+                "Looking into it.",
             ],
         },
     },

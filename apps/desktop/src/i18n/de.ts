@@ -542,7 +542,7 @@ export const deOverrides = {
       noSpeechDetected: 'Keine Sprache erkannt',
       playbackFailed: 'Sprachwiedergabe fehlgeschlagen',
       ackCode: 'Ich bin dran.',
-      ackDefault: 'Einen Moment.',
+      ackDefault: 'Bin dran.',
       ackSteer: 'Alles klar, nehme ich mit auf.',
       ackWeb: 'Ich sehe gleich nach.',
       promptApproval: what => `Eva möchte ${what}. Soll es weitermachen? Sag ja oder nein.`,

@@ -542,7 +542,7 @@ export const frOverrides = {
       noSpeechDetected: 'Aucune parole détectée',
       playbackFailed: 'Échec de la lecture vocale',
       ackCode: 'Je m\'en occupe.',
-      ackDefault: 'Un instant.',
+      ackDefault: "Je m'en occupe.",
       ackSteer: "C'est noté, je l'ajoute.",
       ackWeb: 'Je vérifie tout de suite.',
       promptApproval: what => `Eva veut ${what}. Il continue ? Dites oui ou non.`,

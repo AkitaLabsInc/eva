@@ -222,7 +222,7 @@ export const ruOverrides = {
       noSpeechDetected: 'Речь не обнаружена',
       playbackFailed: 'Не удалось воспроизвести голос',
       ackCode: 'Уже работаю.',
-      ackDefault: 'Секунду.',
+      ackDefault: 'Уже делаю.',
       ackSteer: 'Понял, добавлю.',
       ackWeb: 'Сейчас проверю.',
       promptApproval: what => `Eva хочет ${what}. Продолжить? Скажите да или нет.`,

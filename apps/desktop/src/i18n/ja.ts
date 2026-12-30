@@ -243,7 +243,7 @@ export const jaOverrides = {
       noSpeechDetected: '音声が検出されませんでした',
       playbackFailed: '音声再生に失敗しました',
       ackCode: '対応中です。',
-      ackDefault: '少々お待ちください。',
+      ackDefault: '対応します。',
       ackSteer: '了解です、追加します。',
       ackWeb: '今確認します。',
       promptApproval: what => `Evaが次を実行しようとしています: ${what}。進めてよいですか？「はい」か「いいえ」で答えてください。`,
