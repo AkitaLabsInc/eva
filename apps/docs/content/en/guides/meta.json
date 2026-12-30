@@ -14,6 +14,7 @@
     "use-soul-with-hermes",
     "use-voice-mode-with-hermes",
     "netbsd-body",
+    "netbsd-voice",
     "automate-with-cron",
     "cron-script-only",
     "automation-blueprints",
