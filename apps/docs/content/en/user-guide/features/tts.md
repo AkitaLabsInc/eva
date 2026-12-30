@@ -651,6 +651,24 @@ stt:
       format: json
 ```
 
+#### Example: OpenRouter Grok STT (`x-ai/grok-stt-2.0`)
+
+OpenRouter's transcription endpoint (`POST /api/v1/audio/transcriptions`) takes base64 audio as JSON and returns `{ "text": ... }` in well under a second — no local model download and no extra credential. `scripts/openrouter_grok_stt.py` bridges it as a command provider: it uploads the recording in its own container (converting anything else to 16 kHz mono WAV with ffmpeg first) and writes the transcript to `{output_path}`.
+
+```yaml
+stt:
+  provider: openrouter-grok
+  providers:
+    openrouter-grok:
+      type: command
+      format: txt
+      model: x-ai/grok-stt-2.0
+      timeout: 60
+      command: "python3 /path/to/openrouter_grok_stt.py {input_path} {output_path} --model {model} --language {language}"
+```
+
+The script reads `OR_TTS_KEY` then `OPENROUTER_API_KEY` from its environment, falling back to the profile `.env` when command-provider secret scrubbing removed them from the child. Keep a local `stt.providers.<name>` entry (e.g. whisper.cpp) in the same block if you want an offline fallback to switch back to with `stt.provider`.
+
 This complements the legacy `HERMES_LOCAL_STT_COMMAND` escape hatch via the built-in `local_command` path. Unlike the shell-driven command-provider registry, the legacy template is tokenized into argv and runs without implicit shell interpretation. Use `stt.providers.<name>` when you want **multiple** shell-driven STT engines, a name you can pick via `stt.provider`, or anything that needs per-provider `language` / `model` / `timeout`.
 
 #### STT placeholders
