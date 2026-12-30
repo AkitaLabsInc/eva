@@ -24,7 +24,7 @@ import type { SessionInfo } from '@/types/hermes'
 
 import { ComposerModelRow } from '../chat/composer/controls'
 import type { ChatBarState } from '../chat/composer/types'
-import { $artworkChoice, installArtworkAttributes } from '../redesign/artwork'
+import { $artworkChoice, ARTWORKS, installArtworkAttributes } from '../redesign/artwork'
 
 import { DeveloperViewOffer } from './developer-view-offer'
 import { discoveryCopy } from './discovery-copy'
@@ -359,17 +359,17 @@ describe('the first-time splash in the shell', () => {
     fireEvent.click(within(artworks).getByRole('radio', { name: 'No background' }))
     expect($artworkChoice.get()).toBe('none')
 
-    fireEvent.click(within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.bloom }))
-    expect($artworkChoice.get()).toBe('bloom')
+    fireEvent.click(within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.glass }))
+    expect($artworkChoice.get()).toBe('glass')
     expect(
-      (within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.bloom }) as HTMLInputElement)
+      (within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.glass }) as HTMLInputElement)
         .checked
     ).toBe(true)
 
-    expect(within(artworks).getAllByRole('radio')).toHaveLength(10)
+    expect(within(artworks).getAllByRole('radio')).toHaveLength(ARTWORKS.length + 1)
     fireEvent.click(within(mode).getByRole('radio', { name: en.settings.modeOptions.light.label }))
-    expect(within(artworks).getAllByRole('radio')).toHaveLength(10)
-    expect(within(artworks).getByRole('radio', { name: 'Bloom', checked: true })).toBeTruthy()
+    expect(within(artworks).getAllByRole('radio')).toHaveLength(ARTWORKS.length + 1)
+    expect(within(artworks).getByRole('radio', { name: 'Glass', checked: true })).toBeTruthy()
     disposeArtwork()
   })
 

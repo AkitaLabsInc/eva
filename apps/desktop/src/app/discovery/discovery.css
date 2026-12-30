@@ -852,8 +852,9 @@
 :root[data-shell='portal'] .discovery-artwork {
   position: relative;
   min-inline-size: 0;
-  min-block-size: 6.5rem;
-  block-size: clamp(6.5rem, 21cqi, 9rem);
+  min-block-size: 4.25rem;
+  aspect-ratio: 16 / 10;
+  inline-size: 100%;
   border-radius: var(--portal-radius-tile);
   background:
     var(--discovery-artwork-image) var(--artwork-position, center) / cover no-repeat,

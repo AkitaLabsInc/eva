@@ -25,6 +25,20 @@ const renderDiscovery = (entries: CatalogEntry[], byCategory: boolean) =>
 describe('multi-category discovery', () => {
   const picked = [entry('m1', 'memory'), entry('t1', 'tools'), entry('o1', 'tools', 'official'), entry('o2', 'memory', 'official')]
 
+  it('keeps the developer banner in place when delayed catalog entries arrive', () => {
+    const view = (entries: CatalogEntry[]) => (
+      <CatalogDiscovery card={item => <article key={item.id}>{item.name}</article>} entries={entries} kind="plugins" onCategory={() => {}} />
+    )
+    const { container, rerender } = render(view([]))
+    const banner = container.querySelector('[data-catalog-section="developer"]')
+    expect(banner).not.toBeNull()
+
+    rerender(view(picked))
+
+    expect(container.querySelector('article')).not.toBeNull()
+    expect(container.querySelector('[data-catalog-section]')).toBe(banner)
+  })
+
   it('gives every picked category its own shelf, small ones included, with no tier shelves', () => {
     expect(sections(renderDiscovery(picked, true)).sort()).toEqual(['memory', 'tools'])
   })

@@ -67,6 +67,7 @@ export function CatalogSurface({ sections, kind, actions }: { sections: CatalogS
   return (
     <div className="capabilities-scroll">
       <div className="catalog-discovery">
+        <CatalogDeveloper actions={actions} kind={kind} />
         {sections.filter(section => section.items.length).map(section => (
           <section data-catalog-section={section.id} key={section.id}>
             <header className="catalog-section-heading">
@@ -92,7 +93,6 @@ export function CatalogSurface({ sections, kind, actions }: { sections: CatalogS
             </div>
           </section>
         ))}
-        <CatalogDeveloper actions={actions} kind={kind} />
       </div>
     </div>
   )

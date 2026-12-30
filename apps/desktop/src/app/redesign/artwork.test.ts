@@ -18,7 +18,7 @@ import {
 } from './artwork'
 
 describe('the launch rotation', () => {
-  it('cycles through all nine Eva backgrounds in order', () => {
+  it('shows each Eva background once before starting the next cycle', () => {
     let stored: unknown = null
     const seen: Artwork[] = []
 
@@ -29,8 +29,8 @@ describe('the launch rotation', () => {
       stored = JSON.parse(JSON.stringify(launch))
     }
 
-    expect(seen).toEqual(['signal', 'orbit', 'terrain', 'niagara', 'aurora', 'ember', 'bloom', 'solstice', 'prism', 'signal'])
-    expect(seen.slice(0, -1)).toEqual(ARTWORKS)
+    expect(seen).toEqual([...ARTWORKS, 'signal'])
+    expect(new Set(seen).size).toBe(ARTWORKS.length)
   })
 
   it('keeps the pick for every window of one launch', () => {
@@ -105,7 +105,7 @@ describe('installArtworkAttributes', () => {
     localStorage.setItem(ARTWORK_KEY, JSON.stringify({ launch: 'previous-launch', artwork: 'prism' }))
     dispose = installArtworkAttributes(root)
 
-    expect(root.dataset.artworkLight).toBe('signal')
+    expect(root.dataset.artworkLight).toBe('gilt')
   })
 
   it('leaves classic windows without artwork and without touching the rotation', () => {
@@ -123,12 +123,12 @@ describe('installArtworkAttributes', () => {
 
   it('paints a chosen artwork at once, in both themes, and keeps the choice', () => {
     dispose = installArtworkAttributes(root)
-    chooseArtwork('terrain')
+    chooseArtwork('glass')
 
-    expect(root.dataset.artworkDark).toBe('terrain')
-    expect(root.dataset.artworkLight).toBe('terrain')
-    expect($paintedArtwork.get()).toEqual('terrain')
-    expect(localStorage.getItem(ARTWORK_CHOICE_KEY)).toBe('terrain')
+    expect(root.dataset.artworkDark).toBe('glass')
+    expect(root.dataset.artworkLight).toBe('glass')
+    expect($paintedArtwork.get()).toEqual('glass')
+    expect(localStorage.getItem(ARTWORK_CHOICE_KEY)).toBe('glass')
   })
 
   it('beats the rotation on every later launch, which it leaves where it was', async () => {

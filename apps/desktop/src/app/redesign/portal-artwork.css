@@ -131,6 +131,76 @@
   --artwork-position: 68% center;
 }
 
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='gilt'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='gilt'] {
+  --artwork-image: url('../../assets/artwork-gilt.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='argent'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='argent'] {
+  --artwork-image: url('../../assets/artwork-argent.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='vesper'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='vesper'] {
+  --artwork-image: url('../../assets/artwork-vesper.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='neon'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='neon'] {
+  --artwork-image: url('../../assets/artwork-neon.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='phosphor'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='phosphor'] {
+  --artwork-image: url('../../assets/artwork-phosphor.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='cipher'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='cipher'] {
+  --artwork-image: url('../../assets/artwork-cipher.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='vigil'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='vigil'] {
+  --artwork-image: url('../../assets/artwork-vigil.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='carbon'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='carbon'] {
+  --artwork-image: url('../../assets/artwork-carbon.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='obsidian'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='obsidian'] {
+  --artwork-image: url('../../assets/artwork-obsidian.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
+:root[data-shell='portal']:not([data-artwork-disabled])[data-artwork-dark='glass'],
+:root[data-shell='portal'] .discovery-artwork[data-artwork='glass'] {
+  --artwork-image: url('../../assets/artwork-glass.webp');
+  --discovery-artwork-image: var(--artwork-image);
+  --artwork-position: center;
+}
+
 :root[data-shell='portal']:not(.dark)
   .discovery-artwork:is([data-artwork='signal'], [data-artwork='orbit'], [data-artwork='terrain']) {
   background:

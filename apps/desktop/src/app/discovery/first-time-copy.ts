@@ -141,7 +141,17 @@ const artworkNames: Record<Artwork, string> = {
   ember: 'Ember',
   bloom: 'Bloom',
   solstice: 'Solstice',
-  prism: 'Prism'
+  prism: 'Prism',
+  gilt: 'Gilt',
+  argent: 'Argent',
+  vesper: 'Vesper',
+  neon: 'Neon',
+  phosphor: 'Phosphor',
+  cipher: 'Cipher',
+  vigil: 'Vigil',
+  carbon: 'Carbon',
+  obsidian: 'Obsidian',
+  glass: 'Glass'
 }
 
 const en: FirstTimeCopy = {

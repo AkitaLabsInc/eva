@@ -236,6 +236,7 @@ export const CatalogDiscovery = memo(function CatalogDiscovery({ entries, kind, 
 
   return (
     <div className="catalog-discovery">
+      <CatalogDeveloper actions={actions} kind={kind} />
       {featured.length > 0 && (
         <section data-catalog-section="featured">
           <header className="catalog-section-heading">
@@ -361,7 +362,6 @@ export const CatalogDiscovery = memo(function CatalogDiscovery({ entries, kind, 
           })()}
         </section>
       )}
-      <CatalogDeveloper actions={actions} kind={kind} />
     </div>
   )
 })
