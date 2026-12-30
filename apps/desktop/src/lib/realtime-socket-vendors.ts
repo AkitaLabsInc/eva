@@ -5,7 +5,7 @@
  * session cap.
  */
 
-export type RealtimeSocketEngine = 'elevenlabs-live' | 'grok-live'
+export type RealtimeSocketEngine = 'elevenlabs-live' | 'grok-live' | 'openrouter-live'
 
 export interface RealtimeSocketVendor {
   label: string
@@ -58,6 +58,21 @@ export const REALTIME_SOCKET_VENDORS: Readonly<Record<RealtimeSocketEngine, Real
       { type: 'response.create' }
     ],
     sessionLimitMs: 600_000
+  },
+  // OpenRouter's Realtime alpha: xAI Grok Voice (`x-ai/grok-voice`) on the OpenAI-Realtime wire.
+  // Auth is the profile's OpenRouter key as the browser-style `openai-insecure-api-key` subprotocol
+  // (the alpha has no ephemeral mint; verified Dec 2026). 24 kHz PCM both ways, server VAD.
+  'openrouter-live': {
+    inputSampleRate: 24_000,
+    keepAliveMs: 45_000,
+    label: 'OpenRouter',
+    noteItem: text => messageItem('user', systemTagged(text)),
+    protocols: token => ['realtime', `openai-insecure-api-key.${token}`],
+    sayEvents: text => [
+      messageItem('user', systemTagged(`Say this to the user now, word for word, then stop: ${text}`)),
+      { type: 'response.create' }
+    ],
+    sessionLimitMs: null
   },
   'grok-live': {
     inputSampleRate: 16_000,

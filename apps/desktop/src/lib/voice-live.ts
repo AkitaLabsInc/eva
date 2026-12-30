@@ -35,7 +35,7 @@ import { LiveTiming, noteVoiceTraffic } from './voice-network'
  */
 
 /** The live (speech-to-speech) engines — `speech/voice/live_engines.py::LIVE_ENGINES`. */
-export const LIVE_ENGINE_MODES = ['gpt-live', 'grok-live', 'gemini-live', 'elevenlabs-live'] as const
+export const LIVE_ENGINE_MODES = ['gpt-live', 'grok-live', 'gemini-live', 'elevenlabs-live', 'openrouter-live'] as const
 
 export type LiveEngineMode = (typeof LIVE_ENGINE_MODES)[number]
 
@@ -59,7 +59,8 @@ const ENGINE_KEY: Record<LiveEngineMode, string> = {
   'elevenlabs-live': 'ELEVENLABS_API_KEY',
   'gemini-live': 'GEMINI_API_KEY',
   'gpt-live': 'OPENAI_API_KEY',
-  'grok-live': 'XAI_API_KEY'
+  'grok-live': 'XAI_API_KEY',
+  'openrouter-live': 'OPENROUTER_API_KEY'
 }
 
 /** Settings → Providers → API keys, scrolled to and expanding `mode`'s vendor key. */
@@ -75,7 +76,8 @@ export const LIVE_ENGINE_VENDOR: Record<LiveEngineMode, string> = {
   'elevenlabs-live': 'ElevenLabs',
   'gemini-live': 'Google',
   'gpt-live': 'OpenAI',
-  'grok-live': 'xAI'
+  'grok-live': 'xAI',
+  'openrouter-live': 'OpenRouter'
 }
 
 export function isLiveEngineMode(mode: unknown): mode is LiveEngineMode {

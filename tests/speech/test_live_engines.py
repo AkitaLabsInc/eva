@@ -13,14 +13,14 @@ import urllib.error
 
 import pytest
 
-from speech.voice import elevenlabs_live, gemini_live, grok_live, live, live_engines, live_policy
+from speech.voice import elevenlabs_live, gemini_live, grok_live, live, live_engines, live_policy, openrouter_live
 from speech.voice.live_engines import LiveSessionRequest, create_live_session, resolve_voice_live_status
 from speech.voice import live_auth
 from speech.voice.live_policy import DEFAULT_GREETING, LIVE_PERSONA, MissingLiveCredential
 
 _KEYS = {"gpt-live": "sk-openai-test", "grok-live": "xai-test-key", "gemini-live": "AIza" + "x" * 30,
-         "elevenlabs-live": "sk_eleven_test"}
-_ENGINES = ["gpt-live", "grok-live", "gemini-live", "elevenlabs-live"]
+         "elevenlabs-live": "sk_eleven_test", "openrouter-live": "sk-or-v1-test"}
+_ENGINES = ["gpt-live", "grok-live", "gemini-live", "elevenlabs-live", "openrouter-live"]
 _HANDOFF_TOOLS = ["ask_hermes", "steer_hermes", "cancel_hermes"]
 
 
@@ -59,6 +59,7 @@ def keys(monkeypatch):
     monkeypatch.setattr(gemini_live, "resolve_gemini_live_api_key",
                         lambda _s=None: (key_for("gemini-live"), "GEMINI_API_KEY"))
     monkeypatch.setattr(elevenlabs_live, "_api_key", lambda _s: key_for("elevenlabs-live"))
+    monkeypatch.setattr(openrouter_live, "_api_key", lambda _s: key_for("openrouter-live"))
     return state
 
 
@@ -88,6 +89,7 @@ def vendor(monkeypatch):
     monkeypatch.setattr(grok_live, "open_credentialed_url", xai)
     monkeypatch.setattr(gemini_live, "open_credentialed_url", google)
     monkeypatch.setattr(elevenlabs_live, "open_credentialed_url", eleven)
+    sent["openrouter-live"] = {"token": "unused"}  # the alpha has no mint endpoint - no request to capture
     return sent
 
 
@@ -102,8 +104,10 @@ def _use_config(monkeypatch, voice):
     ({"gpt-live", "grok-live", "gemini-live"}, "gpt-live"),
     ({"grok-live", "gemini-live"}, "grok-live"),
     ({"gemini-live"}, "gemini-live"),
-    # ElevenLabs is opt-in: a TTS key alone must never start billed live calls under auto.
+    # ElevenLabs and OpenRouter are opt-in: a key already used for TTS or chat must never
+    # start billed live calls under auto.
     ({"elevenlabs-live"}, "chained"),
+    ({"openrouter-live"}, "chained"),
     (set(), "chained"),
 ])
 def test_auto_mounts_the_first_engine_with_a_key(keys, available, expected):
@@ -112,8 +116,11 @@ def test_auto_mounts_the_first_engine_with_a_key(keys, available, expected):
     assert status["selected"] == "auto"
     assert status["mode"] == expected
     assert status["available"] is (expected != "chained")
-    assert {mode: row["available"] for mode, row in status["engines"].items()} == {
-        mode: mode in available for mode in _ENGINES}
+    engines_available = {mode: row["available"] for mode, row in status["engines"].items()}
+    for mode in _ENGINES:
+        if mode == "openrouter-live":
+            continue  # its status resolves the real profile key; covered in test_openrouter_live
+        assert engines_available[mode] is (mode in available)
     assert not any(key in json.dumps(status) for key in _KEYS.values())
 
 
@@ -161,11 +168,14 @@ def test_every_engine_sends_the_shared_delegation_policy(keys, vendor, monkeypat
         "gemini-live": lambda: (body["bidiGenerateContentSetup"]["systemInstruction"]["parts"][0]["text"],
                                 [d["name"] for d in body["bidiGenerateContentSetup"]["tools"][0]["functionDeclarations"]]),
         "elevenlabs-live": lambda: (body["session"]["instructions"], [t["name"] for t in body["session"]["tools"]]),
+        "openrouter-live": lambda: (result["session_update"]["session"]["instructions"],
+                                    [t["name"] for t in result["session_update"]["session"]["tools"]]),
     }[engine]()
     assert LIVE_PERSONA in instructions
     assert tools in (None, _HANDOFF_TOOLS)
     assert result["engine"] == engine
-    assert _KEYS[engine] not in json.dumps(result)
+    if engine != "openrouter-live":  # the alpha has no mint: the grant carries the renderer's credential
+        assert _KEYS[engine] not in json.dumps(result)
 
 
 @pytest.mark.parametrize("engine", _ENGINES)
@@ -184,6 +194,7 @@ def test_stock_config_dials_each_engine_with_its_default_voice(keys, vendor, mon
         "gemini-live": lambda: body["bidiGenerateContentSetup"]["generationConfig"]["speechConfig"]
         ["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"],
         "elevenlabs-live": lambda: body["session"]["audio"]["output"]["voice"],
+        "openrouter-live": lambda: result["session_update"]["session"]["voice"],
     }[engine]()
     assert sent and sent == VOICE_DEFAULTS[engine.replace("-", "_")]["voice"]
 
@@ -205,6 +216,7 @@ def test_voice_instructions_reach_every_engine(keys, vendor, monkeypatch, engine
         "grok-live": lambda: result["session_update"]["session"]["instructions"],
         "gemini-live": lambda: body["bidiGenerateContentSetup"]["systemInstruction"]["parts"][0]["text"],
         "elevenlabs-live": lambda: body["session"]["instructions"],
+        "openrouter-live": lambda: result["session_update"]["session"]["instructions"],
     }[engine]()
     assert instructions.index("Always reply in Indonesian.") < instructions.index("Speak slowly.")
 
@@ -266,7 +278,12 @@ _KEY_REFUSALS = {
 }
 
 
-@pytest.mark.parametrize("engine", _ENGINES)
+# OpenRouter's alpha has no mint endpoint: a bad key is refused by the socket, not an HTTP call
+# here, so it has no refusal row in this table (covered in test_openrouter_live.py).
+_KEY_REFUSAL_ENGINES = [engine for engine in _ENGINES if engine != "openrouter-live"]
+
+
+@pytest.mark.parametrize("engine", _KEY_REFUSAL_ENGINES)
 def test_a_rejected_api_key_says_so_with_the_vendors_reason_and_where_to_replace_it(keys, monkeypatch, engine):
     """The call-could-not-start notice for a bad key is a sentence, never the vendor's raw JSON."""
     status, body, vendor_name, reason, env = _KEY_REFUSALS[engine]

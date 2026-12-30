@@ -280,7 +280,7 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
   'stt.provider': ['local', 'groq', 'openai', 'mistral', 'xai', 'elevenlabs', 'deepinfra', 'gemini'],
   // How the desktop voice conversation is wired — speech/voice/live.py owns the
   // full-duplex live branches (speech/voice/live_engines.py, delegating to Hermes).
-  'voice.voice_chat_mode': ['auto', 'chained', 'gpt-live', 'grok-live', 'gemini-live', 'elevenlabs-live'],
+  'voice.voice_chat_mode': ['auto', 'chained', 'gpt-live', 'grok-live', 'gemini-live', 'elevenlabs-live', 'openrouter-live'],
   'voice.elevenlabs_live.model': ['eleven_realtime_v1_mini', 'eleven_realtime_v1_max'],
   'voice.gemini_live.model': [
     'gemini-3.8-live',

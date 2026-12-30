@@ -107,7 +107,8 @@ const VOICE_MODE_LABELS = {
   'gpt-live': 'GPT-Live',
   'grok-live': 'Grok Voice',
   'gemini-live': 'Gemini Live',
-  'elevenlabs-live': 'ElevenLabs Realtime'
+  'elevenlabs-live': 'ElevenLabs Realtime',
+  'openrouter-live': 'OpenRouter Real-time'
 }
 
 export function ConfigSettings({

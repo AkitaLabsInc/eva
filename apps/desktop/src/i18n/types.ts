@@ -3262,6 +3262,9 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     voiceEngineElevenLabsLive: string
     voiceEngineElevenLabsLiveNeedsKey: string
     voiceEngineElevenLabsLiveShort: string
+    voiceEngineOpenRouterLive: string
+    voiceEngineOpenRouterLiveNeedsKey: string
+    voiceEngineOpenRouterLiveShort: string
     voiceEngineGrokLiveShort: string
     voiceEngineSignIn: (account: string) => string
     voiceDictation: string

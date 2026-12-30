@@ -361,3 +361,7 @@ infografico/
 /pm/.lock.json.lock
 
 apps/desktop/.dist-build*
+
+# Core dumps from crashed compilers/Node/V8 in the workspace
+*.core
+core.[0-9]*

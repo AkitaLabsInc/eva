@@ -734,6 +734,7 @@ export const esRedesign: RedesignOverlay = {
     voiceEngineGeminiLive: 'Gemini Live (full-duplex, delega en el agente)',
     voiceEngineGrokLive: 'Grok Voice (full-duplex, delega en el agente)',
     voiceEngineElevenLabsLive: 'ElevenLabs Realtime (full-duplex, delega en el agente)',
+    voiceEngineOpenRouterLive: 'OpenRouter Real-time (Grok Voice, delega en el agente)',
     attachUrlDesc: 'El agente obtendrá la página y la incluirá como contexto para este turno.',
     queueDroppedBody:
       'Se descartó esta entrada en segundo plano porque su chat no se pudo reanudar tras varios intentos. El resto de la cola no se ha visto afectado.',

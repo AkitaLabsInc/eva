@@ -86,6 +86,15 @@ VOICE_DEFAULTS = {
         "instructions": "",
         # optional "api_key" overrides ELEVENLABS_API_KEY for this mode only
     },
+    "openrouter_live": {
+        # Opt-in only (never auto): uses the profile's OPENROUTER_API_KEY, which also pays for chat.
+        # OpenRouter's realtime alpha is billed per session minute and intermittent.
+        "model": "x-ai/grok-voice",
+        "voice": "eve",  # eve | ara | rex | sal | leo
+        # Extra sentences appended to the voice persona (tone, pacing, language).
+        "instructions": "",
+        # optional "api_key" overrides OPENROUTER_API_KEY for this mode only
+    },
     "record_key": "ctrl+b",
     "submit_mode": "direct",  # TUI: direct submits immediately; draft = editable transcript
     "max_recording_seconds": 120,

@@ -53,7 +53,8 @@ const KEY_NAME: Record<LiveEngineMode, string> = {
   'elevenlabs-live': 'ElevenLabs',
   'gemini-live': 'Gemini',
   'gpt-live': 'OpenAI',
-  'grok-live': 'xAI'
+  'grok-live': 'xAI',
+  'openrouter-live': 'OpenRouter'
 }
 
 interface LiveVoiceAccessProps {
