@@ -563,7 +563,7 @@ def register(ctx) -> None:
     ctx.register_platform(
         name="raft",
         dashboard_description="Join a Raft workspace as an external agent.",
-        docs_url="https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/messaging/raft.md",
+        docs_url="https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/messaging/raft.md",
         label="Raft",
         adapter_factory=RaftAdapter,
         check_fn=check_raft_requirements,

@@ -90,7 +90,7 @@ Run `just netbsd-sync` in the workstation checkout to publish existing commits a
 
 Review Eva’s changes with `git diff origin/main...eva-netbsd/main` after the preview. Commit any VM edits there first. On the workstation use `git add -- <paths>` to select files. Unstaged or untracked work stops the sync. A second sync cannot run while the first holds the checkout lock.
 
-The workstation needs Python 3.11 or later, Git, SSH and push access to `sh4un-dot-com/eva`. The VM must be online. The script uses the existing `eva-netbsd-root` alias in `~/.local/share/eva-netbsd/sshconfig`, the VM checkout at `/srv/eva-agent` and its pkgsrc Git. Both repositories must use this project as their only origin destination. The VM needs read access to GitHub. Publishing uses the workstation’s credentials.
+The workstation needs Python 3.11 or later, Git, SSH and push access to `AkitaLabsInc/eva`. The VM must be online. The script uses the existing `eva-netbsd-root` alias in `~/.local/share/eva-netbsd/sshconfig`, the VM checkout at `/srv/eva-agent` and its pkgsrc Git. Both repositories must use this project as their only origin destination. The VM needs read access to GitHub. Publishing uses the workstation’s credentials.
 
 When histories diverge, Git combines them in a temporary worktree and preserves original authors and commit IDs. A conflict stops publication. Review `git log --graph --oneline main origin/main eva-netbsd/main`, resolve the divergent histories on workstation `main`, test the result and rerun sync. A completed local commit survives a failed push. If the VM disconnects after publication, rerun the command to finish. The final check compares all three revisions.
 

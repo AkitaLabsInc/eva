@@ -6,7 +6,7 @@ import path from 'node:path'
 /** The closed token set `hermes_cli.update_receipt.record_stop_reason` records. */
 const STOP_CLASS_TOKEN = /^[a-z][a-z0-9_]{0,39}$/
 
-const UPDATES_GUIDE = 'https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/getting-started/updating.md'
+const UPDATES_GUIDE = 'https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/getting-started/updating.md'
 const ROLLBACK_GUIDE = `${UPDATES_GUIDE}#rolling-back-to-an-older-release`
 
 export interface UpdateStop {

@@ -34,7 +34,7 @@ same reviewed commit this page describes.
 ## What's in an entry
 
 Each catalog entry is a small YAML file in the
-[`plugin-catalog/`](https://github.com/sh4un-dot-com/eva/tree/main/plugin-catalog)
+[`plugin-catalog/`](https://github.com/AkitaLabsInc/eva/tree/main/plugin-catalog)
 directory of the Eva repository.
 
 | Field | Meaning |
@@ -251,7 +251,7 @@ The complete guidelines live in
 what to check before you submit, how the PR and review work, every admission
 rule, and how pin updates, delisting and removal work. That page mirrors the
 canonical rules in the
-[plugin-catalog README](https://github.com/sh4un-dot-com/eva/tree/main/plugin-catalog).
+[plugin-catalog README](https://github.com/AkitaLabsInc/eva/tree/main/plugin-catalog).
 
 In short, a listed plugin is submitted by its owner (or added in a reviewed
 maintainer sweep), lives in a public repository, pins an exact commit, passes
@@ -265,5 +265,5 @@ code or Desktop UI at runtime.
   configuration
 - [Built-in Plugins](built-in-plugins.md) — plugins that ship with Eva
 - [Build an Eva Plugin](../../developer-guide/plugins/index.md) — write your own
-- [Browse the catalog](https://github.com/sh4un-dot-com/eva/tree/main/plugin-catalog)
+- [Browse the catalog](https://github.com/AkitaLabsInc/eva/tree/main/plugin-catalog)
 - [Submitting to the plugin catalog](../../developer-guide/plugins/catalog-submission.md) — admission rules and the submission guide

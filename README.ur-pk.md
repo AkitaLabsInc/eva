@@ -4,7 +4,7 @@
 
 <h1 align="center">Eva</h1>
 
-<p align="center"><a href="https://sh4un-dot-com.github.io/eva/">ایوا کا تعارف</a></p>
+<p align="center"><a href="https://akitalabsinc.github.io/eva/">ایوا کا تعارف</a></p>
 
 <p align="center">
   <strong>Linux، FreeBSD اور NetBSD کے لیے اپنے میزبان پر چلنے والا ایجنٹ</strong>

@@ -212,7 +212,7 @@ python -c "import youtube_transcript_api; print(youtube_transcript_api.__file__)
 ```
 
 Follow the isolated development-home setup in
-[Package Management](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/reference/package-management.md#developer-workflow)
+[Package Management](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/package-management.md#developer-workflow)
 before preparation. Retry `youtube_quiz.py` with that Python and the actual
 skill directory returned by `skill_view`. For a remote or sandbox terminal,
 prepare an independent helper environment on that host. Never pip-install into

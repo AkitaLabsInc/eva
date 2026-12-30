@@ -293,7 +293,7 @@ export default function UserStoriesCollage(): React.JSX.Element {
       )}
 
       <div className={styles.footer}>
-        <a href="https://github.com/sh4un-dot-com/eva">Explore Eva on GitHub</a>
+        <a href="https://github.com/AkitaLabsInc/eva">Explore Eva on GitHub</a>
       </div>
     </div>
   );

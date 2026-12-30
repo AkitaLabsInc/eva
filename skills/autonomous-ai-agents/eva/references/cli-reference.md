@@ -1,7 +1,7 @@
 # Eva CLI Reference
 
 Live sources when anything looks stale: `eva --help`, `eva <command> --help`,
-https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/reference/cli-commands.md
+https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/cli-commands.md
 
 ### Global Flags
 
@@ -79,7 +79,7 @@ eva gateway run|install|start|stop|restart|status|setup
 ```
 
 20+ platforms: Telegram, Discord, Slack, WhatsApp (Baileys + Business Cloud API), iMessage (Photon — `eva photon setup`), Signal, Email, SMS, Matrix, Mattermost, Teams, LINE, SimpleX, ntfy, Google Chat, Home Assistant, DingTalk, Feishu, WeCom, Weixin, API Server, Webhooks. Open WebUI connects via the API Server adapter. Most adapters ship under `plugins/platforms/`.
-Docs: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/messaging/index.md
+Docs: https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/messaging/index.md
 
 ### Sessions
 
@@ -205,10 +205,10 @@ Plugin- and provider-supplied subcommands (e.g. `eva photon setup`) only appear 
 
 | Looking for... | Location |
 |---|---|
-| Config options | `eva config edit` · [Configuration docs](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/configuration.mdx) |
-| Tools / toolsets | `eva tools list` · [Tools reference](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/reference/tools-reference.md) |
-| Skills catalog | `eva skills browse` · [Skills catalog](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/reference/skills-catalog.md) |
-| Provider setup | `eva model` · [Providers guide](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/integrations/providers.md) |
-| Env variables | `eva config env-path` · [Env vars reference](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/reference/environment-variables.md) |
+| Config options | `eva config edit` · [Configuration docs](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/configuration.mdx) |
+| Tools / toolsets | `eva tools list` · [Tools reference](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/tools-reference.md) |
+| Skills catalog | `eva skills browse` · [Skills catalog](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/skills-catalog.md) |
+| Provider setup | `eva model` · [Providers guide](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/integrations/providers.md) |
+| Env variables | `eva config env-path` · [Env vars reference](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/environment-variables.md) |
 | Gateway logs | `~/.hermes/logs/gateway.log` (or `eva logs`) |
 | Sessions | `eva sessions browse` (reads state.db) |

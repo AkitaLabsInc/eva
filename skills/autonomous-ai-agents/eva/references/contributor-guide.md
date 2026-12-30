@@ -1,6 +1,6 @@
 # Contributor Quick Reference
 
-For occasional contributors and PR authors. Full developer docs: https://github.com/sh4un-dot-com/eva/tree/main/apps/docs/content/en/developer-guide
+For occasional contributors and PR authors. Full developer docs: https://github.com/AkitaLabsInc/eva/tree/main/apps/docs/content/en/developer-guide
 
 ### Project Layout
 

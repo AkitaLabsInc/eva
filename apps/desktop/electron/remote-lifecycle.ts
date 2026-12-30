@@ -270,7 +270,7 @@ async function locateHermes(ssh, remoteHermesPath) {
 
   const err: any = new Error(
     'Eva is not installed on the remote host (could not find a `hermes` executable). ' +
-      'Install it on the remote with:  curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/eva/main/scripts/install.sh | sh  ' +
+      'Install it on the remote with:  curl -fsSL https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/install.sh | sh  ' +
       '— or set the Eva path explicitly in the SSH connection settings.'
   )
 

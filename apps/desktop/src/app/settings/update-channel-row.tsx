@@ -37,7 +37,7 @@ import { ListRow, Pill } from './primitives'
 
 export const CANARY_DOWNLOADS_URL = EVA_RELEASES_URL
 export const CANARY_DOCS_URL =
-  'https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
+  'https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
 export const STABLE_DOWNLOADS_URL = EVA_RELEASES_URL
 
 interface SourceUpdateChannelRowProps {

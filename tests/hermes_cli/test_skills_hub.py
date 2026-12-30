@@ -440,6 +440,7 @@ def test_inspect_reuses_one_ssrf_safe_client_for_metadata_and_bundle(monkeypatch
     monkeypatch.setattr(hub, "create_ssrf_safe_client", create_client, raising=False)
     monkeypatch.setattr(hub, "is_safe_url", lambda _url: True)
     monkeypatch.setattr(hub, "check_website_access", lambda _url: None)
+    monkeypatch.setattr(search, "HERMES_INDEX_URLS", ("https://example.com/index.json",))
     monkeypatch.setattr(search, "_hermes_index_cache_file", lambda: tmp_path / "hermes-index.json")
     monkeypatch.setattr(search.httpx, "get", lambda *_a, **_k: pytest.fail("index fetch bypassed the pool"))
 
@@ -971,6 +972,8 @@ def _stub_search(monkeypatch, results):
 
 @pytest.mark.parametrize("identifier", [
     "computer-use", "NousResearch/hermes-agent/skills/productivity/pdf",
+    "AkitaLabsInc/eva/skills/productivity/pdf", "akitalabsinc/eva/skills/productivity/pdf",
+    "sh4un-dot-com/eva/skills/productivity/pdf",
     "blender-bpy-enhanced"])
 def test_install_by_name_resolves_to_the_skill_it_names(monkeypatch, tmp_path, identifier):
     """`eva skills install <bundled skill>` failed every time: the name resolved to a stranger's

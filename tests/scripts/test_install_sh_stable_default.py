@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 OTHER_ORIGIN = "https://github.com/other/eva.git"
-EVA_ORIGIN = "https://github.com/sh4un-dot-com/eva.git"
+EVA_ORIGIN = "https://github.com/AkitaLabsInc/eva.git"
 
 pytestmark = pytest.mark.platforms("posix")
 

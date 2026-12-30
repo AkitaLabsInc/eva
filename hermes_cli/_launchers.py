@@ -550,7 +550,12 @@ def _cmd_launcher_body(python_exe: Path, script: str) -> str:
     )
 
 
-# This is the one fragment that differs in the v0.23.6 launcher recognized by Desktop.
+# Desktop also recognizes the original v0.23.6 versions of these two fragments.
+_RUNTIME_COMMAND_HOME = (
+    "    from hermes_constants import get_process_hermes_home\n"
+    "    os.environ['HERMES_HOME'] = str(get_process_hermes_home())\n"
+)
+
 _MODULE_EVICTION = """\
     # Same atomic-snapshot eviction as plugins_loader._evict_modules: a comprehension
     # walks the live dict and can race a concurrent import (#132259).
@@ -709,8 +714,7 @@ def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> s
         "        _early_recovery = None  # a tree without the repair: the imports below report real damage\n"
         f"    if _early_recovery is not None and _early_recovery.restore_interrupted_pull(Path({root!r})):\n"
         "        _early_recovery.relaunch_after_restore()\n"
-        "    from hermes_constants import get_process_hermes_home\n"
-        "    os.environ['HERMES_HOME'] = str(get_process_hermes_home())\n"
+        + _RUNTIME_COMMAND_HOME +
         "    from hermes_cli._launchers import print_runtime_command\n"
         f"    print_runtime_command(Path({root!r}), sys.argv[2:])\n"
         "    sys.exit(0)\n"

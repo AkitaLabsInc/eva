@@ -48,7 +48,7 @@ the `cronjob` tool, the `eva cron` CLI (`list`, `add`, `edit`,
   header/footer instead of being mirrored into the target gateway
   session (keeps role alternation intact).
 
-User docs: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/features/cron.md
+User docs: https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/cron.md
 
 ### Curator (skill lifecycle)
 
@@ -75,7 +75,7 @@ so nothing is lost.
 
 Config: `curator.*` (`enabled`, `interval_hours`, `min_idle_hours`,
 `stale_after_days`, `archive_after_days`, `backup.*`).
-User docs: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/features/curator.md
+User docs: https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/curator.md
 
 ### Kanban (multi-agent work queue)
 
@@ -106,4 +106,4 @@ sessions still have zero `kanban_*` schema footprint unless configured.
 
 Project-linked tasks (worktree + branch by default under a Project's primary folder, when it has one):
 `references/projects-and-folders.md`.
-User docs: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/features/kanban.md
+User docs: https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/kanban.md

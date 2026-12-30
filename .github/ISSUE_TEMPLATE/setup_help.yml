@@ -12,7 +12,7 @@ body:
         - Review the local diagnostic report before posting
         - If you're in a chat session, you can use `/debug` instead — it does the same thing
         - Try `eva update` to get the latest version
-        - Check the [getting started guide](https://github.com/sh4un-dot-com/eva#getting-started)
+        - Check the [getting started guide](https://github.com/AkitaLabsInc/eva#getting-started)
 
   - type: textarea
     id: description

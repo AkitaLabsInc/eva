@@ -86,7 +86,7 @@ $script:BoundParams = $PSBoundParameters
 # Under iex, script scope is the caller's session and outlives a run; start
 # each run without the previous run's answer (see Set-LauncherUserPath).
 $script:BinDirOnCallerPath = $null
-$RepoUrl = if ($env:HERMES_REPO_URL) { $env:HERMES_REPO_URL } else { "https://github.com/sh4un-dot-com/eva.git" }
+$RepoUrl = if ($env:HERMES_REPO_URL) { $env:HERMES_REPO_URL } else { "https://github.com/AkitaLabsInc/eva.git" }
 
 # --- BEGIN GENERATED: bootstrap pins (scripts/gen-bootstrap-pins.py) ---
 # Derived from pm/lock.json. DO NOT EDIT BY HAND:
@@ -1105,9 +1105,9 @@ function Stage-Repository {
         }
     }
     if (-not (Ensure-Git)) { Fail "no pinned Git artifact for this Windows architecture" unsupported_platform }
-    $evaSource = '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)sh4un-dot-com/eva(\.git)?/?$'
+    $evaSource = '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)AkitaLabsInc/eva(\.git)?/?$'
     if ($RepoUrl -notmatch $evaSource -or "$(Invoke-Native { git ls-remote --get-url $RepoUrl })".Trim() -notmatch $evaSource) {
-        Fail "Eva installs require github.com/sh4un-dot-com/eva" git_fetch_failed
+        Fail "Eva installs require github.com/AkitaLabsInc/eva" git_fetch_failed
     }
     # An interrupted clone from an older installer can leave a .git with no
     # initial commit, where stash/checkout abort ("You do not have the initial
@@ -1149,7 +1149,7 @@ function Stage-Repository {
             if ($LASTEXITCODE) { Fail "cannot update origin URL" git_fetch_failed }
         }
         $origin = "$(Invoke-Native { git -C $InstallDir remote get-url origin 2>$null })".Trim()
-        if ($origin -notmatch $evaSource) { Fail "Eva updates require origin to point to github.com/sh4un-dot-com/eva" git_fetch_failed }
+        if ($origin -notmatch $evaSource) { Fail "Eva updates require origin to point to github.com/AkitaLabsInc/eva" git_fetch_failed }
         if (-not $chosen) { $release = Get-StableTarget $origin }
         if ($chosen -ceq 'main') { $chosen = '' }
         if ($release -ceq '-') {

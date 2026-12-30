@@ -145,7 +145,7 @@ def cmd_fallback_list(args) -> None:
     if dropped := describe_dropped_fallback_entries(config):
         print_dropped_entries(dropped, len(chain))
     print("  Tried in order when the primary fails (rate-limit, 5xx, connection errors).")
-    print("  Docs: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/features/fallback-providers.md\n")
+    print("  Docs: https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/fallback-providers.md\n")
 
 
 def cmd_fallback_add(args) -> None:

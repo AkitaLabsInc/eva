@@ -18,7 +18,7 @@ from zipfile import BadZipFile, ZipFile
 from hermes_cli.bundle_migration._paths import _norm_path_key, _profile_homes
 from hermes_cli.bundle_migration.models import DowngradeRisk, SourceGitState
 
-_OFFICIAL_ORIGIN_SLUGS = frozenset({"sh4un-dot-com/eva"})
+_OFFICIAL_ORIGIN_SLUGS = frozenset({"akitalabsinc/eva"})
 _SEMVER_RE = re.compile(
     r"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$"
@@ -87,7 +87,7 @@ def _parse_porcelain_status(status_out: str) -> tuple[bool, bool]:
 
 
 def is_official_origin_url(url: str | None) -> bool:
-    """True only when *url* points at ``sh4un-dot-com/eva`` on github.com."""
+    """True only when *url* points at ``AkitaLabsInc/eva`` on github.com."""
     if not url or not isinstance(url, str):
         return False
     raw = url.strip()
@@ -341,6 +341,10 @@ def _default_path_redirects_outside_home(default_candidate: Path, hermes_home: P
 
 
 # Comparison only: v0.23.6 predates the snapshot fix in 283116f8d1e. Never publish this loop.
+_V0236_RUNTIME_COMMAND_HOME = (
+    "    from hermes_constants import get_default_hermes_root\n"
+    "    os.environ['HERMES_HOME'] = os.environ.get('HERMES_HOME') or str(get_default_hermes_root())\n"
+)
 _V0236_MODULE_EVICTION = """\
     for name in [n for n in sys.modules if n.split('.')[0] in ('hermes_cli', 'hermes_bootstrap', 'hermes_constants', 'pm')]:
         del sys.modules[name]
@@ -354,7 +358,8 @@ def _generated_launcher(path: Path, root: Path, python: Path) -> bool:
         return False
     # Vary only the trusted bundled template. Never normalize or run the checkout's script.
     current = _launchers._launcher_script(path.stem, root, None)
-    scripts = (current, current.replace(_launchers._MODULE_EVICTION, _V0236_MODULE_EVICTION))
+    legacy = current.replace(_launchers._MODULE_EVICTION, _V0236_MODULE_EVICTION)
+    scripts = (current, legacy.replace(_launchers._RUNTIME_COMMAND_HOME, _V0236_RUNTIME_COMMAND_HOME))
     if path.suffix == ".exe":
         with ZipFile(path) as archive:
             return (

@@ -77,7 +77,7 @@ Install Git, Bash and curl first. On FreeBSD or NetBSD, install the
 checkout path. The repository still uses the name `hermes-agent`.
 
 ```sh
-git clone --branch main https://github.com/sh4un-dot-com/eva.git "$HOME/eva-agent"
+git clone --branch main https://github.com/AkitaLabsInc/eva.git "$HOME/eva-agent"
 cd "$HOME/eva-agent"
 ```
 

@@ -1,7 +1,7 @@
 # Configuration, Toolsets & Voice
 
 Edit with `eva config edit` or `eva config set section.key value`.
-Full reference: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/configuration.mdx
+Full reference: https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/configuration.mdx
 
 ### Config Sections (most-used keys)
 

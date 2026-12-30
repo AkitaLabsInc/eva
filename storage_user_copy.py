@@ -16,7 +16,7 @@ from sqlite_support import _WAL_INCOMPAT_MARKERS
 from storage_errors import classify_persistence_error, is_disk_full_error
 from storage_space import no_space_at
 
-STORAGE_RECOVERY_DOCS_URL = "https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/session-storage-recovery.md"
+STORAGE_RECOVERY_DOCS_URL = "https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/session-storage-recovery.md"
 
 
 @dataclass(frozen=True)

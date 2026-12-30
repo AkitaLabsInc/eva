@@ -144,6 +144,6 @@ eva kanban create "Wire the webhook" --project payments
 - `references/background-systems.md` — kanban overview.
 - `references/project-context-files.md` — a different feature: `AGENTS.md` / `.hermes.md` /
   `CLAUDE.md` instruction files that load into a session.
-- https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/features/kanban.md#managing-boards-from-the-dashboard
+- https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/kanban.md#managing-boards-from-the-dashboard
   (board ↔ project binding) and
-  https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/reference/cli-commands.md#hermes-project
+  https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/cli-commands.md#hermes-project

@@ -45,7 +45,7 @@ Eva is a self-hosted agent for Linux, FreeBSD and NetBSD. Use the terminal, dash
 
 **This skill is a hub.** The body covers identity, quick start, spawning/orchestration, and hard invariants. Everything else lives in reference files — **load the matching reference (below) before answering**; do not answer detail questions from the body alone.
 
-**Docs:** https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/index.mdx
+**Docs:** https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/index.mdx
 
 **Answer setup questions in the user's terms.** The commands and paths below are for you. Lead with what you can do and the next step the user needs to take. Give technical details when asked or necessary. If the request is ambiguous, ask one short question and stop. Do not make the user choose between internal concepts. For example, if someone asks to bring their bots over, the entire first reply can be: “Let’s start with one. Paste its instructions here without secrets, or tell me what it does, and I’ll help recreate it.” Don't list bot types, explain storage, promise to transfer history or assume an importer.
 
@@ -57,7 +57,7 @@ Good verification targets, cheapest first:
 
 - Start with the guides in `apps/docs/content/en/`. The documentation site also serves `/docs/llms.txt` and `/docs/llms-full.txt`.
 - CLI commands: `eva --help`, `eva <command> --help`, and `hermes_cli/main.py`
-- Source tree: https://github.com/sh4un-dot-com/eva
+- Source tree: https://github.com/AkitaLabsInc/eva
 
 Never answer "Eva can't do that" from memory. Eva ships far more than this skill body describes, and the index exists so a negative answer is always checkable.
 
@@ -65,7 +65,7 @@ Never answer "Eva can't do that" from memory. Eva ships far more than this skill
 
 ```bash
 # Install (shell installer — bootstraps PM, Python, dependencies, and the launcher)
-curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/eva/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/install.sh | bash
 
 # Interactive chat (default surface; set display.interface: tui to launch the Ink TUI instead)
 eva
@@ -110,7 +110,7 @@ Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile i
 
 | User wants... | Load |
 |---|---|
-| **Anything not listed below — "can Eva do X?", "how do I set up X?"** | **https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/index.mdx** |
+| **Anything not listed below — "can Eva do X?", "how do I set up X?"** | **https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/index.mdx** |
 | Bot Mode: agents that chat, run routines, share group chats, or message each other (Agents sidebar in Desktop & Webapp; classic Bots tab) | docs: `/user-guide/bot-mode` |
 | CLI commands, subcommands, flags, "how do I run X" | `references/cli-reference.md` |
 | In-session slash commands | `references/slash-commands.md` |

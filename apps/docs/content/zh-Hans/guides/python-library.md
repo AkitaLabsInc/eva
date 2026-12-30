@@ -15,7 +15,7 @@ Eva 不仅仅是一个 CLI 工具。你可以直接导入 `AIAgent`，在自己�
 克隆 Eva 并创建受支持的可编辑开发环境：
 
 ```bash
-git clone https://github.com/sh4un-dot-com/eva.git
+git clone https://github.com/AkitaLabsInc/eva.git
 cd eva
 source ./activate
 ```

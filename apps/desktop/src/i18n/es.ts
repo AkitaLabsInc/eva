@@ -2042,7 +2042,7 @@ export const esOverrides = {
       sshErrHostKey:
         'La clave del host CAMBIÓ desde la última conexión. Confirma que sea un cambio esperado, ejecuta ssh-keygen -R <host> y vuelve a conectar.',
       sshErrNotInstalled:
-        'Eva no está instalado en el host remoto. Instálalo allí (curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/eva/main/scripts/install.sh | sh) o indica la ruta de Eva.',
+        'Eva no está instalado en el host remoto. Instálalo allí (curl -fsSL https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/install.sh | sh) o indica la ruta de Eva.',
       sshErrPlatform:
         'Plataforma remota no compatible. El modo SSH de Eva Desktop admite hosts remotos Linux, macOS y Windows.',
       sshRetryPaused: (seconds: number) => `Reintento en pausa durante ${seconds} s.`,

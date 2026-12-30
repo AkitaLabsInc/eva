@@ -908,7 +908,7 @@ export default function PluginsPage() {
               {t.pluginsPage.catalogEmpty ?? "No catalog entries match."}{" "}
               <a
                 className="underline"
-                href="https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/features/plugin-catalog.md"
+                href="https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/plugin-catalog.md"
                 target="_blank"
                 rel="noreferrer"
               >

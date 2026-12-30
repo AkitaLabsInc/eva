@@ -47,12 +47,15 @@ def test_desktop_switch_preserves_retained_install_channel(tmp_path: Path, monke
 
 
 def test_official_origin_url_matching() -> None:
-    assert is_official_origin_url("https://github.com/NousResearch/hermes-agent")
-    assert is_official_origin_url("https://github.com/NousResearch/hermes-agent.git")
-    assert is_official_origin_url("git@github.com:NousResearch/hermes-agent.git")
-    assert is_official_origin_url("ssh://git@github.com/nousresearch/hermes-agent.git")
-    assert not is_official_origin_url("https://github.com/someone-else/hermes-agent.git")
-    assert not is_official_origin_url("git@gitlab.com:NousResearch/hermes-agent.git")
+    assert is_official_origin_url("https://github.com/AkitaLabsInc/eva")
+    assert is_official_origin_url("https://github.com/AkitaLabsInc/eva.git")
+    assert is_official_origin_url("git@github.com:AkitaLabsInc/eva.git")
+    assert is_official_origin_url("ssh://git@github.com/akitalabsinc/eva.git")
+    assert not is_official_origin_url("https://github.com/NousResearch/hermes-agent.git")
+    assert not is_official_origin_url("https://github.com/sh4un-dot-com/eva.git")
+    assert not is_official_origin_url("https://github.com/AkitaLabsInc/hermes-agent.git")
+    assert not is_official_origin_url("https://github.com/someone-else/eva.git")
+    assert not is_official_origin_url("git@gitlab.com:AkitaLabsInc/eva.git")
     assert not is_official_origin_url("")
     assert not is_official_origin_url(None)
 
@@ -201,7 +204,7 @@ def test_unsafe_source_checkouts_refuse_deletion_but_allow_switch_over(
         origin = (
             "https://github.com/alice/hermes-agent.git"
             if dirty_kind == "fork_remote"
-            else "https://github.com/NousResearch/hermes-agent.git"
+            else "https://github.com/AkitaLabsInc/eva.git"
         )
         _init_source_repo(source_root, origin_url=origin)
         if dirty_kind == "dirty_file":

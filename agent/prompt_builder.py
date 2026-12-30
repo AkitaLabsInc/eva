@@ -194,7 +194,7 @@ HERMES_AGENT_HELP_GUIDANCE = (
     # persona (no Eva identity line) still learns from "Eva itself" + "your own features" what it runs on.
     "For help with Eva itself — configuring, setting up, using, extending, or troubleshooting it — "
     "or to understand your own features, tools, or capabilities, use apps/docs/content/en/ in the Eva checkout. "
-    "The documentation at https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/index.mdx is your "
+    "The documentation at https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/index.mdx is your "
     "online reference. The `eva` "
     "skill has the actual commands and proven workflows — load it with skill_view(name='eva') "
     "before configuring, modifying, or troubleshooting Eva so you don't guess or invent workarounds."
@@ -204,7 +204,7 @@ HERMES_AGENT_HELP_GUIDANCE = (
 HERMES_AGENT_HELP_GUIDANCE_NO_SKILLS = (
     "For help with Eva itself — configuring, setting up, using, extending, or troubleshooting it — "
     "or to understand your own features, tools, or capabilities, use apps/docs/content/en/ in the Eva checkout. "
-    "The documentation at https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/index.mdx is the "
+    "The documentation at https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/index.mdx is the "
     "online reference. Point the user there "
     "(or read it yourself if you have a way to fetch web content)."
 )

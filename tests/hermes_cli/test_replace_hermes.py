@@ -248,10 +248,10 @@ def test_parser_flags_and_origin_classification(tmp_path):
     assert _is_local_origin("~/hermes")
     assert not _is_local_origin("https://github.com/a/b")
     assert not _is_local_origin("git@github.com:a/b.git")
-    assert _is_eva_origin("https://github.com/sh4un-dot-com/eva")
-    assert _is_eva_origin("git@github.com:sh4un-dot-com/eva.git")
+    assert _is_eva_origin("https://github.com/AkitaLabsInc/eva")
+    assert _is_eva_origin("git@github.com:AkitaLabsInc/eva.git")
     assert _is_nous_origin("https://github.com/NousResearch/hermes-agent.git")
-    assert not _is_nous_origin("https://github.com/sh4un-dot-com/eva")
+    assert not _is_nous_origin("https://github.com/AkitaLabsInc/eva")
 
 
 def test_remote_and_ref_validation_rejects_option_injection():
@@ -266,8 +266,8 @@ def test_remote_and_ref_validation_rejects_option_injection():
         _validate_remote("https://example.invalid/repo.git", None, "abc def")
     with pytest.raises(ReplaceError):
         _validate_remote("https://example.invalid/repo.git", "main", "abc123")
-    assert _validate_remote(" https://github.com/sh4un-dot-com/eva.git ", "main", "abc123") == {
-        "repo_url": "https://github.com/sh4un-dot-com/eva.git", "branch": "main", "commit": "abc123",
+    assert _validate_remote(" https://github.com/AkitaLabsInc/eva.git ", "main", "abc123") == {
+        "repo_url": "https://github.com/AkitaLabsInc/eva.git", "branch": "main", "commit": "abc123",
     }
 
 

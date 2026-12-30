@@ -235,7 +235,7 @@ def rewrite_relative_links(body: str, meta: dict[str, Any]) -> str:
     pointing to the file in the repo.
     """
     source_dir = "skills" if meta["source_kind"] == "bundled" else "optional-skills"
-    base = f"https://github.com/sh4un-dot-com/eva/blob/main/{source_dir}/{meta['rel_path']}"
+    base = f"https://github.com/AkitaLabsInc/eva/blob/main/{source_dir}/{meta['rel_path']}"
 
     # Consume inline examples before looking for links. A real link can itself
     # have a code span as its label, so splitting text on backticks loses links.

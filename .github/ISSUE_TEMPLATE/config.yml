@@ -1,11 +1,11 @@
 blank_issues_enabled: true
 contact_links:
   - name: 🔒 Report a security vulnerability
-    url: https://github.com/sh4un-dot-com/eva/security/advisories/new
+    url: https://github.com/AkitaLabsInc/eva/security/advisories/new
     about: Report vulnerabilities privately — never in a public issue. Read SECURITY.md for scope first.
   - name: 📖 Documentation
-    url: https://github.com/sh4un-dot-com/eva/blob/main/README.md
+    url: https://github.com/AkitaLabsInc/eva/blob/main/README.md
     about: Check the README and docs before opening an issue.
   - name: 🤝 Contributing Guide
-    url: https://github.com/sh4un-dot-com/eva/blob/main/CONTRIBUTING.md
+    url: https://github.com/AkitaLabsInc/eva/blob/main/CONTRIBUTING.md
     about: Read this before submitting a PR.

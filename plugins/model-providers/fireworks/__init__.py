@@ -34,7 +34,7 @@ fireworks = FireworksProfile(
     # Attribution headers (canonical Hermes set); via default_headers so they
     # survive switch_model and credential rotation.
     default_headers=LazyHeaders({
-        "HTTP-Referer": "https://github.com/sh4un-dot-com/eva",
+        "HTTP-Referer": "https://github.com/AkitaLabsInc/eva",
         "X-Title": "Eva",
         "User-Agent": lambda: hermes_user_agent("HermesAgent"),
     }),

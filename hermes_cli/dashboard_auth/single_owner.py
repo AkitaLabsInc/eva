@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from hermes_cli.dashboard_auth.registry import list_session_entries
 
-DOCS_URL = "https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/features/web-dashboard.md#authentication-gated-mode"
+DOCS_URL = "https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/web-dashboard.md#authentication-gated-mode"
 
 
 def multi_account_providers() -> list[str]:

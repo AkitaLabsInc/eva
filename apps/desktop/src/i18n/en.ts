@@ -1609,7 +1609,7 @@ export const en: Translations = {
       sshErrHostKey:
         'The host key has CHANGED since you last connected. Verify this is expected, then run ssh-keygen -R <host> and reconnect.',
       sshErrNotInstalled:
-        'Eva is not installed on the remote host. Install it there (curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/eva/main/scripts/install.sh | sh) or set the Eva path.',
+        'Eva is not installed on the remote host. Install it there (curl -fsSL https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/install.sh | sh) or set the Eva path.',
       sshErrPlatform:
         'Unsupported remote platform. Eva Desktop SSH mode supports Linux, macOS, and Windows remote hosts.',
       sshRetryPaused: (seconds: number) => `Retry paused for ${seconds} s.`,

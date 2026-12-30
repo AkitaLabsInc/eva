@@ -14,7 +14,7 @@ import urllib.request
 from hermes_cli.update_channel import STABLE_TAG_RE, is_canary_tag
 
 logger = logging.getLogger(__name__)
-OFFICIAL_REPOSITORY = "sh4un-dot-com/eva"
+OFFICIAL_REPOSITORY = "AkitaLabsInc/eva"
 OFFICIAL_REPO_URL = f"https://github.com/{OFFICIAL_REPOSITORY}.git"
 ORIGIN_ERROR = f"Eva updates require origin to point to {OFFICIAL_REPO_URL}. Check git remote get-url origin."
 _GITHUB_ORIGIN = re.compile(
@@ -30,12 +30,12 @@ _TAG_PROBE_ATTEMPTS = 3
 def is_eva_origin(url: str | None) -> bool:
     """Accept the HTTPS and SSH forms of Eva's repository, including a trailing .git."""
     match = _GITHUB_ORIGIN.fullmatch(url or "")
-    return bool(match and match[1].lower() == OFFICIAL_REPOSITORY)
+    return bool(match and match[1].lower() == OFFICIAL_REPOSITORY.lower())
 
 
 def source_repository(git_cmd=None, cwd=None, *, repository: str | None = None) -> str:
     """A checkout must resolve to Eva after Git applies any insteadOf rules."""
-    if repository is not None and repository.lower() != OFFICIAL_REPOSITORY:
+    if repository is not None and repository.lower() != OFFICIAL_REPOSITORY.lower():
         raise ValueError(ORIGIN_ERROR)
     if git_cmd is not None:
         from hermes_cli.source_check import source_git_env

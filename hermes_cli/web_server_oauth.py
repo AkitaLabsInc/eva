@@ -247,7 +247,7 @@ _OAUTH_PROVIDER_CATALOG: tuple[dict[str, Any], ...] = (
     # Device code works in remote shells/containers without a reachable 127.0.0.1 callback.
     {"id": "xai-oauth", "name": "xAI Grok OAuth (SuperGrok / Premium+)", "flow": "device_code",
      "cli_command": "eva auth add xai-oauth",
-     "docs_url": "https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/guides/xai-grok-oauth.md", "status_fn": None},
+     "docs_url": "https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/guides/xai-grok-oauth.md", "status_fn": None},
     # Anthropic / Claude entries sit at the bottom. Deliberately flow == "external": an
     # in-dashboard Connect button would let a scriptable HTTP endpoint mint Claude Pro/Max
     # subscription tokens outside Anthropic's own client, against its OAuth usage policies.

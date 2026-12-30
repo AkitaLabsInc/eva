@@ -1403,7 +1403,7 @@ export const ruOverrides = {
       sshErrHostKey:
         'Ключ хоста ИЗМЕНИЛСЯ с последнего подключения. Убедитесь, что это ожидаемо, затем выполните ssh-keygen -R <host> и переподключитесь.',
       sshErrNotInstalled:
-        'Eva не установлен на удалённой машине. Установите его там (curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/eva/main/scripts/install.sh | sh) или задайте путь к Eva.',
+        'Eva не установлен на удалённой машине. Установите его там (curl -fsSL https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/install.sh | sh) или задайте путь к Eva.',
       sshErrPlatform:
         'Неподдерживаемая удалённая платформа. SSH-режим Eva Desktop поддерживает удалённые хосты Linux, macOS и Windows.',
       sshRetryPaused: (seconds: number) => `Повторная попытка приостановлена на ${seconds} с.`,

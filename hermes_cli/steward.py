@@ -41,7 +41,7 @@ STEWARD_UPDATE_MESSAGES = {
         "\n"
         "Manage updates from within the desktop app.\n"
         "Prefer a self-managed source install? See:\n"
-        "  https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/switching-to-source.md"
+        "  https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/switching-to-source.md"
     ),
     STEWARD_NIX: (
         "✗ Eva runs from the Nix store.\n"

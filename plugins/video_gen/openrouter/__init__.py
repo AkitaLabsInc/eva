@@ -172,7 +172,7 @@ class OpenRouterVideoGenProvider(VideoGenProvider):
 
     def _headers(self, api_key: str) -> dict[str, str]:
         return {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
-                "HTTP-Referer": "https://github.com/sh4un-dot-com/eva", "X-Title": "Eva"}
+                "HTTP-Referer": "https://github.com/AkitaLabsInc/eva", "X-Title": "Eva"}
 
     def _session(self) -> Any:
         import requests

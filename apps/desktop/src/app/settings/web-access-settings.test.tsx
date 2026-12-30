@@ -121,7 +121,9 @@ describe('WebAccessSettings', () => {
 
     expect(await screen.findByText(/Sign-in through self-hosted can let in more than one account/)).toBeTruthy()
     const link = screen.getByRole('link', { name: /One owner per Eva/ })
-    expect(link.getAttribute('href')).toContain('#one-owner-per-hermes')
+    expect(link.getAttribute('href')).toBe(
+      'https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/webapp-auth.md#one-owner-per-eva'
+    )
   })
 
   it('keeps the multi-account warning while a refused Stop leaves the gateway serving', async () => {

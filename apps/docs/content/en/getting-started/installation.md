@@ -10,7 +10,7 @@ description: "Install Eva from source, configure a host and set up the gateway, 
 If you already run Hermes, [back up your profiles before installing Eva](./migrate-from-hermes.md).
 The guide covers both keeping the current data directory and moving to another machine.
 
-Use the [Eva repository](https://github.com/sh4un-dot-com/eva) as the
+Use the [Eva repository](https://github.com/AkitaLabsInc/eva) as the
 source for all components. On BSD, start with the [native package requirements](#freebsd-and-netbsd).
 See [dedicated host setup](#dedicated-host-profile) for unattended operation.
 
@@ -39,7 +39,7 @@ The installer uses this project's repository by default.
 ### Desktop packages on macOS, Windows and Linux [#desktop-packages-on-macos-windows-and-linux]
 
 Use `eva desktop` for the browser workspace. For a native build, see the
-[desktop build instructions](https://github.com/sh4un-dot-com/eva/blob/main/apps/desktop/BUILDING.md).
+[desktop build instructions](https://github.com/AkitaLabsInc/eva/blob/main/apps/desktop/BUILDING.md).
 Use the same checkout for the backend and the frontend.
 
 ### FreeBSD and NetBSD
@@ -306,7 +306,7 @@ app included, already has it. Where PM has no Chromium build (Android/Termux,
 musl Linux), Eva uses a system `chromium` on `PATH` instead.
 Other optional tools use their feature-specific installation paths.
 
-Eva source installs follow `main` in `sh4un-dot-com/eva` by default.
+Eva source installs follow `main` in `AkitaLabsInc/eva` by default.
 For releases only, pass `--channel stable` to the shell installer or `-Channel stable`
 to PowerShell. The installer looks for a release in the repository you chose.
 See [Updating](./updating.md) for channel changes and rollback behavior.

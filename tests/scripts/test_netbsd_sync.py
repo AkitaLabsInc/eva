@@ -243,10 +243,12 @@ def test_sync_uses_renamed_repository_and_rejects_old_or_unrelated_push_targets(
     checkout.git("config", "user.name", "Operator")
     checkout.git("config", "user.email", "test@example.invalid")
     head = _commit(checkout, "base", "shared")
-    checkout.git("remote", "add", "origin", "https://github.com/sh4un-dot-com/eva.git")
-    checkout.git("remote", "set-url", "--push", "origin", "git@github.com:sh4un-dot-com/eva.git")
+    checkout.git("remote", "add", "origin", "https://github.com/AkitaLabsInc/eva.git")
+    checkout.git("remote", "set-url", "--push", "origin", "git@github.com:AkitaLabsInc/eva.git")
     assert checkout.inspect() == head
-    for remote in ("sh4un-dot-com/hermes-agent", "someone/eva"):
+    checkout.git("remote", "set-url", "origin", "https://github.com/akitalabsinc/eva.git")
+    assert checkout.inspect() == head
+    for remote in ("sh4un-dot-com/hermes-agent", "sh4un-dot-com/eva", "AkitaLabsInc/hermes-agent", "someone/eva"):
         checkout.git("remote", "set-url", "--push", "origin", f"https://github.com/{remote}.git")
         with pytest.raises(netbsd_sync.SyncError, match="origin"):
             checkout.inspect()

@@ -451,7 +451,7 @@ test('HADESK-379: shared bleeding borderless cards and one text edge across widt
     )
 
     provider.script('U1-lib', [
-      { text: ['LIBRARY_SEED_OK see https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/index.mdx and `/tmp/notes.md`.'] }
+      { text: ['LIBRARY_SEED_OK see https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/index.mdx and `/tmp/notes.md`.'] }
     ])
 
     const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1440, height: 900 } })

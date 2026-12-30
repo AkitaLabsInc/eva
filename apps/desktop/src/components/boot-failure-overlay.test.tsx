@@ -537,7 +537,7 @@ describe('BootFailureOverlay', () => {
       fireEvent.click(screen.getByRole('button', { name: /reinstall the app/i }))
       await waitFor(() =>
         expect(openExternal).toHaveBeenCalledWith(
-          'https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/desktop.md'
+          'https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/desktop.md'
         )
       )
     } finally {

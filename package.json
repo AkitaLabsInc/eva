@@ -22,13 +22,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sh4un-dot-com/eva.git"
+    "url": "git+https://github.com/AkitaLabsInc/eva.git"
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/sh4un-dot-com/eva/issues"
+    "url": "https://github.com/AkitaLabsInc/eva/issues"
   },
-  "homepage": "https://github.com/sh4un-dot-com/eva#readme",
+  "homepage": "https://github.com/AkitaLabsInc/eva#readme",
   "devDependencies": {
     "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-unused-imports": "4.4.1",

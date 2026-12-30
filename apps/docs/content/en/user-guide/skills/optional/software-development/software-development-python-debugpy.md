@@ -161,7 +161,7 @@ For long-lived processes: Eva gateway, tui_gateway, a daemon, a process that's a
 
 For Eva, use a separate development checkout and data home, not a live
 production generation. Follow the
-[PM developer workflow](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/reference/package-management.md#developer-workflow)
+[PM developer workflow](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/package-management.md#developer-workflow)
 and activate that checkout — PowerShell: `. .\activate.ps1`. The declared `dev`
 extra includes debugpy, which PM activation does not sync (`all` excludes it).
 Through `terminal`, build a fresh, caller-owned debug/test environment with the

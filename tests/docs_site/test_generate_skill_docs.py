@@ -128,6 +128,6 @@ def test_repository_links_preserve_code_examples(gen_module):
     )
     body = examples + "[`Guide`](./references/guide.md#setup)"
     assert gen_module.rewrite_relative_links(body, meta) == (
-        examples + "[`Guide`](https://github.com/sh4un-dot-com/eva/blob/main/"
+        examples + "[`Guide`](https://github.com/AkitaLabsInc/eva/blob/main/"
         "optional-skills/productivity/example/references/guide.md#setup)"
     )

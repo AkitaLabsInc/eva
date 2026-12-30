@@ -7,7 +7,7 @@ import pytest
 
 from hermes_cli import source_check, source_releases, update_channel, update_cmd, update_cmd_check
 
-REPO = "sh4un-dot-com/eva"
+REPO = "AkitaLabsInc/eva"
 URL = f"https://github.com/{REPO}.git"
 OLD = "https://github.com/NousResearch/hermes-agent.git"
 
@@ -27,7 +27,7 @@ def checkout(tmp_path):
 
 
 @pytest.mark.real_release_channels
-@pytest.mark.parametrize("origin", [URL, f"git@github.com:{REPO}", f"ssh://git@github.com/{REPO}.git/"])
+@pytest.mark.parametrize("origin", [URL, URL.lower(), f"git@github.com:{REPO}", f"ssh://git@github.com/{REPO}.git/"])
 def test_branch_and_stable_share_the_eva_repository(checkout, origin, monkeypatch):
     root, git = checkout
     git("remote", "set-url", "origin", origin)
@@ -58,7 +58,10 @@ def test_check_ignores_upstream_even_if_present(checkout, monkeypatch):
     assert fetches == [["fetch", "origin", "+refs/heads/main:refs/remotes/origin/main"]]
 
 
-@pytest.mark.parametrize("foreign", [OLD, "https://github.com/sh4un-dot-com/hermes-agent.git", URL + ".other", "https://github.com/another/fork.git"])
+@pytest.mark.parametrize("foreign", [
+    OLD, "https://github.com/sh4un-dot-com/hermes-agent.git", "https://github.com/sh4un-dot-com/eva.git",
+    "https://github.com/AkitaLabsInc/hermes-agent.git", URL + ".other", "https://github.com/another/fork.git",
+])
 def test_foreign_origin_stops_before_check_or_apply(checkout, monkeypatch, tmp_path, foreign):
     root, git = checkout
     git("remote", "set-url", "origin", foreign)

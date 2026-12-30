@@ -592,7 +592,7 @@ def register(ctx):
     ctx.register_platform(
         name="irc",
         dashboard_description="Relay messages between an IRC channel (or DMs) and Eva.",
-        docs_url="https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/messaging/irc.md",
+        docs_url="https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/messaging/irc.md",
         label="IRC",
         adapter_factory=IRCAdapter,
         check_fn=check_requirements,

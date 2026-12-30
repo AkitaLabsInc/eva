@@ -34,7 +34,7 @@ function linuxFeed(channel, arch) {
   }
 }
 
-const repository = 'sh4un-dot-com/eva'
+const repository = 'AkitaLabsInc/eva'
 
 /** @param {string} value */
 function requireEvaFeed(value) {

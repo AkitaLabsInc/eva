@@ -219,7 +219,7 @@ meaningful:
 
 The step-by-step submission guide, with the same rules and what reviewers check,
 lives at
-[Submitting to the plugin catalog](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/developer-guide/plugins/catalog-submission.md).
+[Submitting to the plugin catalog](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/developer-guide/plugins/catalog-submission.md).
 
 ## Entry schema
 

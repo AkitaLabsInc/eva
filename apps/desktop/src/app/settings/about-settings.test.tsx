@@ -248,7 +248,7 @@ describe('AboutSettings', (): void => {
     expect(screen.queryByRole('button', { name: about.stable })).toBeNull()
     expect(screen.queryByRole('button', { name: about.main })).toBeNull()
     expect(screen.getByRole('link', { name: about.downloadCanary }).getAttribute('href')).toBe(
-      'https://github.com/sh4un-dot-com/eva/releases'
+      'https://github.com/AkitaLabsInc/eva/releases'
     )
   })
 
@@ -271,9 +271,9 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(en.updates.channels.stable)).toBeTruthy()
       expect(screen.getByText(about.packagedStableDescription)).toBeTruthy()
       const canaryLink = screen.getByRole('link', { name: about.downloadCanary })
-      expect(canaryLink.getAttribute('href')).toBe('https://github.com/sh4un-dot-com/eva/releases')
+      expect(canaryLink.getAttribute('href')).toBe('https://github.com/AkitaLabsInc/eva/releases')
       fireEvent.click(canaryLink)
-      expect(openExternal).toHaveBeenCalledWith('https://github.com/sh4un-dot-com/eva/releases')
+      expect(openExternal).toHaveBeenCalledWith('https://github.com/AkitaLabsInc/eva/releases')
 
       $desktopVersion.set({
         ...$desktopVersion.get()!,
@@ -289,11 +289,11 @@ describe('AboutSettings', (): void => {
       expect(screen.queryByRole('link', { name: about.downloadCanary })).toBeNull()
       const storeCanaryLink = screen.getByRole('link', { name: about.aboutCanary })
       expect(storeCanaryLink.getAttribute('href')).toBe(
-        'https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
+        'https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
       )
       fireEvent.click(storeCanaryLink)
       expect(openExternal).toHaveBeenCalledWith(
-        'https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
+        'https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds'
       )
 
       $desktopVersion.set({
@@ -308,9 +308,9 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText(en.updates.channels.canary)).toBeTruthy()
       expect(screen.getByText(about.packagedCanaryDescription)).toBeTruthy()
       const stableLink = screen.getByRole('link', { name: about.downloadStable })
-      expect(stableLink.getAttribute('href')).toBe('https://github.com/sh4un-dot-com/eva/releases')
+      expect(stableLink.getAttribute('href')).toBe('https://github.com/AkitaLabsInc/eva/releases')
       fireEvent.click(stableLink)
-      expect(openExternal).toHaveBeenCalledWith('https://github.com/sh4un-dot-com/eva/releases')
+      expect(openExternal).toHaveBeenCalledWith('https://github.com/AkitaLabsInc/eva/releases')
 
       $desktopVersion.set({
         ...$desktopVersion.get()!,
@@ -324,9 +324,9 @@ describe('AboutSettings', (): void => {
       expect(screen.getByText('beta')).toBeTruthy()
       expect(screen.getByText(about.packagedChannelDescription('beta'))).toBeTruthy()
       const customStableLink = screen.getByRole('link', { name: about.downloadStable })
-      expect(customStableLink.getAttribute('href')).toBe('https://github.com/sh4un-dot-com/eva/releases')
+      expect(customStableLink.getAttribute('href')).toBe('https://github.com/AkitaLabsInc/eva/releases')
       fireEvent.click(customStableLink)
-      expect(openExternal).toHaveBeenLastCalledWith('https://github.com/sh4un-dot-com/eva/releases')
+      expect(openExternal).toHaveBeenLastCalledWith('https://github.com/AkitaLabsInc/eva/releases')
       expect(setUpdateChannel).not.toHaveBeenCalled()
     } finally {
       vi.unstubAllGlobals()

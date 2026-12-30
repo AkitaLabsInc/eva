@@ -377,7 +377,7 @@ echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
 | `retain_assistant_prefix` | `Assistant` | 自动保留的对话记录中助手轮次前的标签 |
 | `recall_tags` | — | 召回时用于过滤的标签 |
 
-请通过 [Eva 插件目录中的 Hindsight 条目](https://github.com/sh4un-dot-com/eva/blob/main/plugin-catalog/hindsight.yaml)查看插件的源代码仓库和固定版本。
+请通过 [Eva 插件目录中的 Hindsight 条目](https://github.com/AkitaLabsInc/eva/blob/main/plugin-catalog/hindsight.yaml)查看插件的源代码仓库和固定版本。
 
 ---
 

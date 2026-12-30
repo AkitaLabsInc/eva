@@ -16,14 +16,14 @@ import pytest
 
 pytestmark = pytest.mark.real_release_channels
 
-_OFFICIAL_URL = "https://github.com/sh4un-dot-com/eva.git"
+_OFFICIAL_URL = "https://github.com/AkitaLabsInc/eva.git"
 _STABLE_CHANNEL = "/releases/channels/stable.json"
 _MAIN_CHANNEL = "/releases/channels/main.json"
 
 
 def _source_main_record() -> dict:
     return {
-        "schema": 1, "name": "main", "repository": "sh4un-dot-com/eva",
+        "schema": 1, "name": "main", "repository": "AkitaLabsInc/eva",
         "policy": "source-branch", "state": "active", "revision": 1, "nextSequence": 1,
         "identity": None, "head": None, "delivery": {"kind": "source-branch", "branch": "main"},
     }
@@ -31,7 +31,7 @@ def _source_main_record() -> dict:
 
 def _stable_release_record(commit: str, version: str = "0.23.6") -> dict:
     return {
-        "schema": 1, "name": "stable", "repository": "sh4un-dot-com/eva",
+        "schema": 1, "name": "stable", "repository": "AkitaLabsInc/eva",
         "policy": "release", "state": "active", "revision": 1, "nextSequence": 1,
         "identity": {"version": version, "tag": f"v{version}", "commit": commit, "buildId": "a" * 32},
         "head": {"version": version, "tag": f"v{version}", "commit": commit, "buildId": "a" * 32},
@@ -109,14 +109,14 @@ def official_checkout(tmp_path, isolated_profile_env, monkeypatch):
     responses = {
         _STABLE_CHANNEL: (200, _stable_release_record(release_sha, "0.23.6")),
         _MAIN_CHANNEL: (200, _source_main_record()),
-        "/repos/sh4un-dot-com/eva/releases/latest": (
+        "/repos/AkitaLabsInc/eva/releases/latest": (
             200, {"tag_name": "v0.23.6", "draft": False, "prerelease": False},
         ),
-        "/repos/sh4un-dot-com/eva/commits/v0.23.6": (
+        "/repos/AkitaLabsInc/eva/commits/v0.23.6": (
             200, {"sha": release_sha},
         ),
-        "/repos/sh4un-dot-com/eva/commits/main": (200, upstream_sha),
-        f"/repos/sh4un-dot-com/eva/compare/{installed_sha}...{upstream_sha}": (
+        "/repos/AkitaLabsInc/eva/commits/main": (200, upstream_sha),
+        f"/repos/AkitaLabsInc/eva/compare/{installed_sha}...{upstream_sha}": (
             200,
             {
                 "ahead_by": 1,

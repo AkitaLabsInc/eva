@@ -47,9 +47,9 @@ CHANNEL_MAIN = "main"
 CHANNEL_STABLE = "stable"
 CHANNEL_CANARY = "canary"
 
-_DESKTOP_CANARY_DOWNLOADS_URL = "https://github.com/sh4un-dot-com/eva/releases"
-_DESKTOP_STORE_CANARY_DOCS_URL = "https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds"
-_DESKTOP_STABLE_DOWNLOADS_URL = "https://github.com/sh4un-dot-com/eva/releases"
+_DESKTOP_CANARY_DOWNLOADS_URL = "https://github.com/AkitaLabsInc/eva/releases"
+_DESKTOP_STORE_CANARY_DOCS_URL = "https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/getting-started/updating.md#canary-nightly-builds"
+_DESKTOP_STABLE_DOWNLOADS_URL = "https://github.com/AkitaLabsInc/eva/releases"
 # Tuple (not set) so malformed non-hashable JSON stamp fields return False instead of TypeError.
 _DESKTOP_PACKAGE_MECHANISMS = ("electron-updater", "app-installer", "microsoft-store")
 _STEWARD_DESKTOP = "desktop-app"

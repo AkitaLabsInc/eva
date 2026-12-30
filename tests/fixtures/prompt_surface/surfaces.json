@@ -194,7 +194,7 @@
   "desktop.claude": {
     "prompt_tokens": {
       "context": 0,
-      "stable": 5393,
+      "stable": 5392,
       "volatile": 1365
     },
     "tool_tokens": 11134,
@@ -227,7 +227,7 @@
   "discord.claude": {
     "prompt_tokens": {
       "context": 0,
-      "stable": 5106,
+      "stable": 5105,
       "volatile": 1365
     },
     "tool_tokens": 10481,

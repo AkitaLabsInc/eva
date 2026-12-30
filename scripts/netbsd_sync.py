@@ -13,9 +13,10 @@ import sys
 import tempfile
 
 
-_ORIGINS = (
-    "https://github.com/sh4un-dot-com/eva.git",
-    "git@github.com:sh4un-dot-com/eva.git",
+_ORIGINS = tuple(
+    f"{transport}{owner}/eva.git"
+    for owner in ("AkitaLabsInc", "akitalabsinc")
+    for transport in ("https://github.com/", "git@github.com:")
 )
 _MAIN = "refs/heads/main"
 _REMOTE = "refs/remotes/origin/main"
@@ -52,7 +53,7 @@ class Checkout:
             raise SyncError(f"{self.name} has an unfinished Git operation. Finish it before syncing.")
         for opts in ((), ("--push",)):
             if self.git("remote", "get-url", *opts, "--all", "origin") not in _ORIGINS:
-                raise SyncError(f"{self.name} origin must point only to sh4un-dot-com/eva.")
+                raise SyncError(f"{self.name} origin must point only to AkitaLabsInc/eva.")
         status = self.git("status", "--porcelain=v1", "--no-renames", "--untracked-files=normal")
         if status and not (allow_staged and all(s[:2] in {"A ", "D ", "M ", "T "} for s in status.splitlines())):
             raise SyncError(f"{self.name} has uncommitted work. Review git status before syncing.")

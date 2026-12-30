@@ -20,7 +20,7 @@ set -u
 # hygiene can't break the locked sync the way it used to before pm owned it.
 export UV_NO_CONFIG=1
 
-REPO_URL="${HERMES_REPO_URL:-https://github.com/sh4un-dot-com/eva.git}"
+REPO_URL="${HERMES_REPO_URL:-https://github.com/AkitaLabsInc/eva.git}"
 BRANCH="main"
 INSTALL_COMMIT=""
 # The update channel to install: stable (the latest published release, the default for the
@@ -514,7 +514,7 @@ check_platform() {
     # install the phone cannot run (no Android wheels in the lock). The
     # signed APT package is the only supported shape there.
     if [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux/files/usr*) true ;; *) false ;; esac; then
-        fail "Termux is installed from its APT repository, not install.sh: pkg install hermes-agent (setup: https://github.com/sh4un-dot-com/eva/tree/main/scripts/termux)" unsupported_platform
+        fail "Termux is installed from its APT repository, not install.sh: pkg install hermes-agent (setup: https://github.com/AkitaLabsInc/eva/tree/main/scripts/termux)" unsupported_platform
     fi
     case "$(uname -s 2>/dev/null)" in
         Linux*) : ;;
@@ -737,7 +737,7 @@ chosen_channel() {
 # Check Git’s effective URL as well as the input, including any insteadOf rewrite.
 is_official_repo() {
     [[ "$1" != *$'\n'* ]] && printf '%s' "$1" | tr '[:upper:]' '[:lower:]' \
-        | grep -Eq '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)sh4un-dot-com/eva(\.git)?/?$'
+        | grep -Eq '^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)akitalabsinc/eva(\.git)?/?$'
 }
 
 # The latest published stable release (vX.Y.Z), the release `eva update` resolves for the
@@ -822,7 +822,7 @@ stage_repository() {
     fi
     drop_git_location_env
     if ! is_official_repo "$REPO_URL" || ! is_official_repo "$(git ls-remote --get-url "$REPO_URL")"; then
-        fail "Eva installs require github.com/sh4un-dot-com/eva" git_fetch_failed
+        fail "Eva installs require github.com/AkitaLabsInc/eva" git_fetch_failed
     fi
     # An interrupted clone from an older installer can leave a .git with no
     # initial commit, where stash/checkout abort ("You do not have the
@@ -854,7 +854,7 @@ stage_repository() {
             git -C "$INSTALL_DIR" remote set-url origin "$REPO_URL" || fail "cannot update origin URL" git_fetch_failed
         fi
         origin="$(git -C "$INSTALL_DIR" remote get-url origin 2>/dev/null)" || origin=""
-        is_official_repo "$origin" || fail "Eva updates require origin to point to github.com/sh4un-dot-com/eva" git_fetch_failed
+        is_official_repo "$origin" || fail "Eva updates require origin to point to github.com/AkitaLabsInc/eva" git_fetch_failed
         if [ -z "$channel" ]; then
             release="$(stable_target "$origin")"
         fi

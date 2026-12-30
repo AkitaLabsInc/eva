@@ -99,6 +99,8 @@ class Web:
 @pytest.fixture
 def web(monkeypatch, public_dns, _isolate_hermes_home):
     web = Web()
+    # Exercise the index through Web.handle even though Eva ships with no central index URL.
+    monkeypatch.setattr("tools.skills_hub_search.HERMES_INDEX_URLS", ("https://example.com/api/skills-index.json",))
     monkeypatch.setenv("GITHUB_TOKEN", "test-token")  # never ask a real `gh` for one
     monkeypatch.setattr("tools.skills_hub.create_ssrf_safe_client", web.client)
     monkeypatch.setattr("utils.url_safety.create_ssrf_safe_client", web.client)

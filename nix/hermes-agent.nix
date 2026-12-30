@@ -449,7 +449,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   meta = with lib; {
     description = "AI agent with advanced tool-calling capabilities";
-    homepage = "https://github.com/sh4un-dot-com/eva";
+    homepage = "https://github.com/AkitaLabsInc/eva";
     mainProgram = "hermes";
     license = licenses.mit;
     platforms = platforms.unix;

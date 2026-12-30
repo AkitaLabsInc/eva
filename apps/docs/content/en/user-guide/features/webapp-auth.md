@@ -17,7 +17,7 @@ one sign-in method on the gateway host and restart the gateway.
 - Use [self-hosted OIDC](#self-hosted-oidc) with your own identity provider.
 - Configure a [deployment session token](#deployment-session-token) for a managed deployment.
 
-## One owner per Eva [#one-owner-per-hermes]
+## One owner per Eva
 
 The gateway serves the profiles attached to it. Use the gateway owner's profile
 to configure access and keep separate owners on separate gateways.
@@ -156,7 +156,7 @@ In your IdP, register an Authorization Code + PKCE (`S256`) client and add `<web
 
 ### Claims verification
 
-Every account your IdP admits acts as the machine owner ([one owner per Eva](#one-owner-per-hermes)). Restrict the application to your own account in the IdP (for example Okta app assignment, Microsoft Entra "Assignment required", or a single-user Google Workspace assignment). Eva warns at startup and in `eva doctor` whenever `self-hosted` is configured because it cannot inspect your IdP's assignment rules.
+Every account your IdP admits acts as the machine owner ([one owner per Eva](#one-owner-per-eva)). Restrict the application to your own account in the IdP (for example Okta app assignment, Microsoft Entra "Assignment required", or a single-user Google Workspace assignment). Eva warns at startup and in `eva doctor` whenever `self-hosted` is configured because it cannot inspect your IdP's assignment rules.
 
 The plugin verifies the OIDC **ID token** (`RS256` / `ES256`) against the discovered `jwks_uri`, pinning `iss` and `aud` to your configured `issuer` and `client_id`. Time claims (`exp`/`nbf`/`iat`) allow `id_token_leeway` seconds of clock skew (default `60`; `0` for strict verification; invalid values fail closed to `0`). Claims map onto the session as:
 
@@ -330,7 +330,7 @@ Important provider hooks and flags:
 
 - **Logout & refresh replay:** Override `revoke_access_session(access_token=...)` when access tokens can outlive refresh tokens (logout passes the access-token cookie too). Set `refresh_reuse_detection = False` when a used refresh token stays valid, so the gate's 30-second refresh replay cache never serves a rotation revoked by logout.
 - **Native-app bearer isolation:** Behind the Webapp sign-in gate, a standalone bearer token (`Authorization: Bearer` or WebSocket `?token=`) is accepted only when no browser login on that listener could hold it, preventing cookie tokens from bypassing `eva webapp --sign-out`. Three classes qualify: tokens minted by that listener's `/auth/native/*` flow, the deployment session token (`HERMES_DASHBOARD_SESSION_TOKEN` while `session-token` is enabled), and tokens issued directly by an IdP to a native app. For the last case, override `issued_to_native_app(token=...) -> bool` (only that same provider's `verify_session` may then accept the token; `/auth/native/refresh` refuses it; exceptions fail closed to `False`). The bundled Nous provider returns `True` for Portal machine passes (`hdk_` Desktop, `hmb_` mobile, or `act` claim derived from an Eva install login) matching its portal URL and `client_id`, and `False` for browser (`acg_`) tokens.
-- **Single-account declaration:** Set `single_account = True` only when the provider itself can never admit more than one account. Left unset, Eva surfaces the multi-account owner warning at startup, in `eva doctor`, and in Desktop's **Web Access** pane ([one owner per Eva](#one-owner-per-hermes)).
+- **Single-account declaration:** Set `single_account = True` only when the provider itself can never admit more than one account. Left unset, Eva surfaces the multi-account owner warning at startup, in `eva doctor`, and in Desktop's **Web Access** pane ([one owner per Eva](#one-owner-per-eva)).
 - **Issuer id:** Override the read-only `issuer_id` property to return the public identifier of your registration with the identity issuer (an OAuth client id); the default is `None`. A direct local `GET /api/status` reports it under `auth_provider_issuers` (a property that raises reports `null`), so it must never be a secret.
 
 ## Non-interactive (bearer-token) auth

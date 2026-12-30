@@ -37,21 +37,21 @@ eva update
 ### Source installs and update channels
 
 **Existing Eva checkouts** can keep their current directory and profiles.
-Run `git remote -v` in your checkout. If `origin` still points to the previous
-Eva repository name under `sh4un-dot-com`, switch it once before updating.
+Run `git remote -v` in your checkout. If `origin` still points to either of the
+former Eva addresses under `sh4un-dot-com`, switch to `AkitaLabsInc/eva` before updating.
 For a clean checkout on `main`, run these commands in order.
 
 ```bash
-git remote set-url origin https://github.com/sh4un-dot-com/eva.git
+git remote set-url origin https://github.com/AkitaLabsInc/eva.git
 git fetch origin
 git merge --ff-only origin/main
 eva update --check
 ```
 
-If you use SSH, set the URL to `git@github.com:sh4un-dot-com/eva.git` instead.
+If you use SSH, set the URL to `git@github.com:AkitaLabsInc/eva.git` instead.
 If Git cannot fast-forward, review local commits before continuing.
 
-Eva follows **`main`** in `sh4un-dot-com/eva` by default. Running
+Eva follows **`main`** in `AkitaLabsInc/eva` by default. Running
 `eva update` or using the Desktop update button on a source install follows
 the selected channel for that checkout. You can check the proposed update first.
 
@@ -345,8 +345,8 @@ On Windows, a Desktop reopened during packaging is stopped again immediately bef
 
 Run the installer again to repair it. It moves the damaged checkout aside as `hermes-agent.broken-<timestamp>` (nothing is deleted) and clones fresh; your config, sessions and other data live outside the checkout and are kept. The error prints the exact command for your checkout. For the default location it is:
 
-- Linux / macOS / WSL2: `curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/eva/main/scripts/install.sh | bash`
-- Windows (PowerShell): `iex (irm https://raw.githubusercontent.com/sh4un-dot-com/eva/main/scripts/install.ps1)`
+- Linux / macOS / WSL2: `curl -fsSL https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/install.sh | bash`
+- Windows (PowerShell): `iex (irm https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/install.ps1)`
 
 A checkout installed somewhere else needs its directory passed again (`bash -s -- --dir <path>` on Linux/macOS, `-InstallDir <path>` on Windows), as in the printed command; without it the installer repairs the default location instead.
 

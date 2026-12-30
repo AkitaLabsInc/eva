@@ -36,7 +36,7 @@ _IN_NIX_BUILD = os.environ.get("HERMES_NIX_BUILD") == "1"
 _BLOCK_MESSAGE = (
     "Building wheels or sdists for hermes-agent is not supported.\n"
     "Eva is distributed via the shell installer, Docker image, or Nix.\n"
-    "See: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/getting-started/installation.md\n"
+    "See: https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/getting-started/installation.md\n"
     "\n"
     "If you are developing, use an editable install instead:\n"
     "  source ./activate  # PowerShell: . .\\activate.ps1\n"

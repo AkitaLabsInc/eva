@@ -4,7 +4,7 @@
 
 <h1 align="center">Eva</h1>
 
-<p align="center"><a href="https://sh4un-dot-com.github.io/eva/">Conoce a Eva</a></p>
+<p align="center"><a href="https://akitalabsinc.github.io/eva/">Conoce a Eva</a></p>
 
 <p align="center">
   <strong>Agente autohospedado para Linux, FreeBSD y NetBSD</strong>

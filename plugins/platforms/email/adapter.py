@@ -1060,7 +1060,7 @@ def register(ctx) -> None:
         standalone_send=StandaloneSendPolicy(text_direct=True),
         name="email", label="Email", adapter_factory=EmailAdapter, check_fn=check_email_requirements, is_connected=_is_connected,
         dashboard_description="Talk to Eva through an IMAP/SMTP mailbox.",
-        docs_url="https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/messaging/index.md",
+        docs_url="https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/messaging/index.md",
         dashboard_env_vars=("EMAIL_ADDRESS", "EMAIL_PASSWORD", "EMAIL_IMAP_HOST", "EMAIL_SMTP_HOST"),
         dashboard_required_env=("EMAIL_ADDRESS", "EMAIL_PASSWORD", "EMAIL_IMAP_HOST", "EMAIL_SMTP_HOST"),
         required_env=["EMAIL_ADDRESS", "EMAIL_PASSWORD", "EMAIL_SMTP_HOST"],
