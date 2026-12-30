@@ -1,6 +1,8 @@
 """Live readings, backpressure and state handoff from the independent watch worker."""
 import json
 import socket
+import threading
+from types import SimpleNamespace
 
 import pytest
 
@@ -43,6 +45,73 @@ def test_private_live_channel_delivers_numeric_readings_and_refuses_a_second_wri
             publish(row)
             assert json.loads(client.recv(4096))["cpu_pct"] == 75
     assert not path.exists()
+
+
+@pytest.mark.platforms("posix")
+def test_slow_heartbeat_does_not_stop_the_live_stream(tmp_path, monkeypatch):
+    writing, release = threading.Event(), threading.Event()
+    write = live.atomic_json_write
+
+    def blocked(*args, **kwargs):
+        writing.set()
+        assert release.wait(12)
+        write(*args, **kwargs)
+
+    monkeypatch.setattr(live, "atomic_json_write", blocked)
+    monkeypatch.setattr(live.vitals, "cpu_percent", lambda _: 32)
+    monkeypatch.setattr(live.vitals, "memory", lambda: SimpleNamespace(percent_used=45))
+    marker = tmp_path / "enabled"
+    marker.touch()
+    worker = threading.Thread(target=live._run, args=(tmp_path, 100, marker), daemon=True)
+    worker.start()
+    try:
+        assert writing.wait(5)
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(4)
+            client.connect(str(tmp_path / "watch.sock"))
+            with client.makefile("rb") as stream:
+                first, second = (json.loads(stream.readline()) for _ in range(2))
+                assert second["window_samples"] > first["window_samples"] >= 2
+                assert second["cpu_pct"] == 32 and second["memory_pct"] == 45
+    finally:
+        marker.unlink()
+        release.set()
+        worker.join(5)
+    assert not worker.is_alive()
+    assert json.loads((tmp_path / "watch.json").read_bytes())["boot"] == 100
+
+
+@pytest.mark.platforms("posix")
+def test_recording_catches_up_to_the_newest_heartbeat_with_both_crossings(tmp_path, monkeypatch):
+    writing, release = threading.Event(), threading.Event()
+    write = live.atomic_json_write
+    writes = []
+
+    def stalled_first_write(path, row, **kwargs):
+        writes.append(row["at_ms"])
+        if len(writes) == 1:
+            writing.set()
+            assert release.wait(10)
+            raise OSError("storage temporarily unavailable")
+        write(path, row, **kwargs)
+
+    monkeypatch.setattr(live, "atomic_json_write", stalled_first_write)
+    tracker = live.Tracker(100)
+    with live._Recorder(tmp_path) as recorder:
+        try:
+            for i in range(60):
+                row = tracker.observe(i / 2, 200000 + i * 500, 98 if i <= 10 else 20, 45)
+                if row["crossings"] or i > 40:
+                    recorder.submit(row)
+                if i == 10:
+                    assert writing.wait(5)
+        finally:
+            release.set()
+    assert writes == [205000, 229500]
+    saved = json.loads((tmp_path / "watch.json").read_bytes())
+    assert saved["at_ms"] == writes[-1] and saved["active"] == []
+    journal = (tmp_path / "journal.md").read_text()
+    assert journal.count("Live alert cpu") == journal.count("Live recovery cpu") == 1
 
 
 def test_stale_or_previous_boot_live_data_cannot_pass_as_current(tmp_path):

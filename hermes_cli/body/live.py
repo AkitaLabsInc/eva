@@ -5,6 +5,7 @@ import json
 import logging
 import socket
 import stat
+import threading
 import time
 from collections import deque
 from contextlib import contextmanager
@@ -194,8 +195,58 @@ def _line(row: dict) -> str:
     return f"{stamp}  " + "  ".join(values) + "  " + ", ".join(row["active"])
 
 
+class _Recorder:
+    """Keep one pending heartbeat and the most recent crossings during slow disk I/O."""
+
+    def __init__(self, folder: Path):
+        self.folder = folder
+        self.ready = threading.Condition()
+        self.pending: dict | None = None
+        self.events: deque[dict] = deque(maxlen=48)
+        self.stopping = False
+        self.worker = spawn_context_thread(self._write, name="eva-watch-recorder")
+
+    def __enter__(self):
+        self.worker.start()
+        return self
+
+    def __exit__(self, *exc):
+        with self.ready:
+            self.stopping = True
+            self.ready.notify()
+        # Do not release the publisher lock while a previous writer can still replace watch.json.
+        self.worker.join()
+
+    def submit(self, row: dict) -> None:
+        if not self.worker.is_alive():
+            raise OSError("Live monitor recorder stopped")
+        with self.ready:
+            if count := len(row["crossings"]):
+                self.events.extend(row["events"][-count:])
+            self.pending = row
+            self.ready.notify()
+
+    def _write(self) -> None:
+        backlog: deque[dict] = deque(maxlen=48)
+        while True:
+            with self.ready:
+                self.ready.wait_for(lambda: self.pending is not None or self.stopping)
+                if self.pending is None:
+                    return
+                row, self.pending = self.pending, None
+                backlog.extend(self.events)
+                self.events.clear()
+            try:
+                atomic_json_write(self.folder / "watch.json", row, mode=0o600, indent=None, allow_nan=False)
+                if backlog:
+                    store.journal(self.folder, row["at_ms"] // 1000, [_message(event) for event in backlog])
+                    backlog.clear()
+            except OSError as exc:
+                logger.warning("Live recording deferred until next heartbeat (%s)", type(exc).__name__)
+
+
 def _run(folder: Path, boot: int, marker: Path) -> None:
-    with channel(folder) as publish:
+    with channel(folder) as publish, _Recorder(folder) as recorder:
         tracker = Tracker(boot, read(folder, boot, int(time.time())))
         vitals.cpu_percent(0)  # prime the delta before the first interval
         next_write = 0.0
@@ -209,11 +260,8 @@ def _run(folder: Path, boot: int, marker: Path) -> None:
             memory = vitals.memory().percent_used
             row = tracker.observe(now, time.time_ns() // 1_000_000, cpu, memory)
             publish(row)
-            if row["crossings"]:
-                events = row["events"][-len(row["crossings"]):]
-                store.journal(folder, row["at_ms"] // 1000, [_message(event) for event in events])
             if now >= next_write or row["crossings"]:
-                atomic_json_write(folder / "watch.json", row, mode=0o600, indent=None, allow_nan=False)
+                recorder.submit(row)
                 next_write = now + 30
             if row["crossings"] and (delivery is None or not delivery.is_alive()):
                 delivery = spawn_context_thread(handoff, name="eva-watch-inbox", args=(folder, row))

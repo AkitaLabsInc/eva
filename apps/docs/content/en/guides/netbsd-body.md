@@ -21,7 +21,9 @@ A separate job may write `logs/host-health.json`. Verify its own `at` timestamp 
 
 The `eva_body` service starts this worker at boot. It targets a half-second interval. CPU at or above 95% or memory at or above 92% for five seconds opens a live alert. Ten seconds below 80% CPU or 88% memory clears the respective alert. Missing values, a clock discontinuity or a gap over 1.5 seconds interrupt the evidence. A busy or suspended VM can still miss short spikes.
 
-The worker publishes to connected readers immediately and journals crossings even while the gateway is down. It saves a heartbeat every 30 seconds and on changes. `eva host --json` includes that snapshot under `body.watch`. Detailed service, disk, network and kernel checks keep their two-minute interval. With Inbox delivery enabled, the worker queues a summary in the background. The scheduled sampler can pick up pending crossings from the last 48 events. Both share a delivery cursor and 15-minute cooldown. An Inbox summary can arrive later than the live event. A live crossing alone cannot trigger a service restart.
+The worker publishes to connected readers immediately and journals crossings even while the gateway is down. A separate writer saves a heartbeat every 30 seconds and on changes. If storage stalls, the live stream can continue while the writer keeps the newest pending heartbeat and up to 48 recent crossings in memory. A power loss can discard unsaved events. `eva host --json` includes the saved snapshot under `body.watch` and marks it stale after 75 seconds. Detailed service, disk, network and kernel checks keep their two-minute interval.
+
+With Inbox delivery enabled, the worker queues a summary in the background. The scheduled sampler can pick up pending crossings from the last 48 events. Both share a delivery cursor and 15-minute cooldown. An Inbox summary can arrive later than the live event. A live crossing alone cannot trigger a service restart.
 
 ## Daily review
 
