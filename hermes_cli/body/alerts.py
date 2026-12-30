@@ -15,8 +15,9 @@ logger = logging.getLogger(__name__)
 def transitions(state: dict, opened: list[str], closed: list[str]) -> list[str]:
     events = []
     for key in opened:
-        value = state["active"][key]["value"]
-        events.append(f"Alert {key} ({value}).")
+        incident = state["active"][key]
+        detail = f", {incident['detail']}" if incident.get("detail") else ""
+        events.append(f"Alert {key} ({incident['value']}{detail}).")
     for key in closed:
         events.append(f"Cleared {key} on a fresh reading.")
     if not events:

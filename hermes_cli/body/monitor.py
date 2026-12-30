@@ -46,6 +46,28 @@ def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, 
     pulse = point.get("services", {}).get("pulse", {}).get("enabled")
     if pulse is not None:
         values["pulse-unavailable"] = (int(pulse and point.get("pulse") is None), 1, 1)
+    # Blame the CPU leader only when the same process is hot on two consecutive samples:
+    # a single spike (a build, a sample itself) is not a fault.
+    top = point.get("top_cpu") or []
+    leader = top[0] if top else None
+    cpu = leader.get("cpu_pct") if leader else None
+    if cpu is not None:
+        hot = float(cpu)
+        if hot >= 70:
+            seen = state.get("hot", {})
+            same = seen.get("pid") == leader["pid"] and seen.get("name") == leader["name"]
+            count = seen.get("count", 0) + 1 if same else 1
+            state["hot"] = {"pid": leader["pid"], "name": leader["name"], "count": count}
+            if count >= 2:
+                point["hot_proc"] = {"pid": leader["pid"], "name": leader["name"], "cpu_pct": hot}
+                values["proc-cpu"] = (hot, 70, 50)
+            else:
+                values["proc-cpu"] = (min(hot, 60.0), 70, 50)
+        else:
+            state.pop("hot", None)
+            values["proc-cpu"] = (hot, 70, 50)
+    else:
+        state.pop("hot", None)
     return values
 
 
@@ -56,7 +78,10 @@ def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
         if value is None:
             continue
         if value >= threshold and key not in active:
-            active[key] = {"since": point["at"], "value": value}
+            entry = {"since": point["at"], "value": value}
+            if key == "proc-cpu" and point.get("hot_proc"):
+                entry["detail"] = f"{point['hot_proc']['name']} (pid {point['hot_proc']['pid']})"
+            active[key] = entry
             opened.append(key)
         elif value < clear and key in active:
             del active[key]

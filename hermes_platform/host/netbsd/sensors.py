@@ -78,12 +78,18 @@ def _integer(key: str) -> int | None:
 
 def _processes() -> list[dict]:
     listing = command("/bin/ps", "-ax", "-o", "pid,pcpu,rss,ucomm")
+    own = os.getpid()
     rows = []
     for line in (listing or "").splitlines():
         match = re.fullmatch(r"\s*(\d+)\s+([\d]+(?:\.\d+)?)\s+(\d+)\s+(.+)", line)
         if match:
-            rows.append({"pid": int(match[1]), "cpu_pct": float(match[2]), "rss_kib": int(match[3]),
-                         "name": re.sub(r"[^a-zA-Z0-9_.+-]", "_", match[4].strip())[:48]})
+            pid = int(match[1])
+            name = re.sub(r"[^a-zA-Z0-9_.+-]", "_", match[4].strip())[:48]
+            # ps reports cpu% since process start, so the short-lived sampler and its
+            # ps child always look hot; they are the thermometer, not a fever.
+            if pid == own or name == "ps":
+                continue
+            rows.append({"pid": pid, "cpu_pct": float(match[2]), "rss_kib": int(match[3]), "name": name})
     return rows
 
 
