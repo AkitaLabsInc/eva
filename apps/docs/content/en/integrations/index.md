@@ -9,7 +9,7 @@ sidebar_position: 0
 Eva connects to external systems for AI inference, tool servers, IDE workflows, programmatic access, and more. These integrations extend what Eva can do and where it can run.
 
 :::tip[Start here]
-If you only have time to set up one integration, set up [Nous Portal](./nous-portal.md) — a single OAuth login covers 300+ models plus the four Tool Gateway tools (web search, image generation, TTS, and browser automation).
+Choose a [model provider](./providers.md) with `eva model`. Start with OpenRouter for a hosted model or Ollama for local inference.
 :::
 
 ## AI Providers & Routing
@@ -86,7 +86,7 @@ Speech-to-text supports eight providers: local faster-whisper (free, runs on-dev
 ## Memory & Personalization
 
 - **[Built-in Memory](../user-guide/features/memory.md)** — Persistent, curated memory via `MEMORY.md` and `USER.md` files. The agent maintains bounded stores of personal notes and user profile data that survive across sessions.
-- **[Memory Providers](../user-guide/features/memory-providers.md)** — Plug in external memory backends for deeper personalization. Honcho (dialectic reasoning), Hindsight (knowledge graphs), Supermemory (semantic recall), Mem0 (cloud extraction), OpenViking (tiered retrieval) and Holographic (local SQLite) are available from the plugin catalog via `eva plugins install <name>`, as are ByteRover (CLI-based) and RetainDB (hybrid search), now unsupported Hermes Labs plugins.
+- **[Memory Providers](../user-guide/features/memory-providers.md)** — Plug in external memory backends for deeper personalization. Honcho (dialectic reasoning), Hindsight (knowledge graphs), Supermemory (semantic recall), Mem0 (cloud extraction), OpenViking (tiered retrieval) and Holographic (local SQLite) are available from the plugin catalog via `eva plugins install <name>`, as are ByteRover (CLI-based) and RetainDB (hybrid search), now unsupported legacy plugins.
 
 ## Messaging Platforms
 
@@ -120,7 +120,7 @@ Each platform's setup page walks through what to do once you're there.
 
 ## Plugins
 
-- **[Plugin System](../user-guide/features/plugins.md)** — Extend Eva with custom tools, lifecycle hooks, and CLI commands without modifying core code. Plugins are discovered from `~/.hermes/plugins/`, project-local `.hermes/plugins/`, and pip-installed entry points.
+- **[Plugin System](../user-guide/features/plugins.md)** — Extend Eva with custom tools, lifecycle hooks, and CLI commands without modifying core code. Plugins are discovered from `~/.eva/plugins/`, project-local `.hermes/plugins/`, and pip-installed entry points.
 - **[Build a Plugin](../developer-guide/plugins/index.md)** — Step-by-step guide for creating Eva plugins with tools, hooks, and CLI commands.
 
 ## Observability

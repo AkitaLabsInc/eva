@@ -188,7 +188,7 @@ eva profile show <name>
 ```bash
 $ eva profile show work
 Profile: work
-Path:    ~/.hermes/profiles/work
+Path:    ~/.eva/profiles/work
 Model:   anthropic/claude-sonnet-4 (anthropic)
 Gateway: stopped
 Skills:  12
@@ -241,7 +241,7 @@ eva profile rename <old-name> <new-name>
 
 ```bash
 eva profile rename mybot assistant
-# ~/.hermes/profiles/mybot → ~/.hermes/profiles/assistant
+# ~/.eva/profiles/mybot → ~/.eva/profiles/assistant
 # ~/.local/bin/mybot → ~/.local/bin/assistant
 ```
 
@@ -256,13 +256,13 @@ eva profile export <name> [options]
 | 参数 / 选项 | 描述 |
 |-------------------|-------------|
 | `<name>` | 要导出的智能体。 |
-| `-o`, `--output <path>` | 输出文件路径。默认：`~/.hermes/profile-exports/<name>-<timestamp>.tar.gz`（位于默认 Eva 主目录下，而不是当前目录）。如果该目录位于 Git 仓库内，Eva 会改用 `~/.hermes-profile-exports/` 或按用户区分的临时目录；若所有候选目录都在 Git 仓库内则报错退出，此时请用 `-o` 指定路径。 |
+| `-o`, `--output <path>` | 输出文件路径。默认：`~/.eva/profile-exports/<name>-<timestamp>.tar.gz`（位于默认 Eva 主目录下，而不是当前目录）。如果该目录位于 Git 仓库内，Eva 会改用 `~/.hermes-profile-exports/` 或按用户区分的临时目录；若所有候选目录都在 Git 仓库内则报错退出，此时请用 `-o` 指定路径。 |
 
 **示例：**
 
 ```bash
 eva profile export work
-# 创建 ~/.hermes/profile-exports/work-<timestamp>.tar.gz 并打印其路径
+# 创建 ~/.eva/profile-exports/work-<timestamp>.tar.gz 并打印其路径
 
 eva profile export work -o ./work-2026-03-29.tar.gz
 ```

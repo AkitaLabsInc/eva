@@ -7,7 +7,7 @@ description: "随 Eva 附带并通过生命周期 hook 自动运行的插件—�
 
 # 内置插件
 
-Eva 随仓库附带了一小组插件。它们位于 `<repo>/plugins/<name>/`，与用户安装在 `~/.hermes/plugins/` 中的插件一同自动加载。它们使用与第三方插件相同的插件接口——hook、工具、斜杠命令——只是在仓库内维护。
+Eva 随仓库附带了一小组插件。它们位于 `<repo>/plugins/<name>/`，与用户安装在 `~/.eva/plugins/` 中的插件一同自动加载。它们使用与第三方插件相同的插件接口——hook、工具、斜杠命令——只是在仓库内维护。
 
 请参阅 [插件](./plugins.md) 页面了解通用插件系统，以及 [构建 Eva 插件](../../developer-guide/plugins/index.md) 了解如何编写自己的插件。
 
@@ -16,7 +16,7 @@ Eva 随仓库附带了一小组插件。它们位于 `<repo>/plugins/<name>/`，
 `PluginManager` 按顺序扫描四个来源：
 
 1. **内置（Bundled）** — `<repo>/plugins/<name>/`（本页所记录的内容）
-2. **用户（User）** — `~/.hermes/plugins/<name>/`
+2. **用户（User）** — `~/.eva/plugins/<name>/`
 3. **项目（Project）** — `./.hermes/plugins/<name>/`（需要 `HERMES_ENABLE_PROJECT_PLUGINS=1`）
 4. **Pip 入口点（Entry points）** — `hermes_agent.plugins`
 
@@ -32,7 +32,7 @@ Eva 随仓库附带了一小组插件。它们位于 `<repo>/plugins/<name>/`，
 eva plugins enable disk-cleanup
 ```
 
-或通过 `~/.hermes/config.yaml`：
+或通过 `~/.eva/config.yaml`：
 
 ```yaml
 plugins:
@@ -114,7 +114,7 @@ eva plugins disable disk-cleanup
 
 ### Langfuse（已移至插件目录）
 
-Langfuse 追踪不再随 Eva 内置，而是作为官方目录插件 [`langfuse`](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse) 提供，
+Langfuse 追踪不再随 Eva 内置，而是作为官方目录插件 `langfuse` 提供，
 hook、`HERMES_LANGFUSE_*` 环境变量和捕获模式保持不变：
 
 ```bash
@@ -122,13 +122,13 @@ eva plugins install langfuse
 ```
 
 已启用 `observability/langfuse` 的智能体会在 `eva update`（或更新后的首次启动）时自动安装并启用该插件，
-继续向同一个 Langfuse 项目发送 trace。安装、调优和捕获模式见[插件 README](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse)。
+继续向同一个 Langfuse 项目发送 trace。安装、调优和捕获模式见插件 README。
 
 ### Google Meet 与 Teams 会议流水线（已移至插件目录）
 
 Google Meet 参与者和 Microsoft Teams 会议流水线不再随 Eva 内置，而是作为官方目录插件
-[`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet) 和
-[`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) 提供。
+`google-meet` 和
+`teams-pipeline` 提供。
 两者仍需手动选择启用——只安装你需要的那个：
 
 ```bash
@@ -153,7 +153,7 @@ eva plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议摘
 
 **工作原理：**
 
-- 在仪表盘后端扫描你的整个 `~/.hermes/state.db` 会话历史
+- 在仪表盘后端扫描你的整个 `~/.eva/state.db` 会话历史
 - 每个会话的统计数据按 `(started_at, last_active)` 指纹缓存，因此后续扫描只重新分析新增或变更的会话
 - 首次扫描在后台线程中运行——即使数据库有数千个会话，仪表盘也不会阻塞等待
 - 解锁状态持久化到 `$HERMES_HOME/plugins/hermes-achievements/state.json`
@@ -196,13 +196,13 @@ eva plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议摘
 
 **启用：** 无需启用——`hermes-achievements` 是一个仅限仪表盘的插件（无生命周期 hook，无模型可见工具）。它在 `eva dashboard` 首次启动时自动注册为标签页。`plugins.enabled` 配置仅控制生命周期/工具插件；仪表盘插件完全通过其 `dashboard/manifest.json` 发现。
 
-**退出：** 删除或重命名 `plugins/hermes-achievements/dashboard/manifest.json`，或在 `~/.hermes/plugins/hermes-achievements/` 中用同名用户插件覆盖它（该插件不包含仪表盘）。`$HERMES_HOME/plugins/hermes-achievements/` 下的插件状态文件会保留——重新安装后你的解锁历史依然存在。
+**退出：** 删除或重命名 `plugins/hermes-achievements/dashboard/manifest.json`，或在 `~/.eva/plugins/hermes-achievements/` 中用同名用户插件覆盖它（该插件不包含仪表盘）。`$HERMES_HOME/plugins/hermes-achievements/` 下的插件状态文件会保留——重新安装后你的解锁历史依然存在。
 
 ## 添加内置插件
 
 内置插件的编写方式与其他 Eva 插件完全相同——参见 [构建 Eva 插件](../../developer-guide/plugins/index.md)。唯一的区别是：
 
-- 目录位于 `<repo>/plugins/<name>/`，而非 `~/.hermes/plugins/<name>/`
+- 目录位于 `<repo>/plugins/<name>/`，而非 `~/.eva/plugins/<name>/`
 - 在 `eva plugins list` 中，manifest 来源显示为 `bundled`
 - 同名用户插件会覆盖内置版本
 

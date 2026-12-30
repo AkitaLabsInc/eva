@@ -25,8 +25,8 @@ The limits are defaults, not fixed values. Change one with `eva config set memor
 
 ## Where the files live, by profile
 
-- **Default profile:** `~/.hermes/memories/`.
-- **A named profile:** its own memories folder under the Eva home, `~/.hermes/profiles/<name>/memories/` on a standard install.
+- **Default profile:** `~/.eva/memories/`.
+- **A named profile:** its own memories folder under the Eva home, `~/.eva/profiles/<name>/memories/` on a standard install.
 
 When checking a save, open the file for the profile that handled the conversation.
 
@@ -90,8 +90,8 @@ Read the entry before approving it. Replace `<id>` with the ID shown next to tha
 Open the file for the active profile. For example, on a standard default profile in a Unix shell:
 
 ```bash
-cat ~/.hermes/memories/MEMORY.md
-cat ~/.hermes/memories/USER.md
+cat ~/.eva/memories/MEMORY.md
+cat ~/.eva/memories/USER.md
 ```
 
 A missing entry does not, by itself, prove that the model skipped the memory tool. Check these in order:

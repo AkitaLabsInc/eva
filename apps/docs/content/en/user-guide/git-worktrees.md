@@ -21,7 +21,7 @@ This page shows how to combine worktrees with Eva so each session has a clean, i
 Eva treats the **current working directory** as the project root:
 
 - CLI: the directory where you run `eva` or `eva chat`
-- Messaging gateways: the directory set by `terminal.cwd` in `~/.hermes/config.yaml`
+- Messaging gateways: the directory set by `terminal.cwd` in `~/.eva/config.yaml`
 
 If you run multiple agents in the **same checkout**, their changes can interfere with each other:
 
@@ -143,7 +143,7 @@ Notes:
 
 - `git worktree remove` will refuse to remove a worktree with uncommitted changes unless you force it.
 - Removing a worktree does **not** automatically delete the branch; you can delete or keep the branch using normal `git branch` commands.
-- Eva checkpoint data under `~/.hermes/checkpoints/` is not automatically pruned when you remove a worktree, but it is usually very small.
+- Eva checkpoint data under `~/.eva/checkpoints/` is not automatically pruned when you remove a worktree, but it is usually very small.
 
 ## Best Practices
 

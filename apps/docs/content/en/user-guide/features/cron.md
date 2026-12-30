@@ -65,7 +65,7 @@ It also stops new suggested automations (`/suggestions`) from being added on the
 :::tip
 **Which model does a cron job run on?** Resolution at fire time is: per-job pin → `cron.model` in `config.yaml` → the main agent model from `eva model`.
 
-- **Per-job pin** — a job that carries its own model. Set it to a specific model via the dashboard, `eva cron create/edit --model … --provider …`, or by editing `~/.hermes/cron/jobs.json`; or **lock in the current main model** with `eva cron create/edit --pin` (the agent's `cronjob_manage` tool can do this too with `pinned=true`, but only when you ask it to). `--unpin` (`pinned=false`) releases the lock. The agent cannot point a job at a *different* model — inference pins are user-owned.
+- **Per-job pin** — a job that carries its own model. Set it to a specific model via the dashboard, `eva cron create/edit --model … --provider …`, or by editing `~/.eva/cron/jobs.json`; or **lock in the current main model** with `eva cron create/edit --pin` (the agent's `cronjob_manage` tool can do this too with `pinned=true`, but only when you ask it to). `--unpin` (`pinned=false`) releases the lock. The agent cannot point a job at a *different* model — inference pins are user-owned.
 - **`cron.model` / `cron.model_provider`** — a cron-fleet default: every unpinned job runs on this model, independent of your chat model. Set it once (`eva config set cron.model <name>`) and switching your chat model with `eva model` or `/model` never touches your cron fleet.
 - **Main agent model** — when neither of the above is set, a job runs on whatever `eva model` / `/model` is set to **at the moment it fires**. Change your main model and every unpinned job follows on its next run.
 
@@ -546,7 +546,7 @@ For a named agent served by the default-agent multiplexer, `eva cron status` nam
 
 #### Cron store not writable (full disk, read-only mount, permissions)
 
-When the cron store (`~/.hermes/cron/`, or the agent's own `cron/` directory) can't be written, for example because the disk is full (`ENOSPC`), the mount is read-only (`EROFS`) or the permissions are wrong (`EACCES`), the scheduler does not run a job whose run it can't record. That prevents double fires after recovery. The ticker keeps running. It stops attempting the doomed writes and re-checks the store about once a minute. The outage shows up in four places:
+When the cron store (`~/.eva/cron/`, or the agent's own `cron/` directory) can't be written, for example because the disk is full (`ENOSPC`), the mount is read-only (`EROFS`) or the permissions are wrong (`EACCES`), the scheduler does not run a job whose run it can't record. That prevents double fires after recovery. The ticker keeps running. It stops attempting the doomed writes and re-checks the store about once a minute. The outage shows up in four places:
 
 - `eva cron status` probes the store itself and leads with `⚠ Cron store is NOT writable — scheduled jobs are being skipped`. Below that it shows the store path, the OS error, the last successful write and how many due runs have not fired. `eva cron list` prints a one-line banner.
 - `eva doctor` warns when the store is not writable, or when its filesystem has less than 100 MB free.
@@ -559,7 +559,7 @@ To fix it, free disk space on the filesystem holding the store, remount it read-
 
 On each tick Eva:
 
-1. loads jobs from `~/.hermes/cron/jobs.json`
+1. loads jobs from `~/.eva/cron/jobs.json`
 2. checks `next_run_at` against the current time
 3. starts a fresh `AIAgent` session for each due job
 4. optionally injects one or more attached skills into that fresh session
@@ -567,7 +567,7 @@ On each tick Eva:
 6. delivers the final response
 7. updates run metadata and the next scheduled time
 
-A file lock at `~/.hermes/cron/.tick.lock` prevents overlapping scheduler ticks from double-running the same job batch.
+A file lock at `~/.eva/cron/.tick.lock` prevents overlapping scheduler ticks from double-running the same job batch.
 
 ### Restart-safe workers under systemd
 
@@ -589,7 +589,7 @@ A worker (or a gateway) that spans an in-place `eva update` keeps the code it bo
 ### Execution history
 
 Eva records each claimed cron attempt in the agent-local
-`~/.hermes/cron/executions.db` before executor or provider dispatch. Attempts
+`~/.eva/cron/executions.db` before executor or provider dispatch. Attempts
 move through `claimed`, `running`, and one immutable terminal state:
 `completed`, `failed`, or `unknown`. After restart — and before every manual
 `eva cron run` / `/cron run`, so a one-shot invocation with no scheduler
@@ -778,7 +778,7 @@ When scheduling jobs, you specify where the output goes:
 | Option | Description | Example |
 |--------|-------------|---------|
 | `"origin"` | Back to where the job was created | Default on messaging platforms |
-| `"local"` | Save to local files only (`~/.hermes/cron/output/`) | Default on CLI |
+| `"local"` | Save to local files only (`~/.eva/cron/output/`) | Default on CLI |
 | `"telegram"` | Telegram home channel | Uses `TELEGRAM_HOME_CHANNEL` |
 | `"telegram:123456"` | Specific Telegram chat by ID | Direct delivery; on the job's own origin chat it keeps the topic the job was created in (Telegram and Slack only) |
 | `"telegram:-100123:17585"` | Specific Telegram topic | `chat_id:thread_id` format |
@@ -949,7 +949,7 @@ quoted like any other message.
 To deliver the raw agent output without the wrapper, set `cron.wrap_response` to `false`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 cron:
   wrap_response: false
 ```
@@ -977,7 +977,7 @@ brief triggers a push even when the adapter's notification mode is `important`
 silent brief as "never delivered"). To restore silent deliveries:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 cron:
   delivery:
     notify: false   # default: true
@@ -1017,7 +1017,7 @@ Opt-in, **default off**. Enable globally in config, or per-job via the `cronjob_
 tool's `attach_to_session` (which overrides the global setting for that one job):
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 cron:
   mirror_delivery: false   # set true to make cron deliveries continuable
 ```
@@ -1069,7 +1069,7 @@ delivery. If you'd rather have a continuable job land **flat in the channel
 timeline** — no thread — set the Slack **continuable surface** to `in_channel`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 slack:
   cron_continuable_surface: in_channel   # default: thread
   reply_in_thread: false                 # required pairing (see below)
@@ -1121,7 +1121,7 @@ not required (and is ignored) for DMs.
 
 ### Silent suppression
 
-For a successful run, return just `[SILENT]` to suppress delivery. The bracketed marker also works at the start of the response or on its own last line. A mention buried in a sentence, such as `Expected [SILENT] but found an error`, **does not** silence the alert. The output is still saved locally for audit (in `~/.hermes/cron/output/`), but no message is sent to the delivery target.
+For a successful run, return just `[SILENT]` to suppress delivery. The bracketed marker also works at the start of the response or on its own last line. A mention buried in a sentence, such as `Expected [SILENT] but found an error`, **does not** silence the alert. The output is still saved locally for audit (in `~/.eva/cron/output/`), but no message is sent to the delivery target.
 
 This is useful for monitoring jobs that should only report when something is wrong:
 
@@ -1148,7 +1148,7 @@ The nightly export subagent exited with "disk full"; no report was produced.
 
 The run is then recorded as failed (`last_status`, failure streak, `eva cron runs` and `eva cron incidents`
 all reflect it) and the failure notice is delivered like any other failed run. The full response is still saved
-under `~/.hermes/cron/output/` for triage. The marker is strict: mentioning or quoting `[CRON_FAILURE]` anywhere
+under `~/.eva/cron/output/` for triage. The marker is strict: mentioning or quoting `[CRON_FAILURE]` anywhere
 else in a report leaves the run successful. Script-only (`no_agent`) jobs ignore it — a script signals failure
 with a non-zero exit code.
 
@@ -1164,7 +1164,7 @@ A call whose arguments were not valid JSON is not a refusal either. The failed r
 Pre-run scripts (attached via the `script` parameter) have a default timeout of 3600 seconds (1 hour). This bounds the **script only** — skill-based / LLM-driven jobs run on a separate inactivity budget and are not capped by this value. If your scripts need a different limit, you can change it:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 cron:
   script_timeout_seconds: 1800   # 30 minutes
 ```
@@ -1174,7 +1174,7 @@ Or set the `HERMES_CRON_SCRIPT_TIMEOUT` environment variable. The resolution ord
 Cron also bounds post-run session and agent-resource cleanup. This happens after the LLM turn returns, so it is separate from the inactivity timeout. The default is 10 seconds per cleanup operation. If a storage or client finalizer stops returning, the scheduler logs an error, releases the job's in-flight guard, and allows later runs to dispatch instead of skipping that job forever.
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 cron:
   cleanup_timeout_seconds: 10
 ```
@@ -1186,7 +1186,7 @@ Set `cleanup_timeout_seconds: 0` only to restore the legacy unbounded cleanup be
 When a cron delivery includes media attachments (a generated PDF, TTS audio, an exported report) sent through a live gateway adapter, each attachment upload is bounded by a timeout — 300 seconds by default. Large files on slow uplinks can need more:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 cron:
   media_send_timeout_seconds: 600   # 10 minutes per attachment
 ```
@@ -1202,7 +1202,7 @@ A `bot-chat` delivery is admitted to the target agent's running gateway and exec
 When the live gateway adapter cannot deliver (or no gateway is running), a target is sent through the platform's standalone sender. That send is bounded by a wall-clock timeout — 60 seconds by default — so a transport that is mid-reconnect cannot pin the job run (and a pending restart drain behind it) indefinitely:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 cron:
   standalone_send_timeout_seconds: 120
 ```
@@ -1231,7 +1231,7 @@ Semantics:
 - `{"wakeAgent": false}` on the last line → silent tick (same gate LLM jobs use).
 - No tokens, no model, no provider fallback — the job never touches the inference layer.
 
-`.sh` / `.bash` files run under `bash` from `PATH` when available, otherwise `/bin/bash` (important on Windows Git Bash). Anything else runs under the current Python interpreter (`sys.executable`). `script` is always a **file**, never a command line: `--script "echo hi"` is refused at creation (write the command into `~/.hermes/scripts/hi.sh` and pass `hi.sh`). Scripts must resolve inside `$HERMES_HOME/scripts/` — relative names, absolute paths, and `~`-prefixed paths are accepted when the resolved target stays in that directory; paths that escape it are rejected. A Python `script` or `monitor_script` can also pin a user-managed venv (for packages the Eva runtime doesn't carry) by passing `--interpreter ~/venvs/.../bin/python` at create/edit time — see [Using your own Python environment](../../guides/cron-script-only.md#using-your-own-python-environment). The Eva-managed venv stays Eva-owned; nothing is installed or restored automatically. The subprocess environment is sanitized (`_sanitize_subprocess_env`), so provider API credentials and other Eva-managed secrets are **not** inherited by cron scripts.
+`.sh` / `.bash` files run under `bash` from `PATH` when available, otherwise `/bin/bash` (important on Windows Git Bash). Anything else runs under the current Python interpreter (`sys.executable`). `script` is always a **file**, never a command line: `--script "echo hi"` is refused at creation (write the command into `~/.eva/scripts/hi.sh` and pass `hi.sh`). Scripts must resolve inside `$HERMES_HOME/scripts/` — relative names, absolute paths, and `~`-prefixed paths are accepted when the resolved target stays in that directory; paths that escape it are rejected. A Python `script` or `monitor_script` can also pin a user-managed venv (for packages the Eva runtime doesn't carry) by passing `--interpreter ~/venvs/.../bin/python` at create/edit time — see [Using your own Python environment](../../guides/cron-script-only.md#using-your-own-python-environment). The Eva-managed venv stays Eva-owned; nothing is installed or restored automatically. The subprocess environment is sanitized (`_sanitize_subprocess_env`), so provider API credentials and other Eva-managed secrets are **not** inherited by cron scripts.
 
 #### Giving a script a credential
 
@@ -1253,7 +1253,7 @@ The `cronjob_manage` tool's schema exposes `no_agent` to Eva directly, so you ca
 Ping me on Telegram if RAM is over 85%, every 5 minutes.
 ```
 
-Eva will write the check script to `~/.hermes/scripts/` via `write_file`, then call:
+Eva will write the check script to `~/.eva/scripts/` via `write_file`, then call:
 
 ```python
 cronjob_manage(action="create", schedule="every 5m",
@@ -1273,7 +1273,7 @@ Cron jobs run in isolated sessions with no memory of previous runs. But sometime
 # Job 1: Collect raw data
 cronjob_manage(
     action="create",
-    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.hermes/data/briefs/raw.md in markdown format with title, URL, and score.",
+    prompt="Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.eva/data/briefs/raw.md in markdown format with title, URL, and score.",
     schedule="0 7 * * *",
     name="AI News Collector",
 )
@@ -1282,7 +1282,7 @@ cronjob_manage(
 # Get Job 1's ID from: cronjob_manage(action="list")
 cronjob_manage(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.hermes/data/briefs/ranked.md.",
+    prompt="Read ~/.eva/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.eva/data/briefs/ranked.md.",
     schedule="30 7 * * *",
     context_from="<job1_id>",
     name="AI News Triage",
@@ -1291,7 +1291,7 @@ cronjob_manage(
 # Job 3: Ship — receives Job 2's output as context
 cronjob_manage(
     action="create",
-    prompt="Read ~/.hermes/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
+    prompt="Read ~/.eva/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.",
     schedule="0 8 * * *",
     context_from="<job2_id>",
     name="AI News Brief",
@@ -1611,9 +1611,9 @@ The `wakeAgent` gate gives you a $0 way to decide whether a scheduled job should
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/feed-changed.sh
+# ~/.eva/scripts/feed-changed.sh
 FEED="$HOME/data/feed.json"
-STATE="$HOME/.hermes/scripts/.feed-changed.last"
+STATE="$HOME/.eva/scripts/.feed-changed.last"
 test -f "$FEED" || { echo '{"wakeAgent": false}'; exit 0; }
 mtime=$(stat -c %Y "$FEED")
 last=$(cat "$STATE" 2>/dev/null || echo 0)
@@ -1636,9 +1636,9 @@ cronjob_manage(action="create", name="process-feed",
 
 ```bash
 #!/usr/bin/env bash
-# ~/.hermes/scripts/flag-ready.sh
-if test -f ~/.hermes/cache/scratch/new-data-ready; then
-  rm -f ~/.hermes/cache/scratch/new-data-ready
+# ~/.eva/scripts/flag-ready.sh
+if test -f ~/.eva/cache/scratch/new-data-ready; then
+  rm -f ~/.eva/cache/scratch/new-data-ready
   echo '{"wakeAgent": true}'
 else
   echo '{"wakeAgent": false}'
@@ -1656,7 +1656,7 @@ cronjob_manage(action="create", name="nightly-analysis",
 
 ```python
 #!/usr/bin/env python
-# ~/.hermes/scripts/new-rows.py
+# ~/.eva/scripts/new-rows.py
 import json, sqlite3
 conn = sqlite3.connect("/home/me/data/app.db")
 n = conn.execute(
@@ -1678,10 +1678,10 @@ cronjob_manage(action="create", name="summarize-new-msgs",
 The same pattern works for any data source you can query from a script — Postgres, an HTTP API, your own state store — without baking a SQL evaluator into the cron subsystem.
 
 :::tip
-Eva's own `~/.hermes/state.db` is an internal schema that changes between releases. Don't query it from a pre-run gate — point at your own database or feed instead.
+Eva's own `~/.eva/state.db` is an internal schema that changes between releases. Don't query it from a pre-run gate — point at your own database or feed instead.
 :::
 
-Credit: this recipe set was prompted by @iankar8's exploration in [#2654](https://github.com/NousResearch/hermes-agent/pull/2654), which proposed adding sql/file/command triggers as a parallel mechanism. The `script` + `wakeAgent` gate already covers all three cases at $0, so the work landed as documentation instead.
+Credit: this recipe set was prompted by @iankar8's exploration in #2654, which proposed adding sql/file/command triggers as a parallel mechanism. The `script` + `wakeAgent` gate already covers all three cases at $0, so the work landed as documentation instead.
 
 ### Chaining jobs: `context_from`
 
@@ -1698,7 +1698,7 @@ The referenced jobs' most recent completed outputs are injected above the prompt
 
 ## Job storage
 
-Jobs are stored in `~/.hermes/cron/jobs.json`. Output from job runs is saved to `~/.hermes/cron/output/{job_id}/{timestamp}.md`.
+Jobs are stored in `~/.eva/cron/jobs.json`. Output from job runs is saved to `~/.eva/cron/output/{job_id}/{timestamp}.md`.
 
 Job definitions are plain JSON on disk: they survive `eva update`, gateway restarts, and machine reboots. A job that was mid-run during a restart is marked `unknown` in the execution ledger — it is not automatically retried, but the job's next scheduled tick fires normally. See [Execution history](#execution-history) for details.
 
@@ -1728,4 +1728,4 @@ Cron jobs run in a completely fresh agent session. The prompt must contain every
 
 Scheduled task prompts are scanned for prompt-injection and credential-exfiltration patterns at creation and update time. Prompts containing invisible Unicode tricks, SSH backdoor attempts, or obvious secret-exfiltration payloads are blocked.
 
-A `curl` that sends an `Authorization` header built from a secret variable is blocked for every host, `api.github.com` included. For GitHub API calls from a scheduled job, have the prompt use `gh api ...` (the `gh` CLI uses its own stored login; with a container or agent `HOME`, log in under that home), or put the request in a [script](#no-agent-mode-script-only-jobs) under `~/.hermes/scripts/` and give it a token through [`terminal.env_passthrough`](#giving-a-script-a-credential) under a name of your own (e.g. `MY_GITHUB_PAT`). `GITHUB_TOKEN` and `GH_TOKEN` are Eva-managed credentials and are never passed through. Skill bodies attached with `--skill` get the looser assembled-prompt scan, so the bundled GitHub skills' authenticated `curl` examples still load.
+A `curl` that sends an `Authorization` header built from a secret variable is blocked for every host, `api.github.com` included. For GitHub API calls from a scheduled job, have the prompt use `gh api ...` (the `gh` CLI uses its own stored login; with a container or agent `HOME`, log in under that home), or put the request in a [script](#no-agent-mode-script-only-jobs) under `~/.eva/scripts/` and give it a token through [`terminal.env_passthrough`](#giving-a-script-a-credential) under a name of your own (e.g. `MY_GITHUB_PAT`). `GITHUB_TOKEN` and `GH_TOKEN` are Eva-managed credentials and are never passed through. Skill bodies attached with `--skill` get the looser assembled-prompt scan, so the bundled GitHub skills' authenticated `curl` examples still load.

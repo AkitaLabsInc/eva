@@ -14,7 +14,13 @@ eva plugins search obsidian
 eva plugins info git-review
 ```
 
-These commands inspect the catalog without installing anything. The catalog ships with this checkout. A connection to the author's repository is needed to fetch a package.
+These commands inspect the catalog without installing anything. The catalog ships with this checkout. To refresh it, check your source with
+`git remote get-url origin` in the Eva checkout. It should point to
+[AkitaLabsInc/eva](https://github.com/AkitaLabsInc/eva). Use `eva update --check`
+and follow the [update guide](../../getting-started/updating.md#source-installs-and-update-channels).
+A missing plugin may have been delisted. A saved profile can still contain its
+settings. Check installed copies separately with `eva plugins list`.
+A connection to the author's repository is needed to fetch a package.
 
 ## Existing plugins and new Eva editions
 

@@ -15,7 +15,7 @@ description: "把你的 Eva 智能体变成一支具名团队——每个智能�
 在 Webapp 中，Agents、Bot Chat、群聊、`@提及` 和 Routines 的使用方式与原生桌面应用一致。跨网络查看**智能体屏幕（Agent Screen）**需要 HTTPS（或通往 `127.0.0.1` 的 SSH 隧道）；跨机器中继私信需要桌面窗口或 Webapp 标签页保持连接（如需始终在线的无界面跨机器通信，请使用下方的 `eva peer`）。
 
 :::tip[智能体就是一个 Eva 主目录]
-这里没有新概念需要学习：智能体**就是**一个独立的 Eva 主目录——位于 `~/.hermes/profiles/<name>/` 下的独立配置、记忆、技能、凭据和聊天记录。智能体视图只是这个基本单元之上的一层 UI，所以你在其中做的一切在 CLI 里同样可见：`eva -p <bot> chat` 打开的是同一个 agent，智能体的例行任务也会出现在 `eva cron list` 中。没有核心补丁，没有后台守护进程，也不需要额外的存储。
+这里没有新概念需要学习：智能体**就是**一个独立的 Eva 主目录——位于 `~/.eva/profiles/<name>/` 下的独立配置、记忆、技能、凭据和聊天记录。智能体视图只是这个基本单元之上的一层 UI，所以你在其中做的一切在 CLI 里同样可见：`eva -p <bot> chat` 打开的是同一个 agent，智能体的例行任务也会出现在 `eva cron list` 中。没有核心补丁，没有后台守护进程，也不需要额外的存储。
 :::
 
 ## Agents 边栏与经典 Bots 面板 [#bots-面板]
@@ -161,7 +161,7 @@ agent:
 
 ### 跨已连接机器的消息（Desktop 中继）
 
-你在**设置 → 机器** 中注册的每一台机器——本地、远程 URL、SSH、Hermes Cloud、docker——都是 Desktop 持续保持打开的一条常驻连接，智能体视图会自动利用这些连接来发消息。无需额外配置：
+你在**设置 → 机器** 中注册的每一台机器——本地、远程 URL、SSH、旧版托管环境、docker——都是 Desktop 持续保持打开的一条常驻连接，智能体视图会自动利用这些连接来发消息。无需额外配置：
 
 - **多个 Desktop 可以共用一个网关。** 每个 Desktop 向它连接的网关发布自己的花名册，并且只取走经由它寻址的消息，因此在双方 Desktop 都已更新的情况下，一个人的 Desktop 不会把队友的消息投递到自己的机器上（旧版 Desktop 不会标明自己，它的消息仍可能被任意 Desktop 取走）。连接 ID 是每个 Desktop 的 **设置 → 机器** 里私有的名称（每个 Desktop 都用同一个名字称呼自己的机器）。当两个 Desktop 用同一个 ID 连到同一台机器时，机器人只会看到一个目标，由先取走消息的那个 Desktop 投递。当它们用同一个 ID 发布的是不同的机器时，机器人按各自的名称寻址；如果名称也相同，机器人会被告知需要在 Bot Mode 中给其中一个改名，而不是把消息投递给先应答的那台机器。停止同步的 Desktop 大约十分钟后会从花名册中移除。
 - **花名册会自行同步。** 只要 Desktop 在运行，它就会定期告诉每台已连接的机器，*其他*连接上都有哪些 agent。每个 Bot Chat 的队友花名册随即会列出它们（"在其他已连接机器上的队友"），包含名称、角色以及所在的机器——当 agent 出现、消失或被重命名时，这份花名册也会刷新（能力版本）。
@@ -175,9 +175,9 @@ agent:
 ```bash
 eva peer add spark --url http://spark.lan:8377 --key <API_SERVER_KEY>
 eva peer list
-eva peer dm spark < ~/.hermes/cache/scratch/dm.txt        # 消息内容来自一个文件(不经过 shell 解释)
-eva peer dm spark/researcher < ~/.hermes/cache/scratch/dm.txt   # 多路复用 peer 上的指定 profile
-eva peer run spark --idempotency-key ticket-123 < ~/.hermes/cache/scratch/long-task.txt
+eva peer dm spark < ~/.eva/cache/scratch/dm.txt        # 消息内容来自一个文件(不经过 shell 解释)
+eva peer dm spark/researcher < ~/.eva/cache/scratch/dm.txt   # 多路复用 peer 上的指定 profile
+eva peer run spark --idempotency-key ticket-123 < ~/.eva/cache/scratch/long-task.txt
 eva peer status spark run_abc123
 eva peer stop spark run_abc123
 ```
@@ -188,7 +188,7 @@ eva peer stop spark run_abc123
 
 一旦注册了 peer，教给每个 Bot Chat 的消息协议（`agent.bot_mode_protocol`）就会自动包含 peer 花名册，`message_agent` 也可以直接接受 peer 目标——`message_agent(target="spark/researcher", …)`，或用 `target="spark"` 指向该 peer 的主 agent——这样**你的智能体会自己了解到**其他机器上存在队友，以及如何触达它们。注册或移除一个 peer 会在下一条消息时刷新每个 Bot Chat 的协议（能力版本）。
 
-前提条件：peer 所在机器运行 `api_server` gateway 平台，并配置了强密码的 `API_SERVER_KEY`；能否触达取决于你的网络（局域网、Tailscale、VPN）。这个 key 是一项凭据，保存在 `~/.hermes/.env` 中的 `HERMES_PEER_<NAME>_KEY` 下；peer 的名称/URL 保存在 `config.yaml` 的 `bot_peers` 下。
+前提条件：peer 所在机器运行 `api_server` gateway 平台，并配置了强密码的 `API_SERVER_KEY`；能否触达取决于你的网络（局域网、Tailscale、VPN）。这个 key 是一项凭据，保存在 `~/.eva/.env` 中的 `HERMES_PEER_<NAME>_KEY` 下；peer 的名称/URL 保存在 `config.yaml` 的 `bot_peers` 下。
 
 :::note[单向可达（NAT）]
 跨 gateway 的链接是 gateway 到 gateway 的直接连接——Desktop 只是观察者，不是中继。位于家庭 NAT 之后的 gateway 可以向公网 peer 主动拨出（笔记本 → VPS 可行），但反方向没有入站路由（VPS → 家庭会失败），除非你的网络提供了一条。如果你的 Group Chat 跨越了 NAT 边界，请把房间的权威放在每个参与者都能触达的主机上（通常是公网 VPS），或者用 Tailscale/VPN 打通网络。
@@ -223,9 +223,9 @@ eva peer stop spark run_abc123
 
 ## 跨机器的智能体 [#跨机器的-bot]
 
-当你在**设置 → 机器** 中注册了多个后端——本地运行时、远程机器、SSH 主机、Hermes Cloud 实例——花名册会持续显示来自**每一个**已连接来源的智能体：SSH 来源会在不在远程主机上启动任何进程的前提下被盘点，暂时无法触达的机器会保留它们最后已知的行，而不是直接消失。当同一个智能体名称存在于多个来源时，handle 会以 `@name-device` 的形式消除歧义（例如 `@research-homelab`）。一个智能体的对话、会话、记忆和例行任务都存放在拥有该智能体的那台机器上。
+当你在**设置 → 机器** 中注册了多个后端——本地运行时、远程机器、SSH 主机、旧版托管环境 实例——花名册会持续显示来自**每一个**已连接来源的智能体：SSH 来源会在不在远程主机上启动任何进程的前提下被盘点，暂时无法触达的机器会保留它们最后已知的行，而不是直接消失。当同一个智能体名称存在于多个来源时，handle 会以 `@name-device` 的形式消除歧义（例如 `@research-homelab`）。一个智能体的对话、会话、记忆和例行任务都存放在拥有该智能体的那台机器上。
 
-点击一个 Connections 智能体**不会**把你的窗口切换到那台机器上——留在你当前的对话里 @提及 它、把它安排进某个群聊，或者用 **Create on** 选择器直接在它所在的机器上创建新的 agent。云端和本地 agent 就这样共用同一个花名册：注册你的 Hermes Cloud 实例和你的桌面（比如通过 Tailscale 或 SSH），它们的智能体就能互相发消息、共处同一个房间，每个 agent 的工作都运行在自己的机器上。跨这些机器的智能体间私信会自动走 Desktop 中继（见上文*跨已连接机器的消息*）。
+点击一个 Connections 智能体**不会**把你的窗口切换到那台机器上——留在你当前的对话里 @提及 它、把它安排进某个群聊，或者用 **Create on** 选择器直接在它所在的机器上创建新的 agent。云端和本地 agent 就这样共用同一个花名册：注册你的 旧版托管环境 实例和你的桌面（比如通过 Tailscale 或 SSH），它们的智能体就能互相发消息、共处同一个房间，每个 agent 的工作都运行在自己的机器上。跨这些机器的智能体间私信会自动走 Desktop 中继（见上文*跨已连接机器的消息*）。
 
 完整的多连接指南请参阅[将 Desktop 连接到多个 Eva 实例](./multi-connection-desktop)。
 
@@ -235,7 +235,7 @@ Desktop 不会为每个智能体运行一个后端。每台主机只有一个 ga
 
 gateway 的生命周期与 Desktop 窗口无关。关闭窗口或退出 Desktop 只会丢弃连接，绝不会停止 gateway，因此你的消息平台 bot、Routines 和进行中的轮次都会继续运行，Desktop 下次打开时会重新附加。要停止它，请显式运行 `eva gateway stop`。如果 gateway 在 Desktop 运行期间重启（更新、崩溃，或 `eva gateway stop` 之后再次打开），Desktop 会重新运行一次 `gateway ensure` 并重新连接。标记为 `gateway.standalone: true` 的智能体会保留自己的 gateway；Desktop 以同样方式附加到它。
 
-**设置 → 机器** 中的远程机器、SSH 主机和 Hermes Cloud 实例是独立的主机，拥有各自的进程；它们的智能体运行在那台机器上（参见上文*跨机器的智能体*），而不是本机的 gateway 上。
+**设置 → 机器** 中的远程机器、SSH 主机和 旧版托管环境 实例是独立的主机，拥有各自的进程；它们的智能体运行在那台机器上（参见上文*跨机器的智能体*），而不是本机的 gateway 上。
 
 ## 关闭它
 
@@ -250,7 +250,7 @@ gateway 的生命周期与 Desktop 窗口无关。关闭窗口或退出 Desktop 
 | 在智能体视图中 | 在终端中 |
 | --- | --- |
 | 与一个智能体对话 | `eva -p <bot> chat` |
-| 一个智能体的文件、技能、记忆 | `~/.hermes/profiles/<bot>/` |
+| 一个智能体的文件、技能、记忆 | `~/.eva/profiles/<bot>/` |
 | 例行任务 | `eva cron list`（任务名为 `[bot:<name>] …`） |
 | 创建 / 查看智能体 | `eva profile create`、`eva profile list` |
 

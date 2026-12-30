@@ -1,7 +1,7 @@
 """Remote model catalog fetcher.
 
 ``get_catalog()`` returns the parsed manifest: in-process cache (TTL) → disk cache at
-``~/.hermes/cache/model_catalog.json`` → master URL fetch. A stale copy is served at once and
+``<profile>/cache/model_catalog.json`` → master URL fetch. A stale copy is served at once and
 revalidated off-thread with ``If-None-Match`` (the ETag is bound to the cached body by hash);
 any fetch failure keeps the stale copy (or ``{}``), and the URL is not retried for
 ``FETCH_RETRY_DELAY_SECONDS``. ``get_curated_openrouter_models()`` / ``get_curated_nous_models()`` are thin accessors
@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from hermes_cli.plugin_catalog import retired_plugin_source
 from hermes_cli.version_info import hermes_user_agent
 from utils import atomic_json_write
 
@@ -110,7 +111,7 @@ def _load_catalog_config() -> dict[str, Any]:
         ttl_minutes = DEFAULT_TTL_MINUTES
 
     url = str(raw.get("url") or DEFAULT_CATALOG_URL).strip()
-    if "nousresearch.com/" in url.lower() or "githubusercontent.com/nousresearch/" in url.lower():
+    if retired_plugin_source(url):
         url = ""
     return {
         "enabled": bool(url and raw.get("enabled", False)),
@@ -434,7 +435,7 @@ def _fetch_provider_override(provider: str) -> dict[str, Any] | None:
     # Overrides are usually third-party self-hosted: skip the disk cache, re-request every call
     # (except during a failure backoff; the caller then falls back to the main manifest).
     override_url = override_url.strip()
-    if _backing_off("override", override_url):
+    if retired_plugin_source(override_url) or _backing_off("override", override_url):
         return None
     outcome = _fetch_manifest(override_url, DEFAULT_FETCH_TIMEOUT)
     _note_fetch_result("override", override_url, isinstance(outcome, Changed))

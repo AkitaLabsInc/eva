@@ -15,7 +15,7 @@ The Agents view ships **built into [Eva Desktop](./desktop.md)** and the **[Weba
 In the Webapp, Agents, Bot Chats, group chats, `@mentions`, and Routines work the same way as in native Desktop. Viewing an **Agent Screen** over the network requires HTTPS (or an SSH tunnel to `127.0.0.1`), and cross-machine agent-to-agent DMs via the client relay require a Desktop window or Webapp tab to stay connected (use [`eva peer`](#bot-initiated-dms-across-machines-hermes-peer) for always-on headless delivery).
 
 :::tip[An agent is an Eva home]
-There is no new primitive to learn: an agent **is** an isolated Eva home — its own config, memory, skills, credentials, and chat history under `~/.hermes/profiles/<name>/`. The Agents view is a UI over that primitive, so everything you do in it is visible from the CLI too: `eva -p <bot> chat` opens the same agent, and agent routines appear in `eva cron list`. No core patches, no background daemons, no extra storage.
+There is no new primitive to learn: an agent **is** an isolated Eva home — its own config, memory, skills, credentials, and chat history under `~/.eva/profiles/<name>/`. The Agents view is a UI over that primitive, so everything you do in it is visible from the CLI too: `eva -p <bot> chat` opens the same agent, and agent routines appear in `eva cron list`. No core patches, no background daemons, no extra storage.
 
 See [Agents, messaging bots, and subagents](./profiles.md#profiles-agents-and-bots) for how
 the Agents view relates to messaging bots and delegated subagents.
@@ -32,7 +32,7 @@ Your agents keep working exactly as they do in the CLI; the Agents view adds the
 | Agents never talk to each other | Agents [message each other](#bot-to-bot-messaging) and share [group chats](#groups-and-group-chats) |
 | Scheduled jobs live in `eva cron`, apart from any chat | Each agent's [routines](#routines) are scheduled and edited beside its chat |
 
-Nothing moves: config, memory, skills, and credentials stay in `~/.hermes/profiles/<name>/`, and `eva -p <bot> chat` still opens the same agent.
+Nothing moves: config, memory, skills, and credentials stay in `~/.eva/profiles/<name>/`, and `eva -p <bot> chat` still opens the same agent.
 
 ## Finding your agents: Agents sidebar and Classic Bots pane [#the-bots-pane]
 
@@ -232,7 +232,7 @@ eva -p <bot> chat -c "Bot Chat" --create-if-missing
 ```
 
 ```yaml
-# ~/.hermes/profiles/<any-bot>/profile.yaml — an empty block is enough to mark the install
+# ~/.eva/profiles/<any-bot>/profile.yaml — an empty block is enough to mark the install
 ui_meta:
   hermes-bots: {}
 ```
@@ -265,7 +265,7 @@ A failed agent turn or relay delivery carries a machine-readable `reason` code a
 
 ### Messaging across connected machines (the Desktop relay)
 
-Every machine you register in **Settings → Machines** — local, remote URL, SSH, Hermes Cloud, docker — is a persistent line the Desktop holds open, and the Agents view uses those lines for messaging automatically. No extra setup:
+Every machine you register in **Settings → Machines** — local, remote URL, SSH, the legacy hosting service, docker — is a persistent line the Desktop holds open, and the Agents view uses those lines for messaging automatically. No extra setup:
 
 - **Several Desktops can share one gateway.** Each Desktop publishes its own roster to a gateway it connects to and drains only the messages addressed through it, so one person's Desktop does not deliver a teammate's message onto its own machine once both Desktops are up to date (an older Desktop does not name itself, and its messages can still be picked up by any Desktop). Connection ids are private to each Desktop's **Settings → Machines** (every Desktop calls its own machine the same thing). When two Desktops reach the same machine under the same id, bots see it once and whichever Desktop picks a message up delivers it. When they publish different machines under one id, bots address each by its own name; if the names match too, a bot is told to have one renamed in Bot Mode, instead of having its message delivered to whichever machine answered first. A Desktop that stops syncing leaves the roster after about ten minutes.
 - **Rosters propagate on their own.** While the Desktop runs, it periodically tells each connected machine which agents live on the *other* connections. Every Bot Chat's teammate roster then lists them ("Teammates on OTHER connected machines"), with names, roles, and which machine they're on — and the roster refreshes when agents appear, disappear, or get renamed (capability epoch).
@@ -281,9 +281,9 @@ Agents on one machine can message agents on **another machine's gateway** withou
 ```bash
 eva peer add spark --url http://spark.lan:8377 --key <API_SERVER_KEY>
 eva peer list
-eva peer dm spark < ~/.hermes/cache/scratch/dm.txt        # message body from a file (nothing shell-interpreted)
-eva peer dm spark/researcher < ~/.hermes/cache/scratch/dm.txt   # named profile on a multiplexed peer
-eva peer run spark --idempotency-key ticket-123 < ~/.hermes/cache/scratch/long-task.txt
+eva peer dm spark < ~/.eva/cache/scratch/dm.txt        # message body from a file (nothing shell-interpreted)
+eva peer dm spark/researcher < ~/.eva/cache/scratch/dm.txt   # named profile on a multiplexed peer
+eva peer run spark --idempotency-key ticket-123 < ~/.eva/cache/scratch/long-task.txt
 eva peer status spark run_abc123
 eva peer stop spark run_abc123
 ```
@@ -307,7 +307,7 @@ with that exact run ID to interrupt it without targeting another turn.
 
 Once a peer is registered, the messaging protocol taught to every Bot Chat (`agent.bot_mode_protocol`) automatically includes the peer roster, and `message_agent` accepts peer targets directly — `message_agent(target="spark/researcher", …)`, or `target="spark"` for the peer's main agent (if that bare name is also a local agent's folder id or friendly name, it is refused as ambiguous: use `spark/<agent>` for the peer, or a name only the local agent answers to) — so **your agents learn on their own** that teammates exist on other machines and how to reach them. Registering or removing a peer refreshes each Bot Chat's protocol on its next message (capability epoch).
 
-Requirements: the peer machine runs the `api_server` gateway platform with a strong `API_SERVER_KEY`; reachability is your network's business (LAN, Tailscale, VPN). The key is a credential and lives in `~/.hermes/.env` as `HERMES_PEER_<NAME>_KEY`; peer names/URLs live in `config.yaml` under `bot_peers`.
+Requirements: the peer machine runs the `api_server` gateway platform with a strong `API_SERVER_KEY`; reachability is your network's business (LAN, Tailscale, VPN). The key is a credential and lives in `~/.eva/.env` as `HERMES_PEER_<NAME>_KEY`; peer names/URLs live in `config.yaml` under `bot_peers`.
 
 :::note[One-way reachability (NAT)]
 Cross-gateway links are direct gateway-to-gateway connections — Desktop is a
@@ -530,9 +530,9 @@ promotion, demotion, or replay will merge them.
 
 ## Agents across machines [#bots-across-machines]
 
-When you register several backends in **Settings → Machines** — the local runtime, remote machines, SSH hosts, Hermes Cloud instances — the roster shows the agents from **every** connected source, persistently: SSH sources are inventoried without spawning anything on the remote box, and machines that are momentarily unreachable keep their last-known rows instead of vanishing. When the same agent name exists on several sources, handles disambiguate as `@name-device` (for example `@research-homelab`). An agent's chats, sessions, memory, and routines live on the machine that owns the agent.
+When you register several backends in **Settings → Machines** — the local runtime, remote machines, SSH hosts, hosted instances — the roster shows the agents from **every** connected source, persistently: SSH sources are inventoried without spawning anything on the remote box, and machines that are momentarily unreachable keep their last-known rows instead of vanishing. When the same agent name exists on several sources, handles disambiguate as `@name-device` (for example `@research-homelab`). An agent's chats, sessions, memory, and routines live on the machine that owns the agent.
 
-Clicking a Connections agent does **not** hop your window onto that machine — stay in your chat and `@mention` it, seat it in a group chat, or create new agents on it directly with the **Create on** picker. Cloud and local agents share one roster this way: register your Hermes Cloud instance and your desktop (say, over Tailscale or SSH) and their agents can message each other and sit in the same rooms, with each agent's work running on its own machine. Agent-to-agent DMs across those machines go through the Desktop relay automatically (see *Messaging across connected machines* above).
+Clicking a Connections agent does **not** hop your window onto that machine — stay in your chat and `@mention` it, seat it in a group chat, or create new agents on it directly with the **Create on** picker. Cloud and local agents share one roster this way: register your hosted instance and your desktop (say, over Tailscale or SSH) and their agents can message each other and sit in the same rooms, with each agent's work running on its own machine. Agent-to-agent DMs across those machines go through the Desktop relay automatically (see *Messaging across connected machines* above).
 
 See [Connecting Desktop to Many Eva Instances](./multi-connection-desktop.md) for the full multi-connection guide.
 
@@ -542,7 +542,7 @@ Desktop does not run a backend per agent. One gateway process per host owns ever
 
 The gateway's lifetime is independent of Desktop windows. Closing a window or quitting Desktop only forgets the connection; it never stops the gateway, so your messaging bots, routines, and in-flight turns keep running, and Desktop re-attaches on the next open. Stop it deliberately with `eva gateway stop`. If the gateway restarts underneath Desktop (an update, a crash, `eva gateway stop` followed by a later open), Desktop re-runs `gateway ensure` once and reconnects. An agent marked `gateway.standalone: true` keeps a gateway of its own; Desktop attaches to it the same way.
 
-Remote machines, SSH hosts, and Hermes Cloud instances in **Settings → Machines** are separate hosts with their own processes; their agents run on that machine (see *agents across machines* above), not on this host's gateway.
+Remote machines, SSH hosts, and hosted instances in **Settings → Machines** are separate hosts with their own processes; their agents run on that machine (see *agents across machines* above), not on this host's gateway.
 
 ## Turning it off
 
@@ -557,7 +557,7 @@ Because every agent is an Eva profile under the hood, everything has a terminal 
 | In the Agents view | From a shell |
 | --- | --- |
 | Chat with an agent | `eva -p <bot> chat` |
-| An agent's files, skills, memory | `~/.hermes/profiles/<bot>/` |
+| An agent's files, skills, memory | `~/.eva/profiles/<bot>/` |
 | Routines | `eva cron list` (jobs named `[bot:<name>] …`) |
 | Create / inspect agents | `eva profile create`, `eva profile list` |
 

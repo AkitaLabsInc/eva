@@ -81,7 +81,7 @@ ssh -N -L <port>:127.0.0.1:<port> user@remote-host
 
 Then open the authorize URL in your browser as normal; the redirect tunnels through and the listener picks it up. Use this when you need the flow to complete unattended (e.g. scripted re-auth where you can't paste interactively).
 
-**Pitfall — the 30s config-reload race.** If you edit `~/.hermes/config.yaml` to add an OAuth MCP server from inside a running Eva session, the CLI auto-reloads MCP connections with a 30s timeout. That's not enough time to complete an interactive OAuth flow, and the reload will give up. Use `eva mcp login <server>` from a fresh terminal instead — it has no such cap and waits the full 5 min for you to paste back.
+**Pitfall — the 30s config-reload race.** If you edit `~/.eva/config.yaml` to add an OAuth MCP server from inside a running Eva session, the CLI auto-reloads MCP connections with a 30s timeout. That's not enough time to complete an interactive OAuth flow, and the reload will give up. Use `eva mcp login <server>` from a fresh terminal instead — it has no such cap and waits the full 5 min for you to paste back.
 
 ## Why the listener can't just bind 0.0.0.0
 
@@ -162,9 +162,9 @@ Then retry the `ssh -L` command.
 
 The redirect never made it back to the remote listener. Check the tunnel is still alive (`ssh -N` doesn't show output, so look at the terminal you started it from), confirm you used the port from the latest `Waiting for callback on ...` line (Eva may auto-bump if the preferred port is busy), restart the tunnel if needed, and re-run the auth command.
 
-### Tokens land in the wrong `~/.hermes`
+### Tokens land in the wrong `~/.eva`
 
-The tokens are written under the Linux user that ran `eva auth add ...`. If your gateway / systemd service runs as a different user (e.g. `root` or a dedicated `eva` user), authenticate as **that** user so the tokens land in their `~/.hermes/auth.json`. `sudo -u eva -i` or equivalent.
+The tokens are written under the Linux user that ran `eva auth add ...`. If your gateway / systemd service runs as a different user (e.g. `root` or a dedicated `eva` user), authenticate as **that** user so the tokens land in their `~/.eva/auth.json`. `sudo -u eva -i` or equivalent.
 
 ## See Also
 

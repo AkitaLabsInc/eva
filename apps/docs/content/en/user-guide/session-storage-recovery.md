@@ -67,7 +67,7 @@ a live gateway is how a fleet of agents ends up in the refusal above, so they no
 and refuse while another process holds the database:
 
 ```text
-Refusing `eva sessions optimize-storage`: another process is using ~/.hermes/state.db.
+Refusing `eva sessions optimize-storage`: another process is using ~/.eva/state.db.
   PID 41230 (eva gateway run): state.db, state.db-shm, state.db-wal
   PID 41355 (eva serve --profile work): state.db-wal
 Rewriting the database under a live writer is how every agent ends up refusing turns with the
@@ -104,7 +104,7 @@ gateway still refuses to write when you start it, the file itself may be damaged
 everything again and inspect without writing:
 
 ```bash
-eva sessions recover --source ~/.hermes/state.db --inspect-only
+eva sessions recover --source ~/.eva/state.db --inspect-only
 ```
 
 `--inspect-only` never modifies the file. If it reports the store as recoverable, follow the

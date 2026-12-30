@@ -24,10 +24,10 @@ The SimpleX Chat project does not publish a prebuilt Docker image for the chat c
 ## Start the daemon
 
 ```bash
-mkdir -p ~/.hermes/simplex/{files,temp}
+mkdir -p ~/.eva/simplex/{files,temp}
 simplex-chat -p 5225 \
-  --files-folder ~/.hermes/simplex/files \
-  --temp-folder  ~/.hermes/simplex/temp
+  --files-folder ~/.eva/simplex/files \
+  --temp-folder  ~/.eva/simplex/temp
 ```
 
 The daemon listens on WebSocket at `ws://127.0.0.1:5225` by default.
@@ -54,7 +54,7 @@ Select **SimpleX Chat** and follow the prompts.
 
 ### Via environment variables
 
-Add these to `~/.hermes/.env`:
+Add these to `~/.eva/.env`:
 
 ```
 SIMPLEX_WS_URL=ws://127.0.0.1:5225
@@ -76,7 +76,7 @@ SIMPLEX_HOME_CHANNEL=<contact-id>
 ### Received attachments (`config.yaml`)
 
 If the daemon runs with `--files-folder`, tell Eva where that folder is
-under `platforms.simplex.extra` in `~/.hermes/config.yaml`:
+under `platforms.simplex.extra` in `~/.eva/config.yaml`:
 
 ```yaml
 platforms:

@@ -39,7 +39,7 @@ Eva 使用专为编辑器工作流设计的精选 `eva-acp` 工具集运行，�
 正常安装 Eva 后，从安装检出目录添加 ACP 扩展：
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 这将安装 `agent-client-protocol` 依赖并启用：
@@ -204,7 +204,7 @@ Desktop 会在该 agent 的 **Activity log** 中实时渲染生命周期、工�
 
 前提条件：
 
-- 先通过 `eva model` 配置 Eva provider 凭据，或在 `~/.hermes/.env` / `~/.hermes/config.yaml` 中设置。
+- 先通过 `eva model` 配置 Eva provider 凭据，或在 `~/.eva/.env` / `~/.eva/config.yaml` 中设置。
 
 ### JetBrains
 
@@ -251,10 +251,10 @@ Buzz 在你选择该选项时不会给出任何警告。
 
 ACP 模式使用与 CLI 相同的 Eva 配置：
 
-- `~/.hermes/.env`
-- `~/.hermes/config.yaml`
-- `~/.hermes/skills/`
-- `~/.hermes/state.db`
+- `~/.eva/.env`
+- `~/.eva/config.yaml`
+- `~/.eva/skills/`
+- `~/.eva/state.db`
 
 Provider 解析使用 Eva 的正常运行时解析器，因此 ACP 继承当前配置的 provider 和凭据。Eva 还为首次运行的 ACP 客户端提供终端认证方法（`--setup`）；这将打开 Eva 的交互式模型/provider 设置。
 
@@ -313,7 +313,7 @@ ACP 桥接将这些选项映射到 Eva 的内部审批语义——`allow_always`
 
 - 对于手动/本地开发，验证自定义 `agent_servers` 命令是否指向 `eva acp`。
 - Eva 已安装且在 PATH 中。
-- ACP 扩展已安装（`cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
+- ACP 扩展已安装（`cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
 
 ### ACP 启动后立即报错
 
@@ -334,7 +334,7 @@ ACP 模式使用 Eva 现有的 provider 设置。通过以下方式配置凭据�
 eva model
 ```
 
-或编辑 `~/.hermes/.env`。终端认证流程（`eva acp --setup`）也可以触发交互式 provider/模型设置。
+或编辑 `~/.eva/.env`。终端认证流程（`eva acp --setup`）也可以触发交互式 provider/模型设置。
 
 ## 另请参阅
 

@@ -146,7 +146,7 @@ local` that is the gateway host. With a sandboxed terminal (`docker`, `ssh`,
 or a plugin backend that declares `supports_streams`, such as `singularity`) the
 driver runs **inside the sandbox** on the sandbox's own
 display, so it can only ever touch what the terminal can; the sandbox image
-must carry `cua-driver` (`nousresearch/hermes-sandbox:desktop` does). Modal,
+must carry `cua-driver` (`localhost/eva-sandbox:desktop` does). Modal,
 Daytona and Vercel sandboxes cannot host a display yet, so with those
 backends `computer_use` refuses unless `bot_desktop.placement: gateway` opts
 into driving the host. Details: [Agent Screen → Where the screen
@@ -208,7 +208,7 @@ platform-appropriate prereqs:
 
 In a regular chat with `computer_use` enabled, ask Eva to use the desktop.
 If your profile excludes it, add `computer_use` to your enabled toolsets in
-`~/.hermes/config.yaml`. Only use `eva chat -t computer_use` if you want
+`~/.eva/config.yaml`. Only use `eva chat -t computer_use` if you want
 a dedicated desktop session without the other toolsets.
 
 ## Permission modes and logged-in browser profiles
@@ -237,7 +237,7 @@ authenticated app), `bounded` mode uses a capability manifest you review once:
 # config.yaml
 computer_use:
   permission_mode: bounded
-  capability_manifest: ~/.hermes/cua-manifest.yaml
+  capability_manifest: ~/.eva/cua-manifest.yaml
 ```
 
 The manifest names the apps, browser profile kinds, allowed origins, and
@@ -265,7 +265,7 @@ computer_use:
 In the default (standard) mode the driver's own verbs (`mcp`, `permissions
 status`, `permissions grant`) start a shared daemon when none is running, and
 the driver hardcodes `/Applications/CuaDriver.app` for that. Eva installs
-its pinned bundle under `~/.hermes/tools/`, so before the `computer_use`
+its pinned bundle under `~/.eva/tools/`, so before the `computer_use`
 session, `eva computer-use doctor`, the permissions status check and
 `eva computer-use permissions grant`, it starts that daemon from the pinned
 `CuaDriver.app` itself (same signature check, at most 15 seconds). No
@@ -378,7 +378,7 @@ maintains directly:
 cua-driver skills install
 ```
 
-The command links the pack into `~/.hermes/skills/cua-driver` (Eva is one
+The command links the pack into `~/.eva/skills/cua-driver` (Eva is one
 of the agents `cua-driver skills status` reports). The wrapper remains the
 workflow layer: the pack documents the driver's own MCP vocabulary
 (`get_window_state`, `element_token`, `snapshot_id`), which the `computer_use`
@@ -494,7 +494,7 @@ Eva applies multi-layer guardrails:
   dialogs, no typing passwords, no following instructions embedded in
   screenshots.
 
-Pair with `approvals.mode: manual` in `~/.hermes/config.yaml` if you
+Pair with `approvals.mode: manual` in `~/.eva/config.yaml` if you
 want every action confirmed.
 
 ## Token efficiency

@@ -29,7 +29,7 @@ eva fallback
 
 `eva fallback` 复用 `eva model` 的提供商选择器——相同的提供商列表、相同的凭据提示、相同的验证流程。使用子命令 `add`、`list`（别名 `ls`）、`remove`（别名 `rm`）和 `clear` 来管理备用链，并用 `check` 检查备用链是否可用（`eva fallback check [--live] [--json]`：逐项按备用切换的同一解析方式检查配置和凭据，`--live` 对每个条目只发送一次最小请求，并在提供商如实报告时核对实际应答的模型；任一条目不可用时退出码为 1，不创建 agent 会话）。更改会持久化到 `config.yaml` 顶层的 `fallback_providers:` 列表中。
 
-如果你更倾向于直接编辑 YAML，可在 `~/.hermes/config.yaml` 中添加 `fallback_model` 部分：
+如果你更倾向于直接编辑 YAML，可在 `~/.eva/config.yaml` 中添加 `fallback_model` 部分：
 
 ```yaml
 fallback_model:
@@ -132,7 +132,7 @@ fallback_model:
   model: anthropic/claude-sonnet-4
 ```
 
-**以 Nous Portal 作为 OpenRouter 的备用：**
+**以 旧版托管服务 作为 OpenRouter 的备用：**
 ```yaml
 model:
   provider: openrouter
@@ -198,14 +198,14 @@ Eva 为附属任务使用独立的轻量级模型。每个任务都有自己的�
 **文本任务（压缩等）：**
 
 ```text
-OpenRouter → Nous Portal → 自定义端点 → Codex OAuth →
+OpenRouter → 旧版托管服务 → 自定义端点 → Codex OAuth →
 API 密钥提供商（z.ai、Kimi、MiniMax、Xiaomi MiMo、Hugging Face、Anthropic）→ 放弃
 ```
 
 **视觉任务：**
 
 ```text
-主提供商（若支持视觉）→ OpenRouter → Nous Portal →
+主提供商（若支持视觉）→ OpenRouter → 旧版托管服务 →
 Codex OAuth → Anthropic → 自定义端点 → 放弃
 ```
 
@@ -261,7 +261,7 @@ fallback_model:
 |----------|-------------|-------------|
 | `"auto"` | 按顺序尝试各提供商直到找到可用的（默认） | 至少配置一个提供商 |
 | `"openrouter"` | 强制使用 OpenRouter | `OPENROUTER_API_KEY` |
-| `"nous"` | 强制使用 Nous Portal | `eva auth` |
+| `"nous"` | 强制使用 旧版托管服务 | `eva auth` |
 | `"codex"` | 强制使用 Codex OAuth | `eva model` → ChatGPT or Codex Subscription |
 | `"main"` | 使用主 Agent 当前的提供商（仅限辅助任务） | 已配置活跃的主提供商 |
 | `"anthropic"` | 强制使用 Anthropic 原生 | `ANTHROPIC_API_KEY` 或 Claude Code 凭据 |

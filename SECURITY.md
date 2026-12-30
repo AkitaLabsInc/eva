@@ -6,9 +6,9 @@ scope for vulnerability reports.
 
 ## 1. Reporting a Vulnerability
 
-Report privately via [GitHub Security Advisories](https://github.com/NousResearch/hermes-agent/security/advisories/new)
-or **security@nousresearch.com**. Do not open public issues for
-security vulnerabilities. **Eva does not operate a bug
+Contact [Akita Labs Inc.](https://www.akitalabs.ca/) to request a private
+reporting channel. Wait for a private channel before sending technical details.
+Keep vulnerability reports out of public issues and pull requests. **Eva does not operate a bug
 bounty program.**
 
 A useful report includes:
@@ -343,7 +343,6 @@ that:
 
 - **Coordinated disclosure window:** 90 days from report, or until a
   fix is released, whichever comes first.
-- **Channel:** the GHSA thread or email correspondence with
-  security@nousresearch.com.
+- **Channel:** the private thread agreed with Akita Labs Inc.
 - **Credit:** reporters are credited in release notes unless
   anonymity is requested.

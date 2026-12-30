@@ -69,6 +69,7 @@ def test_repository_progress_reaches_terminal_before_newline(tmp_path, verbose):
         latest_stable_release() { echo v1.2.3; }
         exec 4<&0
         git() {
+            if [ "$1" = ls-remote ]; then command git "$@"; return; fi
             if [ "$1" = -C ]; then shift 2; fi
             if [ "$1" = clone ]; then mkdir -p "${!#}/.git"; fi
             case " $* " in *" --progress "*) ;; *) return 0 ;; esac
@@ -128,6 +129,7 @@ def test_fresh_pinned_clone_downloads_its_files_with_progress(tmp_path):
               f"--dir {shlex.quote(destination.as_posix())}\n")
     script += r"""
         sleep() { :; }
+        is_official_repo() { [ "$1" = "$HERMES_REPO_URL" ]; }  # offline fixture
         git() {
             case " $* " in *" checkout "*) GIT_NO_LAZY_FETCH=1 command git "$@"; return ;; esac
             command git "$@"
@@ -177,40 +179,37 @@ def test_ci_streams_every_line_and_writes_no_log(tmp_path):
 
 
 @pytest.mark.parametrize("rerun", [False, True])
-def test_repository_url_goes_to_git_not_installer_output(tmp_path, rerun):
-    url = "https://demo:sample-value@example.invalid/project.git"
+def test_unofficial_repository_is_rejected_before_clone_or_rerun(tmp_path, rerun):
     checkout = tmp_path / "checkout"
     if rerun:
         (checkout / ".git").mkdir(parents=True)
-    script = r'''
-        source "$1" --manifest --channel main
-        quiet_output() { return 0; }
-        git() {
-            case "$1:$3" in
-                clone:*) mkdir -p "${!#}/.git" ;;
-                -C:remote) ;;
-                *) return 0 ;;
-            esac
-            printf '%s\n' "$@" > "$HOME/args"
-            [ "$1" = clone ]
-        }
-        stage_repository
-    '''
     result = subprocess.run(
-        ["bash", "-c", script, "bash", str(INSTALL_SH)],
-        env=_env(tmp_path, HERMES_REPO_URL=url, HERMES_INSTALL_DIR=str(checkout)),
-        capture_output=True, text=True, encoding="utf-8", timeout=30, check=False,
+        ["bash", "-c", 'source "$1" --manifest --channel main\ngit() { touch "$HOME/git-called"; }\nstage_repository',
+         "bash", str(INSTALL_SH)],
+        env=_env(tmp_path, HERMES_REPO_URL="https://demo:sample-value@example.invalid/project.git",
+                 HERMES_INSTALL_DIR=str(checkout)),
+        capture_output=True, text=True, timeout=30, check=False,
     )
-    assert url in (tmp_path / "args").read_text(encoding="utf-8").splitlines()
     output = result.stdout + result.stderr
-    if rerun:
-        assert result.returncode == 1 and "origin" in output
-    else:
-        assert result.returncode == 0, output
-        log = (tmp_path / "home/logs/install.log").read_text(encoding="utf-8")
-        assert "Cloning" in log
-        output += log
+    assert result.returncode != 0 and "AkitaLabsInc/eva" in output
     assert "sample-value" not in output
+    assert not (tmp_path / "git-called").exists()
+
+
+@pytest.mark.parametrize("bootstrap", [False, True])
+def test_git_rewrite_cannot_redirect_install_or_migration(tmp_path, bootstrap):
+    repo = "https://github.com/AkitaLabsInc/eva.git"
+    env = _env(tmp_path, TMPDIR=str(tmp_path), GIT_CONFIG_COUNT="1",
+               GIT_CONFIG_KEY_0="url.file:///missing-repo.insteadOf", GIT_CONFIG_VALUE_0=repo)
+    command = (
+        ["sh", str(INSTALL_SH.with_name("migrate-from-hermes.sh")), "--dry-run"]
+        if bootstrap else
+        ["bash", "-c", 'source "$1" --manifest --channel main\nstage_repository', "bash", str(INSTALL_SH)]
+    )
+    result = subprocess.run(command, env=env, cwd=tmp_path, capture_output=True, text=True, timeout=30, check=False)
+    assert result.returncode != 0 and "AkitaLabsInc/eva" in result.stderr
+    assert "Cloning" not in result.stderr
+    assert not list(tmp_path.glob("eva-migrate.*"))
 
 
 @pytest.mark.parametrize("existing", [False, True])
@@ -227,3 +226,17 @@ def test_install_log_is_owner_only(tmp_path, existing):
         assert text.startswith("earlier\n")
     else:
         assert log.parent.stat().st_mode & 0o077 == 0
+
+
+def test_products_keep_the_inherited_checkout_lock(tmp_path: Path):
+    """A migration's common first free fd is 3. The completion process needs that same lock."""
+    marker = tmp_path / "lock"
+    marker.write_text("lock owner\n")
+    script = f"""
+        source {shlex.quote(str(INSTALL_SH))} --manifest --stage products >/dev/null
+        exec 3<>"$HOME/lock"
+        run_logged 'Building Eva' sh -c 'read -r owner <&3 && echo "inherited $owner"'
+    """
+    child = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=10, check=False,
+                           env=_env(tmp_path, HERMES_UPDATE_HANDOFF_PID=str(os.getpid())))
+    assert child.returncode == 0 and "inherited lock owner" in child.stdout, child.stderr

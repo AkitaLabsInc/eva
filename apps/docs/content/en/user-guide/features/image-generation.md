@@ -29,13 +29,6 @@ Prices are FAL's pricing at time of writing; check [fal.ai](https://fal.ai/) for
 
 ## Setup
 
-:::tip[Nous Subscribers]
-Use `eva setup` to choose OpenRouter or local Ollama. Configure tools separately with `eva tools`.
-
-The **Nous Subscription** row is the only managed row. Its model picker spans every gateway the subscription runs — the FAL catalog above, native **Krea 3** (`krea-3`) and **Krea 2** (`krea-2-medium`, `krea-2-large`, `krea-2-medium-turbo`) and any Nous Portal image models — each model listed once, and the model you pick decides which gateway serves the request. Free tool-pool accounts see the FAL models only; Krea and Portal models are paid-subscription. With Krea 3 selected, `image_url` is a picture to edit (up to 4 reference images in total; an edit keeps the picture's own framing) and `image_generate` offers `thinking` (`fast` or `high`) and `resolution` (`1K` or `2K`). With a Krea 2 model selected, it offers Krea's `creativity` setting and its `intensity`, `complexity` and `movement` sliders (-100 to 100) instead.
-
-If the managed gateway returns `HTTP 4xx` for a specific model, that model isn't yet proxied on the portal side — the agent will tell you so, with remediation steps (switch to FAL.ai in `eva tools` with your own `FAL_KEY` for direct access, or pick a different model).
-:::
 
 ### Get a FAL API Key
 
@@ -50,7 +43,7 @@ Run the tools command:
 eva tools
 ```
 
-Navigate to **🎨 Image Generation**, pick your backend (Nous Subscription or FAL.ai), then the picker shows all supported models in a column-aligned table — arrow keys to navigate, Enter to select:
+Navigate to **🎨 Image Generation**, choose your backend, such as FAL.ai, then the picker shows all supported models in a column-aligned table — arrow keys to navigate, Enter to select:
 
 ```
   Model                          Speed    Strengths                    Price
@@ -64,12 +57,12 @@ Your selection is saved to `config.yaml`:
 
 ```yaml
 image_gen:
-  provider: fal                 # `nous` if you picked Nous Subscription
+  provider: fal
   model: fal-ai/flux-2/klein/9b
   max_parallel_requests: 4      # concurrent images in one tool-call batch
 ```
 
-`image_gen.provider` is the single selection key: `nous` routes through the managed Tool Gateway; a vendor name (`fal`, `openai`, `xai`, `krea`, ...) goes direct with your own key. The runtime always follows this stored selection — a `FAL_KEY` in `.env` is ignored while `provider: nous`, and `provider: fal` without `FAL_KEY` errors with `image_gen is configured to use fal (set via eva tools), but FAL_KEY is not set. Run 'eva tools' to change it.` rather than silently rerouting. Change providers via `eva tools`, not by adding/removing keys. (The old `use_gateway` boolean is legacy — still read as `nous` when `true`, but never written anymore.)
+Choose a backend with `image_gen.provider`. Supply its credentials separately and select a model supported by that provider.
 
 `max_parallel_requests` defaults to `4`. Eva clamps it to at least one and
 to the global tool-worker limit, so image providers receive bounded parallel
@@ -86,8 +79,6 @@ The catalog is fetched live from `GET /images/models` and `GET /models`, so
 new models appear in the picker as soon as OpenRouter serves them; no Eva
 update needed. Generation routes each model to the surface that serves it
 (dedicated `POST /images/generations` vs chat-completions) automatically.
-Nous Portal proxies the chat-completions protocol only, so its picker offers
-the chat-served models.
 
 Optional per-request knobs for Image API models go under the scoped config
 section (or `OPENROUTER_IMAGE_API_*` env vars):
@@ -112,7 +103,7 @@ On OpenRouter, `openai/gpt-image-1-mini` now selects `openai/gpt-image-2.5-flare
 
 ### Nano Banana 3 Settings
 
-`google/nano-banana-3` is billed by tokens (prompt, thinking and output image), so Eva pins its cost settings: `resolution: 1K`, `thinking_level: medium` and `limit_generations: true` (without that last one the model can return, and bill, more images than you asked for). Callers cannot override them. Pass `image_url` plus `reference_image_urls` to edit with up to 14 images in total; Eva then calls `google/nano-banana-3/edit`. On the Nous Subscription it needs a paid subscription: the free tool pool does not cover it.
+`google/nano-banana-3` is billed by tokens (prompt, thinking and output image), so Eva pins its cost settings: `resolution: 1K`, `thinking_level: medium` and `limit_generations: true` (without that last one the model can return, and bill, more images than you asked for). Callers cannot override them. Pass `image_url` plus `reference_image_urls` to edit with up to 14 images in total; Eva then calls `google/nano-banana-3/edit`.
 
 ### Meta Model API: Muse Image
 
@@ -308,7 +299,7 @@ Two inputs drive the edit:
 
 | Backend | Image-to-image | Reference cap | How |
 |---|---|---|---|
-| **FAL.ai** (edit-capable models below) | ✓ | up to 16 (per model) | routes to the model's `/edit` endpoint; on the Nous Tool Gateway (paid plans) local files are uploaded to FAL's CDN at full size (see the note below), otherwise they are embedded in the request and downscaled to fit 3.5 MB in total |
+| **FAL.ai** (edit-capable models below) | ✓ | up to 16 (per model) | routes to the model's `/edit` endpoint |
 | **OpenAI** (GPT Image 2 / 2.5 Flare / Sunburst) | ✓ | up to 16 | `images.edit()` |
 | **xAI** (Grok Imagine) | ✓ | 1 | `/v1/images/edits` (`grok-imagine-image-quality`) |
 | **Krea** (`Krea 3`) | ✓ | up to 4 | instruction-following edit of the pictures given (`image_urls`); local files are embedded in the request, up to 3 MB in total |
@@ -322,10 +313,9 @@ FAL models with an editing endpoint: `flux-2/klein/9b`, `flux-2-pro`,
 `krea/*`) reject image inputs with a clear error pointing you at an
 edit-capable model.
 
-:::note[FAL on the Nous Tool Gateway: uploaded files are public by link for 24 hours]
-
-On a paid Nous plan, a local image (and, for video generation, a local start or end frame) is uploaded to FAL's CDN before the job runs. Anyone who has the returned link can open the file until FAL deletes it 24 hours later. The upload is named neutrally (`image.png`), so your local file name is not published. Uploads count against the gateway's per-account daily limits. Images over 50 MB are downscaled before upload. To keep a file off the CDN, use your own `FAL_KEY` (images are then sent inside the request) or pass a URL you host.
-
+:::note[Remote processing]
+Hosted image and video providers receive your input files. Check the provider’s
+storage and retention settings before sending private material.
 :::
 
 :::note[OpenAI (Codex auth): the backend decides quality and size]
@@ -402,7 +392,7 @@ If upscaling fails (network issue, rate limit), the original image is returned a
 
 1. **Model resolution** — `_resolve_fal_model()` reads `image_gen.model` from `config.yaml`, falls back to the `FAL_IMAGE_MODEL` env var, then to `fal-ai/flux-2/klein/9b`.
 2. **Payload building** — `_build_fal_payload()` translates your `aspect_ratio` into the model's native format (preset enum, aspect-ratio enum, or GPT literal), merges the model's default params, applies any caller overrides, then filters to the model's `supports` whitelist so unsupported keys are never sent.
-3. **Submission** — `_submit_fal_request()` routes via direct FAL credentials or the managed Nous gateway, according to the stored `image_gen.provider` selection.
+3. **Submission** — `_submit_fal_request()` routes via direct FAL credentials, according to the stored `image_gen.provider` selection.
 4. **Upscaling** — runs only when the agent passed `upscale: true`; every model's catalog default is off.
 5. **Delivery** — final image URL returned to the agent, which emits a `MEDIA:<url>` tag that platform adapters convert to native media.
 6. **Usage accounting** — token-billed image models (OpenRouter chat-image and Image API models such as `google/gemini-3.1-flash-lite-image`, OpenAI `gpt-image`) return real token counts, so each call is recorded in `session_model_usage` as task `image_generation` under the billing provider and model, and shows up in `eva insights` and the dashboard's Usage analytics alongside other model calls. Per-image backends (FAL, xAI, Krea, ...) return no token usage and are not recorded there.
@@ -430,7 +420,7 @@ Debug logs go to `./logs/image_tools_debug_<session_id>.json` with per-call deta
 
 ## Limitations
 
-- **Requires credentials** for the active backend (FAL `FAL_KEY` / Nous Subscription, `OPENAI_API_KEY`, xAI OAuth, `KREA_API_KEY`)
+- **Requires credentials** for the active backend (FAL `FAL_KEY`, `OPENAI_API_KEY`, xAI OAuth, `KREA_API_KEY`)
 - **Editing is model-dependent** — image-to-image works only on edit-capable models (see the table above); text-to-image-only models reject image inputs with a clear error
 - **Temporary URLs** — backends return hosted URLs that expire after hours/days; Eva materializes them to the local cache so delivery still works after expiry
 - **Per-model constraints** — some models don't support `seed`, `num_inference_steps`, etc. The `supports` / `edit_supports` filter silently drops unsupported params; this is expected behavior

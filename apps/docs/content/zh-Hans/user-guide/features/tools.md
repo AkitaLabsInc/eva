@@ -31,19 +31,19 @@ Eva 内置了丰富的工具注册表，涵盖网页搜索、浏览器自动化�
 | **Agent 编排** | `todo_list`, `clarify`, `execute_code`, `delegate_task` | 规划、澄清、代码执行及子 Agent 委托。 |
 | **记忆与召回** | `memory`, `session_search` | 持久化记忆与会话搜索。 |
 | **自动化** | `cronjob_manage` | 支持创建/列出/更新/暂停/恢复/运行/删除操作的定时任务。出站投递由 cron 自身的投递、`eva send` CLI 和 gateway 通知器负责，而不是由 agent 可调用的工具负责。 |
-| **连接** | `manage_connections` | 通过 Nous Portal 连接托管应用账户，并在聊天中添加、启用、禁用、移除或授权普通 MCP 服务器。每次更改都会先征求你的同意。 |
-| **手机** | `mobile_location`、`mobile_calendar_events`、… | 访问与 Eva 移动应用配对的手机上的日历、提醒事项、健康、通讯录、位置、闹钟和计时器。参见[通过 Hermes Mobile 访问手机](#phone-access-through-hermes-mobile)。 |
+| **连接** | `manage_connections` | 通过 旧版托管服务 连接托管应用账户，并在聊天中添加、启用、禁用、移除或授权普通 MCP 服务器。每次更改都会先征求你的同意。 |
+| **手机** | `mobile_location`、`mobile_calendar_events`、… | 访问与 Eva 移动应用配对的手机上的日历、提醒事项、健康、通讯录、位置、闹钟和计时器。参见[通过 旧版移动端 访问手机](#phone-access-through-hermes-mobile)。 |
 | **集成** | MCP server 工具、插件工具 | MCP 及插件集成，例如 Home Assistant（`ha_*`，来自[插件目录中的 `homeassistant` 插件](../messaging/homeassistant.md)）。 |
 
 如需查看由代码派生的权威注册表，请参阅 [内置工具参考](../../reference/tools-reference.md) 和 [工具集参考](../../reference/toolsets-reference.md)。
 
-:::tip[Nous Tool Gateway]
-付费 [Nous Portal](https://portal.nousresearch.com) 订阅者可通过 **[Tool Gateway](tool-gateway.md)** 使用网页搜索、图像生成、TTS 和浏览器自动化——无需单独配置 API 密钥。运行 `eva model` 启用，或通过 `eva tools` 配置各工具。
+:::tip[旧版工具网关]
+请在 `eva tools` 中选择服务并配置相应的密钥。
 :::
 
-## 通过 Hermes Mobile 访问手机 [#phone-access-through-hermes-mobile]
+## 通过 旧版移动端 访问手机 [#phone-access-through-hermes-mobile]
 
-官方 **Hermes Mobile** 插件（`hermes-mobile-app-connector`）在 Eva 0.23.6 及更新版本中默认安装。它向 Eva 移动应用发送推送通知，并添加 `mobile_device` 工具集，其中 16 个工具可访问已配对的手机：`mobile_devices`、`mobile_request_result`、`mobile_calendar_events`、`mobile_calendar_create`、`mobile_reminders_list`、`mobile_reminder_create`、`mobile_reminder_complete`、`mobile_reminder_update`、`mobile_health_summary`、`mobile_health_log`、`mobile_location`、`mobile_contacts_search`、`mobile_alarms_list`、`mobile_alarm_create`、`mobile_timer_start` 和 `mobile_alarm_cancel`。[工具参考](../../reference/tools-reference.md#mobile_device-toolset-hermes-mobile-plugin)列出了每个工具的返回内容。
+可选的旧版移动端插件（`hermes-mobile-app-connector`）在 Eva 0.23.6 及更新版本中默认安装。它向 Eva 移动应用发送推送通知，并添加 `mobile_device` 工具集，其中 16 个工具可访问已配对的手机：`mobile_devices`、`mobile_request_result`、`mobile_calendar_events`、`mobile_calendar_create`、`mobile_reminders_list`、`mobile_reminder_create`、`mobile_reminder_complete`、`mobile_reminder_update`、`mobile_health_summary`、`mobile_health_log`、`mobile_location`、`mobile_contacts_search`、`mobile_alarms_list`、`mobile_alarm_create`、`mobile_timer_start` 和 `mobile_alarm_cancel`。[工具参考](../../reference/tools-reference.md#mobile_device-toolset-hermes-mobile-plugin)列出了每个工具的返回内容。
 
 - **配对。** 在移动应用的通知和设备访问（Device Access）设置中配对。应用通过已登录的 dashboard 连接完成配对，无需在电脑上输入任何内容。未配对手机时，插件静默加载，这些工具无设备可访问。
 - **权限。** 每个 agent 初始都没有任何设备访问权限。你在手机上按 agent 授予每项能力（日历读取或写入、提醒事项、健康读取或记录、通讯录、位置、闹钟），并选择共享哪些日历和健康类别。以手机上的设置为准：撤销授权或缩小范围会立即取消排队中的请求并清除缓存的结果。
@@ -85,7 +85,7 @@ eva tools
 ### 配置
 
 ```yaml
-# 在 ~/.hermes/config.yaml 中
+# 在 ~/.eva/config.yaml 中
 terminal:
   backend: local    # 或：docker, ssh, singularity, modal, daytona, vercel_sandbox
   cwd: "."          # 工作目录
@@ -113,7 +113,7 @@ terminal:
   backend: ssh
 ```
 ```bash
-# 在 ~/.hermes/.env 中设置凭据
+# 在 ~/.eva/.env 中设置凭据
 TERMINAL_SSH_HOST=my-server.example.com
 TERMINAL_SSH_USER=myuser
 TERMINAL_SSH_KEY=~/.ssh/id_rsa
@@ -233,8 +233,8 @@ PTY 模式（`pty=true`）可启用 Codex 和 Claude Code 等交互式 CLI 工�
 
 ## Sudo 支持
 
-如果命令需要 sudo，系统会提示你输入密码（在本次会话内缓存）。也可在 `~/.hermes/.env` 中设置 `SUDO_PASSWORD`。
+如果命令需要 sudo，系统会提示你输入密码（在本次会话内缓存）。也可在 `~/.eva/.env` 中设置 `SUDO_PASSWORD`。
 
 :::warning
-在消息平台上，如果 sudo 失败，输出中会提示将 `SUDO_PASSWORD` 添加到 `~/.hermes/.env`。
+在消息平台上，如果 sudo 失败，输出中会提示将 `SUDO_PASSWORD` 添加到 `~/.eva/.env`。
 :::

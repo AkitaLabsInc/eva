@@ -20,7 +20,7 @@ description: "Eva 常见问题解答及常见问题解决方案"
 Eva 可与任何兼容 OpenAI 的 API 配合使用。支持的提供商包括：
 
 - **[OpenRouter](https://openrouter.ai/)** — 通过一个 API key 访问数百个模型（推荐，灵活性强）
-- **Nous Portal** — Nous Research 自有推理端点
+
 - **OpenAI** — GPT-5.4、GPT-5-codex、GPT-4.1、GPT-4o 等
 - **Anthropic** — Claude 模型（直接 API、通过 `eva auth add anthropic` 进行 OAuth、OpenRouter 或任何兼容代理）
 - **Google** — Gemini 模型（通过 `gemini` 提供商直接调用 API、OpenRouter 或兼容代理）
@@ -29,7 +29,7 @@ Eva 可与任何兼容 OpenAI 的 API 配合使用。支持的提供商包括：
 - **MiniMax** — 全球及中国区端点
 - **本地模型** — 通过 [Ollama](https://ollama.com/)、[vLLM](https://docs.vllm.ai/)、[llama.cpp](https://github.com/ggerganov/llama.cpp)、[SGLang](https://github.com/sgl-project/sglang) 或任何兼容 OpenAI 的服务器
 
-使用 `eva model` 设置提供商，或直接编辑 `~/.hermes/.env`。所有提供商 key 请参阅[环境变量](./environment-variables.md)参考文档。
+使用 `eva model` 设置提供商，或直接编辑 `~/.eva/.env`。所有提供商 key 请参阅[环境变量](./environment-variables.md)参考文档。
 
 ### 支持 Windows 吗？
 
@@ -63,7 +63,7 @@ aarch64 设备可使用预发布的 Termux APT 软件包。请参阅 [Termux 指
 
 ### 我的数据会被发送到哪里？
 
-API 调用**仅发送至您配置的 LLM 提供商**（例如 OpenRouter、您本地的 Ollama 实例）。Eva 不收集遥测数据、使用数据或分析数据。您的对话、记忆和技能均存储在本地 `~/.hermes/` 目录中。
+API 调用**仅发送至您配置的 LLM 提供商**（例如 OpenRouter、您本地的 Ollama 实例）。Eva 不收集遥测数据、使用数据或分析数据。您的对话、记忆和技能均存储在本地 `~/.eva/` 目录中。
 
 ### 可以离线使用 / 使用本地模型吗？
 
@@ -167,7 +167,7 @@ Eva 要求 Python 3.14（`>=3.14,<3.15`），不是任意更新版本。
 
 **原因：** Eva 在启动时通过运行一次 `bash -l` 构建每个会话的环境快照。bash 登录 shell 会读取 `/etc/profile`、`~/.bash_profile` 和 `~/.profile`，但**不会 source `~/.bashrc`** — 因此在 `~/.bashrc` 中安装自身的工具（`nvm`、`asdf`、`pyenv`、`cargo`、自定义 `PATH` 导出）对快照不可见。当 Eva 在 systemd 下运行或在未预加载交互式 shell 配置的最小 shell 中运行时，此问题最为常见。
 
-**解决方案：** Eva 默认自动 source `~/.bashrc`。如果这还不够 — 例如您是 zsh 用户，PATH 在 `~/.zshrc` 中，或者您从独立文件初始化 `nvm` — 请在 `~/.hermes/config.yaml` 中列出需要额外 source 的文件：
+**解决方案：** Eva 默认自动 source `~/.bashrc`。如果这还不够 — 例如您是 zsh 用户，PATH 在 `~/.zshrc` 中，或者您从独立文件初始化 `nvm` — 请在 `~/.eva/config.yaml` 中列出需要额外 source 的文件：
 
 ```yaml
 terminal:
@@ -260,7 +260,7 @@ eva config set OPENROUTER_API_KEY sk-or-v1-xxxxxxxxxxxx
 ```
 
 :::warning
-请确保 key 与提供商匹配。OpenAI 的 key 无法用于 OpenRouter，反之亦然。检查 `~/.hermes/.env` 中是否有冲突条目。
+请确保 key 与提供商匹配。OpenAI 的 key 无法用于 OpenRouter，反之亦然。检查 `~/.eva/.env` 中是否有冲突条目。
 :::
 
 #### 模型不可用 / 找不到模型
@@ -311,7 +311,7 @@ eva chat --model openrouter/google/gemini-3-flash-preview
 如需修正上下文检测，请显式设置：
 
 ```yaml
-# 在 ~/.hermes/config.yaml 中
+# 在 ~/.eva/config.yaml 中
 model:
   default: your-model-name
   context_length: 131072  # 您模型的实际上下文窗口
@@ -389,7 +389,7 @@ eva gateway status
 eva gateway start
 
 # 查看错误日志
-cat ~/.hermes/logs/gateway.log | tail -50
+cat ~/.eva/logs/gateway.log | tail -50
 ```
 
 #### 消息未送达
@@ -398,7 +398,7 @@ cat ~/.hermes/logs/gateway.log | tail -50
 
 **解决方案：**
 - 使用 `eva gateway setup` 验证您的 bot token 是否有效
-- 检查网关日志：`cat ~/.hermes/logs/gateway.log | tail -50`
+- 检查网关日志：`cat ~/.eva/logs/gateway.log | tail -50`
 - 对于基于 webhook 的平台（Slack、WhatsApp），确保您的服务器可公开访问
 
 #### 白名单混淆 — 谁可以与 bot 交互？
@@ -413,7 +413,7 @@ cat ~/.hermes/logs/gateway.log | tail -50
 | **私信配对** | 第一个在私信中发消息的用户获得独占访问权 |
 | **开放** | 任何人都可以交互（不建议用于生产环境） |
 
-在 `~/.hermes/config.yaml` 中您的网关设置下进行配置。请参阅[消息文档](../user-guide/messaging/index.md)。
+在 `~/.eva/config.yaml` 中您的网关设置下进行配置。请参阅[消息文档](../user-guide/messaging/index.md)。
 
 #### 网关无法启动
 
@@ -422,7 +422,7 @@ cat ~/.hermes/logs/gateway.log | tail -50
 **解决方案：**
 ```bash
 # 安装核心消息网关依赖项
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"  # Telegram、Discord、Slack 及共享网关依赖
+cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"  # Telegram、Discord、Slack 及共享网关依赖
 
 # 检查端口冲突
 lsof -i :8080
@@ -446,7 +446,7 @@ tmux new -s hermes 'eva gateway run'
 # 稍后重新连接：tmux attach -t hermes
 
 # 方案三：通过 nohup 后台运行
-nohup eva gateway run > ~/.hermes/logs/gateway.log 2>&1 &
+nohup eva gateway run > ~/.eva/logs/gateway.log 2>&1 &
 ```
 
 如果仍想尝试 systemd，请确保已启用：
@@ -542,7 +542,7 @@ eva chat --continue
 **解决方案：**
 ```bash
 # 确保 MCP 依赖项已安装（标准安装中已包含）
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
+cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 # 对于基于 npm 的服务器，确保 Node.js 可用
 node --version
@@ -552,7 +552,7 @@ npx --version
 npx -y @modelcontextprotocol/server-filesystem /tmp
 ```
 
-验证您的 `~/.hermes/config.yaml` 中的 MCP 配置：
+验证您的 `~/.eva/config.yaml` 中的 MCP 配置：
 ```yaml
 mcp_servers:
   filesystem:
@@ -603,7 +603,7 @@ eva chat
 
 ### 智能体与直接设置 HERMES_HOME 有何不同？ [#profiles-与直接设置-hermes_home-有何不同]
 
-智能体是构建在 `HERMES_HOME` 之上的托管层。您*可以*在每次命令前手动设置 `HERMES_HOME=/some/path`，但智能体会为您处理所有底层工作：创建目录结构、生成 shell 别名（`hermes-work`）、在 `~/.hermes/active_profile` 中跟踪活动智能体，以及自动跨所有智能体同步技能更新。它们还与 tab 补全集成，让您无需记忆路径。
+智能体是构建在 `HERMES_HOME` 之上的托管层。您*可以*在每次命令前手动设置 `HERMES_HOME=/some/path`，但智能体会为您处理所有底层工作：创建目录结构、生成 shell 别名（`hermes-work`）、在 `~/.eva/active_profile` 中跟踪活动智能体，以及自动跨所有智能体同步技能更新。它们还与 tab 补全集成，让您无需记忆路径。
 
 ### 两个智能体可以共享同一个 bot token 吗？ [#两个-profiles-可以共享同一个-bot-token-吗]
 
@@ -619,7 +619,7 @@ eva chat
 
 ### 可以运行多少个智能体？ [#可以运行多少个-profiles]
 
-没有硬性限制。每个智能体只是 `~/.hermes/profiles/` 下的一个目录。实际限制取决于您的磁盘空间以及系统能处理多少个并发网关（每个网关是一个轻量级 Python 进程）。运行数十个智能体完全没问题；每个空闲的智能体不占用任何资源。
+没有硬性限制。每个智能体只是 `~/.eva/profiles/` 下的一个目录。实际限制取决于您的磁盘空间以及系统能处理多少个并发网关（每个网关是一个轻量级 Python 进程）。运行数十个智能体完全没问题；每个空闲的智能体不占用任何资源。
 
 ---
 
@@ -629,7 +629,7 @@ eva chat
 
 **场景：** 您日常使用 GPT-5.4，但 Gemini 或 Grok 写社交媒体内容更好。每次手动切换模型很繁琐。
 
-**解决方案：委托配置。** Eva 可以自动将子智能体路由到不同的模型。在 `~/.hermes/config.yaml` 中设置：
+**解决方案：委托配置。** Eva 可以自动将子智能体路由到不同的模型。在 `~/.eva/config.yaml` 中设置：
 
 ```yaml
 delegation:
@@ -798,7 +798,7 @@ eva profile import ./work-backup.tar.gz work
 
 **手动备选方案（rsync）：** 如果您倾向于直接复制文件，请排除代码仓库：
 ```bash
-rsync -av --exclude='hermes-agent' ~/.hermes/ newmachine:~/.hermes/
+rsync -av --exclude='hermes-agent' ~/.eva/ newmachine:~/.eva/
 ```
 
 :::tip
@@ -857,5 +857,5 @@ eva chat -q "hello" --model anthropic/claude-opus-4.7
 如果您的问题未在此处涵盖：
 
 1. **搜索现有 issue：** [GitHub Issues](https://github.com/AkitaLabsInc/eva/issues)
-2. **向社区提问：** [Nous Research Discord](https://discord.gg/nousresearch)
+
 3. **提交 bug 报告：** 请包含您的操作系统、Python 版本（`python3 --version`）、Eva 版本（`eva --version`）以及完整的错误信息

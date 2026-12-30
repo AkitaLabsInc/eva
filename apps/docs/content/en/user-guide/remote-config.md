@@ -12,24 +12,24 @@ and that agent. The plane layers it from global, tenant, group, owner, and
 instance settings, with the agent's own settings last. Administrators can lock
 keys at an upper level, and the agent cannot change a locked key.
 
-Remote config is for fleet deployments, for example Hermes Cloud. A single
+Remote config is for fleet deployments, for example the legacy hosting service. A single
 machine with one user should keep `config.yaml`.
 
 ## Turning it on
 
-Set the following in the environment, in `~/.hermes/.env`, or in the managed
+Set the following in the environment, in `~/.eva/.env`, or in the managed
 `/etc/hermes/.env` (which wins over the other two). A value in `config.yaml`
 cannot select the backend, because the backend is what serves config.
 
 | Variable | Meaning |
 |---|---|
 | `HERMES_CONFIG_BACKEND=remote` | Use the config plane instead of `config.yaml` (default `file`). |
-| `HERMES_CONFIG_INSTANCE_ID` | This agent's id in the plane. Hermes Cloud sets it; on-prem the operator sets it when registering the agent. Required. |
-| `HERMES_CONFIG_REMOTE_URL` | The plane's base URL (default `https://config-config.nousresearch.com`). |
+| `HERMES_CONFIG_INSTANCE_ID` | This agent's id in the plane. The legacy hosting service sets it; on-prem the operator sets it when registering the agent. Required. |
+| `HERMES_CONFIG_REMOTE_URL` | The plane's base URL (example `https://config.example.org`). |
 
 The agent authenticates as itself:
 
-- **Hermes Cloud**: the Nous access token in the agent's `auth.json`.
+- **Legacy hosting**: the legacy access token in the agent's `auth.json`.
 - **On-prem**: an OAuth2 client-credentials token from your identity provider,
   configured in `.env` with `GATEWAY_RELAY_IDP_TOKEN_URL`,
   `GATEWAY_RELAY_IDP_CLIENT_ID`, `GATEWAY_RELAY_IDP_CLIENT_SECRET`, and

@@ -81,15 +81,15 @@ Creates a new agent.
 |-------------------|-------------|
 | `<name>` | Name for the new agent. Must be a valid directory name (alphanumeric, hyphens, underscores). |
 | `--clone` | Copy `config.yaml`, `.env`, `SOUL.md`, skills, the curated `memories/MEMORY.md` / `memories/USER.md`, and the active `memory.provider`'s own config (`<provider>/` or `<provider>.json`, e.g. `hindsight/config.json`) from the current agent. Sessions, `state.db` and cron jobs are not copied. Messaging bot tokens and allowlists are left behind unless you add `--clone-channels`. |
-| `--clone-all` | Copy everything (config, memories, skills, plugins) from the current agent. Excludes per-agent history: sessions, `state.db`, backups, state-snapshots, checkpoints — and cron jobs, which stay bound to the source agent (a clone that inherited them would fire every job twice). When the source is the default agent, the machine-scoped local-model trees (`models/`, `runtimes/`, `node/`) are also skipped — the same trees `eva backup` excludes — and so are the host's own `portal-recovery/` and `lost+found/` at the root of `~/.hermes` (Hermes Cloud's recovery snapshots and the volume's `lost+found/`, often unreadable by the agent). |
+| `--clone-all` | Copy everything (config, memories, skills, plugins) from the current agent. Excludes per-agent history: sessions, `state.db`, backups, state-snapshots, checkpoints — and cron jobs, which stay bound to the source agent (a clone that inherited them would fire every job twice). When the source is the default agent, the machine-scoped local-model trees (`models/`, `runtimes/`, `node/`) are also skipped — the same trees `eva backup` excludes — and so are the host's own `portal-recovery/` and `lost+found/` at the root of `~/.eva` (the legacy hosting service's recovery snapshots and the volume's `lost+found/`, often unreadable by the agent). |
 | `--clone-from <profile>` | Clone config/skills/SOUL from a specific agent instead of the current one. Implies `--clone` unless paired with `--clone-all`. |
 | `--clone-channels` | Also copy the source agent's messaging channels (bot tokens, allowlists, platform sections). Two agents holding one bot token collide, so this is refused while a running multiplexed gateway serves the source. See [Messaging channels are never cloned](../user-guide/profiles.md#messaging-channels-are-never-cloned---clone-channels-to-opt-in). |
 | `--sync-imports` | With `--clone` / `--clone-from`: also carry over the [`eva import-agent`](../user-guide/import-from-other-agents.md) sync manifest, so the new agent stays registered against the same Claude Code / Codex trees (`eva -p <name> import-agent --sync`). Config is never synced from the source agent. |
-| `--isolated-auth` | Copy the logins (`auth.json`) once instead of sharing the default agent's. Single-use OAuth logins are left out of the copy and read from the default agent, unless the copy kept another credential for that provider (an API key, or for Nous an agent key). Cloning from a named agent always copies its logins this way. |
+| `--isolated-auth` | Copy the logins (`auth.json`) once instead of sharing the default agent's. Single-use OAuth logins are left out of the copy and read from the default agent, unless the copy kept another credential for that provider (an API key, or an agent key). Cloning from a named agent always copies its logins this way. |
 | `--no-credentials` | Copy no API keys, logins or model from the launch agent; run `<name> setup` afterwards. Not combinable with `--clone*`, which copies the source's keys. The default agent's logins stay readable for any provider the new agent has not signed in to. |
 | `--no-alias` | Skip wrapper script creation. |
 | `--description "<text>"` | One- or two-sentence description of what this agent is good at. Used by the kanban orchestrator to route tasks based on role instead of agent name alone. Skip and add later via `eva profile describe`. Persisted in `<profile_dir>/profile.yaml`. |
-| `--no-skills` | Create an **empty** agent with zero bundled skills enabled. Writes a `.no-bundled-skills` marker into the agent so future `eva update` runs won't re-seed the bundled set, and refuses to combine with `--clone`, `--clone-from`, or `--clone-all` (which would copy skills in anyway). Useful for narrow orchestrator agents or sandbox agents that should not inherit the full skill catalog. To toggle this on an already-created agent (including the default `~/.hermes`), use `eva skills opt-out` / `eva skills opt-in`. |
+| `--no-skills` | Create an **empty** agent with zero bundled skills enabled. Writes a `.no-bundled-skills` marker into the agent so future `eva update` runs won't re-seed the bundled set, and refuses to combine with `--clone`, `--clone-from`, or `--clone-all` (which would copy skills in anyway). Useful for narrow orchestrator agents or sandbox agents that should not inherit the full skill catalog. To toggle this on an already-created agent (including the default `~/.eva`), use `eva skills opt-out` / `eva skills opt-in`. |
 
 Creating an agent does **not** make that agent directory the default project/workspace directory for terminal commands. If you want an agent to start in a specific project, set `terminal.cwd` in that agent's `config.yaml`.
 
@@ -167,7 +167,7 @@ eva profile delete mybot --yes
 ```
 
 :::warning
-This permanently deletes the agent's entire directory including all config, memories, sessions, and skills. The `default` agent (`~/.hermes`) cannot be deleted — use `eva uninstall` to remove everything.
+This permanently deletes the agent's entire directory including all config, memories, sessions, and skills. The `default` agent (`~/.eva`) cannot be deleted — use `eva uninstall` to remove everything.
 :::
 
 ## `eva profile show`
@@ -191,7 +191,7 @@ This shows the agent's Eva home directory, not the terminal working directory. T
 ```bash
 $ eva profile show work
 Profile: work
-Path:    ~/.hermes/profiles/work
+Path:    ~/.eva/profiles/work
 Model:   anthropic/claude-sonnet-4 (anthropic)
 Gateway: stopped
 Skills:  12
@@ -248,7 +248,7 @@ new name.
 
 ```bash
 eva profile rename mybot assistant
-# ~/.hermes/profiles/mybot → ~/.hermes/profiles/assistant
+# ~/.eva/profiles/mybot → ~/.eva/profiles/assistant
 # ~/.local/bin/mybot → ~/.local/bin/assistant
 ```
 
@@ -336,13 +336,13 @@ Also available in chat as [`/backup export`](./slash-commands.md), and in the de
 | Argument / Option | Description |
 |-------------------|-------------|
 | `<name>` | Agent to export. |
-| `-o`, `--output <path>` | Output file path. Default: `~/.hermes/profile-exports/<name>-<timestamp>.tar.gz` (under the default Eva home, never the current directory). If that directory sits inside a Git checkout, Eva uses `~/.hermes-profile-exports/` or a per-user temp directory instead, and refuses with an error if every candidate is inside a checkout; pass `-o` in that case. |
+| `-o`, `--output <path>` | Output file path. Default: `~/.eva/profile-exports/<name>-<timestamp>.tar.gz` (under the default Eva home, never the current directory). If that directory sits inside a Git checkout, Eva uses `~/.hermes-profile-exports/` or a per-user temp directory instead, and refuses with an error if every candidate is inside a checkout; pass `-o` in that case. |
 
 **Example:**
 
 ```bash
 eva profile export work
-# Creates ~/.hermes/profile-exports/work-<timestamp>.tar.gz and prints the path
+# Creates ~/.eva/profile-exports/work-<timestamp>.tar.gz and prints the path
 
 eva profile export work -o ./work-2026-03-29.tar.gz
 ```

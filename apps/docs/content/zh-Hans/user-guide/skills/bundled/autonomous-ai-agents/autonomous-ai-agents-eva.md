@@ -31,7 +31,7 @@ Use, configure, theme, extend, and orchestrate Eva.
 
 # Eva
 
-Eva is an open-source AI agent framework by Nous Research that runs in your terminal, a native desktop app, messaging platforms, and IDEs. It's in the same category as Claude Code (Anthropic), Codex (OpenAI), and OpenClaw — autonomous coding and task-execution agents that use tool calling to interact with your system. Eva works with any LLM provider (OpenRouter, Anthropic, OpenAI, Google, DeepSeek, xAI, local models, and 20+ others) and runs on Linux, macOS, Windows, and WSL.
+Eva 是由 Akita Labs Inc. 维护的自托管智能体，支持 Linux、FreeBSD 和 NetBSD。
 
 What makes Eva different:
 
@@ -53,7 +53,7 @@ This skill is a concise operating guide, not the complete source of truth for ev
 
 Good verification targets, cheapest first:
 
-- **Every shipped feature, one line each: https://hermesagent.com/docs/llms.txt.** Start here for any "can Eva do X?" or "how do I do X?" — it indexes the entire documentation set with a link to the page that answers. It is generated from the docs tree on every build, so it is never behind the product. Fetch it with `web_extract`, or `curl -s https://hermesagent.com/docs/llms.txt` when web tools are off. The whole documentation set in one file is at `/docs/llms-full.txt`.
+- **Every shipped feature, one line each: https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/index.mdx.** Start here for any "can Eva do X?" or "how do I do X?" — it indexes the entire documentation set with a link to the page that answers. It is generated from the docs tree on every build, so it is never behind the product. Fetch it with `web_extract`, or `curl -s https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/index.mdx` when web tools are off. The whole documentation set in one file is at `/docs/llms-full.txt`.
 - CLI commands: `eva --help`, `eva <command> --help`, and `hermes_cli/main.py`
 - Source tree: https://github.com/AkitaLabsInc/eva
 
@@ -106,7 +106,7 @@ Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile i
 
 | User wants... | Load |
 |---|---|
-| **Anything not listed below — "can Eva do X?", "how do I set up X?"** | **https://hermesagent.com/docs/llms.txt** |
+| **Anything not listed below — "can Eva do X?", "how do I set up X?"** | **https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/index.mdx** |
 | Bot Mode: agents that chat, run routines, share group chats, or message each other (Agents sidebar in Desktop & Webapp; classic Bots tab) | docs: `/user-guide/bot-mode` |
 | CLI commands, subcommands, flags, "how do I run X" | `references/cli-reference.md` |
 | In-session slash commands | `references/slash-commands.md` |

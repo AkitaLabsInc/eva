@@ -36,7 +36,7 @@ eva send --to telegram "deploy finished"
 echo "RAM 92%" | eva send --to telegram:-1001234567890
 
 # Send a file
-eva send --to discord:#ops --file ~/.hermes/cache/scratch/report.md
+eva send --to discord:#ops --file ~/.eva/cache/scratch/report.md
 
 # Attach a subject/header line
 eva send --to slack:#eng --subject "[CI] build.log" --file build.log
@@ -192,8 +192,8 @@ msg_id=$(eva send --to discord:#ops --json "build started" \
 **Usually no.** For any bot-token platform — Telegram, Discord, Slack,
 Signal, SMS, WhatsApp Cloud API, and most others — `eva send` calls
 the platform's REST endpoint directly using credentials from
-`~/.hermes/.env` and `~/.hermes/config.yaml` (or the equivalent files under
-your resolved Eva home — `%LOCALAPPDATA%\hermes` on Windows, or the agent
+`~/.eva/.env` and `~/.eva/config.yaml` (or the equivalent files under
+your resolved Eva home — `%LOCALAPPDATA%\eva` on Windows, or the agent
 directory when `HERMES_HOME` / `-p` is set). It's a standalone subprocess
 that exits as soon as the message is delivered.
 
@@ -231,7 +231,7 @@ eva send --list telegram
 eva send --list --json
 ```
 
-The listing is built from `~/.hermes/channel_directory.json`, which the
+The listing is built from `~/.eva/channel_directory.json`, which the
 gateway refreshes every few minutes while it's running. If you see
 "no channels discovered yet", start the gateway once (`eva gateway
 start`) so it can populate the cache.

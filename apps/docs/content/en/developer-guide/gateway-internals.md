@@ -520,7 +520,7 @@ remain eligible; a successful start request still must pass live readiness check
 On POSIX, local bootstrap checks the agent directory before it trusts the
 control socket inside it. Newly reserved homes are created with mode `0700`;
 existing permissions are never changed by `ensure`. The home keeps the operator's
-mode (a symlinked `~/.hermes`, `HERMES_HOME_MODE` `0701`/`0750`, or a `0755`
+mode (a symlinked `~/.eva`, `HERMES_HOME_MODE` `0701`/`0750`, or a `0755`
 home all work): read and search bits grant nothing against the owner-only (`0600`)
 socket. Only write access another user could use to swap the socket is refused
 with `inaccessible / unsafe_control_permissions`: world-write always, and
@@ -839,8 +839,8 @@ The gateway reads configuration from multiple sources:
 
 | Source | What it provides |
 |--------|-----------------|
-| `~/.hermes/.env` | API keys, bot tokens, platform credentials |
-| `~/.hermes/config.yaml` | Model settings, tool configuration, display options |
+| `~/.eva/.env` | API keys, bot tokens, platform credentials |
+| `~/.eva/config.yaml` | Model settings, tool configuration, display options |
 | Environment variables | Override any of the above |
 
 Unlike the CLI (whose `load_cli_config()` is `load_config()`, with the shared `DEFAULT_CONFIG` merged in, plus a few CLI-only defaults), the gateway reads `config.yaml` and the managed overlay without defaults (`load_user_config_effective()`). A key neither sets is absent there, so a gateway reader supplies its own fallback.
@@ -931,7 +931,7 @@ Gateway hooks are Python modules that respond to lifecycle events:
 | `agent:end` | Agent finishes and returns response |
 | `command:*` | Any slash command is executed |
 
-Hooks are discovered from `<profile home>/hooks/` (user-installed; `~/.hermes/hooks/` for the default agent, one directory per served agent under multiplexing — paths resolve at call time, never at import). Each hook is a directory with a `HOOK.yaml` manifest and `handler.py`.
+Hooks are discovered from `<profile home>/hooks/` (user-installed; `~/.eva/hooks/` for the default agent, one directory per served agent under multiplexing — paths resolve at call time, never at import). Each hook is a directory with a `HOOK.yaml` manifest and `handler.py`.
 
 ## Memory Provider Integration
 
@@ -970,7 +970,7 @@ The gateway runs as a long-lived process, managed via:
 
 - `eva gateway start` / `eva gateway stop` — manual control
 - `systemctl` (Linux) or `launchctl` (macOS) — service management
-- PID file at `~/.hermes/gateway.pid` — agent-scoped process tracking
+- PID file at `~/.eva/gateway.pid` — agent-scoped process tracking
 
 **Agent-scoped vs global**: `start_gateway()` uses agent-scoped PID files. Standalone (one gateway per agent), `eva -p x gateway stop` stops only that agent's gateway. Under multiplexing there is ONE gateway process per host, owned by whichever agent launched it (`gateway/host_rendezvous.py` publishes its PID, home and served set; `gateway/host_attach.py` is the attach/rescan/refuse decision every lifecycle verb goes through): `eva gateway stop` on the owner takes every served agent down, and `eva -p x gateway stop` for a served secondary refuses with exit 78 (it has no gateway of its own). A second `gateway run` for a served agent attaches and exits 0 — under a service supervisor it exits 75 (EX_TEMPFAIL) instead, so the redundant unit is RETRIED rather than parked: "someone else serves me right now" is a runtime observation that ends when that process does, and 78 (which systemd, s6 and launchd all treat as permanent) would strand the agent. ATTACH requires a live `identify` answer from the owner; a rendezvous record with nothing answering behind it proves an owner exists but never that it serves you, so it yields a transient refusal (exit 75), never an attach. An owner that answers `multiplex: False` to the rescan is another agent's *standalone* gateway, not a multiplexer that excluded you: the verb starts this agent's own gateway beside it (the one-process-per-agent topology), it does not refuse — refusing there exited 78 and parked every launchd unit but the first to claim the host lock. `eva gateway stop --all` uses global `ps aux` scanning to kill all gateway processes (used during updates). Liveness is decided by `gateway.status.live_gateway_pid_for_home` (PID + start-time fingerprint), never bare PID existence.
 

@@ -84,7 +84,7 @@ changing the server configuration. Commands and paths run on the gateway host.
 Install Eva normally, then add the ACP extra from the install checkout:
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 This installs the `agent-client-protocol` dependency and enables:
@@ -260,7 +260,7 @@ Configure Eva as a custom agent server in Zed settings:
 
 Prerequisites:
 
-- Configure Eva provider credentials first with `eva model`, or set them in `~/.hermes/.env` / `~/.hermes/config.yaml`.
+- Configure Eva provider credentials first with `eva model`, or set them in `~/.eva/.env` / `~/.eva/config.yaml`.
 
 ### JetBrains
 
@@ -326,10 +326,10 @@ command from everyone else.
 
 ACP mode uses the same Eva configuration as the CLI:
 
-- `~/.hermes/.env`
-- `~/.hermes/config.yaml`
-- `~/.hermes/skills/`
-- `~/.hermes/state.db`
+- `~/.eva/.env`
+- `~/.eva/config.yaml`
+- `~/.eva/skills/`
+- `~/.eva/state.db`
 
 Provider resolution uses Eva's normal runtime resolver, so ACP inherits the currently configured provider and credentials. Eva also advertises a terminal auth method (`--setup`) for first-run ACP clients; this opens Eva's interactive model/provider setup.
 
@@ -435,7 +435,7 @@ Check:
 
 - For manual/local development, verify the host command points to `eva acp`.
 - Eva is installed and on your PATH.
-- The ACP extra is installed (`cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
+- The ACP extra is installed (`cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
 
 ### ACP starts but immediately errors
 
@@ -456,7 +456,7 @@ ACP mode uses Eva's existing provider setup. Configure credentials with:
 eva model
 ```
 
-or by editing `~/.hermes/.env`. The terminal auth flow (`eva acp --setup`) can also trigger the interactive provider/model setup.
+or by editing `~/.eva/.env`. The terminal auth flow (`eva acp --setup`) can also trigger the interactive provider/model setup.
 
 ## See also
 

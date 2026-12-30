@@ -45,7 +45,9 @@ def _run(tmp_path: Path, body: str, *, env: dict | None = None, **kwargs) -> sub
 def _stage(tmp_path: Path, origin: Path, *, commit: str = "", extra_env: dict | None = None,
            prelude: str = "") -> subprocess.CompletedProcess:
     env = {"HERMES_REPO_URL": origin.as_posix(), **(extra_env or {})}
-    return _run(tmp_path, f"{prelude}\nINSTALL_COMMIT={shlex.quote(commit)}\nstage_repository", env=env)
+    # Confine these transport tests to the real, local origin. URL policy has its own tests.
+    fixture = 'is_official_repo() { [ "$1" = "$HERMES_REPO_URL" ]; }'
+    return _run(tmp_path, f"{fixture}\n{prelude}\nINSTALL_COMMIT={shlex.quote(commit)}\nstage_repository", env=env)
 
 
 def test_piped_one_liner_runs_the_installer():

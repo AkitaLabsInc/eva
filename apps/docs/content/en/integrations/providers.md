@@ -18,43 +18,43 @@ You need at least one way to connect to an LLM. Use `eva model` to switch provid
 | **Ollama (local)** | Start Ollama, install a model, then select it in `eva model`. |
 | **OpenAI Codex** | `eva model` → **ChatGPT or Codex Subscription** (ChatGPT OAuth, uses Codex models) |
 | **Anthropic** | `eva model` (Claude Max + extra usage credits via OAuth; also supports Anthropic API key or manual setup-token — see note below) |
-| **Ramp Router** | `RAMP_ROUTER_API_KEY` in `~/.hermes/.env` (provider: `router`; aliases: `ramp-router`, `ramp`, `router.com`; Responses-native gateway, live account-scoped catalog) |
-| **Fireworks AI** | `FIREWORKS_API_KEY` in `~/.hermes/.env` (provider: `fireworks`; aliases: `fireworks-ai`, `fw`) |
-| **NovitaAI** | `NOVITA_API_KEY` in `~/.hermes/.env` (provider: `novita`, 200+ models, Model API, Agent Sandbox, GPU Cloud) |
-| **AI Gateway** | `AI_GATEWAY_API_KEY` in `~/.hermes/.env` (provider: `ai-gateway`) |
-| **z.ai / GLM** | `GLM_API_KEY` in `~/.hermes/.env` (provider: `zai`) |
-| **Kimi / Moonshot** | `KIMI_API_KEY` in `~/.hermes/.env` (provider: `kimi-coding`) |
-| **Kimi / Moonshot (China)** | `KIMI_CN_API_KEY` in `~/.hermes/.env` (provider: `kimi-coding-cn`; aliases: `kimi-cn`, `moonshot-cn`) |
-| **Arcee AI** | `ARCEEAI_API_KEY` in `~/.hermes/.env` (provider: `arcee`; aliases: `arcee-ai`, `arceeai`) |
-| **GMI Cloud** | `GMI_API_KEY` in `~/.hermes/.env` (provider: `gmi`; aliases: `gmi-cloud`, `gmicloud`) |
-| **Nebius Token Factory** | `NEBIUS_API_KEY` in `~/.hermes/.env` (provider: `nebius-token-factory`; aliases: `nebius`, `nebius-tf`, `tokenfactory`) |
-| **Actual Computer** | `ACTUAL_API_KEY` in `~/.hermes/.env` for the hosted relay; set `model.base_url` in `config.yaml` for a local daemon (no key needed on loopback). Provider: `actual`; aliases: `actual-computer`, `actualcomputer`, `aci`. |
-| **MiniMax** | `MINIMAX_API_KEY` in `~/.hermes/.env` (provider: `minimax`) |
-| **MiniMax China** | `MINIMAX_CN_API_KEY` in `~/.hermes/.env` (provider: `minimax-cn`) |
-| **xAI (Grok) — Responses API** | `XAI_API_KEY` in `~/.hermes/.env` (provider: `xai`) |
+| **Ramp Router** | `RAMP_ROUTER_API_KEY` in `~/.eva/.env` (provider: `router`; aliases: `ramp-router`, `ramp`, `router.com`; Responses-native gateway, live account-scoped catalog) |
+| **Fireworks AI** | `FIREWORKS_API_KEY` in `~/.eva/.env` (provider: `fireworks`; aliases: `fireworks-ai`, `fw`) |
+| **NovitaAI** | `NOVITA_API_KEY` in `~/.eva/.env` (provider: `novita`, 200+ models, Model API, Agent Sandbox, GPU Cloud) |
+| **AI Gateway** | `AI_GATEWAY_API_KEY` in `~/.eva/.env` (provider: `ai-gateway`) |
+| **z.ai / GLM** | `GLM_API_KEY` in `~/.eva/.env` (provider: `zai`) |
+| **Kimi / Moonshot** | `KIMI_API_KEY` in `~/.eva/.env` (provider: `kimi-coding`) |
+| **Kimi / Moonshot (China)** | `KIMI_CN_API_KEY` in `~/.eva/.env` (provider: `kimi-coding-cn`; aliases: `kimi-cn`, `moonshot-cn`) |
+| **Arcee AI** | `ARCEEAI_API_KEY` in `~/.eva/.env` (provider: `arcee`; aliases: `arcee-ai`, `arceeai`) |
+| **GMI Cloud** | `GMI_API_KEY` in `~/.eva/.env` (provider: `gmi`; aliases: `gmi-cloud`, `gmicloud`) |
+| **Nebius Token Factory** | `NEBIUS_API_KEY` in `~/.eva/.env` (provider: `nebius-token-factory`; aliases: `nebius`, `nebius-tf`, `tokenfactory`) |
+| **Actual Computer** | `ACTUAL_API_KEY` in `~/.eva/.env` for the hosted relay; set `model.base_url` in `config.yaml` for a local daemon (no key needed on loopback). Provider: `actual`; aliases: `actual-computer`, `actualcomputer`, `aci`. |
+| **MiniMax** | `MINIMAX_API_KEY` in `~/.eva/.env` (provider: `minimax`) |
+| **MiniMax China** | `MINIMAX_CN_API_KEY` in `~/.eva/.env` (provider: `minimax-cn`) |
+| **xAI (Grok) — Responses API** | `XAI_API_KEY` in `~/.eva/.env` (provider: `xai`) |
 | **xAI Grok OAuth (SuperGrok)** | `eva model` → "xAI Grok OAuth (SuperGrok / Premium+)" — browser login, no API key. See [guide](../guides/xai-grok-oauth.md) |
-| **Qwen Cloud (Alibaba DashScope)** | `DASHSCOPE_API_KEY` in `~/.hermes/.env` (provider: `alibaba`; mainland-China endpoint: `alibaba-cn`) |
+| **Qwen Cloud (Alibaba DashScope)** | `DASHSCOPE_API_KEY` in `~/.eva/.env` (provider: `alibaba`; mainland-China endpoint: `alibaba-cn`) |
 | **Alibaba Cloud (Coding Plan)** | `ALIBABA_CODING_PLAN_API_KEY` (falls back to `DASHSCOPE_API_KEY`) (provider: `alibaba-coding-plan`, alias: `alibaba_coding`; mainland-China endpoint: `alibaba-coding-plan-cn` with `ALIBABA_CODING_PLAN_CN_API_KEY`, falling back to the shared keys) — separate billing SKU, different endpoint |
-| **Alibaba Cloud (Token Plan)** | `ALIBABA_TOKEN_PLAN_API_KEY` in `~/.hermes/.env` (provider: `alibaba-token-plan`; mainland-China endpoint: `alibaba-token-plan-cn` with `ALIBABA_TOKEN_PLAN_CN_API_KEY`, falling back to the shared key) — Model Studio flat-token tier |
-| **Kilo Code** | `KILOCODE_API_KEY` in `~/.hermes/.env` (provider: `kilocode`) |
-| **Xiaomi MiMo** | `XIAOMI_API_KEY` in `~/.hermes/.env` (provider: `xiaomi`, aliases: `mimo`, `xiaomi-mimo`) |
-| **Tencent TokenHub** | `TOKENHUB_API_KEY` in `~/.hermes/.env` (provider: `tencent-tokenhub`, aliases: `tencent`, `tokenhub`, `tencentmaas`) |
-| **Tencent TokenPlan** | `TOKENPLAN_API_KEY` in `~/.hermes/.env` (provider: `tencent-tokenplan`, aliases: `tokenplan`, `tencent-lkeap`; Anthropic Messages endpoint) |
-| **OpenCode Zen** | `OPENCODE_ZEN_API_KEY` in `~/.hermes/.env` (provider: `opencode-zen`) |
-| **CommandCode** | `COMMANDCODE_API_KEY` in `~/.hermes/.env` (provider: `commandcode`, alias: `commandcode-chat`; Claude models via `commandcode-anthropic`, alias: `commandcode-claude`). Works with GOAT/Pro/Max/Provider plans (not the $1 Go plan — no API access). |
-| **OpenCode Go** | `OPENCODE_GO_API_KEY` in `~/.hermes/.env` (provider: `opencode-go`) |
-| **DeepSeek** | `DEEPSEEK_API_KEY` in `~/.hermes/.env` (provider: `deepseek`) |
-| **Hugging Face** | `HF_TOKEN` in `~/.hermes/.env` (provider: `huggingface`, aliases: `hf`) |
-| **Google (Google AI Ultra plan or Gemini API key)** | `eva model` → `Sign in with Google (AI Ultra)` for your **Google AI Ultra plan**, or `GOOGLE_API_KEY` / `GEMINI_API_KEY` in `~/.hermes/.env` for a **Gemini API key** ([guide](../guides/google-gemini.md)) |
+| **Alibaba Cloud (Token Plan)** | `ALIBABA_TOKEN_PLAN_API_KEY` in `~/.eva/.env` (provider: `alibaba-token-plan`; mainland-China endpoint: `alibaba-token-plan-cn` with `ALIBABA_TOKEN_PLAN_CN_API_KEY`, falling back to the shared key) — Model Studio flat-token tier |
+| **Kilo Code** | `KILOCODE_API_KEY` in `~/.eva/.env` (provider: `kilocode`) |
+| **Xiaomi MiMo** | `XIAOMI_API_KEY` in `~/.eva/.env` (provider: `xiaomi`, aliases: `mimo`, `xiaomi-mimo`) |
+| **Tencent TokenHub** | `TOKENHUB_API_KEY` in `~/.eva/.env` (provider: `tencent-tokenhub`, aliases: `tencent`, `tokenhub`, `tencentmaas`) |
+| **Tencent TokenPlan** | `TOKENPLAN_API_KEY` in `~/.eva/.env` (provider: `tencent-tokenplan`, aliases: `tokenplan`, `tencent-lkeap`; Anthropic Messages endpoint) |
+| **OpenCode Zen** | `OPENCODE_ZEN_API_KEY` in `~/.eva/.env` (provider: `opencode-zen`) |
+| **CommandCode** | `COMMANDCODE_API_KEY` in `~/.eva/.env` (provider: `commandcode`, alias: `commandcode-chat`; Claude models via `commandcode-anthropic`, alias: `commandcode-claude`). Works with GOAT/Pro/Max/Provider plans (not the $1 Go plan — no API access). |
+| **OpenCode Go** | `OPENCODE_GO_API_KEY` in `~/.eva/.env` (provider: `opencode-go`) |
+| **DeepSeek** | `DEEPSEEK_API_KEY` in `~/.eva/.env` (provider: `deepseek`) |
+| **Hugging Face** | `HF_TOKEN` in `~/.eva/.env` (provider: `huggingface`, aliases: `hf`) |
+| **Google (Google AI Ultra plan or Gemini API key)** | `eva model` → `Sign in with Google (AI Ultra)` for your **Google AI Ultra plan**, or `GOOGLE_API_KEY` / `GEMINI_API_KEY` in `~/.eva/.env` for a **Gemini API key** ([guide](../guides/google-gemini.md)) |
 | **Google Vertex AI** | `eva model` → "Google Vertex AI" (provider: `vertex`; OAuth2 via service-account JSON or ADC, GCP billing) |
-| **OpenAI API (direct)** | `OPENAI_API_KEY` in `~/.hermes/.env` (provider: `openai-api`, optional `OPENAI_BASE_URL`) |
+| **OpenAI API (direct)** | `OPENAI_API_KEY` in `~/.eva/.env` (provider: `openai-api`, optional `OPENAI_BASE_URL`) |
 | **Azure AI Foundry** | `eva model` → "Azure AI Foundry" (provider: `azure-foundry`; uses Azure OpenAI / Foundry endpoint and key) |
 | **AWS Bedrock** | `eva model` → "AWS Bedrock" (provider: `bedrock`; standard AWS credentials chain via boto3) |
-| **NVIDIA Build** | `NVIDIA_API_KEY` in `~/.hermes/.env` (provider: `nvidia`; NIM-hosted models on build.nvidia.com) |
+| **NVIDIA Build** | `NVIDIA_API_KEY` in `~/.eva/.env` (provider: `nvidia`; NIM-hosted models on build.nvidia.com) |
 | **Ollama Cloud** | `eva model` → "Ollama Cloud" (provider: `ollama-cloud`; cloud-hosted Ollama API) |
 | **Qwen OAuth** | Discontinued: Qwen ended the free tier on 2026-04-15. Use Alibaba Cloud (Token Plan), Alibaba Cloud (Coding Plan) or Qwen Cloud instead (see [Qwen Portal (OAuth)](#qwen-portal-oauth)) |
 | **MiniMax OAuth** | `eva model` → "MiniMax (OAuth)" (provider: `minimax-oauth`; browser PKCE login) |
-| **StepFun** | `STEPFUN_API_KEY` in `~/.hermes/.env` (provider: `stepfun`) |
+| **StepFun** | `STEPFUN_API_KEY` in `~/.eva/.env` (provider: `stepfun`) |
 | **LM Studio** | `eva model` → "LM Studio" (provider: `lmstudio`, optional `LM_API_KEY`) |
 | **Custom Endpoint** | `eva model` → choose "Custom endpoint" (saved in `config.yaml`) |
 
@@ -76,7 +76,7 @@ OpenRouter is listed first. Select Ollama for local inference on the host.
 To configure unattended operation, see [dedicated host setup](../getting-started/installation.md#dedicated-host-profile).
 
 :::info[Codex Note]
-The OpenAI Codex provider authenticates via device code by default (open a URL, enter a code). Organizations that disable the device-code grant can opt in to the browser authorization-code + PKCE flow instead: `eva auth add openai-codex --browser` (one login) or `auth.codex_login_flow: browser` in `config.yaml` (every Codex login, including `eva model`). That flow listens on `http://localhost:1455/auth/callback` — the redirect URI registered for the Codex client, so the port is fixed; if it is already taken (a Codex CLI sign-in in progress) Eva says so and falls back to device code. Over SSH the listener needs a tunnel (`ssh -N -L 1455:127.0.0.1:1455 user@host`, see [OAuth over SSH](../guides/oauth-over-ssh.md)). Eva stores the resulting credentials in its own auth store under `~/.hermes/auth.json` and can import existing Codex CLI credentials from `~/.codex/auth.json` when present. No Codex CLI installation is required. Automatic adoption of the Codex CLI login (when Eva's own refresh fails) is controlled by `auth.adopt_external_logins` — see [Borrowed CLI logins](../user-guide/security.md#borrowed-cli-logins).
+The OpenAI Codex provider authenticates via device code by default (open a URL, enter a code). Organizations that disable the device-code grant can opt in to the browser authorization-code + PKCE flow instead: `eva auth add openai-codex --browser` (one login) or `auth.codex_login_flow: browser` in `config.yaml` (every Codex login, including `eva model`). That flow listens on `http://localhost:1455/auth/callback` — the redirect URI registered for the Codex client, so the port is fixed; if it is already taken (a Codex CLI sign-in in progress) Eva says so and falls back to device code. Over SSH the listener needs a tunnel (`ssh -N -L 1455:127.0.0.1:1455 user@host`, see [OAuth over SSH](../guides/oauth-over-ssh.md)). Eva stores the resulting credentials in its own auth store under `~/.eva/auth.json` and can import existing Codex CLI credentials from `~/.codex/auth.json` when present. No Codex CLI installation is required. Automatic adoption of the Codex CLI login (when Eva's own refresh fails) is controlled by `auth.adopt_external_logins` — see [Borrowed CLI logins](../user-guide/security.md#borrowed-cli-logins).
 
 If a token refresh fails with a terminal error (HTTP 4xx, `invalid_grant`, revoked grant, etc.), Eva marks the refresh token as dead and stops replaying it so you don't see a flood of identical auth failures. The next request surfaces a typed re-auth message instead. Run `eva auth add openai-codex` (or `eva model` → **ChatGPT or Codex Subscription**) to start a fresh login (device code, or `--browser` for the loopback PKCE flow); the quarantine clears on the next successful exchange.
 
@@ -97,7 +97,7 @@ Groups = x25519:secp256r1:secp384r1:x448
 :::
 
 :::warning
-Even when using Nous Portal, Codex, or a custom endpoint, some features (vision, compression, MoA) use a separate "auxiliary" model. By default (`auxiliary.*.provider: "auto"`), Eva routes these tasks to your **main chat model** — the same model you picked in `eva model`. You can override each task individually to route it to a cheaper/faster model (e.g. Gemini Flash on OpenRouter) — see [Auxiliary Models](../user-guide/configuration.mdx#auxiliary-models).
+Even when using Codex, or a custom endpoint, some features (vision, compression, MoA) use a separate "auxiliary" model. By default (`auxiliary.*.provider: "auto"`), Eva routes these tasks to your **main chat model** — the same model you picked in `eva model`. You can override each task individually to route it to a cheaper/faster model (e.g. Gemini Flash on OpenRouter) — see [Auxiliary Models](../user-guide/configuration.mdx#auxiliary-models).
 :::
 
 
@@ -129,15 +129,12 @@ Several providers let you sign in to Eva with a **consumer subscription** (Claud
 
 **Anthropic.** The OAuth path routes as Claude Code against your Anthropic account and **only works on a Claude Max plan with purchased extra usage credits** — the base Max allowance is never consumed by Eva, only the extra/overage credits on top. Claude Pro subscribers cannot use this path; the supported alternative is an `ANTHROPIC_API_KEY`, billed pay-per-token against that key's organization at standard API pricing. See [Anthropic (Native)](#anthropic-native) below.
 
-**OpenAI Codex.** Eva authenticates via ChatGPT device-code OAuth, stores credentials in `~/.hermes/auth.json`, and can import existing Codex CLI credentials from `~/.codex/auth.json`. Which ChatGPT plan tiers are eligible, and how Eva usage counts against your plan's Codex limits, are **not currently documented** — the Codex note under [Nous Portal](#nous-portal) covers authentication and token-refresh behavior only.
+**OpenAI Codex.** Eva authenticates via ChatGPT device-code OAuth, stores credentials in `~/.eva/auth.json`, and can import existing Codex CLI credentials from `~/.codex/auth.json`. Which ChatGPT plan tiers are eligible, and how Eva usage counts against your plan's Codex limits, are **not currently documented**.
 
 **xAI (SuperGrok / X Premium+).** Browser OAuth works with either an active SuperGrok subscription or an X Premium+ subscription on the linked X account, and the same bearer token is reused by direct-to-xAI tools (TTS, image gen, video gen, transcription, X Search). If inference returns `HTTP 403` after a successful login, that's a tier/entitlement restriction on xAI's side, not a stale token — the workaround is switching to an `XAI_API_KEY`. See [xAI (Grok)](#xai-grok--responses-api--prompt-caching) below and the [xAI Grok OAuth guide](../guides/xai-grok-oauth.md).
 
 **Google (Google AI Ultra plan or Gemini API key).** Google AI Ultra subscribers can sign in directly through `eva model` → **Google (Google AI Ultra plan or Gemini API key)** → **Sign in with Google (AI Ultra)** to run Gemini models from Google using a separate monthly bonus allowance pooled across all supported release models (cached input tokens discounted; grants renew every 7 days and run under [Gemini API Unpaid Services Terms](https://ai.google.dev/gemini-api/terms#unpaid-services), with no Zero Data Retention). Reaching the monthly allowance pauses all supported Gemini models together until the rolling window resets; wait for reset or switch to a **Gemini API key**. For Paid Services data governance, non-Ultra accounts, or pay-as-you-go billing, use a **Gemini API key** (`GOOGLE_API_KEY` / `GEMINI_API_KEY`) on a billing-enabled Google Cloud project — or [Google Vertex AI](#google-vertex-ai) for enterprise GCP billing. See the [Eva with Gemini guide](../guides/google-gemini.md).
 
-:::tip[One subscription instead of five]
-If you'd rather not track per-provider plan semantics at all, [Nous Portal](#nous-portal) covers 300+ models under a single subscription with one OAuth login.
-:::
 
 ### Anthropic (Native)
 
@@ -185,7 +182,7 @@ eva chat --provider anthropic
 eva chat --provider anthropic  # reads Claude Code credential files automatically
 ```
 
-When you choose Anthropic OAuth through `eva model`, Eva prefers Claude Code's own credential store over copying the token into `~/.hermes/.env`. That keeps refreshable Claude credentials refreshable.
+When you choose Anthropic OAuth through `eva model`, Eva prefers Claude Code's own credential store over copying the token into `~/.eva/.env`. That keeps refreshable Claude credentials refreshable.
 
 Or set it permanently:
 ```yaml
@@ -198,19 +195,11 @@ model:
 `--provider claude` and `--provider claude-code` also work as shorthand for `--provider anthropic`.
 :::
 
-### GitHub Copilot (labs plugin)
+### GitHub Copilot
 
-The GitHub Copilot providers (`copilot` for the Copilot API, `copilot-acp` for the Copilot CLI over ACP) are no longer built into Eva. They ship as the `github-copilot` **labs plugin** — built by Nous Research, but not supported:
-
-```bash
-eva plugins install github-copilot
-```
-
-Agents that already use `copilot` or `copilot-acp` (main model, fallback, auxiliary, delegation, MoA or cron) get the plugin installed automatically by `eva update` or at their next agent or gateway start.
-
-Sign in with `eva auth add copilot` (device-code login), or set `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN`. Logins made with the `gh` CLI or the Copilot CLI are no longer read: if you relied on them, run `eva auth add copilot`.
-
-Setup, models and environment variables: [github-copilot plugin docs](https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot).
+The `copilot` and `copilot-acp` adapters require a compatible plugin.
+Check the active profile with `eva plugins list`. If no compatible adapter
+is available, use `eva model` to select OpenRouter, Ollama or another configured provider.
 
 ### First-Class API-Key Providers
 
@@ -219,68 +208,68 @@ These providers have built-in support with dedicated provider IDs. Set the API k
 ```bash
 # Fireworks AI
 eva chat --provider fireworks --model accounts/fireworks/models/kimi-k2p6
-# Requires: FIREWORKS_API_KEY in ~/.hermes/.env
+# Requires: FIREWORKS_API_KEY in ~/.eva/.env
 
 # NovitaAI Model API
 eva chat --provider novita --model moonshotai/kimi-k2.5
-# Requires: NOVITA_API_KEY in ~/.hermes/.env
+# Requires: NOVITA_API_KEY in ~/.eva/.env
 
 # Ramp Router (model IDs come from your account's live catalog)
 eva chat --provider router --model gpt-5.4-mini
-# Requires: RAMP_ROUTER_API_KEY in ~/.hermes/.env
+# Requires: RAMP_ROUTER_API_KEY in ~/.eva/.env
 
 # z.ai / ZhipuAI GLM
 eva chat --provider zai --model glm-5
-# Requires: GLM_API_KEY in ~/.hermes/.env
+# Requires: GLM_API_KEY in ~/.eva/.env
 
 # Kimi / Moonshot AI (international: api.moonshot.ai)
 eva chat --provider kimi-coding --model kimi-for-coding
-# Requires: KIMI_API_KEY in ~/.hermes/.env
+# Requires: KIMI_API_KEY in ~/.eva/.env
 
 # Kimi / Moonshot AI (China: api.moonshot.cn)
 eva chat --provider kimi-coding-cn --model kimi-k2.5
-# Requires: KIMI_CN_API_KEY in ~/.hermes/.env
+# Requires: KIMI_CN_API_KEY in ~/.eva/.env
 
 # MiniMax (global endpoint)
 eva chat --provider minimax --model MiniMax-M2.7
-# Requires: MINIMAX_API_KEY in ~/.hermes/.env
+# Requires: MINIMAX_API_KEY in ~/.eva/.env
 
 # MiniMax (China endpoint)
 eva chat --provider minimax-cn --model MiniMax-M2.7
-# Requires: MINIMAX_CN_API_KEY in ~/.hermes/.env
+# Requires: MINIMAX_CN_API_KEY in ~/.eva/.env
 
 # Qwen Cloud / DashScope (Qwen models)
 eva chat --provider alibaba --model qwen3.5-plus
-# Requires: DASHSCOPE_API_KEY in ~/.hermes/.env
+# Requires: DASHSCOPE_API_KEY in ~/.eva/.env
 
 # Xiaomi MiMo
 eva chat --provider xiaomi --model mimo-v2-pro
-# Requires: XIAOMI_API_KEY in ~/.hermes/.env
+# Requires: XIAOMI_API_KEY in ~/.eva/.env
 
 # Tencent TokenHub (Hy4 preview)
 eva chat --provider tencent-tokenhub --model hy4-preview
-# Requires: TOKENHUB_API_KEY in ~/.hermes/.env
+# Requires: TOKENHUB_API_KEY in ~/.eva/.env
 
 # Tencent TokenPlan (Hy4 preview via Anthropic Messages endpoint)
 eva chat --provider tencent-tokenplan --model hy4-preview
-# Requires: TOKENPLAN_API_KEY in ~/.hermes/.env
+# Requires: TOKENPLAN_API_KEY in ~/.eva/.env
 
 # Arcee AI (Trinity models)
 eva chat --provider arcee --model trinity-large-thinking
-# Requires: ARCEEAI_API_KEY in ~/.hermes/.env
+# Requires: ARCEEAI_API_KEY in ~/.eva/.env
 
 # Meta Model API (Muse Spark family)
 eva chat --provider meta-ai --model muse-spark-1.2
-# Requires: MODEL_API_KEY in ~/.hermes/.env
+# Requires: MODEL_API_KEY in ~/.eva/.env
 
 # GMI Cloud
 # Use the exact model ID returned by GMI's /v1/models endpoint.
 eva chat --provider gmi --model zai-org/GLM-5.1-FP8
-# Requires: GMI_API_KEY in ~/.hermes/.env
+# Requires: GMI_API_KEY in ~/.eva/.env
 
 # Nebius Token Factory
 eva chat --provider nebius --model deepseek-ai/DeepSeek-V4-Pro
-# Requires: NEBIUS_API_KEY in ~/.hermes/.env
+# Requires: NEBIUS_API_KEY in ~/.eva/.env
 ```
 
 Fireworks uses its native slash-form catalog IDs, such as `accounts/fireworks/models/kimi-k2p6`. Run `eva model`, choose **Fireworks AI**, and select from the live catalog or enter another Fireworks model ID. The default endpoint is `https://api.fireworks.ai/inference/v1`; configure a different endpoint through `model.base_url` in `config.yaml`, not `.env`.
@@ -340,7 +329,7 @@ Sources: [Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra),
 
 ### xAI (Grok) — Responses API + Prompt Caching
 
-xAI is wired through the Responses API (`codex_responses` transport) for automatic reasoning support on Grok 4 models — no `reasoning_effort` parameter needed, the server reasons by default. Set `XAI_API_KEY` in `~/.hermes/.env` and pick xAI in `eva model`, or drop `grok` as a shortcut into `/model grok-4.6`.
+xAI is wired through the Responses API (`codex_responses` transport) for automatic reasoning support on Grok 4 models — no `reasoning_effort` parameter needed, the server reasons by default. Set `XAI_API_KEY` in `~/.eva/.env` and pick xAI in `eva model`, or drop `grok` as a shortcut into `/model grok-4.6`.
 
 SuperGrok and X Premium+ subscribers can sign in with browser OAuth instead of using an API key — pick **xAI Grok OAuth (SuperGrok / Premium+)** in `eva model`, or run `eva auth add xai-oauth`. The same OAuth bearer token is automatically reused by direct-to-xAI tools (TTS, image gen, video gen, transcription). See the [xAI Grok OAuth guide](../guides/xai-grok-oauth.md) for the full flow — and if Eva runs on a remote host, also see [OAuth over SSH / Remote Hosts](../guides/oauth-over-ssh.md) for the required `ssh -L` tunnel.
 
@@ -354,7 +343,7 @@ xAI also ships a dedicated TTS endpoint (`/v1/tts`). Select **xAI TTS** in `eva 
 
 ```bash
 eva migrate xai          # preview replacements
-eva migrate xai --apply  # rewrite ~/.hermes/config.yaml in place
+eva migrate xai --apply  # rewrite ~/.eva/config.yaml in place
 ```
 
 **xAI Web Search backend.** When the [Web Search](../user-guide/features/web-search.md) toolset is enabled, `web.backend: xai` routes search through xAI's hosted search endpoint using the same `XAI_API_KEY` / OAuth credentials. No additional setup required if xAI is already configured as a provider.
@@ -366,7 +355,7 @@ eva migrate xai --apply  # rewrite ~/.hermes/config.yaml in place
 ```bash
 # Use any available model
 eva chat --provider novita --model moonshotai/kimi-k2.5
-# Requires: NOVITA_API_KEY in ~/.hermes/.env
+# Requires: NOVITA_API_KEY in ~/.eva/.env
 
 # Short alias
 eva chat --provider novita-ai --model deepseek/deepseek-v3-0324
@@ -448,7 +437,7 @@ Gemini models on Google Cloud Vertex AI via Vertex's OpenAI-compatible endpoint.
 
 ```bash
 # Service account JSON (recommended for servers / gateways)
-echo "VERTEX_CREDENTIALS_PATH=/path/to/service-account.json" >> ~/.hermes/.env
+echo "VERTEX_CREDENTIALS_PATH=/path/to/service-account.json" >> ~/.eva/.env
 # or Application Default Credentials
 gcloud auth application-default login
 
@@ -470,7 +459,7 @@ vertex:
 ### Qwen Portal (OAuth)
 
 :::warning[Discontinued]
-Qwen ended the Qwen OAuth free tier on 2026-04-15, and current Qwen CLI no longer offers the login or writes `~/.qwen/oauth_creds.json`. New logins cannot complete. To keep using Qwen models, pick an API-key provider in `eva model`: **Alibaba Cloud (Token Plan)** (`alibaba-token-plan`), **Alibaba Cloud (Coding Plan)** (`alibaba-coding-plan`) or **Qwen Cloud** (`alibaba`, `DASHSCOPE_API_KEY`). Qwen Plus subscription logins (`~/.qwen/subscription_credentials.json`) are not supported yet ([#156945](https://github.com/NousResearch/hermes-agent/issues/156945)).
+Qwen ended the Qwen OAuth free tier on 2026-04-15, and current Qwen CLI no longer offers the login or writes `~/.qwen/oauth_creds.json`. New logins cannot complete. To keep using Qwen models, pick an API-key provider in `eva model`: **Alibaba Cloud (Token Plan)** (`alibaba-token-plan`), **Alibaba Cloud (Coding Plan)** (`alibaba-coding-plan`) or **Qwen Cloud** (`alibaba`, `DASHSCOPE_API_KEY`). Qwen Plus subscription logins (`~/.qwen/subscription_credentials.json`) are not supported yet (#156945).
 :::
 
 `qwen-oauth` reads the token file the old Qwen CLI free-tier login wrote (`~/.qwen/oauth_creds.json`) and keeps working only while an existing token from that login is still accepted. Eva refreshes that token in place but cannot create a new login.
@@ -516,7 +505,7 @@ MiniMax-M2.7 via browser OAuth login — no API key needed. Pick **MiniMax (OAut
 eva model
 # → pick "MiniMax (OAuth)"
 # → browser opens; sign in with your MiniMax account (global or CN region)
-# → confirm — credentials are saved to ~/.hermes/auth.json
+# → confirm — credentials are saved to ~/.eva/auth.json
 
 eva chat   # uses api.minimax.io/anthropic endpoint
 ```
@@ -544,7 +533,7 @@ The examples below use Nemotron 3.5 Super VL, which supports text and image inpu
 
 #### Cloud (build.nvidia.com)
 
-Create an account and a free API key at [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys) and add it to `~/.hermes/.env`:
+Create an account and a free API key at [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys) and add it to `~/.eva/.env`:
 
 ```bash
 NVIDIA_API_KEY=nvapi-...
@@ -562,7 +551,7 @@ Eva automatically includes the NIM billing-origin header in requests to `build.n
 
 #### Local NIM
 
-For local or on-premises deployments, such as DGX Spark, DGX Station, or a local GPU, set `NVIDIA_BASE_URL` to your NIM endpoint in `~/.hermes/.env`:
+For local or on-premises deployments, such as DGX Spark, DGX Station, or a local GPU, set `NVIDIA_BASE_URL` to your NIM endpoint in `~/.eva/.env`:
 
 ```bash
 NVIDIA_API_KEY=local-no-auth
@@ -604,7 +593,7 @@ Open and reasoning models via [GMI Cloud](https://www.gmicloud.ai/) — OpenAI-c
 ```bash
 # GMI Cloud
 eva chat --provider gmi --model deepseek-ai/DeepSeek-V3.2
-# Requires: GMI_API_KEY in ~/.hermes/.env
+# Requires: GMI_API_KEY in ~/.eva/.env
 ```
 
 Or set it permanently in `config.yaml`:
@@ -624,14 +613,14 @@ Your own hardware as a private inference cluster via [Actual Computer](https://a
 - **Local daemon** — on-device at `http://127.0.0.1:8080`, fully offline. No API key needed: Eva detects the loopback base URL and authenticates with an internal placeholder automatically.
 
 ```bash
-# Hosted relay (ACTUAL_API_KEY in ~/.hermes/.env)
+# Hosted relay (ACTUAL_API_KEY in ~/.eva/.env)
 eva chat --provider actual --model <model-id-from-your-cluster>
 
-# Local daemon (model.base_url in ~/.hermes/config.yaml, no key)
+# Local daemon (model.base_url in ~/.eva/config.yaml, no key)
 eva chat --provider actual --model <installed-model-name>
 ```
 
-Store provider settings in `~/.hermes/config.yaml`; only the hosted API key belongs in `.env`:
+Store provider settings in `~/.eva/config.yaml`; only the hosted API key belongs in `.env`:
 ```yaml
 model:
   provider: "actual"
@@ -654,7 +643,7 @@ Step-series models via [StepFun](https://platform.stepfun.com) — OpenAI-compat
 ```bash
 # StepFun
 eva chat --provider stepfun --model step-3.5-flash
-# Requires: STEPFUN_API_KEY in ~/.hermes/.env
+# Requires: STEPFUN_API_KEY in ~/.eva/.env
 ```
 
 Or set it permanently in `config.yaml`:
@@ -673,7 +662,7 @@ Eva uses the StepFun Step Plan API by default (`https://api.stepfun.ai/step_plan
 ```bash
 # Use any available model
 eva chat --provider huggingface --model Qwen/Qwen3.5-397B-A17B
-# Requires: HF_TOKEN in ~/.hermes/.env
+# Requires: HF_TOKEN in ~/.eva/.env
 
 # Short alias
 eva chat --provider hf --model deepseek-ai/DeepSeek-V3.2
@@ -709,7 +698,7 @@ eva model
 
 **Manual config (`config.yaml`):**
 ```yaml
-# In ~/.hermes/config.yaml
+# In ~/.eva/config.yaml
 model:
   default: your-model-name
   provider: custom
@@ -1305,7 +1294,6 @@ Eva uses a multi-source resolution chain to detect the correct context window fo
 4. **Endpoint `/models`** — queries your server's API (local/custom endpoints)
 5. **Anthropic `/v1/models`** — queries Anthropic's API for `max_input_tokens` (API-key users only)
 6. **OpenRouter API** — live model metadata from OpenRouter
-7. **Nous Portal** — suffix-matches Nous model IDs against OpenRouter metadata
 8. **[models.dev](https://models.dev)** — community-maintained registry with provider-specific context lengths for 3800+ models across 100+ providers
 9. **Fallback defaults** — broad model family patterns (128K default)
 
@@ -1414,7 +1402,7 @@ Older configs used a top-level `custom_providers:` list instead. It still works 
 
 **Context window on `codex_responses` proxies.** A custom entry with `transport: codex_responses` (a local Codex proxy, for example) resolves the context window of Codex OAuth models (`gpt-6-astra`, `gpt-5.6-sol`/`-terra`/`-luna`, `gpt-5.5`, …) from the Codex OAuth table — 272K for most slugs — not from the 1.05M direct-API catalog, so compression fires before the Codex backend's limit and its 272K billing tier. The decision follows the transport, not the hostname; the same holds for `openai-codex` behind `HERMES_CODEX_BASE_URL` or `model.base_url`. A per-model `models.<id>.context_length`, an entry-level `context_length`, or `model.context_length` still wins; the opt-in `-900k` picker variants keep their verified 900K.
 
-**Reasoning effort on custom endpoints.** The configured `reasoning_effort` (`/reasoning max`, `agent.reasoning_effort`) reaches a custom endpoint unchanged on both the `chat_completions` and the `codex_responses` transport — up to `max`; only the Eva-internal `ultra` is clamped to `max`. Two exceptions follow the host rather than the entry: a custom entry pointed at `api.openai.com` keeps OpenAI's per-model ladder (`max` is a gpt-5.6-only level there), and an entry pointed at a provider whose profile publishes a per-model vocabulary (Ramp Router) is clamped to that catalog. An endpoint that rejects the level answers with an HTTP 400 instead of Eva silently downgrading it. When no effort is configured at all, `chat_completions` requests carry `reasoning_effort: medium` — the same default the Nous Portal and OpenRouter routes apply — rather than leaving the endpoint's own default in charge (kimi-k3's is `max`, about 3x the reasoning tokens of `medium`); models marked `supports_reasoning: false` in the catalog or `model_overrides`, and Ollama models without the `thinking` capability, keep the field off.
+**Reasoning effort on custom endpoints.** The configured `reasoning_effort` (`/reasoning max`, `agent.reasoning_effort`) reaches a custom endpoint unchanged on both the `chat_completions` and the `codex_responses` transport — up to `max`; only the Eva-internal `ultra` is clamped to `max`. Two exceptions follow the host rather than the entry: a custom entry pointed at `api.openai.com` keeps OpenAI's per-model ladder (`max` is a gpt-5.6-only level there), and an entry pointed at a provider whose profile publishes a per-model vocabulary (Ramp Router) is clamped to that catalog. An endpoint that rejects the level answers with an HTTP 400 instead of Eva silently downgrading it. When no effort is configured at all, `chat_completions` requests carry `reasoning_effort: medium` — the same default the OpenRouter routes apply — rather than leaving the endpoint's own default in charge (kimi-k3's is `max`, about 3x the reasoning tokens of `medium`); models marked `supports_reasoning: false` in the catalog or `model_overrides`, and Ollama models without the `thinking` capability, keep the field off.
 
 Some OpenAI-compatible endpoints need provider-specific request body fields. Add an `extra_body` map to the matching custom provider and Eva will merge it into each chat-completions request for that endpoint:
 
@@ -1530,14 +1518,14 @@ You can also select named custom providers from the interactive `eva model` menu
 
 ### Cookbook: Together AI, Groq, Perplexity
 
-The cloud providers listed in [Other Compatible Providers](#other-compatible-providers) all speak OpenAI's REST dialect, so they wire up the same way under the `providers:` dict. Three worked recipes follow. Each drops into `~/.hermes/config.yaml` and the matching API key goes in `~/.hermes/.env`.
+The cloud providers listed in [Other Compatible Providers](#other-compatible-providers) all speak OpenAI's REST dialect, so they wire up the same way under the `providers:` dict. Three worked recipes follow. Each drops into `~/.eva/config.yaml` and the matching API key goes in `~/.eva/.env`.
 
 #### Together AI
 
 Hosts open-weight models (Llama, MiniMax, Gemma, DeepSeek, Qwen) at prices significantly below first-party APIs. Good default for multi-model fleets.
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 providers:
   together:
     api: https://api.together.xyz/v1
@@ -1550,7 +1538,7 @@ model:
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 TOGETHER_API_KEY=your-together-key
 ```
 
@@ -1569,7 +1557,7 @@ Together's `/v1/models` endpoint works, so `eva model` can auto-discover availab
 Ultra-fast inference (~500 tok/s on Llama-3.3-70B). Small catalog but strong for latency-sensitive interactive use.
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 providers:
   groq:
     api: https://api.groq.com/openai/v1
@@ -1581,7 +1569,7 @@ model:
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 GROQ_API_KEY=your-groq-key
 ```
 
@@ -1590,7 +1578,7 @@ GROQ_API_KEY=your-groq-key
 Useful when you want a model that does live web search and citation automatically. Strict about which models are available — check [perplexity.ai/settings/api](https://www.perplexity.ai/settings/api) for the current list.
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 providers:
   perplexity:
     api: https://api.perplexity.ai
@@ -1602,7 +1590,7 @@ model:
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 PERPLEXITY_API_KEY=your-perplexity-key
 ```
 
@@ -1695,7 +1683,7 @@ You can also set both `FIRECRAWL_API_KEY` and `FIRECRAWL_API_URL` if your self-h
 
 ## OpenRouter Provider Routing
 
-When using OpenRouter, you can control how requests are routed across providers. Add a `provider_routing` section to `~/.hermes/config.yaml`:
+When using OpenRouter, you can control how requests are routed across providers. Add a `provider_routing` section to `~/.eva/config.yaml`:
 
 ```yaml
 provider_routing:
@@ -1714,7 +1702,7 @@ provider_routing:
 
 ## OpenRouter Pareto Code Router
 
-OpenRouter ships an experimental coding-model router at `openrouter/pareto-code` that auto-routes requests to the cheapest model meeting a coding-quality bar (ranked by [Artificial Analysis](https://artificialanalysis.ai/)). Pick this model and tune the `min_coding_score` knob in `~/.hermes/config.yaml`:
+OpenRouter ships an experimental coding-model router at `openrouter/pareto-code` that auto-routes requests to the cheapest model meeting a coding-quality bar (ranked by [Artificial Analysis](https://artificialanalysis.ai/)). Pick this model and tune the `min_coding_score` knob in `~/.eva/config.yaml`:
 
 ```yaml
 model:

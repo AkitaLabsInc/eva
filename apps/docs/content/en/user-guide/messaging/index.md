@@ -11,7 +11,7 @@ Chat with Eva from Telegram, Discord, Slack, WhatsApp, Signal, SMS, Email, Home 
 For the full voice feature set — including CLI microphone mode, spoken replies in messaging, and Discord voice-channel conversations — see [Voice Mode](../features/voice-mode.md) and [Use Voice Mode with Eva](../../guides/use-voice-mode-with-hermes.md).
 
 :::tip
-Bots need both a model provider and tool providers (TTS, web). A [Nous Portal](../../integrations/nous-portal.md) subscription bundles all of them.
+Choose a model provider with `eva model` and configure speech and web tools separately with `eva tools`.
 :::
 
 :::note[Connecting Eva Desktop]
@@ -230,7 +230,7 @@ needs the intended account and, for a non-default unit, the same service home.
 ### Stack dump on demand (`SIGUSR2`)
 
 On Linux and macOS, `kill -USR2 <gateway pid>` appends a dump of every thread's
-stack to `~/.hermes/logs/gateway_faulthandler.log` and the gateway keeps
+stack to `~/.eva/logs/gateway_faulthandler.log` and the gateway keeps
 running — use it to see what a stalled or misbehaving gateway is doing without
 restarting it.
 
@@ -267,7 +267,7 @@ A systemd-managed gateway can opt into process recovery when Python's asyncio
 event loop stops receiving scheduling time. This covers whole-process stalls
 that also prevent platform-specific liveness tasks from running:
 
-```yaml title="~/.hermes/config.yaml"
+```yaml title="~/.eva/config.yaml"
 gateway:
   systemd_watchdog_seconds: 120
 ```
@@ -395,7 +395,7 @@ continuation, not the history loaded when you send a message.
 
 ## Per-Channel Model & System Prompt Overrides
 
-Different channels can run different models and personas from a **single gateway** — e.g. a cheap fast model in `#daily` and a frontier model with a specialist prompt in `#dev`. Configure `channel_overrides` under the platform in `~/.hermes/config.yaml`:
+Different channels can run different models and personas from a **single gateway** — e.g. a cheap fast model in `#daily` and a frontier model with a specialist prompt in `#dev`. Configure `channel_overrides` under the platform in `~/.eva/config.yaml`:
 
 ```yaml
 platforms:
@@ -531,7 +531,7 @@ mattermost:
   bot_users: ["peer_bot_user_id"]
 ```
 
-A bot sender is admitted only through that platform's `*_ALLOW_BOTS` setting. Eva never sends it runtime notices (busy and interrupt acknowledgements, progress, the "not processed" and retry hints, model-fallback and inactivity warnings, failed-delegation notices), only the model's reply, and a bot it is addressed by may still be answered with silence. `gateway.bot_loop_guard` ends the exchange: `max_hops` (default 4) bot messages after your last message, a repeated message counted once, and no answer to a bot answering a reply Eva delivered to it unless `bot_replies_expect_reply: true`. After a turn fails on billing or authentication (an HTTP 402, an expired or revoked key), no bot message starts a turn in that chat until a human writes (or a turn there succeeds), however long it waits, because each one would fail the same way; a usage limit that says when it resets (a Nous plan window) holds only until that time; `enabled: false` turns the rules off.
+A bot sender is admitted only through that platform's `*_ALLOW_BOTS` setting. Eva never sends it runtime notices (busy and interrupt acknowledgements, progress, the "not processed" and retry hints, model-fallback and inactivity warnings, failed-delegation notices), only the model's reply, and a bot it is addressed by may still be answered with silence. `gateway.bot_loop_guard` ends the exchange: `max_hops` (default 4) bot messages after your last message, a repeated message counted once, and no answer to a bot answering a reply Eva delivered to it unless `bot_replies_expect_reply: true`. After a turn fails on billing or authentication (an HTTP 402, an expired or revoked key), no bot message starts a turn in that chat until a human writes (or a turn there succeeds), however long it waits, because each one would fail the same way; a usage limit that says when it resets (a provider plan window) holds only until that time; `enabled: false` turns the rules off.
 
 ### Admins vs Regular Users
 
@@ -620,7 +620,7 @@ Single-select prompts behave as before: pick one option by number, button, or te
 
 ## Tool Progress Notifications
 
-Control how much tool activity is displayed in `~/.hermes/config.yaml`:
+Control how much tool activity is displayed in `~/.eva/config.yaml`:
 
 ```yaml
 display:
@@ -639,13 +639,13 @@ chat whose tier is `off` stays quiet.
 
 ### `log` mode — audit file instead of chat messages
 
-Setting `display.tool_progress: log` sends **no** progress bubbles to chat. Instead, each tool call is appended as a line to `~/.hermes/logs/tool_calls.log` — a rotating audit file (5 MB × 3 backups) run through the same secret-redacting formatter as regular logs, so credentials never land on disk. Use it when you want a full tool-call trail without any chat noise.
+Setting `display.tool_progress: log` sends **no** progress bubbles to chat. Instead, each tool call is appended as a line to `~/.eva/logs/tool_calls.log` — a rotating audit file (5 MB × 3 backups) run through the same secret-redacting formatter as regular logs, so credentials never land on disk. Use it when you want a full tool-call trail without any chat noise.
 
 ### Configurable status phrases
 
 Long-running gateway status lines ("still working…"-style heartbeats) draw from a phrase catalog. Built-in defaults ship in `gateway/assets/status_phrases.yaml`; you can add your own with agent-portable files under `HERMES_HOME`:
 
-- `~/.hermes/status_phrases.yaml` or any `*.yaml` in `~/.hermes/status_phrases/` (conventional paths, auto-loaded), or
+- `~/.eva/status_phrases.yaml` or any `*.yaml` in `~/.eva/status_phrases/` (conventional paths, auto-loaded), or
 - point config at a relative path:
 
 ```yaml
@@ -710,7 +710,7 @@ Each `/bg` prompt spawns a **separate agent instance** that runs asynchronously:
 
 ### Background Process Notifications
 
-When the agent running a background session uses `terminal(background=true)` to start long-running processes (servers, builds, etc.), the gateway can push status updates to your chat. Control this with `display.background_process_notifications` in `~/.hermes/config.yaml`:
+When the agent running a background session uses `terminal(background=true)` to start long-running processes (servers, builds, etc.), the gateway can push status updates to your chat. Control this with `display.background_process_notifications` in `~/.eva/config.yaml`:
 
 ```yaml
 display:
@@ -821,7 +821,7 @@ eva gateway install               # Install as launchd agent
 eva gateway start                 # Start the service
 eva gateway stop                  # Stop the service
 eva gateway status                # Check status
-tail -f ~/.hermes/logs/gateway.log   # View logs
+tail -f ~/.eva/logs/gateway.log   # View logs
 ```
 
 The generated plist lives at `~/Library/LaunchAgents/ai.hermes.gateway.plist`. It includes three environment variables:
@@ -841,7 +841,7 @@ The plist sets `RunAtLoad`, so loading it starts the gateway. `eva gateway insta
 :::info[Local Network access (LAN devices fail with "No route to host")]
 macOS Local Network Privacy attributes a socket to the executable launchd spawned for the job. A bare venv Python has no application identity, so a launchd-run gateway could not reach LAN hosts (Home Assistant, local model servers) — every connect failed with `errno 65 No route to host` while the same URL worked from Terminal, and no prompt was ever shown to grant it. The generated plist therefore runs the gateway through `/usr/bin/osascript`; a JXA `system()` call starts the gateway without an interactive event-polling loop, and macOS treats its children as osascript's own — an Apple platform binary, exempt from the check. `ps` shows `osascript → stderr_timestamp → gateway run`; stop/restart/KeepAlive behave exactly as before. A plist installed by an older Eva is refreshed by `eva gateway install` (or on the next `eva gateway start`).
 
-Without an installed service, the gateway Eva starts for you (Eva Desktop, a chat or TUI client, or the restart after `eva update`) runs the same way, as a one-off launchd job labelled `com.nousresearch.hermes.runtime.<id>`. A plain child process would lose LAN access as soon as the app that started it quits: macOS then holds the gateway itself responsible, and denies it. The one-off job is never installed in `~/Library/LaunchAgents`, never starts at login and is never restarted by launchd. Because osascript is the responsible app, macOS file-access prompts for that gateway (Documents, Downloads, …) name **osascript**, not Eva.
+Without an installed service, the gateway Eva starts for you (Eva Desktop, a chat or TUI client, or the restart after `eva update`) runs the same way, as a one-off launchd job. A plain child process would lose LAN access as soon as the app that started it quits: macOS then holds the gateway itself responsible, and denies it. The one-off job is never installed in `~/Library/LaunchAgents`, never starts at login and is never restarted by launchd. Because osascript is the responsible app, macOS file-access prompts for that gateway (Documents, Downloads, …) name **osascript**, not Eva.
 :::
 
 :::tip[Picking up new credentials after `eva auth add` / `eva auth reset`]
@@ -898,14 +898,14 @@ Each platform has its own toolset:
 | Home Assistant (plugin) | `hermes-homeassistant` | Full tools + HA device control (ha_list_entities, ha_get_state, ha_call_service, ha_list_services) from the `homeassistant` catalog plugin |
 | Mattermost | `hermes-mattermost` | Full tools including terminal |
 | Matrix | `hermes-matrix` | Full tools including terminal |
-| DingTalk (Labs plugin) | `hermes-dingtalk` | Full tools including terminal, from the `dingtalk` Hermes Labs plugin |
+| DingTalk (Labs plugin) | `hermes-dingtalk` | Full tools including terminal, from the `dingtalk` legacy plugin |
 | Feishu/Lark (plugin) | `hermes-feishu` | Full tools + the `feishu_doc` / `feishu_drive` document-comment tools from the official `feishu` plugin |
-| WeCom (Labs plugin) | `hermes-wecom` | Full tools including terminal, from the `wecom` Hermes Labs plugin |
-| WeCom Callback (Labs plugin) | `hermes-wecom-callback` | Full tools including terminal, from the `wecom` Hermes Labs plugin |
+| WeCom (Labs plugin) | `hermes-wecom` | Full tools including terminal, from the `wecom` legacy plugin |
+| WeCom Callback (Labs plugin) | `hermes-wecom-callback` | Full tools including terminal, from the `wecom` legacy plugin |
 | Weixin (plugin) | `hermes-weixin` | Full tools including terminal, from the official `weixin` plugin (installed by default) |
 | BlueBubbles | `hermes-bluebubbles` | Full tools including terminal |
 | QQBot (plugin) | `hermes-qqbot` | Full tools including terminal, from the official `qqbot` plugin (installed by default) |
-| Yuanbao (Labs plugin) | `hermes-yuanbao` | Full tools + the `yb_*` group/DM/sticker tools from the `yuanbao` Hermes Labs plugin |
+| Yuanbao (Labs plugin) | `hermes-yuanbao` | Full tools + the `yb_*` group/DM/sticker tools from the `yuanbao` legacy plugin |
 | Microsoft Teams | `hermes-teams` | Full tools including terminal |
 | API Server | `hermes-api-server` | Full tools (drops `clarify`, `text_to_speech` — programmatic access doesn't have an interactive user) |
 | Webhooks | `hermes-webhook` | Full tools including terminal |
@@ -937,13 +937,13 @@ On a multiplexing gateway, a served profile's platform installs in the backgroun
 
 ### Disabling a platform whose credentials are still in `.env`
 
-`platforms.<name>.enabled: false` in `~/.hermes/config.yaml` is authoritative.
+`platforms.<name>.enabled: false` in `~/.eva/config.yaml` is authoritative.
 Credentials for that platform left in the environment (`TELEGRAM_BOT_TOKEN`,
 `WEIXIN_TOKEN`, `HASS_TOKEN`, `EMAIL_*`, `TWILIO_ACCOUNT_SID`, ...) are still
 wired into the platform's config so send-only tooling keeps working, but they
 no longer start the adapter:
 
-```yaml title="~/.hermes/config.yaml"
+```yaml title="~/.eva/config.yaml"
 platforms:
   weixin:
     enabled: false   # wins over WEIXIN_TOKEN in .env
@@ -975,7 +975,7 @@ sees — a local Clash/V2Ray listener that isn't running yet — and log
 `Cannot connect to host 127.0.0.1:7890` on every poll. Turn the inherited
 proxy off for all adapters at once:
 
-```yaml title="~/.hermes/config.yaml"
+```yaml title="~/.eva/config.yaml"
 gateway:
   trust_env: false
 ```
@@ -993,7 +993,7 @@ The breaker does **not** auto-resume — it stays open until you run `/platforms
 
 When an adapter is paused, check:
 
-1. **Gateway log** (`~/.hermes/logs/gateway.log` or the systemd / launchd unit log). Search for the platform name and `circuit breaker`, `paused`, or `disabled`. The trip event includes the failure count and the last error.
+1. **Gateway log** (`~/.eva/logs/gateway.log` or the systemd / launchd unit log). Search for the platform name and `circuit breaker`, `paused`, or `disabled`. The trip event includes the failure count and the last error.
 2. **`/platforms list`** output — shows the current state and last reason.
 3. **The provider's status page** (Telegram bot API status, Discord status, etc.). The breaker tripped because the platform was unhealthy; don't try to resume until it's back.
 
@@ -1162,15 +1162,15 @@ Defaults to `false`. Only platforms whose adapter implements `delete_message` ho
 - [Home Assistant Integration](homeassistant.md) (plugin catalog)
 - [Mattermost Setup](mattermost.md)
 - [Matrix Setup](matrix.md)
-- [DingTalk](dingtalk.md) (Hermes Labs plugin)
+- [DingTalk](dingtalk.md) (legacy plugin)
 - [Feishu/Lark](feishu.md) (official plugin)
-- [WeCom](wecom.md) (Hermes Labs plugin)
-- [WeCom Callback](wecom-callback.md) (Hermes Labs plugin)
+- [WeCom](wecom.md) (legacy plugin)
+- [WeCom Callback](wecom-callback.md) (legacy plugin)
 - [Weixin (WeChat)](weixin.md) (official plugin, installed by default)
 - [BlueBubbles Setup (iMessage)](bluebubbles.md)
 - [Photon Setup (iMessage)](photon.md)
 - [QQ Bot](qqbot.md) (official plugin, installed by default)
-- [Yuanbao](yuanbao.md) (Hermes Labs plugin)
+- [Yuanbao](yuanbao.md) (legacy plugin)
 - [Microsoft Teams Setup](teams.md)
 - [Teams Meetings Pipeline](teams-meetings.md)
 - [Microsoft Graph Webhook Listener](msgraph-webhook.md)

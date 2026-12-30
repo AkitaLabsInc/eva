@@ -40,13 +40,13 @@ eva memory setup             # select "honcho" from the provider list
 Or configure manually:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 memory:
   provider: honcho
 ```
 
 ```bash
-echo 'HONCHO_API_KEY=***' >> ~/.hermes/.env
+echo 'HONCHO_API_KEY=***' >> ~/.eva/.env
 ```
 
 Get an API key at [honcho.dev](https://honcho.dev).

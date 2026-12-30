@@ -56,7 +56,7 @@ export const billingEn = {
       title: 'Confirm purchase',
       total: (amount: string) => `Total: ${amount}`,
       portalCardCharged: 'Your card saved on the portal will be charged.',
-      authorization: 'By confirming, you allow Nous Research to charge your card.',
+      authorization: 'Manage payments with your provider.',
       payNow: (amount: string) => `Pay ${amount} now`,
       hint: '↑/↓ select · Enter confirm · Y/N quick · Esc back'
     },
@@ -119,8 +119,7 @@ export const billingEn = {
       distinctCardWarning: (card: string) => `⚠ Auto-refill is charging ${card} — not your card on file.`,
       thresholdLabel: 'When balance falls below:',
       reloadToLabel: 'Reload balance to:',
-      authorization: (card: string) =>
-        `By confirming, you authorize Nous Research to charge ${card} whenever your balance falls below the threshold. Turn off any time here or on the portal.`,
+      authorization: (card: string) => `Manage automatic payments for ${card} with your provider.`,
       hint: '↑/↓ move · Tab switch field · Enter next/confirm · Esc back'
     },
     limit: {

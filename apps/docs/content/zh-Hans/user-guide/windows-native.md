@@ -12,7 +12,7 @@ Eva 可在 Windows 10 和 Windows 11 上原生运行——无需 WSL、Cygwin �
 如果你只是想安装，[首页](../index.mdx) 或[安装页面](../getting-started/installation#windows-native)上的一行命令就够了。遇到意外情况时再回来查阅本页。
 
 :::tip[想用 WSL？]
-如果你更倾向于真正的 POSIX 环境（用于 dashboard 内嵌终端、`fork` 语义、Linux 风格文件监视器等），请参阅 **[Windows（WSL2）指南](./windows-wsl-quickstart.md)**。两者可以干净共存：原生数据存放在 `%LOCALAPPDATA%\hermes`，WSL 数据存放在 `~/.hermes`。
+如果你更倾向于真正的 POSIX 环境（用于 dashboard 内嵌终端、`fork` 语义、Linux 风格文件监视器等），请参阅 **[Windows（WSL2）指南](./windows-wsl-quickstart.md)**。两者可以干净共存：原生数据存放在 `%LOCALAPPDATA%\eva`，WSL 数据存放在 `~/.eva`。
 :::
 
 ## 快速安装
@@ -202,7 +202,7 @@ eva gateway uninstall   # 移除 schtasks 条目、Startup 快捷方式、pid �
 | `%LOCALAPPDATA%\hermes\` | 用户配置、密钥、会话、插件、技能和日志。 |
 
 这些是默认路径，`HERMES_HOME` 可以更改数据位置。
-不要删除整个 `%LOCALAPPDATA%\hermes` 来修复应用，否则会丢失共享数据。
+不要删除整个 `%LOCALAPPDATA%\eva` 来修复应用，否则会丢失共享数据。
 
 ## 浏览器工具
 

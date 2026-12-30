@@ -15,7 +15,7 @@ MCP lets Eva connect to external tool servers so the agent can use tools that li
 If you have ever wanted Eva to use a tool that already exists somewhere else, MCP is usually the cleanest way to do it.
 
 :::tip[Coming from Claude Code?]
-The `mcpServers` block in your `~/.claude.json` maps to `mcp_servers` in Eva' `config.yaml` — and `eva import-agent claude-code` (from the `agent-importers` plugin) migrates it, along with skills and instructions. See [Import from Other Agents](../import-from-other-agents.md).
+The `mcpServers` block in your `~/.claude.json` maps to `mcp_servers` in Eva’s `config.yaml` — and `eva import-agent claude-code` (from the `agent-importers` plugin) migrates it, along with skills and instructions. See [Import from Other Agents](../import-from-other-agents.md).
 :::
 
 ## What MCP gives you
@@ -30,7 +30,7 @@ The `mcpServers` block in your `~/.claude.json` maps to `mcp_servers` in Eva' `c
 
 1. MCP support ships with the standard install — no extra step needed.
 
-2. Add an MCP server to `~/.hermes/config.yaml`:
+2. Add an MCP server to `~/.eva/config.yaml`:
 
 ```yaml
 mcp_servers:
@@ -69,7 +69,7 @@ eva mcp add filesystem --command npx --args -y @modelcontextprotocol/server-file
 With `--auth oauth`, Eva runs the OAuth sign-in before it lists the tools
 (see [OAuth-authenticated HTTP servers](#oauth-authenticated-http-servers)).
 Otherwise an HTTP server asks whether it needs authentication; yes prompts for
-a bearer token, stored in `~/.hermes/.env` as `MCP_<NAME>_API_KEY` with only a
+a bearer token, stored in `~/.eva/.env` as `MCP_<NAME>_API_KEY` with only a
 `${VAR}` reference in `config.yaml`. `--env
 KEY=VALUE` passes environment variables to a stdio server, and `--args` must
 come last.
@@ -90,7 +90,7 @@ collect them (the desktop app, the terminal UI and the classic CLI), so keys
 never pass through the chat. Removing a server also deletes its stored OAuth
 tokens. Servers that come from an installed plugin are not plain servers: the
 agent cannot change them, so manage them through the plugin. Hosted app
-connections (Gmail and other apps signed in through the Nous Portal) use the
+connections (Gmail and other apps signed in through the legacy portal) use the
 same tool without `mcp: true`; the agent can connect them but cannot
 disconnect them, which you do from the desktop app or the Portal.
 
@@ -145,7 +145,7 @@ you want to opt into.
 
 Inside a server's `command`, `args`, `url` and `headers`, `${VAR}`
 placeholders are resolved at server-connect time from environment variables
-(which include everything in `~/.hermes/.env`). Use this to keep a secret out
+(which include everything in `~/.eva/.env`). Use this to keep a secret out
 of `config.yaml`, or to reference a value configured elsewhere, e.g.
 `${HOME}/foo` or `${MY_PROVIDER_TOKEN}`.
 
@@ -194,7 +194,7 @@ the vendor's developer console. Asana's V2 server
 `https://mcp.asana.com/sse` server accepted any client; V2 does not.
 
 Register an app in the vendor's console, put its Client ID and Client secret
-in the agent's `~/.hermes/.env` (for example `ASANA_CLIENT_ID` and
+in the agent's `~/.eva/.env` (for example `ASANA_CLIENT_ID` and
 `ASANA_CLIENT_SECRET`), and reference them from `config.yaml`:
 
 ```yaml
@@ -293,7 +293,7 @@ mcp_servers:
 
 On first connect, Eva prints an authorize URL, opens your browser when possible, and waits for the OAuth callback on a local loopback port. OAuth state is cached per profile and reused across sessions.
 
-OAuth JSON state is stored in the active profile's `$HERMES_HOME/mcp-tokens/` directory (`~/.hermes/mcp-tokens/` for the default profile): `<server>.json` stores tokens, `<server>.client.json` stores client registration, and `<server>.meta.json` stores discovered authorization-server metadata, including the token endpoint. Here `<server>` is the sanitized server name used for filenames. Files are created as needed; internal lock, marker, or backup files may also be present. On Unix, JSON state files are written with mode `0600`.
+OAuth JSON state is stored in the active profile's `$HERMES_HOME/mcp-tokens/` directory (`~/.eva/mcp-tokens/` for the default profile): `<server>.json` stores tokens, `<server>.client.json` stores client registration, and `<server>.meta.json` stores discovered authorization-server metadata, including the token endpoint. Here `<server>` is the sanitized server name used for filenames. Files are created as needed; internal lock, marker, or backup files may also be present. On Unix, JSON state files are written with mode `0600`.
 
 Eva restores cached metadata on startup. If it is missing and stored tokens exist, Eva attempts metadata discovery before refresh; keeping the metadata file avoids that extra discovery step and preserves the discovered token endpoint. Missing metadata does not by itself require a new login, but failed discovery or refresh can still require re-authorization.
 
@@ -349,7 +349,7 @@ A configured `client_id`/`client_secret` is tied to the authorization server it 
 
 **Servers that only ask for auth at call time.** Some servers serve `initialize` and `tools/list` anonymously and return `401` only on `tools/call` — a shape the MCP authorization spec allows. Such a server connects fine with a bare `url:` entry, and the first tool call comes back as a `needs_reauth` error telling the model the server requires sign-in. Run `eva mcp login <server>`: for a `url`-only entry (no `auth`, no `headers`) it runs the OAuth flow and, once a token lands, writes `auth: oauth` to the entry for you. A server configured with static `headers` is still refused there — its `401` means the configured token is wrong, not that OAuth is missing — and so is a plugin server whose token its app publishes at connect time (restart or reconnect the app instead). Only the call whose own request the server refused gets the sign-in error: a concurrent call, even of the same tool, keeps its own error, and a `401` the OAuth flow already recovered by resending the request does not turn a later failure of that request into an auth retry. Known gap: the browser flow starts on the server's `401`, so a server that never challenges `initialize` can still end with "no OAuth token was obtained".
 
-**Pitfall — config auto-reload race.** When you edit `~/.hermes/config.yaml` from inside a running Eva session, the CLI auto-reloads MCP connections with a 30s timeout. That's not enough for an interactive OAuth flow. Add the entry, then run `eva mcp login <server>` from a fresh terminal — it waits the full 5 minutes for you to complete auth.
+**Pitfall — config auto-reload race.** When you edit `~/.eva/config.yaml` from inside a running Eva session, the CLI auto-reloads MCP connections with a 30s timeout. That's not enough for an interactive OAuth flow. Add the entry, then run `eva mcp login <server>` from a fresh terminal — it waits the full 5 minutes for you to complete auth.
 
 **Need longer than 5 minutes to approve?** Set `oauth.timeout` on the server entry (seconds). `eva mcp login`, the dashboard and Desktop re-auth all wait `oauth.timeout` + 15 s (or the entry's `connect_timeout`, whichever is longer); a login that still runs out of time reports `Connecting to MCP server '<name>' timed out after Ns` naming both knobs instead of a blank failure line.
 
@@ -409,7 +409,7 @@ An explicit entry in the server's `headers` mapping with the same name (any casi
 
 ## Basic configuration reference
 
-Eva reads MCP config from `~/.hermes/config.yaml` under `mcp_servers`.
+Eva reads MCP config from `~/.eva/config.yaml` under `mcp_servers`.
 
 ### Common keys
 
@@ -832,7 +832,7 @@ Check:
 
 ```bash
 # Verify MCP deps are installed (already included in standard install)
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
+cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 node --version
 npx --version
@@ -1070,7 +1070,7 @@ eva plugins install mcp-serve
 }
 ```
 
-It used to be built in as `eva mcp serve`. An MCP client configured with `"args": ["mcp", "serve"]` changes them to `["mcp-serve"]`; the tool names and parameters are unchanged, and `eva mcp serve` now prints the new spelling and the install line. Tools, the `--tools` mode and its safety limits are documented in the [plugin's README](https://github.com/NousResearch/hermes-official-plugins/tree/main/mcp-serve).
+It used to be built in as `eva mcp serve`. An MCP client configured with `"args": ["mcp", "serve"]` changes them to `["mcp-serve"]`; the tool names and parameters are unchanged, and `eva mcp serve` now prints the new spelling and the install line. Tools, the `--tools` mode and its safety limits are documented in the plugin's README.
 
 ## Related docs
 

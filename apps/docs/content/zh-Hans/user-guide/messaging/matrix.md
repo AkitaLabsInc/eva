@@ -186,7 +186,7 @@ eva gateway setup
 
 ### 方式 B：手动配置
 
-将以下内容添加到你的 `~/.hermes/.env` 文件：
+将以下内容添加到你的 `~/.eva/.env` 文件：
 
 **使用访问令牌：**
 
@@ -217,7 +217,7 @@ MATRIX_PASSWORD=***
 MATRIX_ALLOWED_USERS=@alice:matrix.example.org
 ```
 
-`~/.hermes/config.yaml` 中的可选行为设置：
+`~/.eva/config.yaml` 中的可选行为设置：
 
 ```yaml
 group_sessions_per_user: true
@@ -252,7 +252,7 @@ E2EE 需要带有加密扩展的 `mautrix` 库（即 `[matrix-e2ee]` extra）以
 python -c "import pm; pm.sync_venv(['matrix-e2ee'], explicit=True)"
 
 # 或通过 hermes extras 安装
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix-e2ee'], explicit=True)"
+cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['matrix-e2ee'], explicit=True)"
 ```
 
 单独的 `[matrix]` extra 只是普通客户端——它不会解析 `python-olm`，因此关闭 E2EE 的部署
@@ -273,7 +273,7 @@ sudo dnf install libolm-devel
 
 ### 启用 E2EE
 
-在 `~/.hermes/.env` 中添加：
+在 `~/.eva/.env` 中添加：
 
 ```bash
 MATRIX_ENCRYPTION=true
@@ -281,7 +281,7 @@ MATRIX_ENCRYPTION=true
 
 启用 E2EE 后，Eva 会：
 
-- 将加密密钥存储在 `~/.hermes/platforms/matrix/store/`（旧版安装：`~/.hermes/matrix/store/`）
+- 将加密密钥存储在 `~/.eva/platforms/matrix/store/`（旧版安装：`~/.eva/matrix/store/`）
 - 在首次连接时上传设备密钥
 - 自动解密传入消息并加密传出消息
 - 被邀请时自动加入加密房间
@@ -299,7 +299,7 @@ MATRIX_RECOVERY_KEY=EsT... 你的恢复密钥
 每次启动时，如果设置了 `MATRIX_RECOVERY_KEY`，Eva 会从 homeserver 的安全密钥存储中导入交叉签名密钥并对当前设备进行签名。此操作是幂等的，可以永久启用。
 
 :::warning[删除加密存储]
-如果你删除了 `~/.hermes/platforms/matrix/store/crypto.db`，机器人将失去其加密身份。仅使用相同的设备 ID 重启**不能**完全恢复——homeserver 仍持有使用旧身份密钥签名的一次性密钥，对等方无法建立新的 Olm 会话。
+如果你删除了 `~/.eva/platforms/matrix/store/crypto.db`，机器人将失去其加密身份。仅使用相同的设备 ID 重启**不能**完全恢复——homeserver 仍持有使用旧身份密钥签名的一次性密钥，对等方无法建立新的 Olm 会话。
 
 Eva 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`device XXXX has stale one-time keys on the server signed with a previous identity key`。
 
@@ -327,7 +327,7 @@ Eva 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`devi
 
 2. 删除本地加密存储并重启 Eva：
    ```bash
-   rm -f ~/.hermes/platforms/matrix/store/crypto.db*
+   rm -f ~/.eva/platforms/matrix/store/crypto.db*
    # 重启 hermes
    ```
 
@@ -348,7 +348,7 @@ Eva 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`devi
 
 ### 手动配置
 
-在 `~/.hermes/.env` 中添加：
+在 `~/.eva/.env` 中添加：
 
 ```bash
 MATRIX_HOME_ROOM=!abc123def456:matrix.example.org
@@ -395,7 +395,7 @@ MATRIX_ALLOWED_ROOMS="!abc123def456:matrix.example.org,!opsroom789:matrix.exampl
 
 ### 机器人加入房间但静默丢弃所有消息（时钟偏差）
 
-**原因**：主机系统时钟超前于实际时间。Matrix 适配器应用了 5 秒启动宽限过滤器（`event_ts < startup_ts - 5`）以忽略初始同步中重放的事件。当系统时钟超前时，每个传入事件看起来都"早于启动时间"，在到达消息处理器之前就被丢弃——机器人看起来已连接但从不回复。参见 [#12614](https://github.com/NousResearch/hermes-agent/issues/12614)。
+**原因**：主机系统时钟超前于实际时间。Matrix 适配器应用了 5 秒启动宽限过滤器（`event_ts < startup_ts - 5`）以忽略初始同步中重放的事件。当系统时钟超前时，每个传入事件看起来都"早于启动时间"，在到达消息处理器之前就被丢弃——机器人看起来已连接但从不回复。参见 #12614。
 
 **症状**：Gateway 日志显示 `Matrix: dropped N live events as 'too old' more than 30s after startup`。
 
@@ -436,7 +436,7 @@ python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 或通过 Eva extras：
 
 ```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
+cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
 ### 加密错误/"无法解密事件"
@@ -476,16 +476,16 @@ cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], expl
      }'
    ```
 
-   复制新的 `access_token` 并更新 `~/.hermes/.env` 中的 `MATRIX_ACCESS_TOKEN`。
+   复制新的 `access_token` 并更新 `~/.eva/.env` 中的 `MATRIX_ACCESS_TOKEN`。
 
 2. **删除旧的加密状态**：
 
    ```bash
-   rm -f ~/.hermes/platforms/matrix/store/crypto.db
-   rm -f ~/.hermes/platforms/matrix/store/crypto_store.*
+   rm -f ~/.eva/platforms/matrix/store/crypto.db
+   rm -f ~/.eva/platforms/matrix/store/crypto_store.*
    ```
 
-3. **设置恢复密钥**（如果你使用交叉签名——大多数 Element 用户都使用）。在 `~/.hermes/.env` 中添加：
+3. **设置恢复密钥**（如果你使用交叉签名——大多数 Element 用户都使用）。在 `~/.eva/.env` 中添加：
 
    ```bash
    MATRIX_RECOVERY_KEY=EsT... 你的恢复密钥
@@ -542,7 +542,7 @@ Docker 容器仅处理 Matrix 协议和 E2EE。消息到达时，容器解密消
 
 启用 API 服务器，使主机接受来自 Docker 容器的请求。
 
-在 `~/.hermes/.env` 中添加：
+在 `~/.eva/.env` 中添加：
 
 ```bash
 API_SERVER_ENABLED=true
@@ -656,7 +656,7 @@ services:
 
 **原因**：你的用户 ID 不在 `MATRIX_ALLOWED_USERS` 中。
 
-**解决方法**：将你的用户 ID 添加到 `~/.hermes/.env` 中的 `MATRIX_ALLOWED_USERS` 并重启 gateway。使用完整的 `@user:server` 格式。
+**解决方法**：将你的用户 ID 添加到 `~/.eva/.env` 中的 `MATRIX_ALLOWED_USERS` 并重启 gateway。使用完整的 `@user:server` 格式。
 
 ## 安全
 

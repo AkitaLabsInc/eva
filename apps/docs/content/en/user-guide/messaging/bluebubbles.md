@@ -31,7 +31,7 @@ eva gateway setup
 
 Select **BlueBubbles (iMessage)** and enter your server URL and password.
 
-Or set environment variables directly in `~/.hermes/.env`:
+Or set environment variables directly in `~/.eva/.env`:
 
 ```bash
 BLUEBUBBLES_SERVER_URL=http://192.168.1.10:1234
@@ -74,12 +74,12 @@ eva pairing approve bluebubbles <CODE>
 ```
 Use `eva pairing list` to see pending codes and approved users.
 
-**Pre-authorize specific users** (in `~/.hermes/.env`):
+**Pre-authorize specific users** (in `~/.eva/.env`):
 ```bash
 BLUEBUBBLES_ALLOWED_USERS=user@icloud.com,+15551234567
 ```
 
-**Open access** (in `~/.hermes/.env`):
+**Open access** (in `~/.eva/.env`):
 ```bash
 BLUEBUBBLES_ALLOW_ALL_USERS=true
 ```
@@ -94,7 +94,7 @@ Eva will connect to your BlueBubbles server, register a webhook, and start liste
 
 ### 6. Verify the Setup
 
-The setup wizard saves your credentials to `~/.hermes/.env` — it does **not** write `platforms.bluebubbles.enabled` into `~/.hermes/config.yaml`. With no explicit setting, present credentials are enough for the adapter to start; but an explicit `enabled: false` always wins over credentials, so if you previously disabled the adapter (for example, while using another iMessage bridge), the wizard will report success and the adapter will still never start.
+The setup wizard saves your credentials to `~/.eva/.env` — it does **not** write `platforms.bluebubbles.enabled` into `~/.eva/config.yaml`. With no explicit setting, present credentials are enough for the adapter to start; but an explicit `enabled: false` always wins over credentials, so if you previously disabled the adapter (for example, while using another iMessage bridge), the wizard will report success and the adapter will still never start.
 
 Check the stored setting:
 
@@ -167,7 +167,7 @@ For a secondary profile on a shared listener, make sure the proxy forwards to `/
 | `BLUEBUBBLES_MENTION_PATTERNS` | No | Eva wake words | JSON array, newline-separated, or comma-separated regex patterns for group mention matching |
 | `BLUEBUBBLES_SEND_READ_RECEIPTS` | No | `true` | Mark incoming messages as read once Eva picks them up |
 
-Auto-marking messages as read can also be set with the `send_read_receipts` key under `platforms.bluebubbles.extra` in `~/.hermes/config.yaml` (default: `true`).
+Auto-marking messages as read can also be set with the `send_read_receipts` key under `platforms.bluebubbles.extra` in `~/.eva/config.yaml` (default: `true`).
 
 ## Features
 
@@ -218,17 +218,17 @@ One caveat: "basic messaging works without Private API" assumes BlueBubbles can 
 - If Eva and BlueBubbles run on different machines, the default webhook bind address `127.0.0.1` is unreachable from the Mac — set `BLUEBUBBLES_WEBHOOK_HOST` to a reachable address and restart the gateway
 
 ### Setup succeeded, but the adapter never starts
-- `eva gateway setup` saves credentials to `~/.hermes/.env`; it does not set `platforms.bluebubbles.enabled: true`
-- An explicit `enabled: false` in `~/.hermes/config.yaml` wins over credentials being present — check with `eva config get platforms.bluebubbles.enabled`
+- `eva gateway setup` saves credentials to `~/.eva/.env`; it does not set `platforms.bluebubbles.enabled: true`
+- An explicit `enabled: false` in `~/.eva/config.yaml` wins over credentials being present — check with `eva config get platforms.bluebubbles.enabled`
 - This commonly bites after switching iMessage bridges: if you used another iMessage bridge and disabled BlueBubbles at the time, re-running setup will not re-enable it. Set `enabled: true` (and disable the bridge you no longer use — two iMessage bridges will double-handle messages)
 
 ### Two BlueBubbles servers on one Mac (wrong Apple ID)
-- Eva uses `BLUEBUBBLES_SERVER_URL` from `~/.hermes/.env`, not the Server URL shown in the BlueBubbles UI (which can be stale after a DHCP change)
+- Eva uses `BLUEBUBBLES_SERVER_URL` from `~/.eva/.env`, not the Server URL shown in the BlueBubbles UI (which can be stale after a DHCP change)
 - Two macOS users on one Mac each run their own BlueBubbles server with its own API port and Apple ID — verify which one Eva reaches: `curl "http://<server-url>/api/v1/server/info?password=<password>"` and compare the `computer_id`
 - For the multi-user setup itself, follow [BlueBubbles: multiple users on the same Mac](https://docs.bluebubbles.app/server/basic-guides/multiple-users-on-the-same-mac) — one port per user, and don't log out the user running the server
 
 ### Duplicate replies
-- Known issue: session handling can split one correspondent into two sessions (raw-GUID form vs. phone/email form) — tracked in [#30708](https://github.com/NousResearch/hermes-agent/issues/30708) and [#34372](https://github.com/NousResearch/hermes-agent/issues/34372)
+- Known issue: session handling can split one correspondent into two sessions (raw-GUID form vs. phone/email form) — tracked in #30708 and #34372
 - Not a documentation or configuration problem — follow those issues for fixes
 
 ### "♻️ Recovered reply" repeats, or sends hang for minutes

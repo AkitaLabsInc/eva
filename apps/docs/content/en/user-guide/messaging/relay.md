@@ -59,10 +59,10 @@ eva gateway enroll \
 
 What it does:
 
-1. Resolves a fresh Nous Portal access token from your existing login
-   (`~/.hermes/auth.json`) — this proves which Nous org (tenant) you own. If
+1. Resolves a fresh the legacy portal access token from your existing login
+   (`~/.eva/auth.json`) — this proves which organization (tenant) you own. If
    `gateway.idp.token_url` is configured, your own IdP is used instead (the
-   air-gapped / self-hosted-IdP path, no Nous Portal involved): with
+   air-gapped / self-hosted-IdP path, no the legacy portal involved): with
    `client_id`/`client_secret` configured it performs a generic OAuth2
    client-credentials grant; with neither configured the URL is treated as an
    ambient token endpoint (plain GET whose response body is the token — the
@@ -73,7 +73,7 @@ What it does:
 3. The connector verifies the token (signature, single-use, tenant match),
    mints a per-gateway secret plus a per-tenant delivery key, and returns them
    once.
-4. Persists the credentials into `~/.hermes/.env`:
+4. Persists the credentials into `~/.eva/.env`:
    `GATEWAY_RELAY_ID`, `GATEWAY_RELAY_SECRET`, `GATEWAY_RELAY_DELIVERY_KEY`
    (plus `GATEWAY_RELAY_URL` / `GATEWAY_RELAY_WAKE_URL` when supplied).
 
@@ -130,7 +130,7 @@ unencrypted. A connector redirect to such a plaintext URL is refused the same wa
 
 | Setting | Where | Meaning |
 |---------|-------|---------|
-| `GATEWAY_RELAY_URL` | env (`~/.hermes/.env`) | Connector relay WebSocket URL. Enables relay unless explicitly disabled in platform configuration. |
+| `GATEWAY_RELAY_URL` | env (`~/.eva/.env`) | Connector relay WebSocket URL. Enables relay unless explicitly disabled in platform configuration. |
 | `gateway.relay_url` | `config.yaml` | Same as above, config-file form (env takes precedence). |
 | `GATEWAY_RELAY_ID` | env | This gateway instance's id (written by `enroll`). |
 | `GATEWAY_RELAY_SECRET` | env | Per-gateway secret authenticating the WebSocket upgrade (written by `enroll`). |
@@ -139,7 +139,7 @@ unencrypted. A connector redirect to such a plaintext URL is refused the same wa
 | `GATEWAY_RELAY_DISPLAY_NAME` / `gateway.relay_display_name` | env / `config.yaml` | Name the connector shows for this gateway. Defaults to the skin's agent name. |
 | `GATEWAY_RELAY_PLATFORMS` | env | Comma-separated list of platforms this gateway fronts over one connection (e.g. `discord,telegram`). Usually stamped by the deployment/orchestrator. |
 | `GATEWAY_RELAY_BOT_IDS` | env | JSON map of per-platform bot identities, e.g. `{"discord": {"botId": "…"}}`. Paired with `GATEWAY_RELAY_PLATFORMS`. |
-| `gateway.idp.token_url` | `config.yaml` | When set, enrollment/provisioning authenticates against your own IdP instead of Nous Portal: OAuth2 client-credentials when `gateway.idp.client_id`/`client_secret` are also set; otherwise an ambient token endpoint (plain GET returning the token, raw or `{"access_token": …}`). |
+| `gateway.idp.token_url` | `config.yaml` | When set, enrollment/provisioning authenticates against your own IdP instead of the legacy portal: OAuth2 client-credentials when `gateway.idp.client_id`/`client_secret` are also set; otherwise an ambient token endpoint (plain GET returning the token, raw or `{"access_token": …}`). |
 
 ## Supported capabilities
 

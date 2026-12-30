@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .method_ctx import bind_module
+from .methods_tools import _tools_mod
 
 
 def _plugin_server_rows(
@@ -16,8 +17,9 @@ def _plugin_server_rows(
 ) -> list[dict]:
     if not portable or plugin_dir is None:
         return []
-    package = _tools_mod("hermes_cli.agent_plugins").load_agent_plugin(plugin_dir, plugin_dir)
-    namespace = package.manifest.get("extensions", {}).get("com.nousresearch.hermes", {})
+    agent_plugins = _tools_mod("hermes_cli.agent_plugins")
+    package = agent_plugins.load_agent_plugin(plugin_dir, plugin_dir)
+    namespace = agent_plugins.manifest_hermes_extension(package.manifest)
     declared = namespace.get("servers", {})
     if not isinstance(declared, dict):
         return []

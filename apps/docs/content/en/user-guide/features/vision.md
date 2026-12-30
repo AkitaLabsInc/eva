@@ -10,7 +10,7 @@ sidebar_position: 7
 Eva supports **multimodal vision** — you can paste images from your clipboard directly into the CLI and ask the agent to analyze, describe, or work with them. Images are sent to the model as base64-encoded content blocks, so any vision-capable model can process them.
 
 :::tip
-Portal subscribers get vision-capable models (Claude, GPT-5, Gemini) in the same catalog — no extra credentials needed. See [Nous Portal](../../integrations/nous-portal.md).
+Select a model that accepts images. Check the provider’s model details or choose a vision-capable model with `eva model`.
 :::
 
 ## How It Works
@@ -23,7 +23,7 @@ Portal subscribers get vision-capable models (Claude, GPT-5, Gemini) in the same
 
 You can attach multiple images before sending — each gets its own badge. Press `Ctrl+C` to clear all attached images.
 
-Images are saved to `~/.hermes/images/` as PNG files with timestamped filenames.
+Images are saved to `~/.eva/images/` as PNG files with timestamped filenames.
 
 ## Paste Methods
 
@@ -203,7 +203,7 @@ When a user attaches an image — from the CLI clipboard, the gateway (Telegram/
 | **Vision-capable** (GPT-4V, Claude with vision, Gemini, Qwen-VL, MiMo-VL, DeepSeek Flash / V4.1-Flash, etc.) | Sent as **real pixels** using the provider's native image content format above. No text summary layer. |
 | **Text-only** (DeepSeek V4 Pro, DeepSeek V3, smaller open-source models, older chat-only endpoints) | Routed through the `vision_analyze` auxiliary tool — an auxiliary vision model describes the image, and the text description is injected into the conversation. |
 
-You don't configure this — Eva looks up your current model's capability in the provider metadata and picks the right path automatically. For models served through Nous Portal, that metadata is the image-input flag in the Portal's own model list. The practical effect: you can switch between vision and non-vision models mid-session and image handling "just works" without changing your workflow. Text-only models get coherent context about the image rather than a broken multimodal payload they'd have to reject.
+You don't configure this — Eva looks up your current model's capability in the provider metadata and picks the right path automatically. For models served through the legacy portal, that metadata is the image-input flag in the Portal's own model list. The practical effect: you can switch between vision and non-vision models mid-session and image handling "just works" without changing your workflow. Text-only models get coherent context about the image rather than a broken multimodal payload they'd have to reject.
 
 To override the automatic choice, set `agent.image_input_mode` in `config.yaml`:
 
@@ -219,23 +219,23 @@ Which auxiliary model handles the text-description path is configurable under `a
 
 ### Audio files and videos
 
-Models that take audio natively (for example GPT-6.3 Astra on the OpenAI API, a Codex subscription, Nous Portal or OpenRouter) receive attached audio files as real audio. They can hear tone, music and background sound, not only the words. Voice notes keep going through speech-to-text.
+Models that take audio natively (for example GPT-6.3 Astra on the OpenAI API, a Codex subscription, OpenRouter) receive attached audio files as real audio. They can hear tone, music and background sound, not only the words. Voice notes keep going through speech-to-text.
 
 How a video is sent depends on what the provider accepts:
 
 | Model and route | What Eva sends |
 |-----------------|-------------------|
-| A model that lists video input (Gemini, Qwen, MiMo, Kimi, GLM and others on Nous Portal, OpenRouter or a compatible API) | The video file, with its soundtrack |
+| A model that lists video input (Gemini, Qwen, MiMo, Kimi, GLM and others on OpenRouter or a compatible API) | The video file, with its soundtrack |
 | GPT-6.3 Astra on the OpenAI API | A reference to the video. Astra asks for the time ranges, frame rate and size it wants, and Eva cuts those frames and audio from the file on your machine |
-| Any other vision-capable model, including Astra on a Codex subscription or Nous Portal | Up to 32 evenly spaced, timestamped frames, plus the soundtrack when the model takes audio |
+| Any other vision-capable model, including Astra on a Codex subscription | Up to 32 evenly spaced, timestamped frames, plus the soundtrack when the model takes audio |
 
-Providers limit the size of a request (10 MB on Nous Portal), so a larger clip, or one that is not an MP4, is re-encoded to fit before it is sent. A clip too long to fit at a usable quality is sent as frames. When several clips share one request, the newest takes priority. If a provider refuses the file, Eva retries with frames. To mark a custom model as video-capable, set `supports_video: true` and `supports_vision: true` in its `models:` entry.
+Providers limit the size of a request, so a larger clip, or one that is not an MP4, is re-encoded to fit before it is sent. A clip too long to fit at a usable quality is sent as frames. When several clips share one request, the newest takes priority. If a provider refuses the file, Eva retries with frames. To mark a custom model as video-capable, set `supports_video: true` and `supports_vision: true` in its `models:` entry.
 
 Two `config.yaml` keys choose the path, with the same values as `agent.image_input_mode`:
 
 | Key | `auto` (default) | `native` | `text` |
 |-----|------------------|----------|--------|
-| `agent.audio_input_mode` | Native audio when the model reports audio input (`supports_audio` override, the Nous Portal catalog, or models.dev) | Always attach the audio | Leave a file-path note for a transcription or media tool |
+| `agent.audio_input_mode` | Native audio when the model reports audio input (`supports_audio` override, or models.dev) | Always attach the audio | Leave a file-path note for a transcription or media tool |
 | `agent.video_input_mode` | Attach the video when the model takes images natively, in the form listed above | Always attach it | Leave a file-path note for `video_analyze` |
 
 A clip is converted to MP3 unless it is already WAV or MP3. A recording longer than 20 minutes is not attached: the model's limit is 20 minutes per clip, and the user is told why. To mark a custom model as audio-capable, set `supports_audio: true` next to `supports_vision` in its `models:` entry.

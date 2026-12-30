@@ -1,27 +1,21 @@
 ---
 sidebar_position: 16
 title: "Yuanbao"
-description: "Yuanbao moved out of Eva core into the yuanbao Hermes Labs plugin"
+description: "Check plugin availability for an existing Yuanbao integration."
 ---
 
 # Yuanbao
 
-:::warning[Hermes Labs plugin]
-Yuanbao is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
-:::
+This integration needs a compatible `yuanbao` plugin. The previous distribution is unavailable in [Eva Market](../features/plugin-catalog.md). Use `eva plugins list` to check existing installations. Keep the profile’s settings if you plan to use a replacement.
 
-The [Yuanbao](https://yuanbao.tencent.com/) gateway platform and its `yb_*` tools (`yb_query_group_info`, `yb_query_group_members`, `yb_send_dm`, `yb_search_sticker`, `yb_send_sticker`) are no longer part of Eva core. They ship as the `yuanbao` plugin in [NousResearch/hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/yuanbao), which carries the full setup guide.
+## Check availability
 
-## Install
-
-```bash
-eva plugins install yuanbao
+```sh
+eva plugins list
+eva plugins info yuanbao
 ```
 
-Answer yes when it asks to enable the plugin (or add `--enable`). Plugins are installed per agent; use `eva -p <profile> plugins install yuanbao` for another agent. Restart the gateway afterwards so it serves the platform.
-
-Every name stays the same: the `YUANBAO_*` environment variables (`YUANBAO_APP_ID` or the legacy `YUANBAO_APP_KEY`, `YUANBAO_APP_SECRET`, `YUANBAO_HOME_CHANNEL`, ...), the `platforms.yuanbao` block (and the legacy `gateway.yuanbao` block) in `config.yaml`, the `yuanbao` toolset and the tool names.
-
-:::info[Upgrading from a release that bundled Yuanbao]
-Nothing to do. Every agent that was already using Yuanbao (`YUANBAO_APP_ID` or `YUANBAO_APP_KEY` plus `YUANBAO_APP_SECRET` in its `.env`, `platforms.yuanbao` enabled in `config.yaml`, or the `yuanbao` / `hermes-yuanbao` toolset listed for another platform) gets the plugin installed automatically from the catalog by `eva update`, or the first time it starts (agent or gateway start; this honours `security.allow_lazy_installs`). A failed attempt is retried with a backoff; `eva update` always retries. This happens once per agent: if you later remove the plugin (`eva plugins remove yuanbao`), it stays removed.
-:::
+The first command shows installed copies in the current profile. The second
+checks the catalog. If it returns no entry, a new install by name is unavailable.
+Keep the existing profile and credentials. Verify an installed adapter with a
+test account before switching a live bot.

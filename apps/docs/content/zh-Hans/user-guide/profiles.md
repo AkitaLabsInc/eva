@@ -60,7 +60,7 @@ eva profile create researcher --description "Reads source code and external docs
 eva profile create work --clone
 ```
 
-将当前智能体的 `config.yaml`、`.env`、`SOUL.md`、skills 以及精选记忆文件 `memories/MEMORY.md` 和 `memories/USER.md` 复制到新智能体——记忆与 `SOUL.md` 一样被视为 agent 身份的一部分。会话、`state.db`、cron 任务及其他内容均从空白开始。若也想要空白记忆，请不加 `--clone` 创建智能体，或在创建后删除这两个文件；文件不存在时 agent 不会回退读取其他智能体的记忆。编辑 `~/.hermes/profiles/work/.env` 可使用不同的 API 密钥，编辑 `~/.hermes/profiles/work/SOUL.md` 可设置不同的人格。
+将当前智能体的 `config.yaml`、`.env`、`SOUL.md`、skills 以及精选记忆文件 `memories/MEMORY.md` 和 `memories/USER.md` 复制到新智能体——记忆与 `SOUL.md` 一样被视为 agent 身份的一部分。会话、`state.db`、cron 任务及其他内容均从空白开始。若也想要空白记忆，请不加 `--clone` 创建智能体，或在创建后删除这两个文件；文件不存在时 agent 不会回退读取其他智能体的记忆。编辑 `~/.eva/profiles/work/.env` 可使用不同的 API 密钥，编辑 `~/.eva/profiles/work/SOUL.md` 可设置不同的人格。
 
 ### 克隆全部内容（`--clone-all`）
 
@@ -71,7 +71,7 @@ eva profile create backup --clone-all
 复制**所有内容**——配置、API 密钥、人格、记忆、技能、插件。会排除每个智能体自己的历史数据（会话历史、`state.db`、`backups/`、`state-snapshots/`、`checkpoints/`），这些数据属于源智能体且可能达到数十 GB。**cron 任务也不会被克隆**：它们绑定在源智能体及其投递渠道上，继承了它们的克隆会让每个任务运行两次。新智能体从空的 `cron/` 开始。若要包含历史和 cron 任务的完整备份，请使用 `eva profile export` 或 `eva backup`。
 
 :::note[OAuth 登录是共享的，而不是复制的]
-Anthropic（Claude Pro/Max）、OpenAI Codex 和 xAI 的 OAuth 登录使用**一次性刷新令牌**——复制一份并不会得到第二个凭证，而是同一个凭证有了两个持有者，第一个刷新它的智能体会让其他所有副本失效。因此 `--clone-all`（以及仪表盘的凭证镜像）不会把这些 OAuth 条目复制到克隆中。新智能体继续从根目录的 `~/.hermes/auth.json` 读取登录，任何智能体中执行的令牌刷新都会写回根目录，所有智能体都保持登录状态。静态 API 密钥照常复制。若要让某个智能体拥有自己独立的 OAuth 登录，请在其中运行 `eva -p <name> auth add <provider>`。该登录保存在这个智能体自己的 `auth.json` 中（即使根目录还没有该提供商的登录也是如此），此后该智能体使用它而不是根目录的登录；根目录的 `auth.json` 不会被修改。如果登录无法保存，命令会报错，而不会打印 `Added`。
+Anthropic（Claude Pro/Max）、OpenAI Codex 和 xAI 的 OAuth 登录使用**一次性刷新令牌**——复制一份并不会得到第二个凭证，而是同一个凭证有了两个持有者，第一个刷新它的智能体会让其他所有副本失效。因此 `--clone-all`（以及仪表盘的凭证镜像）不会把这些 OAuth 条目复制到克隆中。新智能体继续从根目录的 `~/.eva/auth.json` 读取登录，任何智能体中执行的令牌刷新都会写回根目录，所有智能体都保持登录状态。静态 API 密钥照常复制。若要让某个智能体拥有自己独立的 OAuth 登录，请在其中运行 `eva -p <name> auth add <provider>`。该登录保存在这个智能体自己的 `auth.json` 中（即使根目录还没有该提供商的登录也是如此），此后该智能体使用它而不是根目录的登录；根目录的 `auth.json` 不会被修改。如果登录无法保存，命令会报错，而不会打印 `Added`。
 :::
 
 ### 从指定智能体克隆 [#从指定-profile-克隆]
@@ -179,10 +179,10 @@ eva gateway status
 
 ```bash
 # 编辑 coder 的 token
-nano ~/.hermes/profiles/coder/.env
+nano ~/.eva/profiles/coder/.env
 
 # 编辑 assistant 的 token
-nano ~/.hermes/profiles/assistant/.env
+nano ~/.eva/profiles/assistant/.env
 ```
 
 ### 安全性：token 锁
@@ -211,7 +211,7 @@ eva gateway install        # 创建 hermes-gateway systemd/launchd 服务（Wind
 
 ```bash
 coder config set model.default anthropic/claude-sonnet-4
-echo "You are a focused coding assistant." > ~/.hermes/profiles/coder/SOUL.md
+echo "You are a focused coding assistant." > ~/.eva/profiles/coder/SOUL.md
 ```
 
 如果你希望此智能体默认在特定项目中工作，还需设置其 `terminal.cwd`：
@@ -238,7 +238,7 @@ eva update
 eva profile list           # 显示所有 profile 及其状态
 eva profile show coder     # 显示某个 profile 的详细信息
 eva profile rename coder dev-bot   # 重命名（更新别名；移除旧名称的网关服务）
-eva profile export coder   # 导出到 ~/.hermes/profile-exports/coder-<timestamp>.tar.gz
+eva profile export coder   # 导出到 ~/.eva/profile-exports/coder-<timestamp>.tar.gz
 eva profile import coder.tar.gz   # 从归档文件导入
 ```
 
@@ -253,7 +253,7 @@ eva profile delete coder
 使用 `--yes` 跳过确认：`eva profile delete coder --yes`
 
 :::note
-你无法删除默认智能体（`~/.hermes`）。如需删除所有内容，请使用 `eva uninstall`。
+你无法删除默认智能体（`~/.eva`）。如需删除所有内容，请使用 `eva uninstall`。
 :::
 
 ## Tab 补全
@@ -270,11 +270,11 @@ eval "$(eva completion zsh)"
 
 ## 工作原理
 
-智能体使用 `HERMES_HOME` 环境变量。运行 `coder chat` 时，包装脚本在启动 hermes 前将 `HERMES_HOME` 设置为 `~/.hermes/profiles/coder`。由于代码库中 119+ 个文件通过 `get_hermes_home()` 解析路径，Eva 状态会自动限定在智能体目录范围内——包括配置、会话、记忆、技能、状态数据库、gateway PID、日志和 cron 任务。
+智能体使用 `HERMES_HOME` 环境变量。运行 `coder chat` 时，包装脚本在启动 hermes 前将 `HERMES_HOME` 设置为 `~/.eva/profiles/coder`。由于代码库中 119+ 个文件通过 `get_hermes_home()` 解析路径，Eva 状态会自动限定在智能体目录范围内——包括配置、会话、记忆、技能、状态数据库、gateway PID、日志和 cron 任务。
 
 这与终端工作目录是分开的。工具执行从 `terminal.cwd` 开始（或在 local 后端使用 `cwd: "."` 时从启动目录开始），而非自动从 `HERMES_HOME` 开始。
 
-默认智能体就是 `~/.hermes` 本身。无需迁移——现有安装的工作方式完全不变。
+默认智能体就是 `~/.eva` 本身。无需迁移——现有安装的工作方式完全不变。
 
 ## 将智能体作为发行版共享 [#将-profile-作为发行版共享]
 

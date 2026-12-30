@@ -240,7 +240,7 @@ rm "$HOME/.hermes/hermes-agent/.hermes-bootstrap-complete"
 # Rebuild a broken Python venv
 rm -rf "$HOME/.hermes/hermes-agent/venv"
 # Reset a stuck macOS microphone prompt (macOS only)
-tccutil reset Microphone com.nousresearch.hermes
+tccutil reset Microphone "$(osascript -e 'id of app "Eva"')"
 ```
 
 **Windows (PowerShell):**
@@ -258,7 +258,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\hermes\hermes-agent\venv"
 
 ## Community
 
-- 💬 [Discord](https://discord.gg/NousResearch)
+- [Akita Labs Inc.](https://www.akitalabs.ca/)
 - 📖 [Documentation](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/index.mdx)
 - 🐛 [Issues](https://github.com/AkitaLabsInc/eva/issues)
 

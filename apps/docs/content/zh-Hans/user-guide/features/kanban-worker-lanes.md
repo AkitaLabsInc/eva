@@ -97,7 +97,7 @@ kanban 内核强制要求每次运行恰好由其中一项终止。既未调用�
 
 如果你考虑添加 CLI 通道，请提交一个 issue，描述具体的 CLI 以及你希望实现的工作流。上述契约是任何此类通道必须满足的约束；实现形态（每个 CLI 一个插件，还是通过配置参数化的通用 CLI 运行器插件）尚未确定。
 
-相关历史 issue 为 [#19931](https://github.com/NousResearch/hermes-agent/issues/19931)，以及已关闭未合并的 Codex 专项 PR [#19924](https://github.com/NousResearch/hermes-agent/pull/19924)——这些描述了原始架构提案，但未落地运行器。
+相关历史 issue 为 #19931，以及已关闭未合并的 Codex 专项 PR #19924——这些描述了原始架构提案，但未落地运行器。
 
 ## 调度器处理的失败模式
 

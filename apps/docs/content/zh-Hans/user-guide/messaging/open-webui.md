@@ -37,7 +37,7 @@ eva config set API_SERVER_ENABLED true
 eva config set API_SERVER_KEY your-secret-key
 ```
 
-`eva config set` 会自动将标志路由到 `config.yaml`，将密钥路由到 `~/.hermes/.env`。如果 gateway 已在运行，请重启以使更改生效：
+`eva config set` 会自动将标志路由到 `config.yaml`，将密钥路由到 `~/.eva/.env`。如果 gateway 已在运行，请重启以使更改生效：
 
 ```bash
 eva gateway stop && eva gateway
@@ -181,7 +181,7 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 
 你的 agent 可以访问该 API 服务器 Eva 实例所拥有的相同工具和能力。如果 API 服务器是远程的，这些工具也是远程的。
 
-如果你今天需要工具在**本地**工作区运行，请在本地运行 Eva 并将其指向纯 LLM 提供商或纯 OpenAI 兼容模型代理（例如 vLLM、LiteLLM、Ollama、llama.cpp、OpenAI、OpenRouter 等）。"远程大脑、本地执行"的分离运行时模式正在 [#18715](https://github.com/NousResearch/hermes-agent/issues/18715) 中跟踪；这不是当前 API 服务器的行为。
+如果你今天需要工具在**本地**工作区运行，请在本地运行 Eva 并将其指向纯 LLM 提供商或纯 OpenAI 兼容模型代理（例如 vLLM、LiteLLM、Ollama、llama.cpp、OpenAI、OpenRouter 等）。"远程大脑、本地执行"的分离运行时模式正在 #18715 中跟踪；这不是当前 API 服务器的行为。
 
 :::tip[工具进度]
 启用流式传输（默认）后，工具运行时你会看到简短的内联指示——工具 emoji 及其关键参数。这些内容在 agent 最终答案之前出现在响应流中，让你了解后台正在发生的事情。
@@ -247,11 +247,11 @@ set -e
 umask 077
 eva profile create alice
 eva profile create bob
-for file in ~/.hermes/.env ~/.hermes/profiles/{alice,bob}/.env; do
+for file in ~/.eva/.env ~/.eva/profiles/{alice,bob}/.env; do
   key=$(openssl rand -hex 32)
   printf '\nAPI_SERVER_KEY=%s\n' "$key" >> "$file"
 done
-printf '\nAPI_SERVER_ENABLED=true\n' >> ~/.hermes/.env
+printf '\nAPI_SERVER_ENABLED=true\n' >> ~/.eva/.env
 )
 ```
 
@@ -269,8 +269,8 @@ eva gateway restart
 
 | 连接 | URL | API Key |
 |-----------|-----|---------|
-| Alice | `http://host.docker.internal:8642/p/alice/v1` | `API_SERVER_KEY` 取自 `~/.hermes/profiles/alice/.env` |
-| Bob | `http://host.docker.internal:8642/p/bob/v1` | `API_SERVER_KEY` 取自 `~/.hermes/profiles/bob/.env` |
+| Alice | `http://host.docker.internal:8642/p/alice/v1` | `API_SERVER_KEY` 取自 `~/.eva/profiles/alice/.env` |
+| Bob | `http://host.docker.internal:8642/p/bob/v1` | `API_SERVER_KEY` 取自 `~/.eva/profiles/bob/.env` |
 
 模型下拉列表将显示 `alice` 和 `bob` 作为独立模型。你可以通过管理员面板将模型分配给 Open WebUI 用户，为每个用户提供其独立的 Eva agent。
 

@@ -30,7 +30,7 @@ eva plugins install google
 
 ```bash
 # 添加 Gemini API 密钥
-echo "GOOGLE_API_KEY=..." >> ~/.hermes/.env
+echo "GOOGLE_API_KEY=..." >> ~/.eva/.env
 
 # 选择 Gemini 作为 provider
 eva model
@@ -53,7 +53,7 @@ model:
 
 ## 配置
 
-运行 `eva model` 后，`~/.hermes/config.yaml` 将包含：
+运行 `eva model` 后，`~/.eva/config.yaml` 将包含：
 
 ```yaml
 model:
@@ -62,7 +62,7 @@ model:
   base_url: https://generativelanguage.googleapis.com/v1beta
 ```
 
-`~/.hermes/.env` 中：
+`~/.eva/.env` 中：
 
 ```bash
 GOOGLE_API_KEY=...
@@ -204,7 +204,7 @@ gateway 读取 `config.yaml` 并使用相同的 Gemini provider 配置。
 
 ### "Gemini native client requires an API key"
 
-Eva 找不到可用的 API 密钥。请将以下任一项添加到 `~/.hermes/.env`：
+Eva 找不到可用的 API 密钥。请将以下任一项添加到 `~/.eva/.env`：
 
 ```bash
 GOOGLE_API_KEY=...
@@ -230,7 +230,7 @@ eva model
 
 ### Gemma 模型未显示在 `eva model` 中
 
-Eva 默认可能会在选择器中隐藏低吞吐量的 Gemma 模型。如果你有意评估某个模型，请直接在 `~/.hermes/config.yaml` 中设置模型 ID。
+Eva 默认可能会在选择器中隐藏低吞吐量的 Gemma 模型。如果你有意评估某个模型，请直接在 `~/.eva/config.yaml` 中设置模型 ID。
 
 ### Gemma 出现 "429 quota exceeded"
 
@@ -238,7 +238,7 @@ Eva 默认可能会在选择器中隐藏低吞吐量的 Gemma 模型。如果你
 
 ### 已配置 OpenAI 兼容端点
 
-检查 `~/.hermes/.env` 中是否存在：
+检查 `~/.eva/.env` 中是否存在：
 
 ```bash
 GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/

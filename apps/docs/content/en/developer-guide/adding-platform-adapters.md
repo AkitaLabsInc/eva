@@ -13,7 +13,7 @@ This guide covers adding a new messaging platform to the Eva gateway. A platform
 
 :::tip
 There are two ways to add a platform:
-- **Plugin** (recommended for community/third-party): Drop a plugin directory into `~/.hermes/plugins/` — zero core code changes needed. See [Plugin Path](#plugin-path-recommended) below.
+- **Plugin** (recommended for community/third-party): Drop a plugin directory into `~/.eva/plugins/` — zero core code changes needed. See [Plugin Path](#plugin-path-recommended) below.
 - **Built-in**: Modify 20+ files across code, config, and docs. Use the [Built-in Checklist](#step-by-step-checklist-built-in-path) below.
 :::
 
@@ -40,7 +40,7 @@ The gateway always calls `connect(is_reconnect=...)` with the keyword, so every 
 The plugin system lets you add a platform adapter without modifying any core Eva code. Your plugin is a directory with two files:
 
 ```
-~/.hermes/plugins/my-platform/
+~/.eva/plugins/my-platform/
   plugin.yaml      # Plugin metadata
   adapter.py       # Adapter class + register() entry point
 ```
@@ -282,7 +282,7 @@ When you call `ctx.register_platform()`, the following integration points are ha
 ### Service adapters: `trusted_inbound`, `display_tier`, `shared_env_prefixes`, `credential_exclusive`
 
 These optional `ctx.register_platform(...)` / `PlatformEntry` fields exist for adapters that bridge a
-service rather than a chat network. The [Home Assistant plugin](https://github.com/NousResearch/hermes-official-plugins/tree/main/homeassistant)
+service rather than a chat network. The Home Assistant plugin
 is the reference consumer.
 
 | Field | Type / default | Effect |
@@ -563,7 +563,7 @@ the next agent.
 
 ## Env-Driven Auto-Configuration
 
-Most users set up a platform by dropping env vars into `~/.hermes/.env` rather than editing `config.yaml`. The `env_enablement_fn` hook lets your plugin pick those env vars up **before** the adapter is constructed, so `eva gateway status`, `get_connected_platforms()`, and cron delivery see the correct state without instantiating the platform SDK.
+Most users set up a platform by dropping env vars into `~/.eva/.env` rather than editing `config.yaml`. The `env_enablement_fn` hook lets your plugin pick those env vars up **before** the adapter is constructed, so `eva gateway status`, `get_connected_platforms()`, and cron delivery see the correct state without instantiating the platform SDK.
 
 Read env through `gateway.platforms._shared.get_scoped_secret` — never `os.getenv`. Under `gateway.multiplex_profiles` the process env holds the DEFAULT agent's values; a secondary agent's `.env` exists only in its secret scope, and a raw read would enable your platform for the wrong agent with the wrong credentials. `seed_extra_from_env` builds the seed dict from a `(ENV_VAR, extra_key, conv)` table through that reader.
 
@@ -1068,6 +1068,6 @@ async def disconnect(self) -> None:
 | Adapter | Pattern | Complexity | Good reference for |
 |---------|---------|------------|-------------------|
 | `plugins/platforms/bluebubbles/adapter.py` | REST + webhook | Medium | Simple REST API integration |
-| `weixin/adapter.py` in [hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/weixin) | Long-poll + CDN | High | Media handling, encryption |
-| `wecom/callback_adapter.py` in [hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/wecom) | Callback/webhook | Medium | HTTP server, AES crypto, multi-app |
+| `weixin/adapter.py` in the legacy plugin collection | Long-poll + CDN | High | Media handling, encryption |
+| `wecom/callback_adapter.py` in the legacy plugin collection | Callback/webhook | Medium | HTTP server, AES crypto, multi-app |
 | `plugins/platforms/irc/adapter.py` | Long-poll + IRC protocol | High | Full-featured plugin adapter with scoped token lock |

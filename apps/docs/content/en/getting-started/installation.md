@@ -475,7 +475,7 @@ ask an administrator to run. See
 
 | Problem | Solution |
 |---------|----------|
-| `hermes: command not found` | Reload your shell (`source ~/.bashrc`) or check PATH |
+| `eva: command not found` | Reload your shell (`source ~/.bashrc`) or check PATH |
 | `API key not set` | Run `eva model` to configure your provider, or `eva config set OPENROUTER_API_KEY your_key` |
 | Missing config after update | Run `eva config check` then `eva config migrate` |
 

@@ -22,7 +22,7 @@ deprecated for hosting chats: the gateway is the supported backend for Eva Deskt
 The web dashboard is a legacy browser-based UI for managing your Eva installation.
 
 :::tip
-For remote sign-in on new setups, use [Webapp Authentication](./webapp-auth.md) (`eva webapp register`). If you also want Nous Portal to wire up the model and tool gateway, see [Nous Portal](../../integrations/nous-portal.md).
+For remote sign-in, follow [Webapp Authentication](./webapp-auth.md). Configure a password or your own OIDC provider before exposing the workspace.
 :::
 
 ## Quick Start
@@ -94,7 +94,7 @@ SOUL editor) show only the launch agent.
 Every agent under one OS user can read every other agent's files: on
 the dedicated server, routes that take an agent selector, `/api/fs/*` and
 the agent's own terminal and file tools can still reach sibling agents
-(`~/.hermes/profiles/*`). Different auth per agent's server
+(`~/.eva/profiles/*`). Different auth per agent's server
 does not change that. To keep people's data apart (family members,
 customers, teams), run each tenant's Eva as a **separate OS user** or in
 a **separate container**. See [SECURITY.md](https://github.com/AkitaLabsInc/eva/blob/main/SECURITY.md) `2.2.
@@ -154,7 +154,7 @@ the dashboard (fed by the same status poll — no extra requests):
 - **"Your agent restarted unexpectedly, most likely because it ran out of
   memory"** — the lifecycle ledger recorded an unclean exit under memory
   pressure on the previous boot (a suspected OOM kill).
-- **Disk warnings** — the volume holding `~/.hermes` is nearly full
+- **Disk warnings** — the volume holding `~/.eva` is nearly full
   (*elevated* below 512 MB free, *critical* below 256 MB free).
 
 Only the most severe active warning shows at a time (disk critical > memory
@@ -228,7 +228,7 @@ serve your typed `--host`/`--port` with, it refuses with exit 78 and names the o
 backend, or give the service its own dedicated server with `--isolated`. The Desktop app's own
 loopback backends never claim host ownership, so the two can coexist without either flag.
 
-Configure a sign-in provider (`eva webapp password` or `HERMES_DASHBOARD_BASIC_AUTH_*` in `~/.hermes/.env`), then in Desktop enter the **Remote URL** (e.g. `http://VM_IP:9119`) and **Sign in**. See [Webapp Authentication → Username and password](./webapp-auth.md#username-password) for the full configuration surface.
+Configure a sign-in provider (`eva webapp password` or `HERMES_DASHBOARD_BASIC_AUTH_*` in `~/.eva/.env`), then in Desktop enter the **Remote URL** (e.g. `http://VM_IP:9119`) and **Sign in**. See [Webapp Authentication → Username and password](./webapp-auth.md#username-password) for the full configuration surface.
 
 :::tip[Verify the gate is on before retrying Desktop]
 From any machine, check that the dashboard advertises the username/password provider:
@@ -255,7 +255,7 @@ dashboard:
   sessions: legacy   # gateway (default) | legacy (false/off/no also mean legacy); read once when serve starts
 ```
 
-On an agent that Hermes Cloud runs (the Portal sets `HERMES_HOSTING=nous_cloud`) the default is `legacy`: the dashboard keeps running its own chats, as before, unless that agent's config sets `dashboard.sessions: gateway`.
+On an agent that the legacy hosting service runs (the Portal sets `HERMES_HOSTING=nous_cloud`) the default is `legacy`: the dashboard keeps running its own chats, as before, unless that agent's config sets `dashboard.sessions: gateway`.
 
 **Starting the dashboard starts a sessions-only gateway.** With the default, starting `eva dashboard` or `eva serve` starts this agent's gateway if none is running. A gateway the dashboard starts this way serves chats only: it does not connect the messaging platforms configured for the agent (Telegram, Discord, Slack and the rest) and does not run scheduled (cron) jobs on their schedule. **Run now** on the Cron page still works through it. It exits on its own once idle after the dashboard stops. If a gateway is already running (an installed gateway service, `eva gateway run`, or the one Eva Desktop starts), the dashboard uses it as it is, and if a gateway service is installed but stopped, the dashboard starts that service, which is the full gateway. Starting the full gateway later (an installed gateway service, `eva gateway run`, Eva Desktop, or `eva webapp`) replaces the sessions-only one, so your bots and scheduled jobs come up. Set `dashboard.sessions: legacy` to keep the old behavior, where the dashboard runs chats itself and starts no gateway.
 
@@ -377,7 +377,7 @@ Create and manage [agents](../profiles.md) — isolated Eva instances with their
 
 ### Skills
 
-Browse, search, and toggle installed skills and toolsets, and install new ones from the hub. Skills are loaded from `~/.hermes/skills/` and grouped by category.
+Browse, search, and toggle installed skills and toolsets, and install new ones from the hub. Skills are loaded from `~/.eva/skills/` and grouped by category.
 
 - **Search** — filter installed skills and toolsets by name, description, or category
 - **Category filter** — click category pills to narrow the list (e.g. MLOps, MCP, Red Teaming, AI)
@@ -436,7 +436,7 @@ the API server and webhook endpoints) with its live connection status; platforms
 - **Configure** — open a per-platform form with exactly the fields that channel needs (bot token, app token, server URL, allowlist, etc.). Secrets render as password inputs and are stored redacted; leaving a field blank keeps the existing value. Required fields are marked and validated. A "Setup guide" link points to the platform's credential docs.
 - **Enable / disable** — toggle a channel on or off. The credential stays on disk; only the active state changes.
 - **Test** — check whether the channel is configured, enabled, and reporting a live connection from the gateway.
-- **Restart gateway** — credentials are written to `~/.hermes/.env` and the enabled flag to `config.yaml`; the gateway connects each enabled channel on its next restart, which you can trigger right from the page. On a system-scope install (`eva gateway install --system`) the dashboard runs the restart under `sudo -n`, so the dashboard user needs passwordless sudo; without it the request fails immediately instead of reporting a restart that the CLI then refuses.
+- **Restart gateway** — credentials are written to `~/.eva/.env` and the enabled flag to `config.yaml`; the gateway connects each enabled channel on its next restart, which you can trigger right from the page. On a system-scope install (`eva gateway install --system`) the dashboard runs the restart under `sudo -n`, so the dashboard user needs passwordless sudo; without it the request fails immediately instead of reporting a restart that the CLI then refuses.
 
 ![Channels admin page — every messaging platform with status, enable toggles, and per-platform setup forms](/img/dashboard/admin-channels.png)
 
@@ -445,7 +445,6 @@ the API server and webhook endpoints) with its live connection status; platforms
 A consolidated administration panel for installation-wide operations:
 
 - **Host** — live system stats: OS / kernel, architecture, hostname, Python and Eva versions, CPU core count + utilization, memory, disk usage of the Eva home, uptime, and load average. (CPU/memory/disk come from `psutil` when installed; identity fields are always shown.) The Eva version shows an **update-status badge** (up to date / N commits behind) and a **Check for updates** button. When an update is available on a git install, an **Update now** button opens a confirmation dialog — showing how many commits you'll pull — before running `eva update` in the background. On Docker/Nix installs the dashboard can't apply the update in place, so it shows the correct out-of-band command instead.
-- **Nous Portal** — login status, the active inference provider, and the Tool Gateway routing table (which tools run via the Portal vs. locally), with a link to manage your subscription. Read-only mirror of `eva portal`.
 - **Skill curator** — the background skill-maintenance status (active / paused, interval, last run) with pause/resume and a run-now button. Mirrors `eva curator`.
 - **Gateway** — start, stop, and restart the messaging gateway, with live status (running/stopped, PID, state)
 - **Memory** — pick the external memory provider (or built-in only), and reset the built-in `MEMORY.md` / `USER.md` stores
@@ -455,7 +454,7 @@ A consolidated administration panel for installation-wide operations:
 - **Shell hooks** — list configured hooks with their consent + executable status, **create** a hook (event, command, matcher, timeout, with an opt-in consent grant), and remove one. Hooks run arbitrary commands, so the create form carries a security warning and the hook only fires after consent is granted.
 - **Move to a single Eva** — shown only when an older Eva server (`eva dashboard` or `eva serve`) still serves the selected agent's home, or when the last move needs reporting. See [Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway).
 
-![System admin page — host stats and Nous Portal status](/img/dashboard/admin-system-top.png)
+![System admin page — host stats](/img/dashboard/admin-system-top.png)
 
 ![System admin page — skill curator, gateway, memory, and credential pool](/img/dashboard/admin-system-curator.png)
 
@@ -466,7 +465,7 @@ Creating a shell hook (note the consent checkbox and the run-arbitrary-commands 
 ![New shell hook modal](/img/dashboard/admin-hook-create.png)
 
 :::warning[Security]
-The web dashboard reads and writes your `.env` file, which contains API keys and secrets. It binds to `127.0.0.1` by default — only accessible from your local machine, with no login required. Binding to any non-loopback address (including `0.0.0.0`) engages the [sign-in gate](./webapp-auth.md): the server refuses to start until an auth provider (Nous Portal OAuth, username/password, or OIDC) is configured.
+The web dashboard reads and writes your `.env` file, which contains API keys and secrets. It binds to `127.0.0.1` by default — only accessible from your local machine, with no login required. Binding to any non-loopback address (including `0.0.0.0`) engages the [sign-in gate](./webapp-auth.md): the server refuses to start until an auth provider (username/password, or OIDC) is configured.
 :::
 
 ## Reporting dashboard background services
@@ -570,7 +569,7 @@ If the dashboard runs on `:9119` and the Webapp already runs on `:9120`, the Web
 `:9119`. If you chose a custom host or port for the old backend, the Webapp uses that instead.
 New installs that never ran either backend default to `:9120` and need no migration.
 
-Automatic migration preserves **Nous OAuth** sign-in. If the dashboard's OAuth client in `.env`
+Automatic migration preserves **legacy OAuth** sign-in. If the dashboard's OAuth client in `.env`
 already works on `:9119`, Eva sets aside any stale Webapp registration for `:9120` and uses
 that client. Otherwise it uses the Web Access registration. A rollback or `--restore` restores the
 previous Webapp settings and any registration Eva set aside.
@@ -598,7 +597,7 @@ How you get in afterwards depends on the address (details in
 The dry run's last lines and the **Move** card with its confirmation say this before anything changes.
 The `eva update` notice says that the address will serve the Webapp and points at the dry run.
 
-An agent that Hermes Cloud runs (the Portal sets `HERMES_HOSTING=nous_cloud`) is never moved: the dry run, `--apply` and the **Move** card answer "This agent is run by Hermes Cloud, whose Portal uses its dashboard, so it is not moved to the gateway here." and change nothing (exit 6); `--restore` and `--status` work as usual.
+An agent that the legacy hosting service runs (the Portal sets `HERMES_HOSTING=nous_cloud`) is never moved: the dry run, `--apply` and the **Move** card answer "This agent is run by the legacy hosting service, whose Portal uses its dashboard, so it is not moved to the gateway here." and change nothing (exit 6); `--restore` and `--status` work as usual.
 
 #### Keeping or restoring the dashboard [#keeping-or-restoring-the-dashboard]
 
@@ -791,7 +790,7 @@ You → /reload
   Reloaded .env (3 var(s) updated)
 ```
 
-This re-reads `~/.hermes/.env` into the running process's environment. Useful when you've added a new provider key via the dashboard and want to use it immediately.
+This re-reads `~/.eva/.env` into the running process's environment. Useful when you've added a new provider key via the dashboard and want to use it immediately.
 
 ## REST API
 
@@ -839,7 +838,7 @@ The response also carries two advisory resource blocks (they never affect the
   numbers but degrade `pressure` to `unknown`, so a dead gateway's last
   sample can't masquerade as a live reading.
 - **`disk`** — a live `shutil.disk_usage()` sample of the volume holding
-  `~/.hermes`. Fields: `pressure`, `free_mb`, `total_mb`, `used_percent`,
+  `~/.eva`. Fields: `pressure`, `free_mb`, `total_mb`, `used_percent`,
   `sampled_at`. Pressure is `elevated` below 512 MB free (or ≥85% used with
   under 4 GB headroom) and `critical` below 256 MB free (or ≥95% used with
   under 1 GB headroom).
@@ -1017,14 +1016,13 @@ same auth gate as the rest of `/api/`.
 | `GET /api/system/stats` | Host stats — OS, CPU, memory, disk, uptime |
 | `GET /api/hermes/update/check` | Report update availability (commits behind, install method) without applying. For git installs that are behind, also returns a `commits` list (`sha`, `summary`, `author`, `at`) of what's changed. `?force=1` busts the 24h cache (the check goes through the GitHub API, never `git fetch`) |
 | `GET /api/curator` · `PUT .../paused` · `POST .../run` | Skill-curator status + pause/resume + run |
-| `GET /api/portal` | Nous Portal auth + Tool Gateway routing (read-only) |
-| `GET /api/cloud/machines` · `POST /api/cloud/machines/refresh` | Hermes Cloud machines of this Eva's own Nous sign-in (the default agent's: the Nous sign-in is global, so every `/api/cloud/*` route reads it whichever agent the request names): `{portalBaseUrl, canDisconnect: true, accounts: [{account: {id, userId, label, org, canCreate, canConnect, source: install}, machines: [{id, name, status, dashboardUrl, dashboardGatewayState, isSleeping, asleep, health, accountId, connectionId, missing, disconnected, self}], state, error, listedAt}], self: {machineId}}`. The GET reads cached listings and re-lists any older than 60 s in the background; refresh (body `{accountId?}`) re-lists first, joining a re-list already running for the account. A Nous sign-in completed on this gateway lists on its own. The Webapp reaches a saved machine through this gateway's relay for every request (a sleeping one wakes on it); a read marked `X-Hermes-Background: 1` (the Webapp's roster poll) answers `409 {error: "machine_asleep"}` instead of waking it. The header means nothing to this gateway's own routes. Each successful listing saves connectable machines as `cloud` connections (a hand-saved row at the same address is adopted: it keeps its kind and label and gains the machine link; the machine this gateway is, `self`, never; machines listed in `disconnectedCloudMachines` are skipped until reconnected or signed out) |
-| `GET /api/cloud/agents` | Hermes Cloud machines of this Eva's own Nous sign-in (`?account=`, when given, must name it, else `404 unknown_account`): `{agents, org, account}`, or `{needsOrgSelection, orgs}` (pick with `?org=`). Not signed in → `409 portal_signin_required` |
+| `GET /api/portal` | the legacy portal auth + Tool Gateway routing (read-only) |
+| `GET /api/cloud/machines` · `POST /api/cloud/machines/refresh` | hosted machines of this Eva's own legacy sign-in (the default agent's: the legacy sign-in is global, so every `/api/cloud/*` route reads it whichever agent the request names): `{portalBaseUrl, canDisconnect: true, accounts: [{account: {id, userId, label, org, canCreate, canConnect, source: install}, machines: [{id, name, status, dashboardUrl, dashboardGatewayState, isSleeping, asleep, health, accountId, connectionId, missing, disconnected, self}], state, error, listedAt}], self: {machineId}}`. The GET reads cached listings and re-lists any older than 60 s in the background; refresh (body `{accountId?}`) re-lists first, joining a re-list already running for the account. A legacy sign-in completed on this gateway lists on its own. The Webapp reaches a saved machine through this gateway's relay for every request (a sleeping one wakes on it); a read marked `X-Hermes-Background: 1` (the Webapp's roster poll) answers `409 {error: "machine_asleep"}` instead of waking it. The header means nothing to this gateway's own routes. Each successful listing saves connectable machines as `cloud` connections (a hand-saved row at the same address is adopted: it keeps its kind and label and gains the machine link; the machine this gateway is, `self`, never; machines listed in `disconnectedCloudMachines` are skipped until reconnected or signed out) |
+| `GET /api/cloud/agents` | hosted machines of this Eva's own legacy sign-in (`?account=`, when given, must name it, else `404 unknown_account`): `{agents, org, account}`, or `{needsOrgSelection, orgs}` (pick with `?org=`). Not signed in → `409 portal_signin_required` |
 | `POST /api/cloud/agents/{id}/start` | Start one machine (`?account=`): `{agent}` with `lastError` / `statusChangedAt`, `200` running or `202` still starting. Portal refusals keep their status and code (`402` carries `minBalanceUsd`) |
 | `POST /api/cloud/agents/{id}/connect` | Reconnect one previously disconnected machine without waking it (`?account=`): clears its `disconnectedCloudMachines` entry and re-saves its connection atomically (re-listing if cached state is cold, errored, or not yet connectable), returning the refreshed `/api/cloud/machines` snapshot (`404 agent_not_found` / `409 not_connectable` / `409 busy` keep suppression intact) |
 | `POST /api/cloud/agents/{id}/token` | A machine pass from the account's sign-in (`?account=`; RFC 8693 exchange; `Cache-Control: no-store`), reused from the relay's pass cache until about 60 s before it expires, so repeat calls cost one portal exchange; body `{rejectedToken}` names a pass the machine just refused, which is re-minted instead of returned. Only for a machine the account's listing names (re-listed once when it does not) → else `404 invalid_target`; a re-list the portal fails is `502`, never `invalid_target`. A portal that does not allow it → `409 exchange_unsupported` |
 | `POST /api/ops/prompt-size` · `/dump` · `/config-migrate` | Diagnostics (backgrounded) |
-| `POST /api/ops/debug-share` | `eva debug share --nous` for the scoped profile: upload the redacted report and full logs privately to Nous diagnostics storage (never a public paste) and return `{destination: "nous", view_url, upload_id, expires_at}` (synchronous). Body: `{nous_consent: true, lines?}`; without `"nous_consent": true` (including a legacy `consent: true`) it returns `400` and uploads nothing |
 | `PUT /api/webhooks/{name}/enabled` | Enable / disable a webhook route |
 | `POST /api/skills/hub/install` · `/uninstall` · `/update` | Skills hub actions (backgrounded) |
 | `GET /api/skills/hub/search` | Search the skill hub across all sources |
@@ -1040,7 +1038,7 @@ Authentication and remote sign-in setup now live on the dedicated **[Webapp Auth
 
 Use `eva webapp` to configure and serve authenticated remote access — do not use `eva dashboard` for auth setup:
 
-- **Nous Portal OAuth (LAN / Tailscale or HTTPS reverse proxy / tunnel):** `eva webapp register` — see [Webapp Authentication → Nous Research](./webapp-auth.md#nous-research).
+Follow the [web access guide](./webapp-auth.md) to set a password or configure your own identity provider.
 - **Username and password (trusted LAN / VPN only):** `eva webapp password` — see [Webapp Authentication → Username and password](./webapp-auth.md#username-password).
 - **Self-hosted OIDC (Keycloak, Authentik, Okta, etc.):** see [Webapp Authentication → Self-hosted OIDC](./webapp-auth.md#self-hosted-oidc).
 - **Deployment session token (`HERMES_DASHBOARD_SESSION_TOKEN`):** see [Webapp Authentication → Deployment session token](./webapp-auth.md#deployment-session-token).
@@ -1127,7 +1125,6 @@ Built-in themes:
 |-------|-----------|
 | **Eva Teal** (`default`) | Dark teal + cream, system fonts, comfortable spacing |
 | **Eva Teal (Large)** (`default-large`) | Same as default with 18px text and roomier spacing |
-| **Nous Blue** (`nous-blue`) | Nous-branded blue accents with airy spacing |
 | **Midnight** (`midnight`) | Deep blue-violet, Inter + JetBrains Mono |
 | **Ember** (`ember`) | Warm crimson + bronze, Spectral serif + IBM Plex Mono |
 | **Mono** (`mono`) | Grayscale, IBM Plex, compact |

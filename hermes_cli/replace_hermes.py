@@ -27,16 +27,15 @@ from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from hermes_cli._startup_fast import project_root_str
-from hermes_cli.source_releases import is_eva_origin
+from hermes_cli.source_releases import OFFICIAL_REPO_URL as EVA_REPO_URL, is_eva_origin
 from hermes_cli.update_lock import HANDOFF_PID_ENV, UpdateLock, checkout_lock_fds
 
-EVA_REPO_URL = "https://github.com/AkitaLabsInc/eva.git"
 INSTALL_STAGES = ("prerequisites", "venv", "python-deps", "config", "products", "complete")
 _BACKUP_DEFAULT_NAME = ".eva-migration-backups"
 _JOURNAL_NAME = ".eva-replace-state.json"
 _CRITICAL_PATHS = (
     ".env", "config.yaml", "SOUL.md", "auth.json", "memories", "sessions", "skills", "cron",
-    "hooks", "plugins", "pairing", "kanban.db", "profiles",
+    "hooks", "plugins", "pairing", "kanban.db", "profiles", "state.db",
 )
 _BACKUP_EXCLUDED_TOP = ("tools", "installs", "node", "cache", "audio_cache", "image_cache")
 _GIT_LOCATION_ENV = (
@@ -209,18 +208,17 @@ def _require_clean(runner: Runner, path: Path, label: str, *, force: bool) -> No
         if not force:
             raise ReplaceError(
                 f"{label} has uncommitted or untracked changes: {path}\n"
-                "Commit them, or pass --force to discard local code changes (user state is still backed up)."
+                "Save your changes first or install Eva in a separate checkout."
             )
     stash = _git(runner, "stash", "list", cwd=path, ok_codes=(0, 128))
     if stash.stdout.strip() and not force:
-        raise ReplaceError(f"{label} has stashed changes: {path}. Run 'git stash clear' or pass --force.")
+        raise ReplaceError(f"{label} has stashed changes: {path}. Save your work before migrating.")
 
 
 def _validate_old_install(old_root: Path, home: Path, runner: Runner, *, force: bool) -> dict[str, str]:
     if old_root == home or home.is_relative_to(old_root):
         raise ReplaceError("the old install cannot be the home directory or contain it")
     _require_git_checkout(old_root, runner, "old installation")
-    _require_clean(runner, old_root, "old installation", force=force)
     head = _git(runner, "rev-parse", "HEAD", cwd=old_root).stdout.strip()
     if not head:
         raise ReplaceError(f"could not resolve HEAD of old installation: {old_root}")
@@ -228,6 +226,9 @@ def _validate_old_install(old_root: Path, home: Path, runner: Runner, *, force: 
     origin = origin_res.stdout.strip()
     if origin_res.returncode != 0 or not origin:
         raise ReplaceError(f"old installation has no origin remote: {old_root}")
+    if _is_eva_origin(origin) and not force:
+        raise ReplaceError("This checkout already uses Eva. Run 'eva update --check' instead.")
+    _require_clean(runner, old_root, "old installation", force=force)
     if not (_is_eva_origin(origin) or _is_nous_origin(origin) or _is_local_origin(origin)):
         if not force:
             raise ReplaceError(
@@ -331,7 +332,6 @@ def _discover_rcd_services(
 ) -> list[dict[str, Any]]:
     if not rcd_dir.is_dir():
         return []
-    named = ("hermes_gateway", "hermes_dashboard", "eva_gateway", "eva_dashboard")
     related = ("eva_", "hermes_")
     found: list[dict[str, Any]] = []
     try:
@@ -345,9 +345,9 @@ def _discover_rcd_services(
             text = path.read_text(encoding="utf-8-sig", errors="replace")
         except OSError:
             continue
-        if path.name.startswith(named) or path.name.startswith(related) and (str(old_root) in text or str(home) in text):
-            pass
-        else:
+        if not path.name.startswith(related) or not any(
+            _references_root(text, str(path)) for path in (old_root, home)
+        ):
             continue
         svc = {
             "kind": "rcd", "identifier": path.name, "path": str(path), "profile": "default",
@@ -460,10 +460,20 @@ def _references_root(text: str, root: str) -> bool:
     return re.search(pattern, text) is not None
 
 
+def _gateway_process(command: str) -> bool:
+    # A standalone migration may have only the Python standard library. In that case
+    # the service manager can still stop owned units. Leave manual processes alone.
+    try:
+        from gateway.status import looks_like_gateway_command_line
+    except ImportError:
+        return False
+    return looks_like_gateway_command_line(command)
+
+
 def find_old_root_processes(old_root: Path, runner: Runner) -> list[dict[str, Any]]:
     ps = runner.run(["ps", "-ax", "-o", "pid=,ppid=,command="], timeout=30)
     if ps.returncode != 0 or not ps.stdout.strip():
-        return []
+        raise ReplaceError("Cannot check for processes using the old installation. Check ps and try again.")
     ignored = _ancestor_pids()
     rows: list[tuple[int, int, str]] = []
     for line in ps.stdout.splitlines():
@@ -492,8 +502,7 @@ def find_old_root_processes(old_root: Path, runner: Runner) -> list[dict[str, An
         if not any(tok == root or tok.startswith(root + os.sep) or tok.startswith(f"cwd:{root}")
                    for tok in tokens) and not _references_root(command, root):
             continue
-        lowered = [tok.lower() for tok in tokens]
-        kind = "gateway" if {"gateway", "run"} <= set(lowered) else "other"
+        kind = "gateway" if _gateway_process(command) else "other"
         found.append({"pid": pid, "command": command, "kind": kind})
     return found
 
@@ -583,8 +592,7 @@ def _create_backup(
     services: list[dict[str, Any]],
     version: str,
 ) -> dict[str, Any]:
-    backup_dir.mkdir(parents=True, exist_ok=True)
-    os.chmod(backup_dir, 0o700)
+    backup_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     token = os.urandom(4).hex()
     archive = backup_dir / f"eva-replace-{home.name}-{stamp}-{token}.tar.gz"
@@ -641,6 +649,7 @@ def _create_backup(
             "created_at": datetime.now(UTC).isoformat(),
             "hermes_home": str(home),
             "old_install": str(old_root),
+            "previous_checkout": str(quarantine),
             "old_commit": old_commit,
             "new_commit": new_commit,
             "version": version,
@@ -709,7 +718,12 @@ def _stage_clone(
         _git(runner, *argv[1:])
         if source is not None:
             resolved = _resolve_local_commit(source, branch, commit, runner)
-            _git(runner, "-C", str(stage), "checkout", "--detach", resolved)
+            main = _git(runner, "-C", str(stage), "rev-parse", "--verify", "refs/remotes/origin/main",
+                        ok_codes=(0, 128))
+            if main.returncode == 0 and main.stdout.strip() == resolved and branch in (None, "main"):
+                _git(runner, "-C", str(stage), "checkout", "-B", "main", "--track", "origin/main")
+            else:
+                _git(runner, "-C", str(stage), "checkout", "--detach", resolved)
         elif commit:
             _git(runner, "-C", str(stage), "checkout", "--detach", commit)
         head = _git(runner, "-C", str(stage), "rev-parse", "HEAD").stdout.strip()
@@ -719,6 +733,9 @@ def _stage_clone(
         origin = origin_res.stdout.strip()
         if source is not None and (not origin or _is_local_origin(origin) or _is_nous_origin(origin)):
             _git(runner, "-C", str(stage), "remote", "set-url", "origin", EVA_REPO_URL)
+        effective = _git(runner, "-C", str(stage), "remote", "get-url", "origin").stdout.strip()
+        if not is_eva_origin(effective):
+            raise ReplaceError(f"Git must resolve the installed Eva origin to {EVA_REPO_URL}")
         _require_clean(runner, stage, "staged Eva checkout", force=False)
         return head
     except BaseException:
@@ -762,7 +779,7 @@ def _installer_env(home: Path) -> dict[str, str]:
     env = dict(os.environ)
     for name in _GIT_LOCATION_ENV:
         env.pop(name, None)
-    for name in ("HERMES_PROFILE", "HERMES_INSTALL_CHANNEL", "HERMES_REPO_URL", "HERMES_INSTALL_DIR"):
+    for name in ("HERMES_PROFILE", "HERMES_INSTALL_CHANNEL", "HERMES_REPO_URL", "HERMES_INSTALL_DIR", "EVA_HOME"):
         env.pop(name, None)
     env["HERMES_HOME"] = str(home)
     env[HANDOFF_PID_ENV] = str(os.getpid())
@@ -780,9 +797,9 @@ def _verify_installed(
     head = _git(runner, "-C", str(checkout), "rev-parse", "HEAD").stdout.strip()
     if head != expected_commit:
         raise ReplaceError(f"installed checkout commit mismatch: expected {expected_commit}, got {head}")
-    launchers = [checkout / ".hermes" / "bin" / name for name in ("hermes", "hermes.exe", "hermes.cmd")]
+    launchers = [checkout / ".hermes" / "bin" / name for name in ("eva", "eva.exe", "eva.cmd")]
     if not any(p.exists() for p in launchers):
-        raise ReplaceError("installed checkout has no .hermes/bin/hermes launcher")
+        raise ReplaceError("installed checkout has no Eva launcher")
     if not (checkout / ".hermes-bootstrap-complete").exists():
         raise ReplaceError("installer did not write .hermes-bootstrap-complete")
     missing = [rel for rel in critical_before if not os.path.lexists(home / rel)]
@@ -822,8 +839,7 @@ def _print_plan(opts: ReplaceOptions, plan: dict[str, Any]) -> None:
         f"{s['identifier']}:{'active' if s['active'] else 'inactive'}" for s in svc) + ")"))
     procs = plan.get("processes") or []
     print(f"  processes   : {len(procs)} still running from old checkout")
-    if plan.get("foreign_services"):
-        print("  warning     : foreign services reference the old checkout; they are not stopped automatically")
+    print("  rollback    : keep the original Git checkout alongside the new one")
     print(f"  installer   : stages {', '.join(INSTALL_STAGES)}")
     print(f"  user state  : backed up to {plan['backup_dir']} then preserved in place")
 
@@ -838,6 +854,8 @@ def prepare_replacement(opts: ReplaceOptions) -> dict[str, Any]:
     if not home.is_dir():
         raise ReplaceError(f"HERMES_HOME not found: {home}")
     _validate_swap_paths(old_root, home)
+    if home == Path(home.anchor) or not _critical_existing(home):
+        raise ReplaceError(f"No recognizable Hermes data root at {home}. Check 'hermes -p default config path'.")
     if opts.source is not None and opts.repo_url is not None:
         raise ReplaceError("--source and --repo-url are mutually exclusive")
     if opts.source is not None:
@@ -846,6 +864,8 @@ def prepare_replacement(opts: ReplaceOptions) -> dict[str, Any]:
         source = None
     old_info = _validate_old_install(old_root, home, runner, force=opts.force)
     backup_dir = _abs(opts.backup_dir) if opts.backup_dir else (home.parent / _BACKUP_DEFAULT_NAME)
+    if home.is_relative_to(backup_dir) or backup_dir.is_relative_to(home):
+        raise ReplaceError("choose a dedicated backup directory outside the data root")
     if backup_dir == old_root or backup_dir.is_relative_to(old_root):
         raise ReplaceError("backup directory cannot be inside the old installation")
     journal = home / _JOURNAL_NAME
@@ -858,6 +878,8 @@ def prepare_replacement(opts: ReplaceOptions) -> dict[str, Any]:
     else:
         raise ReplaceError("no Eva source checkout given; pass --source or --repo-url")
     services, foreign = discover_services(old_root, home, runner)
+    if foreign:
+        raise ReplaceError("A service uses this checkout with another data directory. Migrate it separately.")
     processes = find_old_root_processes(old_root, runner)
     return {
         "old_root": old_root, "home": home, "source": source_info, "old": old_info,
@@ -891,6 +913,16 @@ def _restart_services(services: list[dict[str, Any]], runner: Runner, *, only_ac
         _start_service(svc, runner)
 
 
+def _check_plan_before_stop(opts: ReplaceOptions, plan: dict[str, Any]) -> None:
+    # A prompt or a long clone can leave the service snapshots and checkout out of date.
+    root, home, runner = plan["old_root"], plan["home"], plan["runner"]
+    if root.is_symlink() or _validate_old_install(root, home, runner, force=opts.force) != plan["old"]:
+        raise ReplaceError("The old checkout changed. Preview the migration again.")
+    services, foreign = discover_services(root, home, runner)
+    if foreign or services != plan["services"]:
+        raise ReplaceError("The services changed. Preview the migration again.")
+
+
 def execute_replacement(opts: ReplaceOptions, plan: dict[str, Any]) -> dict[str, Any]:
     if opts.dry_run:
         raise ReplaceError("a dry-run plan cannot be executed")
@@ -903,7 +935,7 @@ def execute_replacement(opts: ReplaceOptions, plan: dict[str, Any]) -> dict[str,
     source_info: dict[str, Any] = plan["source"]
     token = os.urandom(4).hex()
     stage = old_root.parent / f".{old_root.name}.eva-stage-{token}"
-    quarantine = old_root.parent / f".{old_root.name}.eva-quarantine-{token}"
+    quarantine = old_root.parent / f".{old_root.name}.before-eva-{token}"
     failed = old_root.parent / f".{old_root.name}.eva-failed-{token}"
     lock = UpdateLock(path=_update_marker(home), install_root=old_root)
     if not lock.acquire():
@@ -916,18 +948,11 @@ def execute_replacement(opts: ReplaceOptions, plan: dict[str, Any]) -> dict[str,
     swapped = False
     stopped = False
     backup_info: dict[str, Any] | None = None
-    expected_commit = source_info.get("commit")
+    if journal.exists():
+        lock.release()
+        raise ReplaceError(f"unfinished replacement journal exists: {journal}")
     try:
-        if journal.exists():
-            raise ReplaceError(f"unfinished replacement journal exists: {journal}")
-        _write_journal(journal, state)
-        if opts.source is not None:
-            source = _abs(opts.source)
-        else:
-            source = None
-        new_commit = None
-        if source_info.get("commit"):
-            new_commit = source_info["commit"]
+        source = _abs(opts.source) if opts.source is not None else None
         state["phase"] = "staging"
         _write_journal(journal, state)
         staged_commit = _stage_clone(
@@ -935,8 +960,7 @@ def execute_replacement(opts: ReplaceOptions, plan: dict[str, Any]) -> dict[str,
             branch=source_info.get("branch"), commit=source_info.get("commit"),
             stage=stage, runner=runner,
         )
-        expected_commit = staged_commit
-        new_commit = staged_commit
+        _check_plan_before_stop(opts, plan)
         state["new_commit"] = staged_commit
         state["phase"] = "stopping_services"
         _write_journal(journal, state)
@@ -954,7 +978,7 @@ def execute_replacement(opts: ReplaceOptions, plan: dict[str, Any]) -> dict[str,
         backup_info = _create_backup(
             home=home, old_root=old_root, backup_dir=backup_dir, stage=stage,
             quarantine=quarantine, runner=runner, old_commit=plan["old"]["head"],
-            new_commit=new_commit, services=services, version=version,
+            new_commit=staged_commit, services=services, version=version,
         )
         state["backup"] = str(backup_info["archive"])
         state["manifest"] = str(backup_info["manifest"])
@@ -989,10 +1013,8 @@ def execute_replacement(opts: ReplaceOptions, plan: dict[str, Any]) -> dict[str,
                 )
         state["phase"] = "verifying"
         _write_journal(journal, state)
-        if not expected_commit:
-            raise ReplaceError("no expected commit available for verification")
         _verify_installed(
-            checkout=old_root, home=home, expected_commit=expected_commit,
+            checkout=old_root, home=home, expected_commit=staged_commit,
             critical_before=backup_info["critical"], runner=runner,
         )
         state["phase"] = "starting_services"
@@ -1001,14 +1023,12 @@ def execute_replacement(opts: ReplaceOptions, plan: dict[str, Any]) -> dict[str,
             _restart_services(services, runner)
         state["phase"] = "cleaning_up"
         _write_journal(journal, state)
-        if quarantine.exists():
-            shutil.rmtree(quarantine, ignore_errors=True)
         if stage.exists():
             shutil.rmtree(stage, ignore_errors=True)
         journal.unlink(missing_ok=True)
         return {
-            "ok": True, "old_install": str(old_root), "hermes_home": str(home),
-            "old_commit": plan["old"]["head"], "new_commit": expected_commit,
+            "ok": True, "previous_checkout": str(quarantine), "old_install": str(old_root), "hermes_home": str(home),
+            "old_commit": plan["old"]["head"], "new_commit": staged_commit,
             "backup": str(backup_info["archive"]), "manifest": str(backup_info["manifest"]),
             "services": [s["identifier"] for s in services],
             "services_started": 0 if opts.no_start_services else sum(1 for s in services if s.get("active")),
@@ -1109,7 +1129,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def options_from_args(args: argparse.Namespace) -> ReplaceOptions:
     home = _abs(args.hermes_home)
-    old = _abs(args.old_install) if args.old_install else home / "hermes-agent"
+    old = args.old_install.expanduser() if args.old_install else home / "hermes-agent"
     if args.source is not None:
         source = _abs(args.source)
     elif args.repo_url is None:
@@ -1141,13 +1161,15 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         result = execute_replacement(opts, plan)
         print(f"Replaced {result['old_install']} with Eva commit {result['new_commit'][:12]}.")
+        print(f"Original checkout retained at {result['previous_checkout']}.")
         print(f"Backup preserved at {result['backup']} (manifest: {result['manifest']}).")
         if result["services"]:
             print(f"Services handled: {', '.join(result['services'])} "
                   f"(started: {result['services_started']}).")
-        print("Run 'eva vpn status' to check WireGuard/Tailscale tooling installed during setup.")
+        print(f"Use this data directory in your shell and services: export HERMES_HOME={shlex.quote(str(opts.hermes_home))}")
+        print("Check 'eva -p default config path', 'eva profile list' and 'eva update --check'.")
         return 0
-    except ReplaceError as exc:
+    except (OSError, ReplaceError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

@@ -83,7 +83,7 @@ This is a Next.js 14 web application with a Python FastAPI backend.
 
 **位置：**
 
-- `~/.hermes/SOUL.md`
+- `~/.eva/SOUL.md`
 - 或 `$HERMES_HOME/SOUL.md`（若使用自定义主目录运行 Eva）
 
 重要说明：

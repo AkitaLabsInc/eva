@@ -5,7 +5,7 @@ sidebar_position: 5
 # Connecting Desktop to Many Eva Instances
 
 Register every Eva backend you own — the local runtime, remote machines on
-your LAN or VPS, SSH hosts, and Hermes Cloud instances — in one desktop app,
+your LAN or VPS, SSH hosts, and hosted instances — in one desktop app,
 and use the agents on all of them side by side. Every registered machine is
 connected all the time: Desktop dials each one when it starts, keeps its
 connection open, and redials it if it drops, so there is no switching cost and
@@ -44,7 +44,7 @@ Each entry is a *connection*:
 | **Local** | "The Eva runtime managed by this app." | automatic |
 | **Remote machine** | "A machine running Eva reachable over HTTP(S) — LAN, Tailscale, or the internet." | session token or sign-in |
 | **SSH** | "An Eva install reached over SSH." The app opens the tunnel and attaches to the host's gateway (starting it if needed) | SSH key + per-request gateway tickets |
-| **Hermes Cloud** | "A hosted instance discovered through your Hermes Cloud account." | portal sign-in |
+| **Legacy hosting** | "A hosted instance discovered through an existing hosting account." | portal sign-in |
 
 Rules worth knowing:
 
@@ -78,8 +78,8 @@ Rules worth knowing:
   kinds, so a cloud entry and a remote entry can't point at the same URL);
   **SSH** entries are deduplicated on the normalized `user@host:port` plus
   remote agent.
-- Cloud entries normally come from the Hermes Cloud sign-in/discovery flow at
-  the top of the Machines page — the **Hermes Cloud** kind in the add-connection
+- Cloud entries normally come from the legacy hosting service sign-in/discovery flow at
+  the top of the Machines page — the **Legacy hosting** kind in the add-connection
   editor points you there.
 
 Every registered machine stays connected, and the **Sessions** sidebar can
@@ -106,7 +106,7 @@ are remembered on this desktop. Collapsing a machine preserves its agents'
 individual collapse states. Each agent's new-session action targets that
 agent on its owning machine.
 
-The Hermes Cloud panel also lists **Saved Cloud machines** when portal discovery
+The legacy hosting service panel also lists **Saved Cloud machines** when portal discovery
 is signed out. **Use machine** selects an existing saved connection without
 changing the default machine; **Active in this window** identifies the current
 one. Adding a new instance uses its friendly Cloud name, while existing custom
@@ -118,9 +118,9 @@ authentication; manage sign-in from the registered connection controls.
 1. Open **Settings → Machines → Saved connections** (or click the plug in the
    agent rail).
 2. Click **Add connection**.
-3. Pick the kind: **Local**, **Hermes Cloud**, **Remote machine**, or **SSH**.
+3. Pick the kind: **Local**, **Legacy hosting**, **Remote machine**, or **SSH**.
    (**Local** is disabled while the app-managed local entry exists — which is
-   almost always; **Hermes Cloud** directs you to the cloud sign-in/discovery
+   almost always; **Legacy hosting** directs you to the cloud sign-in/discovery
    flow above.)
 4. Fill the fields:
    - **Name** — required, unique; the "device name" shown everywhere this
@@ -135,7 +135,7 @@ authentication; manage sign-in from the registered connection controls.
          remote machine. When editing, *"Leave blank to keep the saved
          token."*
        - **Sign in** (the OAuth path) — the common browser sign-in path, not
-         limited to Nous Portal. The app probes the entered machine URL and
+         limited to the legacy portal. The app probes the entered machine URL and
          normally labels the action **Sign in with `<provider>`**. If all
          advertised providers are password-based, it keeps the generic
          **Sign in** label, which opens the backend's `/login` page in an app
@@ -188,7 +188,7 @@ app attaches to it; it does not start it for you (except for SSH connections,
 where the app opens the tunnel and attaches to the host's gateway when Desktop
 launches, since every machine stays connected). See
 [Connecting to a remote backend](./desktop.md#connecting-to-a-remote-backend)
-for backend-side setup — **Nous Portal OAuth**, **Tailscale Serve**, and
+for backend-side setup — **self-hosted OIDC**, **Tailscale Serve**, and
 **Cloudflare Tunnel** guidance.
 :::
 
@@ -361,8 +361,8 @@ side effect of sharing one Desktop window.
 Every row on **Settings → Machines** shows the Eva version that machine is
 running (for example `v1.0.3`), read from the machine itself. A machine with an
 update waiting carries an **Update available (v1.0.2 → v1.0.3)** badge and its
-own **Update** button, so you can update just that one. A Hermes Cloud machine
-shows its version with **Updated by Hermes Cloud** and no button: the platform
+own **Update** button, so you can update just that one. A hosted machine
+shows its version with **Updated by the hosting service** and no button: the platform
 updates it. A machine Eva cannot reach right now reads **Version unknown**
 rather than claiming it is up to date.
 
@@ -377,7 +377,7 @@ which is what updates it.
 order as Settings → Machines, whichever machine the window is on: each row
 shows the machine's name, its version and its status (**Up to date**,
 **Update available (v1.0.2 → v1.0.3)**, **Version unknown** or **Updated by
-Hermes Cloud**), and its own **Update** button when it is behind. The machine
+the hosting service**), and its own **Update** button when it is behind. The machine
 this window is on wears a **This window** tag; switching windows moves the
 tag, never the row. **This device** is the desktop app and the Eva agent it
 runs: its version is the app's, and its **Update** is the app's own update,
@@ -411,7 +411,7 @@ is asleep or offline does not hold up the rest. It dispatches
   the host's gateway is skipped with a note: Desktop does not stop or restart
   that gateway, so run `eva update` on the host and Desktop reconnects when
   its gateway is back.
-- **Hermes Cloud** instances are skipped with a *"Managed by Hermes Cloud"*
+- **Legacy hosting** instances are skipped with a *"Managed by the legacy hosting service"*
   note: the platform manages their versions.
 
 Each instance reports independently, so one unreachable box never wedges the

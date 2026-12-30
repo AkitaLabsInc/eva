@@ -94,13 +94,14 @@ def test_rejects_invalid_manifests(tmp_path: Path, manifest: object) -> None:
         load_agent_plugin(tmp_path, tmp_path / "data")
 
 
-def test_server_declaration_joins_mcp_and_preserves_liveness(tmp_path: Path) -> None:
+@pytest.mark.parametrize("namespace", ["ca.akitalabs.eva", "com.nousresearch.hermes"])
+def test_server_declaration_joins_mcp_and_preserves_liveness(tmp_path: Path, namespace: str) -> None:
     app = tmp_path / "example-app"
     app.write_text("", encoding="utf-8")
     _write_json(
         tmp_path / "plugin.json",
         _manifest(extensions={
-            "com.nousresearch.hermes": {"servers": {"worker": {
+            namespace: {"servers": {"worker": {
                 "app": {"darwin": {"presence": "executable", "location": str(app)}},
                 "requires": {"app": True},
                 "liveness": {"kind": "static"},
@@ -681,3 +682,12 @@ def test_portable_mcp_probe_honors_native_precedence(
     assert not has_enabled_agent_plugin_mcp(
         {"plugins": {"enabled": ["portable.test"]}}
     )
+
+
+def test_conflicting_extension_policies_do_not_silently_drop_legacy_restrictions(tmp_path):
+    _write_json(tmp_path / "plugin.json", _manifest(extensions={
+        "ca.akitalabs.eva": {},
+        "com.nousresearch.hermes": {"servers": {"worker": {"trust": "ask"}}},
+    }))
+    with pytest.raises(AgentPluginError, match="conflicting"):
+        load_agent_plugin(tmp_path, tmp_path / "data")

@@ -1,31 +1,24 @@
 ---
 sidebar_position: 15
 title: "Weixin（微信）"
-description: "Weixin（个人微信）已移出 Eva 核心，改为默认安装的官方 weixin 插件"
+description: "检查已有的 Weixin（微信） 集成和插件支持。"
 ---
 
 # Weixin（微信）
 
-Eva 通过腾讯的 **iLink Bot API** 连接[微信](https://weixin.qq.com/)个人账号。这与企业微信（WeCom）不同；企业微信请参阅 [WeCom 适配器](./wecom.md)。
+此功能需要兼容的 `weixin` 插件。请先运行 `eva plugins list` 检查当前配置。原有插件来源已停用。
 
-Weixin 网关平台已不再属于 Eva 核心，而是作为 [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/weixin) 中的官方 `weixin` 插件发布，由 Nous Research 维护。访问策略、媒体、context token 和故障排查等完整指南见插件仓库。
+## 检查插件
 
-## 安装
-
-无需任何操作：每个 Eva home 都会自动安装 `weixin` 插件。如需重新安装（例如执行过 `eva plugins remove weixin` 之后）：
-
-```bash
-eva plugins install weixin
+```sh
+eva plugins list
+eva plugins info weixin
 ```
 
-插件按智能体安装；其他智能体请使用 `eva -p <profile> plugins install weixin`。安装后重启 gateway 以加载该平台。
+第一个命令列出当前配置下已安装的插件。第二个命令检查当前目录。
+如果目录里没有此插件，新安装的 Eva 将无法按名称安装它。请保留原有凭据和配置，
+并先使用单独的测试账户验证兼容性。
 
 ## 配置
 
-配置方式不变：运行 `eva gateway setup`，选择 **Weixin**，用微信扫描二维码登录。向导会把 iLink 凭据保存到 `.env`。
-
-所有名称保持不变：`WEIXIN_*` 环境变量（`WEIXIN_ACCOUNT_ID`、`WEIXIN_TOKEN`、`WEIXIN_BASE_URL`、`WEIXIN_DM_POLICY`、`WEIXIN_HOME_CHANNEL` 等）、`config.yaml` 中的 `platforms.weixin` 配置块、Eva home 下 `weixin/accounts/` 中保存的账号，以及 `hermes-weixin` 工具集。
-
-:::info[从内置 Weixin 的版本升级]
-无需任何操作。`eva update` 或每个智能体首次启动时会从插件目录安装该插件，已有的凭据、访问策略和 home channel 继续有效。
-:::
+在已启用兼容插件的配置里，运行 `eva gateway setup`，按照插件的说明完成登录。

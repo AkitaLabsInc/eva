@@ -135,7 +135,7 @@ Heartbeats saved before the change keep firing, uncapped, on their old schedule.
 ## Configuration
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 loops:
   min_interval_seconds: 30       # floor for fixed intervals
   max_ticks: 100                 # backstop budget (0 = unlimited)

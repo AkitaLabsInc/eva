@@ -61,15 +61,15 @@ Delivery targets are case-sensitive and require the correct platform to be confi
 
 | Target | Requires |
 |--------|----------|
-| `telegram` | `TELEGRAM_BOT_TOKEN` in `~/.hermes/.env` |
-| `discord` | `DISCORD_BOT_TOKEN` in `~/.hermes/.env` |
-| `slack` | `SLACK_BOT_TOKEN` in `~/.hermes/.env` |
+| `telegram` | `TELEGRAM_BOT_TOKEN` in `~/.eva/.env` |
+| `discord` | `DISCORD_BOT_TOKEN` in `~/.eva/.env` |
+| `slack` | `SLACK_BOT_TOKEN` in `~/.eva/.env` |
 | `whatsapp` | WhatsApp gateway configured |
 | `signal` | Signal gateway configured |
 | `matrix` | Matrix homeserver configured |
 | `email` | SMTP configured in `config.yaml` |
 | `sms` | SMS provider configured |
-| `local` | Write access to `~/.hermes/cron/output/` |
+| `local` | Write access to `~/.eva/cron/output/` |
 | `origin` | Delivers to the chat where the job was created |
 
 Other supported platforms include `mattermost`, `homeassistant` (plugin), `dingtalk`, `feishu`, `wecom`, `weixin`, `bluebubbles`, `qqbot`, and `webhook`. You can also target a specific chat with `platform:chat_id` syntax (e.g., `telegram:-1001234567890`).
@@ -99,7 +99,7 @@ cron:
   wrap_response: false
 ```
 
-### Check 5: Relay-fronted platforms (Hermes Cloud / Team Gateway)
+### Check 5: Relay-fronted platforms (the legacy hosting service / Team Gateway)
 
 When a platform's credential lives in the relay connector (e.g. Slack or Discord fronted by a Team Gateway) rather than in your local `.env`, the **running gateway's live relay adapter is the only sender** — there is no standalone delivery path.
 
@@ -148,7 +148,7 @@ In this example, `context-skill` loads before `target-skill`.
 If a job ran and failed, you may see error context in:
 
 1. The chat where the job delivers (if delivery succeeded)
-2. `~/.hermes/logs/agent.log` for scheduler messages (or `errors.log` for warnings)
+2. `~/.eva/logs/agent.log` for scheduler messages (or `errors.log` for warnings)
 3. The job's `last_run` metadata via `eva cron list`
 
 ### Check 2: Common error patterns
@@ -156,8 +156,8 @@ If a job ran and failed, you may see error context in:
 **"No such file or directory" for scripts**
 The `script` path must be an absolute path (or relative to the Eva config directory). Verify:
 ```bash
-ls ~/.hermes/scripts/your-script.py   # Must exist
-eva cron edit <job_id> --script ~/.hermes/scripts/your-script.py
+ls ~/.eva/scripts/your-script.py   # Must exist
+eva cron edit <job_id> --script ~/.eva/scripts/your-script.py
 ```
 
 **"Skill not found" at job execution**
@@ -181,11 +181,11 @@ ps aux | grep hermes
 
 ### Check 4: Permissions on jobs.json
 
-Jobs are stored in `~/.hermes/cron/jobs.json`. If this file is not readable/writable by your user, the scheduler will fail silently:
+Jobs are stored in `~/.eva/cron/jobs.json`. If this file is not readable/writable by your user, the scheduler will fail silently:
 
 ```bash
-ls -la ~/.hermes/cron/jobs.json
-chmod 600 ~/.hermes/cron/jobs.json   # Your user should own it
+ls -la ~/.eva/cron/jobs.json
+chmod 600 ~/.eva/cron/jobs.json   # Your user should own it
 ```
 
 ---
@@ -223,7 +223,7 @@ eva skills list                  # Verify installed skills
 If you've worked through this guide and the issue persists:
 
 1. Run the job with `eva cron run <job_id>` only if it is safe to repeat its effects. Check the CLI outcome and `eva cron runs <job_id>` before retrying.
-2. Check `~/.hermes/logs/agent.log` for scheduler messages and `~/.hermes/logs/errors.log` for warnings
+2. Check `~/.eva/logs/agent.log` for scheduler messages and `~/.eva/logs/errors.log` for warnings
 3. Open an issue at [github.com/AkitaLabsInc/eva](https://github.com/AkitaLabsInc/eva) with:
    - The job ID and schedule
    - The delivery target

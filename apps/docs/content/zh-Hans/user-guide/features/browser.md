@@ -77,7 +77,7 @@ print(js("[...document.querySelectorAll('article h2 a')].slice(0, 10).map(a => a
 **使用哪个 Chromium。** Eva 按顺序选择第一个存在的：
 
 1. `browser.executable_path`（如已设置）。
-2. Eva 包管理器安装的 Chromium（Chrome for Testing）——源码安装脚本和 `eva update` 默认会安装它。Windows 桌面应用在安装包中预装它，并使用应用证书签名，因此智能应用控制（Smart App Control）会放行。macOS 和 Linux 桌面应用安装包不预装它：首次使用浏览器时会自动下载（约 200 MB，受 `security.allow_lazy_installs` 控制）到 Eva 的可写工具目录（`~/.hermes/tools`）。
+2. Eva 包管理器安装的 Chromium（Chrome for Testing）——源码安装脚本和 `eva update` 默认会安装它。Windows 桌面应用在安装包中预装它，并使用应用证书签名，因此智能应用控制（Smart App Control）会放行。macOS 和 Linux 桌面应用安装包不预装它：首次使用浏览器时会自动下载（约 200 MB，受 `security.allow_lazy_installs` 控制）到 Eva 的可写工具目录（`~/.eva/tools`）。
 3. 官方 Docker 镜像中的 `/etc/hermes/chromium-executable-path`。
 4. `PATH` 上的系统 `chromium` / `chromium-browser`（Android/Termux，以及包管理器没有 Chromium 构建的平台）。
 
@@ -89,7 +89,7 @@ eva pm install chromium
 
 这也会撤销之前的 `--skip-browser` 选择，使后续更新继续保持浏览器为最新。在 Linux 上，Chromium 可能还需要发行版的系统库（在 Debian/Ubuntu 上可用 `npx playwright install-deps chromium` 安装）。在 Android/Termux 上，如果您的软件源提供，请运行 `pkg install chromium`；没有系统 Chromium 时，该设备上无法使用浏览器。
 
-**本地选项**（`~/.hermes/config.yaml`）：
+**本地选项**（`~/.eva/config.yaml`）：
 
 ```yaml
 browser:
@@ -126,7 +126,7 @@ browser:
 ### Browser Use 云端
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.eva/.env
 BROWSER_USE_API_KEY=***
 ```
 
@@ -135,7 +135,7 @@ BROWSER_USE_API_KEY=***
 ### Browserbase
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.eva/.env
 BROWSERBASE_API_KEY=***
 BROWSERBASE_PROJECT_ID=your-project-id-here
 ```
@@ -170,7 +170,7 @@ Browserbase 隐身功能：
 ### Firecrawl
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.eva/.env
 FIRECRAWL_API_KEY=fc-***
 
 # Optional: self-hosted Firecrawl instance (default: https://api.firecrawl.dev)
@@ -197,7 +197,7 @@ FIRECRAWL_BROWSER_TTL=600
 该功能**默认开启**。如需禁用（所有 URL 均走已配置的云端提供商）：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 browser:
   cloud_provider: browserbase
   auto_local_for_private_urls: false
@@ -212,14 +212,14 @@ browser:
 默认情况下，本地浏览在干净的一次性 profile 中运行——Agent 未登录任何网站。开启**真实 profile 浏览**后，Agent 可以以*您*的身份浏览，使用您现有的登录状态和 Cookie：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 browser:
   use_real_profile: true
 ```
 
-开启后，Eva 会把您默认浏览器的**当前活跃** profile（`Local State → profile.last_used`，包括 Cookie、已保存登录和偏好设置）复制到 `~/.hermes/browser-profile/<browser>/` 下的托管快照中，然后用您**真实的浏览器程序**在该快照上启动并连接。您正在使用的 profile **从不被直接打开**：快照是独立目录，因此不会与运行中的浏览器争抢 profile 锁，也绕开了 Chrome 136+ 对默认 profile 目录远程调试的封锁。每次启动新会话时，认证文件都会从真实 profile 重新同步。只复制活跃 profile。
+开启后，Eva 会把您默认浏览器的**当前活跃** profile（`Local State → profile.last_used`，包括 Cookie、已保存登录和偏好设置）复制到 `~/.eva/browser-profile/<browser>/` 下的托管快照中，然后用您**真实的浏览器程序**在该快照上启动并连接。您正在使用的 profile **从不被直接打开**：快照是独立目录，因此不会与运行中的浏览器争抢 profile 锁，也绕开了 Chrome 136+ 对默认 profile 目录远程调试的封锁。每次启动新会话时，认证文件都会从真实 profile 重新同步。只复制活跃 profile。
 
-快照浏览器以**无头**方式在后台运行，不抢占焦点；设置 `browser.headed: true` 可显示窗口。在无显示器的主机上始终为无头模式。如需固定快照来源，可设置 `browser.real_profile_pin: "Profile 2"`（浏览器 user-data 目录下的 profile 目录名）；指向不存在目录的固定值不会回退到其他 profile。关闭开关后，Eva 会在下一次使用浏览器时删除快照存储（`~/.hermes/browser-profile/`）。
+快照浏览器以**无头**方式在后台运行，不抢占焦点；设置 `browser.headed: true` 可显示窗口。在无显示器的主机上始终为无头模式。如需固定快照来源，可设置 `browser.real_profile_pin: "Profile 2"`（浏览器 user-data 目录下的 profile 目录名）；指向不存在目录的固定值不会回退到其他 profile。关闭开关后，Eva 会在下一次使用浏览器时删除快照存储（`~/.eva/browser-profile/`）。
 
 如果无法复制您的 profile（例如 Windows 上运行中的浏览器以独占锁持有 Cookie 数据库、默认浏览器不是受支持的 Chromium，或 Cookie 数据库损坏），Agent 会获得一个**不带登录状态**的全新浏览器，且第一个浏览器结果会说明原因（`real_profile_unavailable`）。设置 `browser.real_profile_autoclose: true` 后，Eva 会在需要时**询问**是否替您关闭浏览器，获得批准后才运行 `eva browser close-profile`。
 
@@ -239,7 +239,7 @@ browser:
 Lightpanda 是**本地引擎**（与本地 Chromium 一样是浏览器来源），而非云端提供商。安装该程序并将其放到 `PATH` 上（参见 [Lightpanda 安装指南](https://lightpanda.io/docs/run-locally/installation/one-liner)），然后在 `eva tools` → Browser Automation 中选择 **Lightpanda**，或设置：
 
 ```yaml
-# Add to ~/.hermes/config.yaml
+# Add to ~/.eva/config.yaml
 browser:
   cloud_provider: local
   engine: lightpanda   # auto (default, Chromium) | lightpanda
@@ -277,28 +277,28 @@ Lightpanda 没有图形渲染器，因此 `capture_screenshot()` 不可用，工
 # Linux — Brave
 brave-browser \
   --remote-debugging-port=9222 \
-  --user-data-dir=$HOME/.hermes/chrome-debug \
+  --user-data-dir=$HOME/.eva/chrome-debug \
   --no-first-run \
   --no-default-browser-check &
 
 # Linux — Google Chrome
 google-chrome \
   --remote-debugging-port=9222 \
-  --user-data-dir=$HOME/.hermes/chrome-debug \
+  --user-data-dir=$HOME/.eva/chrome-debug \
   --no-first-run \
   --no-default-browser-check &
 
 # macOS — Brave
 "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
   --remote-debugging-port=9222 \
-  --user-data-dir="$HOME/.hermes/chrome-debug" \
+  --user-data-dir="$HOME/.eva/chrome-debug" \
   --no-first-run \
   --no-default-browser-check &
 
 # macOS — Google Chrome
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --remote-debugging-port=9222 \
-  --user-data-dir="$HOME/.hermes/chrome-debug" \
+  --user-data-dir="$HOME/.eva/chrome-debug" \
   --no-first-run \
   --no-default-browser-check &
 ```

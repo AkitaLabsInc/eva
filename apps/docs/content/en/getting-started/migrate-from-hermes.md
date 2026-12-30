@@ -5,19 +5,82 @@ description: "Move a Hermes installation to Eva on the same host or a new VM, ve
 
 # Migrate from Hermes to Eva
 
-Eva uses the Hermes data layout. The application checkout contains the code.
-The data directory contains your profiles, configuration and history. Keep them separate.
+For a clean Git installation on the same machine, use the migration script below.
+It installs Eva in the existing checkout location, keeps the original code for
+rollback and reuses the data directory. Your profiles, settings, skills, memories,
+chat history and schedules stay together. **No importer plugin is required.**
 
-| Where will Eva run? | How to move your data |
-| --- | --- |
-| [Same machine and OS account](#reuse-the-existing-data-directory) | Install Eva alongside the old checkout and point it at the same data directory. Skip the import. |
-| [Automated in-place replacement](#replace-a-checkout-in-place-automated) | Run `scripts/replace-hermes-with-eva.py` to back up, swap and install in one step with rollback. |
-| [New machine, VM or OS account](#move-to-a-new-machine-or-vm) | Install Eva with its own data directory and restore a full Hermes backup there. |
+## Install and migrate in one step
 
-Both routes start with a backup. The examples use a POSIX shell on Linux,
-FreeBSD or NetBSD. If you use a bundled desktop app or container, first
-[locate its data directory or mounted volume](../user-guide/switching-to-source.md).
-A packaged Hermes app still launches its own backend after you install Eva.
+Run as the account that owns the installation. You need Git, Bash, curl and
+Python 3.11 or newer. On FreeBSD and NetBSD, prepare the
+[native packages and Python 3.14](./installation.md#freebsd-and-netbsd) first.
+Allow space for a temporary clone, the installed Eva build and a backup of your data.
+
+1. Choose a maintenance window. Finish active jobs, close clients and stop any
+   manually launched gateways. The installer can stop and restart recognized services.
+2. Save the [migration script](https://github.com/AkitaLabsInc/eva/blob/main/scripts/migrate-from-hermes.sh)
+   outside your old checkout. Inspect it and preview the paths and services.
+
+```sh
+curl -fsSLo migrate-from-hermes.sh https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/migrate-from-hermes.sh
+sh migrate-from-hermes.sh --dry-run
+```
+
+The preview fetches a temporary copy of Eva. It leaves your installation,
+services and data alone. For the default layout, the checkout is
+`~/.hermes/hermes-agent` and the data root is `~/.hermes`. If you have set
+`HERMES_HOME`, the script uses that directory. Check the path against
+`hermes -p default config path`. **If both home directories exist**, keep
+`HERMES_HOME` set to the intended data directory in the shell and services
+so that subsequent launches keep using your original profiles.
+
+3. When the paths match, run the script and confirm the plan.
+
+```sh
+sh migrate-from-hermes.sh
+```
+
+For separate code and data directories, specify both on the preview and the
+real run. For example, to inspect the result before starting any services,
+use the following commands.
+
+```sh
+export HERMES_HOME=/srv/hermes-home
+sh migrate-from-hermes.sh --old-install /srv/hermes-agent --dry-run
+sh migrate-from-hermes.sh --old-install /srv/hermes-agent --no-start-services
+```
+
+The installer takes a private backup, stages Eva from
+[AkitaLabsInc/eva](https://github.com/AkitaLabsInc/eva) on `main`, installs
+dependencies, builds the interfaces and checks the launcher. It prints the
+backup and original checkout paths. Keep them private. By default it restarts
+only services that were active. The completion stage can install VPN tools
+unless `vpn.install_on_setup` is false. For unattended use after reviewing
+the plan, pass `--yes`. Run `sh migrate-from-hermes.sh --help` for build options.
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+eva --version
+eva -p default config path
+eva profile list
+eva update --check
+```
+
+[Verify each profile](#verify-your-profiles) and [check the gateway](#switch-the-gateway).
+If an older model provider no longer works, choose OpenRouter or Ollama with
+`eva model`. Eva cannot turn a subscription into a provider API key.
+
+## Other installation types
+
+- **Local patches, linked worktrees, shared installations or a packaged app.**
+  [Back up first](#back-up-hermes) and [install in a separate checkout](#install-eva-in-a-separate-checkout).
+  Keep the data directory in place. A bundled app or container still launches its own backend.
+- **New machine or account.** [Create a full backup](#back-up-hermes) and
+  [restore it on the new host](#move-to-a-new-machine-or-vm).
+- **Already have Eva.** Follow [Updating Eva](./updating.md#source-installs-and-update-channels).
+- **Already have an Eva source checkout.** You can use the
+  [advanced replacement command](#replace-a-checkout-in-place-automated) below.
 
 ## Back up Hermes
 
@@ -74,7 +137,7 @@ Use that same setting in the login shell and service configuration.
 
 Install Git, Bash and curl first. On FreeBSD or NetBSD, install the
 [native packages](./installation.md#freebsd-and-netbsd). Choose a fresh
-checkout path. The repository still uses the name `hermes-agent`.
+checkout path.
 
 ```sh
 git clone --branch main https://github.com/AkitaLabsInc/eva.git "$HOME/eva-agent"
@@ -133,11 +196,10 @@ What it does:
 - **Swaps the checkout atomically and installs Eva.** It stages a clean clone at
   the requested commit, moves the old checkout aside, runs the installer stages
   (`prerequisites`, `venv`, `python-deps`, `config`, `products`, `complete`),
-  verifies the launcher/bootstrap marker, then removes the old checkout.
+  verifies the launcher and bootstrap marker, and retains the old checkout beside it.
 - **Handles services and processes.** It discovers Eva/Hermes `rc.d`, systemd,
   launchd or scheduled services plus processes launched from the old checkout.
-  Gateway processes are stopped automatically; other processes such as an open
-  TUI require `--force-stop`. Previously active services are started again
+  Close unmanaged processes before continuing. Previously active services are started again
   unless you pass `--no-start-services`.
 - **Rolls back on failure.** An installer, verification or start failure restores
   the old checkout and service snapshots, restarts the services that were active,
@@ -152,7 +214,7 @@ Useful options:
 | Flag | Effect |
 | --- | --- |
 | `--source PATH` | Local Eva checkout to install (default: the checkout containing the script). |
-| `--repo-url URL` | Clone Eva from a git URL instead of a local checkout. |
+| `--repo-url URL` | Use the official Eva Git URL instead of a local checkout. |
 | `--branch NAME` / `--commit SHA` | Install a specific branch or commit. |
 | `--force` | Allow local code changes, stashes, a nonstandard origin or an unreachable HEAD in the old checkout. User state is still backed up. |
 | `--force-stop` | Stop non-gateway processes from the old checkout (for example an interactive TUI). |
@@ -164,8 +226,7 @@ The script refuses to run when `HERMES_HOME` is inside the old checkout, when a
 previous replacement journal exists, when the old checkout is a linked worktree,
 or when another update holds the install lock. Inspect the backup manifest and
 test one conversation before deleting the backup. For a manual rollback after a
-successful replacement, stop Eva, restore your recorded Hermes checkout or
-version and import the pre-migration backup, then restore the service script
+successful replacement, stop Eva, [restore the saved checkout and data](#roll-back), then restore the service script
 from the backup's `.services` snapshot directory if needed. Keep only one
 gateway responsible for each bot and schedule.
 
@@ -271,7 +332,19 @@ Keep your backup until you have checked each profile.
 
 ## Roll back
 
-Stop Eva's gateway and close all clients. Save any new work separately.
+For automated replacements, an installation or verification failure switches the
+code and service definitions back. The backup remains available. The installer
+does not overwrite changed data during rollback. If you need to restore it,
+use the private `.tar.gz` archive and the SHA-256 in its manifest. Extract it
+into a **new, private directory**, inspect the result and point `HERMES_HOME`
+there. This archive is different from an `eva import` ZIP.
+
+For a manual reversal, stop all services and clients. Move the Eva checkout to
+a spare path, then rename the saved original checkout back to its original path.
+The manifest records both paths in `previous_checkout` and `old_install`.
+Check the launcher and service configuration before restarting any jobs.
+
+For a separate installation, stop Eva's gateway and close all clients. Save any new work separately.
 Use the original Hermes installation recorded earlier. Check its version and
 install directory because the `hermes` command on your PATH may now launch Eva.
 

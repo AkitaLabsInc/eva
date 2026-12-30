@@ -1,29 +1,24 @@
 ---
 sidebar_position: 9
 title: "Import from Other Agents"
-description: "One-command import of an OpenClaw (~/.openclaw), Claude Code (~/.claude), OpenAI Codex CLI (~/.codex), Cursor (~/.cursor), Grok Bot or OpenBot setup into Eva — instructions, rules, allowlists, MCP servers, skills, memories and Grok Bot / OpenBot routines."
+description: "Migrate a Hermes installation directly, or import other agent data with a compatible importer plugin."
 ---
 
 # Import from Other Agents
 
-**Coming from Hermes?** [Migrate from Hermes to Eva](../getting-started/migrate-from-hermes.md)
-by reusing your data directory or restoring a full backup. You can skip the importer plugin.
+## Migrating from Hermes to Eva
 
-`eva import-agent` imports your existing **OpenClaw**, **Claude Code**, **OpenAI Codex CLI**, **Cursor**, **Grok Bot** or **OpenBot** setup into Eva with one command. You always see a per-item plan before anything is written, and `--dry-run` never touches disk.
+Use the [install and migration script](../getting-started/migrate-from-hermes.md#install-and-migrate-in-one-step).
+It preserves your existing profiles and conversations, makes a private backup and
+keeps the original checkout for rollback. This path works without any plugin.
 
-The command comes from the official **`agent-importers` plugin** from the [plugin catalog](./features/plugins.md), maintained by Nous Research in [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/agent-importers).
+## Importing other agent formats
 
-## The easy way: `eva setup`
-
-On a fresh install, `eva setup` checks for `~/.openclaw` (or legacy `~/.clawdbot` / `~/.moltbot`), `~/.claude`, `~/.codex`, `~/.cursor` and the Grok Bot desktop app (or a `grok-bot-export*` file in `~/Downloads`) and OpenBot before anything else. When it finds one it asks **"Import your setup from Claude Code?"** (naming what it found); with several found you then pick which from a checklist, all checked. Say yes and setup installs the `agent-importers` plugin from the catalog, unless you already have it, and runs the import below for each pick, preview and confirmation included. For OpenClaw it passes `--migrate-secrets`, as Eva's old built-in OpenClaw step did, so your API keys and bot tokens come over and the provider and messaging sections that follow are already filled in. If the import brought a model along with its key, the first choice of "How do you want to power Eva?" keeps it (the default). Say no, or have none of these folders, and nothing is installed. Already set up? Run `eva migrate` for the same offer, `eva migrate <agent>` (`openclaw`, `claude-code`, `codex`, `cursor`, `grok-bot`, `openbot`) to import from one agent, installing the plugin when it is missing, or use the commands below.
-
-## By hand
-
-Install the plugin once per agent:
-
-```bash
-eva plugins install agent-importers
-```
+The commands below require a compatible **`agent-importers` plugin**. The
+current [Eva Market catalog](./features/plugin-catalog.md) does not include it.
+If you already have a compatible copy, check `eva plugins list` and
+`eva import-agent --help` for the formats and flags it supports. A fresh
+installation skips this setup step when the plugin is unavailable.
 
 ```bash
 eva import-agent                    # auto-detect ~/.openclaw, ~/.claude, ~/.codex or ~/.cursor
@@ -46,11 +41,11 @@ OpenClaw has its own guide, **[Migrate from OpenClaw](../guides/migrate-from-ope
 
 | Claude Code | Eva |
 |---|---|
-| `CLAUDE.md` (global instructions) | Memory entries in `~/.hermes/memories/MEMORY.md` |
+| `CLAUDE.md` (global instructions) | Memory entries in `~/.eva/memories/MEMORY.md` |
 | `settings.json` → `permissions.allow` (`Bash(...)` rules) | `command_allowlist` in `config.yaml` |
 | `settings.json` → `permissions.deny` (`Bash(...)` rules) | `approvals.deny` in `config.yaml` |
 | `mcpServers` (from `~/.claude.json` and `settings.json`) | `mcp_servers` in `config.yaml` |
-| `skills/<name>/` (dirs with `SKILL.md`) | `~/.hermes/skills/claude-code-imports/<name>/` |
+| `skills/<name>/` (dirs with `SKILL.md`) | `~/.eva/skills/claude-code-imports/<name>/` |
 | `commands/*.md` (slash commands) | Skipped with a note — convert them into skills |
 
 Claude's `Bash(npm run test:*)` prefix rules become `npm run test*` globs. Non-`Bash` permission rules (`Read(...)`, `WebFetch`, ...) gate Claude-specific tools and are reported as unmapped rather than imported.
@@ -59,19 +54,19 @@ Claude's `Bash(npm run test:*)` prefix rules become `npm run test*` globs. Non-`
 
 | Codex CLI | Eva |
 |---|---|
-| `AGENTS.md` (global instructions) | Memory entries in `~/.hermes/memories/MEMORY.md` |
+| `AGENTS.md` (global instructions) | Memory entries in `~/.eva/memories/MEMORY.md` |
 | `config.toml` → `[mcp_servers.*]` | `mcp_servers` in `config.yaml` |
-| `memories/*.md` | Memory entries in `~/.hermes/memories/MEMORY.md` |
-| `skills/<name>/` (dirs with `SKILL.md`) | `~/.hermes/skills/codex-imports/<name>/` |
+| `memories/*.md` | Memory entries in `~/.eva/memories/MEMORY.md` |
+| `skills/<name>/` (dirs with `SKILL.md`) | `~/.eva/skills/codex-imports/<name>/` |
 
 ### Cursor (`~/.cursor`)
 
 | Cursor | Eva |
 |---|---|
-| `AGENTS.md` (global instructions) | Memory entries in `~/.hermes/memories/MEMORY.md` |
-| `rules/*.md`, `rules/*.mdc` (User Rules) | Memory entries in `~/.hermes/memories/MEMORY.md` |
+| `AGENTS.md` (global instructions) | Memory entries in `~/.eva/memories/MEMORY.md` |
+| `rules/*.md`, `rules/*.mdc` (User Rules) | Memory entries in `~/.eva/memories/MEMORY.md` |
 | `mcp.json` → `mcpServers` | `mcp_servers` in `config.yaml` |
-| `skills/**/<name>/` (dirs with `SKILL.md`, category folders allowed) | `~/.hermes/skills/cursor-imports/<name>/` |
+| `skills/**/<name>/` (dirs with `SKILL.md`, category folders allowed) | `~/.eva/skills/cursor-imports/<name>/` |
 
 `.mdc` frontmatter (`description`, `globs`, `alwaysApply`) is routing metadata for Cursor's rule engine and is stripped; only the rule body is imported. A skill is the folder holding `SKILL.md`, so `skills/shipping/land-it/` imports as `cursor-imports/land-it/`; two skills with the same name in different folders are reported as a conflict.
 
@@ -96,7 +91,7 @@ Routines arrive paused so they don't run twice while the Grok copy is still on: 
 
 ## What is never imported
 
-**API keys and credentials.** (OpenClaw is the one exception: its allowlisted API keys and bot tokens come over only when you pass `--migrate-secrets`.) Credential files (`~/.claude/.credentials.json`, `~/.codex/auth.json`, `~/.cursor/cli-config.json`) are never read, and MCP server environment variables or headers with secret-looking names (`*_TOKEN`, `*_API_KEY`, `Authorization`, ...) are stripped and listed in the report so you can re-add them deliberately. Run `eva setup` to configure providers, or add secrets to `~/.hermes/.env`.
+**API keys and credentials.** (OpenClaw is the one exception: its allowlisted API keys and bot tokens come over only when you pass `--migrate-secrets`.) Credential files (`~/.claude/.credentials.json`, `~/.codex/auth.json`, `~/.cursor/cli-config.json`) are never read, and MCP server environment variables or headers with secret-looking names (`*_TOKEN`, `*_API_KEY`, `Authorization`, ...) are stripped and listed in the report so you can re-add them deliberately. Run `eva setup` to configure providers, or add secrets to `~/.eva/.env`.
 
 ## Behavior notes
 
@@ -107,7 +102,7 @@ Routines arrive paused so they don't run twice while the Grok copy is still on: 
 
 ## Keeping imports in sync
 
-Every successful Claude Code, Codex CLI or Cursor import registers its source (and the digest of everything it read) in `~/.hermes/import-sync.json`. When the other agent's setup changes later — new skills, edited `CLAUDE.md`/`AGENTS.md`, added MCP servers — pull the changes in with:
+Every successful Claude Code, Codex CLI or Cursor import registers its source (and the digest of everything it read) in `~/.eva/import-sync.json`. When the other agent's setup changes later — new skills, edited `CLAUDE.md`/`AGENTS.md`, added MCP servers — pull the changes in with:
 
 ```bash
 eva import-agent --sync            # re-import every changed source
@@ -125,9 +120,8 @@ This mirrors ChatGPT Work's *Settings > Import* automatic updates, adapted to an
 
 The manifest is per agent. An agent created with `eva profile create <name> --clone --sync-imports` carries it over, so `eva -p <name> import-agent --sync` keeps pulling from the same external trees (see [Agents](./profiles.md#keep-a-clones-imported-agent-setups-synced---sync-imports)).
 
-## Upgrading from a version with `import-agent` built in
+## Existing imports
 
-`eva import-agent` and `eva claw` used to ship inside Eva core. The commands, their flags and the `import-sync.json` manifest are unchanged in the plugin:
-
-- **Agents with a registered sync source** (an `import-sync.json`, which scheduled `--sync` runs read) get the plugin installed automatically by `eva update`, or on the first start after updating (this honours `security.allow_lazy_installs`). If you later remove it (`eva plugins remove agent-importers`), it stays removed.
-- **Everyone else** installs it when they next need it: a fresh `eva setup` that finds one of these agents offers it, and running `eva import-agent` or `eva claw` without the plugin prints the install command.
+Keep the profile's `import-sync.json` with the imported files. A recurring
+`--sync` job needs a working importer in that profile. Check the preview
+before re-enabling scheduled imports on another host.

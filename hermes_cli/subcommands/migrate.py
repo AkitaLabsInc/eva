@@ -71,7 +71,7 @@ def _add_agent_import_parsers(migrate_subparsers) -> None:
         sub = migrate_subparsers.add_parser(
             source.name, help=f"Import your {source.label} setup into Eva",
             description=f"Import your {source.label} setup into the active profile through the "
-                "agent-importers plugin (installed from the plugin catalog when missing). Always "
+                "optional agent-importers plugin when available. Always "
                 "previews first and asks before changing anything.")
         sub.add_argument("--source", help="Where the agent's setup (or, for Grok Bot, its export file) is")
         sub.add_argument("--dry-run", action="store_true", help="Preview only")

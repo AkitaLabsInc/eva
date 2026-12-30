@@ -1,31 +1,25 @@
 ---
 sidebar_position: 15
 title: "Weixin (WeChat)"
-description: "Weixin (personal WeChat) moved out of Eva core into the official weixin plugin, installed by default"
+description: "Check plugin availability for an existing Weixin (WeChat) integration."
 ---
 
 # Weixin (WeChat)
 
-Eva connects to [WeChat](https://weixin.qq.com/) (微信) personal accounts through Tencent's **iLink Bot API**. This is not WeCom (Enterprise WeChat); for that, see the [WeCom adapter](./wecom.md).
+This integration needs a compatible `weixin` plugin. The previous distribution is unavailable in [Eva Market](../features/plugin-catalog.md). Use `eva plugins list` to check existing installations. Keep the profile’s settings if you plan to use a replacement.
 
-The Weixin gateway platform is no longer part of Eva core. It ships as the official `weixin` plugin in [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/weixin), maintained by Nous Research. The plugin repository has the full guide: access policies, media, context tokens and troubleshooting.
+## Check availability
 
-## Install
-
-Nothing to do: the `weixin` plugin is installed automatically on every Eva home. To reinstall it (for example after `eva plugins remove weixin`):
-
-```bash
-eva plugins install weixin
+```sh
+eva plugins list
+eva plugins info weixin
 ```
 
-Plugins are installed per agent; use `eva -p <profile> plugins install weixin` for another agent. Restart the gateway afterwards so it serves the platform.
+The first command shows installed copies in the current profile. The second
+checks the catalog. If it returns no entry, a new install by name is unavailable.
+Keep the existing profile and credentials. Verify an installed adapter with a
+test account before switching a live bot.
 
 ## Setup
 
-Setup is unchanged. Run `eva gateway setup`, pick **Weixin**, and scan the QR code with WeChat to log in. The wizard saves the iLink credentials to your `.env`.
-
-Every name stays the same: the `WEIXIN_*` environment variables (`WEIXIN_ACCOUNT_ID`, `WEIXIN_TOKEN`, `WEIXIN_BASE_URL`, `WEIXIN_DM_POLICY`, `WEIXIN_HOME_CHANNEL`, ...), the `platforms.weixin` block in `config.yaml`, the saved accounts under `weixin/accounts/` in your Eva home, and the `hermes-weixin` toolset.
-
-:::info[Upgrading from a release that bundled Weixin]
-Nothing to do. `eva update`, or the first start of each agent, installs the plugin from the catalog. Existing credentials, access policies and home channels keep working.
-:::
+If a compatible copy is enabled, use `eva gateway setup` in that profile and follow the adapter’s sign-in instructions.

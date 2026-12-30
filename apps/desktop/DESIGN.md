@@ -47,10 +47,7 @@ generated from the same CSS, so neither needs a hand edit. `scripts/check` fails
 are stale or a redesign stylesheet restates a value a token owns, and the page's coverage tests fail
 when a file in `src/components/ui/` is neither shown nor listed as not shown with a reason.
 
-The Nous portal design system (https://portal.nousresearch.com/ds) is the brand's reference for the
-portal; this app's language shares its spirit (the navy family, one brand blue, a display face for
-names over a plain sans) but is the web app's own reference, with its own names and values. No
-token-for-token parity with the portal is claimed or checked.
+The design system page and the shared CSS tokens define the appearance of Eva Desktop and the web workspace.
 
 ## Principles
 
@@ -372,7 +369,7 @@ rails share their rows (the lights sit in the 60px band above either way): 30px 
 brighter tile with its glyph in full ink; the foot (notifications, usage, Settings) carries 20px glyphs 40px off the
 floor, and Routines draws a clock. The rail never moves between states and has no edge of its own. The redesigned chat sidebar
 (340px, "Prod - Desktop" Panel 16292:15497) opens with its header (Top 16292:15498): the "Eva"
-wordmark in Oswald Light 30 over a mono "// NOUS RESEARCH" caption (brand marks, never translated),
+wordmark in Oswald Light 30 over a mono "// AKITA LABS INC." caption (brand marks, never translated),
 and at its end a 30px search button. Search lives behind that button: it brings out a rimmed field
 under New chat with the session-search shortcut's keycaps (hidden on touch), and the shortcut or the
 command palette bring it out too; Escape on an empty field or the button again puts it away and ends

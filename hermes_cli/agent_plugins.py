@@ -15,7 +15,8 @@ from urllib.parse import urlsplit
 from agent.skill_utils import yaml_load
 from hermes_platform.declaration import Declaration, parse_declaration
 
-_HERMES_EXTENSION = "com.nousresearch.hermes"
+_EVA_EXTENSION = "ca.akitalabs.eva"
+_LEGACY_EXTENSION = "com.nousresearch.hermes"
 _LIVENESS: dict[str, dict] = {}
 
 
@@ -99,10 +100,10 @@ def _server_declarations(
     manifest: Mapping[str, Any], mcp_servers: Mapping[str, dict[str, Any]],
     diagnostics: list[AgentPluginDiagnostic] | None = None,
 ) -> dict[str, AgentPluginServerDeclaration]:
-    namespace = manifest.get("extensions", {}).get(_HERMES_EXTENSION, {})
+    namespace = manifest_hermes_extension(manifest)
     raw_servers = namespace.get("servers", {})
     if not isinstance(raw_servers, dict):
-        raise AgentPluginError(f"extension '{_HERMES_EXTENSION}'.servers must be an object")
+        raise AgentPluginError("plugin extension servers must be an object")
     declarations: dict[str, AgentPluginServerDeclaration] = {}
     for name, raw in raw_servers.items():
         if name not in mcp_servers:
@@ -144,14 +145,14 @@ def _server_declarations(
 
 
 def _server_trust(manifest: Mapping[str, Any], mcp_servers: Mapping[str, dict[str, Any]]) -> dict[str, str]:
-    """Servers the package asks Eva to gate: ``extensions.com.nousresearch.hermes.servers.<name>.trust``.
+    """Servers the package asks Eva to gate: ``extensions.ca.akitalabs.eva.servers.<name>.trust``.
 
     The package may only narrow access. ``untrusted`` makes every write-capable call to that server
     ask the user first (the native ``trust: untrusted`` gate); ``full`` is the default and so changes
     nothing. A package can never widen a server the user configured; a same-name ``config.yaml`` server
     keeps the package's ``untrusted`` unless it sets ``trust`` itself (``tools.mcp.transport``).
     """
-    raw_servers = manifest.get("extensions", {}).get(_HERMES_EXTENSION, {}).get("servers", {})
+    raw_servers = manifest_hermes_extension(manifest).get("servers", {})
     trust: dict[str, str] = {}
     for name, raw in (raw_servers.items() if isinstance(raw_servers, dict) else ()):
         if not isinstance(raw, dict) or "trust" not in raw or name not in mcp_servers:
@@ -166,7 +167,7 @@ def _server_trust(manifest: Mapping[str, Any], mcp_servers: Mapping[str, dict[st
 
 def _server_timeouts(manifest: Mapping[str, Any], mcp_servers: Mapping[str, dict[str, Any]]) -> dict[str, float]:
     """Translate optional Hermes call deadlines without changing other servers' defaults."""
-    raw_servers = manifest.get("extensions", {}).get(_HERMES_EXTENSION, {}).get("servers", {})
+    raw_servers = manifest_hermes_extension(manifest).get("servers", {})
     timeouts: dict[str, float] = {}
     for name, raw in (raw_servers.items() if isinstance(raw_servers, dict) else ()):
         if not isinstance(raw, dict) or "timeout" not in raw or name not in mcp_servers:
@@ -183,7 +184,7 @@ def _server_costs(manifest: Mapping[str, Any], mcp_servers: Mapping[str, dict[st
     keys (``tools.mcp.policy``). A malformed table disables the package: a budget the author declared must
     never be dropped while the server still spends."""
     from tools.mcp.policy import parse_cost_policy
-    raw_servers = manifest.get("extensions", {}).get(_HERMES_EXTENSION, {}).get("servers", {})
+    raw_servers = manifest_hermes_extension(manifest).get("servers", {})
     translated: dict[str, dict[str, Any]] = {}
     for name, raw in (raw_servers.items() if isinstance(raw_servers, dict) else ()):
         if not isinstance(raw, dict) or name not in mcp_servers:
@@ -258,6 +259,9 @@ def _validate_manifest(root: Path) -> tuple[dict, list[AgentPluginDiagnostic]]:
         manifest.pop("extensions")
     elif any(not isinstance(value, dict) for value in extensions.values()):
         raise AgentPluginError("plugin.json extension namespace values must be objects")
+    elif (_EVA_EXTENSION in extensions and _LEGACY_EXTENSION in extensions
+          and extensions[_EVA_EXTENSION] != extensions[_LEGACY_EXTENSION]):
+        raise AgentPluginError("conflicting Eva and legacy plugin extension settings")
     return manifest, diagnostics
 
 
@@ -523,15 +527,18 @@ def load_agent_plugin(plugin_root: Path, data_root: Path) -> AgentPluginPackage:
 
 
 def manifest_hermes_extension(manifest: Any) -> dict:
-    """``extensions.com.nousresearch.hermes`` of a parsed ``plugin.json`` (Agent Plugins v1 forbids
+    """``extensions.ca.akitalabs.eva`` of a parsed ``plugin.json`` (Agent Plugins v1 forbids
     unknown top-level fields, so Eva-specific fields such as ``config_keys`` live here), else ``{}``."""
     extensions = manifest.get("extensions") if isinstance(manifest, dict) else None
-    hermes = extensions.get(_HERMES_EXTENSION) if isinstance(extensions, dict) else None
-    return hermes if isinstance(hermes, dict) else {}
+    if not isinstance(extensions, dict):
+        return {}
+    # All consumers must agree on the complete policy, including trust and spending limits.
+    extension = extensions.get(_EVA_EXTENSION, extensions.get(_LEGACY_EXTENSION))
+    return extension if isinstance(extension, dict) else {}
 
 
 def manifest_config_schema(manifest: Any) -> Any:
-    """Raw ``extensions.com.nousresearch.hermes.config_schema`` of a parsed ``plugin.json``, else
+    """Raw ``extensions.ca.akitalabs.eva.config_schema`` of a parsed ``plugin.json``, else
     ``None``. Unvalidated: the settings form filters it, the loader and ``plugins validate`` report
     what is malformed."""
     return manifest_hermes_extension(manifest).get("config_schema")

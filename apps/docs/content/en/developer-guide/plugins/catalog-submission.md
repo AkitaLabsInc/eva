@@ -72,9 +72,9 @@ for word, and a test fails the build if the two drift apart.
    declines. Rule 3 and rule 9 problems are declines rather than bug-fix
    requests: the plugin has to change its design before it can be listed.
 
-Your plugin's [Marketplace](https://hermesagent.com/marketplace) page at `/marketplace/<name>` is built from
-the same file. The README at the pinned commit renders there by default, and
-`screenshots:` fills the gallery. There is no separate listing to maintain.
+[Eva Market](../../user-guide/features/plugin-catalog.md) builds your listing from
+the [reviewed catalog entry](https://github.com/AkitaLabsInc/eva/tree/main/plugin-catalog).
+The README comes from the pinned commit. Use `screenshots` for gallery images.
 
 ## Admission rules
 

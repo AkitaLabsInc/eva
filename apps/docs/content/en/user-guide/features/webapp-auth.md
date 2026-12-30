@@ -300,7 +300,7 @@ Every login start, success, failure, session-verify failure, and `peer_control` 
 To plug in a custom OAuth, OIDC, or password identity provider, write an Eva plugin that registers a `DashboardAuthProvider`:
 
 ```python
-# ~/.hermes/plugins/dashboard-auth-myidp/__init__.py
+# ~/.eva/plugins/dashboard-auth-myidp/__init__.py
 from hermes_cli.dashboard_auth import DashboardAuthProvider, Session, LoginStart
 
 class MyIdPProvider(DashboardAuthProvider):
@@ -329,7 +329,7 @@ Eva reads your provider's `name` once, when it registers the provider. It must b
 Important provider hooks and flags:
 
 - **Logout & refresh replay:** Override `revoke_access_session(access_token=...)` when access tokens can outlive refresh tokens (logout passes the access-token cookie too). Set `refresh_reuse_detection = False` when a used refresh token stays valid, so the gate's 30-second refresh replay cache never serves a rotation revoked by logout.
-- **Native-app bearer isolation:** Behind the Webapp sign-in gate, a standalone bearer token (`Authorization: Bearer` or WebSocket `?token=`) is accepted only when no browser login on that listener could hold it, preventing cookie tokens from bypassing `eva webapp --sign-out`. Three classes qualify: tokens minted by that listener's `/auth/native/*` flow, the deployment session token (`HERMES_DASHBOARD_SESSION_TOKEN` while `session-token` is enabled), and tokens issued directly by an IdP to a native app. For the last case, override `issued_to_native_app(token=...) -> bool` (only that same provider's `verify_session` may then accept the token; `/auth/native/refresh` refuses it; exceptions fail closed to `False`). The bundled Nous provider returns `True` for Portal machine passes (`hdk_` Desktop, `hmb_` mobile, or `act` claim derived from an Eva install login) matching its portal URL and `client_id`, and `False` for browser (`acg_`) tokens.
+- **Native-app bearer isolation:** Behind the Webapp sign-in gate, a standalone bearer token (`Authorization: Bearer` or WebSocket `?token=`) is accepted only when no browser login on that listener could hold it, preventing cookie tokens from bypassing `eva webapp --sign-out`. Three classes qualify: tokens minted by that listener's `/auth/native/*` flow, the deployment session token (`HERMES_DASHBOARD_SESSION_TOKEN` while `session-token` is enabled), and tokens issued directly by an IdP to a native app. For the last case, override `issued_to_native_app(token=...) -> bool` (only that same provider's `verify_session` may then accept the token; `/auth/native/refresh` refuses it; exceptions fail closed to `False`). The legacy hosted provider returns `True` for Portal machine passes (`hdk_` Desktop, `hmb_` mobile, or `act` claim derived from an Eva install login) matching its portal URL and `client_id`, and `False` for browser (`acg_`) tokens.
 - **Single-account declaration:** Set `single_account = True` only when the provider itself can never admit more than one account. Left unset, Eva surfaces the multi-account owner warning at startup, in `eva doctor`, and in Desktop's **Web Access** pane ([one owner per Eva](#one-owner-per-eva)).
 - **Issuer id:** Override the read-only `issuer_id` property to return the public identifier of your registration with the identity issuer (an OAuth client id); the default is `None`. A direct local `GET /api/status` reports it under `auth_provider_issuers` (a property that raises reports `null`), so it must never be a secret.
 

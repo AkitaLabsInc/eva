@@ -392,7 +392,7 @@ exact names of the jobs that failed in the run's latest attempt (a waiver must
 quote them byte for byte; GitHub writes `->` in matrix names):
 
 ```bash
-gh run view <run-id> --repo NousResearch/hermes-agent --json jobs \
+gh run view <run-id> --repo AkitaLabsInc/eva --json jobs \
   --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") | .name'
 ```
 

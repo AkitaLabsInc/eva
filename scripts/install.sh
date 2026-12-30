@@ -260,6 +260,13 @@ run_logged() {
     RUN_LOGGED_ERROR=""
     if ! quiet_output || ! prepare_install_log 2>/dev/null; then
         log "$label"
+        # A migration can pass the checkout lock as fd 3. Redirecting it to
+        # stdout makes the completion child wait for its own parent. Only the
+        # repository stage needs the captured Git error for native_detail.
+        if [ -n "${HERMES_UPDATE_HANDOFF_PID:-}" ] && [ "$STAGE" != repository ]; then
+            "$@"
+            return
+        fi
         local err rc
         err="$(mktemp 2>/dev/null)" || { "$@"; return; }
         # stderr still streams (Hermes-Setup logs it); a copy names the failure.

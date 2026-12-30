@@ -5,7 +5,7 @@ sidebar_position: 17
 
 # Agent Screen [#bot-screen]
 
-On a headless Linux machine (a server, a cloud VM, Hermes Cloud) each agent
+On a headless Linux machine (a server, a cloud VM, the legacy hosting service) each agent
 gets its **own desktop**: an Xfce screen the agent's `computer_use` and headed
 browser act on, streamed live into Eva Desktop. Watch what the agent does,
 **take over** when it hits a login, 2FA prompt, CAPTCHA or payment step, then
@@ -55,7 +55,7 @@ reverse proxy's access log may record an already-spent ticket.
   manager directly, with no sudo and no password card. When it is not root and
   the host has no `sudo` at all, the pane and the CLI print the exact install
   command for you to run on the host instead of showing a card. The official
-  Docker image (`nousresearch/hermes-agent`, which also powers Hermes Cloud) is
+  [locally built image](../docker.md) (`localhost/eva`) is
   that second case: the gateway runs as an unprivileged user and the image has no
   `sudo`, so the pane shows the `apt-get` line and an operator runs it once as
   root in the container (`docker exec -u 0 <container> apt-get install -y …`).
@@ -265,7 +265,7 @@ it, so the restarted gateway re-attaches to a still-running sandbox, and
 
 ### The sandbox image
 
-The sandbox needs the desktop stack. `nousresearch/hermes-sandbox:desktop` is
+The sandbox needs the desktop stack. `localhost/eva-sandbox:desktop` is
 the default image for every container backend (Docker, Modal, Daytona,
 Singularity): the `nikolaik/python-nodejs` base (Python 3.13 / Node 26) plus
 TigerVNC, the Xfce components, a headed Chromium, `cua-driver`
@@ -277,14 +277,14 @@ the screen then tells you it needs this image or `bot_desktop.placement: gateway
 ```yaml
 terminal:
   backend: docker
-  docker_image: nousresearch/hermes-sandbox:desktop
+  docker_image: localhost/eva-sandbox:desktop
 ```
 
 With a plain image the Screen pane reports the missing binaries and names
 this tag.
 
 Under Singularity/Apptainer the same image is converted to a SIF
-(`docker://nousresearch/hermes-sandbox:desktop`); Dockerfile `ENV` survives the
+(`/path/to/eva-sandbox.sif`); Dockerfile `ENV` survives the
 conversion, the image's `USER` does not: everything runs as you, so the browser
 profile lands in your `$HOME` inside the container, which is the persistent
 overlay by default. The instance runs `--containall`, so its temp dir (where the
@@ -307,13 +307,13 @@ another image (the old default, `nikolaik/python-nodejs:python3.11-nodejs20`),
 the terminal keeps using that container and you decide the switch. The
 interactive CLI asks once at startup; the Screen pane shows the same choice
 with **Switch image** / **Keep current image**; `eva config set
-terminal.docker_image nousresearch/hermes-sandbox:desktop` is the same answer
+terminal.docker_image localhost/eva-sandbox:desktop` is the same answer
 from any shell. Either answer writes `terminal.docker_image`, and a written
 image is a decision: the container is recreated on the next terminal call only
 when you chose the new image, and only once the new image has been pulled (a
 private or misspelled tag, or a registry outage, keeps your current container
 running instead of leaving you with nothing). What a switch means: files under `/root` and
-`/workspace` stay (they are host directories under `~/.hermes/sandboxes/`),
+`/workspace` stay (they are host directories under `~/.eva/sandboxes/`),
 packages installed inside the container with `apt`/`pip`/`npm -g` are
 reinstalled on demand, and Python 3.11 virtualenvs need a rebuild on 3.13.
 Gateways and cron never decide; they keep the sandbox and log the notice.
@@ -328,7 +328,7 @@ sandbox).
 Runtime state inside the sandbox (X socket, cookie, launcher log) lives under
 `<sandbox tmp>/hermes-bot-desktop/<profile>/`; the host keeps only a marker under
 `<HERMES_HOME>/bot-desktop/`. The browser profile (logins, cookies) lives in the
-desktop user's home inside the sandbox, `~/.hermes/bot-desktop/browser-profile`,
+desktop user's home inside the sandbox, `~/.eva/bot-desktop/browser-profile`,
 shared by the agent's browser and the dock's **Browser** icon. It follows the
 container's own persistence: kept across stops and restarts of a persisted
 container, gone with an ephemeral one or when you approve an image switch (the
@@ -373,7 +373,7 @@ Xauthority, launcher log, per-agent xfconf).
   (`display.observe`) over its normal authenticated connection and opens a
   sibling WebSocket to `/api/display/ws`; the gateway splices the RFB stream
   through. Nothing new is exposed; the pane works over local, SSH, URL+token
-  and Hermes Cloud connections alike.
+  and the legacy hosting service connections alike.
 - **Control lease.** The gateway drops keyboard, pointer and clipboard messages
   from any viewer that does not hold the lease, at the RFB byte level; noVNC's
   view-only flag is only the UI hint. The same lease gates `computer_use` and

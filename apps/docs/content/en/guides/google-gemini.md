@@ -152,7 +152,7 @@ Signing out or disconnecting your Google Account only removes authentication cre
 
 ### Forks and Redistributions
 
-Google sign-in in official Eva builds uses a client registered by Nous Research. Open-source forks and redistributions of Eva need their own Google Cloud client registration and must not reuse Nous Research's Client ID. A fork's own client will not receive Google AI Ultra plan access unless Google approves it; until then, users of that build can still use a [Gemini API key](#option-2-gemini-api-key).
+For a custom Google sign-in flow, register your own Google Cloud OAuth client. Check the permissions granted to that client before using it. You can also use a Google API key.
 
 ---
 
@@ -167,14 +167,14 @@ Use a **Gemini API key** from Google AI Studio (or a Vertex AI express-mode key)
 - **Eva installed** with the official `google` plugin (included by default) — no extra Python package is required for the native Gemini provider.
 
 :::tip[Environment variable names]
-Set `GOOGLE_API_KEY` or `GEMINI_API_KEY` in `~/.hermes/.env`. Eva checks both names for the `gemini` provider.
+Set `GOOGLE_API_KEY` or `GEMINI_API_KEY` in `~/.eva/.env`. Eva checks both names for the `gemini` provider.
 :::
 
 ### Quick Start (Gemini API key)
 
 ```bash
 # Add your Gemini API key
-echo "GOOGLE_API_KEY=..." >> ~/.hermes/.env
+echo "GOOGLE_API_KEY=..." >> ~/.eva/.env
 
 # Select Gemini as your provider
 eva model
@@ -186,7 +186,7 @@ eva model
 eva chat
 ```
 
-If you prefer editing `~/.hermes/config.yaml` directly, use the native Gemini API base URL:
+If you prefer editing `~/.eva/config.yaml` directly, use the native Gemini API base URL:
 
 ```yaml
 model:
@@ -195,7 +195,7 @@ model:
   base_url: https://generativelanguage.googleapis.com/v1beta
 ```
 
-And in `~/.hermes/.env`:
+And in `~/.eva/.env`:
 
 ```bash
 GOOGLE_API_KEY=...
@@ -267,7 +267,7 @@ Google issues `AQ.…`-prefixed keys for **both** Google AI Studio and Vertex AI
 Models served only in the `global` location (Gemini 4 Argon) are not reachable on the bare express host, which routes to `us-central1`. For those, set the base URL to the project-scoped form, `https://aiplatform.googleapis.com/v1beta1/projects/<project>/locations/global`, and Eva completes it to `…/publishers/google` the same way.
 
 :::warning[Upgrade note for existing express-key users]
-Earlier Eva releases detected the `AQ.` prefix and rerouted such keys to `aiplatform.googleapis.com` automatically, so the documented setup was "set `GEMINI_API_KEY` to the express key and leave `GEMINI_BASE_URL` unset". That automatic reroute is gone: with `GEMINI_BASE_URL` unset, every request — chat, `eva doctor`, TTS — now goes to the AI Studio host and a Vertex express key gets `403 PERMISSION_DENIED` there. Add `GEMINI_BASE_URL=https://aiplatform.googleapis.com` to `~/.hermes/.env` (or set `base_url` on the provider) once and restart.
+Earlier Eva releases detected the `AQ.` prefix and rerouted such keys to `aiplatform.googleapis.com` automatically, so the documented setup was "set `GEMINI_API_KEY` to the express key and leave `GEMINI_BASE_URL` unset". That automatic reroute is gone: with `GEMINI_BASE_URL` unset, every request — chat, `eva doctor`, TTS — now goes to the AI Studio host and a Vertex express key gets `403 PERMISSION_DENIED` there. Add `GEMINI_BASE_URL=https://aiplatform.googleapis.com` to `~/.eva/.env` (or set `base_url` on the provider) once and restart.
 :::
 
 ### Available Models (Gemini API key)
@@ -423,7 +423,7 @@ Gemini API access is not available in all regions. Check [Google's available reg
 
 ### "Gemini native client requires an API key"
 
-When using the `Gemini API key` path, Eva could not find a usable API key. Add one of these to `~/.hermes/.env`:
+When using the `Gemini API key` path, Eva could not find a usable API key. Add one of these to `~/.eva/.env`:
 
 ```bash
 GOOGLE_API_KEY=...
@@ -445,7 +445,7 @@ The selected model is not available for your account, region, or key. Run `eva m
 
 ### Gemma model is not shown in `eva model`
 
-Eva hides low-throughput Gemma models from the picker by default. If you intentionally want to evaluate one with a `Gemini API key`, set the model ID directly in `~/.hermes/config.yaml`.
+Eva hides low-throughput Gemma models from the picker by default. If you intentionally want to evaluate one with a `Gemini API key`, set the model ID directly in `~/.eva/config.yaml`.
 
 ### "429 quota exceeded" on Gemma
 
@@ -453,7 +453,7 @@ Gemma models exposed through the Gemini API are useful for evaluation, but their
 
 ### OpenAI-compatible endpoint is configured
 
-Check `~/.hermes/.env` for:
+Check `~/.eva/.env` for:
 
 ```bash
 GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/

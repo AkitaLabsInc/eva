@@ -37,7 +37,7 @@ run against stand-ins (stubbed Graph responses, a stand-in summarizer and
 sender); no real Microsoft 365 tenant has been exercised. The plugin's README
 lists what each test covers.
 
-The pipeline ships as the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin (opt-in, not installed by default). Install it first; it registers the `teams-pipeline` CLI and binds itself to the core `msgraph_webhook` adapter:
+The pipeline ships as the official `teams-pipeline` catalog plugin (opt-in, not installed by default). Install it first; it registers the `teams-pipeline` CLI and binds itself to the core `msgraph_webhook` adapter:
 
 ```bash
 eva plugins install teams-pipeline --enable
@@ -67,7 +67,7 @@ Before enabling the meetings pipeline, make sure you have:
 
 ## Step 1: Add Microsoft Graph Credentials
 
-Add Graph app-only credentials to `~/.hermes/.env`:
+Add Graph app-only credentials to `~/.eva/.env`:
 
 ```bash
 MSGRAPH_TENANT_ID=<tenant-id>
@@ -108,7 +108,7 @@ https://ops.example.com/msgraph/webhook
 
 The meeting pipeline reads its runtime config from the existing `teams` platform entry. Pipeline-specific knobs live under `teams.extra.meeting_pipeline`. Teams outbound delivery stays on the normal Teams platform config surface.
 
-Example `~/.hermes/config.yaml`:
+Example `~/.eva/config.yaml`:
 
 ```yaml
 platforms:

@@ -26,6 +26,7 @@ def homes(tmp_path, monkeypatch):
     monkeypatch.delenv("HERMES_NONINTERACTIVE", raising=False)
     calls: list = []
     answers = {"yes": True, "unpick": set()}
+    monkeypatch.setattr("hermes_cli.plugin_catalog.get_catalog_entry", lambda name: object())
 
     def ask(question, default=True, description=None):
         calls.append(("ask", question, default))
@@ -189,3 +190,14 @@ def test_hermes_migrate_names_an_agent_installs_the_plugin_and_forwards_its_flag
     # A failed import fails the command, so `hermes migrate x && ...` stops there.
     monkeypatch.setattr(step.subprocess, "run", lambda argv, env, check=False: subprocess.CompletedProcess(argv, 1))
     assert args.func(args) == 1
+
+
+def test_missing_importer_skips_setup_offer_and_explains_explicit_migration(homes, monkeypatch, capsys):
+    user_home, home, calls, _ = homes
+    (user_home / ".claude").mkdir()
+    monkeypatch.setattr("hermes_cli.plugin_catalog.get_catalog_entry", lambda name: None)
+    assert step.offer_agent_import(home) == ""
+    assert step.migrate_from_agents(home, "claude-code") == 1
+    assert not calls
+    captured = capsys.readouterr()
+    assert "Eva Market" in captured.out + captured.err

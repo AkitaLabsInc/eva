@@ -199,7 +199,7 @@ eva completion bash|zsh|fish
 eva update / uninstall
 ```
 
-Plugin- and provider-supplied subcommands (e.g. `eva photon setup`) only appear once their plugin is installed/active. Importing from OpenClaw, Claude Code, Codex CLI or Cursor (`eva import-agent <agent>`, plus the older `eva claw migrate|cleanup`) comes from the `agent-importers` plugin; a fresh `eva setup` that finds one of those agents offers to install it.
+Plugin and provider commands depend on the installed extensions. Check `eva plugins list` before recommending `eva import-agent`. For an existing Hermes host, use the [migration script](https://github.com/AkitaLabsInc/eva/blob/main/scripts/migrate-from-hermes.sh) and preview it with `--dry-run`.
 
 ### Where to Find Things
 

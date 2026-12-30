@@ -15,7 +15,7 @@ This guide walks through:
 4. Admin-consenting those permissions
 5. (Optional) Scoping the app to specific users with an Application Access Policy
 
-You need **tenant admin rights** (or an admin to grant consent on your behalf) to finish this. Bookmark the values you collect — they go into `~/.hermes/.env` at the end.
+You need **tenant admin rights** (or an admin to grant consent on your behalf) to finish this. Bookmark the values you collect — they go into `~/.eva/.env` at the end.
 
 ## Prerequisites
 
@@ -121,7 +121,7 @@ Without the policy, **any** user's meetings are readable — that's what the per
 
 ## Step 5: Write the Credentials to Your Env File
 
-Put the three values you collected into `~/.hermes/.env`:
+Put the three values you collected into `~/.eva/.env`:
 
 ```bash
 MSGRAPH_TENANT_ID=<directory-tenant-id>
@@ -132,12 +132,12 @@ MSGRAPH_CLIENT_SECRET=<client-secret-value>
 Set file permissions so only you can read the secret:
 
 ```bash
-chmod 600 ~/.hermes/.env
+chmod 600 ~/.eva/.env
 ```
 
 ## Step 6: Verify the Token Flow
 
-The Graph auth smoke-test ships with the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin. Install it, then force a token acquisition:
+The Graph auth smoke-test ships with the official `teams-pipeline` catalog plugin. Install it, then force a token acquisition:
 
 ```bash
 eva plugins install teams-pipeline --enable
@@ -158,7 +158,7 @@ A successful run prints a JSON health payload with `last_refresh_succeeded: true
 Azure client secrets have a hard expiry. Before yours expires:
 
 1. Create a second client secret in step 2 without deleting the first one.
-2. Update `MSGRAPH_CLIENT_SECRET` in `~/.hermes/.env` with the new value.
+2. Update `MSGRAPH_CLIENT_SECRET` in `~/.eva/.env` with the new value.
 3. Restart the gateway so the new secret is picked up: `eva gateway restart`.
 4. Verify with the smoke test above.
 5. Delete the old secret from the Azure portal.

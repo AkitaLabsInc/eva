@@ -31,7 +31,7 @@ eva gateway setup
 
 选择 **BlueBubbles (iMessage)** 并输入服务端 URL 和密码。
 
-或直接在 `~/.hermes/.env` 中设置环境变量：
+或直接在 `~/.eva/.env` 中设置环境变量：
 
 ```bash
 BLUEBUBBLES_SERVER_URL=http://192.168.1.10:1234
@@ -49,12 +49,12 @@ eva pairing approve bluebubbles <CODE>
 ```
 使用 `eva pairing list` 查看待处理的配对码和已授权用户。
 
-**预授权特定用户**（在 `~/.hermes/.env` 中）：
+**预授权特定用户**（在 `~/.eva/.env` 中）：
 ```bash
 BLUEBUBBLES_ALLOWED_USERS=user@icloud.com,+15551234567
 ```
 
-**开放访问**（在 `~/.hermes/.env` 中）：
+**开放访问**（在 `~/.eva/.env` 中）：
 ```bash
 BLUEBUBBLES_ALLOW_ALL_USERS=true
 ```
@@ -94,7 +94,7 @@ Eva → BlueBubbles REST API → Messages.app → iMessage
 | `BLUEBUBBLES_MENTION_PATTERNS` | 否 | Eva 唤醒词 | 群聊提及匹配所用的正则模式：JSON 数组、换行分隔或逗号分隔 |
 | `BLUEBUBBLES_SEND_READ_RECEIPTS` | 否 | `true` | Eva 接收消息后将其标记为已读 |
 
-自动将消息标记为已读也可以通过 `~/.hermes/config.yaml` 中 `platforms.bluebubbles.extra` 下的 `send_read_receipts` 键设置（默认值：`true`）。
+自动将消息标记为已读也可以通过 `~/.eva/config.yaml` 中 `platforms.bluebubbles.extra` 下的 `send_read_receipts` 键设置（默认值：`true`）。
 
 ## 功能特性
 

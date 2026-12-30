@@ -27,7 +27,7 @@ description: "ACP 适配器的工作原理：生命周期、会话、事件桥�
 eva acp / eva-acp / python -m acp_adapter
   -> acp_adapter.entry.main()
   -> parse --version / --check / --setup before server startup
-  -> load ~/.hermes/.env
+  -> load ~/.eva/.env
   -> configure stderr logging
   -> construct GatewayACPAgent
   -> acp.run_agent(agent, use_unstable_protocol=True)

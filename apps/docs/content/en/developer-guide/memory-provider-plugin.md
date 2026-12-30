@@ -554,7 +554,7 @@ workspace data.
 
 ## Agent Isolation [#profile-isolation]
 
-All storage paths **must** use the `hermes_home` kwarg from `initialize()`, not hardcoded `~/.hermes`:
+All storage paths **must** use the `hermes_home` kwarg from `initialize()`, not hardcoded `~/.eva`:
 
 ```python
 # CORRECT — profile-scoped, bound on the instance
@@ -562,7 +562,7 @@ def initialize(self, session_id, **kwargs):
     self._data_dir = Path(kwargs["hermes_home"]) / "my-provider"
 
 # WRONG — shared across all profiles
-data_dir = Path("~/.hermes/my-provider").expanduser()
+data_dir = Path("~/.eva/my-provider").expanduser()
 ```
 
 ### Multiplexed gateways

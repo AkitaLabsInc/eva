@@ -73,7 +73,7 @@ eva tools
 功能完整的搜索和提取。推荐大多数用户使用。
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 FIRECRAWL_API_KEY=fc-your-key-here
 ```
 
@@ -82,7 +82,7 @@ FIRECRAWL_API_KEY=fc-your-key-here
 **自托管 Firecrawl：** 指向您自己的实例而非云端 API：
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 FIRECRAWL_API_URL=http://localhost:3002
 ```
 
@@ -171,11 +171,11 @@ curl -s "http://localhost:8888/search?q=test&format=json" | python3 -c \
 **7. 配置 Eva：**
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 SEARXNG_URL=http://localhost:8888
 ```
 
-然后在 `~/.hermes/config.yaml` 中选择 SearXNG 作为搜索后端：
+然后在 `~/.eva/config.yaml` 中选择 SearXNG 作为搜索后端：
 
 ```yaml
 web:
@@ -191,7 +191,7 @@ web:
 公共 SearXNG 实例列表见 [searx.space](https://searx.space/)。筛选**已启用 JSON 格式**的实例（表格中有显示）。
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 SEARXNG_URL=https://searx.example.com
 ```
 
@@ -206,7 +206,7 @@ SEARXNG_URL=https://searx.example.com
 SearXNG 负责搜索；`web_extract` 需要单独的提供商。使用按能力配置的键：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 web:
   search_backend: "searxng"
   extract_backend: "firecrawl"   # 或 tavily、exa、parallel
@@ -221,7 +221,7 @@ web:
 针对 AI 优化的搜索和提取，免费层级慷慨。
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 TAVILY_API_KEY=tvly-your-key-here
 ```
 
@@ -234,7 +234,7 @@ TAVILY_API_KEY=tvly-your-key-here
 具有语义理解的神经搜索。适合研究和查找概念相关内容。
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 EXA_API_KEY=your-exa-key-here
 ```
 
@@ -247,7 +247,7 @@ EXA_API_KEY=your-exa-key-here
 具备深度研究能力的 AI 原生搜索和提取。
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 PARALLEL_API_KEY=your-parallel-key-here
 ```
 
@@ -262,7 +262,7 @@ PARALLEL_API_KEY=your-parallel-key-here
 支持两种凭证路径——无需新的环境变量，无需新的设置向导：
 
 ```bash
-# ~/.hermes/.env（环境变量路径）
+# ~/.eva/.env（环境变量路径）
 XAI_API_KEY=sk-xai-your-key-here
 ```
 
@@ -275,7 +275,7 @@ eva auth login xai-oauth
 然后选择 xAI 作为搜索后端：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 web:
   backend: "xai"
 ```
@@ -309,7 +309,7 @@ web:
 为所有网页功能设置一个提供商：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 web:
   backend: "searxng"   # firecrawl | searxng | brave-free | ddgs | tavily | exa | parallel | xai
 ```
@@ -319,7 +319,7 @@ web:
 搜索和提取使用不同的提供商。这允许您将免费搜索（SearXNG）与付费提取提供商组合使用，反之亦然：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 web:
   search_backend: "searxng"     # 由 web_search 使用
   extract_backend: "firecrawl"  # 由 web_extract 使用

@@ -23,7 +23,7 @@ browser over the Chrome DevTools Protocol (CDP) — with three companion tools
 Where the browser comes from is a separate choice:
 
 - **Local Chromium (default)** — Eva launches its own packaged Chromium, headless, one browser per session. No API key, no setup.
-- **Cloud browsers** — the [Nous subscription](tool-gateway.mdx), [Browserbase](https://browserbase.com), [Browser Use](https://browser-use.com) cloud, [Firecrawl](https://firecrawl.dev), or a browser-provider plugin.
+- **Cloud browsers** — [Browserbase](https://browserbase.com), [Browser Use](https://browser-use.com) cloud, [Firecrawl](https://firecrawl.dev), or a browser-provider plugin.
 - **[Lightpanda](https://lightpanda.io)** — a lightweight headless engine for text-first browsing on small machines.
 - **Your own browser** — attach to a running Chrome, Brave, Chromium or Edge with `/browser connect`.
 - **Your real profile** — a managed copy of your everyday browser profile, logins included (opt-in).
@@ -135,7 +135,7 @@ and it works on headless servers with no desktop browser at all.
    Smart App Control allows it. The macOS and Linux desktop app bundles do not
    ship it: the first browser use downloads it (about 200 MB, gated by
    `security.allow_lazy_installs`) into Eva's writable tools store
-   (`~/.hermes/tools`).
+   (`~/.eva/tools`).
 3. `/etc/hermes/chromium-executable-path` in the official Docker image.
 4. A system `chromium` / `chromium-browser` on `PATH` (Android/Termux, and
    platforms the package manager has no Chromium build for).
@@ -155,7 +155,7 @@ Debian/Ubuntu). On Android/Termux, run `pkg install chromium` where your
 repository provides it; without a system Chromium, browsing is unavailable on
 that device.
 
-**Local options** (`~/.hermes/config.yaml`):
+**Local options** (`~/.eva/config.yaml`):
 
 ```yaml
 browser:
@@ -201,7 +201,7 @@ drives that provider's browser exactly as it drives local Chromium.
 ### Browser Use cloud
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.eva/.env
 BROWSER_USE_API_KEY=***
 ```
 
@@ -210,7 +210,7 @@ Get your API key at [browser-use.com](https://browser-use.com). Browser Use Clou
 ### Browserbase
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.eva/.env
 BROWSERBASE_API_KEY=***
 BROWSERBASE_PROJECT_ID=your-project-id-here
 ```
@@ -245,7 +245,7 @@ If paid features aren't available on your plan, Eva automatically falls back —
 ### Firecrawl
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.eva/.env
 FIRECRAWL_API_KEY=fc-***
 
 # Optional: self-hosted Firecrawl instance (default: https://api.firecrawl.dev)
@@ -258,7 +258,7 @@ FIRECRAWL_BROWSER_TTL=600
 Get your API key at [firecrawl.dev](https://firecrawl.dev), then select **Firecrawl** in `eva tools` → Browser Automation.
 
 :::note[Selecting the provider]
-The `.env` keys above supply **credentials only**. The active browser is chosen by the `browser.cloud_provider` selection written by `eva tools` → Browser Automation (`local`, `browserbase`, `browser-use`, `firecrawl`, or `nous` for the Nous Subscription; provider plugins add their own names). Once a selection exists, adding or removing a key does not switch providers — and a selected provider with a missing key errors with guidance to run `eva tools` instead of silently rerouting. Never-configured setups still autodetect from available credentials.
+The `.env` keys above supply **credentials only**. The active browser is chosen by the `browser.cloud_provider` selection written by `eva tools` → Browser Automation (`local`, `browserbase`, `browser-use`, `firecrawl`; provider plugins add their own names). Once a selection exists, adding or removing a key does not switch providers — and a selected provider with a missing key errors with guidance to run `eva tools` instead of silently rerouting. Never-configured setups still autodetect from available credentials.
 :::
 
 Cloud sessions consume provider credits. Eva releases them when the
@@ -286,7 +286,7 @@ loopback services and its LAN through the sidecar. To refuse private URLs
 instead (all URLs go to the configured cloud provider):
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 browser:
   cloud_provider: browserbase
   auto_local_for_private_urls: false
@@ -313,7 +313,7 @@ logged into nothing. Turn on **real profile browsing** to let the agent browse
 as *you*, with your existing logins and cookies:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 browser:
   use_real_profile: true
 ```
@@ -324,7 +324,7 @@ installed browsers and their profiles to choose from.
 When enabled, Eva copies one browser profile (unless you [choose
 another](#choose-the-browser-and-profile), your default browser's last-used one),
 with its cookies, saved logins, and preferences, into a managed snapshot under
-`~/.hermes/browser-profile/`, then launches your **real browser
+`~/.eva/browser-profile/`, then launches your **real browser
 binary** on that snapshot and attaches its browsing engine to it. Launching the
 real binary (instead of a bundled Chromium with mock-keychain switches) is what
 keeps OS-encrypted cookies decryptable — on macOS, Chrome cookies are encrypted
@@ -355,7 +355,7 @@ is Firefox), pick a browser and profile in **Settings → Browser**, or set them
 `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 browser:
   use_real_profile: true
   real_profile_browser: chrome    # chrome, chromium, brave, brave-origin or edge; empty = system default
@@ -380,7 +380,7 @@ a cloud browser is configured and the agent asked for your local one, Eva runs
 nothing instead if the only other local browser keeps its own sign-ins.
 
 When you turn the toggle back off, Eva deletes the snapshot store
-(`~/.hermes/browser-profile/`) on the next browser use, so the copied
+(`~/.eva/browser-profile/`) on the next browser use, so the copied
 credentials don't linger after you revoke consent.
 
 :::note[When your profile can't be copied, the browser still works]
@@ -478,7 +478,7 @@ half, not logins.
 Lightpanda is a **local engine** (a browser source, like local Chromium), not a cloud provider. Install the binary and put it on your `PATH` (see the [Lightpanda installation guide](https://lightpanda.io/docs/run-locally/installation/one-liner)), then pick **Lightpanda** in `eva tools` → Browser Automation, or set:
 
 ```yaml
-# Add to ~/.hermes/config.yaml
+# Add to ~/.eva/config.yaml
 browser:
   cloud_provider: local
   engine: lightpanda   # auto (default, Chromium) | lightpanda
@@ -488,7 +488,7 @@ Eva launches `lightpanda serve --host 127.0.0.1 --port <free>` itself — one pr
 
 Lightpanda has no graphical renderer, so `capture_screenshot()` is unavailable and the tool description tells the model to work text-first; it also holds one page per session, so the model is told to call `new_tab()` once and `goto_url()` afterwards (tracked upstream in [lightpanda-io/browser#1962](https://github.com/lightpanda-io/browser/issues/1962)).
 
-**When the engine is ignored.** `browser.engine` is the lowest-precedence browser setting: a cloud provider (including the Nous subscription browser — and on never-configured setups, any `BROWSERBASE_API_KEY` / `BROWSER_USE_API_KEY` in `~/.hermes/.env` auto-selects one), a `browser.cdp_url` / `/browser connect` override, or `browser.use_real_profile` all take precedence. Picking Lightpanda in `eva tools` writes `cloud_provider: local` for you; `/browser status` and `eva doctor` report when the engine is configured but shadowed, and by what.
+**When the engine is ignored.** `browser.engine` is the lowest-precedence browser setting: a cloud provider, a `browser.cdp_url` / `/browser connect` override, or `browser.use_real_profile` all take precedence. Picking Lightpanda in `eva tools` writes `cloud_provider: local` for you; `/browser status` and `eva doctor` report when the engine is configured but shadowed, and by what.
 
 ## Your own browser via CDP (`/browser connect`)
 
@@ -516,28 +516,28 @@ To start a Chromium-family browser manually with CDP enabled, use a dedicated us
 # Linux — Brave
 brave-browser \
   --remote-debugging-port=9222 \
-  --user-data-dir=$HOME/.hermes/chrome-debug \
+  --user-data-dir=$HOME/.eva/chrome-debug \
   --no-first-run \
   --no-default-browser-check &
 
 # Linux — Google Chrome
 google-chrome \
   --remote-debugging-port=9222 \
-  --user-data-dir=$HOME/.hermes/chrome-debug \
+  --user-data-dir=$HOME/.eva/chrome-debug \
   --no-first-run \
   --no-default-browser-check &
 
 # macOS — Brave
 "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" \
   --remote-debugging-port=9222 \
-  --user-data-dir="$HOME/.hermes/chrome-debug" \
+  --user-data-dir="$HOME/.eva/chrome-debug" \
   --no-first-run \
   --no-default-browser-check &
 
 # macOS — Google Chrome
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --remote-debugging-port=9222 \
-  --user-data-dir="$HOME/.hermes/chrome-debug" \
+  --user-data-dir="$HOME/.eva/chrome-debug" \
   --no-first-run \
   --no-default-browser-check &
 ```
@@ -546,7 +546,7 @@ Then launch the Eva CLI and run `/browser connect`.
 
 **Why `--user-data-dir`?** Without it, launching a Chromium-family browser while a regular instance is already running typically opens a new window on the existing process — and that existing process was not started with `--remote-debugging-port`, so port 9222 never opens. A dedicated user-data-dir forces a fresh browser process where the debug port actually listens. `--no-first-run --no-default-browser-check` skips the first-launch wizard for the fresh profile.
 
-**Chrome 136+ makes the dedicated profile mandatory.** Two separate mechanisms are in play, and neither applies once you pass a non-default `--user-data-dir`. First, since [Chrome 136](https://developer.chrome.com/blog/remote-debugging-port) `--remote-debugging-port` and `--remote-debugging-pipe` "will no longer be respected if attempting to debug the default Chrome data directory" — the flag is silently ignored, no dialog, and `/browser connect` (or `curl http://127.0.0.1:9222/json/version`) gets connection refused even from a cold start. Second, [Chrome 144+](https://developer.chrome.com/blog/chrome-devtools-mcp-debug-your-browser-session) adds an opt-in *approval* flow for debugging your real profile: you enable it under `chrome://inspect/#remote-debugging`, and Chrome then shows an **"Allow remote debugging?"** dialog for **every incoming connection** (not once per launch), with nothing listening until you press **Allow**. If you see that dialog, you are on the approval path, not the flag path. The fix is exactly the commands above: point `--user-data-dir` somewhere other than your default profile directory (e.g. `$HOME/.hermes/chrome-debug`), which needs neither the toggle nor the dialog. This applies to Chrome, Chromium, Edge, and Brave builds that have picked up the change.
+**Chrome 136+ makes the dedicated profile mandatory.** Two separate mechanisms are in play, and neither applies once you pass a non-default `--user-data-dir`. First, since [Chrome 136](https://developer.chrome.com/blog/remote-debugging-port) `--remote-debugging-port` and `--remote-debugging-pipe` "will no longer be respected if attempting to debug the default Chrome data directory" — the flag is silently ignored, no dialog, and `/browser connect` (or `curl http://127.0.0.1:9222/json/version`) gets connection refused even from a cold start. Second, [Chrome 144+](https://developer.chrome.com/blog/chrome-devtools-mcp-debug-your-browser-session) adds an opt-in *approval* flow for debugging your real profile: you enable it under `chrome://inspect/#remote-debugging`, and Chrome then shows an **"Allow remote debugging?"** dialog for **every incoming connection** (not once per launch), with nothing listening until you press **Allow**. If you see that dialog, you are on the approval path, not the flag path. The fix is exactly the commands above: point `--user-data-dir` somewhere other than your default profile directory (e.g. `$HOME/.eva/chrome-debug`), which needs neither the toggle nor the dialog. This applies to Chrome, Chromium, Edge, and Brave builds that have picked up the change.
 
 A dedicated profile starts out signed out of everything. If you want the agent to browse with your existing logins *and* no approval dialog, use [`browser.use_real_profile`](#real-profile-browsing-use-your-own-logins) instead: it snapshots your active profile into a copy and drives that, which is a non-default user-data-dir and so never triggers either mechanism.
 :::

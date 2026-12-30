@@ -11,20 +11,16 @@ Docker 与 Eva 的交集有两种截然不同的方式：
 1. **在 Docker 中运行 Eva** — agent 本身在容器内运行（本页的主要内容）
 2. **Docker 作为终端后端** — agent 在宿主机上运行，但将每条命令在单个持久化 Docker 沙箱容器中执行，该容器在工具调用、`/new` 和子 agent 之间保持存活，直至 Eva 进程结束（参见 [配置 → Docker 后端](./configuration.mdx#docker-后端)）
 
-本页介绍选项 1。容器将所有用户数据（配置、API 密钥、会话、技能、记忆）存储在从宿主机挂载于 `/opt/data` 的单个目录中。镜像本身是无状态的，可通过拉取新版本进行升级而不会丢失任何配置。
+本页介绍选项 1。容器将所有用户数据（配置、API 密钥、会话、技能、记忆）存储在从宿主机挂载于 `/opt/data` 的单个目录中。镜像本身是无状态的，可通过重新构建镜像进行升级而不会丢失任何配置。
 
-## 镜像标签和更新
+## 构建 Eva 镜像
 
-| 标签 | 含义 |
-|---|---|
-| `stable` / `latest` | 通过完整稳定发布验收后提升的镜像 |
-| `main` | 主分支开发构建 |
-| `X.Y.Z` | 发布流程生成的版本化稳定镜像；精确部署使用摘要 |
-| `vX.Y.Z-prN-<sha7>` / `…-desktop` | 为维护者构建的拉取请求预览镜像；不是发布版本，不会移动 `latest` 或 `stable`，可能被删除 |
+在 [Eva 源码仓库](https://github.com/AkitaLabsInc/eva) 根目录运行以下命令。
+本页中的示例使用本地镜像。更新时先备份数据，更新源码并重新构建镜像，再用原数据卷重新创建容器。
 
-镜像流程构建并测试 amd64 和 arm64。稳定发布复用已测试归档，不重新构建。
-主分支推送只更新 `main`，不会提升 `stable` 或 `latest`。
-应用代码位于 `/opt/hermes`，持久数据位于挂载的 `/opt/data`，两者分别管理。
+```sh
+docker build -t localhost/eva:latest .
+```
 
 ## 快速开始
 
@@ -34,10 +30,10 @@ Docker 与 Eva 的交集有两种截然不同的方式：
 mkdir -p ~/.hermes
 docker run -it --rm \
   -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent setup
+  localhost/eva setup
 ```
 
-这将进入设置向导，向导会提示你输入 API 密钥并将其写入 `~/.hermes/.env`。你只需执行一次。强烈建议此时为 gateway 配置一个聊天系统。
+这将进入设置向导，向导会提示你输入 API 密钥并将其写入 `~/.eva/.env`。你只需执行一次。强烈建议此时为 gateway 配置一个聊天系统。
 
 ## 以 gateway 模式运行
 
@@ -49,7 +45,7 @@ docker run -d \
   --restart unless-stopped \
   -v ~/.hermes:/opt/data \
   -p 8642:8642 \
-  nousresearch/hermes-agent gateway run
+  localhost/eva gateway run
 ```
 
 端口 8642 暴露 gateway 的 [OpenAI 兼容 API 服务器](./features/api-server.md)和健康检查端点。如果你只使用聊天平台（Telegram、Discord 等），该端口是可选的；但如果你希望 dashboard 或外部工具访问 gateway，则必须开放。
@@ -66,7 +62,7 @@ docker run -d \
   -e API_SERVER_HOST=0.0.0.0 \
   -e API_SERVER_KEY="$(openssl rand -hex 32)" \
   -e API_SERVER_CORS_ORIGINS='*' \
-  nousresearch/hermes-agent gateway run
+  localhost/eva gateway run
 ```
 
 在面向互联网的机器上开放任何端口都存在安全风险。除非你了解相关风险，否则不应这样做。
@@ -83,7 +79,7 @@ docker run -d \
   -p 8642:8642 \
   -p 9119:9119 \
   -e HERMES_DASHBOARD=1 \
-  nousresearch/hermes-agent gateway run
+  localhost/eva gateway run
 ```
 
 Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后自动重启。Dashboard 的 stdout/stderr 会直接转发到 `docker logs <container>`；gateway 的主输出现在写入每个智能体的 s6 日志文件，见下方的每个智能体日志说明。
@@ -105,7 +101,7 @@ Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后
 有三种内置方式可满足第二个条件：
 
 - **用户名/密码** —— 最简单的自托管 / 局域网 / VPN 内部署方式：设置 `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` + `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD`（以及用于跨重启稳定 session 的 `HERMES_DASHBOARD_BASIC_AUTH_SECRET`）。不适合直接暴露到公网上。
-- **OAuth（Nous Portal）** —— 适合托管/公网部署：设置 `HERMES_DASHBOARD_OAUTH_CLIENT_ID` 后，`dashboard_auth/nous` 提供者会自动激活。
+- **OAuth（旧版托管服务）** —— 适合托管/公网部署：设置 `HERMES_DASHBOARD_OAUTH_CLIENT_ID` 后，`dashboard_auth/nous` 提供者会自动激活。
 - **自托管 OIDC** —— 通过标准 OpenID Connect 接入你自己的身份提供商：设置 `HERMES_DASHBOARD_OIDC_ISSUER` + `HERMES_DASHBOARD_OIDC_CLIENT_ID` 后，`dashboard_auth/self_hosted` 提供者会激活。
 
 无论选择哪种，调用方在访问受保护路由前都会先被重定向到登录页。完整说明见 [Web Dashboard → 鉴权](features/web-dashboard.md)。
@@ -130,7 +126,7 @@ Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后
 ```sh
 docker run -it --rm \
   -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent
+  localhost/eva
 ```
 
 或者，如果你已通过 Docker Desktop 等方式在运行中的容器内打开了终端，直接运行：
@@ -141,7 +137,7 @@ docker run -it --rm \
 
 ## 持久化卷
 
-`/opt/data` 卷是所有 Eva 状态的唯一数据来源。它映射到宿主机的 `~/.hermes/` 目录，包含：
+`/opt/data` 卷是所有 Eva 状态的唯一数据来源。它映射到宿主机的 `~/.eva/` 目录，包含：
 
 | 路径 | 内容 |
 |------|----------|
@@ -173,7 +169,7 @@ docker run -it --rm \
 
 ## 多智能体支持 [#多-profile-支持]
 
-Eva 支持[多个智能体](../reference/profile-commands.md)——各自独立的 `~/.hermes/` 子目录，可从单个安装运行（不同的 SOUL、skills、memory、sessions、credentials）。**在官方 Docker 镜像内，s6 监管树把每个智能体当作一等受监管服务**，因此推荐部署方式是：**一个容器承载多个智能体**。
+Eva 支持[多个智能体](../reference/profile-commands.md)——各自独立的 `~/.eva/` 子目录，可从单个安装运行（不同的 SOUL、skills、memory、sessions、credentials）。**在官方 Docker 镜像内，s6 监管树把每个智能体当作一等受监管服务**，因此推荐部署方式是：**一个容器承载多个智能体**。
 
 每个通过 `eva profile create <name>` 创建的智能体都会获得：
 
@@ -208,7 +204,7 @@ docker run -it --rm \
   -v ~/.hermes:/opt/data \
   -e ANTHROPIC_API_KEY="sk-ant-..." \
   -e OPENAI_API_KEY="sk-..." \
-  nousresearch/hermes-agent
+  localhost/eva
 ```
 
 直接传入的 `-e` 标志会覆盖 `.env` 中的值。这对于不希望将密钥写入磁盘的 CI/CD 或密钥管理器集成非常有用。
@@ -224,7 +220,7 @@ docker run -it --rm \
 ```yaml
 services:
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: localhost/eva:latest
     container_name: hermes
     restart: unless-stopped
     command: gateway run
@@ -268,7 +264,7 @@ docker run -d \
   --restart unless-stopped \
   --memory=4g --cpus=2 \
   -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  localhost/eva gateway run
 ```
 
 ## Dockerfile 说明 [#what-the-dockerfile-does]
@@ -334,25 +330,26 @@ eva profile delete coder            # 拆除 s6 槽
 拉取最新镜像并重建容器。你的数据目录不受影响。
 
 ```sh
-docker pull nousresearch/hermes-agent:latest
+git pull --ff-only origin main
+docker build -t localhost/eva:latest .
 docker rm -f hermes
 docker run -d \
   --name hermes \
   --restart unless-stopped \
   -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  localhost/eva gateway run
 ```
 
 或使用 Docker Compose：
 
 ```sh
-docker compose pull
+docker build -t localhost/eva:latest .
 docker compose up -d
 ```
 
 ## 技能与凭据文件
 
-当使用 Docker 作为执行环境时（不是上述方法，而是 agent 在 Docker 沙箱内运行命令——参见 [配置 → Docker 后端](./configuration.mdx#docker-后端)），Eva 为所有工具调用复用单个长期运行的容器，并自动将技能目录（`~/.hermes/skills/`）和技能声明的所有凭据文件以只读卷的形式绑定挂载到该容器中。技能脚本、模板和引用在沙箱内无需手动配置即可使用，由于容器在 Eva 进程的整个生命周期内持续存在，你安装的任何依赖或写入的文件都会在下次工具调用时保留。
+当使用 Docker 作为执行环境时（不是上述方法，而是 agent 在 Docker 沙箱内运行命令——参见 [配置 → Docker 后端](./configuration.mdx#docker-后端)），Eva 为所有工具调用复用单个长期运行的容器，并自动将技能目录（`~/.eva/skills/`）和技能声明的所有凭据文件以只读卷的形式绑定挂载到该容器中。技能脚本、模板和引用在沙箱内无需手动配置即可使用，由于容器在 Eva 进程的整个生命周期内持续存在，你安装的任何依赖或写入的文件都会在下次工具调用时保留。
 
 SSH 和 Modal 后端也会进行相同的同步——技能和凭据文件在每次命令执行前通过 rsync 或 Modal mount API 上传。
 
@@ -374,10 +371,10 @@ SSH 和 Modal 后端也会进行相同的同步——技能和凭据文件在每
 
 ### 持久安装——构建派生镜像
 
-当工具必须在每次容器启动时立即可用且无需重新安装延迟时，构建一个继承自 `nousresearch/hermes-agent` 并在层中安装该工具的新镜像：
+当工具必须在每次容器启动时立即可用且无需重新安装延迟时，构建一个继承自 `localhost/eva` 并在层中安装该工具的新镜像：
 
 ```dockerfile
-FROM nousresearch/hermes-agent:latest
+FROM localhost/eva:latest
 
 USER root
 RUN apt-get update \
@@ -398,7 +395,7 @@ docker run -d \
   my-hermes:latest gateway run
 ```
 
-入口点脚本和 `/opt/data` 语义原样继承，本页其余内容仍然适用。拉取更新的上游 `nousresearch/hermes-agent` 时记得重新构建镜像。
+入口点脚本和 `/opt/data` 语义原样继承，本页其余内容仍然适用。更新本地 `localhost/eva` 时记得重新构建镜像。
 
 ### 复杂工具或多服务栈——运行 sidecar 容器
 
@@ -407,7 +404,7 @@ docker run -d \
 ```yaml
 services:
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: localhost/eva:latest
     container_name: hermes
     restart: unless-stopped
     command: gateway run
@@ -465,7 +462,7 @@ services:
             - capabilities: [gpu]
 
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: localhost/eva:latest
     container_name: hermes
     restart: unless-stopped
     command: gateway run
@@ -481,7 +478,7 @@ networks:
     driver: bridge
 ```
 
-然后在 `~/.hermes/config.yaml` 中，使用**容器名称**作为主机名：
+然后在 `~/.eva/config.yaml` 中，使用**容器名称**作为主机名：
 
 ```yaml
 model:
@@ -509,7 +506,7 @@ docker run -d \
   --name hermes \
   -v ~/.hermes:/opt/data \
   -p 8642:8642 \
-  nousresearch/hermes-agent gateway run
+  localhost/eva gateway run
 ```
 
 ```yaml
@@ -528,7 +525,7 @@ docker run -d \
   --name hermes \
   --network host \
   -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  localhost/eva gateway run
 ```
 
 ```yaml
@@ -579,7 +576,7 @@ model:
 
 ### "Permission denied" 错误
 
-容器的 stage2 hook 通过 `s6-setuidgid` 在每个受监管的服务内将权限降至非 root 用户 `eva`（UID 10000）。如果宿主机的 `~/.hermes/` 由不同 UID 拥有，请设置 `HERMES_UID`/`HERMES_GID` 以匹配宿主机用户，或确保数据目录可写：
+容器的 stage2 hook 通过 `s6-setuidgid` 在每个受监管的服务内将权限降至非 root 用户 `eva`（UID 10000）。如果宿主机的 `~/.eva/` 由不同 UID 拥有，请设置 `HERMES_UID`/`HERMES_GID` 以匹配宿主机用户，或确保数据目录可写：
 
 ```sh
 chmod -R 755 ~/.hermes
@@ -594,7 +591,7 @@ docker run -d \
   --name hermes \
   --shm-size=1g \
   -v ~/.hermes:/opt/data \
-  nousresearch/hermes-agent gateway run
+  localhost/eva gateway run
 ```
 
 ### 网络问题后 gateway 无法重连
@@ -609,6 +606,6 @@ docker restart hermes
 
 ```sh
 docker logs --tail 50 eva          # 最近日志
-docker run -it --rm nousresearch/hermes-agent:latest version     # 验证版本
+docker run -it --rm localhost/eva:latest version     # 验证版本
 docker stats eva                    # 资源使用情况
 ```

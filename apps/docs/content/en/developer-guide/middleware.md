@@ -139,7 +139,7 @@ For isolated local testing, use one `HERMES_HOME` for plugin enablement and the
 agent run:
 
 ```bash
-export HERMES_HOME=$HOME/.hermes/cache/scratch/hermes-middleware-test
+export HERMES_HOME=$HOME/.eva/cache/scratch/hermes-middleware-test
 mkdir -p "$HERMES_HOME"
 eva plugins enable <plugin-name>
 eva chat --query 'Reply exactly ok'

@@ -15,7 +15,7 @@ Teams 会议流水线使用**仅限应用**（daemon）身份验证从 Microsoft
 4. 管理员同意这些权限
 5. （可选）通过应用程序访问策略将应用限定到特定用户
 
-完成本指南需要**租户管理员权限**（或由管理员代为授予同意）。请记录收集到的值——最终需要填入 `~/.hermes/.env`。
+完成本指南需要**租户管理员权限**（或由管理员代为授予同意）。请记录收集到的值——最终需要填入 `~/.eva/.env`。
 
 ## 前提条件
 
@@ -121,7 +121,7 @@ Test-CsApplicationAccessPolicy -Identity "alice@example.com" -AppId "<MSGRAPH_CL
 
 ## 步骤 5：将凭据写入环境文件
 
-将收集到的三个值填入 `~/.hermes/.env`：
+将收集到的三个值填入 `~/.eva/.env`：
 
 ```bash
 MSGRAPH_TENANT_ID=<directory-tenant-id>
@@ -132,12 +132,12 @@ MSGRAPH_CLIENT_SECRET=<client-secret-value>
 设置文件权限，确保只有你能读取密钥：
 
 ```bash
-chmod 600 ~/.hermes/.env
+chmod 600 ~/.eva/.env
 ```
 
 ## 步骤 6：验证令牌流程
 
-Graph 身份验证冒烟测试随官方目录插件 [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) 提供。安装该插件后，强制获取一次令牌：
+Graph 身份验证冒烟测试随官方目录插件 `teams-pipeline` 提供。安装该插件后，强制获取一次令牌：
 
 ```bash
 eva plugins install teams-pipeline --enable
@@ -158,7 +158,7 @@ eva teams-pipeline token-health --force-refresh
 Azure 客户端密钥有固定的过期时间。在密钥过期前：
 
 1. 在步骤 2 中创建第二个客户端密钥，不要删除第一个。
-2. 用新值更新 `~/.hermes/.env` 中的 `MSGRAPH_CLIENT_SECRET`。
+2. 用新值更新 `~/.eva/.env` 中的 `MSGRAPH_CLIENT_SECRET`。
 3. 重启 gateway 以使新密钥生效：`eva gateway restart`。
 4. 使用上述冒烟测试进行验证。
 5. 在 Azure 门户中删除旧密钥。

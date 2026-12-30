@@ -8,7 +8,7 @@ description: "How to update Eva to the latest version or uninstall it"
 
 ## Updating
 
-Switching from Hermes? [Install Eva alongside Hermes and keep your data](./migrate-from-hermes.md).
+Switching from Hermes? [Install Eva and migrate your existing profiles](./migrate-from-hermes.md).
 The update commands below apply once you have an Eva installation.
 
 Choose the update method for the installation that is running:
@@ -20,9 +20,9 @@ Choose the update method for the installation that is running:
 | Microsoft Store package | Microsoft Store updates. |
 | macOS bundled app | The desktop Update control, through `electron-updater`. |
 | Linux bundled AppImage | The desktop Update control, through `electron-updater` (`AppImageUpdater`). |
-| Docker image | Pull the chosen image and recreate the container with the same data mount. |
+| Docker image | Rebuild from the Eva checkout and recreate the container with the same data mount. |
 | Nix | Update the flake/profile and rebuild. |
-| Termux APT | `pkg update`, then `pkg upgrade hermes-agent`. |
+| Android | [Connect to your host using Termux](./termux.md) and update Eva on that host. |
 
 `eva update` does not rewrite package-owned application files. PM manages
 dependencies, not application distribution: `eva pm update` is a maintainer
@@ -63,9 +63,9 @@ eva update --channel main         # use main for this run only
 ```
 
 An explicit choice is saved per install under `update.installs` in the root
-`config.yaml`. All profiles using that checkout share the choice. Other forks
-and mirrors also default to `main`. A checkout of the original upstream
-repository retains its `stable` default.
+`config.yaml`. All profiles using that checkout share the choice. Eva checks the effective Git origin before fetching. Other repositories are refused.
+The bundled Eva Market catalog updates with the checkout. Community packages
+keep their own reviewed source repositories and revisions.
 
 To install a release from the start, pass `--channel stable` to `install.sh`
 or `-Channel stable` to `install.ps1`. You can also set `HERMES_INSTALL_CHANNEL`
@@ -360,18 +360,17 @@ one, or when markers were lost. `eva update` marks those packs and retries the f
 an installer rerun marks them before it fetches. An install whose own updater predates that fix
 can't fetch it: rerun the installer, or mark the packs by hand (with Eva closed) and update again.
 
-The checkout is `hermes-agent` under your Eva home (`~/.hermes`, or `HERMES_HOME` when set;
-on Windows `%LOCALAPPDATA%\hermes` unless `HERMES_HOME` is set).
+The checkout is `hermes-agent` under your data directory by default. Fresh installations use `~/.eva` on Unix or `%LOCALAPPDATA%\eva` on Windows. Keep the existing path on migrated installations.
 
 ```bash
 # macOS / Linux
-repo="${HERMES_HOME:-$HOME/.hermes}/hermes-agent"
+repo="${HERMES_HOME:-$HOME/.eva}/hermes-agent"
 for p in "$repo"/.git/objects/pack/pack-*.pack; do [ -e "${p%.pack}.promisor" ] || : > "${p%.pack}.promisor"; done
 ```
 
 ```powershell
 # Windows
-$repo = Join-Path ($(if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\hermes" })) 'hermes-agent'
+$repo = Join-Path ($(if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\eva" })) 'hermes-agent'
 Get-ChildItem "$repo\.git\objects\pack\pack-*.pack" | ForEach-Object {
   $m = [IO.Path]::ChangeExtension($_.FullName, '.promisor')
   if (-not (Test-Path -LiteralPath $m)) { New-Item -ItemType File -Path $m | Out-Null }
@@ -492,7 +491,7 @@ The autostash only ever covers *source-tree* changes. On a **flat install** — 
 When the update runs **without a terminal** — from the desktop/chat app's "Update" button or a gateway-triggered update — there's no prompt to answer. The `updates.non_interactive_local_changes` setting decides what happens to your stashed changes:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 updates:
   non_interactive_local_changes: stash   # default: keep + auto-restore
   # non_interactive_local_changes: discard  # throw local source edits away
@@ -506,7 +505,7 @@ In the desktop app this is **Settings → Advanced → In-App Update Local Chang
 **Desktop updates never auto-restore.** The desktop updater invokes `eva update --keep-stash`: local source edits are still stashed so the update can proceed, but they are **not** re-applied afterward — they stay parked in `git stash` and the update log prints the exact `git stash apply <ref>` command to bring them back. This prevents local edits from silently riding along across desktop updates and breaking the freshly updated install. (`non_interactive_local_changes: discard` still wins if you've opted into discarding.) To restore parked changes manually:
 
 ```bash
-cd ~/.hermes/hermes-agent   # or your install root
+cd ~/.eva/hermes-agent   # or your install root
 git stash list --format='%gd %H %s'   # find the hermes-update-autostash entry
 git stash apply stash@{0}
 ```
@@ -529,11 +528,11 @@ Package-owned installs report their external update method.
 
 Before updating a machine that runs several agents or services, run `eva update --plan`. It prints the install kind, running Eva services across agents, their supervisors and running code versions, and the restart mechanism for each service. Manually launched `eva serve` / `eva dashboard` backends appear with their recorded bind endpoint, but restart is deferred to their owner; the updater does not stop or relaunch them. Image- or package-managed installs report the external update command instead. The plan is read-only and safe on a live fleet.
 
-The same inventory is embedded in every real update's receipt (`~/.hermes/logs/update_receipts/`), so after an update you can compare what the updater saw against what it did.
+The same inventory is embedded in every real update's receipt (`~/.eva/logs/update_receipts/`), so after an update you can compare what the updater saw against what it did.
 
 ### Update receipts and the fleet version check
 
-Every `eva update` run writes a machine-readable receipt to `~/.hermes/logs/update_receipts/` (last 20 kept; `latest-update.json` always points at the most recent update, while `latest.json` names the newest receipt of any kind, a PM sync included): the pre-update fleet plan, each step taken, anything skipped and why, the gateway restart outcome, and the final fleet version matrix. The SQLite runtime repair is one of those steps (`sqlite_runtime_repair`): a failed repair records the actual reason (for example the `uv sync` error) and the SQLite version pair, a deferred or not-applicable repair lands in the skips with its reason. After the restart phase the updater compares each live gateway's running code against the freshly updated checkout and prints a per-agent matrix — a gateway still serving pre-update code is reported loudly with the exact restart command and recorded as a `gateway_restart` follow-up in the receipt; the code is already in place, so the update still exits 0, and every later command warns until the fleet serves the new code, so a mixed-version fleet is never silently healthy. Both `--plan` and the fleet check ask each running gateway directly over its local control socket (`gateway.sock` in the agent's data directory, a named pipe on Windows) when available, so version and supervisor information comes from the gateway itself; gateways from older versions are still discovered through their state files as before.
+Every `eva update` run writes a machine-readable receipt to `~/.eva/logs/update_receipts/` (last 20 kept; `latest-update.json` always points at the most recent update, while `latest.json` names the newest receipt of any kind, a PM sync included): the pre-update fleet plan, each step taken, anything skipped and why, the gateway restart outcome, and the final fleet version matrix. The SQLite runtime repair is one of those steps (`sqlite_runtime_repair`): a failed repair records the actual reason (for example the `uv sync` error) and the SQLite version pair, a deferred or not-applicable repair lands in the skips with its reason. After the restart phase the updater compares each live gateway's running code against the freshly updated checkout and prints a per-agent matrix — a gateway still serving pre-update code is reported loudly with the exact restart command and recorded as a `gateway_restart` follow-up in the receipt; the code is already in place, so the update still exits 0, and every later command warns until the fleet serves the new code, so a mixed-version fleet is never silently healthy. Both `--plan` and the fleet check ask each running gateway directly over its local control socket (`gateway.sock` in the agent's data directory, a named pipe on Windows) when available, so version and supervisor information comes from the gateway itself; gateways from older versions are still discovered through their state files as before.
 
 A multiplexed default gateway is one process serving several agents, so it appears once in the matrix and vouches for every agent in its `served_profiles` record. The same coverage clears the "A previous `eva update` pulled new code but did not restart running gateways" hint: once that gateway (or, after a manual `git pull`, every gateway an update restarted) runs the current code, `eva gateway restart` is enough — the hint no longer waits for the next `eva update` to write a fresh receipt. The same is true of the restart obligation left by an update that died before recording which gateways it owed (or by an older updater that never recorded them): once every live gateway runs the current checkout, the obligation is retired and the hint stops. On a host that runs no gateway at all (the Desktop app alone), it is retired once no agent has a gateway that went away without a clean stop and every running backend is restarted by its own supervisor or has its own reminder. That obligation is recorded once per HOST, in the cross-agent rendezvous directory (`$HERMES_GATEWAY_LOCK_DIR`, else `$XDG_STATE_HOME/hermes/gateway-locks`) as `host-update-restart-<install key>.json` (one per installation, so a second Eva checkout for the same user keeps its own; an older release's unkeyed `host-update-restart.json` is honoured and cleared only by an installation that has no record of its own, so another checkout still on that release keeps its debt), so every agent's CLI sees the same one: `eva -p coder update` and `eva -p writer update` restart the shared multiplexed gateway once between them, not once each. An obligation left behind by an older per-agent updater (`fleet_restart_pending` in one agent's Eva home) is still read and cleared. An update whose pre-update plan found no gateway at all owes nothing and leaves no breadcrumb. A backend supervised by Desktop, systemd or launchd is restarted by its supervisor and never blocks this settlement; only a manual backend whose reminder could not be saved keeps the obligation open.
 
@@ -581,7 +580,7 @@ eva update --backup
 Or make it the default for every run:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 updates:
   pre_update_backup: full
 ```
@@ -643,10 +642,10 @@ If `git status --short` shows unexpected changes after `eva update`, stop and in
 `eva update` protects itself against accidental terminal loss:
 
 - The update ignores `SIGHUP`, so closing your SSH session or terminal window no longer kills it mid-install. `pip` and `git` child processes inherit this protection, so the Python environment cannot be left half-installed by a dropped connection.
-- All output is mirrored to `~/.hermes/logs/update.log` while the update runs. If your terminal disappears, reconnect and inspect the log to see whether the update finished and whether the gateway restart succeeded:
+- All output is mirrored to `~/.eva/logs/update.log` while the update runs. If your terminal disappears, reconnect and inspect the log to see whether the update finished and whether the gateway restart succeeded:
 
 ```bash
-tail -f ~/.hermes/logs/update.log
+tail -f ~/.eva/logs/update.log
 ```
 
 - `Ctrl-C` (SIGINT) and system shutdown (SIGTERM) are still honored — those are deliberate cancellations, not accidents. A `Ctrl-C` after the new code is in place exits 130 and says so: the remaining steps (dependencies, builds, gateway restart) are owed, and the next launch or `eva update` finishes them.
@@ -668,7 +667,7 @@ A few situations stop with a message rather than carry on, because carrying on c
 eva --version
 ```
 
-Compare against the latest release at the [GitHub releases page](https://github.com/NousResearch/hermes-agent/releases).
+Compare against the latest release at the [GitHub releases page](https://github.com/AkitaLabsInc/eva/releases).
 
 ### Updating from Messaging Platforms
 
@@ -726,7 +725,7 @@ What this means outside `eva update`:
 
 ### Image-managed installs (Docker): the provenance marker
 
-Published Docker images bake a small read-only marker (`/etc/hermes/image-provenance.json`) that authoritatively identifies the filesystem as image-managed. `eva update`, `eva update --check`, and the dashboard's Update button all consult it before touching anything: on an image-managed install they refuse cleanly (exit code 2), print the actual update command (`docker pull nousresearch/hermes-agent:latest`), and write a `refused` receipt so fleet tooling can see the attempt happened. The marker wins even when a source checkout is bind-mounted into the container — the refusal is based on what the running filesystem *is*, not what it looks like. A damaged marker still refuses (fail-closed). Nix- and apt-managed installs refuse through the same gate using the existing detection.
+Image-managed installations use the [Docker upgrade procedure](../user-guide/docker.md#upgrading). Update the underlying source checkout before rebuilding. The data mount stays in place.
 
 ### Note for Nix users
 

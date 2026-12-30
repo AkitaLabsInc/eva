@@ -172,7 +172,7 @@ eva config set gateway.multiplex_profiles true
 eva gateway restart
 ```
 
-Equivalently, in the default agent's `~/.hermes/config.yaml`:
+Equivalently, in the default agent's `~/.eva/config.yaml`:
 
 ```yaml
 gateway:
@@ -523,7 +523,7 @@ Authentication follows the agent named in the URL. Unprefixed endpoints keep
 using the default listener's existing credentials.
 
 - `/p/coder/...` API-server requests must use `API_SERVER_KEY` from
-  `~/.hermes/profiles/coder/.env`; the default listener key is rejected. Under
+  `~/.eva/profiles/coder/.env`; the default listener key is rejected. Under
   the multiplexer that key only authenticates the prefix — it does not turn on a
   second `api_server` listener in the secondary agent, so you do not need to
   pin `platforms.api_server.enabled: false` in the secondary's `config.yaml`.
@@ -738,7 +738,7 @@ Per-turn runtime settings follow the routed agent as well: `agent.max_turns`,
 `fallback_providers`, `file_read_max_chars`, `tool_output.*`, `browser.*`
 timeouts, `timezone` (including the `TZ` handed to `execute_code` sandboxes),
 the media-delivery policy (`gateway.strict`, `media_delivery_allow_dirs`,
-`trust_recent_files*`) and the Nous `auth.json` used for auxiliary calls are all
+`trust_recent_files*`) and the provider’s `auth.json` used for auxiliary calls are all
 read from the agent serving the turn, never from the agent the gateway was
 launched under. The same holds for per-agent state files (`processes.json`,
 `checkpoints/`, sandbox snapshot stores, Feishu comment rules/pairing) and for
@@ -769,7 +769,7 @@ agent and never shares with the default or any sibling:
 | Working directory of a turn (unset `terminal.cwd`) | Same rule as a standalone gateway: `$HOME` for the local backend, sandbox default otherwise | Never the directory the multiplexer process was launched from |
 | Command approvals (`command_allowlist`, "always" choices) | The agent's own `config.yaml` | A default-agent "always" never pre-approves a secondary's command; a secondary's choice is saved to its own config |
 | Sandbox credential-file mounts (`terminal.credential_files`), `security.redact_secrets`, `browser.*` engine/headed flags, `lsp.*`, auxiliary-provider health marks, `logs/mcp-stderr.log` | The agent's own `config.yaml` / `.env` | Documented default — never the launch agent's cached value |
-| Cloud-SDK credential clients (Bedrock boto3 clients + model discovery, Azure Entra credential), credential-fetched catalogs (DeepInfra, plugin-provider context limits, Nous reasoning caps, Ramp Router efforts, xAI / OpenRouter image models, custom-endpoint `/models`), computer-use aux-vision routing, remote-backend probe text, learned image token costs, `display.skin`, guest-mint back-off, banner skills, Yuanbao "active" adapter, Langfuse client | The agent's own `.env` / `config.yaml` / `<home>/cache` | Documented default — never the launch agent's cached value or its credentials |
+| Cloud-SDK credential clients (Bedrock boto3 clients + model discovery, Azure Entra credential), credential-fetched catalogs (DeepInfra, plugin-provider context limits, provider reasoning caps, Ramp Router efforts, xAI / OpenRouter image models, custom-endpoint `/models`), computer-use aux-vision routing, remote-backend probe text, learned image token costs, `display.skin`, guest-mint back-off, banner skills, Yuanbao "active" adapter, Langfuse client | The agent's own `.env` / `config.yaml` / `<home>/cache` | Documented default — never the launch agent's cached value or its credentials |
 | Session-search knob (`sessions.search_slow_ms`) | The agent's `config.yaml` | Documented default — never the default agent's bridged value |
 | RoomLink capability catalog and the signed execution policy it advertises to a remote Bot (`approvals.mode`, `agent.max_turns`, `platform_toolsets.api_server`) | The served agent named by the request (`/p/<profile>/v1/room-members/...`, the RPC `profile` param); `target_profile` is **required** on every catalog — there is no `HERMES_PROFILE` fallback | Invitation/capabilities fail with the offending `target_profile` named; an agent that does not exist is refused, never resolved from the launch agent's config |
 | Platform proxies (`TELEGRAM_PROXY`, `DISCORD_PROXY`, `HTTPS_PROXY`, …) | The agent's own `.env` | Direct connection — never the default agent's proxy |
@@ -1058,18 +1058,18 @@ Each agent writes to its own log files:
 
 ```bash
 # Default profile
-tail -f ~/.hermes/logs/gateway.log
-tail -f ~/.hermes/logs/gateway.error.log
+tail -f ~/.eva/logs/gateway.log
+tail -f ~/.eva/logs/gateway.error.log
 
 # Named profile
-tail -f ~/.hermes/profiles/<name>/logs/gateway.log
-tail -f ~/.hermes/profiles/<name>/logs/gateway.error.log
+tail -f ~/.eva/profiles/<name>/logs/gateway.log
+tail -f ~/.eva/profiles/<name>/logs/gateway.error.log
 ```
 
 Stream every agent's log simultaneously:
 
 ```bash
-tail -f ~/.hermes/logs/gateway.log ~/.hermes/profiles/*/logs/gateway.log
+tail -f ~/.eva/logs/gateway.log ~/.eva/profiles/*/logs/gateway.log
 ```
 
 The CLI also has a structured log viewer:
@@ -1094,13 +1094,13 @@ systemctl --user list-units 'hermes-gateway*'    # Linux — units
 Every agent keeps its config inside its own directory:
 
 ```
-~/.hermes/profiles/<name>/
+~/.eva/profiles/<name>/
 ├── .env              # API keys, bot tokens (chmod 600)
 ├── config.yaml       # model, provider, toolsets, gateway settings
 └── SOUL.md           # personality / system prompt
 ```
 
-The default agent uses `~/.hermes/` directly with the same three files.
+The default agent uses `~/.eva/` directly with the same three files.
 
 Edit them with any editor or via the CLI:
 
@@ -1129,7 +1129,7 @@ to sleep when idle. Two patterns:
 ```bash
 caffeinate -dis                    # block display, idle, and system sleep
 caffeinate -dis -t 28800           # same, auto-exit after 8 hours
-caffeinate -i -w $(cat ~/.hermes/gateway.pid) &   # awake while default gateway runs
+caffeinate -i -w $(cat ~/.eva/gateway.pid) &   # awake while default gateway runs
 
 # Persistent: run in background and forget
 nohup caffeinate -dis >/dev/null 2>&1 &
@@ -1186,7 +1186,7 @@ To audit:
 
 ```bash
 grep -H 'TELEGRAM_BOT_TOKEN\|DISCORD_BOT_TOKEN' \
-     ~/.hermes/.env ~/.hermes/profiles/*/.env
+     ~/.eva/.env ~/.eva/profiles/*/.env
 ```
 
 ## Migrating from per-agent gateways [#migrating-from-per-profile-gateways]
@@ -1211,7 +1211,7 @@ the host gateway with `gateway.standalone: true` (see
 [No new per-agent gateways](#no-new-per-profile-gateways)), which
 `eva gateway migrate --multiplex` respects.
 
-### Docker / Hermes Cloud (s6-supervised container)
+### Docker / hosted deployments (s6-supervised container)
 
 Inside the official image every agent has an s6 slot
 (`/run/hermes-service/gateway-<profile>`). The container's boot registers every *named*
@@ -1310,7 +1310,7 @@ Older clones that still carry them are flagged by `eva profile list`.
 
 1. Stops each secondary agent's standalone gateway and uninstalls its
    service (systemd user/system unit or launchd agent). What was removed is
-   recorded in `~/.hermes/gateway_migration.json` for rollback.
+   recorded in `~/.eva/gateway_migration.json` for rollback.
 2. Sets `gateway.multiplex_profiles: true` in the **default** agent's
    `config.yaml`.
 3. Restarts the default gateway — or installs and starts it on the same service
@@ -1412,7 +1412,7 @@ If an agent's gateway shows `not running` but a process is still alive:
 
 ```bash
 ps -ef | grep "hermes_cli.*-p <profile>"
-cat ~/.hermes/profiles/<profile>/gateway.pid
+cat ~/.eva/profiles/<profile>/gateway.pid
 kill -TERM <pid>          # graceful
 kill -KILL <pid>          # if that fails after a few seconds
 <profile> gateway start

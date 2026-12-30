@@ -76,9 +76,23 @@ Eva can keep a voice conversation going while you watch a remote screen or move 
 
 ## Moving an existing host
 
-Back up your profiles and stop the old gateway before replacing an installation. On the same machine, keep the existing data directory. Eva reuses it when the new default directory is absent. Fresh installations use `~/.eva` on Unix or `%LOCALAPPDATA%\eva` on Windows.
+### Migrate from Hermes to Eva
 
-Follow the [migration guide](apps/docs/content/en/getting-started/migrate-from-hermes.md) for exact backup commands, legacy paths, automatic replacement, moving to a new VM and rollback. Before starting the gateway, compare `eva -p default config path` and `eva profile list` with the original setup. Keep the backup private. It can contain credentials.
+For a Hermes Git installation, run the [migration script](scripts/migrate-from-hermes.sh)
+as the account that runs Hermes. It downloads Eva from Akita Labs, shows the
+checkout, data directory and services it found, and asks before making changes.
+Use a maintenance window. Close chat clients and let active jobs finish first.
+
+```sh
+curl -fsSLo migrate-from-hermes.sh https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/migrate-from-hermes.sh
+sh migrate-from-hermes.sh --dry-run
+sh migrate-from-hermes.sh
+```
+
+Eva keeps the original checkout and makes a private data backup. Profiles,
+credentials, memories and conversations stay in their existing directory.
+There is no importer plugin to install. See the [migration guide](apps/docs/content/en/getting-started/migrate-from-hermes.md)
+for prerequisites, custom paths, verification, moving to a new VM and rollback.
 
 ## Quick Install
 
@@ -220,7 +234,13 @@ for activation, daily use, dependency changes, and leaving the environment.
 
 ---
 
-## License
+## License and credits
 
 Eva is distributed under the [MIT license](LICENSE). The license file preserves the original copyright and redistribution notices.
+Eva builds on Hermes Agent by Nous Research. The Market preserves third-party
+author and license credits. The Holographic plugin builds on the original
+handoff from Nous Research, Neuron Steer implements its Contrastive Neuron
+Attribution research (arXiv 2605.12290), and the unofficial Orbit theme
+includes its logo artwork. Those contributions do not imply endorsement.
+
 Use your own OAuth client credentials when distributing a build.

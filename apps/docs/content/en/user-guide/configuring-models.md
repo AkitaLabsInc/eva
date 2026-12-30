@@ -11,10 +11,8 @@ Eva uses two kinds of model slots:
 
 This page covers configuring both from the dashboard. If you prefer config files or the CLI, jump to [Alternative methods](#alternative-methods) at the bottom. To run models on your own machine instead of a cloud provider, see [Local Models](./local-models.md).
 
-:::tip[Fastest path: Nous Portal]
-Use `eva setup` to choose OpenRouter or local Ollama. Configure tools separately with `eva tools`.
-
-- Portal subscribers also get **10% off token-billed providers**.
+:::tip[Choose a model]
+Use `eva setup` to choose OpenRouter or local Ollama. Configure individual tools with `eva tools`.
 :::
 
 :::note[`model:` schema — empty string vs. mapping]
@@ -45,7 +43,7 @@ The picker has two columns:
 
 Type in the filter box to narrow by provider name, slug, or model ID.
 
-Pick a model, hit **Switch**, and Eva writes it to `~/.hermes/config.yaml` under the `model` section. **This applies to new sessions only** — any chat tab you already have open keeps running whatever model it started with. To hot-swap the current chat, use the `/model` slash command inside it.
+Pick a model, hit **Switch**, and Eva writes it to `~/.eva/config.yaml` under the `model` section. **This applies to new sessions only** — any chat tab you already have open keeps running whatever model it started with. To hot-swap the current chat, use the `/model` slash command inside it.
 
 ### Subscription speed and extended context
 
@@ -141,7 +139,7 @@ Cards are badged with `main` or `aux · <task>` when they're currently assigned 
 
 ## What gets written to `config.yaml`
 
-When you save via the dashboard, Eva writes to `~/.hermes/config.yaml`:
+When you save via the dashboard, Eva writes to `~/.eva/config.yaml`:
 
 **Main model:**
 ```yaml
@@ -292,19 +290,6 @@ routes are never trusted, even with the flag set.
 Older configs used a top-level `custom_providers:` list (with `base_url` instead of `api`). It still works and is auto-migrated to the `providers:` dict on `eva update` (config v12).
 :::
 
-### Nous Portal: which wire carries Claude
-
-Nous Portal serves its `anthropic/*` models on two routes: OpenAI-compatible `/v1/chat/completions` and the native Anthropic Messages wire `/v1/messages`. `nous.anthropic_wire` picks one:
-
-```yaml
-nous:
-  anthropic_wire: chat     # default. "native" = the Anthropic Messages wire; "auto" = decide per session
-```
-
-`chat` is the default for now. The native wire is the better transport (signed thinking blocks pass through unchanged, native `cache_control` scopes), but on the Portal's OpenRouter-served path it currently re-writes the previous turn's prompt cache on 14–20% of consecutive calls in concurrent tool loops, which is 15–20% of a fan-out's cache-write bill; the chat route measured 0 on the same test. Set `native` to opt back in (for example once the portal-side fix has shipped). Only `anthropic/*` models are affected; everything else on Nous already uses chat/completions.
-
-`auto` is for when the Portal serves the same model from more than one upstream. A session starts on chat, Eva reads which upstream answered the first call, and switches that session to native only when the upstream is one where native is known to be clean (the switch happens between calls, so no in-flight response and no warm cache is lost). Today no upstream is cleared, so `auto` behaves exactly like `chat`; it exists so the flip can be made from a measurement rather than a config change.
-
 ## When does it take effect?
 
 - **CLI** (`eva chat`): next `eva chat` invocation.
@@ -362,7 +347,7 @@ Define your own short names for models you reach for often, then use `/model <al
 **Canonical (top-level `model_aliases:`)** — full control over provider + base_url:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 model_aliases:
   fav:
     model: claude-sonnet-4.6
@@ -416,7 +401,7 @@ Then `/model fav` or `/model grok` in chat. User aliases shadow built-in short n
 eva model            # Interactive provider + model picker (the canonical way to switch defaults)
 ```
 
-`eva model` walks you through picking a provider, authenticating (OAuth flows open a browser; API-key providers prompt for the key), and then choosing a specific model from that provider's curated catalog. The choice is written to `model.provider` and `model.default` in `~/.hermes/config.yaml`. After a new model is saved, a reasoning-effort step follows (`minimal` … `ultra`, **Disable reasoning**, or **Skip** to keep the current value) and writes `agent.reasoning_effort`; the step is skipped for models the catalog marks as having no reasoning control. The provider list also has a **Reasoning effort for the current model...** row to change only the effort.
+`eva model` walks you through picking a provider, authenticating (OAuth flows open a browser; API-key providers prompt for the key), and then choosing a specific model from that provider's curated catalog. The choice is written to `model.provider` and `model.default` in `~/.eva/config.yaml`. After a new model is saved, a reasoning-effort step follows (`minimal` … `ultra`, **Disable reasoning**, or **Skip** to keep the current value) and writes `agent.reasoning_effort`; the step is skipped for models the catalog marks as having no reasoning control. The provider list also has a **Reasoning effort for the current model...** row to change only the effort.
 
 **Configure auxiliary models...** opens the per-task side-model picker (vision, compression, approval, delegation, …). Each task's provider → model pick ends with the same effort step, stored as `auxiliary.<task>.reasoning_effort` (or `delegation.reasoning_effort`), with an extra **Provider default** row that leaves the level up to the provider. Tasks whose block has no `reasoning_effort` key by design (MoA slots, memory query rewrite) skip the step.
 
@@ -424,7 +409,7 @@ To list providers/models without launching the picker, use the dashboard or the 
 
 ### Direct config edit
 
-Edit `~/.hermes/config.yaml` and restart whatever reads it. See the [Configuration reference](./configuration.mdx) for the full schema.
+Edit `~/.eva/config.yaml` and restart whatever reads it. See the [Configuration reference](./configuration.mdx) for the full schema.
 
 ### REST API
 

@@ -42,7 +42,7 @@ By the end, you'll have:
 Ollama runs on CPU-only servers. A 9B model on a modern 8-core CPU gives ~10 tokens/sec. A 31B model on CPU is slower (~2–5 tokens/sec) — each response takes 30–120 seconds, but it works. A GPU dramatically improves this. For CPU-only setups, widen the API timeout via the env var (it's not a `config.yaml` key):
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 HERMES_API_TIMEOUT=1800   # 30 minutes — generous for slow local models
 ```
 :::
@@ -113,7 +113,7 @@ When prompted for a provider, select **Custom Endpoint** and enter:
 - **API Key:** Leave empty or type `no-key` (Ollama doesn't need one)
 - **Model:** `gemma4:31b` (or whichever model you pulled)
 
-Alternatively, edit `~/.hermes/config.yaml` directly:
+Alternatively, edit `~/.eva/config.yaml` directly:
 
 ```yaml
 model:
@@ -168,12 +168,12 @@ By default, Ollama uses a 2048-token context. Eva requires at least 64,000 token
 
 ```bash
 # Create a Modelfile that extends context
-cat > ~/.hermes/cache/scratch/Modelfile << 'EOF'
+cat > ~/.eva/cache/scratch/Modelfile << 'EOF'
 FROM gemma4:31b
 PARAMETER num_ctx 64000
 EOF
 
-ollama create gemma4-64k -f ~/.hermes/cache/scratch/Modelfile
+ollama create gemma4-64k -f ~/.eva/cache/scratch/Modelfile
 ```
 
 Then update your Eva config to use `gemma4-64k` as the model name.
@@ -213,7 +213,7 @@ Once Eva works locally in the CLI, you can expose it as a Telegram or Discord bo
 ### Telegram
 
 1. Create a bot via [@BotFather](https://t.me/BotFather) and get the token
-2. Add to your `~/.hermes/config.yaml`:
+2. Add to your `~/.eva/config.yaml`:
 
 ```yaml
 model:
@@ -301,7 +301,7 @@ Eva sends a fixed payload on every API call — the system prompt plus the tool 
 What helps:
 
 - **Keep the model loaded** — Ollama unloads idle models after 5 minutes, adding a full reload before the next prefill. Set `OLLAMA_KEEP_ALIVE=24h` (see [Step 6](#keep-the-model-loaded)).
-- **Widen the API timeout** — set `HERMES_API_TIMEOUT=1800` in `~/.hermes/.env` (see [What You Need](#what-you-need)).
+- **Widen the API timeout** — set `HERMES_API_TIMEOUT=1800` in `~/.eva/.env` (see [What You Need](#what-you-need)).
 - **Measure and trim the fixed prompt** — run `eva prompt-size` for a byte breakdown of the system prompt and tool schemas, then disable unused toolsets with `eva tools` and uninstall skills you don't need with `eva skills`.
 - **Use GPU offloading** — even a partial offload gives a significant speedup (see [Step 6](#use-gpu-offloading-if-available)).
 

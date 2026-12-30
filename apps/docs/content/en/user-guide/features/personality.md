@@ -18,7 +18,7 @@ If you want to change who Eva is — or replace it with an entirely different ag
 **Eva** is this build's default identity. On first launch Eva saves the full instructions in
 
 ```text
-~/.hermes/SOUL.md
+~/.eva/SOUL.md
 ```
 
 More precisely, it uses the current instance's `HERMES_HOME`, so if you run Eva with a custom home directory, it will use:
@@ -47,14 +47,14 @@ This keeps personality predictable.
 If Eva loaded `SOUL.md` from whatever directory you happened to launch it in, your personality could change unexpectedly between projects. By loading only from `HERMES_HOME`, the personality belongs to the Eva instance itself.
 
 That also makes it easier to teach users:
-- "Edit `~/.hermes/SOUL.md` to change Eva's default personality."
+- "Edit `~/.eva/SOUL.md` to change Eva's default personality."
 
 ## Where to edit it
 
 For most users:
 
 ```bash
-~/.hermes/SOUL.md
+~/.eva/SOUL.md
 ```
 
 If you use a custom home:
@@ -211,7 +211,7 @@ These are convenient overlays, but your global `SOUL.md` still gives Eva its per
 
 ## Custom personalities in config
 
-Built-in personalities are always available on every surface (CLI, messaging platforms, TUI, and the desktop app). You can add your own — or override a built-in by reusing its name — in `~/.hermes/config.yaml` under `agent.personalities` (a top-level `personalities:` block works too; `agent.personalities` wins if the same name appears in both).
+Built-in personalities are always available on every surface (CLI, messaging platforms, TUI, and the desktop app). You can add your own — or override a built-in by reusing its name — in `~/.eva/config.yaml` under `agent.personalities` (a top-level `personalities:` block works too; `agent.personalities` wins if the same name appears in both).
 
 ```yaml
 agent:
@@ -251,7 +251,7 @@ Older Eva versions saved personality state inconsistently across surfaces, which
 
 A strong default setup is:
 
-1. Keep a thoughtful global `SOUL.md` in `~/.hermes/SOUL.md`
+1. Keep a thoughtful global `SOUL.md` in `~/.eva/SOUL.md`
 2. Put project instructions in `AGENTS.md`
 3. Use `/personality` only when you want a temporary mode shift
 

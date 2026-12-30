@@ -132,13 +132,13 @@ is ever typed as browser input.
 - **CLI**: `eva vault list`, `eva vault add`, `eva vault rm <handle>`,
   `eva vault sources`, `eva vault key`.
 
-Items live encrypted under `~/.hermes/vault/`, scoped to the agent. Labels,
+Items live encrypted under `~/.eva/vault/`, scoped to the agent. Labels,
 site origins and login identifiers are visible metadata; passwords and card
 values never leave the vault except into the page.
 
 ## Where the vault key is kept
 
-By default the encryption key sits in `~/.hermes/vault/vault.key` (`0600`),
+By default the encryption key sits in `~/.eva/vault/vault.key` (`0600`),
 next to the encrypted `vault.json.enc`. You can keep it in your operating
 system's keychain instead (macOS Keychain, Windows Credential Manager, the
 Secret Service / KWallet on Linux):
@@ -162,7 +162,7 @@ vault:
 With `keychain` and no reachable keychain (a headless Linux server, an SSH
 session without a desktop keyring), a new vault's key goes to `vault.key` as
 before, with a warning in the log. Each agent gets its own keychain entry,
-named in `~/.hermes/vault/vault.keyref` (which holds no secret). An agent
+named in `~/.eva/vault/vault.keyref` (which holds no secret). An agent
 made with `eva profile create --clone-all` gets an entry of its own while it
 is being created, so the original moving its key back to a file later cannot
 leave the copy without a key; if the keychain cannot be reached at that moment,
@@ -173,7 +173,7 @@ vault, and never deletes the entry it came from.
 What changes in keychain mode:
 
 - **Backups and copies hold the vault without its key.** `eva backup`, a
-  synced or copied `~/.hermes`, or a disk image no longer carries everything
+  synced or copied `~/.eva`, or a disk image no longer carries everything
   needed to open the vault. Before moving an agent to another machine, run
   `eva vault key migrate --to file`.
 - **The keychain may ask.** macOS can ask whether Eva may use the entry
@@ -239,7 +239,7 @@ against a compromised right one.
 | Who | `vault.key` file (default) | Keychain storage |
 |---|---|---|
 | Other users on this computer (not administrators) | Blocked: both files are `0600` | Blocked |
-| Someone with a backup, sync copy or image of `~/.hermes` | Can decrypt: key and vault travel together | Gets ciphertext only |
+| Someone with a backup, sync copy or image of `~/.eva` | Can decrypt: key and vault travel together | Gets ciphertext only |
 | Someone with the powered-off disk and no full-disk encryption | Can decrypt | Needs whatever protects that keychain (on macOS and Windows, your login password; a Linux keyring left unencrypted protects nothing) |
 | A program running as you, or a plugin running inside Eva | Can decrypt | Can still ask the keychain, or call the vault code directly |
 | An administrator / root, or malware with your privileges | Can decrypt | Can decrypt |

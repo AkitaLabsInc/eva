@@ -18,27 +18,27 @@ sidebar_position: 1
 | **Ollama（本地）** | 启动 Ollama 并安装模型后，在 `eva model` 中选择该模型。 |
 | **OpenAI Codex** | `eva model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth，使用 Codex 模型） |
 | **Anthropic** | `eva model`（Claude Max + 额外用量积分，通过 OAuth；也支持 Anthropic API key 或手动 setup-token——见下方说明） |
-| **NovitaAI** | `~/.hermes/.env` 中的 `NOVITA_API_KEY`（provider: `novita`，200+ 模型，Model API、Agent Sandbox、GPU Cloud） |
-| **AI Gateway** | `~/.hermes/.env` 中的 `AI_GATEWAY_API_KEY`（provider: `ai-gateway`） |
-| **z.ai / GLM** | `~/.hermes/.env` 中的 `GLM_API_KEY`（provider: `zai`） |
-| **Kimi / Moonshot** | `~/.hermes/.env` 中的 `KIMI_API_KEY`（provider: `kimi-coding`） |
-| **Kimi / Moonshot（中国）** | `~/.hermes/.env` 中的 `KIMI_CN_API_KEY`（provider: `kimi-coding-cn`；别名：`kimi-cn`、`moonshot-cn`） |
-| **Arcee AI** | `~/.hermes/.env` 中的 `ARCEEAI_API_KEY`（provider: `arcee`；别名：`arcee-ai`、`arceeai`） |
-| **GMI Cloud** | `~/.hermes/.env` 中的 `GMI_API_KEY`（provider: `gmi`；别名：`gmi-cloud`、`gmicloud`） |
-| **MiniMax** | `~/.hermes/.env` 中的 `MINIMAX_API_KEY`（provider: `minimax`） |
-| **MiniMax 中国** | `~/.hermes/.env` 中的 `MINIMAX_CN_API_KEY`（provider: `minimax-cn`） |
-| **xAI（Grok）— Responses API** | `~/.hermes/.env` 中的 `XAI_API_KEY`（provider: `xai`） |
+| **NovitaAI** | `~/.eva/.env` 中的 `NOVITA_API_KEY`（provider: `novita`，200+ 模型，Model API、Agent Sandbox、GPU Cloud） |
+| **AI Gateway** | `~/.eva/.env` 中的 `AI_GATEWAY_API_KEY`（provider: `ai-gateway`） |
+| **z.ai / GLM** | `~/.eva/.env` 中的 `GLM_API_KEY`（provider: `zai`） |
+| **Kimi / Moonshot** | `~/.eva/.env` 中的 `KIMI_API_KEY`（provider: `kimi-coding`） |
+| **Kimi / Moonshot（中国）** | `~/.eva/.env` 中的 `KIMI_CN_API_KEY`（provider: `kimi-coding-cn`；别名：`kimi-cn`、`moonshot-cn`） |
+| **Arcee AI** | `~/.eva/.env` 中的 `ARCEEAI_API_KEY`（provider: `arcee`；别名：`arcee-ai`、`arceeai`） |
+| **GMI Cloud** | `~/.eva/.env` 中的 `GMI_API_KEY`（provider: `gmi`；别名：`gmi-cloud`、`gmicloud`） |
+| **MiniMax** | `~/.eva/.env` 中的 `MINIMAX_API_KEY`（provider: `minimax`） |
+| **MiniMax 中国** | `~/.eva/.env` 中的 `MINIMAX_CN_API_KEY`（provider: `minimax-cn`） |
+| **xAI（Grok）— Responses API** | `~/.eva/.env` 中的 `XAI_API_KEY`（provider: `xai`） |
 | **xAI Grok OAuth（SuperGrok）** | `eva model` → "xAI Grok OAuth (SuperGrok / Premium+)"——浏览器登录，无需 API key。参见[指南](../guides/xai-grok-oauth.md) |
-| **Qwen Cloud（阿里 DashScope）** | `~/.hermes/.env` 中的 `DASHSCOPE_API_KEY`（provider: `alibaba`） |
+| **Qwen Cloud（阿里 DashScope）** | `~/.eva/.env` 中的 `DASHSCOPE_API_KEY`（provider: `alibaba`） |
 | **阿里云（Coding Plan）** | `DASHSCOPE_API_KEY`（provider: `alibaba-coding-plan`，别名：`alibaba_coding`）——独立计费 SKU，不同端点 |
-| **Kilo Code** | `~/.hermes/.env` 中的 `KILOCODE_API_KEY`（provider: `kilocode`） |
-| **小米 MiMo** | `~/.hermes/.env` 中的 `XIAOMI_API_KEY`（provider: `xiaomi`，别名：`mimo`、`xiaomi-mimo`） |
-| **腾讯 TokenHub** | `~/.hermes/.env` 中的 `TOKENHUB_API_KEY`（provider: `tencent-tokenhub`，别名：`tencent`、`tokenhub`、`tencentmaas`） |
-| **OpenCode Zen** | `~/.hermes/.env` 中的 `OPENCODE_ZEN_API_KEY`（provider: `opencode-zen`） |
-| **OpenCode Go** | `~/.hermes/.env` 中的 `OPENCODE_GO_API_KEY`（provider: `opencode-go`） |
-| **DeepSeek** | `~/.hermes/.env` 中的 `DEEPSEEK_API_KEY`（provider: `deepseek`） |
-| **Hugging Face** | `~/.hermes/.env` 中的 `HF_TOKEN`（provider: `huggingface`，别名：`hf`） |
-| **Google / Gemini** | `~/.hermes/.env` 中的 `GOOGLE_API_KEY`（或 `GEMINI_API_KEY`）（provider: `gemini`） |
+| **Kilo Code** | `~/.eva/.env` 中的 `KILOCODE_API_KEY`（provider: `kilocode`） |
+| **小米 MiMo** | `~/.eva/.env` 中的 `XIAOMI_API_KEY`（provider: `xiaomi`，别名：`mimo`、`xiaomi-mimo`） |
+| **腾讯 TokenHub** | `~/.eva/.env` 中的 `TOKENHUB_API_KEY`（provider: `tencent-tokenhub`，别名：`tencent`、`tokenhub`、`tencentmaas`） |
+| **OpenCode Zen** | `~/.eva/.env` 中的 `OPENCODE_ZEN_API_KEY`（provider: `opencode-zen`） |
+| **OpenCode Go** | `~/.eva/.env` 中的 `OPENCODE_GO_API_KEY`（provider: `opencode-go`） |
+| **DeepSeek** | `~/.eva/.env` 中的 `DEEPSEEK_API_KEY`（provider: `deepseek`） |
+| **Hugging Face** | `~/.eva/.env` 中的 `HF_TOKEN`（provider: `huggingface`，别名：`hf`） |
+| **Google / Gemini** | `~/.eva/.env` 中的 `GOOGLE_API_KEY`（或 `GEMINI_API_KEY`）（provider: `gemini`） |
 | **LM Studio** | `eva model` → "LM Studio"（provider: `lmstudio`，可选 `LM_API_KEY`） |
 | **自定义端点** | `eva model` → 选择"Custom endpoint"（保存在 `config.yaml`） |
 
@@ -54,7 +54,7 @@ Google Gemini 支持（`gemini`、`google-ai-ultra`）由官方 `google` 插件�
 首次使用时运行 `eva setup`，更改模型时运行 `eva model`。默认首选 OpenRouter，其次是本地 Ollama。
 
 :::info[Codex 说明]
-OpenAI Codex 提供商通过设备码（device code）认证——打开一个 URL 并输入验证码。Eva 将生成的凭据存储在 `~/.hermes/auth.json` 的自有认证存储中，并在存在 `~/.codex/auth.json` 时可导入现有的 Codex CLI 凭据。无需安装 Codex CLI。
+OpenAI Codex 提供商通过设备码（device code）认证——打开一个 URL 并输入验证码。Eva 将生成的凭据存储在 `~/.eva/auth.json` 的自有认证存储中，并在存在 `~/.codex/auth.json` 时可导入现有的 Codex CLI 凭据。无需安装 Codex CLI。
 
 如果 token 刷新因终端错误（HTTP 4xx、`invalid_grant`、授权被撤销等）失败，Eva 会将该刷新 token 标记为失效并停止重试，避免出现大量重复的认证失败。下一次请求会显示类型化的重新认证提示。运行 `eva auth add openai-codex`（或 `eva model` → **ChatGPT or Codex Subscription**）开始新的设备码登录；成功交换后隔离状态自动解除。
 
@@ -75,7 +75,7 @@ Groups = x25519:secp256r1:secp384r1:x448
 :::
 
 :::warning
-即使使用 Nous Portal、Codex 或自定义端点，某些功能（视觉、压缩、MoA）仍会使用单独的"辅助"模型。默认情况下（`auxiliary.*.provider: "auto"`），Eva 将这些任务路由到你的**主聊天模型**——即你在 `eva model` 中选择的同一模型。你可以单独覆盖每个任务，将其路由到更便宜/更快的模型（例如 OpenRouter 上的 Gemini Flash）——参见[辅助模型](../user-guide/configuration.mdx#auxiliary-models)。
+即使使用 Codex 或自定义端点，某些功能（视觉、压缩、MoA）仍会使用单独的"辅助"模型。默认情况下（`auxiliary.*.provider: "auto"`），Eva 将这些任务路由到你的**主聊天模型**——即你在 `eva model` 中选择的同一模型。你可以单独覆盖每个任务，将其路由到更便宜/更快的模型（例如 OpenRouter 上的 Gemini Flash）——参见[辅助模型](../user-guide/configuration.mdx#auxiliary-models)。
 :::
 
 
@@ -118,7 +118,7 @@ eva chat --provider anthropic
 eva chat --provider anthropic  # 自动读取 Claude Code 凭据文件
 ```
 
-通过 `eva model` 选择 Anthropic OAuth 时，Eva 优先使用 Claude Code 自身的凭据存储，而不是将 token 复制到 `~/.hermes/.env`。这样可以保持 Claude 凭据的可刷新性。
+通过 `eva model` 选择 Anthropic OAuth 时，Eva 优先使用 Claude Code 自身的凭据存储，而不是将 token 复制到 `~/.eva/.env`。这样可以保持 Claude 凭据的可刷新性。
 
 或永久设置：
 ```yaml
@@ -131,19 +131,10 @@ model:
 `--provider claude` 和 `--provider claude-code` 也可作为 `--provider anthropic` 的简写。
 :::
 
-### GitHub Copilot（labs 插件）
+### GitHub Copilot
 
-GitHub Copilot 提供商（`copilot` 对应 Copilot API，`copilot-acp` 对应通过 ACP 驱动的 Copilot CLI）已不再内置于 Eva，而是以 `github-copilot` **labs 插件**的形式发布——由 Nous Research 构建，但不提供支持：
-
-```bash
-eva plugins install github-copilot
-```
-
-已在使用 `copilot` 或 `copilot-acp` 的智能体（主模型、回退、辅助任务、委托、MoA 或 cron）会在 `eva update` 或下一次启动 agent 或网关时自动安装该插件。
-
-使用 `eva auth add copilot`（设备码登录）登录，或设置 `COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 或 `GITHUB_TOKEN`。插件不再读取 `gh` CLI 或 Copilot CLI 的登录信息：如果你此前依赖它们，请运行 `eva auth add copilot`。
-
-安装、模型和环境变量说明：[github-copilot 插件文档](https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot)。
+`copilot` 和 `copilot-acp` 需要已安装的兼容插件。请用 `eva plugins list` 检查当前配置。
+如果找不到可用的插件，请运行 `eva model` 选择 OpenRouter、Ollama 或其他可用提供商。
 
 ### 一等 API Key 提供商
 
@@ -152,48 +143,48 @@ eva plugins install github-copilot
 ```bash
 # NovitaAI Model API
 eva chat --provider novita --model moonshotai/kimi-k2.5
-# 需要：~/.hermes/.env 中的 NOVITA_API_KEY
+# 需要：~/.eva/.env 中的 NOVITA_API_KEY
 
 # z.ai / ZhipuAI GLM
 eva chat --provider zai --model glm-5
-# 需要：~/.hermes/.env 中的 GLM_API_KEY
+# 需要：~/.eva/.env 中的 GLM_API_KEY
 
 # Kimi / Moonshot AI（国际版：api.moonshot.ai）
 eva chat --provider kimi-coding --model kimi-for-coding
-# 需要：~/.hermes/.env 中的 KIMI_API_KEY
+# 需要：~/.eva/.env 中的 KIMI_API_KEY
 
 # Kimi / Moonshot AI（中国版：api.moonshot.cn）
 eva chat --provider kimi-coding-cn --model kimi-k2.5
-# 需要：~/.hermes/.env 中的 KIMI_CN_API_KEY
+# 需要：~/.eva/.env 中的 KIMI_CN_API_KEY
 
 # MiniMax（全球端点）
 eva chat --provider minimax --model MiniMax-M2.7
-# 需要：~/.hermes/.env 中的 MINIMAX_API_KEY
+# 需要：~/.eva/.env 中的 MINIMAX_API_KEY
 
 # MiniMax（中国端点）
 eva chat --provider minimax-cn --model MiniMax-M2.7
-# 需要：~/.hermes/.env 中的 MINIMAX_CN_API_KEY
+# 需要：~/.eva/.env 中的 MINIMAX_CN_API_KEY
 
 # Qwen Cloud / DashScope（Qwen 模型）
 eva chat --provider alibaba --model qwen3.5-plus
-# 需要：~/.hermes/.env 中的 DASHSCOPE_API_KEY
+# 需要：~/.eva/.env 中的 DASHSCOPE_API_KEY
 
 # 小米 MiMo
 eva chat --provider xiaomi --model mimo-v2-pro
-# 需要：~/.hermes/.env 中的 XIAOMI_API_KEY
+# 需要：~/.eva/.env 中的 XIAOMI_API_KEY
 
 # 腾讯 TokenHub（Hy3 Preview）
 eva chat --provider tencent-tokenhub --model hy3-preview
-# 需要：~/.hermes/.env 中的 TOKENHUB_API_KEY
+# 需要：~/.eva/.env 中的 TOKENHUB_API_KEY
 
 # Arcee AI（Trinity 模型）
 eva chat --provider arcee --model trinity-large-thinking
-# 需要：~/.hermes/.env 中的 ARCEEAI_API_KEY
+# 需要：~/.eva/.env 中的 ARCEEAI_API_KEY
 
 # GMI Cloud
 # 使用 GMI /v1/models 端点返回的精确模型 ID。
 eva chat --provider gmi --model zai-org/GLM-5.1-FP8
-# 需要：~/.hermes/.env 中的 GMI_API_KEY
+# 需要：~/.eva/.env 中的 GMI_API_KEY
 ```
 
 或在 `config.yaml` 中永久设置提供商：
@@ -211,7 +202,7 @@ model:
 
 ### xAI（Grok）— Responses API + Prompt 缓存
 
-xAI 通过 Responses API（`codex_responses` 传输）接入，自动支持 Grok 4 模型的推理——无需 `reasoning_effort` 参数，服务端默认进行推理。在 `~/.hermes/.env` 中设置 `XAI_API_KEY` 并在 `eva model` 中选择 xAI，或直接用 `grok` 作为快捷方式输入 `/model grok-4.6`。
+xAI 通过 Responses API（`codex_responses` 传输）接入，自动支持 Grok 4 模型的推理——无需 `reasoning_effort` 参数，服务端默认进行推理。在 `~/.eva/.env` 中设置 `XAI_API_KEY` 并在 `eva model` 中选择 xAI，或直接用 `grok` 作为快捷方式输入 `/model grok-4.6`。
 
 SuperGrok 和 X Premium+ 订阅者可以用浏览器 OAuth 登录，无需 API key——在 `eva model` 中选择 **xAI Grok OAuth (SuperGrok / Premium+)**，或运行 `eva auth add xai-oauth`。同一 OAuth bearer token 会被 xAI 直连工具（TTS、图像生成、视频生成、转录）自动复用。完整流程参见 [xAI Grok OAuth 指南](../guides/xai-grok-oauth.md)——如果 Eva 运行在远程主机上，还需参见 [SSH / 远程主机上的 OAuth](../guides/oauth-over-ssh.md) 了解所需的 `ssh -L` 隧道配置。
 
@@ -228,7 +219,7 @@ xAI 还提供专属 TTS 端点（`/v1/tts`）。在 `eva tools` → 语音与 TT
 ```bash
 # 使用任意可用模型
 eva chat --provider novita --model moonshotai/kimi-k2.5
-# 需要：~/.hermes/.env 中的 NOVITA_API_KEY
+# 需要：~/.eva/.env 中的 NOVITA_API_KEY
 
 # 短别名
 eva chat --provider novita-ai --model deepseek/deepseek-v3-0324
@@ -303,7 +294,7 @@ Bedrock 底层使用 **Converse API**——请求被转换为 Bedrock 的模型�
 ### Qwen Portal（OAuth）
 
 :::warning[已停用]
-Qwen 已于 2026-04-15 停止 Qwen OAuth 免费层，当前 Qwen CLI 不再提供该登录，也不再写入 `~/.qwen/oauth_creds.json`，新的登录无法完成。如需继续使用 Qwen 模型，请在 `eva model` 中选择 API key 提供商：**Alibaba Cloud (Token Plan)**（`alibaba-token-plan`）、**Alibaba Cloud (Coding Plan)**（`alibaba-coding-plan`）或 **Qwen Cloud**（`alibaba`，`DASHSCOPE_API_KEY`）。Qwen Plus 订阅登录（`~/.qwen/subscription_credentials.json`）暂不支持（[#156945](https://github.com/NousResearch/hermes-agent/issues/156945)）。
+Qwen 已于 2026-04-15 停止 Qwen OAuth 免费层，当前 Qwen CLI 不再提供该登录，也不再写入 `~/.qwen/oauth_creds.json`，新的登录无法完成。如需继续使用 Qwen 模型，请在 `eva model` 中选择 API key 提供商：**Alibaba Cloud (Token Plan)**（`alibaba-token-plan`）、**Alibaba Cloud (Coding Plan)**（`alibaba-coding-plan`）或 **Qwen Cloud**（`alibaba`，`DASHSCOPE_API_KEY`）。Qwen Plus 订阅登录（`~/.qwen/subscription_credentials.json`）暂不支持（#156945）。
 :::
 
 `qwen-oauth` 读取旧版 Qwen CLI 免费层登录写入的 token 文件（`~/.qwen/oauth_creds.json`），仅在该登录的已有 token 仍被接受时可用。Eva 会原地刷新该 token，但无法创建新的登录。
@@ -347,7 +338,7 @@ eva chat --provider alibaba_coding --model qwen3-coder-plus
 eva model
 # → 选择"MiniMax (OAuth)"
 # → 浏览器打开；使用 MiniMax 账户登录（全球或中国区）
-# → 确认——凭据保存到 ~/.hermes/auth.json
+# → 确认——凭据保存到 ~/.eva/auth.json
 
 eva chat   # 使用 api.minimax.io/anthropic 端点
 ```
@@ -372,7 +363,7 @@ model:
 ```bash
 # 云端（build.nvidia.com）
 eva chat --provider nvidia --model nvidia/nemotron-3-super-120b-a12b
-# 需要：~/.hermes/.env 中的 NVIDIA_API_KEY
+# 需要：~/.eva/.env 中的 NVIDIA_API_KEY
 
 # 本地 NIM 端点——覆盖基础 URL
 NVIDIA_BASE_URL=http://localhost:8000/v1 eva chat --provider nvidia --model nvidia/nemotron-3-super-120b-a12b
@@ -398,7 +389,7 @@ Eva 会在每次向 `build.nvidia.com` 发送请求时自动附加 NIM 计费来
 ```bash
 # GMI Cloud
 eva chat --provider gmi --model deepseek-ai/DeepSeek-R1
-# 需要：~/.hermes/.env 中的 GMI_API_KEY
+# 需要：~/.eva/.env 中的 GMI_API_KEY
 ```
 
 或在 `config.yaml` 中永久设置：
@@ -417,7 +408,7 @@ model:
 ```bash
 # StepFun
 eva chat --provider stepfun --model step-3.5-flash
-# 需要：~/.hermes/.env 中的 STEPFUN_API_KEY
+# 需要：~/.eva/.env 中的 STEPFUN_API_KEY
 ```
 
 或在 `config.yaml` 中永久设置：
@@ -436,7 +427,7 @@ Eva 默认使用 StepFun Step Plan API（`https://api.stepfun.ai/step_plan/v1`�
 ```bash
 # 使用任意可用模型
 eva chat --provider huggingface --model Qwen/Qwen3-235B-A22B-Thinking-2507
-# 需要：~/.hermes/.env 中的 HF_TOKEN
+# 需要：~/.eva/.env 中的 HF_TOKEN
 
 # 短别名
 eva chat --provider hf --model deepseek-ai/DeepSeek-V3.2
@@ -472,7 +463,7 @@ eva model
 
 **手动配置（`config.yaml`）：**
 ```yaml
-# 在 ~/.hermes/config.yaml 中
+# 在 ~/.eva/config.yaml 中
 model:
   default: your-model-name
   provider: custom
@@ -1032,7 +1023,7 @@ Eva 使用多源解析链来检测模型和提供商的正确上下文窗口：
 4. **端点 `/models`** — 查询服务器 API（本地/自定义端点）
 5. **Anthropic `/v1/models`** — 查询 Anthropic API 获取 `max_input_tokens`（仅 API key 用户）
 6. **OpenRouter API** — 来自 OpenRouter 的实时模型元数据
-7. **Nous Portal** — 将 Nous 模型 ID 后缀匹配到 OpenRouter 元数据
+7. **旧版托管服务** — 将 Nous 模型 ID 后缀匹配到 OpenRouter 元数据
 8. **[models.dev](https://models.dev)** — 社区维护的注册表，包含 100+ 提供商 3800+ 模型的提供商特定上下文长度
 9. **回退默认值** — 广泛的模型系列模式（默认 128K）
 
@@ -1125,14 +1116,14 @@ extra_body:
 
 ### 实战配置：Together AI、Groq、Perplexity
 
-[其他兼容提供商](#other-compatible-providers) 中列出的云提供商都使用 OpenAI 的 REST 方言，因此在 `custom_providers:` 下的接入方式相同。以下是三个可直接使用的配置示例。每个示例放入 `~/.hermes/config.yaml`，对应的 API key 放入 `~/.hermes/.env`。
+[其他兼容提供商](#other-compatible-providers) 中列出的云提供商都使用 OpenAI 的 REST 方言，因此在 `custom_providers:` 下的接入方式相同。以下是三个可直接使用的配置示例。每个示例放入 `~/.eva/config.yaml`，对应的 API key 放入 `~/.eva/.env`。
 
 #### Together AI
 
 托管开源模型（Llama、MiniMax、Gemma、DeepSeek、Qwen），价格显著低于一方 API。适合多模型场景的默认选择。
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 custom_providers:
   - name: together
     base_url: https://api.together.xyz/v1
@@ -1145,7 +1136,7 @@ model:
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 TOGETHER_API_KEY=your-together-key
 ```
 
@@ -1164,7 +1155,7 @@ Together 的 `/v1/models` 端点可用，因此 `eva model` 可以自动发现�
 超快推理（Llama-3.3-70B 约 500 tok/s）。模型目录较小，但对延迟敏感的交互式使用效果出色。
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 custom_providers:
   - name: groq
     base_url: https://api.groq.com/openai/v1
@@ -1176,7 +1167,7 @@ model:
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 GROQ_API_KEY=your-groq-key
 ```
 
@@ -1185,7 +1176,7 @@ GROQ_API_KEY=your-groq-key
 当你需要自动进行实时网页搜索和引用的模型时很有用。对可用模型有严格限制——查看 [perplexity.ai/settings/api](https://www.perplexity.ai/settings/api) 获取当前列表。
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 custom_providers:
   - name: perplexity
     base_url: https://api.perplexity.ai
@@ -1197,7 +1188,7 @@ model:
 ```
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 PERPLEXITY_API_KEY=your-perplexity-key
 ```
 
@@ -1234,7 +1225,7 @@ model:
 
 | 使用场景 | 推荐方案 |
 |----------|-------------|
-| **只想让它工作** | OpenRouter（默认）或 Nous Portal |
+| **只想让它工作** | OpenRouter（默认）或 旧版托管服务 |
 | **本地模型，简单配置** | Ollama |
 | **生产 GPU 服务** | vLLM 或 SGLang |
 | **Mac / 无 GPU** | Ollama 或 llama.cpp |
@@ -1288,7 +1279,7 @@ model:
 
 ## OpenRouter 提供商路由
 
-使用 OpenRouter 时，可以控制请求如何在提供商之间路由。在 `~/.hermes/config.yaml` 中添加 `provider_routing` 节：
+使用 OpenRouter 时，可以控制请求如何在提供商之间路由。在 `~/.eva/config.yaml` 中添加 `provider_routing` 节：
 
 ```yaml
 provider_routing:
@@ -1304,7 +1295,7 @@ provider_routing:
 
 ## OpenRouter Pareto Code 路由器
 
-OpenRouter 提供一个实验性编程模型路由器 `openrouter/pareto-code`，自动将请求路由到满足编程质量标准的最便宜模型（按 [Artificial Analysis](https://artificialanalysis.ai/) 排名）。选择此模型并在 `~/.hermes/config.yaml` 中调整 `min_coding_score` 参数：
+OpenRouter 提供一个实验性编程模型路由器 `openrouter/pareto-code`，自动将请求路由到满足编程质量标准的最便宜模型（按 [Artificial Analysis](https://artificialanalysis.ai/) 排名）。选择此模型并在 `~/.eva/config.yaml` 中调整 `min_coding_score` 参数：
 
 ```yaml
 model:

@@ -1,27 +1,11 @@
 #!/usr/bin/env -S bash -c 'exec "$BASH" "$(dirname "$0")/run-in-hermes-env" python3 "$0" "$@"'
 """Build the Eva Model Catalog — a centralized JSON manifest of curated models.
 
-This script reads the in-repo hardcoded curated lists (``OPENROUTER_MODELS``,
-``_PROVIDER_MODELS["nous"]``) and writes them to a JSON manifest that the
-Eva CLI fetches at runtime. Publishing the catalog through the docs site
-lets maintainers update model lists without shipping an Eva release.
+Eva ships curated OpenRouter picks with each checkout. Operators can opt in
+to remote refreshes from this repository. Keep the legacy manifest path
+byte-identical for clients that still use it.
 
-The runtime fetcher falls back to the same in-repo hardcoded lists if the
-manifest is unreachable, so this script is a convenience for keeping the
-manifest in sync — not a source of truth.
-
-Usage::
-
-    python scripts/build_model_catalog.py
-
-Output: ``apps/docs/public/api/model-catalog.json`` (served at
-``/docs/api/model-catalog.json``) plus a byte-identical legacy copy at
-``website/static/api/model-catalog.json`` — the raw fallback URL released
-Eva clients fetch, which a web redirect cannot repair.
-
-Live URL (after ``deploy-site.yml`` runs on merge to main):
-``https://hermes-assets.nousresearch.com/api/model-catalog.json``, a mirror of
-``https://hermes-agent.nousresearch.com/docs/api/model-catalog.json``
+Run python scripts/build_model_catalog.py to regenerate both copies.
 """
 
 from __future__ import annotations
@@ -29,18 +13,14 @@ from __future__ import annotations
 import json
 import os
 import sys
-from datetime import datetime, timezone, UTC
+from datetime import UTC, datetime
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
-# Ensure HERMES_HOME is set for imports that touch it at module level.
-os.environ.setdefault("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
-
 from hermes_cli.models import (
     OPENROUTER_MODELS,
     PREFERRED_SILENT_DEFAULT_MODEL,
-    _PROVIDER_MODELS,
 )
 
 OUTPUT_PATHS = (
@@ -63,19 +43,12 @@ def _openrouter_entry(mid: str, desc: str) -> dict:
     return entry
 
 
-def _nous_entry(mid: str) -> dict:
-    entry: dict = {"id": mid}
-    if mid == PREFERRED_SILENT_DEFAULT_MODEL:
-        entry["default"] = True
-    return entry
-
-
 def build_catalog() -> dict:
     return {
         "version": CATALOG_VERSION,
         "updated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "metadata": {
-            "source": "hermes-agent repo",
+            "source": "AkitaLabsInc/eva",
             "docs": "https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/model-catalog.md",
         },
         "providers": {
@@ -92,19 +65,6 @@ def build_catalog() -> dict:
                 "models": [
                     _openrouter_entry(mid, desc)
                     for mid, desc in OPENROUTER_MODELS
-                ],
-            },
-            "nous": {
-                "metadata": {
-                    "display_name": "Nous Portal",
-                    "note": (
-                        'The entry labeled "default": true is the model Eva '
-                        "silently lands on when the user never picked one."
-                    ),
-                },
-                "models": [
-                    _nous_entry(mid)
-                    for mid in _PROVIDER_MODELS.get("nous", [])
                 ],
             },
         },

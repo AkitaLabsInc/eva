@@ -25,7 +25,7 @@ description: "使用 Microsoft Graph webhook 配置 Microsoft Teams 会议摘要
 4. 在本地存储持久化任务状态和 sink 记录
 5. 可将摘要写入 Notion、Linear 和 Microsoft Teams
 
-该流水线作为官方目录插件 [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) 提供（需手动选择安装，默认不安装）。请先安装它；它会注册 `teams-pipeline` CLI，并将自身绑定到核心的 `msgraph_webhook` 适配器：
+该流水线作为官方目录插件 `teams-pipeline` 提供（需手动选择安装，默认不安装）。请先安装它；它会注册 `teams-pipeline` CLI，并将自身绑定到核心的 `msgraph_webhook` 适配器：
 
 ```bash
 eva plugins install teams-pipeline --enable
@@ -53,7 +53,7 @@ eva teams-pipeline maintain-subscriptions
 
 ## 第一步：添加 Microsoft Graph 凭据
 
-将 Graph 应用凭据添加到 `~/.hermes/.env`：
+将 Graph 应用凭据添加到 `~/.eva/.env`：
 
 ```bash
 MSGRAPH_TENANT_ID=<tenant-id>
@@ -92,7 +92,7 @@ https://ops.example.com/msgraph/webhook
 
 会议流水线从现有的 `teams` 平台条目读取运行时配置。流水线专属参数位于 `teams.extra.meeting_pipeline` 下。Teams 出站投递仍使用常规 Teams 平台配置。
 
-`~/.hermes/config.yaml` 示例：
+`~/.eva/config.yaml` 示例：
 
 ```yaml
 platforms:

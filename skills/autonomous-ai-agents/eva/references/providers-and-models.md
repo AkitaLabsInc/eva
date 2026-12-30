@@ -27,7 +27,7 @@ Full docs: https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/in
 | bedrock / vertex / azure-foundry | Cloud SDK / key | AWS SDK creds / Vertex ADC / `AZURE_FOUNDRY_API_KEY` |
 | custom | Config | `model.base_url` + `model.api_key` in config.yaml |
 
-GitHub Copilot (`copilot`, `copilot-acp`) is a labs plugin, not core: `eva plugins install github-copilot`, then `eva auth add copilot` (https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot).
+GitHub Copilot requires a compatible plugin. Check availability with `eva plugins info github-copilot` and use `eva plugins list` to check an existing installation.
 
 Multiple credentials per provider pool and rotate automatically (`eva auth`).
 Fallback chain when the primary fails: `eva fallback add|remove|list`.

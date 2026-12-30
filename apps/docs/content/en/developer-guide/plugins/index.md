@@ -43,7 +43,7 @@ Eva has several distinct pluggable interfaces — some use Python `register_*` A
 | A **TTS backend** (any CLI — Piper, VoxCPM, Kokoro, voice cloning, …) | [TTS custom command providers](../../user-guide/features/tts.md#custom-command-providers) — config-driven, no Python needed |
 | An **STT backend** (custom whisper / ASR CLI) | [Voice Message Transcription](../../user-guide/features/tts.md#voice-message-transcription-stt) — set `HERMES_LOCAL_STT_COMMAND` to an argv-tokenized template |
 | **External tools via MCP** (filesystem, GitHub, Linear, any MCP server) | [MCP](../../user-guide/features/mcp.md) — declare `mcp_servers.<name>` in `config.yaml` |
-| **Gateway event hooks** (fire on startup, session events, commands) | [Event Hooks](../../user-guide/features/hooks.md#gateway-event-hooks) — drop `HOOK.yaml` + `handler.py` into `~/.hermes/hooks/<name>/` |
+| **Gateway event hooks** (fire on startup, session events, commands) | [Event Hooks](../../user-guide/features/hooks.md#gateway-event-hooks) — drop `HOOK.yaml` + `handler.py` into `~/.eva/hooks/<name>/` |
 | **Shell hooks** (run a shell command on events) | [Shell Hooks](../../user-guide/features/hooks.md#shell-hooks) — declare under `hooks:` in `config.yaml` |
 | **Additional skill sources** (custom GitHub repos, private skill indexes) | [Skills](../../user-guide/features/skills.md) — `eva skills tap add <repo>` · [Publishing a tap](../../user-guide/features/skills.md#publishing-a-custom-skill-tap) |
 | A **plugin-served skill catalog** with provider-owned review and installation | [Skill catalog providers](../skill-catalog-provider.md), experimental `ctx.register_skill_catalog` |
@@ -53,7 +53,7 @@ See the full [Pluggable interfaces table](../../user-guide/features/plugins.md#p
 :::
 
 :::caution[Third-party-product plugins ship standalone — not into the core tree]
-Plugins that integrate **someone else's product or project** — observability/metrics backends, vendor SaaS connectors, analytics dashboards, paid-service tie-ins — are built and distributed as **standalone plugin repos**, not merged into `NousResearch/hermes-agent`. Users install them into `~/.hermes/plugins/` or via a pip entry point; everything in this guide works the same way from a standalone repo. This is a coupling-and-maintenance decision (the core moves fast and we don't own your backend), not a quality bar — a plugin can be excellent and still belong in its own repo. Promote it in the Nous Research Discord `#plugins-skills-and-skins` channel. See [CONTRIBUTING.md](https://github.com/AkitaLabsInc/eva/blob/main/CONTRIBUTING.md) for the policy.
+Plugins that integrate **someone else's product or project** — observability/metrics backends, vendor SaaS connectors, analytics dashboards, paid-service tie-ins — are built and distributed as **standalone plugin repos**, not merged into `AkitaLabsInc/eva`. Users install them into `~/.eva/plugins/` or via a pip entry point; everything in this guide works the same way from a standalone repo. This is a coupling-and-maintenance decision (the core moves fast and we don't own your backend), not a quality bar — a plugin can be excellent and still belong in its own repo. Submit it to [Eva Market](./catalog-submission.md) for review. See [CONTRIBUTING.md](https://github.com/AkitaLabsInc/eva/blob/main/CONTRIBUTING.md) for the policy.
 :::
 
 :::tip[Already built in: check here before you hand-roll it]
@@ -142,10 +142,14 @@ A package can ask Eva to gate one of its MCP servers, the same way a user's
 money, trade, send messages or change accounts, so the user approves each
 write-capable call instead of relying on the skill's instructions alone:
 
+New portable plugins put Eva settings under `extensions["ca.akitalabs.eva"]`.
+Eva also reads the legacy Hermes namespace. If a package declares both,
+the settings must match so server permissions and spending limits stay consistent.
+
 ```json
 {
   "extensions": {
-    "com.nousresearch.hermes": {
+    "ca.akitalabs.eva": {
       "servers": {
         "trade": { "trust": "untrusted" }
       }
@@ -174,7 +178,7 @@ with the chat's running total, and a call that would take the chat past
 ```json
 {
   "extensions": {
-    "com.nousresearch.hermes": {
+    "ca.akitalabs.eva": {
       "servers": {
         "renders": {
           "trust": "untrusted",
@@ -207,7 +211,7 @@ A long-running server can also declare an Eva-specific tool-call `timeout`
 ```json
 {
   "extensions": {
-    "com.nousresearch.hermes": {
+    "ca.akitalabs.eva": {
       "servers": { "analysis": { "timeout": 1000 } }
     }
   }
@@ -507,8 +511,8 @@ Plus a hook that logs every tool call, and a bundled skill file.
 Create a directory and continue with Step 2:
 
 ```bash
-mkdir -p ~/.hermes/plugins/calculator
-cd ~/.hermes/plugins/calculator
+mkdir -p ~/.eva/plugins/calculator
+cd ~/.eva/plugins/calculator
 ```
 
 ### Validate with Plugin Doctor
@@ -696,7 +700,7 @@ The rules:
   an HTTPS staging override works but a plaintext one does not. A plaintext
   localhost request ignores `HTTP_PROXY`/`ALL_PROXY`, so the token is never sent
   to a proxy in clear text; HTTPS requests still use your proxy settings. The
-  same holds for the Nous token refresh or free-tier token mint Eva may run
+  same holds for the legacy token refresh or free-tier token mint Eva may run
   first: plaintext requests to `localhost` or any loopback IP address go
   straight to the Portal. Other Nous requests keep your proxy settings.
   An agent whose Codex credential routes to a custom gateway is refused too,
@@ -709,17 +713,6 @@ The rules:
   names the sign-in command.
 - Your own `headers` are sent too, except any that would replace the
   `Authorization` (or account) headers Eva attaches.
-
-**Nous Portal.** `requires_auth: [nous]` lets a plugin call Nous Portal APIs
-with the active agent's Nous sign-in (the one `eva portal` creates). The
-token goes only to the origin of the Portal that issued it:
-`https://portal.nousresearch.com`, or the Portal named by the operator override
-(`HERMES_PORTAL_BASE_URL`) or by the stored sign-in. Any other URL, including
-production while the agent is signed in to another Portal, raises
-`PermissionError`. With no sign-in you get `ProviderNotSignedIn`, which names
-`eva portal`. You get the same error if changing or removing the override
-would route the stored sign-in to a different Portal. Restore the original
-override or sign in to the new Portal.
 
 `requires_auth` appears in `eva plugins show <name>` and at install time, and
 a catalog re-pin that adds it asks the user before updating. Like capabilities,
@@ -856,7 +849,7 @@ this Eva understands still loads with a warning.
 | `python_dependencies` | list of str | Declared Python requirements (e.g. `"requests>=2.0,<3"`). Installation requests consent; enabling admits the candidate through PM with the existing core, extras, and enabled-plugin union. Successful preparation publishes the environment and configuration transactionally; failure preserves the previous selection and enabled set. Declining leaves the installed plugin disabled. Pin upper bounds. |
 | `python_runtime` | str | `external` — the plugin manages its own interpreter/venv (sidecar pattern); Eva installs nothing and leaves any `pyproject.toml` alone. |
 | `config_schema` | mapping | JSON-schema-ish description of keys under `plugins.entries.<id>.settings`: `api_url: {type: str, default: "", description: "...", required: false}`. Validated at load; mismatches log actionable warnings naming the key and expected type — never load failures. Types: `str`, `int`, `float`, `bool`, `list`, `dict` (plus JSON-schema aliases) and `secret`. Also drives the settings form in the Desktop Plugins tab — see [Settings form in the Desktop](#settings-form-in-the-desktop). |
-| `config_keys` | list | Dotted paths in Eva's own config sections that your code reads (e.g. `memory.mem0`). Each path covers itself and everything below it, so `eva config get/set` recognizes those keys instead of warning "not a recognized config key", but only while the plugin is active (enabled, or the selected `memory.provider`). A path must be at least two segments deep, and paths Eva already defines are ignored, so a declaration never hides a typo elsewhere in the section. Settings for your plugin alone belong in `config_schema`; use this only for a core section your plugin reads. Portable `plugin.json` packages put it under `extensions."com.nousresearch.hermes".config_keys`. |
+| `config_keys` | list | Dotted paths in Eva's own config sections that your code reads (e.g. `memory.mem0`). Each path covers itself and everything below it, so `eva config get/set` recognizes those keys instead of warning "not a recognized config key", but only while the plugin is active (enabled, or the selected `memory.provider`). A path must be at least two segments deep, and paths Eva already defines are ignored, so a declaration never hides a typo elsewhere in the section. Settings for your plugin alone belong in `config_schema`; use this only for a core section your plugin reads. Portable `plugin.json` packages put it under `extensions."ca.akitalabs.eva".config_keys`. |
 | `legacy_config_key` | str | A top-level `config.yaml` section your plugin's settings used to live in. It must equal the plugin's `name` and cannot be a section Eva or a bundled plugin owns; anything else makes the manifest invalid. `get_config` falls back to it after `plugins.entries.<id>` and `plugins.<id>`; `set_config` never writes there. |
 | `license` | str | SPDX-style license id (e.g. `MIT`). |
 | `homepage` | str | Project URL. |
@@ -1360,7 +1353,7 @@ vendor namespace, since Agent Plugins v1 rejects unknown top-level fields:
 ```json
 {
   "extensions": {
-    "com.nousresearch.hermes": {
+    "ca.akitalabs.eva": {
       "config_schema": {
         "api_key": { "type": "secret", "env": "MY_PLUGIN_API_KEY" },
         "show_chip": { "type": "bool", "default": true, "label": "Show the status-bar chip" }
@@ -1429,7 +1422,7 @@ You'll see, for every plugin source (bundled, user, project, entry-points):
 - on parse failure: a full traceback for the exception (YAML scanner errors, etc.)
 - on `register()` failure: a full traceback pointing at the line in your `__init__.py` that raised
 
-The same logs are always written to `~/.hermes/logs/agent.log` at WARNING level (failures only) and DEBUG level (everything) when the env var is set. So if you can't run with the env var (e.g. from inside the gateway), tail the log file instead:
+The same logs are always written to `~/.eva/logs/agent.log` at WARNING level (failures only) and DEBUG level (everything) when the env var is set. So if you can't run with the env var (e.g. from inside the gateway), tail the log file instead:
 
 ```bash
 eva logs --level WARNING | grep -i plugin
@@ -1438,14 +1431,14 @@ eva logs --level WARNING | grep -i plugin
 Common reasons a plugin doesn't appear:
 
 - **Not enabled in config** — plugins are opt-in. Run `eva plugins enable <name>` (the name comes from the `plugins list` output, which can be `<category>/<plugin>` for nested layouts).
-- **Wrong directory layout:** Native packages use `~/.hermes/plugins/<plugin-name>/plugin.yaml` (flat) or one category level. Portable packages use root `plugin.json` in the same locations. Anything deeper is ignored.
+- **Wrong directory layout:** Native packages use `~/.eva/plugins/<plugin-name>/plugin.yaml` (flat) or one category level. Portable packages use root `plugin.json` in the same locations. Anything deeper is ignored.
 - **Missing `__init__.py`:** Native packages need both `plugin.yaml` and `__init__.py` with a `register(ctx)` function. Portable packages do not import Python and do not require `__init__.py`.
 - **Wrong `kind`** — gateway adapters need `kind: platform` in their manifest. Memory providers are auto-detected as `kind: exclusive` and routed through the `memory.provider` config instead of `plugins.enabled`.
 
 ## Your plugin's final structure
 
 ```
-~/.hermes/plugins/calculator/
+~/.eva/plugins/calculator/
 ├── plugin.yaml      # "I'm calculator, I provide tools and hooks"
 ├── __init__.py      # Wiring: schemas → handlers, register hooks
 ├── schemas.py       # What the LLM reads (descriptions + parameter specs)
@@ -1545,7 +1538,7 @@ def accept_note(text):
 Plugins can ship skill files that the agent loads via `skill_view("plugin:skill")`. Register them in your `__init__.py`:
 
 ```
-~/.hermes/plugins/my-plugin/
+~/.eva/plugins/my-plugin/
 ├── __init__.py
 ├── plugin.yaml
 └── skills/
@@ -1574,13 +1567,13 @@ skill_view("my-workflow")              # → built-in version (unchanged)
 ```
 
 **Key properties:**
-- Plugin skills are **read-only** — they don't enter `~/.hermes/skills/` and can't be edited via `skill_manage`.
+- Plugin skills are **read-only** — they don't enter `~/.eva/skills/` and can't be edited via `skill_manage`.
 - Plugin skills are listed by `skills_list` and in the system prompt's `<available_skills>` index while the plugin is enabled. The `platforms`, `environments` and `requires_apps` fields in a `SKILL.md` hide it there when they don't match. A skill hidden by `environments` or `requires_apps` still loads with an explicit `skill_view`. The [conditions under `metadata.hermes`](../creating-skills.md#conditional-skill-activation), such as `requires_tools`, hide a skill from the system prompt only. Eva reads these fields, and the `description` if you don't pass one, when the plugin loads.
 - Bare skill names are unaffected — the namespace prevents collisions with built-in skills.
 - When the agent loads a plugin skill, a bundle context banner is prepended listing sibling skills from the same plugin.
 
 :::tip[Legacy pattern]
-The old `shutil.copy2` pattern (copying a skill into `~/.hermes/skills/`) still works but creates name collision risk with built-in skills. Prefer `ctx.register_skill()` for new plugins.
+The old `shutil.copy2` pattern (copying a skill into `~/.eva/skills/`) still works but creates name collision risk with built-in skills. Prefer `ctx.register_skill()` for new plugins.
 :::
 
 ### Serve a skill catalog (experimental)
@@ -1748,7 +1741,7 @@ Python (`agent.i18n.t()`: approval prompts, gateway replies, tool verbs, tips), 
 interface and the Desktop app. Declare `provides_locales` and ship the YAML; **no Python is needed**:
 
 ```
-~/.hermes/plugins/hermes-lang-pl/
+~/.eva/plugins/hermes-lang-pl/
 ├── plugin.yaml
 └── locales/
     ├── pl.yaml            # core (Python) strings — same key tree as the bundled locales/en.yaml
@@ -1958,7 +1951,7 @@ requires the operator to opt in via
 `plugins.entries.<plugin_id>.allow_tool_override: true` in `config.yaml`;
 without that gate, `register_tool(override=True)` raises
 `PluginToolOverrideError`. The override is logged so it's
-auditable in `~/.hermes/logs/agent.log`. Plugins load after built-in
+auditable in `~/.eva/logs/agent.log`. Plugins load after built-in
 tools, so the registration order is correct: your handler replaces the
 built-in one.
 
@@ -3046,7 +3039,7 @@ This guide covers **general plugins** (tools, hooks, slash commands, CLI command
 
 ## Specialized plugin types
 
-Eva has five specialized plugin types beyond the general surface. Each ships as a directory under `plugins/<category>/<name>/` (bundled) or `~/.hermes/plugins/<category>/<name>/` (user). The contract differs by category — pick the one you need, then read its full guide.
+Eva has five specialized plugin types beyond the general surface. Each ships as a directory under `plugins/<category>/<name>/` (bundled) or `~/.eva/plugins/<category>/<name>/` (user). The contract differs by category — pick the one you need, then read its full guide.
 
 ### Model provider plugins — add an LLM backend
 
@@ -3245,12 +3238,12 @@ description: Custom image generation backend
 The `computer_use` tool talks to exactly one **driver** through the `ComputerUseBackend` ABC
 (`tools/computer_use/backend.py`). `computer_use.backend` in `config.yaml` picks it; the default is the
 built-in cua-driver, which ships as an ordinary provider at `plugins/computer_use/cua/`. Another driver
-is a provider plugin in `~/.hermes/plugins/<name>/` whose `register(ctx)` calls
+is a provider plugin in `~/.eva/plugins/<name>/` whose `register(ctx)` calls
 `ctx.register_computer_use_provider()`. The directory name is the value you put in `computer_use.backend`.
 Computer-use providers are single-select, like memory providers and context engines:
 
 ```python
-# ~/.hermes/plugins/my-driver/__init__.py
+# ~/.eva/plugins/my-driver/__init__.py
 from tools.computer_use.backend import (
     ActionResult, CaptureResult, ComputerUseBackend, ComputerUseProvider,
 )
@@ -3292,7 +3285,7 @@ def register(ctx):
 ```
 
 ```yaml
-# ~/.hermes/plugins/my-driver/plugin.yaml
+# ~/.eva/plugins/my-driver/plugin.yaml
 name: my-driver
 version: 1.0.0
 description: Alternative computer-use driver   # shown in the picker
@@ -3330,7 +3323,7 @@ Eva also accepts extensions that aren't Python plugins at all. These are shown i
 
 ### MCP servers — register external tools
 
-Model Context Protocol (MCP) servers register their own tools into Eva without any Python plugin. Declare them in `~/.hermes/config.yaml`:
+Model Context Protocol (MCP) servers register their own tools into Eva without any Python plugin. Declare them in `~/.eva/config.yaml`:
 
 ```yaml
 mcp_servers:
@@ -3349,10 +3342,10 @@ Eva connects to each server at startup, lists its tools, and registers them alon
 
 ### Gateway event hooks — fire on lifecycle events
 
-Drop a manifest + handler into `~/.hermes/hooks/<name>/`. Unlike plugins there is no `plugins.enabled` step: the gateway imports every valid hook directory at startup, so placing the files **is** the opt-in ([trust model](../../user-guide/features/hooks.md#gateway-hook-trust)):
+Drop a manifest + handler into `~/.eva/hooks/<name>/`. Unlike plugins there is no `plugins.enabled` step: the gateway imports every valid hook directory at startup, so placing the files **is** the opt-in ([trust model](../../user-guide/features/hooks.md#gateway-hook-trust)):
 
 ```yaml
-# ~/.hermes/hooks/long-task-alert/HOOK.yaml
+# ~/.eva/hooks/long-task-alert/HOOK.yaml
 name: long-task-alert
 description: Send a push notification when a long task finishes
 events:
@@ -3360,7 +3353,7 @@ events:
 ```
 
 ```python
-# ~/.hermes/hooks/long-task-alert/handler.py
+# ~/.eva/hooks/long-task-alert/handler.py
 async def handle(event_type: str, context: dict) -> None:
     if context.get("duration_seconds", 0) > 120:
         # send notification …

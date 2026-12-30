@@ -109,14 +109,14 @@ Build and refine the agent like any other agent:
 ```bash
 eva profile create research-bot
 research-bot setup                    # configure model, API keys
-# Edit ~/.hermes/profiles/research-bot/SOUL.md
+# Edit ~/.eva/profiles/research-bot/SOUL.md
 # Install skills, wire up MCP servers, schedule cron jobs, etc.
 research-bot chat                     # dogfood until it feels right
 ```
 
 ### Step 2 — Add a `distribution.yaml`
 
-Create `~/.hermes/profiles/research-bot/distribution.yaml`:
+Create `~/.eva/profiles/research-bot/distribution.yaml`:
 
 ```yaml
 name: research-bot
@@ -147,7 +147,7 @@ That's the whole manifest. Every field except `name` has a sensible default.
 Do this **before** running `git init` or `git add`. If you have already chatted with the agent, run setup, or otherwise used it, the directory now contains files you must not ship: `.env`, `auth.json`, `memories/`, `sessions/`, `state.db*`, `logs/`, and more. 
 :::
 
-Create `~/.hermes/profiles/research-bot/.gitignore` with at minimum:
+Create `~/.eva/profiles/research-bot/.gitignore` with at minimum:
 
 ```gitignore
 # Credentials & secrets — NEVER commit
@@ -219,7 +219,7 @@ A shipped job can pin its own `timezone` (for example a 09:00 `America/New_York`
 ### Step 4 — Push to a git repo
 
 ```bash
-cd ~/.hermes/profiles/research-bot
+cd ~/.eva/profiles/research-bot
 git init
 git add .
 git commit -m "v1.0.0"
@@ -305,7 +305,7 @@ What happens:
 2. Reads `distribution.yaml`, shows you the manifest (name, version, description, author, required env vars).
 3. Checks each required env var against your shell environment and the target agent's existing `.env`. Marks each as `✓ set` or `needs setting` so you know exactly what to configure.
 4. Asks for confirmation. Pass `-y` / `--yes` to skip.
-5. Copies distribution-owned files into `~/.hermes/profiles/research-bot/` (or wherever the manifest's `name` resolves). The [hard-excluded paths](#whats-not-in-a-distribution-ever) are stripped during this copy, even if the author accidentally left them in the repo.
+5. Copies distribution-owned files into `~/.eva/profiles/research-bot/` (or wherever the manifest's `name` resolves). The [hard-excluded paths](#whats-not-in-a-distribution-ever) are stripped during this copy, even if the author accidentally left them in the repo.
 6. Writes `.env.EXAMPLE` with the required keys commented out — copy to `.env` and fill in.
 7. With `--alias`, creates a wrapper so you can run `research-bot chat` directly.
 
@@ -364,7 +364,7 @@ OPENAI_API_KEY=
 Copy it:
 
 ```bash
-cp ~/.hermes/profiles/research-bot/.env.EXAMPLE ~/.hermes/profiles/research-bot/.env
+cp ~/.eva/profiles/research-bot/.env.EXAMPLE ~/.eva/profiles/research-bot/.env
 # Edit .env, paste your real keys
 ```
 
@@ -428,7 +428,7 @@ The delete prompt surfaces distribution info before asking you to confirm:
 
 ```
 Profile: research-bot
-Path:    ~/.hermes/profiles/research-bot
+Path:    ~/.eva/profiles/research-bot
 Model:   claude-opus-4 (anthropic)
 Skills:  12
 Distribution: research-bot@1.0.0
@@ -453,7 +453,7 @@ You built a research assistant on your laptop. You want the same agent on your w
 
 ```bash
 # Laptop — create .gitignore first (see "For authors" Step 3), then:
-cd ~/.hermes/profiles/research-bot
+cd ~/.eva/profiles/research-bot
 git init && git add . && git status   # confirm no secrets staged
 git commit -m "initial"
 git remote add origin git@github.com:you/research-bot.git
@@ -472,7 +472,7 @@ Your engineering team wants a shared PR-review bot with a specific SOUL, specifi
 
 ```bash
 # Engineering lead — create .gitignore first (see "For authors" Step 3), then:
-cd ~/.hermes/profiles/pr-reviewer
+cd ~/.eva/profiles/pr-reviewer
 # ... build and tune ...
 git init && git add . && git status   # confirm no secrets staged
 git commit -m "v1.0 PR reviewer"
@@ -493,7 +493,7 @@ You built something novel — maybe a "Polymarket trader" or an "academic paper 
 
 ```bash
 # You — create .gitignore first (see "For authors" Step 3), then:
-cd ~/.hermes/profiles/polymarket-trader
+cd ~/.eva/profiles/polymarket-trader
 # Write a solid README.md at the repo root — GitHub shows it on the repo page
 git init && git add . && git status   # confirm no secrets staged
 git commit -m "v1.0"
@@ -579,7 +579,7 @@ git ls-remote --tags https://github.com/you/research-bot | tail -5
 The default update behavior already does this: `config.yaml` is preserved. To be safe, write your local tweaks to a file the distribution doesn't own:
 
 ```yaml
-# ~/.hermes/profiles/research-bot/local/my-overrides.yaml
+# ~/.eva/profiles/research-bot/local/my-overrides.yaml
 # (distribution never touches local/)
 ```
 
@@ -604,7 +604,7 @@ The standard git workflow — distributions are just repos:
 # Fork the repo on GitHub, then install your fork
 eva profile install github.com/yourname/forked-research-bot --alias
 
-# Iterate locally in ~/.hermes/profiles/forked-research-bot/
+# Iterate locally in ~/.eva/profiles/forked-research-bot/
 # Edit SOUL.md, commit, push to your fork
 # Upstream changes: pull them into your fork the usual way
 ```
@@ -615,11 +615,11 @@ From the author's machine:
 
 ```bash
 # Install from a local directory (no git push needed)
-eva profile install ~/.hermes/profiles/research-bot --name research-bot-test --alias
+eva profile install ~/.eva/profiles/research-bot --name research-bot-test --alias
 
 # Tweak, delete, re-install until it's right
 eva profile delete research-bot-test --yes
-eva profile install ~/.hermes/profiles/research-bot --name research-bot-test
+eva profile install ~/.eva/profiles/research-bot --name research-bot-test
 ```
 
 ---
@@ -683,18 +683,18 @@ The agent name is inferred from the archive unless you pass `--name`. Importing 
 Importing in the desktop app also applies the `desktop.json` overlay and drops you into the new agent on a fresh chat. Importing a desktop-made archive from the CLI is fine — the overlay file rides along on disk and applies the next time you open that agent in the desktop.
 
 :::note
-You cannot import as `default` — that name is the built-in root agent (`~/.hermes`). Pass `--name something-else`.
+You cannot import as `default` — that name is the built-in root agent (`~/.eva`). Pass `--name something-else`.
 :::
 
 ### What an export file contains
 
 Always excluded, both agent types: `auth.json`, `.env` and the other credential stores Eva reads from an agent (OAuth and bot token files such as WeChat's `weixin/accounts/`, `honcho.json`, `mcp-tokens/`, `vault/`, the iron-proxy keys in `proxy/`, browser profiles including the `/browser connect` one in `chrome-debug/`, platform sessions and pairing stores, the Teams pipeline's `teams_pipeline_store.json` with its Graph webhook `clientState`), and `.ssh/`, `.aws/`, `.gnupg/`, `.kube/`, `.docker/`, `.azure/`, `.config/gh/`, `.config/gcloud/` and `.envrc`, at the root or nested under a skill. Your API keys never leave the machine. `honcho.json` and `mem0.json` can hold the provider's API key next to its settings, so after an import run `eva honcho setup` or `eva memory setup` again.
 
-**The default agent** (`~/.hermes`) is exported through an allow-list — only known Eva artifacts, so an unrelated file sitting in your home directory can't get swept in:
+**The default agent** (`~/.eva`) is exported through an allow-list — only known Eva artifacts, so an unrelated file sitting in your home directory can't get swept in:
 
 `config.yaml`, `SOUL.md`, `MEMORY.md`, `USER.md`, `todo.json`, `system_prompt.md`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `skills/`, `plugins/`, `cron/`, `scripts/`, `sessions/`, `memories/`, `knowledge/`, `preferences/`, and `desktop.json` when the desktop staged one.
 
-**A named agent** (`~/.hermes/profiles/<name>`) copies the whole directory minus those credential stores, `home/` (the `HOME` of Eva's tool subprocesses, where `git`, `ssh`, `gh`, `npm` and skill CLIs keep their credentials), and the recovery copies Eva keeps of them (`backups/`, `state-snapshots/`, any `auth.json.*` or `.env.bak*`, and the `config.yaml.bak-<timestamp>` copies `eva update` writes). A copy you name yourself, such as `config.yaml.bak-my-note`, is exported, with its secrets redacted like `config.yaml`'s. That's broader — if the agent has `state.db`, logs, or caches, they go in the archive too, and the file gets big.
+**A named agent** (`~/.eva/profiles/<name>`) copies the whole directory minus those credential stores, `home/` (the `HOME` of Eva's tool subprocesses, where `git`, `ssh`, `gh`, `npm` and skill CLIs keep their credentials), and the recovery copies Eva keeps of them (`backups/`, `state-snapshots/`, any `auth.json.*` or `.env.bak*`, and the `config.yaml.bak-<timestamp>` copies `eva update` writes). A copy you name yourself, such as `config.yaml.bak-my-note`, is exported, with its secrets redacted like `config.yaml`'s. That's broader — if the agent has `state.db`, logs, or caches, they go in the archive too, and the file gets big.
 
 :::caution[Read your archive before you send it]
 An export is a snapshot of your agent, not a curated release. Unlike a distribution, it **can** include `memories/`, `sessions/`, and `USER.md` — and nothing scans skills, memories, or your persona for anything personal you wrote into them. Credentials are filtered by filename; content is not.

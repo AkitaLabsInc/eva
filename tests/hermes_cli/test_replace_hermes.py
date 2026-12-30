@@ -153,7 +153,7 @@ class FakeRunner(Runner):
             if "-p" in argv:
                 pid = int(argv[argv.index("-p") + 1])
                 return Completed(0, f"{pid}\n" if pid in self.alive_pids else "")
-            return Completed(0, self.ps_output)
+            return Completed(0, self.ps_output or "1 0 init\n")
         if argv[0] == "sudo":
             return Completed(1, "", "no sudo")
         if argv[0] == "bash" and any(str(arg).endswith("scripts/install.sh") for arg in argv):
@@ -179,7 +179,7 @@ class FakeRunner(Runner):
         if stage == "products":
             bin_dir = checkout / ".hermes" / "bin"
             bin_dir.mkdir(parents=True, exist_ok=True)
-            launcher = bin_dir / "hermes"
+            launcher = bin_dir / "eva"
             launcher.write_text("#!/bin/sh\n", encoding="utf-8")
             os.chmod(launcher, 0o755)
         if stage == "complete":
@@ -334,7 +334,7 @@ def test_prepare_dry_run_plan_does_not_create_backup_or_journal(tmp_path, no_hos
     assert plan["processes"] == []
 
 
-def test_rcd_discovery_keeps_named_services_and_excludes_eva_model(tmp_path):
+def test_rcd_discovery_only_manages_services_for_this_install(tmp_path):
     rcd = tmp_path / "rc.d"
     rcd.mkdir()
     old_root = tmp_path / "old"
@@ -348,8 +348,9 @@ def test_rcd_discovery_keeps_named_services_and_excludes_eva_model(tmp_path):
         os.chmod(path, 0o755)
         return path
 
-    gateway = script("hermes_gateway_abc", "echo unrelated")
-    dashboard = script("eva_dashboard", "PATH=/srv/setup/env")
+    gateway = script("hermes_gateway_abc", f"ROOT={old_root}")
+    script("hermes_gateway_unrelated", f"ROOT={old_root}-other")
+    dashboard = script("eva_dashboard", f"HOME={home}")
     related = script("eva_worker", f"ROOT={old_root}")
     model = script("eva_model", "exec /usr/local/bin/eva-model-server")
     unrelated = script("other_daemon", f"ROOT={home}")
@@ -793,3 +794,68 @@ def test_main_dry_run_and_no_tty_refusal_do_not_mutate(tmp_path, monkeypatch, ca
     assert "no terminal for confirmation" in err
     assert not (ws.tmp_path / "backups").exists()
     assert _git(ws.old, "rev-parse", "HEAD").strip() == ws.old_head
+
+
+@pytest.mark.platforms("posix")
+def test_default_migration_keeps_checkout_and_tracks_eva_main(tmp_path, no_host_services, monkeypatch):
+    ws = _Workspace(tmp_path, origin_kind="https://github.com/NousResearch/hermes-agent.git")
+    monkeypatch.setenv("HERMES_HOME", str(ws.home))
+    old = ws.home / "hermes-agent"
+    ws.old.rename(old)
+    (ws.home / "profiles" / "work").mkdir(parents=True)
+    (ws.home / "profiles" / "work" / "SOUL.md").write_text("custom")
+    (ws.home / "state.db").write_bytes(b"conversation history")
+    args = build_parser().parse_args(["--source", str(ws.source), "--yes"])
+    opts = replace_hermes.options_from_args(args)
+    opts.runner = FakeRunner()
+    result = execute_replacement(opts, prepare_replacement(opts))
+    assert _git(old, "symbolic-ref", "--short", "HEAD").strip() == "main"
+    assert _git(old, "rev-parse", "--abbrev-ref", "@{upstream}").strip() == "origin/main"
+    assert _git(old, "remote", "get-url", "origin").strip() == replace_hermes.EVA_REPO_URL
+    previous = Path(result["previous_checkout"])
+    assert _git(previous, "rev-parse", "HEAD").strip() == ws.old_head
+    with tarfile.open(result["backup"]) as archive:
+        assert archive.extractfile("profiles/work/SOUL.md").read() == b"custom"
+        assert archive.extractfile("state.db").read() == b"conversation history"
+        assert not any(p.startswith("hermes-agent/") for p in archive.getnames())
+    with pytest.raises(ReplaceError, match="already.*Eva"):
+        prepare_replacement(opts)
+
+
+def test_migration_cli_preserves_symlink_guard_and_refuses_another_profiles_service(tmp_path, monkeypatch):
+    ws = _Workspace(tmp_path)
+    link = tmp_path / "link"
+    link.symlink_to(ws.old, target_is_directory=True)
+    args = build_parser().parse_args(["--old-install", str(link), "--hermes-home", str(ws.home),
+                                     "--source", str(ws.source)])
+    with pytest.raises(ReplaceError, match="symlink"):
+        prepare_replacement(replace_hermes.options_from_args(args))
+    monkeypatch.setattr(replace_hermes, "discover_services", lambda *args: ([], True))
+    with pytest.raises(ReplaceError, match="another data directory"):
+        _prepare(ws, FakeRunner())
+    assert not (ws.tmp_path / "backups").exists()
+
+
+def test_migration_refuses_wrong_data_root_and_backup_inside_profiles(tmp_path, no_host_services):
+    ws = _Workspace(tmp_path)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    opts = ReplaceOptions(old_install=ws.old, hermes_home=empty, source=ws.source, runner=FakeRunner())
+    with pytest.raises(ReplaceError, match="data root"):
+        prepare_replacement(opts)
+    opts.hermes_home = ws.home
+    opts.backup_dir = ws.home / "profiles"
+    with pytest.raises(ReplaceError, match="outside the data root"):
+        prepare_replacement(opts)
+
+
+def test_migration_rechecks_the_checkout_after_confirmation(tmp_path, no_host_services):
+    ws = _Workspace(tmp_path)
+    opts = ReplaceOptions(old_install=ws.old, hermes_home=ws.home, source=ws.source, runner=FakeRunner())
+    plan = prepare_replacement(opts)
+    (ws.old / "old.txt").write_text("new work")
+    with pytest.raises(ReplaceError, match="uncommitted|dirty|changes"):
+        execute_replacement(opts, plan)
+    assert (ws.old / "old.txt").read_text() == "new work"
+    assert not plan["journal"].exists()
+    assert not plan["backup_dir"].exists()

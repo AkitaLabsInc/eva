@@ -76,7 +76,7 @@ The Desktop, TUI and dashboard pickers (`model.options`) build each provider's r
 ```yaml
 model_catalog:
   enabled: true
-  url: https://example.com/my-curation.json
+  url: https://raw.githubusercontent.com/AkitaLabsInc/eva/main/apps/docs/public/api/model-catalog.json
   ttl_minutes: 20
   providers: {}
 ```
@@ -90,7 +90,7 @@ Third parties can self-host their own curation list using the same schema. Point
 ```yaml
 model_catalog:
   enabled: true
-  url: https://example.com/my-curation.json
+  url: https://raw.githubusercontent.com/AkitaLabsInc/eva/main/apps/docs/public/api/model-catalog.json
   providers:
     openrouter:
       url: https://example.com/my-openrouter-curation.json

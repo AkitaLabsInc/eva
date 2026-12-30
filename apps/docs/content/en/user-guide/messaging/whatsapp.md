@@ -202,7 +202,7 @@ After getting the number:
 
 ## Step 3: Configure Eva
 
-Add the following to your `~/.hermes/.env` file:
+Add the following to your `~/.eva/.env` file:
 
 ```bash
 # Required
@@ -222,7 +222,7 @@ To use the pairing flow instead, remove both variables and rely on the
 [DM pairing system](../security.md#dm-pairing-system).
 :::
 
-Optional behavior settings in `~/.hermes/config.yaml`:
+Optional behavior settings in `~/.eva/config.yaml`:
 
 ```yaml
 unauthorized_dm_behavior: pair
@@ -301,7 +301,7 @@ eva send --to whatsapp:120363001234567890@g.us --mention 15551234567 "@155512345
 
 ## Session Persistence
 
-The Baileys bridge saves its session under `~/.hermes/platforms/whatsapp/session`. This means:
+The Baileys bridge saves its session under `~/.eva/platforms/whatsapp/session`. This means:
 
 - **Sessions survive restarts** — you don't need to re-scan the QR code every time
 - The session data includes encryption keys and device credentials
@@ -350,7 +350,7 @@ If automatic resolution keeps getting 405, update Eva first (`eva update`). As a
 control you can pin the build in the agent's `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml (or ~/.hermes/profiles/<name>/config.yaml)
+# ~/.eva/config.yaml (or ~/.eva/profiles/<name>/config.yaml)
 whatsapp:
   web_version: "2.3000.1023456789"   # three dot-separated numbers; "" or absent = automatic
 ```
@@ -379,7 +379,7 @@ Eva supports voice on WhatsApp:
 - Agent responses are prefixed with "☤ **Eva**" by default. You can customize or disable this in `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 whatsapp:
   reply_prefix: ""                          # Empty string disables the header
   # reply_prefix: "🤖 *My Bot*\n──────\n"  # Custom prefix (supports \n for newlines)
@@ -436,7 +436,7 @@ All of this works out of the box in bot (Baileys) mode; no configuration needed.
 WhatsApp delivers each message individually, so a rapid burst (forwarded batches, paste-splits, multi-line text) would otherwise trigger a separate agent invocation per fragment — wasting tokens and producing several disjointed replies. The adapter buffers successive text messages from the same sender in the same chat and dispatches them as one combined request after a short quiet period (default **0.3s**, extended to **1s** for very long fragments; capped at 2s / 4s). Tune via `config.yaml`:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 gateway:
   platforms:
     whatsapp:
@@ -461,7 +461,7 @@ numbers), everyone on the allowlist is trusted the same way, so harden the gatew
 live:
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 display:
   platforms:
     whatsapp:
@@ -470,7 +470,7 @@ display:
 
 platforms:
   whatsapp:
-    home_channel:                       # or WHATSAPP_HOME_CHANNEL in ~/.hermes/.env
+    home_channel:                       # or WHATSAPP_HOME_CHANNEL in ~/.eva/.env
       platform: whatsapp
       chat_id: "15551234567@s.whatsapp.net"   # your operator chat, not a customer's
       name: Operator
@@ -504,14 +504,14 @@ platforms:
 | **Pairing stops with "WhatsApp closed the connection before linking (405 …)"** | WhatsApp refused the connection before showing a QR (405 usually means it rejected this WhatsApp Web build). Run `eva whatsapp` again; if it repeats, run `eva update` and retry, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version). |
 | **`bridge.log` repeats "WhatsApp refused WhatsApp Web … (405 …)"** | The session is fine; do not re-pair. Run `eva update`, or pin a current build with [`whatsapp.web_version`](#whatsapp-web-version) and restart the gateway. |
 | **QR code expires** | QR codes refresh every ~20 seconds. If it times out, restart `eva whatsapp`. |
-| **Session not persisting** | Check that `~/.hermes/platforms/whatsapp/session` exists and is writable. If containerized, mount it as a persistent volume. |
+| **Session not persisting** | Check that `~/.eva/platforms/whatsapp/session` exists and is writable. If containerized, mount it as a persistent volume. |
 | **Logged out unexpectedly** | WhatsApp unlinks devices after long inactivity. Keep the phone on and connected to the network, then re-pair with `eva whatsapp` if needed. |
 | **Bridge crashes or reconnect loops** | Restart the gateway and update Eva. For a 405 loop see [WhatsApp Web version](#whatsapp-web-version); re-pair only if the log says the session logged out. |
 | **Bot stops working after WhatsApp update** | Update Eva to get the latest bridge version. Re-pair only if the log says the session logged out. |
 | **`bridge.log` says "WhatsApp cannot decrypt incoming messages … (Bad MAC)"** | The socket is up but the paired session no longer decrypts what contacts send (repeated `Bad MAC` / `No session record` with no successful decrypt since). The dashboard and desktop app show WhatsApp as `retrying` with this message, and the bridge's `/health` reports `healthy: false` with a `decrypt` block. Re-pair from the dashboard or run `eva whatsapp`; the warning clears by itself if a message decrypts again. |
 | **macOS: "Node.js not installed" but node works in terminal** | launchd services don't inherit your shell PATH. Run `eva gateway install` to re-snapshot your current PATH into the plist, then `eva gateway start`. See the [Gateway Service docs](./index.md#macos-launchd) for details. |
 | **Messages not being received** | Verify `WHATSAPP_ALLOWED_USERS` includes the sender's number (with country code, no `+` or spaces), or set it to `*` to allow everyone. Set `WHATSAPP_DEBUG=true` in `.env` and restart the gateway to see raw message events in `bridge.log`. |
-| **Bot replies to strangers with a pairing code** | Set `whatsapp.unauthorized_dm_behavior: ignore` in `~/.hermes/config.yaml` if you want unauthorized DMs to be silently ignored instead. |
+| **Bot replies to strangers with a pairing code** | Set `whatsapp.unauthorized_dm_behavior: ignore` in `~/.eva/config.yaml` if you want unauthorized DMs to be silently ignored instead. |
 
 ---
 
@@ -531,8 +531,8 @@ whatsapp:
   unauthorized_dm_behavior: ignore
 ```
 
-- The `~/.hermes/platforms/whatsapp/session` directory contains full session credentials — protect it like a password
-- Set file permissions: `chmod 700 ~/.hermes/platforms/whatsapp/session`
+- The `~/.eva/platforms/whatsapp/session` directory contains full session credentials — protect it like a password
+- Set file permissions: `chmod 700 ~/.eva/platforms/whatsapp/session`
 - Use a **dedicated phone number** for the bot to isolate risk from your personal account
 - If you suspect compromise, unlink the device from WhatsApp → Settings → Linked Devices
 - Phone numbers in logs are partially redacted, but review your log retention policy

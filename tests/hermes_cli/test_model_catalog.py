@@ -12,6 +12,9 @@ from unittest.mock import patch
 import pytest
 
 
+EVA_CATALOG = "https://raw.githubusercontent.com/AkitaLabsInc/eva/main/apps/docs/public/api/model-catalog.json"
+
+
 @pytest.fixture
 def isolated_home(tmp_path, monkeypatch):
     """Isolate HERMES_HOME + reset any module-level catalog cache per test."""
@@ -21,7 +24,7 @@ def isolated_home(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(home))
 
     from hermes_cli.config import save_config
-    save_config({"model_catalog": {"enabled": True}})
+    save_config({"model_catalog": {"enabled": True, "url": EVA_CATALOG}})
 
     # Force a fresh catalog module state for each test.
     import importlib
@@ -217,14 +220,13 @@ class TestFetchFailure:
                 reset_hermes_home_override(token)
         assert "http://override" in calls, "profile beta skipped the override after alpha's failure"
 
-    def test_dead_override_on_the_manifest_url_keeps_the_fallback_chain(self, isolated_home):
-        """An override pointing at the (dead) main URL must not put the manifest's working
-        fallback URL into the override's backoff."""
+    def test_dead_override_does_not_suppress_primary_on_same_url(self, isolated_home):
         from hermes_cli import model_catalog
-        cfg = {"enabled": True, "url": "http://master", "ttl_hours": 24.0,
-               "providers": {"openrouter": {"url": "http://master"}}}
+        cfg = {"enabled": True, "url": EVA_CATALOG, "ttl_hours": 24.0,
+               "providers": {"openrouter": {"url": EVA_CATALOG}}}
+        outcomes = iter((None, _valid_manifest()))
         with patch.object(model_catalog, "_load_catalog_config", return_value=cfg), \
-                patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(lambda url, timeout: None if url == "http://master" else _valid_manifest())):
+                patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(lambda url, timeout: next(outcomes))):
             models = model_catalog.get_curated_openrouter_models()
         assert models == [(m["id"], m["description"]) for m in _valid_manifest()["providers"]["openrouter"]["models"]]
 
@@ -249,84 +251,54 @@ class TestFetchFailure:
         assert calls.count("http://override") == 1
 
 
-class TestFallbackChain:
-    """``_fetch_manifest_with_fallback`` walks ``DEFAULT_CATALOG_FALLBACK_URLS``
-    when the primary URL fails, so one dead or bot-gated host never freezes the
-    user's disk cache and new model releases still reach the picker.
-
-    The primary is the hermes-assets CDN mirror; the docs URL it mirrors comes
-    next, then the raw copy of ``apps/docs/public/api/model-catalog.json``, then
-    the legacy ``website/static/api`` raw URL — released clients fetch it, and a
-    web redirect cannot repair a GitHub raw path.
-    """
-
-    PRIMARY = "https://hermes-assets.nousresearch.com/api/model-catalog.json"
-    DOCS = "https://hermes-agent.nousresearch.com/docs/api/model-catalog.json"
-    NEW_RAW = (
-        "https://raw.githubusercontent.com/NousResearch/hermes-agent"
-        "/main/apps/docs/public/api/model-catalog.json"
-    )
-    LEGACY_RAW = (
-        "https://raw.githubusercontent.com/NousResearch/hermes-agent"
-        "/main/website/static/api/model-catalog.json"
-    )
-
-    def test_uses_primary_when_it_succeeds(self, isolated_home):
+class TestCatalogSources:
+    @pytest.mark.parametrize("url", [
+        "", "https://hermes-assets.nousresearch.com/api/model-catalog.json",
+        "https://raw.githubusercontent.com/NousResearch/hermes-agent/main/website/static/api/model-catalog.json",
+        "https://nousresearch.github.io/hermes-agent/model-catalog.json",
+    ])
+    def test_no_fetch_without_an_active_source(self, isolated_home, url):
         from hermes_cli import model_catalog
-        calls: list[str] = []
+        from hermes_cli.config import save_config
+        save_config({"model_catalog": {"enabled": True, "url": url}})
+        with patch.object(model_catalog, "_fetch_manifest") as fetch:
+            assert model_catalog.get_catalog(force_refresh=True) == {}
+        fetch.assert_not_called()
 
-        def fake_fetch(url, timeout):
+    def test_retired_provider_override_falls_back_to_selected_eva_catalog(self, isolated_home):
+        from hermes_cli import model_catalog
+        from hermes_cli.config import save_config
+        save_config({"model_catalog": {"enabled": True, "url": EVA_CATALOG, "providers": {
+            "openrouter": {"url": "https://hermes-agent.nousresearch.com/docs/api/model-catalog.json"}}}})
+        calls = []
+
+        def fetch(url, timeout):
             calls.append(url)
             return _valid_manifest()
 
-        with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(fake_fetch)):
-            result = model_catalog._fetch_manifest_with_fallback(self.PRIMARY, 5.0)
+        with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(fetch)):
+            assert model_catalog.get_curated_openrouter_models()
+        assert calls == [EVA_CATALOG]
 
-        assert isinstance(result, model_catalog.Changed)
-        assert calls == [self.PRIMARY], "fallback URLs must not be touched on primary success"
-
-    def test_keeps_the_legacy_raw_url_as_a_surviving_secondary(self, isolated_home):
-        """Rollback safety: the new raw path 404s until the relocation lands on
-        main, so the shipped ``website/static/api`` raw URL must remain in the
-        chain and still be reached when the newer path fails."""
+    def test_offline_eva_catalog_never_tries_a_different_publisher(self, isolated_home):
         from hermes_cli import model_catalog
-        calls: list[str] = []
+        with patch.object(model_catalog, "_fetch_manifest", return_value=model_catalog.FAILED) as fetch:
+            assert model_catalog.get_catalog(force_refresh=True) == {}
+        assert [call.args[0] for call in fetch.call_args_list] == [EVA_CATALOG]
 
-        def fake_fetch(url, timeout):
-            calls.append(url)
-            if url in (self.PRIMARY, self.DOCS, self.NEW_RAW):
-                return None
-            return _valid_manifest()
-
-        with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(fake_fetch)):
-            result = model_catalog._fetch_manifest_with_fallback(self.PRIMARY, 5.0)
-
-        assert isinstance(result, model_catalog.Changed)
-        assert calls == [self.PRIMARY, self.DOCS, self.NEW_RAW, self.LEGACY_RAW], (
-            "the legacy raw fallback URL was removed from the chain"
-        )
-
-
-    def test_get_catalog_asks_the_cdn_first_and_falls_back_to_the_docs_url(self, isolated_home):
-        """End-to-end with the shipped default URL: the CDN mirror is asked first,
-        and when it is down the docs URL answers."""
+    def test_explicit_fallback_skips_duplicates_and_stops_at_success(self, isolated_home):
         from hermes_cli import model_catalog
-        manifest = _valid_manifest()
-        calls: list[str] = []
+        backup = "https://raw.githubusercontent.com/AkitaLabsInc/eva/main/website/static/api/model-catalog.json"
+        calls = []
 
-        def fake_fetch(url, timeout):
+        def fetch(url, timeout):
             calls.append(url)
-            if url == self.PRIMARY:
-                return None
-            return manifest
+            return _valid_manifest() if url == backup else None
 
-        with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(fake_fetch)):
-            result = model_catalog.get_catalog(force_refresh=True)
-
-        assert result == manifest
-        assert calls == [self.PRIMARY, self.DOCS], (
-            "get_catalog must serve the first working fallback, not stop at the primary failure"
-        )
+        with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(fetch)):
+            result = model_catalog._fetch_manifest_with_fallback(EVA_CATALOG, 5.0, (EVA_CATALOG, backup, "unused"))
+        assert isinstance(result, model_catalog.Changed)
+        assert calls == [EVA_CATALOG, backup]
 
 
 class TestCuratedAccessors:
@@ -386,7 +358,7 @@ class TestDefaultModelFromCache:
 
 
     def test_shipped_manifest_labels_the_silent_default(self, isolated_home):
-        """Contract with the in-repo manifest: both provider blocks label the
+        """Contract with the in-repo manifest: the OpenRouter block labels the
         same default entry the code constant points at."""
         from hermes_cli import model_catalog
         from hermes_cli.models import PREFERRED_SILENT_DEFAULT_MODEL
@@ -395,13 +367,9 @@ class TestDefaultModelFromCache:
         manifest = json.loads(
             (repo_root / "apps" / "docs" / "public" / "api" / "model-catalog.json").read_text()
         )
-        for provider in ("openrouter", "nous"):
-            block = manifest["providers"][provider]
-            labeled = [m["id"] for m in block["models"] if m.get("default")]
-            assert labeled == [PREFERRED_SILENT_DEFAULT_MODEL], (
-                f"{provider}: exactly one entry must be labeled default and it "
-                f"must match PREFERRED_SILENT_DEFAULT_MODEL"
-            )
+        assert "nous" not in manifest["providers"]
+        rows = manifest["providers"]["openrouter"]["models"]
+        assert [m["id"] for m in rows if m.get("default")] == [PREFERRED_SILENT_DEFAULT_MODEL]
 
 
 class TestSeedFromCheckout:
@@ -492,67 +460,23 @@ class TestIntegrationWithModelsModule:
 
 
 
-    def test_picker_max_models_cap_semantics(self, tmp_path, monkeypatch):
-        """The cap argument has three distinct meanings on the real slicing
-        path: ``None`` = unlimited (the cap-removal fix, #48297), ``0`` = no
-        models (preserved for slug-only callers), an int N = first N. Guards
-        the ``is not None`` distinction the cap-removal follow-up introduced —
-        a ``if max_models`` (falsy) check would conflate ``0`` with unlimited.
-        """
-        import importlib
-        from hermes_cli import model_catalog
-        from hermes_cli.models import get_curated_nous_model_ids
-        importlib.reload(model_catalog)
-        try:
-            from hermes_cli.model_switch import list_authenticated_providers
-            from hermes_cli.model_switch_providers import list_picker_providers
+    def test_picker_max_models_cap_semantics(self, isolated_home, monkeypatch):
+        from hermes_cli.model_switch import list_authenticated_providers
+        from hermes_cli.model_switch_providers import list_picker_providers
 
-            active_home = Path(os.environ["HERMES_HOME"])
-            (active_home / "auth.json").write_text(
-                json.dumps(
-                    {
-                        "providers": {"nous": {"access_token": "fake"}},
-                        "credential_pool": {},
-                    }
-                )
-            )
-            with patch.object(model_catalog, "_fetch_manifest", side_effect=_outcome_of(lambda url, timeout: _valid_manifest())), patch("hermes_cli.models.check_nous_free_tier", return_value=False), patch(
-                "hermes_cli.models.union_with_portal_free_recommendations",
-                side_effect=lambda ids, *a, **k: (ids, {}),
-            ), patch(
-                "hermes_cli.models.union_with_portal_paid_recommendations",
-                side_effect=lambda ids, *a, **k: (ids, {}),
-            ):
-                expected = get_curated_nous_model_ids()
-                full = list_picker_providers(current_provider="nous", max_models=None)
-                one = list_picker_providers(current_provider="nous", max_models=1)
-                # 0 is exercised on list_authenticated_providers (the slug-only
-                # path); the picker variant drops empty-model rows entirely, so
-                # the empty-list contract lives on the auth-providers call.
-                zero = list_authenticated_providers(
-                    current_provider="nous", max_models=0
-                )
-        finally:
-            model_catalog.reset_cache()
-
-        def _nous(rows):
-            return next((r for r in rows if r["slug"] == "nous"), None)
-
-        # Only meaningful when the curated list actually exceeds 1 entry.
-        assert len(expected) > 1, "test needs a multi-model curated nous list"
-
-        full_row = _nous(full)
-        assert full_row is not None and full_row["models"] == expected
-
-        # The Nous row is already curated, so an int cap never trims it (its free tier sits last).
-        one_row = _nous(one)
-        assert one_row is not None and one_row["models"] == expected
-
-        zero_row = _nous(zero)
-        # 0 means an empty model list — NOT unlimited. total_models still real.
-        assert zero_row is not None
-        assert zero_row["models"] == []
-        assert zero_row["total_models"] == len(expected)
+        monkeypatch.setenv("OPENROUTER_API_KEY", "sample")
+        providers = {"openrouter": {"env": ["OPENROUTER_API_KEY"]}}
+        monkeypatch.setattr("agent.models_dev.fetch_models_dev", lambda *a, **kw: providers)
+        ids = ["sample/a", "sample/b"]
+        with patch("hermes_cli.models.fetch_openrouter_models", return_value=[(mid, "") for mid in ids]):
+            for cap in (None, 1):
+                rows = list_picker_providers(current_provider="openrouter", max_models=cap, non_blocking_catalogs=True)
+                assert next(r for r in rows if r["slug"] == "openrouter")["models"] == ids
+                assert all(r["slug"] != "nous" for r in rows)
+            rows = list_authenticated_providers(current_provider="openrouter", max_models=0)
+        row = next(r for r in rows if r["slug"] == "openrouter")
+        assert row["models"] == []
+        assert row["total_models"] == len(ids)
 
 
 # -----------------------------------------------------------------------------
@@ -697,7 +621,7 @@ class TestManifestMatchesInRepoLists:
 
         assert self._strip_volatile(actual) == self._strip_volatile(expected), (
             "apps/docs/public/api/model-catalog.json is out of sync with "
-            "_PROVIDER_MODELS['nous'] / OPENROUTER_MODELS. "
+            "OPENROUTER_MODELS. "
             "Run: python scripts/build_model_catalog.py && "
             "git add apps/docs/public/api/model-catalog.json"
         )

@@ -15,7 +15,7 @@ Eva 有两个斜杠命令入口，均由 `hermes_cli/commands.py` 中的中央 `
 
 ## 权限与管理员/用户分级
 
-每个支持按用户白名单的消息平台（Telegram、Discord、Slack、Matrix、Mattermost、Signal 等）都支持两级斜杠命令分级：**管理员**可使用所有已注册命令，**普通用户**只能使用你在 `user_allowed_commands` 中列出的命令（以及始终允许的 `/help` 和 `/whoami`）。在 `~/.hermes/gateway-config.yaml` 中对应平台的 `extra:` 块内配置 `allow_admin_from` 和 `user_allowed_commands`（以及群组等效项 `group_allow_admin_from` / `group_user_allowed_commands`）。
+每个支持按用户白名单的消息平台（Telegram、Discord、Slack、Matrix、Mattermost、Signal 等）都支持两级斜杠命令分级：**管理员**可使用所有已注册命令，**普通用户**只能使用你在 `user_allowed_commands` 中列出的命令（以及始终允许的 `/help` 和 `/whoami`）。在 `~/.eva/gateway-config.yaml` 中对应平台的 `extra:` 块内配置 `allow_admin_from` 和 `user_allowed_commands`（以及群组等效项 `group_allow_admin_from` / `group_user_allowed_commands`）。
 
 各平台文档中有示例——结构在各平台间完全一致：
 
@@ -39,7 +39,7 @@ Eva 有两个斜杠命令入口，均由 `hermes_cli/commands.py` 中的中央 `
 | `/new [name]`（别名：`/reset`） | 开始新会话（全新会话 ID + 历史记录）。可选的 `[name]` 设置初始会话标题——例如 `/new my-experiment` 打开一个已命名为 `my-experiment` 的新会话，便于之后用 `/resume` 查找。追加 `now`、`--yes` 或 `-y` 可跳过确认弹窗——例如 `/reset now`、`/new --yes my-experiment`。 |
 | `/clear` | 清屏并开始新会话 |
 | `/history` | 显示对话历史 |
-| `/save <json\|md\|html> [文件名] [redact]` | 将当前会话导出为 JSON 快照、Markdown 记录或独立的 HTML 页面（也接受别名 `markdown` 和 `snapshot`）。`redact` 会在写入前清除 API 密钥、令牌和凭据，且始终放在可选文件名之后的最后一位：`/save md notes.md redact`。即使会话运行在远程机器上，文件也写在你自己的机器上（不支持 `session.export` 的旧版 Eva 只能在其自身主机上保存默认命名的 JSON）。CLI 和 TUI：指定的文件名相对于当前目录解析，否则自动命名并保存在 `~/.hermes/sessions/saved/` 下。Desktop 会打开保存对话框（如提供文件名则预先填入）。直接输入 `/save` 在经典 CLI 中显示用法，在 TUI 和 Desktop 中保存为 JSON。 |
+| `/save <json\|md\|html> [文件名] [redact]` | 将当前会话导出为 JSON 快照、Markdown 记录或独立的 HTML 页面（也接受别名 `markdown` 和 `snapshot`）。`redact` 会在写入前清除 API 密钥、令牌和凭据，且始终放在可选文件名之后的最后一位：`/save md notes.md redact`。即使会话运行在远程机器上，文件也写在你自己的机器上（不支持 `session.export` 的旧版 Eva 只能在其自身主机上保存默认命名的 JSON）。CLI 和 TUI：指定的文件名相对于当前目录解析，否则自动命名并保存在 `~/.eva/sessions/saved/` 下。Desktop 会打开保存对话框（如提供文件名则预先填入）。直接输入 `/save` 在经典 CLI 中显示用法，在 TUI 和 Desktop 中保存为 JSON。 |
 | `/retry` | 重试最后一条消息（重新发送给 agent） |
 | `/undo` | 移除最后一轮用户/助手对话 |
 | `/title` | 为当前会话设置标题（用法：/title My Session Name） |
@@ -107,7 +107,7 @@ Eva 有两个斜杠命令入口，均由 `hermes_cli/commands.py` 中的中央 `
 | `/browser [connect\|disconnect\|status]` | 管理本地 Chromium 系浏览器的 CDP 连接。`connect` 将浏览器工具附加到正在运行的 Chrome、Brave、Chromium 或 Edge 实例（默认：`http://127.0.0.1:9222`）。`disconnect` 断开连接。`status` 显示当前连接状态。若未检测到调试器，则自动启动支持的 Chromium 系浏览器。 |
 | `/skills` | 从在线注册表搜索、安装、检查或管理 skill |
 | `/memory [pending\|approve\|reject\|approval] [id\|all\|on\|off]` | 审核由写入审批门控（`memory.write_approval`）暂存的待处理 memory 写入：`/memory approve <id\|all>`、`/memory reject <id\|all>`，并用 `/memory approval on\|off` 切换该门控。见 [Memory 功能](../user-guide/features/memory.md)。 |
-| `/bundles` | 列出已配置的 skill bundle——即一次预加载多个 skill 的 `/<name>` 斜杠别名。在 `~/.hermes/config.yaml` 的 `bundles:` 下配置。见 [Skills 功能](../user-guide/features/skills.md)。 |
+| `/bundles` | 列出已配置的 skill bundle——即一次预加载多个 skill 的 `/<name>` 斜杠别名。在 `~/.eva/config.yaml` 的 `bundles:` 下配置。见 [Skills 功能](../user-guide/features/skills.md)。 |
 | `/learn <what to learn from>` | 从你描述的任何内容中提炼可复用的 skill——一个目录、一个 URL、你刚带 agent 走过的工作流程，或粘贴的笔记。开放式：agent 用自己的工具收集来源，并按内部编写规范撰写 `SKILL.md`。可在 CLI、消息 gateway、TUI 和仪表盘的 Skills 页面中使用。 |
 | `/init [notes]` | 扫描仓库后生成或更新 `AGENTS.md` 项目说明。agent 用只读工具检查清单文件、目录结构和工具链配置，然后写出简洁的 `AGENTS.md`——若已存在，则合并更新并保留你的内容。可选的 notes 用于引导侧重点。可在 CLI、消息 gateway 和 TUI 中使用。 |
 | `/cron` | 管理定时任务（列出、添加/创建、编辑、暂停、恢复、运行、删除） |
@@ -116,10 +116,10 @@ Eva 有两个斜杠命令入口，均由 `hermes_cli/commands.py` 中的中央 `
 | `/curator` | 后台 skill 维护——`status`、`run`、`pin`、`archive`。见 [Curator](../user-guide/features/curator.md)。 |
 | `/kanban <action>` | 无需离开聊天即可操作多智能体、多项目协作看板。完整的 `eva kanban` 命令面均可用：`/kanban list`、`/kanban show t_abc`、`/kanban create "title" --assignee X`、`/kanban comment t_abc "text"`、`/kanban unblock t_abc`、`/kanban dispatch` 等。支持多看板：`/kanban boards list`、`/kanban boards create <slug>`、`/kanban boards switch <slug>`、`/kanban --board <slug> <action>`。见 [Kanban 斜杠命令](../user-guide/features/kanban.md#kanban-slash-command)。 |
 | `/reload mcp` | 从 config.yaml 重新加载 MCP 服务器 |
-| `/reload skills` | 重新扫描 `~/.hermes/skills/` 以发现新安装或已删除的 skill |
+| `/reload skills` | 重新扫描 `~/.eva/skills/` 以发现新安装或已删除的 skill |
 | `/reload` | 将 `.env` 变量重新加载到运行中的会话（无需重启即可获取新 API 密钥） |
 | `/plugins` | 列出已安装的插件及其状态 |
-| `/pet [toggle\|list\|scale <n>\|hatch <description>\|<slug>]` | 切换或领养一个 [petdex](../user-guide/features/pets.md) 吉祥物。`/pet` 切换面板，`/pet list` 显示已安装的宠物，`/pet <slug>` 领养指定宠物，`/pet scale <n>` 调整宠物在所有界面中的大小（保存为 `display.pet.scale`），`/pet hatch <description>` 使用已配置的图像后端（OpenRouter / Nous Portal）根据文字描述生成全新的 petdex 宠物。 |
+| `/pet [toggle\|list\|scale <n>\|hatch <description>\|<slug>]` | 切换或领养一个 [petdex](../user-guide/features/pets.md) 吉祥物。`/pet` 切换面板，`/pet list` 显示已安装的宠物，`/pet <slug>` 领养指定宠物，`/pet scale <n>` 调整宠物在所有界面中的大小（保存为 `display.pet.scale`），`/pet hatch <description>` 使用已配置的图像后端（OpenRouter）根据文字描述生成全新的 petdex 宠物。 |
 
 ### 信息
 
@@ -155,7 +155,7 @@ Eva 有两个斜杠命令入口，均由 `hermes_cli/commands.py` 中的中央 `
 
 ### 快捷命令
 
-用户自定义快捷命令将一个短斜杠命令映射到 shell 命令或另一个斜杠命令。在 `~/.hermes/config.yaml` 中配置：
+用户自定义快捷命令将一个短斜杠命令映射到 shell 命令或另一个斜杠命令。在 `~/.eva/config.yaml` 中配置：
 
 ```yaml
 quick_commands:
@@ -180,7 +180,7 @@ quick_commands:
 
 支持两种配置格式：
 
-**完整格式** — 固定精确的模型、提供商，以及可选的 base URL。写入 `~/.hermes/config.yaml`：
+**完整格式** — 固定精确的模型、提供商，以及可选的 base URL。写入 `~/.eva/config.yaml`：
 
 ```yaml
 model_aliases:
@@ -267,7 +267,7 @@ eva config set model.aliases.grok x-ai/grok-4
 | `/suggestions [accept\|dismiss N\|catalog\|clear]` | 直接在聊天中审核建议的自动化。`/suggestions` 列出待处理建议，`catalog` 添加精选起步自动化，`clear` 清理已解决的建议记录。被接受的建议会保留当前聊天/线程作为任务投递来源。 |
 | `/blueprint [name] [slot=value ...]` | 浏览 cron blueprint、启动引导式填槽对话，或直接创建 blueprint 任务。直接创建的任务会回投到当前聊天/线程。 |
 | `/memory [pending\|approve\|reject\|approval] [id\|all\|on\|off]` | 审核由写入审批门控（`memory.write_approval`）暂存的待处理 memory 写入——可直接在聊天中按 id 或用 `all` 批准或拒绝——并通过 `/memory approval on\|off` 切换门控。见 [Memory 功能](../user-guide/features/memory.md)。 |
-| `/skills [pending\|approve\|reject\|diff\|approval]` | 审核由写入审批门控（`skills.write_approval`）暂存的待处理 **skill** 写入。每条待写入会显示一行摘要；`/skills diff <id>` 在聊天中会截断——完整 diff 请在 CLI 或 `~/.hermes/pending/skills/<id>.json` 中查看。仅当门控开启（或仍有待处理写入）时出现；搜索/安装仍然是 CLI-only。 |
+| `/skills [pending\|approve\|reject\|diff\|approval]` | 审核由写入审批门控（`skills.write_approval`）暂存的待处理 **skill** 写入。每条待写入会显示一行摘要；`/skills diff <id>` 在聊天中会截断——完整 diff 请在 CLI 或 `~/.eva/pending/skills/<id>.json` 中查看。仅当门控开启（或仍有待处理写入）时出现；搜索/安装仍然是 CLI-only。 |
 | `/kanban <action>` | 从聊天中操作多智能体、多项目协作看板——参数与 CLI 完全一致。绕过运行中 agent 的保护，因此 `/kanban unblock t_abc`、`/kanban comment t_abc "…"`、`/kanban list --mine`、`/kanban boards switch <slug>` 等均可在轮次进行中使用。`/kanban create …` 会自动将发起聊天订阅到新任务的终态事件。见 [Kanban 斜杠命令](../user-guide/features/kanban.md#kanban-slash-command)。 |
 | `/platforms [list\|pause <name>\|resume <name>]` | 显示每个适配器的状态（不带参数或 `list`）；`pause <name>` 停止重试一个已经失败的适配器，`resume <name>` 将暂停的适配器重新排队。已连接的适配器不能暂停。 |
 | `/reload mcp` | 从配置重新加载 MCP 服务器。 |
@@ -303,9 +303,9 @@ CLI 在执行会丢弃未保存会话状态的斜杠命令前会提示确认。�
 
 对于上述每个命令，CLI 会打开一个三选项弹窗：**Approve Once**（本次执行）、**Always Approve**（执行并持久化 `approvals.destructive_slash_confirm: false`，使未来的破坏性命令无需提示直接运行），或 **Cancel**。
 
-**内联跳过：** 追加 `now`、`--yes` 或 `-y` 可为单次调用绕过弹窗——例如 `/reset now`、`/new --yes my-session`、`/clear -y`、`/undo -y`。适用于弹窗在你的终端无法正常渲染的情况（见 [issue #30768](https://github.com/NousResearch/hermes-agent/issues/30768)，原生 Windows PowerShell）或对 CLI 进行脚本化操作时。
+**内联跳过：** 追加 `now`、`--yes` 或 `-y` 可为单次调用绕过弹窗——例如 `/reset now`、`/new --yes my-session`、`/clear -y`、`/undo -y`。适用于弹窗在你的终端无法正常渲染的情况（见 issue #30768，原生 Windows PowerShell）或对 CLI 进行脚本化操作时。
 
-在 `~/.hermes/config.yaml` 中设置 `approvals.destructive_slash_confirm: false` 可全局禁用提示；设置回 `true` 可重新启用。背景说明见 [安全——破坏性斜杠命令确认](../user-guide/security.md#dangerous-command-approval)。
+在 `~/.eva/config.yaml` 中设置 `approvals.destructive_slash_confirm: false` 可全局禁用提示；设置回 `true` 可重新启用。背景说明见 [安全——破坏性斜杠命令确认](../user-guide/security.md#dangerous-command-approval)。
 
 ## 已更名的命令
 

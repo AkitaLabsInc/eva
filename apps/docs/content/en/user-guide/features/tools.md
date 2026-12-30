@@ -32,25 +32,20 @@ High-level categories:
 | **Agent orchestration** | `todo_list`, `clarify`, `execute_code`, `delegate_task` | Planning, clarification, code execution, and subagent delegation. |
 | **Memory & recall** | `memory`, `session_search` | Persistent memory and session search. |
 | **Automation** | `cronjob_manage` | Scheduled tasks with create/list/update/pause/resume/run/remove actions. Outbound delivery is handled by cron's own delivery, the `eva send` CLI, and the gateway notifier — not by an agent-callable tool. |
-| **Connections** | `manage_connections` | Connect hosted app accounts through the Nous Portal, and add, enable, disable, remove or authorize plain MCP servers from chat. Every change asks you first. |
-| **Phone** | `mobile_location`, `mobile_calendar_events`, … | Calendar, Reminders, Health, Contacts, location, alarms and timers on a phone paired with the Eva mobile app. See [Phone access through Hermes Mobile](#phone-access-through-hermes-mobile). |
+| **Connections** | `manage_connections` | Connect hosted app accounts through the legacy portal, and add, enable, disable, remove or authorize plain MCP servers from chat. Every change asks you first. |
 | **Integrations** | MCP server tools, plugin tools | MCP and plugin integrations, e.g. Home Assistant (`ha_*`, from the [`homeassistant` catalog plugin](../messaging/homeassistant.md)). |
 
 For the authoritative code-derived registry, see [Built-in Tools Reference](../../reference/tools-reference.md) and [Toolsets Reference](../../reference/toolsets-reference.md).
 
-:::tip[Nous Tool Gateway]
-Paid [Nous Portal](https://portal.nousresearch.com) subscribers can use web search, image generation, TTS, and browser automation through the **[Tool Gateway](tool-gateway.mdx)** — no separate API keys needed. Run `eva model` to enable it, or configure individual tools with `eva tools`.
+:::tip[Configure tools]
+Use `eva tools` to choose a service and configure its credentials.
 :::
 
-## Phone access through Hermes Mobile [#phone-access-through-hermes-mobile]
+## Phone access [#phone-access-through-hermes-mobile]
 
-The official **Hermes Mobile** plugin (`hermes-mobile-app-connector`) is installed by default on Eva 0.23.6 and newer. It sends push notifications to the Eva mobile apps and adds the `mobile_device` toolset, 16 tools that reach a paired phone: `mobile_devices`, `mobile_request_result`, `mobile_calendar_events`, `mobile_calendar_create`, `mobile_reminders_list`, `mobile_reminder_create`, `mobile_reminder_complete`, `mobile_reminder_update`, `mobile_health_summary`, `mobile_health_log`, `mobile_location`, `mobile_contacts_search`, `mobile_alarms_list`, `mobile_alarm_create`, `mobile_timer_start` and `mobile_alarm_cancel`. The [tools reference](../../reference/tools-reference.md#mobile_device-toolset-hermes-mobile-plugin) lists what each one returns.
-
-- **Pairing.** Pair from the mobile app's notification and Device Access settings. The app pairs over its existing signed-in dashboard connection, so there is nothing to type on the computer. With no phone paired the plugin loads quietly and the tools have nothing to reach.
-- **Permissions.** Every agent starts with no device access. On the phone you grant each capability per agent (Calendar read or write, Reminders, Health read or log, Contacts, location, alarms) and choose which calendars and Health categories to share. The phone's settings are authoritative: revoking a grant or narrowing a scope cancels queued requests and clears cached results at once.
-- **Asynchronous results.** The phone runs each request, not the agent. A tool waits up to 20 seconds for the phone, then returns a pending status that the agent can check later with `mobile_request_result`. Requests expire after five minutes. When push is set up, Eva wakes the phone, and by default a request still pending schedules one follow-up reply in the same profile when its result arrives or it expires.
-- **Privacy.** Device results such as calendar entries, health data, contacts and location enter the conversation and are sent to your model provider like any other tool result. Request arguments and results are deleted from the Eva host after 24 hours. Notification previews are end-to-end encrypted, and Live Activity snapshots carry only counts, times and keyed ids, never names or text.
-- **Turning it off.** Revoke grants or unpair in the app, or disable the plugin on the computer with `eva plugins disable hermes-mobile-app-connector`.
+Open the [web workspace](./webapp-auth.md) from a mobile browser for chat.
+Phone tools need a separately installed, compatible connector and explicit
+device permissions. Check `eva plugins list` before relying on an old pairing.
 
 ## Using Toolsets
 
@@ -94,7 +89,7 @@ The terminal tool can execute commands in different environments:
 ### Configuration
 
 ```yaml
-# In ~/.hermes/config.yaml
+# In ~/.eva/config.yaml
 terminal:
   backend: local    # or: docker, ssh, modal, daytona, vercel_sandbox, or a plugin backend (singularity, sprites)
   cwd: "."          # Working directory
@@ -159,7 +154,7 @@ terminal:
   backend: ssh
 ```
 ```bash
-# Set credentials in ~/.hermes/.env
+# Set credentials in ~/.eva/.env
 TERMINAL_SSH_HOST=my-server.example.com
 TERMINAL_SSH_USER=myuser
 TERMINAL_SSH_KEY=~/.ssh/id_rsa
@@ -167,7 +162,7 @@ TERMINAL_SSH_KEY=~/.ssh/id_rsa
 
 ### Singularity/Apptainer
 
-An official plugin ([`singularity`](https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity)), formerly built in; `eva update` installs it for agents that already use it.
+An official plugin (`singularity`), formerly built in; `eva update` installs it for agents that already use it.
 
 ```bash
 eva plugins install singularity
@@ -182,12 +177,12 @@ eva config set terminal.singularity_image ~/python.sif
 
 ### Sprites
 
-A plugin ([`sprites`](https://github.com/NousResearch/hermes-plugin-sprites)) that runs commands in a stateful [Sprite](https://fly.io/sprites) on Fly.io. See [Sprites Backend](../configuration.mdx#sprites-backend).
+A plugin (`sprites`) that runs commands in a stateful [Sprite](https://fly.io/sprites) on Fly.io. See [Sprites Backend](../configuration.mdx#sprites-backend).
 
 ```bash
-eva plugins install NousResearch/hermes-plugin-sprites --enable
+eva plugins info sprites
 eva config set terminal.backend sprites
-# Add SPRITES_TOKEN to ~/.hermes/.env
+# Add SPRITES_TOKEN to ~/.eva/.env
 ```
 
 ### Modal (Serverless Cloud)
@@ -345,5 +340,5 @@ Shell payloads such as `bash -c 'sudo id'`, `env -S` split strings, dynamic exec
 Delegated subagents cannot open a password prompt: their concurrent work does not have a serialized human password channel. Run the command in the parent session instead, or provision `SUDO_PASSWORD` locally. Messaging/headless sessions do not have a secure password reply channel; never send passwords in chat.
 
 :::warning
-On messaging platforms, if sudo fails, the output includes a tip to add `SUDO_PASSWORD` to `~/.hermes/.env`.
+On messaging platforms, if sudo fails, the output includes a tip to add `SUDO_PASSWORD` to `~/.eva/.env`.
 :::

@@ -12,7 +12,7 @@ Eva runs natively on Windows 10 and Windows 11 — no WSL, no Cygwin, no Docker.
 If you just want to install, the one-liner on the [landing page](../index.mdx) or [Installation page](../getting-started/installation#windows-native) is all you need. Come back here when something surprises you.
 
 :::tip[Want WSL instead?]
-If you prefer a POSIX environment for `fork` semantics or Linux-style file watchers, see the **[Windows (WSL2) Guide](./windows-wsl-quickstart.md)**. Both coexist cleanly: native data lives under `%LOCALAPPDATA%\hermes`, WSL data lives under `~/.hermes`.
+If you prefer a POSIX environment for `fork` semantics or Linux-style file watchers, see the **[Windows (WSL2) Guide](./windows-wsl-quickstart.md)**. Both coexist cleanly: native data lives under `%LOCALAPPDATA%\eva`, WSL data lives under `~/.eva`.
 :::
 
 ## Quick install
@@ -315,7 +315,7 @@ Pick the gateway line by what `eva gateway status` prints. Whenever it shows a g
 | `%LOCALAPPDATA%\hermes\` | User configuration, credentials, sessions, plugins, skills, and logs. |
 
 These are default paths. `HERMES_HOME` and installer path arguments can change
-them. A full deletion of `%LOCALAPPDATA%\hermes` also deletes user data and
+them. A full deletion of `%LOCALAPPDATA%\eva` also deletes user data and
 can affect other installations that share it. Use the uninstall command or
 Windows package removal instead of deleting that root to repair an app.
 

@@ -37,7 +37,7 @@ eva config set API_SERVER_ENABLED true
 eva config set API_SERVER_KEY your-secret-key
 ```
 
-`eva config set` auto-routes the flag to `config.yaml` and the secret to `~/.hermes/.env`. If the gateway is already running, restart it so the change takes effect:
+`eva config set` auto-routes the flag to `config.yaml` and the secret to `~/.eva/.env`. If the gateway is already running, restart it so the change takes effect:
 
 ```bash
 eva gateway stop && eva gateway
@@ -181,7 +181,7 @@ When you send a message in Open WebUI:
 
 Your agent has access to the same tools and capabilities as that API-server Eva instance. If the API server is remote, those tools are remote too.
 
-If you need tools to run against your **local** workspace today, run Eva locally and point it at a pure LLM provider or pure OpenAI-compatible model proxy (for example vLLM, LiteLLM, Ollama, llama.cpp, OpenAI, OpenRouter, etc.). A future split-runtime mode for "remote brain, local hands" is being tracked in [#18715](https://github.com/NousResearch/hermes-agent/issues/18715); it is not the behavior of the current API server.
+If you need tools to run against your **local** workspace today, run Eva locally and point it at a pure LLM provider or pure OpenAI-compatible model proxy (for example vLLM, LiteLLM, Ollama, llama.cpp, OpenAI, OpenRouter, etc.). A future split-runtime mode for "remote brain, local hands" is being tracked in #18715; it is not the behavior of the current API server.
 
 :::tip[Tool Progress]
 With streaming enabled (the default), you'll see brief inline indicators as tools run — the tool emoji and its key argument. These appear in the response stream before the agent's final answer, giving you visibility into what's happening behind the scenes.
@@ -247,11 +247,11 @@ set -e
 umask 077
 eva profile create alice
 eva profile create bob
-for file in ~/.hermes/.env ~/.hermes/profiles/{alice,bob}/.env; do
+for file in ~/.eva/.env ~/.eva/profiles/{alice,bob}/.env; do
   key=$(openssl rand -hex 32)
   printf '\nAPI_SERVER_KEY=%s\n' "$key" >> "$file"
 done
-printf '\nAPI_SERVER_ENABLED=true\n' >> ~/.hermes/.env
+printf '\nAPI_SERVER_ENABLED=true\n' >> ~/.eva/.env
 )
 ```
 
@@ -269,8 +269,8 @@ In **Admin Settings** → **Connections** → **OpenAI API** → **Manage**, add
 
 | Connection | URL | API Key |
 |-----------|-----|---------|
-| Alice | `http://host.docker.internal:8642/p/alice/v1` | `API_SERVER_KEY` from `~/.hermes/profiles/alice/.env` |
-| Bob | `http://host.docker.internal:8642/p/bob/v1` | `API_SERVER_KEY` from `~/.hermes/profiles/bob/.env` |
+| Alice | `http://host.docker.internal:8642/p/alice/v1` | `API_SERVER_KEY` from `~/.eva/profiles/alice/.env` |
+| Bob | `http://host.docker.internal:8642/p/bob/v1` | `API_SERVER_KEY` from `~/.eva/profiles/bob/.env` |
 
 The model dropdown will show `alice` and `bob` as distinct models. You can assign models to Open WebUI users via the admin panel, giving each user their own isolated Eva agent.
 

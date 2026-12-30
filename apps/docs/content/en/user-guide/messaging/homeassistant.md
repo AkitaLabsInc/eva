@@ -7,30 +7,10 @@ sidebar_position: 5
 
 # Home Assistant Integration
 
-Eva integrates with [Home Assistant](https://www.home-assistant.io/) through the official **`homeassistant` plugin** from the [plugin catalog](../features/plugins.md). The plugin is maintained by Nous Research in [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/homeassistant) and is not part of Eva core. It provides two things:
+This guide applies to an installed, compatible `homeassistant` plugin. Run `eva plugins list` to check your profile. The previous distribution is unavailable in Eva Market.
 
 1. **Gateway platform** — subscribes to real-time state changes via WebSocket and responds to events
 2. **Smart home tools** — four LLM-callable tools (the `homeassistant` toolset) for querying and controlling devices via the REST API
-
-## Install
-
-```bash
-eva plugins install homeassistant
-```
-
-Plugins are installed per agent. To use Home Assistant in another agent, install it there too:
-
-```bash
-eva -p <profile> plugins install homeassistant
-```
-
-The plugin declares its own Python dependency (`aiohttp`), so there is no pip extra to install. The old `hermes-agent[homeassistant]` extra has been removed.
-
-:::info[Upgrading from a release that bundled Home Assistant]
-Nothing to do. Every agent that was already using Home Assistant — `HASS_TOKEN` in its `.env`, `platforms.homeassistant` enabled (or given a `token`) in `config.yaml`, or the `homeassistant` toolset listed in `platform_toolsets` — gets the plugin installed automatically from the catalog by `eva update` (for all agents sharing the install). If that step could not run, Eva installs it the first time the agent runs (CLI or gateway start; this honours `security.allow_lazy_installs`). After a failed attempt (offline, catalog unreachable) starts retry at most once an hour; `eva update` always retries. The outcome is reported in the terminal, the Desktop app and chat. This happens once per agent: if you later remove the plugin (`eva plugins remove homeassistant`), it stays removed.
-
-Your configuration carries over unchanged: the same `HASS_TOKEN` / `HASS_URL` variables, the same `homeassistant` platform name and `platforms.homeassistant` keys, the same `homeassistant` toolset and tool names, and the same cron `deliver: homeassistant:<notify target>` syntax. One difference: like every plugin tool, the `ha_*` tools sit behind [Tool Search](../features/tools.md) (`tool_search` / `tool_call`) when it is on, instead of being listed directly.
-:::
 
 ## Setup
 
@@ -45,7 +25,7 @@ Your configuration carries over unchanged: the same `HASS_TOKEN` / `HASS_URL` va
 ### 2. Configure Environment Variables
 
 ```bash
-# Add to ~/.hermes/.env
+# Add to ~/.eva/.env
 
 # Required: your Long-Lived Access Token
 HASS_TOKEN=your-long-lived-access-token
@@ -153,7 +133,7 @@ The Home Assistant gateway adapter connects via WebSocket and subscribes to `sta
 By default, **no events are forwarded**. You must configure at least one of `watch_domains`, `watch_entities`, or `watch_all` to receive events. Without filters, a warning is logged at startup and all state changes are silently dropped.
 :::
 
-Configure which events the agent sees in `~/.hermes/config.yaml` under the Home Assistant platform's `extra` section:
+Configure which events the agent sees in `~/.eva/config.yaml` under the Home Assistant platform's `extra` section:
 
 ```yaml
 platforms:
@@ -299,7 +279,7 @@ With `security.allow_lazy_installs` turned off, the automatic first-start instal
 is skipped and you must install the plugin yourself.
 
 **Environment variables not picked up.**
-The adapter reads credentials from `~/.hermes/.env` (auto-merged at startup) or
+The adapter reads credentials from `~/.eva/.env` (auto-merged at startup) or
 from `config.yaml`. Double-check the file lives under the active Eva agent
 home and that there's no stray quoting around the URL/token. Restart the gateway
 after editing — env changes are only applied on process start.

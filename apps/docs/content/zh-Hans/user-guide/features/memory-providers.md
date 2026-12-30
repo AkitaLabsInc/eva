@@ -18,7 +18,7 @@ eva memory off        # 禁用外部提供者
 
 也可以通过 `eva plugins` → Provider Plugins → Memory Provider 选择激活的记忆提供者。
 
-或在 `~/.hermes/config.yaml` 中手动设置：
+或在 `~/.eva/config.yaml` 中手动设置：
 
 ```yaml
 memory:
@@ -72,7 +72,7 @@ eva memory setup        # 选择 "honcho" — 运行 Honcho 专属的安装后�
 
 旧版 `eva honcho setup` 命令仍然有效（现在会重定向到 `eva memory setup`），但只有在 Honcho 被选为激活记忆提供者后才会注册。
 
-**配置：** `$HERMES_HOME/honcho.json`（智能体本地）或 `~/.honcho/config.json`（全局）。解析顺序：`$HERMES_HOME/honcho.json` > `~/.hermes/honcho.json` > `~/.honcho/config.json`。参见[插件 README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho)和 [Honcho 集成指南](https://docs.honcho.dev/v3/guides/integrations/hermes)。
+**配置：** `$HERMES_HOME/honcho.json`（智能体本地）或 `~/.honcho/config.json`（全局）。解析顺序：`$HERMES_HOME/honcho.json` > `~/.eva/honcho.json` > `~/.honcho/config.json`。参见[插件 README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho)和 [Honcho 集成指南](https://docs.honcho.dev/v3/guides/integrations/hermes)。
 
 <details>
 <summary>完整配置参考</summary>
@@ -292,7 +292,7 @@ openviking-server
 eva memory setup    # 选择 "openviking"
 # 或手动配置：
 eva config set memory.provider openviking
-echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.hermes/.env
+echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.eva/.env
 ```
 
 当端点为本地地址且没有进程在监听时，Eva 会在后台启动 `openviking-server`。该服务器会获得你的模型提供商密钥（供其嵌入和 VLM 模型使用）、你的 `HOME` 与 `OPENVIKING_CONFIG_FILE`，但绝不会获得机器人、网关或中继令牌，也不会获得 Eva 的 `PYTHONPATH`。服务器需要的其他设置请写入 `ov.conf`。
@@ -322,7 +322,7 @@ echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.hermes/.env
 eva memory setup    # 选择 "mem0"
 # 或手动配置：
 eva config set memory.provider mem0
-echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
+echo "MEM0_API_KEY=your-key" >> ~/.eva/.env
 ```
 
 **配置：** `$HERMES_HOME/mem0.json`
@@ -352,7 +352,7 @@ echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
 eva memory setup    # 选择 "hindsight"
 # 或手动配置：
 eva config set memory.provider hindsight
-echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
+echo "HINDSIGHT_API_KEY=your-key" >> ~/.eva/.env
 ```
 
 安装向导会自动安装依赖，并仅安装所选模式所需的内容（云端用 `hindsight-client`，本地用 `hindsight-all`）。需要 `hindsight-client >= 0.4.22`（会话启动时若版本过旧则自动升级）。
@@ -417,10 +417,10 @@ eva config set memory.provider holographic
 
 ---
 
-### ByteRover 与 RetainDB（Hermes Labs）
+### ByteRover 与 RetainDB（旧版）
 
-:::caution[Hermes Labs 插件：不提供支持]
-ByteRover 和 RetainDB 曾内置于 Eva，现在作为 [Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) 插件从插件目录安装：由 Nous Research 构建，**不提供支持**，今后很可能不再维护，欢迎社区修复。已配置 `memory.provider: byterover` 或 `retaindb` 的智能体会自动安装该插件，并收到一次性提示。
+:::caution[旧版 插件：不提供支持]
+ByteRover 和 RetainDB 属于旧版插件，不再受支持。请保留配置和数据，使用 `eva memory status` 检查当前状态。
 :::
 
 **ByteRover**：通过外部 `brv` CLI 实现持久化记忆（分层知识树 + 分层检索），本地优先，可选云端同步（`BRV_API_KEY`）。工具：`brv_query`、`brv_curate`、`brv_status`。
@@ -436,7 +436,7 @@ eva config set memory.provider byterover
 ```bash
 eva plugins install retaindb
 eva config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
+echo "RETAINDB_API_KEY=your-key" >> ~/.eva/.env
 ```
 
 ---
@@ -459,7 +459,7 @@ echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
 eva memory setup    # 选择 "supermemory"
 # 或手动配置：
 eva config set memory.provider supermemory
-echo 'SUPERMEMORY_API_KEY=***' >> ~/.hermes/.env
+echo 'SUPERMEMORY_API_KEY=***' >> ~/.eva/.env
 ```
 
 自托管安装：
@@ -534,8 +534,8 @@ Base URL 优先级为 `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:/
 | **Hindsight** | 云端/本地 | 免费/付费 | 3 | `hindsight-client` | 知识图谱 + reflect 合成 |
 | **Holographic** | 本地 | 免费 | 2 | 无 | HRR 代数 + 信任评分 |
 | **Supermemory** | 云端/自托管 | 免费/付费 | 4 | `supermemory` | 上下文隔离 + 会话图谱导入 + 多容器 |
-| **ByteRover**（Hermes Labs，不提供支持） | 本地/云端 | 免费/付费 | 3 | `eva plugins install byterover` + `brv` CLI | 预压缩提取 |
-| **RetainDB**（Hermes Labs，不提供支持） | 云端 | 付费 | 10 | `eva plugins install retaindb` | 增量压缩 |
+| **ByteRover**（旧版，不提供支持） | 本地/云端 | 免费/付费 | 3 | `eva plugins install byterover` + `brv` CLI | 预压缩提取 |
+| **RetainDB**（旧版，不提供支持） | 云端 | 付费 | 10 | `eva plugins install retaindb` | 增量压缩 |
 
 ## 智能体隔离 [#profile-隔离]
 
@@ -546,7 +546,7 @@ Base URL 优先级为 `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:/
 - **云端提供者**（RetainDB）自动派生智能体范围的项目名称
 - **环境变量提供者**（OpenViking）通过每个智能体的 `.env` 文件配置
 
-ByteRover 和 RetainDB 没有找到维护者，因此移入 [Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) 仓库（由 Nous Research 构建，不提供支持）。`eva update` 或下一次 Agent 启动会为配置了它们的智能体安装插件目录中的插件，并提示一次它现在是不受支持的 Hermes Labs 插件。你的配置、数据目录和密钥保持不变。
+ByteRover 和 RetainDB 属于旧版插件，不再受支持。请保留配置和数据，使用 `eva memory status` 检查当前状态。
 
 ## 构建记忆提供者
 

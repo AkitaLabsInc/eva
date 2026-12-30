@@ -140,7 +140,7 @@ Select **Mattermost** when prompted, then paste your server URL, bot token, and 
 
 ### Option B: Manual Configuration
 
-Add the following to your `~/.hermes/.env` file:
+Add the following to your `~/.eva/.env` file:
 
 ```bash
 # Required
@@ -169,7 +169,7 @@ MATTERMOST_ALLOWED_USERS=3uo8dkh1p7g1mfk49ear5fzs5c
 # MATTERMOST_BOT_USERS=peer_bot_user_id_1,peer_bot_user_id_2
 ```
 
-Optional behavior settings in `~/.hermes/config.yaml`:
+Optional behavior settings in `~/.eva/config.yaml`:
 
 ```yaml
 group_sessions_per_user: true
@@ -201,7 +201,7 @@ Type `/sethome` in any Mattermost channel where the bot is present. That channel
 
 ### Manual Configuration
 
-Add this to your `~/.hermes/.env`:
+Add this to your `~/.eva/.env`:
 
 ```bash
 MATTERMOST_HOME_CHANNEL=abc123def456ghi789jkl012mn
@@ -218,7 +218,7 @@ The `MATTERMOST_REPLY_MODE` setting controls how Eva posts responses:
 | `off` (default) | Eva posts flat messages in the channel, like a normal user. |
 | `thread` | Eva replies in a thread under your original message. Keeps channels clean when there's lots of back-and-forth. |
 
-Set it in your `~/.hermes/.env`:
+Set it in your `~/.eva/.env`:
 
 ```bash
 MATTERMOST_REPLY_MODE=thread
@@ -320,7 +320,7 @@ If this returns your bot's user info, the token is valid. If it returns an error
 
 **Cause**: Your User ID isn't in `MATTERMOST_ALLOWED_USERS`.
 
-**Fix**: Add your User ID to `MATTERMOST_ALLOWED_USERS` in `~/.hermes/.env` and restart the gateway. Remember: the User ID is a 26-character alphanumeric string, not your `@username`.
+**Fix**: Add your User ID to `MATTERMOST_ALLOWED_USERS` in `~/.eva/.env` and restart the gateway. Remember: the User ID is a 26-character alphanumeric string, not your `@username`.
 
 ## Per-Channel Prompts
 

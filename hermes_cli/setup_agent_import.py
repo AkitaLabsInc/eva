@@ -59,6 +59,13 @@ def detect_import_sources() -> list[tuple[ImportSource, Path]]:
     return found
 
 
+def _importer_available(home: Path) -> bool:
+    from hermes_cli.left_core_migration import plugin_present
+    from hermes_cli.plugin_catalog import get_catalog_entry
+
+    return plugin_present(PLUGIN, home) or get_catalog_entry(PLUGIN) is not None
+
+
 def offer_agent_import(hermes_home: Path, from_setup: bool = True) -> str:
     """When another agent's setup is on this computer, offer to import it: pick which (when several),
     install the plugin if it is missing and run its import for each pick. Returns the labels whose
@@ -66,7 +73,7 @@ def offer_agent_import(hermes_home: Path, from_setup: bool = True) -> str:
     installs anything, when nothing is found or no one can answer the prompts."""
     from hermes_cli.setup import _info, is_noninteractive, print_header, print_info, prompt_yes_no
     found = [] if is_noninteractive() else detect_import_sources()
-    if not found:
+    if not found or not _importer_available(hermes_home):
         return ""
     user_home = str(Path.home())
     print_header("Coming from another agent?", gap=True)
@@ -195,6 +202,10 @@ def migrate_from_agents(hermes_home: Path, source_name: str = "", extra_args: tu
     plugin when missing and run that agent's import with ``extra_args``. Bare: offer the agents found
     on this computer, as setup does."""
     from hermes_cli.setup import is_noninteractive, print_info
+    if not _importer_available(hermes_home):
+        print_info(f"This installation has no '{PLUGIN}' plugin and Eva Market has no matching entry. "
+                   "To migrate Hermes, use scripts/migrate-from-hermes.sh in the Eva repository.")
+        return 1
     if not source_name:
         found = detect_import_sources()
         if found and not is_noninteractive():

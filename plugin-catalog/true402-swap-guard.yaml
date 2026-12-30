@@ -8,7 +8,6 @@ tier: community
 category: tools
 title: true402 swap guard
 requires_hermes: ">=0.22.0"
-docs_url: https://true402.dev/guides/rug-check-hermes-nousresearch-agent
 version: "1.0.0"
 capabilities:
   provides_tools: []

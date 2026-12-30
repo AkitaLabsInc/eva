@@ -44,7 +44,7 @@ Eva 拥有一个共享的 provider 运行时解析器，用于以下场景：
 
 - AI Gateway（Vercel）
 - OpenRouter
-- Nous Portal
+- 旧版托管服务
 - OpenAI Codex
 - Anthropic（原生）
 - Google / Gemini（`gemini`）
@@ -94,7 +94,7 @@ Eva 拥有一个共享的 provider 运行时解析器，用于以下场景：
 
 ## AI Gateway
 
-在 `~/.hermes/.env` 中设置 `AI_GATEWAY_API_KEY`，并使用 `--provider ai-gateway` 运行。Eva 从 gateway 的 `/models` 端点获取可用模型，筛选出支持工具调用的语言模型。
+在 `~/.eva/.env` 中设置 `AI_GATEWAY_API_KEY`，并使用 `--provider ai-gateway` 运行。Eva 从 gateway 的 `/models` 端点获取可用模型，筛选出支持工具调用的语言模型。
 
 ## OpenRouter、AI Gateway 与自定义 OpenAI 兼容 base URL
 

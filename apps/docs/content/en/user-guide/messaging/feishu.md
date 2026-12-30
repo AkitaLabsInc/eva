@@ -1,27 +1,21 @@
 ---
 sidebar_position: 11
 title: "Feishu / Lark"
-description: "Feishu / Lark moved out of Eva core into the official feishu plugin"
+description: "Check plugin availability for an existing Feishu / Lark integration."
 ---
 
 # Feishu / Lark
 
-The [Feishu / Lark](https://open.feishu.cn/) gateway platform and its document-comment tools (`feishu_doc_read`, `feishu_drive_list_comments`, `feishu_drive_list_comment_replies`, `feishu_drive_reply_comment`, `feishu_drive_add_comment`) are no longer part of Eva core. They ship as the official `feishu` plugin in [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/feishu), which carries the full setup guide (WebSocket and webhook modes, QR onboarding, group policies, document comments, meeting invites).
+This integration needs a compatible `feishu` plugin. The previous distribution is unavailable in [Eva Market](../features/plugin-catalog.md). Use `eva plugins list` to check existing installations. Keep the profile’s settings if you plan to use a replacement.
 
-## Install
+## Check availability
 
-Agents that already used Feishu get the `feishu` plugin automatically on upgrade (see below). Anywhere else, install it, or pick Feishu / Lark in `eva gateway setup`, which installs it for you:
-
-```bash
-eva plugins install feishu
+```sh
+eva plugins list
+eva plugins info feishu
 ```
 
-Plugins are installed per agent; use `eva -p <profile> plugins install feishu` for another agent. The plugin stays idle until `FEISHU_APP_ID` and `FEISHU_APP_SECRET` are set (or `app_id` / `app_secret` under `platforms.feishu`): until then the gateway starts no Feishu adapter and the `feishu_doc` / `feishu_drive` tools are not offered to the model; they appear on the next session once the credentials are there. Restart the gateway afterwards so it serves the platform.
-
-Every name stays the same: the `FEISHU_*` environment variables (`FEISHU_APP_ID`, `FEISHU_APP_SECRET`, `FEISHU_DOMAIN`, `FEISHU_CONNECTION_MODE`, `FEISHU_ENCRYPT_KEY`, `FEISHU_VERIFICATION_TOKEN`, `FEISHU_HOME_CHANNEL`, ...), the `platforms.feishu` block in `config.yaml`, `feishu_comment_rules.json`, the `feishu_doc` / `feishu_drive` toolsets and the tool names.
-
-:::info[Upgrading from a release that bundled Feishu / Lark]
-Nothing to do. Every agent that was already using Feishu (`FEISHU_APP_ID` plus `FEISHU_APP_SECRET` in its `.env`, `platforms.feishu` enabled or carrying an `app_id` in `config.yaml`, or the `feishu_doc` / `feishu_drive` / `hermes-feishu` toolset listed for another platform) gets the plugin installed automatically from the catalog by `eva update`, or the first time the agent runs (CLI or gateway start; this honours `security.allow_lazy_installs`). A failed attempt is retried with a backoff; `eva update` always retries. Either way it is installed once per agent: if you later remove the plugin (`eva plugins remove feishu`), it stays removed.
-
-One exception: an agent that sets `plugins.isolation: host` loads catalog plugins in the plugin host, where platform adapters cannot run. The plugin installs, but Feishu stays off there until that agent loads plugins in-process; the upgrade notice says so.
-:::
+The first command shows installed copies in the current profile. The second
+checks the catalog. If it returns no entry, a new install by name is unavailable.
+Keep the existing profile and credentials. Verify an installed adapter with a
+test account before switching a live bot.

@@ -1,13 +1,13 @@
 ---
 title: Execution on This Computer
 sidebar_position: 17
-description: "Let a remote or Hermes Cloud agent run commands and read and edit files on the computer where the Eva Desktop app is open."
+description: "Let a remote or the legacy hosting service agent run commands and read and edit files on the computer where the Eva Desktop app is open."
 ---
 
 # Execution on This Computer
 
 When the Eva Desktop app is connected to an agent on **another machine** (a remote gateway, an
-SSH connection or Hermes Cloud; see [Desktop connections](../multi-connection-desktop.md)), that agent's tools normally act on the machine it runs on. With
+SSH connection or the legacy hosting service; see [Desktop connections](../multi-connection-desktop.md)), that agent's tools normally act on the machine it runs on. With
 **Execution on this computer** turned on, the agent can also act on the computer you are chatting
 from: run commands, read, write, edit and search files, all in the same chat.
 
@@ -39,7 +39,7 @@ When it is **On**, the agent's actions on your computer go through the same
 [command approvals](../security.md) as everything else it runs: its **Ask before acting** setting
 decides which commands wait for you, and `/yolo` (approvals off) skips them, exactly as on the agent's
 own machine. There is no separate card per action. To keep an agent off your computer entirely (a
-shared code-review agent on Hermes Cloud, say), switch that agent **Off**; your other agents keep their
+shared code-review agent on the legacy hosting service, say), switch that agent **Off**; your other agents keep their
 own setting. Updating from a build where agents were **On** by default (or had **Ask every time** /
 **Always allow**) resets every agent to not asked yet, so each asks once; an agent you had switched
 **Off** stays Off.

@@ -7,7 +7,7 @@ description: "Plugins shipped with Eva that run automatically via lifecycle hook
 
 # Built-in Plugins
 
-Eva ships a small set of plugins bundled with the repository. They live under `<repo>/plugins/<name>/` and load automatically alongside user-installed plugins in `~/.hermes/plugins/`. They use the same plugin surface as third-party plugins — hooks, tools, slash commands — just maintained in-tree.
+Eva ships a small set of plugins bundled with the repository. They live under `<repo>/plugins/<name>/` and load automatically alongside user-installed plugins in `~/.eva/plugins/`. They use the same plugin surface as third-party plugins — hooks, tools, slash commands — just maintained in-tree.
 
 See the [Plugins](./plugins.md) page for the general plugin system, and [Build an Eva Plugin](../../developer-guide/plugins/index.md) to write your own.
 
@@ -16,7 +16,7 @@ See the [Plugins](./plugins.md) page for the general plugin system, and [Build a
 The `PluginManager` scans four sources, in order:
 
 1. **Bundled** — `<repo>/plugins/<name>/` (what this page documents)
-2. **User** — `~/.hermes/plugins/<name>/`
+2. **User** — `~/.eva/plugins/<name>/`
 3. **Project** — `./.hermes/plugins/<name>/` (requires `HERMES_ENABLE_PROJECT_PLUGINS=1`)
 4. **Pip entry points** — `hermes_agent.plugins`
 
@@ -32,7 +32,7 @@ Bundled plugins ship disabled. Discovery finds them (they appear in `eva plugins
 eva plugins enable disk-cleanup
 ```
 
-Or via `~/.hermes/config.yaml`:
+Or via `~/.eva/config.yaml`:
 
 ```yaml
 plugins:
@@ -42,7 +42,7 @@ plugins:
 
 This is the same mechanism user-installed plugins use. In-repo **bundled** plugins (`<repo>/plugins/`) are never auto-enabled — not on fresh install, not on upgrade. You always opt in explicitly.
 
-By contrast, **default catalog plugins** — official or verified entries in `plugin-catalog/` marked `default: true` (such as the official `hermes-mobile-app-connector` plugin for Hermes Mobile push notifications) — are installed and enabled once automatically during install, `eva update`, or agent creation unless `security.allow_lazy_installs` is disabled. Disabling or removing a default catalog plugin is remembered across later updates; see [Plugin Catalog](./plugin-catalog.md) for details.
+**Default catalog plugins** are installed from the catalog. Use `eva plugins list` to see what is installed in this profile.
 
 To turn a bundled plugin off again:
 
@@ -239,7 +239,7 @@ plugins:
 ### Langfuse (moved to the plugin catalog)
 
 Langfuse tracing is no longer bundled with Eva. It ships as the official
-[`langfuse`](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse) catalog plugin, with the same hooks, `HERMES_LANGFUSE_*`
+`langfuse` catalog plugin, with the same hooks, `HERMES_LANGFUSE_*`
 environment variables and capture modes:
 
 ```bash
@@ -249,14 +249,14 @@ eva plugins install langfuse
 Agents that had `observability/langfuse` enabled get the plugin installed and
 enabled automatically by `eva update` (or on the first start after updating),
 and keep tracing to the same Langfuse project. Setup, tuning and capture modes
-are documented in the [plugin's README](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse).
+are documented in the plugin's README.
 
 ### Google Meet and Teams meeting pipeline (moved to the plugin catalog)
 
 The Google Meet participant and the Microsoft Teams meeting pipeline are no
 longer bundled with Eva. They ship as the official
-[`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet)
-and [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline)
+`google-meet`
+and `teams-pipeline`
 catalog plugins. Both stay opt-in — install only the one you want:
 
 ```bash
@@ -286,7 +286,7 @@ shared token. The plugin's README has the full list with code references.
 Known limitation: Eva runs `on_session_end` after every agent turn, and the
 plugin's hook stops a running bot, so a meeting joined with `meet_join` is left
 when that turn ends
-([hermes-official-plugins#518](https://github.com/NousResearch/hermes-official-plugins/issues/518)).
+(hermes-official-plugins#518).
 Remote nodes run transcribe mode only.
 
 The `hermes-agent[google-meet]` extra is gone: `eva plugins install
@@ -372,7 +372,7 @@ Adds a **Steam-style achievements tab to the dashboard** — 60+ collectible, ti
 
 **How it works:**
 
-- Scans your entire `~/.hermes/state.db` session history on the dashboard backend
+- Scans your entire `~/.eva/state.db` session history on the dashboard backend
 - Per-session stats are cached by `(started_at, last_active)` fingerprint, so only new or changed sessions re-analyze on subsequent scans
 - First-ever scan runs in a background thread — the dashboard never blocks waiting for it, even on databases with thousands of sessions
 - Unlock state is persisted to `$HERMES_HOME/plugins/hermes-achievements/state.json`
@@ -415,13 +415,13 @@ Adds a **Steam-style achievements tab to the dashboard** — 60+ collectible, ti
 
 **Enabling:** Nothing to enable — `hermes-achievements` is a dashboard-only plugin (no lifecycle hooks, no model-visible tools). It auto-registers as a tab in `eva dashboard` on first launch. The `plugins.enabled` config only gates lifecycle/tool plugins; dashboard plugins are discovered purely via their `dashboard/manifest.json`.
 
-**Opting out:** Delete or rename `plugins/hermes-achievements/dashboard/manifest.json`, or override it with a user plugin of the same name in `~/.hermes/plugins/hermes-achievements/` that ships no dashboard. The plugin's state files under `$HERMES_HOME/plugins/hermes-achievements/` survive — reinstalling preserves your unlock history.
+**Opting out:** Delete or rename `plugins/hermes-achievements/dashboard/manifest.json`, or override it with a user plugin of the same name in `~/.eva/plugins/hermes-achievements/` that ships no dashboard. The plugin's state files under `$HERMES_HOME/plugins/hermes-achievements/` survive — reinstalling preserves your unlock history.
 
 ## Adding a bundled plugin
 
 Bundled plugins are written exactly like any other Eva plugin — see [Build an Eva Plugin](../../developer-guide/plugins/index.md). The only differences are:
 
-- Directory lives at `<repo>/plugins/<name>/` instead of `~/.hermes/plugins/<name>/`
+- Directory lives at `<repo>/plugins/<name>/` instead of `~/.eva/plugins/<name>/`
 - Manifest source is reported as `bundled` in `eva plugins list`
 - User plugins with the same name override the bundled version
 

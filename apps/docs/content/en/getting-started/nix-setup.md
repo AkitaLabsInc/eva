@@ -78,7 +78,7 @@ eva setup
 eva --tui
 ```
 
-After `nix profile install`, `eva`, `hermes-agent`, and `eva-acp` are on your PATH. From here, the workflow is identical to the [standard installation](./installation.md) — `eva setup` walks you through provider selection, `eva gateway install` sets up a launchd (macOS) or systemd user service, and config lives in `~/.hermes/`.
+After `nix profile install`, `eva`, `hermes-agent`, and `eva-acp` are on your PATH. From here, the workflow is identical to the [standard installation](./installation.md) — `eva setup` walks you through provider selection, `eva gateway install` sets up a launchd (macOS) or systemd user service, and config lives in `~/.eva/`.
 
 :::warning[Messaging platforms (Discord, Telegram, Slack)]
 The default package includes ALL libraries hermes-agent might need. if you want a smaller variant, check the other flake outputs. 
@@ -160,7 +160,7 @@ services.hermes-agent.environmentFiles = [ "/var/lib/hermes/env" ];
 :::
 
 :::tip[addToSystemPackages]
-Setting `addToSystemPackages = true` does two things: puts the `eva` CLI on your system PATH **and** sets `HERMES_HOME` system-wide so the interactive CLI shares state (sessions, skills, cron) with the gateway service. Without it, running `eva` in your shell creates a separate `~/.hermes/` directory.
+Setting `addToSystemPackages = true` does two things: puts the `eva` CLI on your system PATH **and** sets `HERMES_HOME` system-wide so the interactive CLI shares state (sessions, skills, cron) with the gateway service. Without it, running `eva` in your shell creates a separate `~/.eva/` directory.
 :::
 
 :::warning[Upgrading a shared NixOS configuration]
@@ -558,7 +558,7 @@ Set `auth = "oauth"` for servers using OAuth 2.1. Eva implements the full PKCE f
 }
 ```
 
-OAuth state persists across restarts and Nix rebuilds as long as the Eva home directory is preserved. OAuth JSON state is stored in the active profile's `$HERMES_HOME/mcp-tokens/` directory (`~/.hermes/mcp-tokens/` for the default profile): `<server>.json` stores tokens, `<server>.client.json` stores client registration, and `<server>.meta.json` stores discovered authorization-server metadata, including the token endpoint. Here `<server>` is the sanitized server name used for filenames. Files are created as needed; internal lock, marker, or backup files may also be present.
+OAuth state persists across restarts and Nix rebuilds as long as the Eva home directory is preserved. OAuth JSON state is stored in the active profile's `$HERMES_HOME/mcp-tokens/` directory (`~/.eva/mcp-tokens/` for the default profile): `<server>.json` stores tokens, `<server>.client.json` stores client registration, and `<server>.meta.json` stores discovered authorization-server metadata, including the token endpoint. Here `<server>` is the sanitized server name used for filenames. Files are created as needed; internal lock, marker, or backup files may also be present.
 
 <details>
 <summary><strong>Initial OAuth authorization on headless servers</strong></summary>
@@ -948,7 +948,7 @@ requirements can still fail that resolution. The table lists common groups;
 
 Memory providers that live in the [plugin catalog](../user-guide/features/plugins.md) rather than in the Eva tree (e.g. Hindsight) are not extras. Install them like any catalog plugin with `eva plugins install hindsight`, or declaratively via [`extraPlugins`](#directory-plugins-extraplugins) pointing at the plugin's source tree.
 
-The same goes for Google Meet: the `google-meet` extra no longer exists, so drop it from `extraDependencyGroups`. Meet support is the [`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet) catalog plugin, which brings its own Python dependencies (Playwright, `websockets`). On Nix the plugin source alone does not bring them: add the plugin through [`extraPlugins`](#directory-plugins-extraplugins) and Playwright through `extraPythonPackages` (`websockets` already ships with Eva), e.g. `extraPythonPackages = with config.services.hermes-agent.package.python.pkgs; [ playwright ];`.
+The same goes for Google Meet: the `google-meet` extra no longer exists, so drop it from `extraDependencyGroups`. Meet support is the `google-meet` catalog plugin, which brings its own Python dependencies (Playwright, `websockets`). On Nix the plugin source alone does not bring them: add the plugin through [`extraPlugins`](#directory-plugins-extraplugins) and Playwright through `extraPythonPackages` (`websockets` already ships with Eva), e.g. `extraPythonPackages = with config.services.hermes-agent.package.python.pkgs; [ playwright ];`.
 
 Or use the pre-built `#messaging` or `#full` flake packages instead of per-extra configuration (see [Quick Start](#quick-start-any-nix-user)).
 
@@ -1261,7 +1261,7 @@ replacement.
 ### Home Manager
 
 ```
-~/.hermes/                           # hermesHome (HERMES_HOME), 0700
+~/.eva/                           # hermesHome (HERMES_HOME), 0700
 ├── SOUL.md                          # from hermesHomeFiles
 ├── config.yaml                      # written by Nix, merged at each activation
 ├── .managed                         # marker: names the system that manages this

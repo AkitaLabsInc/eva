@@ -6,7 +6,7 @@ description: "External memory provider plugins — Honcho, OpenViking, Mem0, Hin
 
 # Memory Providers
 
-External memory provider plugins give the agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. They install from the [plugin catalog](./plugins.md) (Honcho, Hindsight, Supermemory, Mem0, OpenViking, Holographic, and the Hermes Labs ByteRover and RetainDB plugins). Only **one** external provider can be active at a time — the built-in memory is always active alongside it.
+External memory provider plugins give the agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. They install from the [plugin catalog](./plugins.md) (Honcho, Hindsight, Supermemory, Mem0, OpenViking, Holographic, and the legacy ByteRover and RetainDB plugins). Only **one** external provider can be active at a time — the built-in memory is always active alongside it.
 
 ## Quick Start
 
@@ -18,7 +18,7 @@ eva memory off        # disable external provider
 
 You can also select the active memory provider via `eva plugins` → Provider Plugins → Memory Provider.
 
-Or set manually in `~/.hermes/config.yaml`:
+Or set manually in `~/.eva/config.yaml`:
 
 ```yaml
 memory:
@@ -80,7 +80,7 @@ The legacy `eva honcho setup` command still works (it now redirects to `eva memo
 
 **Headless / remote machines:** for cloud auth on a box without a browser (SSH, remote VM), pick **device** at the wizard's auth-method prompt. The CLI prints a short code and a verification link; open the link in a browser on any other machine, approve, and setup completes — no API key copy-paste. The wizard defaults to this option automatically when it detects no usable local browser.
 
-**Config:** `$HERMES_HOME/honcho.json` (agent-local) or `~/.honcho/config.json` (global). Resolution order: `$HERMES_HOME/honcho.json` > `~/.hermes/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/hermes).
+**Config:** `$HERMES_HOME/honcho.json` (agent-local) or `~/.honcho/config.json` (global). Resolution order: `$HERMES_HOME/honcho.json` > `~/.eva/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/hermes).
 
 <details>
 <summary>Full config reference</summary>
@@ -324,8 +324,8 @@ eva config set memory.provider openviking
 
 `eva memory setup` can reuse or copy connection values from
 `~/.openviking/ovcli.conf`. Manual setup uses the active agent's `.env` file;
-for the default agent that is `~/.hermes/.env`, and for named agents use
-`~/.hermes/profiles/<profile>/.env`.
+for the default agent that is `~/.eva/.env`, and for named agents use
+`~/.eva/profiles/<profile>/.env`.
 
 ```text
 OPENVIKING_ENDPOINT=http://127.0.0.1:1933
@@ -400,7 +400,7 @@ Server-side LLM fact extraction with semantic search, reranking, and automatic d
 | **Cost** | Mem0 pricing (platform) / free (self-hosted or OSS) |
 
 The mem0ai SDK sends anonymous PostHog usage telemetry unless `MEM0_TELEMETRY=false` is set in
-your shell or `~/.hermes/.env`.
+your shell or `~/.eva/.env`.
 
 **Tools (4):** `mem0_search` (semantic search; optional reranking in platform mode, off by default), `mem0_add` (store verbatim facts), `mem0_update` (update by ID), `mem0_delete` (delete by ID)
 
@@ -410,7 +410,7 @@ eva plugins install mem0   # from the plugin catalog
 eva memory setup    # select "mem0" → "Platform"
 # Or manually:
 eva config set memory.provider mem0
-echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
+echo "MEM0_API_KEY=your-key" >> ~/.eva/.env
 ```
 
 **Setup (OSS):**
@@ -436,8 +436,8 @@ eva memory setup mem0 --mode selfhosted --host http://localhost:8888 --api-key y
 Or configure manually — either as env vars:
 
 ```bash
-echo "MEM0_HOST=http://localhost:8888" >> ~/.hermes/.env
-echo "MEM0_API_KEY=your-admin-api-key" >> ~/.hermes/.env
+echo "MEM0_HOST=http://localhost:8888" >> ~/.eva/.env
+echo "MEM0_API_KEY=your-admin-api-key" >> ~/.eva/.env
 ```
 
 or in `mem0.json`:
@@ -448,7 +448,7 @@ or in `mem0.json`:
 
 The plugin authenticates with `X-API-Key` and uses the server's `/search` / `/memories` routes. `api_key` is optional (omit only for `AUTH_DISABLED` servers). Don't set `mode: oss` — it takes precedence over `host`.
 
-**Config:** `$HERMES_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.hermes/.env`.
+**Config:** `$HERMES_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.eva/.env`.
 
 | Key | Default | Description |
 |-----|---------|-------------|
@@ -504,10 +504,10 @@ eva plugins install hindsight   # from the plugin catalog; answer "Use 'hindsigh
 eva memory setup                # select "hindsight"
 # Or manually:
 eva config set memory.provider hindsight
-echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
+echo "HINDSIGHT_API_KEY=your-key" >> ~/.eva/.env
 ```
 
-The plugin lands in `~/.hermes/plugins/hindsight/` (per agent home). A memory provider is activated by `memory.provider` in `config.yaml`, not `plugins.enabled`: accepting the install prompt (or passing `--enable`) sets it, and declining leaves it unchanged so `eva memory setup` can pick it later. `eva plugins enable hindsight` does not activate a memory provider. `eva memory setup`, `eva memory status`, `eva plugins list` and the dashboard Memory settings all work with the catalog-installed plugin. In local embedded mode the plugin installs `hindsight-all` on first use through Eva's lazy-install path, which honours `security.allow_lazy_installs`.
+The plugin lands in `~/.eva/plugins/hindsight/` (per agent home). A memory provider is activated by `memory.provider` in `config.yaml`, not `plugins.enabled`: accepting the install prompt (or passing `--enable`) sets it, and declining leaves it unchanged so `eva memory setup` can pick it later. `eva plugins enable hindsight` does not activate a memory provider. `eva memory setup`, `eva memory status`, `eva plugins list` and the dashboard Memory settings all work with the catalog-installed plugin. In local embedded mode the plugin installs `hindsight-all` on first use through Eva's lazy-install path, which honours `security.allow_lazy_installs`.
 
 **Local mode UI:** `hindsight-embed -p hermes ui start`
 
@@ -540,7 +540,7 @@ Hindsight used to ship inside the Eva tree (and as the `hermes-agent[hindsight]`
 - When the agent-start install cannot happen, you see why instead of silently running without external memory: with `security.allow_lazy_installs: false` the warning names the install command for that agent; offline or declined installs show the error and the same command. After a failed attempt, agent starts in the next hour skip the install and only repeat the command; `eva update` always retries.
 - Agent start never asks a question (the chat prompt owns the terminal). A catalog provider that never shipped with Eva (for example `mnemosyne`) is therefore not installed on agent start: the warning names `eva plugins install <name>` for that agent, or install it from the dashboard/Desktop Plugins page.
 
-What changes on disk: the plugin appears in `~/.hermes/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$HERMES_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `eva memory status` (provider active) and `eva plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.eva/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$HERMES_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `eva memory status` (provider active) and `eva plugins list` (plugin installed and enabled).
 
 :::warning[Where the plugin reads its config]
 Hindsight reads `$HERMES_HOME/hindsight/config.json` (per agent home), `~/.hindsight/config.json` (legacy shared), and the `HINDSIGHT_*` variables in `.env`. It does not read a `memory.hindsight` section of `config.yaml`: a `memory.hindsight.*` key there is ignored. Edit the plugin's own `config.json` (key table above) or use `eva memory setup`.
@@ -599,7 +599,7 @@ Holographic used to ship inside the Eva tree. If your `config.yaml` already has 
 
 Your facts (`$HERMES_HOME/memory_store.db`, or the `db_path` you set) and your `plugins.hermes-memory-store` settings are read exactly as before, so no memory is lost. Verify with `eva memory status` and `eva plugins list`.
 
-If you installed Nous Research's interim copy by URL (`NousResearch/hermes-plugin-holographic`, now archived), `eva plugins update holographic` moves it onto the catalog entry; your data stays where it is.
+If you installed an earlier standalone copy by URL, `eva plugins update holographic` moves it onto the catalog entry; your data stays where it is.
 
 ---
 
@@ -626,7 +626,7 @@ eva plugins install supermemory   # from the plugin catalog
 eva memory setup                  # select "supermemory"
 # Or manually:
 eva config set memory.provider supermemory
-echo 'SUPERMEMORY_API_KEY=***' >> ~/.hermes/.env
+echo 'SUPERMEMORY_API_KEY=***' >> ~/.eva/.env
 ```
 
 Self-hosted setup:
@@ -699,19 +699,14 @@ Supermemory used to ship inside the Eva tree (and as the `hermes-agent[supermemo
 - If the plugin is still missing on the first agent start (`eva chat`, the gateway, …), Eva installs it and prints `✓ Memory provider 'supermemory' moved out of core — installed its plugin from the catalog (your memory.supermemory settings and data are unchanged).`
 - With `security.allow_lazy_installs: false`, the agent-start path instead logs one line — ``Memory provider 'supermemory' is not installed; security.allow_lazy_installs is off — run `eva plugins install supermemory`.`` — and you run `eva plugins install supermemory` yourself.
 
-What changes on disk: the plugin appears in `~/.hermes/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `hermes-agent[supermemory]` extra is no longer needed. `memory.provider`, `$HERMES_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `eva memory status` (provider active) and `eva plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.eva/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `hermes-agent[supermemory]` extra is no longer needed. `memory.provider`, `$HERMES_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `eva memory status` (provider active) and `eva plugins list` (plugin installed and enabled).
 
-### ByteRover and RetainDB (Hermes Labs)
+### ByteRover and RetainDB
 
-:::caution[Hermes Labs plugins: not supported]
-ByteRover and RetainDB used to ship inside Eva. They now install from the plugin catalog as
-[Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) plugins: built by Nous Research,
-**not supported**, and likely not maintained going forward. Fixes from the community are welcome.
-An agent that already had `memory.provider: byterover` or `retaindb` gets the plugin installed
-automatically (same migration as the other providers below) with a one-time notice saying so.
-When a cron job migrates first, the notice waits for your next CLI, TUI, Desktop or chat session.
-An agent whose `plugins.disabled` lists the provider is left alone. The plugins need Eva 0.22.0
-or newer.
+:::caution[Legacy plugins]
+These integrations are unsupported. Keep a backup of the provider’s data
+and configuration. Verify any installed copy with `eva memory status` and
+check Eva Market for available alternatives.
 :::
 
 **ByteRover** — persistent memory via the external `brv` CLI: a hierarchical knowledge tree with
@@ -732,7 +727,7 @@ remember/forget tools and a file store. Project names are derived per agent.
 ```bash
 eva plugins install retaindb
 eva config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
+echo "RETAINDB_API_KEY=your-key" >> ~/.eva/.env
 ```
 
 ---
@@ -783,8 +778,8 @@ package command. Restart Eva after successful dependency preparation.
 | **Hindsight** (plugin catalog) | Cloud/Local | Free/Paid | 3 | `eva plugins install hindsight` | Knowledge graph + reflect synthesis |
 | **Holographic** (plugin catalog) | Local | Free | 2 | `eva plugins install holographic` | HRR algebra + trust scoring |
 | **Supermemory** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4 | `eva plugins install supermemory` | Context fencing + session graph ingest + multi-container |
-| **ByteRover** (Hermes Labs, unsupported) | Local/Cloud | Free/Paid | 3 | `eva plugins install byterover` + `brv` CLI | Pre-compression extraction |
-| **RetainDB** (Hermes Labs, unsupported) | Cloud | Paid | 10 | `eva plugins install retaindb` | Delta compression |
+| **ByteRover** (legacy, unsupported) | Local/Cloud | Free/Paid | 3 | `eva plugins install byterover` + `brv` CLI | Pre-compression extraction |
+| **RetainDB** (legacy, unsupported) | Cloud | Paid | 10 | `eva plugins install retaindb` | Delta compression |
 | **Memori** | Cloud | Free/Paid | 5 | `hermes-memori` | Tool-aware memory + structured recall |
 
 ## Agent Isolation [#profile-isolation]
@@ -815,12 +810,6 @@ agent does the same the first time it starts. Every outcome is shown to you — 
 in Desktop, or with the first reply on a messaging platform. If the install cannot happen
 (`security.allow_lazy_installs: false`, offline, declined), the warning includes the exact
 `eva plugins install <name>` command.
-
-ByteRover and RetainDB found no maintainer, so they moved to the
-[Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) repository instead (built by
-Nous Research, not supported). They migrate the same way: `eva update` or the next agent start
-installs the catalog plugin for an agent that names one, and that install line adds once that it
-is now an unsupported Hermes Labs plugin. Your config, data directory and keys stay as they are.
 
 ## Building a Memory Provider
 

@@ -135,12 +135,12 @@ never changes `display.language`.
 Drop a partial file into your Eva home:
 
 ```yaml
-# ~/.hermes/locales/en.yaml — only the keys you want to change
+# ~/.eva/locales/en.yaml — only the keys you want to change
 approval:
   denied: "      ✗ Nope."
 ```
 
-The overlay applies to that agent only (`~/.hermes/profiles/<name>/locales/` for a named agent).
+The overlay applies to that agent only (`~/.eva/profiles/<name>/locales/` for a named agent).
 Overlay files for a language Eva does not bundle make that language selectable too. Edits are read
 on the next start or the next `display.language` change.
 

@@ -32,7 +32,7 @@ absent. `/delegation` switches the backend (`agent.delegation_backends`, below).
 ## Skeleton
 
 ```python
-# ~/.hermes/plugins/delegation-tiers/__init__.py
+# ~/.eva/plugins/delegation-tiers/__init__.py
 from agent.delegation_provider import DelegationProvider, DelegationRouteError
 
 

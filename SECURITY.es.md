@@ -6,9 +6,9 @@ alcance para los informes de vulnerabilidades.
 
 ## 1. Reportar una Vulnerabilidad
 
-Reporta de forma privada a través de [GitHub Security Advisories](https://github.com/NousResearch/hermes-agent/security/advisories/new)
-o **security@nousresearch.com**. No abras issues públicos para
-vulnerabilidades de seguridad. **Eva no opera un programa de
+Solicita a [Akita Labs Inc.](https://www.akitalabs.ca/) un canal privado
+antes de enviar detalles técnicos. No publiques informes en incidencias ni
+en solicitudes de cambios. **Eva no opera un programa de
 recompensas por errores.**
 
 Un informe útil incluye:
@@ -321,6 +321,6 @@ La decisión de fortalecimiento más importante es hacer coincidir el aislamient
 - **Ventana de divulgación coordinada:** 90 días desde el informe, o hasta que se
   publique una corrección, lo que ocurra primero.
 - **Canal:** el hilo GHSA o correspondencia por email con
-  security@nousresearch.com.
+  Akita Labs Inc.
 - **Crédito:** los reportadores reciben crédito en las notas de versión a menos que
   se solicite anonimato.

@@ -13,7 +13,7 @@ shared API base URL, or `security.redact_secrets: true` across every user on a
 machine.
 
 When a managed scope is present, the values it specifies win over the user's
-`~/.hermes/config.yaml`, `~/.hermes/.env`, and even the shell environment — for
+`~/.eva/config.yaml`, `~/.eva/.env`, and even the shell environment — for
 exactly the keys it pins. Everything else stays fully user-controlled.
 
 :::note[Different from a package-manager–locked install]
@@ -30,8 +30,8 @@ Linux and macOS (native Windows has no default; see below):
 
 ```text
 /etc/hermes/
-├── config.yaml     # managed config layer (wins over ~/.hermes/config.yaml)
-└── .env            # managed env layer (wins over ~/.hermes/.env + shell)
+├── config.yaml     # managed config layer (wins over ~/.eva/config.yaml)
+└── .env            # managed env layer (wins over ~/.eva/.env + shell)
 ```
 
 The directory and files are owned by `root` (directory mode `0755`, files
@@ -51,7 +51,7 @@ knob — like `HERMES_HOME` — set by the same administrator who owns the manag
 files. Eva ignores the variable (in any letter case) in every `.env`, secret
 source and top-level `config.yaml` key, and logs a warning when it skips one: set
 it in the launch environment (service unit `Environment=`, container image), not
-in `~/.hermes/.env`. On NixOS, `services.hermes-agent.environment` is written to
+in `~/.eva/.env`. On NixOS, `services.hermes-agent.environment` is written to
 `$HERMES_HOME/.env`, so it can't carry this variable: use
 `systemd.services.hermes-agent.environment` (and
 `systemd.services.hermes-backend.environment` when the backend runs),
@@ -101,7 +101,7 @@ For the keys a managed layer specifies, the order is (highest wins):
 | Tier | config.yaml | .env |
 |---|---|---|
 | 1 | `<managed directory>/config.yaml` (managed) | `<managed directory>/.env` (managed) |
-| 2 | `~/.hermes/config.yaml` (user) | `~/.hermes/.env` (user) |
+| 2 | `~/.eva/config.yaml` (user) | `~/.eva/.env` (user) |
 | 3 | built-in defaults | pre-existing shell environment |
 
 Merging is **leaf-level**: pinning `model.default` does not freeze the rest of

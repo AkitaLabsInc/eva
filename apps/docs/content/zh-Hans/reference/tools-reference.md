@@ -8,7 +8,7 @@ description: "Eva 内置工具权威参考，按工具集分组"
 
 本页记录 Eva 的内置工具，按工具集分组。可用性因平台、凭据和已启用的工具集而异。
 
-**注册表概览：** 工具的确切数量取决于平台、你的配置和已安装的插件，因此本页按工具集分组，而不给出单一总数。内置分组包括 4 个浏览器工具（`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault`）、4 个文件工具、2 个终端工具（`terminal`、`process_manage`）、2 个 Web 工具、kanban 工具（在 kanban 调度器生成 agent 或启用 `kanban` 工具集时注册）、连接与目录工具（`manage_connections`、`manage_catalog`）、2 个 Discord 工具，以及若干独立工具（`memory`、`clarify`、`delegate_task`、`execute_code`、`cronjob_manage`、`session_search`、`skill_view`/`skill_manage`/`skills_list`、`text_to_speech`、`image_generate`、`video_generate`、`vision_analyze`、`video_analyze`、`todo_list`、`computer_use`）。默认安装的 Hermes Mobile 插件额外提供 16 个 [`mobile_device` 工具](#mobile_device-toolset-hermes-mobile-plugin)。
+**注册表概览：** 工具的确切数量取决于平台、你的配置和已安装的插件，因此本页按工具集分组，而不给出单一总数。内置分组包括 4 个浏览器工具（`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault`）、4 个文件工具、2 个终端工具（`terminal`、`process_manage`）、2 个 Web 工具、kanban 工具（在 kanban 调度器生成 agent 或启用 `kanban` 工具集时注册）、连接与目录工具（`manage_connections`、`manage_catalog`）、2 个 Discord 工具，以及若干独立工具（`memory`、`clarify`、`delegate_task`、`execute_code`、`cronjob_manage`、`session_search`、`skill_view`/`skill_manage`/`skills_list`、`text_to_speech`、`image_generate`、`video_generate`、`vision_analyze`、`video_analyze`、`todo_list`、`computer_use`）。兼容的旧版移动端插件额外提供 16 个 [`mobile_device` 工具](#mobile_device-toolset-hermes-mobile-plugin)。
 
 :::tip[MCP 工具]
 除内置工具外，Eva 还可从 MCP 服务器动态加载工具。MCP 工具以 `mcp_<server>_` 为前缀（例如，`github` MCP 服务器的 `mcp_github_create_issue`）。配置方法见 [MCP 集成](../user-guide/features/mcp.md)。
@@ -105,13 +105,13 @@ description: "Eva 内置工具权威参考，按工具集分组"
 
 | 工具 | 描述 | 所需环境 |
 |------|------|----------|
-| `manage_connections` | 托管连接器操作：`display`（仅桌面应用：显示所有托管连接器的卡片）、`status`、`connect`、`reconnect`、`rename`。普通 MCP 操作（`mcp: true` 目标）：`install` 添加或更新服务器（远程 HTTP/OAuth 服务器用 `url`，本地 stdio 服务器用 `command` 及 `args`/`cwd`，另可带 `headers`、`env`、`env_keys` 和 `auth`；密钥在 `env_keys` 中声明并以 `${VAR}` 引用，绝不传入原始值）、`enable`、`disable`、`remove`（同时清除其已存储的 OAuth 令牌）和 `authorize`（OAuth）。`status` 同时列出托管连接器和普通 MCP 服务器，每个服务器带有 `transport`、`state`（`connected`、`disabled`、`needs_auth`、`error`、`not_connected`）、`tool_count` 和建议的 `next_action`。每次更改都会先征求用户同意；cron 任务和无人可审批的运行只能调用 `status`，需要 API 密钥的服务器也无法在没有卡片收集密钥的界面上安装，因为密钥绝不会在聊天中输入。它无法断开或撤销托管连接器账户，需由用户在桌面应用或 Nous Portal 中操作。 | — |
+| `manage_connections` | 托管连接器操作：`display`（仅桌面应用：显示所有托管连接器的卡片）、`status`、`connect`、`reconnect`、`rename`。普通 MCP 操作（`mcp: true` 目标）：`install` 添加或更新服务器（远程 HTTP/OAuth 服务器用 `url`，本地 stdio 服务器用 `command` 及 `args`/`cwd`，另可带 `headers`、`env`、`env_keys` 和 `auth`；密钥在 `env_keys` 中声明并以 `${VAR}` 引用，绝不传入原始值）、`enable`、`disable`、`remove`（同时清除其已存储的 OAuth 令牌）和 `authorize`（OAuth）。`status` 同时列出托管连接器和普通 MCP 服务器，每个服务器带有 `transport`、`state`（`connected`、`disabled`、`needs_auth`、`error`、`not_connected`）、`tool_count` 和建议的 `next_action`。每次更改都会先征求用户同意；cron 任务和无人可审批的运行只能调用 `status`，需要 API 密钥的服务器也无法在没有卡片收集密钥的界面上安装，因为密钥绝不会在聊天中输入。它无法断开或撤销托管连接器账户，需由用户在桌面应用或 旧版托管服务 中操作。 | — |
 
-普通 MCP 服务器操作在所有安装中都可用。托管连接器操作需要启用了连接器的 Nous Portal 账户（其令牌上的 `managed_tools` 声明）；否则 `status` 会将托管连接器报告为不可用。
+普通 MCP 服务器操作在所有安装中都可用。托管连接器操作需要启用了连接器的 旧版托管服务 账户（其令牌上的 `managed_tools` 声明）；否则 `status` 会将托管连接器报告为不可用。
 
-## `mobile_device` 工具集（Hermes Mobile 插件） [#mobile_device-toolset-hermes-mobile-plugin]
+## `mobile_device` 工具集（旧版移动端 插件） [#mobile_device-toolset-hermes-mobile-plugin]
 
-这些工具来自官方 **Hermes Mobile** 插件（`hermes-mobile-app-connector`），在 Eva 0.23.6 及更新版本中默认安装，用于访问与 Eva 移动应用配对的手机。无论是否配对手机，这些工具都会注册，但每个 agent 初始都没有设备访问权限：用户在手机上按 agent 授予每项能力，并可随时缩小或撤销。配对与隐私说明见[通过 Hermes Mobile 访问手机](../user-guide/features/tools.md#phone-access-through-hermes-mobile)。
+这些工具来自可选的旧版移动端插件（`hermes-mobile-app-connector`），在 Eva 0.23.6 及更新版本中默认安装，用于访问与 Eva 移动应用配对的手机。无论是否配对手机，这些工具都会注册，但每个 agent 初始都没有设备访问权限：用户在手机上按 agent 授予每项能力，并可随时缩小或撤销。配对与隐私说明见[通过 旧版移动端 访问手机](../user-guide/features/tools.md#phone-access-through-hermes-mobile)。
 
 | 工具 | 所需授权 | 结果 |
 |------|----------|------|
@@ -156,7 +156,7 @@ description: "Eva 内置工具权威参考，按工具集分组"
 
 | 工具 | 描述 | 所需环境 |
 |------|------|----------|
-| `skill_manage` | 管理 skill（创建、更新、删除）。Skill 是你的程序性记忆——针对重复任务类型的可复用方法。新 skill 保存到 `~/.hermes/skills/`；现有 skill 可在其所在位置修改。操作：create（完整 SKILL.m…） | — |
+| `skill_manage` | 管理 skill（创建、更新、删除）。Skill 是你的程序性记忆——针对重复任务类型的可复用方法。新 skill 保存到 `~/.eva/skills/`；现有 skill 可在其所在位置修改。操作：create（完整 SKILL.m…） | — |
 | `skill_view` | Skill 允许加载特定任务和工作流的信息，以及脚本和模板。加载某个 skill 的完整内容或访问其链接文件（参考资料、模板、脚本）。首次调用返回 SKILL.md 内容及… | — |
 | `skills_list` | 列出可用 skill（名称 + 描述）。使用 `skill_view(name)` 加载完整内容。 | — |
 
@@ -237,4 +237,4 @@ description: "Eva 内置工具权威参考，按工具集分组"
 |------|------|----------|
 | `discord_admin` | 通过 REST API 管理 Discord 服务器：列出 guild/频道/角色，创建/编辑/删除频道，管理角色授予、禁言、踢出和封禁。 | `DISCORD_BOT_TOKEN` + bot 权限 |
 
-**元宝工具**（`yb_*`，工具集 `yuanbao`）已不再内置，改由 `yuanbao` Hermes Labs 插件提供（`eva plugins install yuanbao`）。参见 [Yuanbao](../user-guide/messaging/yuanbao.md)。
+**元宝工具**（`yb_*`，工具集 `yuanbao`）已不再内置，改由 `yuanbao` 旧版 插件提供（`eva plugins install yuanbao`）。参见 [Yuanbao](../user-guide/messaging/yuanbao.md)。

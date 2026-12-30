@@ -259,7 +259,7 @@ eva gateway setup
 
 ### 方式 B：手动配置
 
-将以下内容添加到你的 `~/.hermes/.env` 文件：
+将以下内容添加到你的 `~/.eva/.env` 文件：
 
 ```bash
 # 必填
@@ -284,7 +284,7 @@ eva gateway
 
 ## 配置参考
 
-Discord 行为通过两个文件控制：**`~/.hermes/.env`** 用于凭据和环境级开关，**`~/.hermes/config.yaml`** 用于结构化设置。当两者都设置时，环境变量始终优先于 config.yaml 的值。
+Discord 行为通过两个文件控制：**`~/.eva/.env`** 用于凭据和环境级开关，**`~/.eva/config.yaml`** 用于结构化设置。当两者都设置时，环境变量始终优先于 config.yaml 的值。
 
 ### 环境变量（`.env`）
 
@@ -322,7 +322,7 @@ Discord 行为通过两个文件控制：**`~/.hermes/.env`** 用于凭据和环
 
 ### 配置文件（`config.yaml`）
 
-`~/.hermes/config.yaml` 中的 `discord` 部分对应上述大多数环境变量，还包含 `dm_role_auth_guild` 等仅通过配置文件设置的选项。对于桥接的平台设置，`config.yaml` 中的显式键会覆盖继承自进程环境的变量，而 `~/.hermes/.env`（或托管 `.env`）中的值仍优先于 `config.yaml`。
+`~/.eva/config.yaml` 中的 `discord` 部分对应上述大多数环境变量，还包含 `dm_role_auth_guild` 等仅通过配置文件设置的选项。对于桥接的平台设置，`config.yaml` 中的显式键会覆盖继承自进程环境的变量，而 `~/.eva/.env`（或托管 `.env`）中的值仍优先于 `config.yaml`。
 
 ```yaml
 # Discord 特定设置
@@ -676,7 +676,7 @@ discord:
   max_attachment_bytes: 33554432   # 字节；0 = 无限制
 ```
 
-启用该标志后，任何上传的文件都会被下载、缓存到 `~/.hermes/cache/documents/` 下，并以 `application/octet-stream` MIME 类型的 `DOCUMENT` 类型消息事件提供给 agent。Agent 收到指向本地路径的上下文说明（通过 `to_agent_visible_cache_path` 为 Docker/Modal 沙盒终端自动转换），可以使用 `terminal`（`ffprobe`、`unzip`、`file`、`strings` 等）或 `read_file` 检查文件。文件内容**不会**内联到 prompt 中——只有路径——因此二进制上传不会撑爆上下文窗口。
+启用该标志后，任何上传的文件都会被下载、缓存到 `~/.eva/cache/documents/` 下，并以 `application/octet-stream` MIME 类型的 `DOCUMENT` 类型消息事件提供给 agent。Agent 收到指向本地路径的上下文说明（通过 `to_agent_visible_cache_path` 为 Docker/Modal 沙盒终端自动转换），可以使用 `terminal`（`ffprobe`、`unzip`、`file`、`strings` 等）或 `read_file` 检查文件。文件内容**不会**内联到 prompt 中——只有路径——因此二进制上传不会撑爆上下文窗口。
 
 已在允许列表中的已知文本格式（`.txt`、`.md`、`.log`）继续自动注入最多 100 KiB 的内容；启用该标志后此行为不变。
 
@@ -698,7 +698,7 @@ discord:
 
 点击编号按钮作答，或点击**其他**输入自由格式的响应（你在该频道中发送的下一条消息将成为答案）。开放式的 `clarify` 调用（没有预设选项）会跳过按钮，直接捕获你的下一条消息。
 
-按钮在做出选择后会自动禁用，防止重复点击导致重复解析提示。通过 `~/.hermes/config.yaml` 中的 `agent.clarify_timeout` 配置响应超时（默认 `90` 秒；`0` 或更小 = 不限时）。如果你在超时内没有响应，agent 会以一条哨兵消息解除阻塞并自行调整，而不是一直挂起。
+按钮在做出选择后会自动禁用，防止重复点击导致重复解析提示。通过 `~/.eva/config.yaml` 中的 `agent.clarify_timeout` 配置响应超时（默认 `90` 秒；`0` 或更小 = 不限时）。如果你在超时内没有响应，agent 会以一条哨兵消息解除阻塞并自行调整，而不是一直挂起。
 
 ## 主频道
 
@@ -710,7 +710,7 @@ discord:
 
 ### 手动配置
 
-将以下内容添加到你的 `~/.hermes/.env`：
+将以下内容添加到你的 `~/.eva/.env`：
 
 ```bash
 DISCORD_HOME_CHANNEL=123456789012345678
@@ -778,13 +778,13 @@ Discord 论坛频道（类型 15）不接受直接消息——论坛中的每个
 
 **原因**：你的用户 ID 不在 `DISCORD_ALLOWED_USERS` 中。
 
-**解决方法**：将你的用户 ID 添加到 `~/.hermes/.env` 中的 `DISCORD_ALLOWED_USERS` 并重启网关。
+**解决方法**：将你的用户 ID 添加到 `~/.eva/.env` 中的 `DISCORD_ALLOWED_USERS` 并重启网关。
 
 ### 同一频道中的用户意外共享上下文
 
 **原因**：`group_sessions_per_user` 被禁用，或平台无法为该上下文中的消息提供用户 ID。
 
-**解决方法**：在 `~/.hermes/config.yaml` 中进行以下设置并重启网关：
+**解决方法**：在 `~/.eva/config.yaml` 中进行以下设置并重启网关：
 
 ```yaml
 group_sessions_per_user: true
@@ -803,7 +803,7 @@ group_sessions_per_user: true
 对于通过角色而非个人用户列表管理访问权限的服务器（管理团队、支持人员、内部工具），使用 `DISCORD_ALLOWED_ROLES`——逗号分隔的角色 ID 列表。在消息所属服务器中拥有允许角色的成员会被授权。私信中的角色授权使用下述单独配置的受信任服务器。
 
 ```bash
-# ~/.hermes/.env — 与 DISCORD_ALLOWED_USERS 配合使用或替代使用
+# ~/.eva/.env — 与 DISCORD_ALLOWED_USERS 配合使用或替代使用
 DISCORD_ALLOWED_ROLES=987654321098765432,876543210987654321
 ```
 
@@ -829,7 +829,7 @@ discord:
 你可以通过环境变量或 `config.yaml` 放宽这些默认值：
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.eva/config.yaml
 discord:
   allow_mentions:
     everyone: false      # 允许机器人 ping @everyone / @here
@@ -839,7 +839,7 @@ discord:
 ```
 
 ```bash
-# ~/.hermes/.env — 环境变量优先于 config.yaml
+# ~/.eva/.env — 环境变量优先于 config.yaml
 DISCORD_ALLOW_MENTION_EVERYONE=false
 DISCORD_ALLOW_MENTION_ROLES=false
 DISCORD_ALLOW_MENTION_USERS=true

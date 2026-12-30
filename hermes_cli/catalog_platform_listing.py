@@ -4,9 +4,8 @@
 Messaging page list the same rows and install a pick through the same path: the catalog install
 ``eva plugins install <name>`` uses (pinned commit, kill list, security scan), then enable, so
 the platform is configurable the moment the install returns. Only supported entries are offered
-here (``official`` / ``verified`` tiers); community platforms, Hermes Labs ones among them (built by
-Nous Research, unsupported, possibly out of date), stay in the plugin browser, where their status
-is the first thing shown.
+here (``official`` / ``verified`` tiers). Community platforms stay in the plugin browser, where their
+status is shown before installation.
 
 Callers bind the owning profile (``_profile_scope`` / ``-p``) before calling; every read and the
 install resolve ``get_hermes_home()``. A setup surface outlives the installs it lists: a dashboard

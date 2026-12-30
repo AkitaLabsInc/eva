@@ -1,31 +1,21 @@
 ---
 sidebar_position: 14
 title: "WeCom (Enterprise WeChat)"
-description: "WeCom moved out of Eva core into the wecom Hermes Labs plugin"
+description: "Check plugin availability for an existing WeCom (Enterprise WeChat) integration."
 ---
 
 # WeCom (Enterprise WeChat)
 
-:::warning[Hermes Labs plugin]
-WeCom is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
-:::
+This integration needs a compatible `wecom` plugin. The previous distribution is unavailable in [Eva Market](../features/plugin-catalog.md). Use `eva plugins list` to check existing installations. Keep the profile’s settings if you plan to use a replacement.
 
-The [WeCom](https://work.weixin.qq.com/) (Enterprise WeChat) gateway platform is no longer part of Eva core. It ships as the `wecom` Hermes Labs plugin in [NousResearch/hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/wecom), which carries the full setup guide. The same plugin serves both WeCom modes: the AI Bot WebSocket gateway (this page) and the [self-built app callback](wecom-callback.md).
+## Check availability
 
-## Install
-
-```bash
-eva plugins install wecom
+```sh
+eva plugins list
+eva plugins info wecom
 ```
 
-Answer yes when it asks to enable the plugin (or add `--enable`). Plugins are installed per agent; use `eva -p <profile> plugins install wecom` for another agent. Restart the gateway afterwards so it serves the platform.
-
-Every name stays the same: the `WECOM_*` environment variables (`WECOM_BOT_ID`, `WECOM_SECRET`, `WECOM_WEBSOCKET_URL`, `WECOM_ALLOWED_USERS`, `WECOM_HOME_CHANNEL`, `WECOM_DM_POLICY`, `WECOM_GROUP_POLICY`, ...), the `platforms.wecom` block in `config.yaml` (`extra.bot_id`, `extra.secret`, `dm_policy`, `group_policy`, `allow_from`, `groups`, ...) and the `hermes-wecom` toolset name.
-
-:::info[Upgrading from a release that bundled WeCom]
-Nothing to do for an agent whose `config.yaml` is from before the move. Every such agent that was already using WeCom (`WECOM_BOT_ID` plus `WECOM_SECRET` in its `.env`, or `platforms.wecom.extra.bot_id` in `config.yaml`) gets the plugin installed automatically from the catalog by `eva update`, or the first time the agent runs (CLI or gateway start; this honours `security.allow_lazy_installs`). A failed attempt is retried with a backoff; `eva update` always retries. This happens once per agent: if you later remove the plugin (`eva plugins remove wecom`), it stays removed.
-
-An agent that sets WeCom up after upgrading (credentials, or only `enabled: true`) gets nothing installed: Hermes Labs code is installed only when you ask, so the agent and gateway print one line naming `eva plugins install wecom`. Run it, and answer yes when it asks to enable the plugin (the default is no; `eva plugins enable wecom` turns it on later). The dashboard and Desktop Channels pages do not offer Hermes Labs platforms in their list of platforms to add, but once the plugin is enabled and loaded WeCom appears there and is configured like any other channel.
-
-"From before the move" means the agent's `config.yaml` carries a schema stamp below 55 (`_config_version`), or recorded WeCom use when it reached 55. An agent with WeCom settings only in `.env` and no stamped `config.yaml` looks exactly like a new setup, so it is told the command instead: if you ran WeCom that way before upgrading, run `eva plugins install wecom` once.
-:::
+The first command shows installed copies in the current profile. The second
+checks the catalog. If it returns no entry, a new install by name is unavailable.
+Keep the existing profile and credentials. Verify an installed adapter with a
+test account before switching a live bot.

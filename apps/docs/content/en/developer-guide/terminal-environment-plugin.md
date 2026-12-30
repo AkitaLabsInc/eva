@@ -8,10 +8,10 @@ Existing plugins keep loading, and this page documents their API.
 Eva runs shell commands through a pluggable set of **terminal backends**.
 The built-in backends (local, Docker, Modal, Daytona, Vercel Sandbox, SSH)
 live in the core repo under `terminal_backends/`. The official
-[Singularity/Apptainer plugin](https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity)
+Singularity/Apptainer plugin
 is a complete worked example of this page. Third-party
 sandbox vendors integrate as **plugins** instead — a standalone plugin repo
-installed under `~/.hermes/plugins/`, registering a backend the user selects
+installed under `~/.eva/plugins/`, registering a backend the user selects
 exactly like a built-in one via `terminal.backend` in `config.yaml`.
 
 This page mirrors the [Browser Provider Plugins](./browser-provider-plugin.md)
@@ -66,7 +66,7 @@ safe to repeat. Neither adapter grants permission to bypass command approval.
 
 ## Minimal provider
 
-```python title="~/.hermes/plugins/acmebox/__init__.py"
+```python title="~/.eva/plugins/acmebox/__init__.py"
 from agent.terminal_env_provider import TerminalEnvironmentProvider
 
 
@@ -99,7 +99,7 @@ class AcmeBoxProvider(TerminalEnvironmentProvider):
 
     @property
     def cache_path_base(self):
-        return "~/.hermes"    # where synced cache files land, or None
+        return "~/.eva"    # where synced cache files land, or None
 
     @property
     def strip_env_keys(self):
@@ -121,7 +121,7 @@ def register(ctx):
     ctx.register_terminal_environment_provider(AcmeBoxProvider())
 ```
 
-```yaml title="~/.hermes/plugins/acmebox/plugin.yaml"
+```yaml title="~/.eva/plugins/acmebox/plugin.yaml"
 name: acmebox
 version: 0.1.0
 description: AcmeBox cloud sandbox terminal backend
@@ -200,7 +200,7 @@ The one exception is an environment that declares
 `uses_host_filesystem = True` (only the built-in `LocalEnvironment` does): there
 the file tools read, write and search the host directly, run the bundled
 ripgrep, stat paths on the host, write oversized tool output straight to
-`~/.hermes/cache/spillover` and enable LSP diagnostics.
+`~/.eva/cache/spillover` and enable LSP diagnostics.
 
 For a new sandbox backend, implement the environment contract above and leave
 `uses_host_filesystem` unset (the default is `False`). File tools then run
@@ -286,7 +286,7 @@ class AcmeBoxEnvironment:
 ```
 
 The sandbox image still needs the desktop stack (Xvnc, Xfce, Chromium,
-`cua-driver`); `nousresearch/hermes-sandbox:desktop` has it. The agent screen and
+`cua-driver`); `localhost/eva-sandbox:desktop` has it. The agent screen and
 the browser keep their scratch files under the environment's
 `get_temp_dir()`. An environment that doesn't subclass `BaseEnvironment` and
 has no such method gets the same default `BaseEnvironment` uses.

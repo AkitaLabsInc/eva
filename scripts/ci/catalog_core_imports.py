@@ -44,8 +44,8 @@ ROOT = Path(__file__).resolve().parents[2]
 INDEX = ROOT / "scripts" / "ci" / "catalog_core_imports"
 CATALOG = ROOT / "plugin-catalog"
 ARTIFACT = "catalog-core-imports"
-MARKETPLACE = "https://hermes-agent.nousresearch.com/marketplace"
-CATALOG_BLOB = "https://github.com/NousResearch/hermes-agent/blob/main/plugin-catalog"
+MARKETPLACE = "https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/plugin-catalog.md"
+CATALOG_BLOB = "https://github.com/AkitaLabsInc/eva/blob/main/plugin-catalog"
 # The live CI comment is one GitHub comment (65,536 characters for every section together).
 COMMENT_DETAIL_CHARS = 30_000
 
@@ -451,7 +451,7 @@ def _plugin_lines(plugin: str, entry, found: list[Break]) -> list[str]:
                  f"  - repo: {entry.repo}" + (f" (subdir `{entry.subdir}`)" if entry.subdir else "")
                  + f" @ `{entry.sha[:12]}`",
                  f"  - catalog: [{plugin}.yaml]({CATALOG_BLOB}/{plugin}.yaml) · "
-                 f"[marketplace]({MARKETPLACE}/{plugin})"]
+                 f"[Eva Market]({MARKETPLACE})"]
     for b in found:
         where = f"[{b.site.rel}:{b.site.line}]({_source_url(entry, b.site)})" if entry else f"{b.site.rel}:{b.site.line}"
         how = "feature lost (inside a try)" if b.guarded else "fails to load"

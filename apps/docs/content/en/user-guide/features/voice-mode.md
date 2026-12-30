@@ -17,11 +17,11 @@ For hands-free session start — saying "hey eva" (or any phrase) to open a fres
 Before using voice features, make sure you have:
 
 1. **Eva installed** — via the install script (see [Installation](../../getting-started/installation.md))
-2. **An LLM provider configured** — run `eva model` or set your preferred provider credentials in `~/.hermes/.env`
+2. **An LLM provider configured** — run `eva model` or set your preferred provider credentials in `~/.eva/.env`
 3. **A working base setup** — run `eva` to verify the agent responds to text before enabling voice
 
 :::tip
-The `~/.hermes/` directory and default `config.yaml` are created automatically the first time you run `eva`. You only need to create `~/.hermes/.env` manually for API keys.
+The `~/.eva/` directory and default `config.yaml` are created automatically the first time you run `eva`. You only need to create `~/.eva/.env` manually for API keys.
 :::
 
 
@@ -88,7 +88,7 @@ sudo apt install espeak-ng   # for NeuTTS
 
 ### API Keys
 
-Add to `~/.hermes/.env`:
+Add to `~/.eva/.env`:
 
 ```bash
 # Speech-to-Text — local provider needs NO key at all
@@ -118,7 +118,7 @@ Disabling Xet avoids authentication failures from Xet's separate CAS hosts when 
 
 ## CLI Voice Mode
 
-Voice mode is available in both the **classic CLI** (`eva chat`) and the **TUI** (`eva --tui`). Behavior is identical across both — same slash commands, same VAD silence detection, same hallucination filter. A TUI attached to the shared gateway reads a reply aloud once it has finished (the classic CLI starts speaking on its first sentence); `/voice on` turns that on when `voice.auto_tts` is set, `/voice tts` toggles it, and the record key cuts a reply being read. The TUI additionally forwards crash-forensic logs to `~/.hermes/logs/` so push-to-talk failures on exotic audio backends can be reported with a full stack trace rather than disappearing silently.
+Voice mode is available in both the **classic CLI** (`eva chat`) and the **TUI** (`eva --tui`). Behavior is identical across both — same slash commands, same VAD silence detection, same hallucination filter. A TUI attached to the shared gateway reads a reply aloud once it has finished (the classic CLI starts speaking on its first sentence); `/voice on` turns that on when `voice.auto_tts` is set, `/voice tts` toggles it, and the record key cuts a reply being read. The TUI additionally forwards crash-forensic logs to `~/.eva/logs/` so push-to-talk failures on exotic audio backends can be reported with a full stack trace rather than disappearing silently.
 
 ### Quick Start
 
@@ -152,7 +152,7 @@ Then use these commands inside the CLI:
 This loop continues until you press **Ctrl+B** during recording (exits continuous mode) or 3 consecutive recordings detect no speech.
 
 :::tip
-The record key is configurable via `voice.record_key` in `~/.hermes/config.yaml` (default: `ctrl+b`).
+The record key is configurable via `voice.record_key` in `~/.eva/config.yaml` (default: `ctrl+b`).
 :::
 
 ### Where voice files go
@@ -170,7 +170,7 @@ on the host.
 
 ### Choosing the microphone and speaker
 
-By default voice mode uses the system default input and output devices. To pick others, run `/voice status`: it shows the devices in use and lists every audio device by number. Then set either device in `~/.hermes/config.yaml`:
+By default voice mode uses the system default input and output devices. To pick others, run `/voice status`: it shows the devices in use and lists every audio device by number. Then set either device in `~/.eva/config.yaml`:
 
 ```yaml
 voice:
@@ -453,7 +453,7 @@ The bot supports two interaction modes on Discord:
 **Server channels:** The bot only responds when you @mention it (e.g. `@hermesbyt4 hello`). Make sure you select the **bot user** from the mention popup, not the role with the same name.
 
 :::tip
-To disable the mention requirement in server channels, add to `~/.hermes/.env`:
+To disable the mention requirement in server channels, add to `~/.eva/.env`:
 ```bash
 DISCORD_REQUIRE_MENTION=false
 ```
@@ -564,7 +564,7 @@ The bot auto-loads the codec from:
 #### 4. Environment Variables
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 
 # Discord bot (already configured for text)
 DISCORD_BOT_TOKEN=your-bot-token
@@ -644,7 +644,7 @@ The bot automatically pauses its audio listener while playing TTS replies, preve
 Only users allowed by `DISCORD_ALLOWED_USERS` or `DISCORD_ALLOWED_ROLES` can interact via voice; a role is checked for the speaker each time they talk. Other users' audio is silently ignored.
 
 ```bash
-# ~/.hermes/.env
+# ~/.eva/.env
 DISCORD_ALLOWED_USERS=284102345871466496
 ```
 
@@ -810,7 +810,7 @@ The bot requires an @mention by default in server channels. Make sure you:
 
 1. Type `@` and select the **bot user** (with the #discriminator), not the **role** with the same name
 2. Or use DMs instead — no mention needed
-3. Or set `DISCORD_REQUIRE_MENTION=false` in `~/.hermes/.env`
+3. Or set `DISCORD_REQUIRE_MENTION=false` in `~/.eva/.env`
 
 ### Bot joins VC but doesn't hear me
 
@@ -822,7 +822,7 @@ The bot requires an @mention by default in server channels. Make sure you:
 
 - Verify STT is available: install `faster-whisper` (no key needed) or set `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY`
 - Check the LLM model is configured and accessible
-- Review gateway logs: `tail -f ~/.hermes/logs/gateway.log`
+- Review gateway logs: `tail -f ~/.eva/logs/gateway.log`
 
 ### Bot responds in text but not in voice channel
 

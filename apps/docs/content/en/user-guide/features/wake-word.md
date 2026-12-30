@@ -133,7 +133,7 @@ In the desktop app, hover the microphone in the composer and click the ear
 that fans out of it. The ear is solid when the wake word is listening.
 
 The toggle IS the setting: turning the wake word on or off — via `/wake` or the
-desktop ear button — also writes `wake_word.enabled` to `~/.hermes/config.yaml`,
+desktop ear button — also writes `wake_word.enabled` to `~/.eva/config.yaml`,
 so your choice persists across sessions. Turning it on writes the setting only
 once the gateway's listener has started; if that cannot start (no phrase it can
 hear, the engine fails, scoped to another surface, another surface owns it), the
@@ -333,10 +333,10 @@ wake_word:
   provider: porcupine
   phrase: "hey hermes"
   porcupine:
-    keyword: ~/.hermes/wakewords/hey_hermes.ppn
+    keyword: ~/.eva/wakewords/hey_hermes.ppn
 ```
 
-Set your access key in `~/.hermes/.env`:
+Set your access key in `~/.eva/.env`:
 
 ```bash
 PORCUPINE_ACCESS_KEY=your-key-here

@@ -23,7 +23,6 @@ import urllib.request
 from email.message import Message
 from urllib.parse import urljoin
 
-DEFAULT_URL = "https://hermes-agent.nousresearch.com/docs/api/plugins.json"
 ORIGIN = "null"
 MAX_HOPS = 5
 TIMEOUT_SECONDS = 20
@@ -76,7 +75,10 @@ def check(url: str) -> str:
 
 
 def main(argv: list[str]) -> int:
-    url = argv[1] if len(argv) > 1 else DEFAULT_URL
+    if len(argv) < 2:
+        print("Eva Market uses the bundled catalog. Pass a URL to check an optional hosted copy.")
+        return 0
+    url = argv[1]
     for attempt in range(1, ATTEMPTS + 1):
         try:
             print(f"ok: {check(url)}")

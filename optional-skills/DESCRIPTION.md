@@ -1,15 +1,15 @@
 # Optional Skills
 
-Official skills maintained by Nous Research that are **not activated by default**.
+Eva Market includes optional skills you can enable individually.
 
-These skills ship with the hermes-agent repository but are not copied to
-`~/.hermes/skills/` during setup. They are discoverable via the Skills Hub:
+These skills ship with the Eva repository but are not copied to
+`~/.eva/skills/` during setup. They are discoverable via the Skills Hub:
 
 ```bash
 eva skills browse               # browse all skills, official shown first
 eva skills browse --source official  # browse only official optional skills
 eva skills search <query>       # finds optional skills labeled "official"
-eva skills install <identifier> # copies to ~/.hermes/skills/ and activates
+eva skills install <identifier> # copies to ~/.eva/skills/ and activates
 ```
 
 ## Why optional?

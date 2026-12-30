@@ -102,7 +102,7 @@ This is a Next.js 14 web application with a Python FastAPI backend.
 
 **Location:**
 
-- `~/.hermes/SOUL.md`
+- `~/.eva/SOUL.md`
 - or `$HERMES_HOME/SOUL.md` if you run Eva with a custom home directory
 
 Important details:
