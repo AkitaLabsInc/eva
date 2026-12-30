@@ -26,7 +26,7 @@ sys.path.insert(0, str(REPO))
 # The sibling converter module (hyphenated script names are not importable).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hermes_yaml as yaml
-from normalize_content_syntax import normalize_fumadocs_syntax
+from normalize_content_syntax import iter_fence_aware_lines, normalize_fumadocs_syntax
 
 DOCS = REPO / "apps" / "docs" / "content" / "en"
 SKILLS_PAGES = DOCS / "user-guide" / "skills"
@@ -237,9 +237,18 @@ def rewrite_relative_links(body: str, meta: dict[str, Any]) -> str:
     source_dir = "skills" if meta["source_kind"] == "bundled" else "optional-skills"
     base = f"https://github.com/sh4un-dot-com/eva/blob/main/{source_dir}/{meta['rel_path']}"
 
+    # Consume inline examples before looking for links. A real link can itself
+    # have a code span as its label, so splitting text on backticks loses links.
+    inline = re.compile(
+        r"(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)"
+        r"|\[(?P<label>[^\]]+)\]\((?P<target>[^)]+)\)"
+    )
+
     def sub_link(m: re.Match) -> str:
-        text = m.group(1)
-        url = m.group(2).strip()
+        if m["ticks"]:
+            return m.group(0)
+        text = m["label"]
+        url = m["target"].strip()
         # Skip URLs that already start with a scheme or //
         if re.match(r"^[a-z]+://", url) or url.startswith("#") or url.startswith("/"):
             return m.group(0)
@@ -251,7 +260,10 @@ def rewrite_relative_links(body: str, meta: dict[str, Any]) -> str:
         full = f"{base}/{url_clean}"
         return f"[{text}]({full})"
 
-    return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", sub_link, body)
+    return "\n".join(
+        line if fenced else inline.sub(sub_link, line)
+        for fenced, line in iter_fence_aware_lines(body)
+    )
 
 
 def parse_skill_md(path: Path) -> dict[str, Any]:

@@ -117,3 +117,17 @@ def test_skill_navigation_orders_by_slug_and_removes_retired_categories(gen_modu
     }
     gen_module.write_sidebar([])
     assert not meta.exists()
+
+
+def test_repository_links_preserve_code_examples(gen_module):
+    meta = {"source_kind": "optional", "rel_path": "productivity/example"}
+    examples = (
+        '```python\nmodel = registry["default"](checkpoint="sample")\n```\n'
+        '~~~md\n[Example](demo.md)\n~~~\n'
+        'Use `![alt](url)` or ``[a`b](path)`` next to '
+    )
+    body = examples + "[`Guide`](./references/guide.md#setup)"
+    assert gen_module.rewrite_relative_links(body, meta) == (
+        examples + "[`Guide`](https://github.com/sh4un-dot-com/eva/blob/main/"
+        "optional-skills/productivity/example/references/guide.md#setup)"
+    )
