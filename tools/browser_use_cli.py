@@ -36,7 +36,7 @@ from tools.browser_harness_dirs import (
     namespace_harness_dirs, sidecar_daemon_name)
 from browser.lightpanda import merge_sane_path
 from browser import session_lifecycle
-from browser.session import REAL_PROFILE_SUFFIX, keeps_sign_ins, register_real_profile_session
+from browser.session import REAL_PROFILE_SUFFIX, keeps_sign_ins, proxy_note, register_real_profile_session
 from browser.session_lifecycle import record_session_created_targets
 from browser.session_real_profile import superseded_copy_endpoints
 from terminal_backends.local import served_profile_child_env
@@ -1211,6 +1211,7 @@ def browser_exec(code: str, session: str = "", timeout_s: int = _DEFAULT_TIMEOUT
     if session:
         result["session"] = session
     result.update(_take_real_profile_note(route_key))
+    result.update(proxy_note(session_cache_key, local_engine))
     stderr = redact_sensitive_text((proc.stderr or "").strip(), force=True)
     if len(stderr) > _STDERR_CAP_CHARS:
         stderr = stderr[:_STDERR_CAP_CHARS] + "\n… (stderr truncated)"

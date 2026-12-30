@@ -132,3 +132,33 @@ def test_login_summary_keeps_names_and_addresses_out_of_samples_and_journal(tmp_
     assert logs.blocklistd() == 0
     monkeypatch.setattr(logs, "command", lambda *args: None)
     assert logs.blocklistd() is None
+
+
+def test_tor_waits_for_socks_after_port_opens(monkeypatch):
+    from hermes_platform.host.netbsd import tor
+
+    calls = []
+    readings = iter(["", "tor tor 123 5 tcp 127.0.0.1.9050 *.*", "tor tor 123 5 tcp 127.0.0.1.9050 *.*"])
+    replies = iter([False, True])
+
+    def command(*argv, **kwargs):
+        if argv[0] == "/usr/bin/sockstat":
+            return next(readings)
+        calls.append(argv)
+        return ""
+
+    monkeypatch.setattr(tor, "command", command)
+    monkeypatch.setattr(tor, "_managed", lambda: True)
+    assert tor.prepare(lambda: next(replies))
+    assert calls == [("/etc/rc.d/tor", "onestart")]
+
+
+def test_tor_leaves_a_different_listener_alone(monkeypatch):
+    from hermes_platform.host.netbsd import tor
+
+    def command(*argv, **kwargs):
+        assert argv[0] == "/usr/bin/sockstat"
+        return "someone other 123 5 tcp 127.0.0.1.9050 *.*"
+
+    monkeypatch.setattr(tor, "command", command)
+    assert not tor.prepare(lambda: True)

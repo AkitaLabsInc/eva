@@ -61,13 +61,18 @@ set to the binary package repository for your release and architecture, run
 
 ```sh
 pkg_add bash python314 py314-uv git-base curl rust-bin pkgconf \
-  libffi libjpeg-turbo libheif ripgrep gmake cmake
+  libffi libjpeg-turbo libheif ripgrep gmake cmake daemonize tor
 ```
 
 `rust-bin`, `cmake` and `gmake` only build the Python extensions and, when you
 run a model locally, `llama.cpp`. After the install finishes they can be removed
 with `pkgin -y remove rust-bin cmake gmake`, which is part of the
 [appliance baseline](#netbsd-appliance-baseline).
+
+On NetBSD, `daemonize` supports gateway startup at boot. The `tor` package provides
+an optional local browser proxy. The NetBSD installer provisions it on root installs.
+For a regular account, an administrator can run `sh scripts/netbsd_tor.sh` from a
+trusted checkout. [Tor routing](../guides/evaos.md#tor-on-netbsd) starts off.
 
 Switch back to your regular account. In a POSIX shell with the package
 directory on `PATH`, enter the root of an Eva source checkout that
@@ -142,7 +147,7 @@ recovery and Inbox summaries can be enabled independently.
 #### Start the gateway at boot
 
 FreeBSD uses the base system's [daemon(8)](https://man.freebsd.org/cgi/man.cgi?query=daemon&sektion=8).
-On NetBSD install `daemonize` with `pkg_add daemonize`. Both platforms use
+On NetBSD, ensure `daemonize` is installed. Both platforms use
 [rc.subr](https://man.netbsd.org/rc.subr.8). A service runs as the account that owns its Eva home.
 
 From an administrator shell, use a trusted installation and select the

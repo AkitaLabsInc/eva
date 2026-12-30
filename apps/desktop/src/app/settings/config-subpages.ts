@@ -57,7 +57,7 @@ const CONFIG_SUBPAGE_DEFINITIONS: Record<string, ConfigSubpageDefinition[]> = {
     {
       id: 'network',
       labelKey: 'browserNetwork',
-      fields: ['browser.allow_private_urls', 'browser.auto_local_for_private_urls']
+      fields: ['browser.use_tor', 'browser.allow_private_urls', 'browser.auto_local_for_private_urls']
     }
   ],
   memory: [

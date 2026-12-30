@@ -54,6 +54,7 @@ def test_evaos_plan_is_read_only_and_policy_changes_preserve_the_previous_state(
     before = set(tmp_path.iterdir())
     plan = run("--plan", "--heal")
     assert "eva_body" in plan and "heal=YES" in plan and "inbox=NO" in plan
+    assert "gateway at boot" in plan and "on-demand Tor" in plan
     assert set(tmp_path.iterdir()) == before
     run("--heal")
     previous = (tmp_path / "etc/rc.conf.d/eva_body").read_bytes()

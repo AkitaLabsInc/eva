@@ -35,8 +35,6 @@ export PATH="/root/.local/bin:$PATH"
 cd /srv/eva-agent
 eva setup
 eva config set security.root_access_acknowledged true
-eva gateway install --system --run-as-user root --start-now
-eva gateway service-status --json
 ```
 
 The root role gives Eva full operating system access. The acknowledgement records this choice. It grants no permission by itself. For an existing appliance with a saved environment, load it first so the shell and the service select the same profile and dependencies. Keep a recovery login available. Decide who may use the gateway before connecting remote clients.
@@ -44,6 +42,10 @@ The root role gives Eva full operating system access. The acknowledgement record
 The optional [appliance baseline](../getting-started/installation.md#netbsd-appliance-baseline) is a separate image-building tool. Review its firewall, SSH and package changes separately. The monitor installer leaves these settings alone.
 
 ## Preview and install
+
+The live installer registers the appliance gateway under `/etc/rc.d` and starts it when missing. It preserves a saved decline and an existing service. At boot NetBSD starts the gateway after the `LOGIN` milestone, before the body monitor and cron. Nobody needs to sign in. Neither the gateway nor the monitor waits for Tor.
+
+To enable a previously declined service explicitly, use `eva gateway install --system --run-as-user root --start-now` with the appliance profile selected. After installation, `eva gateway service-status --json` should show `installed` and `enabled` as true.
 
 From the checkout, review the intended service order, monitoring policy and root schedule.
 
@@ -77,6 +79,14 @@ sh scripts/netbsd_body.sh --check --heal --inbox
 ```
 
 The installer writes `/etc/rc.d/eva_body` and two overrides in `/etc/rc.conf.d`, configures compressed savecore output and adds one entry to root’s crontab. It starts the monitor with a boot check. It leaves the running gateway and existing crash files in place. It refuses to replace an unmanaged service or override.
+
+## Tor on NetBSD
+
+EvaOS provisions [pkgsrc Tor](https://cdn.netbsd.org/pub/pkgsrc/current/pkgsrc/net/tor/index.html) by default. If package installation fails or would replace existing packages, the installer warns and normal browsing still works. To add the client to an existing appliance, run `sh scripts/netbsd_tor.sh` as root from the checkout.
+
+Use `eva config set browser.use_tor true` to opt in for this profile. Eva starts the stock client as the dedicated `tor` user when a new temporary Chromium session needs it. Check `/etc/rc.d/tor onestatus` and `sockstat -nl -p 9050` on the host. Eva leaves an existing service or custom configuration under administrator control. In that case start the client yourself before browsing.
+
+**A direct connection can expose your public IP if Tor fails.** Read the [browser routing limits](../user-guide/features/browser.md#tor-for-local-browsing) before enabling it. Use `eva config set browser.use_tor false` to disable it for new browsers. The client can stay running for other profiles. To stop an unused EvaOS client, run `/etc/rc.d/tor onestop`. It stays off across reboots until needed.
 
 ## Verify the installation
 

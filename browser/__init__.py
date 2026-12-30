@@ -7,6 +7,7 @@
 - ``session_sandbox``: the bot's Chromium inside the terminal backend's sandbox.
 - ``session_real_profile``: a snapshot of the user's Chromium profile and the real browser launched on it.
 - ``launcher``: launch, track and stop local Chromium processes.
+- ``tor``: opt-in SOCKS routing and direct fallback for temporary Chromium sessions.
 - ``launcher_holders``: cross-process holders of a shared-profile Chromium.
 - ``lightpanda``: the Lightpanda local engine.
 - ``supervisor``: the persistent CDP supervisor (dialogs and frames); ``supervisor_dialogs`` and

@@ -26,7 +26,7 @@ import uuid
 from typing import Any, Callable, Optional
 
 from bots.desktop import placement, runtime as desktop_runtime
-from browser import lightpanda, session_real_profile
+from browser import lightpanda, session_real_profile, tor
 from browser.session_real_profile import real_profile_consented, real_profile_key, sandbox_fallback_note, served_choice
 from hermes_cli import browser_connect
 from hermes_cli.config import DEFAULT_CONFIG
@@ -166,6 +166,15 @@ def real_profile_note(cache_key: Optional[str]) -> Optional[str]:
         return (_active_sessions.get(cache_key or "default") or {}).get("real_profile_unavailable")
 
 
+def proxy_note(cache_key: str, engine: str | None) -> dict[str, str]:
+    """Report launch policy without claiming to know the route of any individual request."""
+    if engine != "local":
+        return {}
+    with _cleanup_lock:
+        note = (_active_sessions.get(cache_key) or {}).get("browser_proxy")
+    return {"browser_proxy": note} if note else {}
+
+
 def session_for_task(task_id: Optional[str]) -> dict[str, Any]:
     """The active session serving ``task_id`` (its exact key, else one whose owner is that task), or {}."""
     task = task_id or "default"
@@ -233,11 +242,16 @@ def _create_chromium_session(cache_key: str, *, fresh: bool = False) -> dict[str
     from browser.launcher import launch_chromium
     ensure_screen_for_headed_chromium()  # first: an auto-started screen selects the Bot Desktop profile
     launcher_key, kwargs, shared = (cache_key, {}, False) if fresh else _launch_target(cache_key)
+    route = tor.Route() if shared or is_local_sidecar_key(cache_key) else tor.launch_route()
+    if route.flags:
+        kwargs["extra_args"] = route.flags
     browser, err = launch_chromium(launcher_key, **kwargs)
     if browser is None:
         raise RuntimeError(err or "the local browser could not be started")
     info = _session_record("h", browser.cdp_url, {"local": True})
     info.update(launcher_key=launcher_key, shared_profile=shared)
+    if route.note:
+        info["browser_proxy"] = route.note
     logger.info("Created local browser session %s for %s (Chromium pid %s)", info["session_name"], cache_key, browser.pid)
     return info
 

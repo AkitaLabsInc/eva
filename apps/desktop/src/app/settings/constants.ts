@@ -722,8 +722,7 @@ export const FIELD_DESCRIPTIONS: Record<string, string> = defineFieldCopy({
     conciseResponses:
       'Ask for a few short, speakable sentences (no tables or code blocks) when the reply will be read aloud. Turn off to treat dictation like typed input.',
     gptLive: {
-      model:
-        'Leave this blank to use gpt-live-1.1 with an OpenAI API key. ChatGPT sign-in uses its own model.',
+      model: 'Leave this blank to use gpt-live-1.1 with an OpenAI API key. ChatGPT sign-in uses its own model.',
       voice: 'Voice for GPT-Live mode. Custom voice IDs are accepted.',
       instructions:
         'Extra sentences for the live voice persona (tone, pace, language). Eva keeps its own system prompt.'
@@ -841,7 +840,12 @@ export const SECTIONS: DesktopConfigSection[] = [
     id: 'browser',
     label: 'Browser',
     icon: Globe,
-    keys: ['browser.use_real_profile', 'browser.allow_private_urls', 'browser.auto_local_for_private_urls']
+    keys: [
+      'browser.use_real_profile',
+      'browser.use_tor',
+      'browser.allow_private_urls',
+      'browser.auto_local_for_private_urls'
+    ]
   },
   {
     id: 'memory',

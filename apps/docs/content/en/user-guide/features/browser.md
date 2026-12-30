@@ -162,6 +162,7 @@ browser:
   executable_path: ""     # Chromium binary to launch instead of the packaged one
   user_data_dir: ""       # persistent profile directory; "" = fresh profile per session
   chromium_args: []       # extra Chromium command-line flags, e.g. ["--lang=de-DE"]
+  use_tor: false          # prefer Tor with automatic direct fallback
   headed: false           # true = visible window
   command_timeout: 30     # Chromium launch timeout floor (seconds)
   inactivity_timeout: 120 # close an idle browser after N seconds
@@ -170,6 +171,24 @@ browser:
 `browser.user_data_dir` keeps cookies and logins across sessions: every session
 then shares that one profile directory. Leave it empty for isolated, throwaway
 browsing.
+
+### Tor for local browsing
+
+To have Eva try Tor for new temporary Chromium sessions, switch on **Use Tor** in the Browser network settings or run
+
+```sh
+eva config set browser.use_tor true
+```
+
+**Direct fallback can expose your public IP.** Eva uses ordinary Chromium. It lacks [Tor Browser’s privacy protections](https://support.torproject.org/tor-browser/security/using-tor-with-other-browsers/). Avoid this mode for tasks that require anonymity or must never use a direct connection.
+
+On [EvaOS](../../guides/evaos.md#tor-on-netbsd), the first opted-in launch starts the local client on demand. On other hosts, provide your own Tor SOCKS5 listener at `127.0.0.1:9050`. Eva checks the local handshake without visiting an external site. A successful handshake confirms the proxy is listening. It cannot prove which route a particular page used.
+
+If the proxy is unavailable at launch, Eva opens the browser normally. If the connection to the proxy later fails, [Chromium can try a direct connection](https://chromium.googlesource.com/chromium/src/+/HEAD/net/docs/proxy.md). A rejected request or website error may still fail. Eva reports the launch policy in `browser_proxy` and never reruns a browser task to force a retry.
+
+Local names and private network address literals can connect directly. Explicit Chromium proxy flags, persistent or signed-in profiles, shared desktop browsers, local sidecars, remote browsers, sandbox browsers and Lightpanda keep their own routing. This switch leaves model requests, search APIs and other applications alone.
+
+Use `eva config set browser.use_tor false` to turn the preference off. Both changes apply to the next new browser. Close any existing browser session first if you need the change immediately.
 
 ### Headed mode (visible browser window)
 

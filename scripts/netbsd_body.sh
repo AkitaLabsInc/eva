@@ -77,6 +77,13 @@ savecore=YES
 savecore_flags="-z"
 savecore_dir="/srv/crash"
 EOF
+if [ -z "$root" ] && [ "$mode" = install ]; then
+    # Register the dedicated profile before rendering the monitor's rcorder dependencies.
+    # --if-missing preserves an existing service and an explicit decline during setup.
+    HOME=/root HERMES_HOME=/srv/eva-home /root/.local/bin/eva gateway install \
+        --if-missing --system --run-as-user root --start-now </dev/null
+    sh "$(dirname "$0")/netbsd_tor.sh" || echo "Optional Tor setup skipped. Local browsing remains available." >&2
+fi
 after=
 for service in "$etc"/rc.d/eva_gateway_* "$etc"/rc.d/eva_model "$etc"/rc.d/eva_dashboard "$etc"/rc.d/pulse; do
     [ -f "$service" ] || continue
@@ -99,6 +106,8 @@ if [ "$mode" = check ]; then
 fi
 if [ "$mode" = plan ]; then
     echo "EvaOS on NetBSD"
+    echo "  Register the appliance gateway at boot if missing, respecting saved choices."
+    echo "  Provision optional on-demand Tor separately from gateway startup."
     echo "  /etc/rc.d/eva_body after LOGIN savecore$after and before cron"
     echo "  /etc/rc.conf.d/eva_body    heal=$heal  inbox=$inbox"
     echo "  /etc/rc.conf.d/savecore    compressed dumps in /srv/crash"

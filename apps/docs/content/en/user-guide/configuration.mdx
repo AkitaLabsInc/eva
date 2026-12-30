@@ -3268,6 +3268,7 @@ browser:
   executable_path: ""            # Chromium binary override; "" = the packaged Chromium
   user_data_dir: ""              # Persistent profile shared by every session; "" = fresh profile per session
   chromium_args: []              # Extra Chromium command-line flags, e.g. ["--lang=de-DE"]
+  use_tor: false                 # Prefer Tor in new temporary Chromium sessions, with direct fallback
                                  # (--disable-features entries are merged with Eva's own into one switch)
   # Cloud browser selection (written by `eva tools` → Browser Automation)
   cloud_provider: local          # local | browserbase | browser-use | firecrawl | <provider plugin>; unset = autodetect from credentials
@@ -3282,6 +3283,8 @@ browser:
   dialog_policy: must_respond    # must_respond | auto_dismiss | auto_accept
   dialog_timeout_s: 300          # Safety auto-dismiss under must_respond (seconds)
 ```
+
+**Tor proxy.** `browser.use_tor` is off by default. When enabled, Chromium can connect directly if the local proxy fails, exposing your normal public IP. See [Tor for local browsing](./features/browser.md#tor-for-local-browsing) for scope and privacy limits.
 
 **Executable resolution.** Eva launches the first Chromium it finds:
 `browser.executable_path` → the Chromium installed by Eva's package manager

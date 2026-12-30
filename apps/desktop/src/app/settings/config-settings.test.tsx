@@ -591,6 +591,21 @@ it('cancels an in-flight config refetch before mirroring an autosave', async () 
   }
 })
 
+it('shows the direct fallback notice and saves Tor for the selected browser profile only', async () => {
+  scopeProfileMock.set('research')
+  const description = 'Direct fallback can expose your public IP.'
+  getHermesConfigRecord.mockResolvedValue({ browser: { inactivity_timeout: 180 } })
+  getHermesConfigSchema.mockResolvedValue({
+    fields: { 'browser.use_tor': { type: 'boolean', default: false, description } }
+  })
+  renderConfigSettings('browser')
+  const toggle = await screen.findByRole('switch', { name: 'Use Tor' })
+  expect(toggle.getAttribute('aria-checked')).toBe('false')
+  expect(screen.getByText(description)).toBeTruthy()
+  fireEvent.click(toggle)
+  await waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith({ browser: { use_tor: true } }, 'research'))
+})
+
 it('keeps a real-profile choice saved while another edit of the page is still saving', async () => {
   const slow = Promise.withResolvers<{ ok: boolean }>()
   getStatus.mockResolvedValue({ real_browser_profile: true })

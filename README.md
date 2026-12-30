@@ -58,6 +58,8 @@ Over time Eva learns what load and memory use look like on this machine. If a se
 
 With [EvaOS maintenance](apps/docs/content/en/guides/evaos.md#maintain-the-appliance), Eva can save her code revision and profile before a repair, reclaim unused package cache space, tighten the appliance firewall, update from Akita Labs and bring an idle gateway onto the new revision. Each task previews its effect before `--apply`. The journal records what happened.
 
+The gateway starts automatically when NetBSD boots, before anyone signs in. EvaOS also includes [opt-in Tor browsing](apps/docs/content/en/guides/evaos.md#tor-on-netbsd). If the proxy fails, Chromium can connect directly and expose your normal public IP.
+
 ### Hardware from Akita Labs
 
 [Akita Labs Inc.](https://www.akitalabs.ca/) offers Eva on a range of hardware, including **1U rackmount servers**. For help choosing a configuration, tell us which models you want to run locally, how many people will use the host and how much storage you need for projects, backups and crash recovery.

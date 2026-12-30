@@ -403,17 +403,15 @@ DEFAULT_CONFIG: dict[str, Any] = {
     },
 
     "browser": {
-        # REMOVAL NOTE: `backend` (built-in browser_* tools vs browser_exec), `snapshot_threshold`,
-        # `record_sessions`, `allow_unsafe_evaluate` and `restrict_evaluate` left with the built-in
-        # browser tools; browser_exec is the only core browser. Config v52 drops `backend` (an `off`
-        # gets a one-time notice) and copies AGENT_BROWSER_* from .env to the keys below; other
-        # user values stay untouched.
+        # browser_exec is the only core browser. Config v52 drops `backend` (an `off` gets a
+        # one-time notice) and copies AGENT_BROWSER_* from .env. Other user values stay untouched.
         "inactivity_timeout": 120,
         # Seconds a local Chromium launch may take to open its DevTools port; a launch always waits
         # at least 120 s (a cold first start unpacks the profile).
         "command_timeout": 30,
         # headed: visible Chromium window (local); skips per-turn cleanup, idle reaper still applies
         "headed": False,
+        "use_tor": False,  # Prefer the local Tor SOCKS client with direct fallback for fresh Chromium sessions.
         "allow_private_urls": False,  # legacy security.allow_private_urls; local/sidecar Chromium ignore it
         # Local browser engine. "auto" = Chromium; "lightpanda" = `lightpanda serve` per session
         # (faster navigation, no screenshots); "chrome" is read as "auto". Ignored while a cloud

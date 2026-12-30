@@ -243,6 +243,13 @@ _SCHEMA_OVERRIDES: dict[str, dict[str, Any]] = {
             "not writable."
         ),
     },
+    "browser.use_tor": {
+        "type": "boolean",
+        "description": (
+            "Prefer Tor for new, temporary local Chromium sessions. EvaOS starts its client on demand. "
+            "If Tor fails, direct browsing can expose your public IP. Chromium lacks Tor Browser’s privacy protections."
+        ),
+    },
     "browser.headed": {
         "type": "boolean",
         "description": "Run the local browser in headed mode (visible window). Also keeps the window open between turns; idle sessions are still reaped after browser.inactivity_timeout.",

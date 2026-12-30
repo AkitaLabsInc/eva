@@ -19,6 +19,8 @@ A separate job may write `logs/host-health.json`. Verify its own `at` timestamp 
 
 The monitor runs independently of chat and the gateway. It uses the root-owned Eva launcher at `/root/.local/bin/eva`, the profile at `/srv/eva-home`, a mounted `/srv`, NetBSD cron and the system’s rc.d scripts. Review the checkout and service ownership before installing as root. Back up the root crontab and any existing rc.conf.d overrides. The installer refuses to overwrite a foreign service or savecore override.
 
+The live installer also registers a missing gateway for boot unless setup recorded a decline. It attempts to provision [optional Tor browsing](./evaos.md#tor-on-netbsd) without starting the client. Neither action runs during a preview, drift check or staged installation.
+
 From the Eva checkout, choose the monitoring policy. The basic installation requires no model calls.
 
 ```sh
