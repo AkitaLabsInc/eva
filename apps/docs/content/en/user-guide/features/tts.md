@@ -371,6 +371,28 @@ tts:
 
 Credentials come from your shell environment (`VOLCENGINE_APP_ID` / `VOLCENGINE_ACCESS_TOKEN`) or `~/.doubao-speech/config.yaml`. Pick a voice by adding `--voice zh-female-warm` (or any other alias from `doubao-speech list-voices`) to the command. `doubao-speech` also bundles streaming ASR — see the [STT section below](#example-doubao--volcengine-asr) for Eva integration. Source and full docs: [github.com/Hypnus-Yuan/doubao-speech](https://github.com/Hypnus-Yuan/doubao-speech).
 
+#### Example: OpenRouter Grok Voice TTS 1.0 (`grok_eve`)
+
+Use a dedicated OpenRouter key named `OR_TTS_KEY` in the command environment. Text goes to OpenRouter for speech synthesis.
+
+`scripts/openrouter_grok_tts.py` (stdlib only) bridges the endpoint as a command provider:
+
+```yaml
+tts:
+  provider: grok_eve
+  providers:
+    grok_eve:
+      type: command
+      env_passthrough: [OR_TTS_KEY]
+      format: mp3
+      voice: eve                    # eve | ara | rex | sal | leo
+      model: x-ai/grok-voice-tts-1.0
+      timeout: 120
+      command: "python3 /path/to/openrouter_grok_tts.py {text_path} {output_path} --voice {voice} --model {model}"
+```
+
+Change `voice` or `model` in this block to switch without editing the script: the `{voice}` and `{model}` placeholders pass straight through as CLI flags. Set `OR_TTS_KEY` in the service environment and list it under `env_passthrough`. The command does not read your profile’s `.env`.
+
 #### Placeholders
 
 Your command template can reference these placeholders. Eva substitutes them at render time and shell-quotes each value for the surrounding context (bare / single-quoted / double-quoted), so paths with spaces and other shell-sensitive characters are safe.
@@ -627,6 +649,25 @@ stt:
       command: "sensevoice-cli {input_path} --json | tee {output_path}"
       format: json
 ```
+
+#### Example: OpenRouter Grok STT (`x-ai/grok-stt-2.0`)
+
+The command `scripts/openrouter_grok_stt.py` sends audio to OpenRouter for transcription. It uses ffmpeg for files that need conversion.
+
+```yaml
+stt:
+  provider: openrouter-grok
+  providers:
+    openrouter-grok:
+      type: command
+      env_passthrough: [OR_TTS_KEY]
+      format: txt
+      model: x-ai/grok-stt-2.0
+      timeout: 160
+      command: "python3 /path/to/openrouter_grok_stt.py {input_path} {output_path} --model {model} --language {language}"
+```
+
+Set `OR_TTS_KEY` in the service environment and list it under `env_passthrough`. The command does not read your profile’s `.env`.
 
 This complements the legacy `HERMES_LOCAL_STT_COMMAND` escape hatch via the built-in `local_command` path. Unlike the shell-driven command-provider registry, the legacy template is tokenized into argv and runs without implicit shell interpretation. Use `stt.providers.<name>` when you want **multiple** shell-driven STT engines, a name you can pick via `stt.provider`, or anything that needs per-provider `language` / `model` / `timeout`.
 
