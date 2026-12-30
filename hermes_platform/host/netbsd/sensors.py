@@ -6,6 +6,7 @@ import http.client
 import json
 import os
 import re
+import socket
 import subprocess
 from pathlib import Path
 
@@ -65,6 +66,15 @@ def http_probe(port: int, path: str = "/", timeout: float = 1.5) -> bool | None:
         return False
     finally:
         conn.close()
+
+
+def egress(host: str = "openrouter.ai", port: int = 443, timeout: float = 2.0) -> bool | None:
+    """True when the model endpoint accepts a TCP handshake from this host."""
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
 
 
 def pulse_rates(data: object) -> dict | None:

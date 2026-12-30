@@ -67,7 +67,20 @@ def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, 
     if probes is not None:
         for name in ("dashboard", "webapp"):
             values[f"probe:{name}"] = (int(probes.get(name) is False), 1, 1)
+    values["egress"] = (_egress(state, point), 1, 1)
     return values
+
+
+def _egress(state: dict, point: dict) -> int | None:
+    """Open only after two consecutive failed TCP handshakes to the model endpoint."""
+    ok = point.get("egress")
+    if ok is None:
+        return None
+    if ok:
+        state.pop("egress_down", None)
+        return 0
+    state["egress_down"] = state.get("egress_down", 0) + 1
+    return 1 if state["egress_down"] >= 2 else 0
 
 
 def _leader_cpu(state: dict, point: dict) -> float | None:
@@ -108,6 +121,8 @@ def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
                 entry["detail"] = f"{point['hot_proc']['name']} (pid {point['hot_proc']['pid']})"
             elif key.startswith("probe:"):
                 entry["detail"] = "no HTTP answer on its loopback port"
+            elif key == "egress":
+                entry["detail"] = "no TCP handshake to openrouter.ai:443"
             active[key] = entry
             opened.append(key)
         elif value < clear and key in active:

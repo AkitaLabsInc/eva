@@ -95,6 +95,7 @@ def collect(state: dict, now: int) -> dict:
         "blocks": native["npf"]["blocks"], "npf_state": native["npf"]["state"],
         "services": rows, "probes": _probes(rows), **logs.signals(state.setdefault("cursor", {})),
         "configs": sensors.configs(get_hermes_home() / "config.yaml"),
+        "egress": sensors.egress(),
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
                                          "entropy_needed_bits", "sockets")},
     }
