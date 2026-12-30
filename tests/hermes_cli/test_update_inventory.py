@@ -68,14 +68,10 @@ class TestCollectInventory:
 
     def test_docker_install_not_updatable_in_place(self, fleet, monkeypatch):
         monkeypatch.setattr("hermes_cli.config.detect_install_method", lambda *a, **k: "docker")
-        monkeypatch.setattr(
-            "hermes_cli.config.recommended_update_command_for_method",
-            lambda m: "docker pull nousresearch/hermes-agent:latest",
-        )
         plan = ui.collect_runtime_inventory()
         assert plan.install_method == "docker"
         assert plan.updatable_in_place is False
-        assert "docker pull" in plan.update_mechanism
+        assert "docker build -t eva:local https://github.com/sh4un-dot-com/hermes-agent.git#main" in plan.update_mechanism
 
     def test_dead_pids_excluded(self, fleet, monkeypatch):
         monkeypatch.setattr("gateway.status._pid_exists", lambda pid: False)

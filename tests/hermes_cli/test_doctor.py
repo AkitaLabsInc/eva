@@ -87,7 +87,7 @@ class TestDoctorPlatformHints:
 
         hint = doctor_platform._sqlite_upgrade_hint()
 
-        assert "docker pull nousresearch/hermes-agent:latest" in hint
+        assert "docker build -t eva:local https://github.com/sh4un-dot-com/hermes-agent.git#main" in hint
         assert "eva update" not in hint
 
 
@@ -1763,11 +1763,12 @@ _INLINE_KEY_CONFIG = (
 
 
 @pytest.mark.parametrize(
-    ("config_text", "env_text", "nous_logged_in", "configured"),
+    ("config_text", "env_text", "oauth_logged_in", "configured"),
     [
         ('{"model": {"provider": "auto", "base_url": "https://openrouter.ai/api/v1"}}', _TEMPLATE_ENV, False, False),
         (_INLINE_KEY_CONFIG, "TERMINAL_TIMEOUT=60\n", False, True),
-        ('{"model": {"provider": "nous"}}', "TELEGRAM_BOT_TOKEN=1:a\n", True, True),
+        ('{"model": {"provider": "openai-codex"}}', "TELEGRAM_BOT_TOKEN=1:a\n", True, True),
+        ('{"model": {"provider": "nous"}}', "TELEGRAM_BOT_TOKEN=1:a\n", True, False),
         ('{"model": {"provider": "openrouter"}}', "OPENROUTER_API_KEY=sk-or-x\n", False, True),
         ('{"model": {"provider": "xai"}}', "XAI_API_KEY=xai-real\n", False, True),
         ('{"model": {"provider": "xai"}}', "OPENROUTER_API_KEY=sk-or-x\n", False, False),
@@ -1778,12 +1779,12 @@ _INLINE_KEY_CONFIG = (
         ('{"model": {"provider": "openai", "default": "gpt-5"}}', "OPENAI_API_KEY=sk-test-x\n", False, True),
         ('{"model": {"provider": "openai", "default": "gpt-5"}}', "OPENROUTER_API_KEY=sk-or-x\n", False, False),
     ],
-    ids=["commented-template-and-base-url-only", "inline-config-key", "oauth-login", "env-key",
+    ids=["commented-template-and-base-url-only", "inline-config-key", "oauth-login", "retired-login", "env-key",
          "registry-key-outside-the-old-name-list", "another-providers-key", "pool-only-key", "keyless-local-endpoint",
          "keyless-local-server-alias", "keyless-lmstudio", "direct-openai-alias", "direct-openai-alias-other-key"],
 )
 def test_env_check_reports_a_credential_exactly_where_a_turn_finds_one(
-    monkeypatch, tmp_path, config_text, env_text, nous_logged_in, configured,
+    monkeypatch, tmp_path, config_text, env_text, oauth_logged_in, configured,
 ):
     """The credential row substring-scanned the .env text: commented template keys passed it, while
     a key in config.yaml or an OAuth login was reported missing and sent to 'hermes setup'. The
@@ -1808,9 +1809,11 @@ def test_env_check_reports_a_credential_exactly_where_a_turn_finds_one(
         if line and not line.startswith("#"):
             monkeypatch.setenv(*line.split("=", 1))
     monkeypatch.setattr(doctor_mod, "HERMES_HOME", home)
-    for getter in ("get_codex_auth_status", "get_minimax_oauth_auth_status", "get_xai_oauth_auth_status"):
+    for getter in ("get_minimax_oauth_auth_status", "get_xai_oauth_auth_status"):
         monkeypatch.setattr(auth_mod, getter, dict)
-    monkeypatch.setattr(auth_mod, "get_nous_auth_status_local", lambda: {"logged_in": nous_logged_in})
+    login = json.loads(config_text)["model"]["provider"] if oauth_logged_in else None
+    monkeypatch.setattr(auth_mod, "get_codex_auth_status", lambda: {"logged_in": login == "openai-codex"})
+    monkeypatch.setattr(auth_mod, "get_nous_auth_status_local", lambda: {"logged_in": login == "nous"})
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         finding = doctor_config._check_env_file(False)
