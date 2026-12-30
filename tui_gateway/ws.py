@@ -192,6 +192,11 @@ try:
 except ImportError:  # pragma: no cover - starlette is a required install path
     _WebSocketDisconnect = Exception  # type: ignore[assignment]
 
+try:
+    from starlette.websockets import WebSocketDisconnected as _WebSocketDisconnected
+except ImportError:  # Older Starlette only has the peer disconnect exception.
+    _WebSocketDisconnected = _WebSocketDisconnect
+
 
 class WSTransport:
     """Per-connection WS transport. ``write`` is safe from any thread *other than* the loop thread owning the
@@ -885,6 +890,15 @@ class _WSDispatchLanes:
             self.transport.close()
             await self.transport._close_socket(1011, "dispatch lane stalled")
 
+    def note_disconnect(self, exc: Exception) -> None:
+        # Another lane may have closed the socket between reads. Keep its reason.
+        if self.disconnect_reason != "connected":
+            return
+        if isinstance(exc, _WebSocketDisconnect):
+            self.disconnect_reason = f"client_disconnect(code={getattr(exc, 'code', None)},reason={getattr(exc, 'reason', None)})"
+        else:
+            self.disconnect_reason = "socket_closed"
+
     async def unless_failed(self, aw: Any) -> Any:
         """Await *aw*, or raise _SendFailed once a reply could not be sent (the dispatcher ended on one,
         or another lane failed one)."""
@@ -1039,8 +1053,8 @@ async def handle_ws(ws: Any, *, auth_identity: dict | None = None, subprotocol: 
                 _note_dashboard_client_activity()
             except _SendFailed:
                 raise
-            except _WebSocketDisconnect as exc:
-                lanes.disconnect_reason = f"client_disconnect(code={getattr(exc, 'code', None)},reason={getattr(exc, 'reason', None)})"
+            except (_WebSocketDisconnect, _WebSocketDisconnected) as exc:
+                lanes.note_disconnect(exc)
                 break
             except Exception:
                 lanes.disconnect_reason = "receive_failed"

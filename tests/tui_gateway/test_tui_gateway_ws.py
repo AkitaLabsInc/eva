@@ -617,3 +617,36 @@ def test_legacy_fallback_never_writes_an_authority_owned_session(monkeypatch, tm
         row = session_row(db, "owned")
         assert row is not None and not row.get("archived") and row["runtime_revision"] == revision
         assert "owned" in authority.sessions
+
+
+@pytest.mark.parametrize("close_after_ready", [True, False])
+def test_receive_after_local_close_is_not_a_transport_failure(close_after_ready, caplog):
+    """A closed Starlette socket and a broken ASGI receive need distinct diagnostics."""
+    from starlette.applications import Starlette
+    from starlette.websockets import WebSocket
+
+    connect = True
+    sent = []
+
+    async def receive():
+        nonlocal connect
+        if connect:
+            connect = False
+            return {"type": "websocket.connect"}
+        raise RuntimeError("ASGI receive failed")
+
+    async def send(message):
+        sent.append(message["type"])
+        if close_after_ready and message["type"] == "websocket.send":
+            await socket.close()
+
+    socket = WebSocket({"type": "websocket", "app": Starlette()}, receive, send)
+    asyncio.run(ws_mod.handle_ws(socket))
+
+    assert sent == ["websocket.accept", "websocket.send", "websocket.close"]
+    failures = [r for r in caplog.records if r.name == "tui_gateway.ws" and r.levelname == "ERROR"]
+    if close_after_ready:
+        assert not failures
+    else:
+        assert len(failures) == 1
+        assert str(failures[0].exc_info[1]) == "ASGI receive failed"
