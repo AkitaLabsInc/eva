@@ -158,7 +158,7 @@ class TestPsFallbackBsdCompat:
         assert ps_calls, "ps was not invoked at all"
         ps_call = ps_calls[0]
         assert "-Aww" in ps_call and "eww" not in " ".join(ps_call), ps_call
-        assert "-o" in ps_call and "pid=,command=" in ps_call, ps_call
+        assert [ps_call[i+1] for i, flag in enumerate(ps_call) if flag == "-o"] == ["pid=", "command="]
 
 
 class TestGetServicePidsAllProfiles:

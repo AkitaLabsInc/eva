@@ -660,7 +660,7 @@ def _scan_gateway_pids(
 
             if not _found_via_proc:
                 # ``-Aww`` not ``-A eww``: BSD/macOS ps rejects ``e``; ``-ww`` = unlimited width.
-                result = subprocess.run(["ps", "-Aww", "-o", "pid=,command="], timeout=10, **_CAPTURE_TEXT, check=False)
+                result = subprocess.run(["ps", "-Aww", "-o", "pid=", "-o", "command="], timeout=10, **_CAPTURE_TEXT, check=False)
                 if result.returncode != 0:
                     return []
                 for line in result.stdout.split("\n"):
@@ -679,7 +679,7 @@ def _scan_gateway_pids(
 
 
 def _parse_ps_line(line: str) -> tuple[int, str] | None:
-    """``(pid, command)`` from one ``ps -o pid=,command=`` line; also accepts ``ps aux`` rows."""
+    """``(pid, command)`` from one ``ps -o pid= -o command=`` line; also accepts ``ps aux`` rows."""
     stripped = line.strip()
     if not stripped or "grep" in stripped:
         return None

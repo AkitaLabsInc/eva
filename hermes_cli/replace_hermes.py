@@ -471,7 +471,8 @@ def _gateway_process(command: str) -> bool:
 
 
 def find_old_root_processes(old_root: Path, runner: Runner) -> list[dict[str, Any]]:
-    ps = runner.run(["ps", "-ax", "-o", "pid=,ppid=,command="], timeout=30)
+    # NetBSD treats a comma after '=' as header text. Separate flags also preserve long paths.
+    ps = runner.run(["ps", "-axww", "-o", "pid=", "-o", "ppid=", "-o", "command="], timeout=30)
     if ps.returncode != 0 or not ps.stdout.strip():
         raise ReplaceError("Cannot check for processes using the old installation. Check ps and try again.")
     ignored = _ancestor_pids()
@@ -485,6 +486,8 @@ def find_old_root_processes(old_root: Path, runner: Runner) -> list[dict[str, An
         except ValueError:
             continue
         rows.append((pid, ppid, parts[2]))
+    if not rows:
+        raise ReplaceError("Cannot check for old installation processes. The process table has no usable rows.")
     parent = {pid: ppid for pid, ppid, _ in rows}
     ppid = os.getppid()
     while ppid and ppid not in ignored:

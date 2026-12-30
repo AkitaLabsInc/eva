@@ -425,8 +425,25 @@ def test_find_old_root_processes_handles_netbsd_ps_form_and_classifies(tmp_path)
     assert by_pid[200]["kind"] == "other"
     assert by_pid[300]["kind"] == "other"
     assert by_pid[400]["kind"] == "other"
-    ps_calls = [argv for argv, _ in runner.calls if argv[0] == "ps"]
-    assert ps_calls == [["ps", "-ax", "-o", "pid=,ppid=,command="]]
+
+
+def test_migration_refuses_a_pid_only_process_table(tmp_path):
+    # NetBSD ps treats everything after the first '=' as the header with comma-separated columns.
+    runner = FakeRunner(ps_output=" ,ppid=,command=\n     1\n   123\n")
+    with pytest.raises(ReplaceError, match="process"):
+        find_old_root_processes(tmp_path, runner)
+
+
+@pytest.mark.platforms("posix")
+def test_migration_finds_a_live_child_from_a_long_checkout_path(tmp_path):
+    old = tmp_path / ("old-install-" + "x" * 100)
+    old.mkdir()
+    with subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", str(old / "client.py")]) as process:
+        try:
+            found = find_old_root_processes(old, Runner())
+            assert any(row["pid"] == process.pid and row["kind"] == "other" for row in found)
+        finally:
+            process.terminate()
 
 
 def test_stop_processes_blocks_non_gateway_until_force_stop_and_handles_gateway(tmp_path):

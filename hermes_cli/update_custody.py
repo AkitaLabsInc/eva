@@ -703,7 +703,7 @@ def children():
 
 def table():
     try:
-        out = subprocess.run(['ps', '-A', '-o', 'pid=,ppid=,stat=,lstart='], stdin=subprocess.DEVNULL,
+        out = subprocess.run(['ps', '-A', '-o', 'pid=', '-o', 'ppid=', '-o', 'stat=', '-o', 'lstart='], stdin=subprocess.DEVNULL,
                              capture_output=True, text=True, errors='replace', timeout=10).stdout
     except (OSError, subprocess.SubprocessError):
         return {}

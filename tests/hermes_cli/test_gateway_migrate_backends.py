@@ -528,7 +528,7 @@ for a in "$@"; do printf ' %s' "$a" >> "$SHIM_LOG"; done
 printf '\\n' >> "$SHIM_LOG"
 if [ "$(basename "$0")" = ps ]; then
   case "$*" in
-    "-A -o pid=,command="*) echo "424242 /opt/venv/bin/python -m hermes_cli.main serve --port 9119" ;;
+    "-A -o pid= -o command="*) echo "424242 /opt/venv/bin/python -m hermes_cli.main serve --port 9119" ;;
     *ppid=*) echo 1 ;;
   esac
 fi
