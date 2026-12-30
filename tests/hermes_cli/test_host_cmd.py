@@ -238,7 +238,11 @@ def test_cmd_host_reads_real_host_under_isolated_home(capsys, monkeypatch, tmp_p
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     host_cmd.cmd_host(SimpleNamespace(json=True))
     payload = json.loads(capsys.readouterr().out)
-    assert set(payload) == {"identity", "vitals"}
+    expected = {"identity", "vitals"}
+    if host_cmd.facts.os_family() == "netbsd":
+        expected.add("body")
+        assert "services" in payload["body"] and "pulse" in payload["body"]
+    assert set(payload) == expected
     assert set(payload["identity"]) >= {"machine", "machine_kind", "os", "cpu_count"}
     assert set(payload["vitals"]) == {
         "hostname", "uptime_seconds", "load_average", "cpu_count", "cpu_percent", "memory",

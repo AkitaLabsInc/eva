@@ -9,9 +9,13 @@ def build_host_parser(subparsers, *, cmd_host: Callable) -> None:
     """Attach the ``host`` subcommand to ``subparsers``."""
     host_parser = subparsers.add_parser(
         "host", help="Show this machine's body: identity and live vitals",
-        description="Read-only report of this host's hardware identity and live CPU, memory, "
-                    "disk, battery, thermal and network vitals")
+        description="Show live vitals. On NetBSD, record samples, inspect history or analyse saved crashes.")
     host_parser.add_argument(
         "--json", dest="json", action="store_true",
         help="Emit machine-readable JSON (identity + vitals) for scripts")
+    host_parser.add_argument("body_action", nargs="?", choices=("sample", "boot", "shutdown", "history", "autopsy"),
+                             help="NetBSD body monitor operation. Omit for a read-only report.")
+    host_parser.add_argument("--limit", type=int, default=30, help="Recent events and samples for history (1–240)")
+    host_parser.add_argument("--heal", action="store_true", help="Start missing enabled Eva services after verification")
+    host_parser.add_argument("--inbox", action="store_true", help="Queue a self-healing Inbox summary on alert changes")
     host_parser.set_defaults(func=cmd_host)

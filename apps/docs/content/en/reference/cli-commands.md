@@ -789,6 +789,11 @@ platforms the gateway would start, and scheduled jobs. No key values are printed
 
 ```bash
 eva host [--json]
+eva host history [--limit 30] [--json]
+eva host sample [--heal] [--inbox] [--json]
+eva host boot [--heal] [--inbox] [--json]
+eva host shutdown
+eva host autopsy [--json]
 ```
 
 Read-only snapshot of the machine running this process: hardware identity (kind, OS,
@@ -801,6 +806,13 @@ disk pressure, low battery, heat, high load) print under `Attention`.
 | Option | Description |
 |--------|-------------|
 | `--json` | Emit `{"identity": ..., "vitals": ...}` JSON for scripts. |
+
+On NetBSD the JSON report also includes `body` with kernel counters, current service workers,
+busy processes, the most recent sample and one-hour trends. `history` reads the persistent
+journal and up to 240 samples. `sample` records a reading. The rc.d service uses `boot`
+and `shutdown` to record lifecycle events. `autopsy` retries offline analysis of a saved
+kernel and core. See the [NetBSD body monitor guide](../guides/netbsd-body.md) for alert
+thresholds, optional service starts with `--heal` and model-backed summaries with `--inbox`.
 
 The static identity line (`Host body: ...`) is also part of the local terminal system prompt.
 

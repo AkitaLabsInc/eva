@@ -1,7 +1,7 @@
 ---
 name: host-awareness
 description: Sense this machine's health as Eva's own body.
-version: 1.0.0
+version: 1.1.0
 author: sh4un (@sh4un-dot-com) + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd]
@@ -30,6 +30,10 @@ metadata:
 - `psutil` is optional. Without it hardware identity still renders and live sensors show `unavailable`; do not treat that as healthy.
 
 ## How to Run
+
+On a NetBSD appliance, start a host investigation with `eva host history --limit 12 --json` and `eva host --json`. Read the most recent boot, alerts, recovery outcomes and one-hour memory change before attributing a load spike. Compare `body.top_cpu`, `body.top_rss` and `body.services` by PID. A rate can cover a different interval from a process ranking. Check `body.last_sample.at` before citing stored readings as current. Unknown boot causes and sensor gaps should stay explicit.
+
+The optional `eva_body` service writes `body/journal.md` and seven days of per-profile samples independently of chat. Run `/etc/rc.d/eva_body status` to check freshness. The monitor owns sampling. Use read-only history during a conversation so you do not advance its event cursors.
 
 Run the read-only report:
 

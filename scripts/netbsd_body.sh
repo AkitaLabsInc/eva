@@ -1,0 +1,98 @@
+#!/bin/sh
+# Install the NetBSD appliance monitor. --root stages the same files without running host commands.
+set -eu
+umask 077
+root=
+heal=NO
+inbox=NO
+check=no
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --root) shift; root=${1:?supply a staging directory}
+                case "$root" in /*) ;; *) exit 2;; esac
+                root=$(cd "$root" && pwd -P)
+                [ "$root" != / ] || exit 2 ;;
+        --heal) heal=YES ;;
+        --inbox) inbox=YES ;;
+        --check) check=yes ;;
+        *) echo "Usage: $0 [--root DIR] [--check] [--heal] [--inbox]" >&2; exit 2 ;;
+    esac
+    shift
+done
+
+fail() { echo "$*" >&2; exit 1; }
+if [ -z "$root" ]; then
+    [ "$(uname -s)" = NetBSD ] && [ "$(id -u)" = 0 ] || fail "Run on the NetBSD appliance as root."
+    [ -x /root/.local/bin/eva ] && [ -d /srv/eva-home ] || fail "Eva appliance installation missing."
+    mount | grep -q ' on /srv ' || fail "Mount /srv before configuring savecore."
+fi
+template=$(dirname "$0")/netbsd/eva_body
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+marker='# Eva body monitor (managed by scripts/netbsd_body.sh)'
+archive="$root/srv/crash"
+etc="$root/etc"
+table="$root/var/cron/tabs/root"
+for target in "$etc/rc.conf.d/eva_body" "$etc/rc.conf.d/savecore" "$etc/rc.d/eva_body"; do
+    [ ! -L "$target" ] || fail "Refusing symlink $target"
+    if [ -e "$target" ]; then
+        grep -Fqx "$marker" "$target" || fail "Preserving unmanaged $target. Review before installing."
+    fi
+done
+[ ! -L "$archive" ] && [ ! -L "$archive/minfree" ] || fail "Unsafe crash directory."
+if [ -z "$root" ]; then
+    if ! crontab -l > "$work/old" 2>"$work/error"; then
+        grep -qi 'no crontab' "$work/error" || fail "Unable to read root crontab."
+    fi
+elif [ -e "$table" ]; then
+    cp "$table" "$work/old"
+else
+    : > "$work/old"
+fi
+entry='*/2 * * * * /etc/rc.d/eva_body sample'
+awk -v entry="$entry" '$0 != entry' "$work/old" > "$work/tab"
+printf '%s\n' "$entry" >> "$work/tab"
+cat >"$work/config" <<EOF
+$marker
+eva_body=YES
+eva_body_heal=$heal
+eva_body_inbox=$inbox
+EOF
+cat >"$work/savecore" <<EOF
+$marker
+savecore=YES
+savecore_flags="-z"
+savecore_dir="/srv/crash"
+EOF
+after=
+for service in "$etc"/rc.d/eva_gateway_* "$etc"/rc.d/eva_model "$etc"/rc.d/eva_dashboard "$etc"/rc.d/pulse; do
+    [ -f "$service" ] || continue
+    name=${service##*/}
+    case "$name" in *[!a-zA-Z0-9_]*) continue;; esac
+    after="$after $name"
+done
+sed "s/^# REQUIRE: LOGIN savecore$/# REQUIRE: LOGIN savecore$after/" "$template" > "$work/service"
+sh -n "$work/service"
+if [ "$check" = yes ]; then
+    cmp -s "$work/config" "$etc/rc.conf.d/eva_body" &&
+    cmp -s "$work/savecore" "$etc/rc.conf.d/savecore" &&
+    cmp -s "$work/service" "$etc/rc.d/eva_body" &&
+    [ -x "$etc/rc.d/eva_body" ] && [ -s "$archive/minfree" ] &&
+    cmp -s "$work/tab" "$work/old" || fail "Eva body configuration drift."
+    exit 0
+fi
+mkdir -p "$etc/rc.d" "$etc/rc.conf.d" "$archive"
+chmod 700 "$archive"
+[ -e "$archive/minfree" ] || printf '%s\n' 1048576 > "$archive/minfree"
+install -m 600 "$work/savecore" "$etc/rc.conf.d/savecore"
+install -m 600 "$work/config" "$etc/rc.conf.d/eva_body"
+install -m 755 "$work/service" "$etc/rc.d/eva_body"
+if [ -z "$root" ]; then
+    if ! cmp -s "$work/old" "$work/tab"; then
+        crontab "$work/tab"
+    fi
+    /etc/rc.d/eva_body start
+else
+    mkdir -p "$(dirname "$table")"
+    install -m 600 "$work/tab" "$table"
+fi

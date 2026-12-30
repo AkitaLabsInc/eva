@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from hermes_platform.host import facts
+from hermes_platform.host.netbsd import sensors, services
 from hermes_platform.resolver.core import locate_command
 
 _COMMAND_TIMEOUT_SECONDS = 5.0
@@ -682,6 +683,13 @@ def _collect_services_windows(timeout: float) -> _Collected:
 
 def _collect_services(timeout: float) -> _Collected:
     family = facts.os_family()
+    if family == "netbsd":
+        rows = services.inventory()
+        failed = tuple(name for name, row in rows.items()
+                       if row["enabled"] and row["status"] in ("down", "no-worker", "stale-pid"))
+        unknown = any(row["enabled"] is None or row["status"] == "unknown" for row in rows.values())
+        status = "unavailable" if not rows or unknown else "ok"
+        return _Collected(failed, EvidenceSource("services", status, "Eva rc.d supervisors and workers only"))
     if family == "linux":
         return _collect_services_linux(timeout)
     if family == "darwin":
@@ -786,7 +794,8 @@ def _collect_auth_windows(since_hours: float, timeout: float) -> _Collected:
 
 def _collect_auth_bsd(since_hours: float, timeout: float) -> _Collected:
     del since_hours, timeout
-    tail = _tail_file(("/var/log/auth.log", "/var/log/messages"), max_lines=2000)
+    paths = ("/var/log/authlog",) if facts.os_family() == "netbsd" else ("/var/log/auth.log", "/var/log/messages")
+    tail = _tail_file(paths, max_lines=2000)
     if tail.status == "ok":
         lines = _filtered_lines(tail.text, _AUTH_LINE_RE, _MAX_AUTH_LINES)
         return _Collected(lines, EvidenceSource("auth", "ok", tail.detail))
@@ -803,7 +812,8 @@ def _collect_auth(since_hours: float, timeout: float) -> _Collected:
         return _collect_auth_windows(since_hours, timeout)
     if facts.is_bsd():
         return _collect_auth_bsd(since_hours, timeout)
-    tail = _tail_file(("/var/log/auth.log", "/var/log/messages"), max_lines=2000)
+    paths = ("/var/log/authlog",) if facts.os_family() == "netbsd" else ("/var/log/auth.log", "/var/log/messages")
+    tail = _tail_file(paths, max_lines=2000)
     if tail.status == "ok":
         return _Collected(
             _filtered_lines(tail.text, _AUTH_LINE_RE, _MAX_AUTH_LINES),
@@ -927,6 +937,12 @@ def _collect_firewall_windows(timeout: float) -> tuple[FirewallStatus, EvidenceS
 
 
 def _collect_firewall_bsd(timeout: float) -> tuple[FirewallStatus, EvidenceSource]:
+    if facts.os_family() == "netbsd":
+        result = _run_command("npfctl", ("show",), timeout=timeout, known_dirs=("/sbin",))
+        state = sensors.filtering(result.stdout) if result.status == "ok" else "unknown"
+        status = result.status if result.status != "ok" or state != "unknown" else "error"
+        detail = f"NPF filtering {state}"
+        return _firewall_result(state, "npf", detail, EvidenceSource("firewall", status, detail))
     run = _run_command("pfctl", ("-s", "info"), timeout=timeout, known_dirs=("/sbin", "/usr/sbin"))
     if run.status != "ok":
         return FirewallStatus(tool="pf", detail=run.detail), EvidenceSource(

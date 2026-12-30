@@ -1,0 +1,118 @@
+"""Numeric kernel readings. No kernel addresses, packet payloads, or process arguments in reports."""
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+
+
+def command(*argv: str, timeout: float = 3) -> str | None:
+    """Only fixed system binaries. A failed or partial reading is unknown, never zero."""
+    try:
+        result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, check=False,
+                                env={"PATH": "/sbin:/usr/sbin:/bin:/usr/bin:/usr/pkg/bin", "LC_ALL": "C"})
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode or len(result.stdout) > 2**21:
+        return None
+    return result.stdout.decode(errors="replace")
+
+
+def pulse_rates(data: object) -> dict | None:
+    if not isinstance(data, dict):
+        return None
+    rates = {}
+    for name in ("faults_s", "ctxsw_s", "syscalls_s"):
+        value = data.get(name)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1e15:
+            return None
+        rates[name] = value
+    return rates
+
+
+def pulse() -> dict | None:
+    # Never use the operator's proxies or follow redirects from a process on this port.
+    conn = http.client.HTTPConnection("127.0.0.1", 9137, timeout=1)
+    try:
+        conn.request("GET", "/vitals")
+        response = conn.getresponse()
+        if response.status != 200:
+            return None
+        data = response.read(8193)
+        return pulse_rates(json.loads(data)) if len(data) <= 8192 else None
+    except (OSError, http.client.HTTPException, ValueError, RecursionError):
+        return None
+    finally:
+        conn.close()
+
+
+def blocked_packets(text: str) -> int | None:
+    counts = re.findall(r"(?m)^[ \t]*(\d{1,20})[ \t]+(?:ether|default|ruleset) block[ \t]*$", text)
+    return sum(map(int, counts)) if counts else None
+
+
+def filtering(text: str) -> str:
+    match = re.search(r"(?m)^# filtering:\s*(active|inactive)\s*$", text)
+    return match[1] if match else "unknown"
+
+
+def _socket_counts() -> dict | None:
+    counts = {}
+    for family in ("inet", "inet6"):
+        result = command("/usr/bin/netstat", "-an", "-f", family)
+        if result is None:
+            return None
+        for proto in re.findall(r"(?m)^(tcp6?|udp6?)\s", result):
+            counts[proto] = counts.get(proto, 0) + 1
+    return counts
+
+
+def _integer(key: str) -> int | None:
+    result = (command("/sbin/sysctl", "-n", key) or "").strip()
+    return int(result) if result.isdigit() and len(result) <= 20 else None
+
+
+def _processes() -> list[dict]:
+    listing = command("/bin/ps", "-ax", "-o", "pid,pcpu,rss,ucomm")
+    rows = []
+    for line in (listing or "").splitlines():
+        match = re.fullmatch(r"\s*(\d+)\s+([\d]+(?:\.\d+)?)\s+(\d+)\s+(.+)", line)
+        if match:
+            rows.append({"pid": int(match[1]), "cpu_pct": float(match[2]), "rss_kib": int(match[3]),
+                         "name": re.sub(r"[^a-zA-Z0-9_.+-]", "_", match[4].strip())[:48]})
+    return rows
+
+
+def kernel() -> dict:
+    rows = _processes()
+    return {
+        "boot": _integer("kern.boottime"),
+        "pulse": pulse(),
+        "entropy_needed_bits": _integer("kern.entropy.needed"),
+        "sockets": _socket_counts(),
+        "process_count": len(rows) or None,
+        "self_pid": os.getpid(),
+        "top_cpu": sorted(rows, key=lambda row: row["cpu_pct"], reverse=True)[:5],
+        "top_rss": sorted(rows, key=lambda row: row["rss_kib"], reverse=True)[:5],
+        "npf": {"state": filtering(command("/sbin/npfctl", "show") or ""),
+                "blocks": blocked_packets(command("/sbin/npfctl", "stats") or "")},
+    }
+
+
+def packages() -> list[str] | None:
+    try:
+        return sorted(p.name for p in Path("/usr/pkg/pkgdb").iterdir()
+                      if re.fullmatch(r"[\w.+-]{1,160}-\d[\w.+-]*", p.name) and p.is_dir())
+    except OSError:
+        return None
+
+
+def disk_paths() -> tuple[str, ...]:
+    paths = ["/"]
+    if Path("/srv").is_dir():
+        paths.append("/srv")
+    return tuple(paths)

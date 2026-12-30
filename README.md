@@ -135,6 +135,12 @@ Start with the [native BSD installation guide](apps/docs/content/en/getting-star
 It covers Python 3.14, uv, packages, `rc.d` registration and portable UI builds for both systems.
 On BSD, `eva desktop` opens the browser workspace. Native Electron features such as parallel file downloads require the native app on a supported client. You can connect that client to a BSD gateway.
 
+On the NetBSD appliance, `eva host --json` shows Pulse rates, NPF counters, busy
+processes and Eva’s service workers. The optional [body monitor](apps/docs/content/en/guides/netbsd-body.md)
+records boot evidence, package changes and alerts every two minutes, including
+when chat is closed. Use `eva host history` to catch up and `eva host autopsy`
+to review saved crash evidence.
+
 ## Getting Started
 
 | Command | What it opens |

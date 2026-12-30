@@ -1,0 +1,68 @@
+#!/bin/sh
+# Eva body monitor (managed by scripts/netbsd_body.sh)
+# PROVIDE: eva_body
+# REQUIRE: LOGIN savecore
+# BEFORE: cron
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+name=eva_body
+rcvar=eva_body
+start_cmd=body_start
+stop_cmd=body_stop
+status_cmd=body_status
+extra_commands="sample"
+sample_cmd=body_sample
+marker=/var/run/eva_body.enabled
+export HOME=/root HERMES_HOME=/srv/eva-home
+export PATH=/root/.local/bin:/sbin:/bin:/usr/sbin:/usr/bin:/usr/pkg/sbin:/usr/pkg/bin:/usr/local/bin
+umask 077
+
+body_run() {
+    cd /root || return 1
+    if [ "$1" != shutdown ]; then
+        if checkyesno eva_body_heal; then set -- "$@" --heal; fi
+        if checkyesno eva_body_inbox; then set -- "$@" --inbox; fi
+    fi
+    result=$(/root/.local/bin/eva host "$@" 2>&1)
+    code=$?
+    if [ "$code" -ne 0 ]; then
+        logger -p daemon.err -t eva_body "Host check failed ($code)"
+        echo "Eva host check failed ($code)" >&2
+        return "$code"
+    fi
+    if [ -n "$result" ]; then
+        printf '%s\n' "$result" | logger -p daemon.notice -t eva_body
+    fi
+}
+
+body_start() {
+    echo "Starting Eva body monitor."
+    : >"$marker" || return 1
+    body_run boot
+}
+
+body_sample() {
+    [ -f "$marker" ] || return 0
+    body_run sample
+}
+
+body_stop() {
+    rm -f "$marker"
+    body_run shutdown
+}
+
+body_status() {
+    if [ -f "$marker" ] && [ -f "$HERMES_HOME/body/state.json" ]; then
+        last=$(stat -f %m "$HERMES_HOME/body/state.json") || return 1
+        age=$(($(date +%s) - last))
+        echo "Eva body last wrote state ${age}s ago."
+        [ "$age" -ge 0 ] && [ "$age" -lt 360 ]
+        return
+    fi
+    echo "Eva body monitor stopped or awaiting its first sample."
+    return 1
+}
+
+load_rc_config "$name"
+run_rc_command "$1"

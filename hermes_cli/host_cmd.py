@@ -207,10 +207,25 @@ def _render_report(identity: dict, reading: vitals.HostVitals) -> str:
 
 def cmd_host(args) -> None:
     """Print the host body report, or JSON when ``--json`` was passed."""
-    reading = vitals.read_host_vitals(_disk_paths())
+    if getattr(args, "body_action", None):
+        from hermes_cli.body.runner import dispatch
+        dispatch(args)
+        return
+    if getattr(args, "heal", False) or getattr(args, "inbox", False):
+        raise SystemExit("Use --heal or --inbox with host sample or boot.")
+    body = None
+    paths = _disk_paths()
+    if facts.os_family() == "netbsd":
+        from hermes_cli.body import runner
+        body = runner.snapshot()
+    reading = vitals.read_host_vitals(paths)
     identity = _identity()
     if getattr(args, "json", False):
         payload = {"identity": identity, "vitals": vitals.vitals_to_dict(reading)}
+        if body is not None:
+            payload["body"] = body
         print(json.dumps(payload, indent=2, sort_keys=True))
         return
     print(_render_report(identity, reading))
+    if body is not None:
+        print("\n".join(runner.render(body)))

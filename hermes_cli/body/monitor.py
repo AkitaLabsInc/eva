@@ -1,0 +1,95 @@
+"""Deterministic anomaly transitions. An unavailable sensor cannot establish recovery."""
+from __future__ import annotations
+
+from statistics import mean
+
+
+def trends(rows: list[dict]) -> dict:
+    if not rows:
+        return {}
+    last = rows[-1]
+    window = [row for row in rows if row["boot"] == last["boot"] and 0 <= last["at"] - row["at"] <= 3600]
+    memory = [row["memory_pct"] for row in window if row.get("memory_pct") is not None]
+    loads = [row["load_per_cpu"] for row in window if row.get("load_per_cpu") is not None]
+    return {"samples": len(window), "seconds": last["at"] - window[0]["at"],
+            "memory_change_pp": round(memory[-1] - memory[0], 2) if len(memory) >= 2 else None,
+            "mean_load_per_cpu": round(mean(loads), 3) if loads else None,
+            "peak_load_per_cpu": max(loads, default=None)}
+
+
+def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, float]]:
+    # (value, open at or above, clear below). Keep a margin on noisy gauges.
+    previous = state.get("last", {})
+    blocks, prior = point["blocks"], state.get("prior_blocks")
+    same = previous.get("boot") == point["boot"]
+    delta = max(0, blocks - prior) if same and blocks is not None and prior is not None else None
+    if blocks is not None or not same:
+        state["prior_blocks"] = blocks
+    point["new_blocks"] = delta
+    values = {
+        "memory": (point["memory_pct"], 92, 88),
+        "swap": (point.get("swap_pct"), 80, 70),
+        "load": (point["load_per_cpu"], 1.0, .8),
+        "npf": (delta, 100, 100),
+        "auth": (point["auth_failures"], 5, 5),
+        "kernel": (point["kernel_errors"], 1, 1),
+    }
+    for path, percent in point["disks"].items():
+        values[f"disk:{path}"] = (percent, 90, 87)
+    for name, service in point["services"].items():
+        if service["enabled"] is True and service["status"] != "unknown":
+            values[f"service:{name}"] = (int(service["status"] != "running"), 1, 1)
+        elif service["enabled"] is False:
+            values[f"service:{name}"] = (0, 1, 1)
+    if point.get("npf_state") in ("active", "inactive"):
+        values["filter-inactive"] = (int(point["npf_state"] == "inactive"), 1, 1)
+    pulse = point.get("services", {}).get("pulse", {}).get("enabled")
+    if pulse is not None:
+        values["pulse-unavailable"] = (int(pulse and point.get("pulse") is None), 1, 1)
+    return values
+
+
+def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
+    active = state.setdefault("active", {})
+    opened, closed = [], []
+    for key, (value, threshold, clear) in _readings(state, point).items():
+        if value is None:
+            continue
+        if value >= threshold and key not in active:
+            active[key] = {"since": point["at"], "value": value}
+            opened.append(key)
+        elif value < clear and key in active:
+            del active[key]
+            closed.append(key)
+    state["last"] = point
+    return opened, closed
+
+
+def service_changes(previous: dict, current: dict) -> list[str]:
+    events = []
+    for name in sorted(previous.keys() | current.keys()):
+        old, new = previous.get(name, {}), current.get(name, {})
+        if any(old.get(key) != new.get(key) for key in ("enabled", "pid", "started", "status")):
+            label = {True: "enabled", False: "disabled", None: "enablement unknown"}[new.get("enabled")]
+            events.append(f"{name} {old.get('status', 'unseen')} → {new.get('status', 'absent')} "
+                          f"({label}, worker {new.get('pid', '—')}).")
+    return events
+
+
+def changes(state: dict, point: dict, packages: list[str] | None) -> list[str]:
+    previous = state.get("last", {})
+    events = service_changes(previous.get("services", {}), point["services"])
+    if packages is not None:
+        prior = state.get("packages")
+        if prior is None:
+            events.append(f"Package baseline recorded ({len(packages)} packages).")
+        else:
+            for label, diff in (("Installed", set(packages) - set(prior)), ("Removed", set(prior) - set(packages))):
+                if diff:
+                    events.append(f"{label} {', '.join(sorted(diff))}.")
+        state["packages"] = packages
+    if point.get("auth_gap"):
+        events.append("Authentication log rotated or exceeded the read limit. Counts may be incomplete.")
+    if point.get("blind") != previous.get("blind") and (point.get("blind") or previous):
+        events.append("Unavailable sensors: " + (", ".join(point["blind"]) or "none"))
+    return events

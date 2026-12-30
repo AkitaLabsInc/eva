@@ -127,6 +127,10 @@ only be raised, never lowered.
 `go` or `go127` come along with some image builds. The script removes them once
 the install has finished.
 
+After installing the appliance services, follow the [NetBSD body monitor guide](../guides/netbsd-body.md)
+to enable the boot journal, two-minute checks and private crash archive. Service
+recovery and Inbox summaries can be enabled independently.
+
 #### Start the gateway at boot
 
 FreeBSD uses the base system's [daemon(8)](https://man.freebsd.org/cgi/man.cgi?query=daemon&sektion=8).
