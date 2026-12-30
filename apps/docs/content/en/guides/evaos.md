@@ -13,7 +13,7 @@ On Linux and FreeBSD, `eva host` reports live machine vitals. EvaOS also connect
 
 [Akita Labs Inc.](https://www.akitalabs.ca/) provides Eva on several hardware configurations, including **1U rackmount servers**. Size RAM around the models and simultaneous sessions you expect. Budget separate space for model files, the profile, backups, crash dumps and temporary copies used during analysis.
 
-On a VM, the guest sees the devices exposed by the hypervisor. A server with supported sensor drivers can report temperatures and fan speeds. Missing sensors appear as unavailable. A missing reading tells you nothing about the physical server’s temperature.
+On a VM, the guest sees the devices exposed by the hypervisor. A server with supported sensor drivers can report temperatures and fan speeds. If `envstat` reports no registered drivers, `eva host` explains why the readings are missing. A missing reading tells you nothing about the physical server’s temperature.
 
 ## Start with a working gateway
 
@@ -129,7 +129,8 @@ The same hardware report appears under `hardware` in the check, `body.hardware` 
 | `links` | [ifconfig](https://man.netbsd.org/ifconfig.8) carrier changes for enabled broadcast interfaces. The report omits addresses. An active link alone cannot verify Internet access. |
 | `files` | [pstat](https://man.netbsd.org/pstat.8) reports the system-wide open file count and limit. |
 | `inodes_pct` | Free and total filesystem inodes on `/` and `/srv`, converted to percent used. A filesystem can run out of inodes with free space left. |
-| `environment` | [envstat](https://man.netbsd.org/envstat.8) supplies valid temperatures in Celsius and fan speeds in RPM by driver and sensor index. |
+| `environment` | [envstat](https://man.netbsd.org/envstat.8) supplies valid temperatures in Celsius and fan speeds in RPM by driver and sensor index. The value stays null without usable readings. |
+| `environment_status` | `ok` means Eva read valid sensors. `no_drivers` means NetBSD explicitly reported no registered drivers. Other failures or empty readings appear as `unavailable`. |
 
 The monitor records link changes locally. File table, inode and temperature alerts use [separate opening and clearing thresholds](./netbsd-body.md#what-triggers-a-response). A missing sensor cannot close an alert. A later valid reading from the same sensor can. The monitor never changes fan speeds, remounts filesystems or alters network settings.
 

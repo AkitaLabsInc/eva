@@ -68,13 +68,18 @@ def hardware_lines(hardware: dict) -> list[str]:
     fans = list(sensors.get("fans_rpm", {}).values())
     links = ", ".join(f"{name} {status}" for name, status in (hardware.get("links") or {}).items())
     inodes = ", ".join(f"{path} {use}%" for path, use in hardware.get("inodes_pct", {}).items() if use is not None)
+    environment = [
+        "  Hottest sensor   " + (f"{max(temps):g} C" if temps else "unavailable"),
+        "  Fans             " + (", ".join(f"{rpm:g} RPM" for rpm in fans) or "unavailable"),
+    ]
+    if hardware.get("environment_status") == "no_drivers":
+        environment = ["  Environment      No drivers registered for temperature or fan readings"]
     return [
         f"  Disks            {', '.join(hardware.get('disks') or []) or 'unavailable'}",
         f"  Inodes used      {inodes or 'unavailable'}",
         f"  Open files       {capacity}",
         f"  Links            {links or 'unavailable'}",
-        "  Hottest sensor   " + (f"{max(temps):g} C" if temps else "unavailable"),
-        "  Fans             " + (", ".join(f"{rpm:g} RPM" for rpm in fans) or "unavailable"),
+        *environment,
     ]
 
 

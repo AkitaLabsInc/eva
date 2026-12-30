@@ -306,6 +306,23 @@ def _sampling_changes(state: dict, point: dict) -> list[str]:
     return []
 
 
+def _sensor_changes(previous: dict, point: dict) -> list[str]:
+    events = []
+    before = set(previous.get("blind", []))
+    missing = set(point.get("blind", []))
+    environment = point.get("hardware", {}).get("environment_status")
+    prior = previous.get("hardware", {}).get("environment_status")
+    if environment == "no_drivers":
+        before.discard("hardware.environment")
+        if prior != environment:
+            events.append("NetBSD reports no registered environmental drivers. Temperature and fan readings are unavailable.")
+    elif prior == "no_drivers" and environment == "ok":
+        events.append("NetBSD environmental sensor readings are available.")
+    if missing != before:
+        events.append("Unavailable sensors: " + (", ".join(sorted(missing)) or "none"))
+    return events
+
+
 def changes(state: dict, point: dict, packages: list[str] | None) -> list[str]:
     previous = state.get("last", {})
     events = service_changes(previous.get("services", {}), point["services"])
@@ -348,6 +365,5 @@ def changes(state: dict, point: dict, packages: list[str] | None) -> list[str]:
         elif blocked != prior:
             events.append(f"Active blocklist entries: {prior} → {blocked}.")
         state["blocklistd"] = blocked
-    if point.get("blind") != previous.get("blind") and (point.get("blind") or previous):
-        events.append("Unavailable sensors: " + (", ".join(point["blind"]) or "none"))
+    events.extend(_sensor_changes(previous, point))
     return events

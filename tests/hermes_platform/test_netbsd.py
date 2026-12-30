@@ -113,7 +113,7 @@ def test_login_summary_keeps_names_and_addresses_out_of_samples_and_journal(tmp_
     cursor = {}
     original = logs.auth_window
     monkeypatch.setattr(logs, "auth_window", lambda _, cursor: original(path, cursor))
-    monkeypatch.setattr(logs, "_pcap", lambda _: None)
+    monkeypatch.setattr(logs, "_pcap", lambda _: logs.Capture("unavailable"))
     monkeypatch.setattr(logs, "command", lambda *args: "rule\t192.0.2.8/32:22\tOK\t7\tx\n"
                         if args[0] == "/sbin/blocklistctl" else "")
     logs.signals(cursor)
@@ -162,3 +162,47 @@ def test_tor_leaves_a_different_listener_alone(monkeypatch):
 
     monkeypatch.setattr(tor, "command", command)
     assert not tor.prepare(lambda: True)
+
+
+def test_fresh_log_rotation_waits_once_then_counts_the_first_record_only_once(tmp_path):
+    import struct
+    from hermes_platform.host.netbsd import logs
+
+    path = tmp_path / "npflog0.pcap"
+    header = struct.pack("<IHHIIII", 0xA1B2C3D4, 2, 4, 0, 0, 116, 117)
+    record = struct.pack("<IIII", 0, 0, 6, 123) + b"secret"
+    path.write_bytes(header + record)
+    cursor = {}
+    logs._pcap(cursor, path)
+    committed = cursor["pcap"].copy()
+    path.rename(tmp_path / "previous")
+    path.touch()
+    waiting = logs._pcap(cursor, path)
+    assert waiting.status == "awaiting_header" and waiting.sample is None
+    assert logs._pcap(cursor, path).status == "unavailable"
+    assert cursor["pcap"] == committed
+    path.write_bytes(header + record)
+    ready = logs._pcap(cursor, path)
+    assert ready.status == "ok" and ready.sample["rotated"] and ready.sample["records_counted"] == 1
+    assert "secret" not in str(ready)
+    assert logs._pcap(cursor, path).sample["records_counted"] == 0
+
+
+def test_a_missing_invalid_or_stale_capture_is_never_silenced_as_rotation(tmp_path):
+    import os
+    import struct
+    from hermes_platform.host.netbsd import logs
+
+    path = tmp_path / "capture"
+    cursor = {}
+    assert logs._pcap(cursor, path).status == "unavailable"
+    path.touch()
+    assert logs._pcap(cursor, path).status == "unavailable"
+    path.write_bytes(struct.pack("<IHHIIII", 0xA1B2C3D4, 2, 4, 0, 0, 116, 117))
+    assert logs._pcap(cursor, path).status == "ok"
+    path.rename(tmp_path / "previous")
+    path.touch()
+    os.utime(path, (1, 1))
+    assert logs._pcap(cursor, path).status == "unavailable"
+    path.write_bytes(b"invalid" * 5)
+    assert logs._pcap(cursor, path).status == "unavailable"

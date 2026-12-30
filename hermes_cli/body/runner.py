@@ -89,11 +89,15 @@ def render(body: dict) -> list[str]:
     rates = body["pulse"]
     pulse = (f"{rates['faults_s']} faults/s, {rates['ctxsw_s']} context switches/s, "
              f"{rates['syscalls_s']} syscalls/s") if rates else "unavailable"
+    capture = (body.get("last_sample") or {}).get("npflog_status")
+    capture_label = {"ok": "readable", "awaiting_header": "waiting for a header after rotation",
+                     "unavailable": "unavailable"}.get(capture, "no status recorded")
     return ["", "◆ EvaOS · NetBSD body", *readiness.hardware_lines(body.get("hardware", {})),
             f"  Pulse            {pulse}", f"  Services         {names or 'unavailable'}",
             f"  CPU leaders      {top or 'unavailable'}",
             f"  NPF              {body['npf']['state']}, blocked {body['npf']['blocks']}",
             f"  Stored sample    {_sample_label(body)}",
+            f"  Last packet log  {capture_label}",
             f"  Recorded alerts  {', '.join(body['active']) or 'none recorded'}",
             *_timing_lines(body.get("trends", {}))]
 
@@ -133,6 +137,20 @@ def _direct_openrouter() -> bool:
     return same_base_url_origin(endpoint, OPENROUTER_BASE_URL)
 
 
+def _blind(point: dict) -> list[str]:
+    missing = [k for k, v in point.items() if v is None or v == "unknown"]
+    if point.get("npflog_status") == "awaiting_header" and "npflog" in missing:
+        missing.remove("npflog")
+    missing.extend(f"npf.{key}" for key, value in point["npf_guard"].items() if value is None)
+    hardware = point["hardware"]
+    for name, value in hardware.items():
+        if name == "environment" and hardware.get("environment_status") == "no_drivers":
+            continue
+        if value is None:
+            missing.append(f"hardware.{name}")
+    return sorted(missing)
+
+
 def collect(state: dict, now: int) -> dict:
     native = sensors.kernel()
     boot = native["boot"]
@@ -155,10 +173,7 @@ def collect(state: dict, now: int) -> dict:
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
                                          "entropy_needed_bits", "sockets")},
     }
-    point["blind"] = sorted(k for k, v in point.items() if v is None or v == "unknown")
-    point["blind"].extend(f"npf.{key}" for key, value in point["npf_guard"].items() if value is None)
-    hardware = point["hardware"]
-    point["blind"].extend(f"hardware.{name}" for name, value in hardware.items() if value is None)
+    point["blind"] = _blind(point)
     return point
 
 

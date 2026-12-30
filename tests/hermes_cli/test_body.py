@@ -526,3 +526,32 @@ def test_a_new_incident_and_its_recovery_cannot_shift_the_baseline():
         evaluate(state, point(at, probes={"webapp": True, "dashboard": ok}, probe_ms={"webapp": latency}))
     assert state["baseline"]["webapp-ms"] == [16, 12]
     assert state["learning"]["load"]["samples"] == 2
+
+
+def test_expected_sensor_states_stay_visible_without_repeating_unavailability():
+    from hermes_cli.body import monitor, readiness, runner
+
+    def sample(t, capture, drivers):
+        readings = {"fans_rpm": {"fan0.sensor1": 0}} if drivers == "ok" else None
+        hardware = {"environment": readings, "environment_status": drivers}
+        item = point(t, hardware=hardware, npflog_status=capture, npflog=None if capture != "ok" else {},
+                     npf_guard={})
+        item["blind"] = runner._blind(item)
+        return item
+
+    initial = sample(120, "ok", "no_drivers")
+    waiting = sample(240, "awaiting_header", "no_drivers")
+    blocked = sample(360, "unavailable", "no_drivers")
+    assert initial["blind"] == waiting["blind"] == []
+    assert "no drivers registered" in " ".join(readiness.hardware_lines(initial["hardware"])).lower()
+    prior = {"hardware": {"environment": None}, "blind": ["hardware.environment"]}
+    events = monitor.changes({"last": prior}, initial, None)
+    assert len(events) == 1 and "no registered environmental drivers" in events[0]
+    assert monitor.changes({"last": initial}, waiting, None) == []
+    assert monitor.changes({"last": waiting}, sample(360, "ok", "no_drivers"), None) == []
+    restored = sample(360, "ok", "ok")
+    assert monitor.changes({"last": waiting}, restored, None) == ["NetBSD environmental sensor readings are available."]
+    assert "0 RPM" in " ".join(readiness.hardware_lines(restored["hardware"]))
+    assert blocked["blind"] == ["npflog"]
+    assert monitor.changes({"last": waiting}, blocked, None) == ["Unavailable sensors: npflog"]
+    assert sample(480, "ok", "unavailable")["blind"] == ["hardware.environment"]

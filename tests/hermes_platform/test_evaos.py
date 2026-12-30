@@ -7,7 +7,7 @@ import pytest
 
 
 def test_envstat_preserves_zero_fan_speed_and_ignores_invalid_or_nonfinite_values():
-    from hermes_platform.host.netbsd.hardware import environment
+    from hermes_platform.host.netbsd.hardware import environment, read
 
     raw = json.dumps({"devices": {"coretemp0": [
         {"index": "sensor0", "invalid": 0, "cur-value": 64.5, "units": "degC", "description": "private"},
@@ -15,6 +15,8 @@ def test_envstat_preserves_zero_fan_speed_and_ignores_invalid_or_nonfinite_value
         {"index": "sensor2", "invalid": 0, "cur-value": float("inf"), "units": "degC"},
     ], "ipmi0": [{"index": "sensor3", "invalid": 0, "cur-value": 0, "units": "RPM"}]}})
     assert environment(raw) == {"temperature_c": {"coretemp0.sensor0": 64.5}, "fans_rpm": {"ipmi0.sensor3": 0}}
+    hw = read(lambda *args, **kwargs: raw if args == ("/usr/sbin/envstat", "-j") else None, ())
+    assert hw["environment_status"] == "ok" and hw["environment"] == environment(raw)
     for missing in (None, "", "envstat: no drivers registered", '{"devices":[]}', '{"devices":{"cpu0":[null]}}'):
         assert environment(missing) is None
 
@@ -112,3 +114,25 @@ def test_one_shot_http_probe_asks_the_server_to_finish_the_response():
         finally:
             worker.join(timeout=5)
         assert not worker.is_alive()
+
+
+@pytest.mark.parametrize(("diagnostic", "exit_code", "status"), [
+    ("envstat: no drivers registered", 0, "no_drivers"),
+    ("envstat: no drivers registered", 1, "unavailable"),
+    ("envstat: input/output error", 0, "unavailable"),
+    ("", 0, "unavailable"),
+])
+def test_environment_requires_explicit_evidence_for_absent_drivers(diagnostic, exit_code, status):
+    import sys
+    from hermes_platform.host.netbsd import hardware, sensors
+
+    def command(*args, **options):
+        if args == ("/usr/sbin/envstat", "-j"):
+            script = f"import sys; sys.stderr.write({diagnostic!r}); sys.exit({exit_code})"
+            return sensors.command(sys.executable, "-c", script, **options)
+        return None
+
+    hw = hardware.read(command, ())
+    assert hw["environment"] is None
+    assert hw["environment_status"] == status
+    assert "input/output error" not in str(hw)

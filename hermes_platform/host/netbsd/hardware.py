@@ -77,6 +77,12 @@ def _inodes(path: str) -> float | None:
 
 def read(command: Callable[..., str | None], paths: tuple[str, ...]) -> dict:
     disks = (command("/sbin/sysctl", "-n", "hw.disknames") or "").split()
+    # With no envsys drivers, envstat exits successfully and writes only to stderr.
+    raw = command("/usr/sbin/envstat", "-j", stderr_if_empty=True)
+    readings = environment(raw)
+    status = "ok" if readings else "unavailable"
+    if (raw or "").strip() == "envstat: no drivers registered":
+        status = "no_drivers"
     # A malformed inventory must not manufacture a disk removal.
     complete = disks and all(_DEVICE.fullmatch(name) for name in disks)
     return {
@@ -84,5 +90,6 @@ def read(command: Callable[..., str | None], paths: tuple[str, ...]) -> dict:
         "links": links(command("/sbin/ifconfig", "-a")),
         "files": file_table(command("/usr/sbin/pstat", "-T")),
         "inodes_pct": {path: _inodes(path) for path in paths},
-        "environment": environment(command("/usr/sbin/envstat", "-j")),
+        "environment": readings,
+        "environment_status": status,
     }

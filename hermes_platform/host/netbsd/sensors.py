@@ -44,16 +44,17 @@ def configs(profile_config: Path) -> dict[str, str] | None:
     return out or None
 
 
-def command(*argv: str, timeout: float = 3) -> str | None:
+def command(*argv: str, timeout: float = 3, stderr_if_empty: bool = False) -> str | None:
     """Only fixed system binaries. A failed or partial reading is unknown, never zero."""
     try:
         result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, check=False,
                                 env={"PATH": "/sbin:/usr/sbin:/bin:/usr/bin:/usr/pkg/bin", "LC_ALL": "C"})
     except (OSError, subprocess.TimeoutExpired):
         return None
-    if result.returncode or len(result.stdout) > 2**21:
+    output = result.stderr if stderr_if_empty and not result.stdout else result.stdout
+    if result.returncode or len(output) > 2**21:
         return None
-    return result.stdout.decode(errors="replace")
+    return output.decode(errors="replace")
 
 
 def http_probe(port: int, path: str = "/", timeout: float = 1.5) -> bool | None:

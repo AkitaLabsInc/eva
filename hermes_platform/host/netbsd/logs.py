@@ -6,9 +6,12 @@ import os
 import hashlib
 import re
 import struct
+import time
 import zlib
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from hermes_platform.host.netbsd.guard import accepted_after_failures
 from hermes_platform.host.netbsd.sensors import command
@@ -84,23 +87,37 @@ def kernel_window(output: str | None, cursor: dict) -> int | None:
     return sum((Counter(keys) - Counter(old)).values()) if old is not None else 0
 
 
-def _pcap(cursor: dict, path: Path = Path("/var/log/npflog0.pcap")) -> dict | None:
+@dataclass(frozen=True)
+class Capture:
+    status: Literal["ok", "awaiting_header", "unavailable"]
+    sample: dict | None = None
+
+
+def _pcap(cursor: dict, path: Path = Path("/var/log/npflog0.pcap")) -> Capture:
     # npfd also logs passed traffic. Count classic pcap records without decoding
     # or persisting packet contents. Only NPF itself supplies the block count.
+    # newsyslog can create the new file before npfd flushes a header. Allow just
+    # the first empty observation after a good reading, without moving the cursor.
+    old = cursor.get("pcap")
+    incomplete = cursor.get("pcap_incomplete", False)
+    cursor["pcap_incomplete"] = True
     try:
         with path.open("rb") as handle:
             info = os.fstat(handle.fileno())
-            old = cursor.get("pcap")
+            if (old and not incomplete and old[0] != info.st_ino and info.st_size == 0
+                    and 0 <= time.time() - info.st_mtime < 120):
+                return Capture("awaiting_header")
             rotated = bool(old and (old[0] != info.st_ino or info.st_size < old[1]))
             offset = old[2] if old and not rotated else 24
             stats = capture_records(handle, offset, info.st_size)
             if not stats:
-                return None
+                return Capture("unavailable")
+            del cursor["pcap_incomplete"]
             cursor["pcap"] = [info.st_ino, info.st_size, stats.pop("offset")]
-            return {"bytes": info.st_size, "rotated": rotated, "modified": int(info.st_mtime),
-                    "new_bytes": info.st_size - old[1] if old and not rotated else None, **stats}
+            return Capture("ok", {"bytes": info.st_size, "rotated": rotated, "modified": int(info.st_mtime),
+                                  "new_bytes": info.st_size - old[1] if old and not rotated else None, **stats})
     except OSError:
-        return None
+        return Capture("unavailable")
 
 
 def capture_records(handle, offset: int, size: int) -> dict | None:
@@ -131,7 +148,8 @@ def capture_records(handle, offset: int, size: int) -> dict | None:
 
 def signals(cursor: dict) -> dict:
     auth, gap = auth_window(Path("/var/log/authlog"), cursor)
-    return {"auth_failures": auth, "auth_gap": gap, "npflog": _pcap(cursor),
+    capture = _pcap(cursor)
+    return {"auth_failures": auth, "auth_gap": gap, "npflog": capture.sample, "npflog_status": capture.status,
             "auth_accepts": cursor["auth_accepts"] if auth is not None else None,
             "auth_after_failures": cursor["auth_after_failures"] if auth is not None else None,
             "kernel_errors": kernel_window(command("/sbin/dmesg"), cursor),
