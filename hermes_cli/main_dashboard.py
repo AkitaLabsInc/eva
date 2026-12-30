@@ -871,7 +871,7 @@ def _maybe_setup_dashboard_auth_interactively(args) -> None:
             "    eva dashboard register\n"
             "  It provisions a Nous Portal OAuth client and writes "
             f"HERMES_DASHBOARD_OAUTH_CLIENT_ID into {display_hermes_home()}/.env for you.\n"
-            "  Docs: https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/"
+            "  Docs: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/"
             "user-guide/features/web-dashboard.md#authentication-gated-mode"
         )
         sys.exit(0)

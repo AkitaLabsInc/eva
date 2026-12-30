@@ -14,7 +14,7 @@ import urllib.request
 from hermes_cli.update_channel import STABLE_TAG_RE, is_canary_tag
 
 logger = logging.getLogger(__name__)
-OFFICIAL_REPOSITORY = "sh4un-dot-com/hermes-agent"
+OFFICIAL_REPOSITORY = "sh4un-dot-com/eva"
 OFFICIAL_REPO_URL = f"https://github.com/{OFFICIAL_REPOSITORY}.git"
 ORIGIN_ERROR = f"Eva updates require origin to point to {OFFICIAL_REPO_URL}. Check git remote get-url origin."
 _GITHUB_ORIGIN = re.compile(

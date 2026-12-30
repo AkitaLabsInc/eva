@@ -18,9 +18,9 @@ from hermes_cli.update_cmd_git import UpstreamTargetBroken, _is_fork, _sync_with
 
 
 @pytest.mark.parametrize("url", [
-    "https://github.com/sh4un-dot-com/hermes-agent",
-    "git@github.com:sh4un-dot-com/hermes-agent.git",
-    "ssh://git@github.com/sh4un-dot-com/hermes-agent.git",
+    "https://github.com/sh4un-dot-com/eva",
+    "git@github.com:sh4un-dot-com/eva.git",
+    "ssh://git@github.com/sh4un-dot-com/eva.git",
 ])
 def test_eva_origin_skips_automatic_upstream_sync(url):
     assert not _is_fork(url)
@@ -36,6 +36,12 @@ def _env(home: Path) -> dict:
 def _git(cwd: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True,
                           encoding="utf-8", env=_env(cwd)).stdout.strip()
+
+
+def _add_fixture_upstream(clone, upstream, monkeypatch):
+    """Trust only the local fixture for these offline Git merge tests."""
+    _git(clone, "remote", "add", "upstream", str(upstream))
+    monkeypatch.setattr("hermes_cli.update_cmd_git.is_eva_origin", lambda url: url == str(upstream))
 
 
 def test_a_local_branch_named_upstream_main_never_changes_what_the_sync_counts_or_merges(
@@ -57,7 +63,7 @@ def test_a_local_branch_named_upstream_main_never_changes_what_the_sync_counts_o
     _git(origin, "update-ref", "refs/heads/main", commits[0])
     clone = tmp_path / "clone"
     _git(tmp_path, "clone", "-q", str(origin), str(clone))
-    _git(clone, "remote", "add", "upstream", str(upstream))
+    _add_fixture_upstream(clone, upstream, monkeypatch)
     # The shadow: a local branch literally named upstream/main, one commit behind upstream.
     _git(clone, "fetch", "-q", "upstream")
     _git(clone, "branch", "upstream/main", commits[1])
@@ -103,7 +109,7 @@ def _fork_behind_upstream(tmp_path, monkeypatch):
     _git(origin, "update-ref", "refs/heads/main", commits[1])
     clone = tmp_path / "clone"
     _git(tmp_path, "clone", "-q", str(origin), str(clone))
-    _git(clone, "remote", "add", "upstream", str(upstream))
+    _add_fixture_upstream(clone, upstream, monkeypatch)
     return clone, commits
 
 

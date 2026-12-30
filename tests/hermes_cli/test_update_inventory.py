@@ -71,7 +71,7 @@ class TestCollectInventory:
         plan = ui.collect_runtime_inventory()
         assert plan.install_method == "docker"
         assert plan.updatable_in_place is False
-        assert "docker build -t eva:local https://github.com/sh4un-dot-com/hermes-agent.git#main" in plan.update_mechanism
+        assert "docker build -t eva:local https://github.com/sh4un-dot-com/eva.git#main" in plan.update_mechanism
 
     def test_dead_pids_excluded(self, fleet, monkeypatch):
         monkeypatch.setattr("gateway.status._pid_exists", lambda pid: False)

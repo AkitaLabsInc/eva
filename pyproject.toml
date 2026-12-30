@@ -614,8 +614,8 @@ requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project.urls]
-Homepage = "https://github.com/sh4un-dot-com/hermes-agent"
-Documentation = "https://github.com/sh4un-dot-com/hermes-agent/tree/main/apps/docs/content/en"
+Homepage = "https://github.com/sh4un-dot-com/eva"
+Documentation = "https://github.com/sh4un-dot-com/eva/tree/main/apps/docs/content/en"
 
 [project.scripts]
 eva = "hermes_cli.main:main"

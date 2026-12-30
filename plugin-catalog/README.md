@@ -12,7 +12,7 @@ meaningful:
 
 <!-- admission-rules:start (mirrored in apps/docs/content/en/developer-guide/plugins/catalog-submission.md; tests/docs_site/test_catalog_rules_mirror.py keeps them identical) -->
 1. **Human-merged gate.** Entries are added *only* via a PR to the
-   `hermes-agent` repository, reviewed and merged by a maintainer. There is
+   `eva` repository, reviewed and merged by a maintainer. There is
    no self-serve registry, no automated ingestion.
 2. **Exact SHA pins are mandatory.** Every entry pins a full 40-character
    commit SHA. Branches, tags, and short SHAs are rejected by the loader.
@@ -114,8 +114,7 @@ meaningful:
    secrets only through Eva's routes. Its declared `requires_env` and
    `config_schema` secrets are read with `agent.secret_scope.get_secret(NAME)`,
    which honours the active agent (a bare `os.environ` read can pick up another
-   agent's key under multiplexing). A subscription sign-in (Codex / ChatGPT
-   or Nous Portal) is used only through `credentialed_provider_request` with
+   agent's key under multiplexing). A subscription sign-in (such as Codex / ChatGPT) is used only through `credentialed_provider_request` with
    `requires_auth`: Eva attaches the token itself, never hands the plugin its
    auth objects, and redacts that token from what the response echoes back. An
    OAuth client for a third-party API (the user's own Google Cloud client, for
@@ -156,7 +155,7 @@ meaningful:
    only the capability probe that imports the plugin may fail there, and every other
    check still has to pass).
 15. **No skins or forks of bundled plugins.** A change to a bundled plugin is a
-   PR against `hermes-agent`, not a competing listing, and vendor-lookalike skins
+   PR against `eva`, not a competing listing, and vendor-lookalike skins
    are not listed under Eva branding.
 16. **One listing per plugin lineage.** A fork of a listed community plugin is
    listed only when it is materially different from the original: a different
@@ -220,7 +219,7 @@ meaningful:
 
 The step-by-step submission guide, with the same rules and what reviewers check,
 lives at
-[Submitting to the plugin catalog](https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/developer-guide/plugins/catalog-submission.md).
+[Submitting to the plugin catalog](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/developer-guide/plugins/catalog-submission.md).
 
 ## Entry schema
 
@@ -260,7 +259,7 @@ capabilities:
 `tier` says who stands behind an entry. `official`: maintained by the project.
 `verified`: reviewed during catalog admission to come from the company that makes what
 the plugin integrates into Eva, and that company is well known or reputable.
-`community`: everything else. Only Nous maintainers set `official` or
+`community`: everything else. Only Eva maintainers set `official` or
 `verified`; a contributor PR that sets either is changed to `community` in
 review. The required `Plugin catalog trusted-tier approval` check
 (`.github/workflows/plugin-catalog-trusted-tier.yml`) blocks any PR that adds an
@@ -330,8 +329,7 @@ so the Desktop catalog and the docs site never fetch from third-party hosts;
 pin the raw URL to the entry's commit and the picture is as immutable as the
 code.
 
-Every entry gets a page on the Eva Marketplace at
-`https://hermes-agent.nousresearch.com/marketplace/<name>`, built from these files. Catalog clients can display `screenshots`
+Browse entries in **Eva Market → Plugins**. Catalog clients can display `screenshots`
 and the README (from `subdir` if set, else the repo root) **at the pinned sha**. README rendering supports GitHub and
 GitLab repositories, is on by default, and accepts `readme: false` to opt out.
 Raw HTML is dropped, and links and images resolve against the pinned tree, so

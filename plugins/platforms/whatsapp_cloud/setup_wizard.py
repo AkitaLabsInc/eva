@@ -374,6 +374,6 @@ def run_whatsapp_cloud_setup() -> int:
         "    • Verified badge (the green check):",
         "        Requires Meta's business verification process —",
         "        Business Manager → Security Center → Start Verification.", "",
-        "  Docs: https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/messaging/whatsapp-cloud.md",
+        "  Docs: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/messaging/whatsapp-cloud.md",
         "        messaging/whatsapp-cloud", "")
     return 0

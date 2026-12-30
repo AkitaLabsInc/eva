@@ -30,7 +30,7 @@ from hermes_cli._startup_fast import project_root_str
 from hermes_cli.source_releases import is_eva_origin
 from hermes_cli.update_lock import HANDOFF_PID_ENV, UpdateLock, checkout_lock_fds
 
-EVA_REPO_URL = "https://github.com/sh4un-dot-com/hermes-agent.git"
+EVA_REPO_URL = "https://github.com/sh4un-dot-com/eva.git"
 INSTALL_STAGES = ("prerequisites", "venv", "python-deps", "config", "products", "complete")
 _BACKUP_DEFAULT_NAME = ".eva-migration-backups"
 _JOURNAL_NAME = ".eva-replace-state.json"
@@ -168,7 +168,7 @@ def _normalize_origin(url: str) -> str:
 
 
 def _is_eva_origin(url: str) -> bool:
-    return _normalize_origin(url) == "github.com/sh4un-dot-com/hermes-agent"
+    return _normalize_origin(url) == "github.com/sh4un-dot-com/eva"
 
 
 def _is_nous_origin(url: str) -> bool:

@@ -107,7 +107,7 @@ export function SidebarLoadErrorState({ onRetry }: { onRetry: () => void }) {
 }
 
 const SESSION_STORAGE_RECOVERY_URL =
-  'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/session-storage-recovery.md#when-the-three-steps-do-not-work'
+  'https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/session-storage-recovery.md#when-the-three-steps-do-not-work'
 
 interface SidebarStorageCorruptNoticeProps {
   openRecoveryGuide?: (url: string) => void

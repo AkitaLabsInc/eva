@@ -259,8 +259,8 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\hermes\hermes-agent\venv"
 ## Community
 
 - 💬 [Discord](https://discord.gg/NousResearch)
-- 📖 [Documentation](https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/index.mdx)
-- 🐛 [Issues](https://github.com/sh4un-dot-com/hermes-agent/issues)
+- 📖 [Documentation](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/index.mdx)
+- 🐛 [Issues](https://github.com/sh4un-dot-com/eva/issues)
 
 ---
 

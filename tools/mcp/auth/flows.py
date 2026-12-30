@@ -482,7 +482,7 @@ _SSH_HINT_LOOPBACK = (
     "         ssh -N -L {port}:127.0.0.1:{port} <user>@<this-host>\n"
     "       then open the URL above and let it redirect normally.\n"
     "\n"
-    "  See: https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/guides/oauth-over-ssh.md\n")
+    "  See: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/guides/oauth-over-ssh.md\n")
 
 
 def _announce_authorization_url(

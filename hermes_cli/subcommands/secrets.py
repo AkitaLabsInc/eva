@@ -12,7 +12,7 @@ def build_secrets_parser(subparsers) -> None:
         description="Pull API keys from an external secret manager at process startup "
             f"instead of storing them in {display_hermes_home()}/.env.  Supports Bitwarden "
             "Secrets Manager and 1Password.  See: "
-            "https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/secrets/index.md")
+            "https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/secrets/index.md")
     secrets_subparsers = secrets_parser.add_subparsers(dest="secrets_command")
 
     secrets_bw = secrets_subparsers.add_parser(

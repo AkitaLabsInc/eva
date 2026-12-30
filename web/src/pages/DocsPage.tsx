@@ -5,7 +5,7 @@ import { usePageHeader } from "@/contexts/usePageHeader";
 import { cn } from "@/lib/utils";
 import { PluginSlot } from "@/plugins";
 
-const DOCS_ROOT = "https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/";
+const DOCS_ROOT = "https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/";
 const EVA_DOCS_URL = DOCS_ROOT + "index.mdx";
 
 const DS_BUTTON_OUTLINED_LINK_CN = cn(

@@ -1,5 +1,5 @@
 /** Eva's public destinations. Release notes and source links follow the same repository as the installer. */
-export const EVA_REPOSITORY = 'sh4un-dot-com/hermes-agent'
+export const EVA_REPOSITORY = 'sh4un-dot-com/eva'
 export const EVA_REPO_URL = `https://github.com/${EVA_REPOSITORY}`
 export const EVA_RELEASES_URL = `${EVA_REPO_URL}/releases`
 export const EVA_SITE_URL = 'https://www.akitalabs.ca'

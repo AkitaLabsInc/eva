@@ -46,11 +46,11 @@ uv2nix 环境、覆盖包、插件依赖和开发 shell 使用同一个解释器
 
 ```bash
 # 直接运行（首次使用时构建，之后使用缓存）
-nix run github:sh4un-dot-com/hermes-agent -- setup
-nix run github:sh4un-dot-com/hermes-agent -- chat
+nix run github:sh4un-dot-com/eva -- setup
+nix run github:sh4un-dot-com/eva -- chat
 
 # 或持久化安装
-nix profile install github:sh4un-dot-com/hermes-agent
+nix profile install github:sh4un-dot-com/eva
 eva setup
 eva chat
 ```
@@ -61,8 +61,8 @@ eva chat
 <summary><strong>从本地克隆构建</strong></summary>
 
 ```bash
-git clone https://github.com/sh4un-dot-com/hermes-agent.git
-cd hermes-agent
+git clone https://github.com/sh4un-dot-com/eva.git
+cd eva
 nix build
 ./result/bin/hermes setup
 ```
@@ -86,7 +86,7 @@ nix build
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    hermes-agent.url = "github:sh4un-dot-com/hermes-agent";
+    hermes-agent.url = "github:sh4un-dot-com/eva";
   };
 
   outputs = { nixpkgs, hermes-agent, ... }: {
@@ -705,7 +705,7 @@ services.hermes-agent = {
 
 ```nix
 {
-  inputs.hermes-agent.url = "github:sh4un-dot-com/hermes-agent";
+  inputs.hermes-agent.url = "github:sh4un-dot-com/eva";
   outputs = { hermes-agent, nixpkgs, ... }: {
     nixpkgs.overlays = [ hermes-agent.overlays.default ];
     # 然后：

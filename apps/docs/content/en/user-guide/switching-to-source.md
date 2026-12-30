@@ -44,8 +44,8 @@ writing the same home while either version performs migrations.
 ## 2. Clone an independent checkout
 
 ```bash
-git clone https://github.com/sh4un-dot-com/hermes-agent.git
-cd hermes-agent
+git clone https://github.com/sh4un-dot-com/eva.git
+cd eva
 ```
 
 For development, clone your fork instead and add the canonical repository as

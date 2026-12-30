@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { JSON_SCHEMA, load } from 'js-yaml'
 import type { Plugin } from 'vite'
 
-const REPO = 'sh4un-dot-com/hermes-agent'
+const REPO = 'sh4un-dot-com/eva'
 const SOURCE = `https://github.com/${REPO}/blob/main`
 
 function metadata(text: string) {

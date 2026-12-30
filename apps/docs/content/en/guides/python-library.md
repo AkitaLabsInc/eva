@@ -15,8 +15,8 @@ Eva isn't just a CLI tool. You can import `AIAgent` directly and use it programm
 Clone Eva and prepare its source environment through PM. The Bash recipe is:
 
 ```bash
-git clone https://github.com/sh4un-dot-com/hermes-agent.git
-cd hermes-agent
+git clone https://github.com/sh4un-dot-com/eva.git
+cd eva
 source ./activate
 ```
 

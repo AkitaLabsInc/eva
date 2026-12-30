@@ -63,17 +63,17 @@ No clone needed. Nix fetches, builds, and runs everything:
 
 ```bash
 # Run the desktop app
-nix run github:sh4un-dot-com/hermes-agent#desktop
+nix run github:sh4un-dot-com/eva#desktop
 
 # Or install persistently
-nix profile install github:sh4un-dot-com/hermes-agent#desktop
+nix profile install github:sh4un-dot-com/eva#desktop
 
 # run the tui
-nix run github:sh4un-dot-com/hermes-agent -- setup
-nix run github:sh4un-dot-com/hermes-agent -- --tui
+nix run github:sh4un-dot-com/eva -- setup
+nix run github:sh4un-dot-com/eva -- --tui
 
 # or install it in your profile
-nix profile install github:sh4un-dot-com/hermes-agent
+nix profile install github:sh4un-dot-com/eva
 eva setup
 eva --tui
 ```
@@ -91,8 +91,8 @@ The `default` package adds ~700 MB to the closure. If you only need messaging pl
 <summary><strong>Running from a local clone</strong></summary>
 
 ```bash
-git clone https://github.com/sh4un-dot-com/hermes-agent.git
-cd hermes-agent
+git clone https://github.com/sh4un-dot-com/eva.git
+cd eva
 nix develop
 hermes-checkout setup
 ```
@@ -116,7 +116,7 @@ This module needs NixOS. Eva is an agent for one person. If you want an agent fo
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    hermes-agent.url = "github:sh4un-dot-com/hermes-agent";
+    hermes-agent.url = "github:sh4un-dot-com/eva";
   };
 
   outputs = { nixpkgs, hermes-agent, ... }: {
@@ -665,7 +665,7 @@ The option set is the same set that the NixOS module uses. It is `services.herme
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-    hermes-agent.url = "github:sh4un-dot-com/hermes-agent";
+    hermes-agent.url = "github:sh4un-dot-com/eva";
   };
 }
 ```
@@ -979,7 +979,7 @@ External flakes can override the package directly:
 
 ```nix
 {
-  inputs.hermes-agent.url = "github:sh4un-dot-com/hermes-agent";
+  inputs.hermes-agent.url = "github:sh4un-dot-com/eva";
   outputs = { hermes-agent, nixpkgs, ... }: {
     nixpkgs.overlays = [ hermes-agent.overlays.default ];
     # Then:

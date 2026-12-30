@@ -235,3 +235,18 @@ def test_ssh_reuse_is_private_to_one_run_even_when_interrupted(tmp_path, monkeyp
         assert netbsd_sync.main() == 1
         assert not sockets[-1].parent.exists()
     assert sockets[0] != sockets[1]
+
+
+def test_sync_uses_renamed_repository_and_rejects_old_or_unrelated_push_targets(tmp_path):
+    _git(tmp_path, "init", "--initial-branch=main")
+    checkout = netbsd_sync.Checkout("Eva", tmp_path)
+    checkout.git("config", "user.name", "Operator")
+    checkout.git("config", "user.email", "test@example.invalid")
+    head = _commit(checkout, "base", "shared")
+    checkout.git("remote", "add", "origin", "https://github.com/sh4un-dot-com/eva.git")
+    checkout.git("remote", "set-url", "--push", "origin", "git@github.com:sh4un-dot-com/eva.git")
+    assert checkout.inspect() == head
+    for remote in ("sh4un-dot-com/hermes-agent", "someone/eva"):
+        checkout.git("remote", "set-url", "--push", "origin", f"https://github.com/{remote}.git")
+        with pytest.raises(netbsd_sync.SyncError, match="origin"):
+            checkout.inspect()

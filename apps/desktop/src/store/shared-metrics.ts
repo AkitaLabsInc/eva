@@ -4,7 +4,7 @@ import { atom } from 'nanostores'
 import { captureDesktopMetricsGate, recordOnboarding } from './desktop-metrics'
 
 /** Public page describing exactly what shared metrics contain and how consent windows work. */
-export const SHARED_METRICS_DOCS_URL = 'https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/developer-guide/relay-shared-metrics.md'
+export const SHARED_METRICS_DOCS_URL = 'https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/developer-guide/relay-shared-metrics.md'
 
 export type SharedMetricsConsent = SharedMetricsConsentResult
 

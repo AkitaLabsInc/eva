@@ -2052,7 +2052,7 @@ export const frOverrides = {
       sshErrHostKey:
         "La clé de l'hôte a changé depuis votre dernière connexion. Vérifiez que ce changement est attendu, puis exécutez ssh-keygen -R <host> et reconnectez-vous.",
       sshErrNotInstalled:
-        "Eva n'est pas installé sur l'hôte distant. Installez-le là-bas (curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/hermes-agent/main/scripts/install.sh | sh) ou définissez le chemin Eva.",
+        "Eva n'est pas installé sur l'hôte distant. Installez-le là-bas (curl -fsSL https://raw.githubusercontent.com/sh4un-dot-com/eva/main/scripts/install.sh | sh) ou définissez le chemin Eva.",
       sshErrPlatform:
         'Plateforme distante non prise en charge. Le mode SSH de Eva Desktop supporte les hôtes distants Linux, macOS et Windows.',
       sshRetryPaused: (seconds: number) => `Nouvelle tentative suspendue pendant ${seconds} s.`,

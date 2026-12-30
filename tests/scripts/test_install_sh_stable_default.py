@@ -1,16 +1,14 @@
-"""Eva tracks main by default. Explicit stable installs use the selected repository.
-
-The legacy upstream tracks stable by default. Git and release API calls stay local.
-"""
+"""Eva follows main unless stable is selected. Only the Eva repository may supply updates."""
 from pathlib import Path
 import os
+import shutil
 import subprocess
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-OFFICIAL = "https://github.com/NousResearch/hermes-agent.git"
-EVA_ORIGIN = "https://github.com/sh4un-dot-com/hermes-agent.git"
+OTHER_ORIGIN = "https://github.com/other/eva.git"
+EVA_ORIGIN = "https://github.com/sh4un-dot-com/eva.git"
 
 pytestmark = pytest.mark.platforms("posix")
 
@@ -23,24 +21,24 @@ def _git(cwd, *args, env=None):
     ).stdout.strip()
 
 
-@pytest.mark.parametrize("use_eva", [True, False], ids=["eva", "upstream"])
+@pytest.mark.parametrize("use_eva", [True, False], ids=["eva", "other"])
 @pytest.mark.parametrize("side,start,args,tagged,lands", [
     (False, None, ["--channel", "stable"], True, "release"),
     (False, None, ["--channel", "stable"], False, None),
-    (False, None, [], True, "release"),                 # fresh install: the release, not main's tip
-    (False, None, ["--channel", "main"], True, "tip"),  # explicit opt-out: main's tip
-    (False, "before", [], True, "release"),             # rerun behind the release: moves forward to it
-    (False, "tip", [], True, "tip"),                    # rerun already containing it: never moves back
-    (False, None, [], False, None),                     # release tag unreachable: fail, publish nothing
-    (False, "before", [], False, "before"),             # ... a rerun keeps its checkout instead
-    # The release cut on a release branch, main past the fork point (v0.22.2's shape): main moves
-    # back only through `hermes update`, whose downgrade guard the installer cannot run.
+    (False, None, [], True, "tip"),
+    (False, None, ["--channel", "main"], True, "tip"),
+    (False, "before", [], True, "tip"),
+    (False, "before", ["--channel", "stable"], True, "release"),
+    (False, "tip", ["--channel", "stable"], True, "tip"),
+    (False, None, [], False, "tip"),
+    (False, "before", [], False, "tip"),
+    # When the release is on a side branch, keep a checkout ahead of its fork point.
     (True, "tip", [], True, "tip"),
     (True, "tip", ["--channel", "stable"], True, "tip"),
-    (True, "before", [], True, "release"),
+    (True, "before", ["--channel", "stable"], True, "release"),
 ])
-def test_install_lands_on_the_latest_stable_release(tmp_path, use_eva, side, start, args, tagged, lands):
-    url = EVA_ORIGIN if use_eva else OFFICIAL
+def test_install_uses_the_selected_eva_channel(tmp_path, use_eva, side, start, args, tagged, lands):
+    url = EVA_ORIGIN if use_eva else OTHER_ORIGIN
     origin, home, bin_dir = tmp_path / "origin", tmp_path / "home", tmp_path / "bin"
     install = home / ".hermes" / "hermes-agent"
     for d in (origin, home, bin_dir):
@@ -56,15 +54,19 @@ def test_install_lands_on_the_latest_stable_release(tmp_path, use_eva, side, sta
     _git(origin, "checkout", "-q", "main")
     _git(origin, "commit", "-q", "--allow-empty", "-m", "newer")
     commits["tip"] = _git(origin, "rev-parse", "HEAD")
-    (home / ".gitconfig").write_text(f'[url "file://{origin}"]\n  insteadOf = {url}\n', encoding="utf-8")
+    # Limit the local transport to data transfers so origin checks run against real Git.
+    (bin_dir / "git").write_text(
+        '#!/bin/sh\ncase " $* " in\n'
+        '  *" clone "*|*" fetch "*) exec "$REAL_GIT" -c "url.$LOCAL_ORIGIN.insteadOf=$FIXTURE_URL" "$@" ;;\n'
+        '  *) exec "$REAL_GIT" "$@" ;;\nesac\n', encoding="utf-8")
+    (bin_dir / "git").chmod(0o755)
     (bin_dir / "curl").write_text(
         '#!/bin/sh\necho "$*" >> "$HOME/requests"\ncase "$*" in *api.github.com*) printf \'{\\n  "tag_name": "v1.2.3",\\n}\\n\';; *) exit 22;; esac\n',
         encoding="utf-8")
     (bin_dir / "curl").chmod(0o755)
     env = {"PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "HOME": str(home), "NO_COLOR": "1",
+           "REAL_GIT": shutil.which("git"), "FIXTURE_URL": url, "LOCAL_ORIGIN": origin.as_uri(),
            "GIT_CONFIG_NOSYSTEM": "1", "GIT_ALLOW_PROTOCOL": "file"}
-    if use_eva and not args:
-        lands = "tip"
     if not use_eva:
         env["HERMES_REPO_URL"] = url
     if start:
@@ -78,9 +80,14 @@ def test_install_lands_on_the_latest_stable_release(tmp_path, use_eva, side, sta
         check=False, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120, env=env,
     )
 
-    if use_eva and not args:
+    if not use_eva:
+        assert result.returncode != 0 and "Eva installs require" in result.stdout + result.stderr
         assert not (home / "requests").exists()
-    elif args != ["--channel", "main"]:
+        assert _git(install, "rev-parse", "HEAD") == commits[start] if start else not install.exists()
+        return
+    if args != ["--channel", "stable"]:
+        assert not (home / "requests").exists()
+    else:
         slug = url.removeprefix("https://github.com/").removesuffix(".git")
         assert f"https://api.github.com/repos/{slug}/releases/latest" in (home / "requests").read_text()
     if lands is None:

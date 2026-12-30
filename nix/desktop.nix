@@ -229,7 +229,7 @@ stdenv.mkDerivation {
 
   meta = with lib; {
     description = "Native Electron desktop shell for Eva";
-    homepage = "https://github.com/sh4un-dot-com/hermes-agent";
+    homepage = "https://github.com/sh4un-dot-com/eva";
     license = licenses.mit;
     platforms = platforms.unix;
     mainProgram = "hermes-desktop";

@@ -43,7 +43,7 @@ Use `terminal` with the Python from a PM-prepared Eva source checkout. The
 Eva with raw pip or project-discovering `uv run`.
 
 From that checkout, first follow the isolated development-home setup in
-[Package Management](https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/reference/package-management.md#developer-workflow),
+[Package Management](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/reference/package-management.md#developer-workflow),
 then prepare the extra and reactivate before running the helper:
 
 ```bash

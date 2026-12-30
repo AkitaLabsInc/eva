@@ -36,14 +36,14 @@ describe('editorial links', () => {
   it.each([
     'https://akitalabs.ca/',
     'https://www.akitalabs.ca/',
-    'https://github.com/sh4un-dot-com/hermes-agent/releases'
+    'https://github.com/sh4un-dot-com/eva/releases'
   ])('allows %s', url => {
     expect(sanitizeEditorialNoticeUrl(url)).toBe(new URL(url).toString())
   })
 
   it.each([
     'https://www.akitalabs.ca.evil.example/',
-    'https://github.com/sh4un-dot-com/hermes-agent-fork',
+    'https://github.com/sh4un-dot-com/eva-fork',
     'https://nousresearch.com/blog',
     'https://www.nousresearch.com/blog',
     'https://hermesagent.com/blog/guide',

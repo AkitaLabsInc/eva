@@ -86,7 +86,7 @@ eva webhook subscribe todoist-hermes \
   --deliver telegram --deliver-chat-id "12345"
 ```
 
-Full filter syntax: https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/user-guide/messaging/webhooks.mdx#payload-filters
+Full filter syntax: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/user-guide/messaging/webhooks.mdx#payload-filters
 
 ### List subscriptions
 ```bash

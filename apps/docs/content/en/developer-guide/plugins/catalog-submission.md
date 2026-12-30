@@ -12,7 +12,7 @@ catalog plugin by name, at the exact commit a maintainer read. This page holds
 the complete guidelines for getting a plugin in and keeping it there.
 
 The canonical copy of the admission rules is
-[`plugin-catalog/README.md`](https://github.com/sh4un-dot-com/hermes-agent/blob/main/plugin-catalog/README.md)
+[`plugin-catalog/README.md`](https://github.com/sh4un-dot-com/eva/blob/main/plugin-catalog/README.md)
 in the repository. The [rules section](#admission-rules) below mirrors it word
 for word, and a test fails the build if the two drift apart.
 
@@ -58,9 +58,9 @@ for word, and a test fails the build if the two drift apart.
 ## Opening the PR
 
 1. Add **one** file, `plugin-catalog/<name>.yaml`, to
-   [`NousResearch/hermes-agent`](https://github.com/sh4un-dot-com/hermes-agent).
+   [`sh4un-dot-com/eva`](https://github.com/sh4un-dot-com/eva).
    The fields are documented in the README's
-   [entry schema](https://github.com/sh4un-dot-com/hermes-agent/blob/main/plugin-catalog/README.md#entry-schema)
+   [entry schema](https://github.com/sh4un-dot-com/eva/blob/main/plugin-catalog/README.md#entry-schema)
    and in [What's in an entry](../../user-guide/features/plugin-catalog.md#whats-in-an-entry).
    Pin `sha` to a full 40-character commit, and quote `version`.
 2. In the PR description, say what the plugin does, which Eva surfaces it
@@ -80,7 +80,7 @@ the same file. The README at the pinned commit renders there by default, and
 
 <!-- admission-rules:start (mirrored in apps/docs/content/en/developer-guide/plugins/catalog-submission.md; tests/docs_site/test_catalog_rules_mirror.py keeps them identical) -->
 1. **Human-merged gate.** Entries are added *only* via a PR to the
-   `hermes-agent` repository, reviewed and merged by a maintainer. There is
+   `eva` repository, reviewed and merged by a maintainer. There is
    no self-serve registry, no automated ingestion.
 2. **Exact SHA pins are mandatory.** Every entry pins a full 40-character
    commit SHA. Branches, tags, and short SHAs are rejected by the loader.
@@ -182,8 +182,7 @@ the same file. The README at the pinned commit renders there by default, and
    secrets only through Eva's routes. Its declared `requires_env` and
    `config_schema` secrets are read with `agent.secret_scope.get_secret(NAME)`,
    which honours the active agent (a bare `os.environ` read can pick up another
-   agent's key under multiplexing). A subscription sign-in (Codex / ChatGPT
-   or Nous Portal) is used only through `credentialed_provider_request` with
+   agent's key under multiplexing). A subscription sign-in (such as Codex / ChatGPT) is used only through `credentialed_provider_request` with
    `requires_auth`: Eva attaches the token itself, never hands the plugin its
    auth objects, and redacts that token from what the response echoes back. An
    OAuth client for a third-party API (the user's own Google Cloud client, for
@@ -224,8 +223,8 @@ the same file. The README at the pinned commit renders there by default, and
    only the capability probe that imports the plugin may fail there, and every other
    check still has to pass).
 15. **No skins or forks of bundled plugins.** A change to a bundled plugin is a
-   PR against `hermes-agent`, not a competing listing, and vendor-lookalike skins
-   are not listed under Nous branding.
+   PR against `eva`, not a competing listing, and vendor-lookalike skins
+   are not listed under Eva branding.
 16. **One listing per plugin lineage.** A fork of a listed community plugin is
    listed only when it is materially different from the original: a different
    transport or architecture, or capability the original lacks and its author
@@ -255,7 +254,7 @@ the same file. The README at the pinned commit renders there by default, and
 18. **Password managers come from their vendor.** A plugin that registers a
    `browser_vault` login backend (`ctx.register_login_backend`) is listed only at
    `tier: verified`, submitted from the password-manager vendor's own repository
-   by that vendor, or at `tier: official` when Nous maintains it. Community-tier,
+   by that vendor, or at `tier: official` when the Eva project maintains it. Community-tier,
    fork and third-party listings of a login backend are declined. Eva enforces
    the same rule when the plugin loads: a login backend is accepted only from a
    plugin bundled with Eva or installed from this catalog at `verified` or
@@ -315,7 +314,7 @@ changed or removed, open a PR on its file. Owners keep control of their entries.
   installed. Keep the pinned commit reachable; to come back, resubmit with a
   live repository and pin.
 - **Removal** adds the plugin to
-  [`removed.yaml`](https://github.com/sh4un-dot-com/hermes-agent/blob/main/plugin-catalog/README.md#removedyaml--the-blocklist),
+  [`removed.yaml`](https://github.com/sh4un-dot-com/eva/blob/main/plugin-catalog/README.md#removedyaml--the-blocklist),
   which is reserved for security and policy incidents. Installers refuse
   anything on that list, and installed copies stop updating and cannot be
   enabled.
@@ -323,7 +322,7 @@ changed or removed, open a PR on its file. Owners keep control of their entries.
 ## Asking for a hook
 
 If your plugin needs something the plugin surface doesn't offer, open an issue
-on [hermes-agent](https://github.com/sh4un-dot-com/hermes-agent/issues)
+on [Eva](https://github.com/sh4un-dot-com/eva/issues)
 describing what you need and why. We would much rather add a proper seam than
 list a patch, and a plugin that will use the hook is exactly the concrete
 consumer a new hook needs.

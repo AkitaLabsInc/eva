@@ -87,7 +87,7 @@ class TestDoctorPlatformHints:
 
         hint = doctor_platform._sqlite_upgrade_hint()
 
-        assert "docker build -t eva:local https://github.com/sh4un-dot-com/hermes-agent.git#main" in hint
+        assert "docker build -t eva:local https://github.com/sh4un-dot-com/eva.git#main" in hint
         assert "eva update" not in hint
 
 

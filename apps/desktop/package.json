@@ -7,7 +7,7 @@
   "author": "Eva contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sh4un-dot-com/hermes-agent.git"
+    "url": "git+https://github.com/sh4un-dot-com/eva.git"
   },
   "type": "module",
   "main": "dist/electron-main.mjs",

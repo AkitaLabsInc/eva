@@ -352,7 +352,7 @@ See [Package management](../reference/package-management.md) for PM commands and
 - **Comments**: Only when explaining non-obvious intent, trade-offs, or API quirks
 - **Error handling**: Catch specific exceptions. Use `logger.warning()`/`logger.error()` with `exc_info=True` for unexpected errors
 - **Cross-platform**: Never assume Unix (see below)
-- **Agent-safe paths**: Never hardcode `~/.hermes` — use `get_hermes_home()` from `hermes_constants` for code paths and `display_hermes_home()` for user-facing messages. See [AGENTS.md](https://github.com/sh4un-dot-com/hermes-agent/blob/main/AGENTS.md#profiles-multi-instance-support) for full rules.
+- **Agent-safe paths**: Never hardcode `~/.hermes` — use `get_hermes_home()` from `hermes_constants` for code paths and `display_hermes_home()` for user-facing messages. See [AGENTS.md](https://github.com/sh4un-dot-com/eva/blob/main/AGENTS.md#profiles-multi-instance-support) for full rules.
 
 ## Cross-Platform Compatibility
 
@@ -497,7 +497,7 @@ When you ask Eva to review a PR in a repository that has `.agents/checks/`, tell
 
 ## Reporting Issues
 
-- Use [GitHub Issues](https://github.com/sh4un-dot-com/hermes-agent/issues)
+- Use [GitHub Issues](https://github.com/sh4un-dot-com/eva/issues)
 - Include: OS, Python version, Eva version (`eva --version`), full error traceback
 - Include steps to reproduce
 - Check existing issues before creating duplicates
@@ -511,4 +511,4 @@ When you ask Eva to review a PR in a repository that has `.agents/checks/`, tell
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/sh4un-dot-com/hermes-agent/blob/main/LICENSE).
+By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/sh4un-dot-com/eva/blob/main/LICENSE).

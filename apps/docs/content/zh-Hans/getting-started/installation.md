@@ -6,7 +6,7 @@ description: "在 Linux、macOS、WSL2 或原生 Windows 上安装 Eva"
 
 # 安装
 
-使用 [Eva 源码仓库](https://github.com/sh4un-dot-com/hermes-agent) 安装。FreeBSD 和 NetBSD 用户请先阅读 [BSD 原生安装指南](https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)。
+使用 [Eva 源码仓库](https://github.com/sh4un-dot-com/eva) 安装。FreeBSD 和 NetBSD 用户请先阅读 [BSD 原生安装指南](https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)。
 
 ## 快速安装
 

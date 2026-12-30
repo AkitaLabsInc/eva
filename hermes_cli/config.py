@@ -322,7 +322,7 @@ def is_nix_install_method(method: str) -> bool:
 
 
 _UPDATE_COMMAND_BY_METHOD = {
-    "docker": "docker build -t eva:local https://github.com/sh4un-dot-com/hermes-agent.git#main",
+    "docker": "docker build -t eva:local https://github.com/sh4un-dot-com/eva.git#main",
     "apt": "pkg upgrade hermes-agent",  # "apt" == Termux APT by contract; uses Termux's `pkg`.
 }
 
@@ -351,7 +351,7 @@ _DOCKER_UPDATE_MESSAGE = """\
 Rebuild Eva from the Akita Labs checkout on the Docker host and recreate the
 container with the same configuration and persistent data mounts.
 
-  docker build -t eva:local https://github.com/sh4un-dot-com/hermes-agent.git#main
+  docker build -t eva:local https://github.com/sh4un-dot-com/eva.git#main
   docker run --rm eva:local --version
 
 If you use Compose, run ``docker compose up -d --build`` in the updated checkout.

@@ -7,7 +7,7 @@ import pytest
 
 from hermes_cli import source_check, source_releases, update_channel, update_cmd, update_cmd_check
 
-REPO = "sh4un-dot-com/hermes-agent"
+REPO = "sh4un-dot-com/eva"
 URL = f"https://github.com/{REPO}.git"
 OLD = "https://github.com/NousResearch/hermes-agent.git"
 
@@ -58,7 +58,7 @@ def test_check_ignores_upstream_even_if_present(checkout, monkeypatch):
     assert fetches == [["fetch", "origin", "+refs/heads/main:refs/remotes/origin/main"]]
 
 
-@pytest.mark.parametrize("foreign", [OLD, URL + ".other", "https://github.com/another/fork.git"])
+@pytest.mark.parametrize("foreign", [OLD, "https://github.com/sh4un-dot-com/hermes-agent.git", URL + ".other", "https://github.com/another/fork.git"])
 def test_foreign_origin_stops_before_check_or_apply(checkout, monkeypatch, tmp_path, foreign):
     root, git = checkout
     git("remote", "set-url", "origin", foreign)

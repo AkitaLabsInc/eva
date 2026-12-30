@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://sh4un-dot-com.github.io/hermes-agent/">Meet Eva</a> ·
+  <a href="https://sh4un-dot-com.github.io/eva/">Meet Eva</a> ·
   <a href="#quick-install">Setup</a> ·
   <a href="#eva-market">Eva Market</a> ·
   <a href="#moving-an-existing-host">Migration</a> ·
@@ -44,7 +44,7 @@ The catalog ships with Eva. A community plugin installs from the author's reposi
 
 [Akita Labs Inc.](https://www.akitalabs.ca/) maintains Eva in Niagara Falls, Ontario, Canada. Our office is at 4551 Zimmerman Ave., Niagara Falls, Ontario L2E 3M5.
 
-Eva checks for application updates only in [the Eva repository](https://github.com/sh4un-dot-com/hermes-agent). Run `eva update --check` to check your installation. The default source channel is `main`.
+Eva checks for application updates only in [the Eva repository](https://github.com/sh4un-dot-com/eva). Run `eva update --check` to check your installation. The default source channel is `main`.
 
 The optional graphical sandbox uses a local image. Build it from this checkout
 before choosing the desktop sandbox.

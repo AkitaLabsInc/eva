@@ -20,7 +20,7 @@ import uuid
 
 from hermes_cli.gateway_client import GatewayClientError
 
-PARITY_DOC = "https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/developer-guide/gateway-command-parity.md"
+PARITY_DOC = "https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/developer-guide/gateway-command-parity.md"
 
 # Registry command (canonical name) -> how the classic view answers it itself. Every other
 # registry command goes to the owner through ``slash.exec``. Read by the parity inventory

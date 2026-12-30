@@ -28,7 +28,7 @@ def test_cmd_update_in_docker_prints_guidance_and_exits(
     assert excinfo.value.code == 2
     out = capsys.readouterr().out
     assert "doesn't apply inside the Docker container" in out
-    assert "docker build -t eva:local https://github.com/sh4un-dot-com/hermes-agent.git#main" in out
+    assert "docker build -t eva:local https://github.com/sh4un-dot-com/eva.git#main" in out
 
     # No git invocations — the early-return must beat every git command.
     git_calls = [c for c in mock_run.call_args_list if c.args and c.args[0] and "git" in str(c.args[0][0])]

@@ -76,7 +76,7 @@ def build_catalog() -> dict:
         "updated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "metadata": {
             "source": "hermes-agent repo",
-            "docs": "https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/reference/model-catalog.md",
+            "docs": "https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/reference/model-catalog.md",
         },
         "providers": {
             "openrouter": {

@@ -2,7 +2,7 @@
 
 Set via `eva model` (picker) or `eva setup`. 35+ provider profiles ship as
 plugins under `plugins/model-providers/`; user plugins of the same name override.
-Full docs: https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/integrations/providers.md
+Full docs: https://github.com/sh4un-dot-com/eva/blob/main/apps/docs/content/en/integrations/providers.md
 
 ### Providers
 

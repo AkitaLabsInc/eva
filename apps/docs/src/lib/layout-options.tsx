@@ -8,7 +8,7 @@ export function layoutOptions(locale: Locale): BaseLayoutProps {
       url: localizedHref('/', locale),
       title: <><img src={publicHref('/img/logo.png')} alt="" width={28} height={28} /><span>Eva</span></>,
     },
-    githubUrl: 'https://github.com/sh4un-dot-com/hermes-agent',
+    githubUrl: 'https://github.com/sh4un-dot-com/eva',
     links: [
       { text: navigationLabel('Docs', locale), url: localizedHref('/', locale) },
       { text: navigationLabel('Skills', locale), url: localizedHref('/user-guide/features/skills', locale) },

@@ -376,8 +376,8 @@ def _archive_commit(zip_path: str) -> Optional[str]:
 
 
 def _extracted_root(tmp_dir: str, branch: str) -> str:
-    """GitHub ZIPs extract to ``hermes-agent-<branch>/``; fall back to the first non-``__MACOSX`` dir."""
-    extracted = os.path.join(tmp_dir, f"hermes-agent-{branch}")
+    """GitHub ZIPs extract to ``eva-<branch>/``; fall back to the first non-``__MACOSX`` dir."""
+    extracted = os.path.join(tmp_dir, f"eva-{branch}")
     if not os.path.isdir(extracted):
         for d in os.listdir(tmp_dir):
             candidate = os.path.join(tmp_dir, d)
@@ -605,7 +605,7 @@ def _download_and_swap_zip(branch: str, zip_url: str, target_sha: str | None = N
     tmp_dir = tempfile.mkdtemp(prefix="hermes-update-")
     downloaded = False
     try:
-        zip_path = os.path.join(tmp_dir, f"hermes-agent-{branch}.zip")
+        zip_path = os.path.join(tmp_dir, f"eva-{branch}.zip")
         urlretrieve(zip_url, zip_path)
         downloaded = True
         print("→ Extracting...")
@@ -635,7 +635,7 @@ def _download_and_swap_zip(branch: str, zip_url: str, target_sha: str | None = N
         print(f"✗ ZIP update failed: {e}")
         # Two-phase replace commits all or rolls all back, so no mixed tree here — don't push a needless reinstall.
         print("  Your existing install was left in place.")
-        print("  Re-run `eva update` to retry; if the agent won't start, reinstall from https://github.com/sh4un-dot-com/hermes-agent#quick-install")
+        print("  Re-run `eva update` to retry; if the agent won't start, reinstall from https://github.com/sh4un-dot-com/eva#quick-install")
         _record_stop(_zip_stop_class(e, downloaded=downloaded))
         _m().sys.exit(1)
     finally:

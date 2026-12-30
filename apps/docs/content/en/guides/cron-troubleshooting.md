@@ -224,7 +224,7 @@ If you've worked through this guide and the issue persists:
 
 1. Run the job with `eva cron run <job_id>` only if it is safe to repeat its effects. Check the CLI outcome and `eva cron runs <job_id>` before retrying.
 2. Check `~/.hermes/logs/agent.log` for scheduler messages and `~/.hermes/logs/errors.log` for warnings
-3. Open an issue at [github.com/sh4un-dot-com/hermes-agent](https://github.com/sh4un-dot-com/hermes-agent) with:
+3. Open an issue at [github.com/sh4un-dot-com/eva](https://github.com/sh4un-dot-com/eva) with:
    - The job ID and schedule
    - The delivery target
    - What you expected vs. what happened

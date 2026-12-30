@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 from scripts.releases import r2, semver, stable, versioning
 
-DEFAULT_REPO = "sh4un-dot-com/hermes-agent"
+DEFAULT_REPO = "sh4un-dot-com/eva"
 
 _ASSET_RE = re.compile(
     r"^(?P<app>HermesBundled|HermesLight)-(?P<version>[^-]+)"

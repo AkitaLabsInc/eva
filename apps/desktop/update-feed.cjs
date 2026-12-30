@@ -34,7 +34,7 @@ function linuxFeed(channel, arch) {
   }
 }
 
-const repository = 'sh4un-dot-com/hermes-agent'
+const repository = 'sh4un-dot-com/eva'
 
 /** @param {string} value */
 function requireEvaFeed(value) {

@@ -4,7 +4,7 @@
 
 <h1 align="center">Eva</h1>
 
-<p align="center"><a href="https://sh4un-dot-com.github.io/hermes-agent/">了解 Eva</a></p>
+<p align="center"><a href="https://sh4un-dot-com.github.io/eva/">了解 Eva</a></p>
 
 <p align="center">
   <strong>适用于 Linux、FreeBSD 和 NetBSD 的自托管智能体</strong>
