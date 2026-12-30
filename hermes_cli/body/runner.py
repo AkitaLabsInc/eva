@@ -8,9 +8,12 @@ from pathlib import Path
 from gateway.webapp_listener import webapp_settings
 from hermes_cli import rcd
 from hermes_cli.body import alerts, monitor, store
-from hermes_constants import get_hermes_home
+from hermes_cli.config import load_config_readonly
+from hermes_cli.runtime_provider_backends import _openrouter_endpoint
+from hermes_constants import OPENROUTER_BASE_URL, get_hermes_home
 from hermes_platform.host import facts, vitals
 from hermes_platform.host.netbsd import crashes, logs, sensors, services
+from utils.urls import same_base_url_origin
 
 
 def _folder() -> Path:
@@ -72,6 +75,21 @@ def _probes(rows: dict) -> dict[str, bool]:
     return probes
 
 
+def _direct_openrouter() -> bool:
+    """Never send a background probe to a hosted provider on local or mirrored setups."""
+    config = load_config_readonly()
+    model = config.get("model")
+    if not isinstance(model, dict) or str(model.get("provider", "")).strip().lower() != "openrouter":
+        return False
+    providers = config.get("providers")
+    override = providers.get("openrouter") if isinstance(providers, dict) else None
+    if isinstance(override, dict) and override.get("base_url"):
+        if not same_base_url_origin(str(override["base_url"]), OPENROUTER_BASE_URL):
+            return False
+    endpoint, *_ = _openrouter_endpoint("openrouter", model, None)
+    return same_base_url_origin(endpoint, OPENROUTER_BASE_URL)
+
+
 def collect(state: dict, now: int) -> dict:
     native = sensors.kernel()
     boot = native["boot"]
@@ -93,6 +111,8 @@ def collect(state: dict, now: int) -> dict:
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
                                          "entropy_needed_bits", "sockets")},
     }
+    if _direct_openrouter():
+        point["egress"] = sensors.egress()
     point["blind"] = sorted(k for k, v in point.items() if v is None or v == "unknown")
     return point
 

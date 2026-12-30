@@ -245,3 +245,50 @@ def test_failed_http_check_needs_a_response_before_claiming_recovery():
     assert evaluate(state, point(120, probes={"webapp": False})) == (["probe:webapp"], [])
     assert evaluate(state, point(240, probes={})) == ([], [])
     assert evaluate(state, point(360, probes={"webapp": True})) == ([], ["probe:webapp"])
+
+
+@pytest.mark.parametrize(("model", "mirror", "expected"), [
+    ("provider: ollama", "", False),
+    ("provider: auto", "", False),
+    ("provider: openrouter, base_url: http://localhost:8080", "", False),
+    ("provider: openrouter", "https://mirror.invalid", False),
+    ("provider: openrouter", "", True),
+])
+def test_sample_probes_only_explicit_direct_openrouter(tmp_path, monkeypatch, model, mirror, expected):
+    from types import SimpleNamespace
+
+    from hermes_cli.body import runner
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("OPENROUTER_BASE_URL", mirror)
+    monkeypatch.setattr(runner.rcd, "service_directory", lambda: tmp_path)
+    monkeypatch.delenv("CUSTOM_BASE_URL", raising=False)
+    (tmp_path / "config.yaml").write_text("model: {" + model + "}\n")
+    calls = []
+    monkeypatch.setattr(runner.sensors, "egress", lambda: calls.append(True) or True)
+    monkeypatch.setattr(runner.sensors, "kernel", lambda: dict(
+        boot=100, npf={"blocks": 0, "state": "active"}, process_count=1, top_cpu=[], top_rss=[],
+        pulse=None, entropy_needed_bits=None, sockets=None))
+    monkeypatch.setattr(runner.sensors, "disk_paths", list)
+    monkeypatch.setattr(runner.sensors, "configs", lambda path: {})
+    monkeypatch.setattr(runner.services, "inventory", dict)
+    monkeypatch.setattr(runner.logs, "signals", lambda cursor: {})
+    memory = SimpleNamespace(percent_used=50, swap_percent_used=0)
+    monkeypatch.setattr(runner.vitals, "read_host_vitals", lambda paths: SimpleNamespace(
+        memory=memory, disks=[], load_average=[], cpu_percent=10))
+    sample = runner.collect({}, 120)
+    assert calls == ([True] if expected else [])
+    assert sample.get("egress") is (True if expected else None)
+    assert "egress" not in sample["blind"]
+
+
+def test_egress_needs_consecutive_failures_in_one_boot_and_a_real_success_to_clear():
+    state = {}
+    assert evaluate(state, point(120, egress=False)) == ([], [])
+    assert evaluate(state, point(240)) == ([], [])
+    assert evaluate(state, point(360, egress=False)) == ([], [])
+    assert evaluate(state, point(480, egress=False, boot=400)) == ([], [])
+    assert evaluate(state, point(600, egress=False, boot=400)) == (["egress"], [])
+    assert evaluate(state, point(720, boot=400)) == ([], [])
+    assert evaluate(state, point(840, egress=False, boot=400)) == ([], [])
+    assert evaluate(state, point(960, egress=True, boot=400)) == ([], ["egress"])
