@@ -146,6 +146,10 @@ access is intentional. The [NetBSD guide](apps/docs/content/en/guides/netbsd-bod
 covers the weekly feedback review, browser setup, local speech and repairing a
 stale dependency snapshot.
 
+On the configured workstation, [`eva-netbsd sync`](apps/docs/content/en/guides/netbsd-body.md#sync-the-workstation-github-and-netbsd)
+publishes commits from both checkouts to GitHub and verifies that all three copies of `main` agree.
+Use `eva-netbsd sync --preview` to review pending work first.
+
 ## Getting Started
 
 | Command | What it opens |

@@ -76,6 +76,24 @@ Check the configured pkgsrc branch and architecture against the [binary package 
 
 After a runtime upgrade, check package installer warnings and repeat the preview. Verify Python imports with `python3.14 -c 'import sqlite3, ssl, ctypes, hashlib'`, fresh service logs, loopback listeners, the webapp and a new body sample. Schedule any required restart with the operator. Preserve the current connection and test a separate login before closing it.
 
+## Sync the workstation, GitHub and NetBSD
+
+Run `just netbsd-sync` in the workstation checkout to publish existing commits and bring all three copies of `main` to the same revision. On the configured workstation, `eva-netbsd sync` runs the same command from any directory.
+
+| Command | Effect |
+| --- | --- |
+| `eva-netbsd sync --preview` | Fetch the branch tips, list pending commits in both directions and show staged changes. Leaves the branches and working trees alone. |
+| `eva-netbsd sync` | Include Eva’s committed work and any workstation commits, push through the workstation and verify all three branches. |
+| `eva-netbsd sync -m "Describe the change"` | First commit the staged workstation files using the normal Git hooks, then sync. |
+
+Review Eva’s changes with `git diff origin/main...eva-netbsd/main` after the preview. Commit any VM edits there first. On the workstation use `git add -- <paths>` to select files. Unstaged or untracked work stops the sync. A second sync cannot run while the first holds the checkout lock.
+
+The workstation needs Python 3.11 or later, Git, SSH and push access to `sh4un-dot-com/hermes-agent`. The VM must be online. The script uses the existing `eva-netbsd-root` alias in `~/.local/share/eva-netbsd/sshconfig`, the VM checkout at `/srv/eva-agent` and its pkgsrc Git. Both repositories must use this project as their only origin destination. The VM needs read access to GitHub. Publishing uses the workstation’s credentials.
+
+When histories diverge, Git combines them in a temporary worktree and preserves original authors and commit IDs. A conflict stops publication. Review `git log --graph --oneline main origin/main eva-netbsd/main`, resolve the divergent histories on workstation `main`, test the result and rerun sync. A completed local commit survives a failed push. If the VM disconnects after publication, rerun the command to finish. The final check compares all three revisions.
+
+This command synchronizes tracked source files. It leaves profile settings, credentials, dependency generations and running services alone. Schedule any runtime update or restart in a maintenance window.
+
 ## Verify the runtime
 
 Run `command -v eva`, `eva host history --limit 1`, `eva diagnose --help` and `eva vpn --help` inside Eva’s own terminal. The appliance launchers use the live checkout. A Python interpreter started outside the checkout can import an older editable snapshot from the dependency generation, even when the dependencies are current.

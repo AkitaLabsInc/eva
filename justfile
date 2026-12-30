@@ -30,6 +30,13 @@ portable-ui:
 netbsd-lint:
     python3.14 -m scripts.netbsd_lint
 
+# Sync main across the workstation, GitHub and the NetBSD appliance
+[group('setup')]
+[unix]
+[positional-arguments]
+netbsd-sync *args:
+    python3 -m scripts.netbsd_sync "$@"
+
 # Install only tests-js and its runtime dependencies, without lifecycle scripts
 [group('setup')]
 js-install-tests:
