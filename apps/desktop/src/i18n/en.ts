@@ -500,7 +500,7 @@ export const en: Translations = {
       noSpeechDetected: 'No speech detected',
       playbackFailed: 'Voice playback failed',
       ackCode: 'Working on it.',
-      ackDefault: 'On it.',
+      ackDefault: 'One moment.',
       ackSteer: 'Got it, adding that.',
       ackWeb: 'Checking that now.',
       promptApproval: what => `Eva wants to ${what}. Should it go ahead? Say yes or no.`,

@@ -545,7 +545,7 @@ export const esOverrides = {
       noSpeechDetected: 'No se detectó voz',
       playbackFailed: 'Falló la reproducción de voz',
       ackCode: 'Estoy en ello.',
-      ackDefault: 'En ello.',
+      ackDefault: 'Un momento.',
       ackSteer: 'Entendido, lo añado.',
       ackWeb: 'Lo compruebo ahora.',
       promptApproval: what => `Eva quiere ${what}. ¿Sigue adelante? Di sí o no.`,

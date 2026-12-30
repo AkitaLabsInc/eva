@@ -78,7 +78,7 @@ export const zhHantDiagnostics = {
       noSpeechDetected: '未偵測到語音',
       playbackFailed: '語音播放失敗',
       ackCode: '正在處理。',
-      ackDefault: '馬上處理。',
+      ackDefault: '請稍等。',
       ackSteer: '好的，我加上。',
       ackWeb: '我這就查一下。',
       promptApproval: what => `Eva 想要${what}。要繼續嗎？請說是或否。`,

@@ -98,7 +98,7 @@ export const arDiagnostics = {
       noSpeechDetected: 'لم يتم اكتشاف كلام',
       playbackFailed: 'فشل تشغيل الصوت',
       ackCode: 'أعمل على ذلك.',
-      ackDefault: 'على ذلك الآن.',
+      ackDefault: 'لحظة واحدة.',
       ackSteer: 'حسنًا، سأضيف ذلك.',
       ackWeb: 'سأتحقق من ذلك الآن.',
       promptApproval: what => `يريد Eva ${what}. هل يتابع؟ قل نعم أو لا.`,
