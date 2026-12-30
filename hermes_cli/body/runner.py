@@ -138,6 +138,8 @@ def tick(state: dict, point: dict, *, heal: bool, inbox: bool, boot: bool = Fals
     # Keep configuration fingerprints in the private comparison state only.
     point.pop("configs", None)
     opened, closed = monitor.evaluate(state, point)
+    if point.get("new_blocks"):
+        events.append(f"NPF blocked {point['new_blocks']} packet(s).")
     recent = [row for row in state.get("recent", []) if row["boot"] == point["boot"]
               and 0 < point["at"] - row["at"] <= 3600]
     recent.append({k: point[k] for k in ("boot", "at", "memory_pct", "load_per_cpu", "disks")})

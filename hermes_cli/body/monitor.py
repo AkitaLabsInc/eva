@@ -123,6 +123,11 @@ def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
                 entry["detail"] = "no HTTP answer on its loopback port"
             elif key == "egress":
                 entry["detail"] = "no TCP handshake to openrouter.ai:443"
+            elif key == "auth":
+                sources = (point.get("auth_events") or {}).get("failed", [])
+                if sources:
+                    entry["detail"] = "failed from " + ", ".join(
+                        f"{row['ip']} ×{row['count']}" for row in sources[:3])
             active[key] = entry
             opened.append(key)
         elif value < clear and key in active:
@@ -171,6 +176,25 @@ def changes(state: dict, point: dict, packages: list[str] | None) -> list[str]:
                 elif configs[path] != prior[path]:
                     events.append(f"Configuration changed: {path}.")
         state["configs"] = configs
+    details = point.get("auth_events") or {}
+    for row in details.get("failed", []):
+        events.append(f"Authentication failures: {row['count']} from {row['ip']} (user {row['user']}).")
+    for row in details.get("accepted", []):
+        events.append(f"Login accepted: {row['user']} from {row['ip']} ({row['method']}, {row['count']}x).")
+    blocked = point.get("blocklistd")
+    if blocked is not None:
+        prior = state.get("blocklistd")
+        if prior is None:
+            events.append(f"Blocklist baseline: {len(blocked)} active block(s).")
+        else:
+            now = {(row["address"], row["port"]) for row in blocked}
+            before = {(row["address"], row["port"]) for row in prior}
+            for address, port in sorted(now - before):
+                row = next(r for r in blocked if (r["address"], r["port"]) == (address, port))
+                events.append(f"Blocked {address} port {port} ({row.get('nfail', '?')} failures).")
+            for address, port in sorted(before - now):
+                events.append(f"Block released: {address} port {port}.")
+        state["blocklistd"] = blocked
     if point.get("blind") != previous.get("blind") and (point.get("blind") or previous):
         events.append("Unavailable sensors: " + (", ".join(point["blind"]) or "none"))
     return events

@@ -13,9 +13,40 @@ from pathlib import Path
 from hermes_platform.host.netbsd.sensors import command
 
 _AUTH = re.compile(r"failed (?:password|publickey|login)|authentication (?:failure|error)|login failed|invalid user", re.IGNORECASE)
+_ACCEPT = re.compile(r"Accepted (\S+) for (\S+) from ([\w.:]+) port \d+")
+_FAILED = re.compile(r"Failed \S+ for (?:invalid user )?(\S+) from ([\w.:]+) port \d+")
+_INVALID = re.compile(r"Invalid user (\S+) from ([\w.:]+) port \d+")
 _KERNEL = re.compile(r"\b(?:panic:|fatal (?:page fault|trap)|I/O error|device timeout|read-only file system|"
                      r"out of memory|uncorrectable|watchdog timeout|filesystem full|disk error)", re.IGNORECASE)
 _LIMIT = 262144
+
+
+def auth_details(raw: bytes) -> dict:
+    """Structured summary of new authlog lines: who logged in, who failed, from where."""
+    accepted, failed, invalid = Counter(), Counter(), Counter()
+    for line in raw.decode(errors="replace").splitlines():
+        match = _ACCEPT.search(line)
+        if match:
+            accepted[(match.group(2), match.group(3), match.group(1))] += 1
+            continue
+        match = _FAILED.search(line)
+        if match:
+            failed[(match.group(2), match.group(1))] += 1
+            continue
+        match = _INVALID.search(line)
+        if match:
+            invalid[(match.group(2), match.group(1))] += 1
+    # An unknown user logs both "Invalid user" and "Failed ... for invalid user";
+    # count the invalid line only when no failure line followed it.
+    for key, count in invalid.items():
+        if key not in failed:
+            failed[key] += count
+    return {
+        "accepted": [{"user": user, "ip": ip, "method": method, "count": count}
+                     for (user, ip, method), count in accepted.most_common(10)],
+        "failed": [{"ip": ip, "user": user, "count": count}
+                   for (ip, user), count in failed.most_common(10)],
+    }
 
 
 def _tail(path: Path) -> str | None:
@@ -31,32 +62,53 @@ def _failures(raw: bytes) -> int:
     return sum(bool(_AUTH.search(line)) for line in raw.decode(errors="replace").splitlines())
 
 
-def _rotated(path: Path, position: int) -> tuple[int, bool]:
+def _rotated(path: Path, position: int) -> bytes | None:
     # newsyslog compresses authlog.0. Never decompress an unbounded predecessor.
     try:
         with gzip.open(str(path) + ".0.gz", "rb") as f:
             previous = f.read(4 * _LIMIT + 1)
         if position <= len(previous) <= 4 * _LIMIT:
-            return _failures(previous[position:]), False
+            return previous[position:]
     except (OSError, EOFError, zlib.error):
         pass
-    return 0, True
+    return None
 
 
-def auth_window(path: Path, cursor: dict) -> tuple[int | None, bool]:
+def auth_window(path: Path, cursor: dict) -> tuple[int | None, bool, dict | None]:
     try:
         with path.open("rb") as f:
             inode, size = os.fstat(f.fileno()).st_ino, f.seek(0, 2)
             old = cursor.get("auth")
             offset = old[1] if old and old[0] == inode and old[1] <= size else 0
-            extra, gap = _rotated(path, old[1]) if old and old[0] != inode else (0, False)
+            extra, gap = b"", False
+            if old and old[0] != inode:
+                rotated = _rotated(path, old[1])
+                extra, gap = (rotated, False) if rotated is not None else (b"", True)
             start = max(offset, size - _LIMIT)
             f.seek(start)
             raw = f.read(size - start)
             cursor["auth"] = [inode, f.tell()]
     except OSError:
-        return None, False
-    return (_failures(raw) + extra if old else 0), gap or (bool(old) and start > offset)
+        return None, False, None
+    window = extra + raw
+    return (_failures(window) if old else 0), gap or (bool(old) and start > offset), \
+        (auth_details(window) if old else None)
+
+
+def blocklistd() -> list[dict] | None:
+    """Active blocklistd entries: sources currently blocked in the firewall table."""
+    out = command("/sbin/blocklistctl", "dump", "-a")
+    if out is None:
+        return None
+    rows = []
+    for line in out.splitlines():
+        cells = [cell.strip() for cell in line.split("\t") if cell.strip()]
+        if len(cells) < 4 or cells[0].lower() == "rulename":
+            continue
+        address, _, port = cells[1].rpartition(":")
+        rows.append({"rule": cells[0], "address": address.split("/")[0] or cells[1],
+                     "port": port or "any", "id": cells[2], "nfail": cells[3]})
+    return rows
 
 
 def kernel_window(output: str | None, cursor: dict) -> int | None:
@@ -115,9 +167,13 @@ def capture_records(handle, offset: int, size: int) -> dict | None:
 
 
 def signals(cursor: dict) -> dict:
-    auth, gap = auth_window(Path("/var/log/authlog"), cursor)
-    return {"auth_failures": auth, "auth_gap": gap, "npflog": _pcap(cursor),
-            "kernel_errors": kernel_window(command("/sbin/dmesg"), cursor)}
+    auth, gap, details = auth_window(Path("/var/log/authlog"), cursor)
+    signals = {"auth_failures": auth, "auth_gap": gap, "npflog": _pcap(cursor),
+               "kernel_errors": kernel_window(command("/sbin/dmesg"), cursor),
+               "blocklistd": blocklistd()}
+    if details is not None:
+        signals["auth_events"] = details
+    return signals
 
 
 def boot_check() -> dict:
