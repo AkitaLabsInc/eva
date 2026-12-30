@@ -222,10 +222,13 @@ def _with_hardware(reading: vitals.HostVitals, hardware: dict) -> vitals.HostVit
 
 def cmd_host(args) -> None:
     """Print the host body report, or JSON when ``--json`` was passed."""
-    if getattr(args, "body_action", None) != "maintain" and any(
-        getattr(args, key, None) for key in ("task", "sensitivity", "apply")
-    ):
-        raise SystemExit("Use --task, --sensitivity or --apply with host maintain.")
+    action = getattr(args, "body_action", None)
+    if action != "maintain" and (getattr(args, "task", None) or getattr(args, "sensitivity", None)):
+        raise SystemExit("Use --task or --sensitivity with host maintain.")
+    if action != "setup" and (getattr(args, "policy", None) or getattr(args, "stage", None) is not None):
+        raise SystemExit("Use --policy or --stage with host setup.")
+    if action not in ("setup", "maintain") and getattr(args, "apply", False):
+        raise SystemExit("Use --apply with host setup or host maintain.")
     if getattr(args, "body_action", None):
         from hermes_cli.body.runner import dispatch
         dispatch(args)

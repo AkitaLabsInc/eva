@@ -113,5 +113,6 @@ def history(folder: Path, limit: int) -> dict:
             break
     state = load(folder)
     return {**sample_freshness(state), "journal": _tail(folder / "journal.md", limit), "samples": samples[::-1],
+            "pending_repairs": sorted(state.get("pending_repairs", {})),
             "active": state.get("active", {}), "trends": state.get("trends", {}),
             "learning": state.get("learning", {}), "autopsies": state.get("autopsies", {}), "latest_delivery": state.get("delivery")}

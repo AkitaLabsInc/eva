@@ -1,10 +1,33 @@
 """Deterministic anomaly transitions. An unavailable sensor cannot establish recovery."""
 from __future__ import annotations
 
-from statistics import mean
+from itertools import pairwise
+from statistics import mean, median
 
 from hermes_cli.body import learning
 from hermes_platform.host.vitals import HOT_TEMPERATURE_C
+
+
+def _timings(window: list[dict]) -> dict:
+    intervals = [later["at"] - earlier["at"] for earlier, later in pairwise(window)]
+    durations = [row["collection_ms"] for row in window if row.get("collection_ms") is not None]
+    latency = {}
+    for name in ("dashboard", "webapp", "egress"):
+        good = []
+        failures = 0
+        for row in window:
+            ok = row.get("egress") if name == "egress" else (row.get("probes") or {}).get(name)
+            ms = (row.get("probe_ms") or {}).get(name)
+            if ok is True and ms is not None:
+                good.append(ms)
+            elif ok is False:
+                failures += 1
+        if good or failures:
+            latency[name] = {"median": round(median(good), 2) if good else None, "peak": max(good, default=None),
+                             "successes": len(good), "failures": failures}
+    return {"sampling_gaps": sum(n > learning.MAX_INTERVAL for n in intervals),
+            "longest_interval_seconds": max(intervals, default=None),
+            "peak_collection_ms": max(durations, default=None), "latency_ms": latency}
 
 
 def trends(rows: list[dict]) -> dict:
@@ -14,7 +37,7 @@ def trends(rows: list[dict]) -> dict:
     window = [row for row in rows if row["boot"] == last["boot"] and 0 <= last["at"] - row["at"] <= 3600]
     memory = [row["memory_pct"] for row in window if row.get("memory_pct") is not None]
     loads = [row["load_per_cpu"] for row in window if row.get("load_per_cpu") is not None]
-    result = {"samples": len(window), "seconds": last["at"] - window[0]["at"],
+    result = {**_timings(window), "samples": len(window), "seconds": last["at"] - window[0]["at"],
               "memory_change_pp": round(memory[-1] - memory[0], 2) if len(memory) >= 2 else None,
               "mean_load_per_cpu": round(mean(loads), 3) if loads else None,
               "peak_load_per_cpu": max(loads, default=None)}
@@ -154,7 +177,7 @@ def _egress(state: dict, point: dict) -> int | None:
     if ok is True:
         return 0
     previous = state.get("last", {})
-    if ok is False and previous.get("egress") is False and previous["boot"] == point["boot"]:
+    if ok is False and previous.get("egress") is False and learning.consecutive(state, point):
         return 1
     return None
 
@@ -176,13 +199,27 @@ def _leader_cpu(state: dict, point: dict) -> float | None:
             and prior.get("pid") == leader["pid"])
     if cpu >= 70 or (active and same and cpu >= 50):
         state["hot"] = identity
-        if same:
+        if same and (active or learning.consecutive(state, point)):
             point["hot_proc"] = leader
             return cpu
     else:
         state.pop("hot", None)
     # The previous leader dropped below the clear threshold or lost the lead.
     return 0.0
+
+
+def _track_absence(state: dict, point: dict) -> None:
+    # The alert can outlive a blind interval. Only uninterrupted evidence authorizes a start.
+    continuous = learning.consecutive(state, point)
+    for key, incident in state["active"].items():
+        if not key.startswith("service:"):
+            continue
+        row = point["services"].get(key.removeprefix("service:"), {})
+        down = row.get("status") == "down" and row.get("enabled") is True
+        if not continuous or not down:
+            incident.pop("down_since", None)
+        if down:
+            incident.setdefault("down_since", point["at"])
 
 
 def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
@@ -196,6 +233,10 @@ def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
             if key.startswith("unusual-"):
                 metric = state["learning"][key.removeprefix("unusual-")]
                 entry["detail"] = f"median {metric['median']}, alert threshold {metric['threshold']}"
+                if key.endswith("-ms"):
+                    name = key.removeprefix("unusual-").removesuffix("-ms")
+                    entry["value"] = point["probe_ms"][name]
+                    entry["detail"] += " ms"
             elif key == "ssh-after-failures":
                 entry["detail"] = "SSH accepted after repeated failures from the same source. Review authlog locally"
             elif key == "active-blocks":
@@ -213,6 +254,9 @@ def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
         elif value < clear and key in active:
             del active[key]
             closed.append(key)
+    if not active and not closed:
+        learning.learn(state, point)
+    _track_absence(state, point)
     state["last"] = point
     return opened, closed
 
@@ -250,9 +294,22 @@ def _device_changes(state: dict, hardware: dict) -> list[str]:
     return events
 
 
+def _sampling_changes(state: dict, point: dict) -> list[str]:
+    interval = learning.interval(state, point)
+    if interval is None:
+        return []
+    point["interval_seconds"] = interval
+    if interval > learning.MAX_INTERVAL:
+        return [f"Sampling gap of {interval}s. Service health between readings is unknown."]
+    if interval < 0:
+        return [f"Sample clock moved back {-interval}s. Restarting continuity checks."]
+    return []
+
+
 def changes(state: dict, point: dict, packages: list[str] | None) -> list[str]:
     previous = state.get("last", {})
     events = service_changes(previous.get("services", {}), point["services"])
+    events.extend(_sampling_changes(state, point))
     events.extend(_device_changes(state, point.get("hardware", {})))
     if packages is not None:
         prior = state.get("packages")

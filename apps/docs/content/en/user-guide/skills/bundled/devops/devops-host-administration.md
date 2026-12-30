@@ -16,8 +16,8 @@ Maintain Linux, FreeBSD and NetBSD hosts safely.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/devops/host-administration` |
-| Version | `1.1.0` |
-| Author | sh4un (@sh4un-dot-com) + Hermes Agent |
+| Version | `1.3.0` |
+| Author | sh4un (@sh4un-dot-com) + Eva |
 | License | MIT |
 | Platforms | linux, freebsd, netbsd |
 | Tags | `system-administration`, `freebsd`, `netbsd`, `linux`, `maintenance` |
@@ -61,6 +61,18 @@ These are local inspection commands. Check availability and the installed system
 | Memory and swap | `vmstat 1 3`, `swapinfo -h` | `vmstat 1 3`, `swapctl -l` | `free -h`, `vmstat 1 3` |
 | Storage | `geom disk list`, `gpart show` | `sysctl hw.disknames`, `dkctl DISK listwedges` | `lsblk -f`, `findmnt` |
 | USB, Bluetooth | `usbconfig list`, `hccontrol read_node_list` | `usbdevs -v`, `btconfig -l` | `lsusb`, `bluetoothctl list` |
+
+### EvaOS controls
+
+Use `eva host setup --json` to preview the managed service, root schedule, crash reserve and policy on a prepared NetBSD appliance. Omit `--policy` to preserve the operator’s choices. A new installation defaults to local observation. Explicit choices are `observe`, `heal`, `inbox` and `both`. Inbox summaries can incur provider costs. Use `--stage DIR` to rehearse in an existing scratch directory. After reviewing the changes, repeat the intended command with `--apply`. Verify live readiness separately with `eva host check` and confirm that scheduled samples advance.
+
+Honor standing authorization on a dedicated appliance. Root is intentional where acknowledged. From the appliance profile, inspect `eva host maintain --json` and `eva host check --json`. Preview one `eva host maintain --task TASK` before using `--apply`. The journal records each request and result. Verify against a fresh process, the local listener and the next sample.
+
+- Use `clean` for unused PM cache entries after builds stop. Compare filesystem space before and after. Protect local native wheels, logs, user data and crash archives.
+- Use `firewall` only to rearm a matching policy. Use `restrict` to close the optional inbound ping and traceroute exceptions on the managed appliance. Preserve console access. Compare the saved private policy to `/etc/npf.conf`, validate any rollback with `npfctl validate` and verify a new management connection after changes. Never flush NPF or modify SSH to resolve an alert.
+- Before editing Eva, run `eva host maintain --task checkpoint --apply` on clean main. Keep the saved Git ref and snapshot ID. Add a reproducer, make the smallest correction, run `scripts/run_tests.sh` and `python scripts/check`, review the diff and commit under the correct identity. Use workstation `eva-netbsd sync` to preserve local commits. Revert a failed change individually.
+- Use `update` for Akita Labs source and dependencies. Check disk space and the recovery path first. Use `packages` to review pkgsrc separately. Applying that task refreshes the index only. Keep NetBSD release upgrades separate.
+- Use `gateway` from a separate maintenance shell during an idle window to load a changed revision. It checks work and drains the supervised process. Never restart from inside the active conversation. Verify the new PID, revision, web workspace and logs.
 
 On a NetBSD Eva appliance, `sh scripts/netbsd_appliance.sh --check` in the Eva checkout reports baseline drift; the same script without `--check` converges rc.conf, sysctl.conf, sshd_config and npf.conf. Applying it can remove build packages. It does not reload services.
 

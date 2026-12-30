@@ -62,3 +62,53 @@ def test_native_file_capacity_and_root_inode_percent_are_measurable():
     assert snapshot["files"]["limit"] > 0
     assert 0 <= snapshot["inodes_pct"]["/"] <= 100
     assert snapshot["disks"]
+
+
+def test_independent_probes_overlap_and_keep_their_own_timing(monkeypatch):
+    import threading
+
+    from hermes_platform.host.netbsd import sensors
+
+    rendezvous = threading.Barrier(3, timeout=5)
+
+    def local(port):
+        rendezvous.wait()
+        return port == 9119
+
+    def public():
+        rendezvous.wait()
+        return False
+
+    monkeypatch.setattr(sensors, "http_probe", local)
+    monkeypatch.setattr(sensors, "egress", public)
+    result = sensors.probe_all({"dashboard": 9119, "webapp": 9120}, external=True)
+    assert result["probes"] == {"dashboard": True, "webapp": False}
+    assert result["egress"] is False
+    assert set(result["probe_ms"]) == {"dashboard", "webapp", "egress"}
+    assert all(ms >= 0 for ms in result["probe_ms"].values())
+
+
+def test_one_shot_http_probe_asks_the_server_to_finish_the_response():
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from threading import Thread
+
+    from hermes_platform.host.netbsd.sensors import http_probe
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self):
+            self.send_response(200 if self.close_connection else 503)
+            self.send_header("Content-Length", "64")
+            self.end_headers()
+            self.wfile.write(b"x" * 64)
+
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        server.timeout = 5
+        worker = Thread(target=server.handle_request)
+        worker.start()
+        try:
+            assert http_probe(server.server_port) is True
+        finally:
+            worker.join(timeout=5)
+        assert not worker.is_alive()

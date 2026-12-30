@@ -42,16 +42,18 @@ def _owned_gateway(name: str) -> bool:
         return False
 
 
-def heal(state: dict, point: dict) -> list[str]:
+def heal(state: dict, point: dict, *, allow_start: bool = True) -> list[str]:
     """One attempt per incident. Learn from the next observed worker and service probe."""
     events = learning.verify(state, point)
+    if not allow_start:
+        return events
     for name, row in point["services"].items():
         incident = state["active"].get(f"service:{name}")
         if not incident or name == "eva_model" or row["status"] != "down" or row["enabled"] is not True:
             continue
         if name.startswith("eva_gateway_") and not _owned_gateway(name):
             continue
-        if incident.get("attempted") or point["at"] - incident["since"] < 60:
+        if incident.get("attempted") or point["at"] - incident.get("down_since", point["at"]) < 60:
             continue
         previous = state.setdefault("starts", {}).get(name)
         if previous is not None and point["at"] - previous < learning.cooldown(state, name):
@@ -60,7 +62,10 @@ def heal(state: dict, point: dict) -> list[str]:
         state["starts"][name] = point["at"]
         result = services.start_missing(name)
         if result in {"worker verified", "worker unverified", "start failed"}:
-            state.setdefault("pending_repairs", {})[name] = {"at": point["at"], "boot": point["boot"]}
+            attempt = {"at": point["at"], "boot": point["boot"]}
+            if name.startswith("eva_gateway_"):
+                attempt["webapp_required"] = point.get("webapp_required", True)
+            state.setdefault("pending_repairs", {})[name] = attempt
             events.append(f"Recovery {name}: {result}. Awaiting next sample.")
         else:
             events.append(f"Recovery {name} skipped. {result}.")

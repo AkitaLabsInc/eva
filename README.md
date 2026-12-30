@@ -54,7 +54,9 @@ eva host maintain --json     # What has Eva learned? Is a repair waiting for ver
 
 The [EvaOS integration kit](apps/docs/content/en/guides/evaos.md) covers native `rc.d` services, kernel counters, hardware sensors, NPF, service recovery and crash analysis. Start with a [NetBSD installation](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd) in a VM or on a dedicated machine. The monitor runs locally every two minutes without a chat session or model call. Optional Inbox summaries use your configured provider.
 
-Over time Eva learns what load and memory use look like on this machine. If a service starts but its web endpoint stays down, she records a failed recovery and backs off. She also watches for repeated login failures, an SSH login following several failures and differences between the running firewall and the saved rules.
+Over time Eva learns this machine’s normal load, memory use and local web response times. Her history shows when checks ran late, how long they took and which repairs held. A gap in monitoring resets the evidence needed to start a missing service. If a worker comes back but its web endpoint stays down, Eva records a failed recovery and backs off.
+
+Eva also watches for repeated login failures, an SSH login following several failures and differences between the running firewall and the saved rules.
 
 With [EvaOS maintenance](apps/docs/content/en/guides/evaos.md#maintain-the-appliance), Eva can save her code revision and profile before a repair, reclaim unused package cache space, tighten the appliance firewall, update from Akita Labs and bring an idle gateway onto the new revision. Each task previews its effect before `--apply`. The journal records what happened.
 
@@ -163,11 +165,15 @@ Start with the [native BSD installation guide](apps/docs/content/en/getting-star
 It covers Python 3.14, uv, packages, `rc.d` registration and portable UI builds for both systems.
 On BSD, `eva desktop` opens the browser workspace. Native Electron features such as parallel file downloads require the native app on a supported client. You can connect that client to a BSD gateway.
 
-For the [EvaOS integration kit](apps/docs/content/en/guides/evaos.md), preview the service, schedule and crash archive from the checkout on a prepared NetBSD appliance.
+For the [EvaOS integration kit](apps/docs/content/en/guides/evaos.md), select the dedicated profile on a prepared NetBSD appliance. Preview the service, schedule and crash archive before applying any changes.
 
 ```sh
-sh scripts/netbsd_body.sh --plan
+eva host setup
+eva host setup --apply
+eva host check
 ```
+
+Setup keeps the existing monitoring policy. Fresh installs start with local observation. Use `eva host setup --policy heal` to preview service recovery, or `--policy both` to include model-backed Inbox summaries. Add `--apply` to confirm the chosen policy.
 
 On a dedicated appliance, `security.root_access_acknowledged` records that root
 access is intentional. The [NetBSD guide](apps/docs/content/en/guides/netbsd-body.md)

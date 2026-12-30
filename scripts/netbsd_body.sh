@@ -37,21 +37,25 @@ backups="$root/var/backups/evaos"
 for path in /etc /etc/rc.d /etc/rc.conf.d /srv /var /var/backups /var/backups/evaos /var/cron /var/cron/tabs; do
     [ ! -L "$root$path" ] || fail "Refusing symlink $root$path"
 done
-[ ! -L "$table" ] || fail "Refusing symlink $table"
+[ ! -L "$table" ] && { [ ! -e "$table" ] || [ -f "$table" ]; } || fail "Unsafe cron table."
 for target in "$etc/rc.conf.d/eva_body" "$etc/rc.conf.d/savecore" "$etc/rc.d/eva_body"; do
     [ ! -L "$target" ] || fail "Refusing symlink $target"
     if [ -e "$target" ]; then
-        grep -Fqx "$marker" "$target" || fail "Preserving unmanaged $target. Review before installing."
+        [ -f "$target" ] && grep -Fqx "$marker" "$target" || fail "Preserving unmanaged $target. Review before installing."
     fi
 done
 [ ! -L "$archive" ] && [ ! -L "$archive/minfree" ] || fail "Unsafe crash directory."
 if [ -e "$archive/minfree" ]; then
-    [ -f "$archive/minfree" ] && grep -Eq '^[0-9]+$' "$archive/minfree" || fail "Review $archive/minfree."
+    [ -f "$archive/minfree" ] && awk 'NR != 1 || !/^[0-9]+$/ || length > 31 { bad=1 }
+        END { exit (bad || NR != 1) }' "$archive/minfree" || fail "Review $archive/minfree."
 fi
-if [ -z "$root" ]; then
-    if ! crontab -l > "$work/old" 2>"$work/error"; then
+read_table() {
+    if ! crontab -l > "$1" 2>"$work/error"; then
         grep -qi 'no crontab' "$work/error" || fail "Unable to read root crontab."
     fi
+}
+if [ -z "$root" ]; then
+    read_table "$work/old"
 elif [ -e "$table" ]; then
     cp "$table" "$work/old"
 else
@@ -93,15 +97,22 @@ for service in "$etc"/rc.d/eva_gateway_* "$etc"/rc.d/eva_model "$etc"/rc.d/eva_d
 done
 sed "s/^# REQUIRE: LOGIN savecore$/# REQUIRE: LOGIN savecore$after/" "$template" > "$work/service"
 sh -n "$work/service"
-current() {
-    cmp -s "$work/config" "$etc/rc.conf.d/eva_body" &&
-    cmp -s "$work/savecore" "$etc/rc.conf.d/savecore" &&
-    cmp -s "$work/service" "$etc/rc.d/eva_body" &&
-    [ -x "$etc/rc.d/eva_body" ] && [ -s "$archive/minfree" ] &&
-    cmp -s "$work/tab" "$work/old"
+matches() {
+    cmp -s "$1" "$2" && [ -n "$(find "$2" -prune -perm "$3" -print)" ]
 }
+drift() {
+    matches "$work/config" "$etc/rc.conf.d/eva_body" 0600 || echo "drift: policy"
+    matches "$work/savecore" "$etc/rc.conf.d/savecore" 0600 || echo "drift: savecore"
+    matches "$work/service" "$etc/rc.d/eva_body" 0755 || echo "drift: service"
+    [ -s "$archive/minfree" ] && [ -n "$(find "$archive" -prune -perm 0700 -print)" ] || echo "drift: archive"
+    cmp -s "$work/tab" "$work/old" || echo "drift: schedule"
+}
+pending=$(drift)
 if [ "$mode" = check ]; then
-    current || fail "Eva body configuration drift."
+    if [ -n "$pending" ]; then
+        printf '%s\n' "$pending"
+        fail "Eva body configuration drift."
+    fi
     exit 0
 fi
 if [ "$mode" = plan ]; then
@@ -112,16 +123,17 @@ if [ "$mode" = plan ]; then
     echo "  /etc/rc.conf.d/eva_body    heal=$heal  inbox=$inbox"
     echo "  /etc/rc.conf.d/savecore    compressed dumps in /srv/crash"
     echo "  Root cron    $entry"
-    if current; then
+    if [ -z "$pending" ]; then
         echo "The managed files and schedule match."
     else
+        printf '%s\n' "$pending"
         echo "Changes pending. Installation backs up existing settings under /var/backups/evaos."
     fi
     echo "Preview only. No files installed or services started."
     exit 0
 fi
 
-if ! current && { [ -s "$work/old" ] || [ -e "$etc/rc.d/eva_body" ] ||
+if [ -n "$pending" ] && { [ -s "$work/old" ] || [ -e "$etc/rc.d/eva_body" ] ||
         [ -e "$etc/rc.conf.d/eva_body" ] || [ -e "$etc/rc.conf.d/savecore" ]; }; then
     mkdir -p "$backups"
     saved=$(mktemp -d "$backups/$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX")
@@ -135,15 +147,27 @@ fi
 mkdir -p "$etc/rc.d" "$etc/rc.conf.d" "$archive"
 chmod 700 "$archive"
 [ -e "$archive/minfree" ] || printf '%s\n' 1048576 > "$archive/minfree"
-install -m 600 "$work/savecore" "$etc/rc.conf.d/savecore"
-install -m 600 "$work/config" "$etc/rc.conf.d/eva_body"
-install -m 755 "$work/service" "$etc/rc.d/eva_body"
+publish() {
+    matches "$1" "$2" "$3" && return 0
+    # Keep the old file readable throughout the update, even if a write fails.
+    staged=$(mktemp "$2.XXXXXXXX")
+    if ! install -m "$3" "$1" "$staged" || ! mv -f "$staged" "$2"; then
+        rm -f "$staged"
+        fail "Unable to update $2."
+    fi
+}
+publish "$work/savecore" "$etc/rc.conf.d/savecore" 0600
+publish "$work/config" "$etc/rc.conf.d/eva_body" 0600
+publish "$work/service" "$etc/rc.d/eva_body" 0755
 if [ -z "$root" ]; then
     if ! cmp -s "$work/old" "$work/tab"; then
+        # Gateway and package setup may have taken minutes. Keep concurrent edits intact.
+        read_table "$work/latest"
+        cmp -s "$work/old" "$work/latest" || fail "Root crontab changed during setup. Review and run again."
         crontab "$work/tab"
     fi
     /etc/rc.d/eva_body start
 else
     mkdir -p "$(dirname "$table")"
-    install -m 600 "$work/tab" "$table"
+    publish "$work/tab" "$table" 0600
 fi

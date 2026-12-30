@@ -47,30 +47,40 @@ The live installer registers the appliance gateway under `/etc/rc.d` and starts 
 
 To enable a previously declined service explicitly, use `eva gateway install --system --run-as-user root --start-now` with the appliance profile selected. After installation, `eva gateway service-status --json` should show `installed` and `enabled` as true.
 
-From the checkout, review the intended service order, monitoring policy and root schedule.
+On a prepared appliance, select `/srv/eva-home` and run setup as root. The preview shows the installed policy, gateway boot setting and any changes to the monitor, schedule or crash archive. On an existing machine, leaving out `--policy` preserves the current choices. A new machine starts in observation mode.
 
 ```sh
-sh scripts/netbsd_body.sh --plan
+eva host setup
+eva host setup --apply
+eva host check
 ```
 
-To examine generated files without touching the running system, use an empty staging directory. These commands also work from a POSIX development machine.
+Choose a policy only when changing how Eva responds. Preview it first and include the same option on the apply command.
+
+| `--policy` | What Eva does |
+| --- | --- |
+| `observe` | Record the boot, samples, incidents and changes locally |
+| `heal` | Also allow a bounded start of an absent, enabled, eligible service |
+| `inbox` | Queue a tool-free summary through Eva’s scheduler using the selected model |
+| `both` | Enable service recovery and Inbox summaries |
+
+```sh
+eva host setup --policy both
+eva host setup --policy both --apply
+eva host setup --json
+```
+
+Inbox summaries may incur provider charges. With `--json`, `changes` lists the items identified before installation. A second preview should return an empty list. `verified` covers the managed configuration. Use `eva host check` for live health. An unchanged installation leaves the files and services alone, including a manually paused monitor. An unrecognized monitor policy needs local review.
+
+To rehearse from a POSIX development checkout, use an empty staging directory. Staging skips gateway registration, Tor provisioning and all live service changes.
 
 ```sh
 stage=$(mktemp -d)
-sh scripts/netbsd_body.sh --root "$stage"
-sh scripts/netbsd_body.sh --root "$stage" --check
+eva host setup --stage "$stage" --policy heal --apply
+eva host setup --stage "$stage" --json
 ```
 
-Choose one policy. Use the **same options** for preview, installation and drift checks. Reinstalling without an option turns that feature off.
-
-| Policy | Options | Behaviour |
-| --- | --- | --- |
-| Observe | none | Record the boot, samples, incidents and changes locally |
-| Recover services | `--heal` | Allow a bounded start of an absent, enabled, eligible service |
-| Send summaries | `--inbox` | Queue a tool-free summary through Eva’s scheduler using the selected model |
-| Recover and report | `--heal --inbox` | Enable both features |
-
-For local observation only, install with `sh scripts/netbsd_body.sh`. To enable both optional features, use the following sequence instead. Model calls for Inbox summaries may incur charges.
+Existing deployment scripts can still call the installer directly. The shell interface treats the supplied flags as the entire policy. A direct reinstall without flags turns off recovery and delivery. Keep the same flags for preview, installation and the drift check. The example enables both features.
 
 ```sh
 sh scripts/netbsd_body.sh --plan --heal --inbox
@@ -78,7 +88,7 @@ sh scripts/netbsd_body.sh --heal --inbox
 sh scripts/netbsd_body.sh --check --heal --inbox
 ```
 
-The installer writes `/etc/rc.d/eva_body` and two overrides in `/etc/rc.conf.d`, configures compressed savecore output and adds one entry to root’s crontab. It starts the monitor with a boot check. It leaves the running gateway and existing crash files in place. It refuses to replace an unmanaged service or override.
+The installer writes `/etc/rc.d/eva_body` and two overrides in `/etc/rc.conf.d`, configures compressed savecore output and adds one entry to root’s crontab. It publishes changed files individually by atomic rename. It checks for concurrent changes before replacing the schedule. It starts the monitor with a boot check and leaves the running gateway and existing crash files in place. It refuses to replace an unmanaged service or override.
 
 ## Tor on NetBSD
 

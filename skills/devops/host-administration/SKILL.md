@@ -1,7 +1,7 @@
 ---
 name: host-administration
 description: Maintain Linux, FreeBSD and NetBSD hosts safely.
-version: 1.2.0
+version: 1.3.0
 author: sh4un (@sh4un-dot-com) + Eva
 license: MIT
 platforms: [linux, freebsd, netbsd]
@@ -47,6 +47,8 @@ These are local inspection commands. Check availability and the installed system
 | USB, Bluetooth | `usbconfig list`, `hccontrol read_node_list` | `usbdevs -v`, `btconfig -l` | `lsusb`, `bluetoothctl list` |
 
 ### EvaOS controls
+
+Use `eva host setup --json` to preview the managed service, root schedule, crash reserve and policy on a prepared NetBSD appliance. Omit `--policy` to preserve the operator’s choices. A new installation defaults to local observation. Explicit choices are `observe`, `heal`, `inbox` and `both`. Inbox summaries can incur provider costs. Use `--stage DIR` to rehearse in an existing scratch directory. After reviewing the changes, repeat the intended command with `--apply`. Verify live readiness separately with `eva host check` and confirm that scheduled samples advance.
 
 Honor standing authorization on a dedicated appliance. Root is intentional where acknowledged. From the appliance profile, inspect `eva host maintain --json` and `eva host check --json`. Preview one `eva host maintain --task TASK` before using `--apply`. The journal records each request and result. Verify against a fresh process, the local listener and the next sample.
 

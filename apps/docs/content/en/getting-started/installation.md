@@ -140,9 +140,11 @@ changes take effect at the next boot. Securelevel 1 can only be raised.
 `go` or `go127` come along with some image builds. The script removes them once
 the install has finished.
 
-After installing the appliance services, follow the [NetBSD body monitor guide](../guides/netbsd-body.md)
-to enable the boot journal, two-minute checks and private crash archive. Service
-recovery and Inbox summaries can be enabled independently.
+With the [dedicated profile and launcher](../guides/evaos.md#start-with-a-working-gateway) in place,
+preview the boot journal, root schedule and private crash archive with `eva host setup`.
+Run `eva host setup --apply` to install and verify the files, then `eva host check`
+to test live services. Setup preserves existing preferences. Choose a
+[monitoring policy](../guides/evaos.md#preview-and-install) to enable service recovery or Inbox summaries.
 
 #### Start the gateway at boot
 

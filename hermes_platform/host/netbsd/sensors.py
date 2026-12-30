@@ -8,6 +8,8 @@ import os
 import re
 import socket
 import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from hermes_platform.host.netbsd import guard, hardware
@@ -60,7 +62,9 @@ def http_probe(port: int, path: str = "/", timeout: float = 1.5) -> bool | None:
         return None
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
-        conn.request("GET", path)
+        # A probe never reuses the socket. Finishing the response immediately avoids
+        # a roughly 200 ms wait between headers and body on NetBSD loopback.
+        conn.request("GET", path, headers={"Connection": "close"})
         response = conn.getresponse()
         response.read(64)
         return response.status < 500
@@ -79,6 +83,31 @@ def egress(host: str = "openrouter.ai", port: int = 443, timeout: float = 2.0) -
         return False
 
 
+def _timed_probe(port: int | None) -> tuple[bool | None, float]:
+    started = time.monotonic()
+    answered = egress() if port is None else http_probe(port)
+    return answered, round((time.monotonic() - started) * 1000, 2)
+
+
+def probe_all(ports: dict[str, int], *, external: bool) -> dict:
+    """Overlap independent waits. Only the caller resolves profile settings and enables egress."""
+    targets: dict[str, int | None] = dict(ports)
+    if external:
+        targets["egress"] = None
+    if len(targets) > 1:
+        with ThreadPoolExecutor(max_workers=min(len(targets), 3)) as pool:
+            readings = dict(zip(targets, pool.map(_timed_probe, targets.values())))
+    else:
+        readings = {key: _timed_probe(port) for key, port in targets.items()}
+    result: dict = {
+        "probes": {name: ok for name, (ok, _) in readings.items() if name in ports and ok is not None},
+        "probe_ms": {name: ms for name, (ok, ms) in readings.items() if ok is not None},
+    }
+    if external:
+        result["egress"] = readings["egress"][0]
+    return result
+
+
 def pulse_rates(data: object) -> dict | None:
     if not isinstance(data, dict):
         return None
@@ -95,7 +124,7 @@ def pulse() -> dict | None:
     # Never use the operator's proxies or follow redirects from a process on this port.
     conn = http.client.HTTPConnection("127.0.0.1", 9137, timeout=1)
     try:
-        conn.request("GET", "/vitals")
+        conn.request("GET", "/vitals", headers={"Connection": "close"})
         response = conn.getresponse()
         if response.status != 200:
             return None

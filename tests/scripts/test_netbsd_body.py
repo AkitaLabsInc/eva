@@ -84,3 +84,17 @@ def test_later_cron_jobs_do_not_move_the_monitor_or_inherit_different_settings(t
     subprocess.run(args, check=True)
     assert table.read_text() == expected
     subprocess.run([*args, "--check"], check=True)
+
+
+@pytest.mark.platforms("posix")
+def test_drift_reports_affected_items_and_rejects_malformed_crash_reserve(tmp_path):
+    args = ["sh", str(SCRIPT), "--root", str(tmp_path)]
+    subprocess.run(args, check=True)
+    (tmp_path / "etc/rc.d/eva_body").chmod(0o600)
+    check = subprocess.run([*args, "--check", "--inbox"], text=True, capture_output=True, check=False)
+    assert check.returncode == 1
+    assert check.stdout.splitlines() == ["drift: policy", "drift: service"]
+    reserve = tmp_path / "srv/crash/minfree"
+    reserve.write_text("1048576\nmalformed\n")
+    assert subprocess.run(args, capture_output=True, check=False).returncode != 0
+    assert reserve.read_text() == "1048576\nmalformed\n"

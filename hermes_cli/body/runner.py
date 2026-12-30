@@ -42,6 +42,47 @@ def _service_label(name: str, row: dict) -> str:
     return f"{name} {status}"
 
 
+def _timing_lines(trends: dict) -> list[str]:
+    if "sampling_gaps" not in trends:
+        return []
+    lines = ["", "◆ Monitoring · hour ending at last sample"]
+    gaps = trends["sampling_gaps"]
+    longest = trends.get("longest_interval_seconds")
+    if longest is not None:
+        lines.append(f"  Sampling         {gaps} gap{'s' if gaps != 1 else ''}, longest interval {longest}s")
+    if (peak := trends.get("peak_collection_ms")) is not None:
+        lines.append(f"  Slowest scan     {peak} ms")
+    for name, timing in trends.get("latency_ms", {}).items():
+        label = {"dashboard": "Dashboard", "webapp": "Web app", "egress": "OpenRouter TCP"}[name]
+        stats = f"{timing['successes']} timed, {timing['failures']} failed"
+        if timing["successes"]:
+            stats += f", median {timing['median']} ms, peak {timing['peak']} ms"
+        lines.append(f"  {label:<16} {stats}")
+    if gaps:
+        lines.append("  Coverage was incomplete. Check the journal and host storage before attributing a slowdown.")
+    return lines
+
+
+def _learning_lines(learned: dict, pending: list[str]) -> list[str]:
+    lines = ["", "◆ Learned baselines and repairs"]
+    for key, label, unit in (("load", "Load per CPU", ""), ("memory", "Memory", "%"),
+                             ("webapp-ms", "Web app", " ms"), ("dashboard-ms", "Dashboard", " ms")):
+        if key not in learned:
+            continue
+        metric = learned[key]
+        if "threshold" in metric:
+            lines.append(f"  {label:<16} median {metric['median']}{unit}, alert at {metric['threshold']}{unit}"
+                         f" for 3 readings ({metric['samples']} learned)")
+        else:
+            lines.append(f"  {label:<16} learning · {metric.get('samples', 0)} of 30 readings")
+    for name, record in learned.get("repairs", {}).items():
+        lines.append(f"  {name:<16} {record['verified']} verified, {record['failed']} failed,"
+                     f" minimum interval {record['cooldown_seconds'] // 3600}h")
+    if pending:
+        lines.append("  Awaiting verification · " + ", ".join(pending))
+    return lines if len(lines) > 2 else []
+
+
 def render(body: dict) -> list[str]:
     names = ", ".join(_service_label(name, row) for name, row in body["services"].items())
     top = ", ".join(f"{p['name']} ({p['pid']}) {p['cpu_pct']}%" for p in body["top_cpu"])
@@ -53,27 +94,28 @@ def render(body: dict) -> list[str]:
             f"  CPU leaders      {top or 'unavailable'}",
             f"  NPF              {body['npf']['state']}, blocked {body['npf']['blocks']}",
             f"  Stored sample    {_sample_label(body)}",
-            f"  Recorded alerts  {', '.join(body['active']) or 'none recorded'}"]
+            f"  Recorded alerts  {', '.join(body['active']) or 'none recorded'}",
+            *_timing_lines(body.get("trends", {}))]
 
 
-def _probes(rows: dict) -> dict[str, bool]:
+def _probes(rows: dict, *, external: bool = False) -> dict:
     """Only check enabled, running services that should answer on IPv4 loopback."""
-    probes: dict[str, bool] = {}
+    ports: dict[str, int] = {}
     dashboard = rows.get("eva_dashboard") or {}
     if dashboard.get("enabled") is True and dashboard.get("status") == "running":
-        ok = sensors.http_probe(9119)
-        if ok is not None:
-            probes["dashboard"] = ok
+        ports["dashboard"] = 9119
 
     home = get_hermes_home()
     gateway = rows.get(rcd.service(home).name) or {}
-    if gateway.get("enabled") is True and gateway.get("status") == "running":
+    required = False
+    if gateway.get("enabled") is True:
         settings = webapp_settings(home)
-        if settings.enabled and settings.host in {"127.0.0.1", "localhost", "0.0.0.0"}:
-            ok = sensors.http_probe(settings.port)
-            if ok is not None:
-                probes["webapp"] = ok
-    return probes
+        # A broken or unprobeable configuration cannot prove a listener has recovered.
+        required = settings.enabled or settings.reason is not None
+        if (gateway.get("status") == "running" and settings.enabled
+                and settings.host in {"127.0.0.1", "localhost", "0.0.0.0"}):
+            ports["webapp"] = settings.port
+    return {**sensors.probe_all(ports, external=external), "webapp_required": required}
 
 
 def _direct_openrouter() -> bool:
@@ -108,13 +150,11 @@ def collect(state: dict, now: int) -> dict:
         "disks": {row.path: round(row.percent_used, 1) if row.percent_used is not None else None for row in reading.disks},
         "blocks": native["npf"]["blocks"], "npf_state": native["npf"]["state"],
         "hardware": native.get("hardware", {}), "npf_guard": native["npf"].get("guard", {}),
-        "services": rows, "probes": _probes(rows), **logs.signals(state.setdefault("cursor", {})),
+        "services": rows, **_probes(rows, external=_direct_openrouter()), **logs.signals(state.setdefault("cursor", {})),
         "configs": sensors.configs(get_hermes_home() / "config.yaml"),
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
                                          "entropy_needed_bits", "sockets")},
     }
-    if _direct_openrouter():
-        point["egress"] = sensors.egress()
     point["blind"] = sorted(k for k, v in point.items() if v is None or v == "unknown")
     point["blind"].extend(f"npf.{key}" for key, value in point["npf_guard"].items() if value is None)
     hardware = point["hardware"]
@@ -161,7 +201,8 @@ def tick(state: dict, point: dict, *, heal: bool, inbox: bool, boot: bool = Fals
         events.append(f"NPF blocked {point['new_blocks']} packet(s).")
     recent = [row for row in state.get("recent", []) if row["boot"] == point["boot"]
               and 0 < point["at"] - row["at"] <= 3600]
-    recent.append({k: point[k] for k in ("boot", "at", "memory_pct", "load_per_cpu", "disks")})
+    recent.append({k: point[k] for k in ("boot", "at", "memory_pct", "load_per_cpu", "disks",
+                                         "probes", "probe_ms", "collection_ms", "egress") if k in point})
     state["recent"] = recent[-120:]
     state["trends"] = monitor.trends(state["recent"])
     transitions = alerts.transitions(state, opened, closed)
@@ -170,10 +211,9 @@ def tick(state: dict, point: dict, *, heal: bool, inbox: bool, boot: bool = Fals
     for key in opened:
         if detail := state["active"][key].get("detail"):
             events.append(f"Local evidence for {key} — {detail}.")
-    if heal:
-        actions = alerts.heal(state, point)
-        events.extend(actions)
-        notices.extend(actions)
+    actions = alerts.heal(state, point, allow_start=heal)
+    events.extend(actions)
+    notices.extend(actions)
     # Keep rc.d boot independent of potentially large decompressions. Cron follows in <= 2 min.
     if not boot:
         crash_events, crash_alerts = _examine(state, False)
@@ -194,7 +234,9 @@ def run(action: str, *, heal: bool = False, inbox: bool = False) -> dict:
         elif action == "autopsy":
             events, _ = _examine(state, True)
         else:
+            started = time.monotonic()
             point = collect(state, now)
+            point["collection_ms"] = round((time.monotonic() - started) * 1000)
             events = tick(state, point, heal=heal, inbox=inbox, boot=action == "boot")
             store.sample(folder, point)
         store.journal(folder, now, events)
@@ -208,20 +250,42 @@ def _check(as_json: bool) -> None:
     body = snapshot()
     home = get_hermes_home()
     rows = body["services"]
-    result = readiness.report(body, rcd.service(home).name, _probes(rows), appliance.inspect(home, rows))
+    measurements = _probes(rows)
+    result = readiness.report(body, rcd.service(home).name, measurements["probes"], appliance.inspect(home, rows))
+    result["probe_ms"] = measurements["probe_ms"]
     print(json.dumps(result, indent=2, sort_keys=True) if as_json else "\n".join(readiness.render(result)))
     if not result["ready"]:
         raise SystemExit(1)
 
 
+def _history_lines(result: dict) -> list[str]:
+    trends = result["trends"]
+    lines = [*(result["journal"] or ["No body journal yet."]), "", "Stored sample · " + _sample_label(result)]
+    if trends:
+        lines.append(f"  {trends['samples']} samples over {trends['seconds']}s")
+        if trends.get("mean_load_per_cpu") is not None:
+            lines.append(f"  Load per CPU     mean {trends['mean_load_per_cpu']}, peak {trends['peak_load_per_cpu']}")
+        if trends.get("memory_change_pp") is not None:
+            lines.append(f"  Memory change    {trends['memory_change_pp']:+g} percentage points")
+        for path, days in trends.get("disk_days_to_90", {}).items():
+            lines.append(f"  Disk {path:<11} estimated {days:g} days to 90% at recent growth")
+    lines.extend(_timing_lines(trends))
+    lines.extend(_learning_lines(result["learning"], result["pending_repairs"]))
+    lines.append("Recorded alerts · " + (", ".join(result["active"]) or "none recorded"))
+    return lines
+
+
 def dispatch(args) -> None:
-    if facts.os_family() != "netbsd" and args.body_action != "history":
+    if facts.os_family() != "netbsd" and args.body_action not in ("history", "setup"):
         raise SystemExit("Host monitoring requires NetBSD.")
     if not 1 <= args.limit <= 240:
         raise SystemExit("Choose a history limit from 1 to 240.")
     if (args.heal or args.inbox) and args.body_action not in ("sample", "boot"):
         raise SystemExit("Use --heal or --inbox only with host sample or boot.")
     try:
+        if args.body_action == "setup":
+            from hermes_cli.body import setup
+            return setup.dispatch(args)
         if args.body_action == "maintain":
             from hermes_cli.body import maintenance
             return maintenance.dispatch(args)
@@ -238,10 +302,6 @@ def dispatch(args) -> None:
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
     elif args.body_action == "history":
-        print("\n".join(result["journal"]) or "No body journal yet.")
-        print("Stored sample", _sample_label(result))
-        print("Hour ending at last sample", result["trends"] or "no samples")
-        print("Learned baselines and repairs", result["learning"] or "collecting samples")
-        print("Recorded alerts", ", ".join(result["active"]) or "none recorded")
+        print("\n".join(_history_lines(result)))
     elif result["events"]:
         print("\n".join(result["events"]))

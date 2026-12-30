@@ -68,7 +68,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `eva migrate` | Move over from another agent (`migrate grok-bot`, `migrate claude-code`, ... or bare to detect), or rewrite `config.yaml` for retired models and deprecated settings (`migrate xai`). |
 | `eva codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Eva-managed block in `~/.codex/config.toml` for the selected agent. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
 | `eva status` | Show agent, auth, and platform status. |
-| `eva host` | Read-only report of this machine's hardware identity and live CPU, memory, disk, battery, thermal and network vitals. |
+| `eva host` | Inspect this machine’s hardware and live vitals. On NetBSD, set up and maintain EvaOS. |
 | `eva diagnose` | Read-only host diagnosis from bounded logs, failed services, auth failures, firewall state, updates, advisories and Eva logs; optional per-profile incident ledger. |
 | `eva usage` | Show the configured account's rate-limit windows (the `/usage` block) without a session; `--json` for scripts. |
 | `eva cron` | Inspect and tick the cron scheduler. |
@@ -789,6 +789,7 @@ platforms the gateway would start, and scheduled jobs. No key values are printed
 
 ```bash
 eva host [--json]
+eva host setup [--policy observe|heal|inbox|both] [--stage DIR] [--apply] [--json]
 eva host check [--json]
 eva host maintain [--task TASK] [--sensitivity normal|sensitive] [--apply] [--json]
 eva host history [--limit 30] [--json]
@@ -809,6 +810,12 @@ disk pressure, low battery, heat, high load) print under `Attention`.
 |--------|-------------|
 | `--json` | Emit `{"identity": ..., "vitals": ...}` JSON for scripts. |
 
+`eva host setup` previews [EvaOS installation](../guides/evaos.md#preview-and-install).
+`--apply` installs changes and rechecks the managed files and schedule. Omitting `--policy`
+keeps the existing settings and defaults to `observe` on a new machine. `heal` enables
+bounded service starts, `inbox` enables model-backed summaries, and `both` enables both.
+`--stage DIR` targets an existing directory on a POSIX machine and skips live services.
+
 On the dedicated NetBSD appliance, `eva host check` verifies [EvaOS readiness](../guides/evaos.md#verify-the-installation)
 without recording a sample or starting services. With `--json`, inspect `ready`, `checks` and `hardware`.
 A ready report exits 0. A report needing attention exits 1.
@@ -822,7 +829,8 @@ preconditions, verification, backups and the distinction between application and
 
 On NetBSD the JSON report also includes `body` with kernel counters, hardware sensors, current service workers,
 busy processes, the most recent sample and one-hour trends. `history` reads the persistent
-journal and up to 240 samples. `sample` records a reading. The rc.d service uses `boot`
+journal and up to 240 samples. Its report includes monitoring gaps, local web response
+times, learned thresholds and repairs awaiting verification. `sample` records a reading. The rc.d service uses `boot`
 and `shutdown` to record lifecycle events. `autopsy` retries offline analysis of a saved
 kernel and core. See the [NetBSD body monitor guide](../guides/netbsd-body.md) for alert
 thresholds, optional service starts with `--heal` and model-backed summaries with `--inbox`.

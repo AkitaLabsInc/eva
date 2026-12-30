@@ -230,13 +230,13 @@ def test_webapp_probe_follows_the_running_profile_and_listener(tmp_path, monkeyp
     running = {"enabled": True, "status": "running"}
     other = rcd.service(tmp_path / "another").name
     rows = {"eva_dashboard": running, other: running}
-    assert runner._probes(rows) == {"dashboard": True}
+    assert runner._probes(rows)["probes"] == {"dashboard": True}
     assert calls == [9119]
 
     calls.clear()
     rows[rcd.service().name] = running
     rows["eva_dashboard"] = {"enabled": False, "status": "running"}
-    assert runner._probes(rows) == ({"webapp": True} if expected else {})
+    assert runner._probes(rows)["probes"] == ({"webapp": True} if expected else {})
     assert calls == expected
 
 
@@ -412,6 +412,7 @@ def test_recovery_feedback_is_verified_by_a_later_worker_and_probe(monkeypatch):
     assert record["failed"] == 1 and record["verified"] == 0
     run(4020, "down")
     run(4140, "down")
+    run(7439, "down")  # Re-establish absence just before the two-hour cooldown ends.
     assert len(calls) == 1
     run(7560, "down")
     assert len(calls) == 2
@@ -439,3 +440,89 @@ def test_loss_of_security_evidence_alerts_after_three_incomplete_checks():
         [], ["security-visibility"])
     assert evaluate(state, point(720, auth_failures=None)) == ([], [])
     assert evaluate(state, point(840, boot=800, auth_failures=None)) == ([], [])
+
+
+def test_a_gap_leaves_evidence_but_cannot_prove_two_consecutive_failures(monkeypatch):
+    from hermes_cli.body import alerts, monitor
+
+    calls = []
+    monkeypatch.setattr(alerts.services, "start_missing", lambda name: calls.append(name) or "worker verified")
+    state = {}
+    for at in (120, 455, 575):
+        sample = point(at, top_cpu=[{"name": "worker", "pid": 9, "cpu_pct": 81}], egress=False,
+                       services={"eva_dashboard": {"enabled": True, "status": "down"}})
+        events = monitor.changes(state, sample, [])
+        opened, _ = evaluate(state, sample)
+        alerts.heal(state, sample)
+        if at == 455:
+            assert not calls and not opened
+            assert any("335s" in event for event in events)
+    assert set(opened) == {"proc-cpu", "egress"}
+    assert calls == ["eva_dashboard"]
+
+
+@pytest.mark.parametrize("interruption", ["unknown", "no-worker", "new-boot", "missing"])
+def test_only_comparable_absences_authorize_a_start(monkeypatch, interruption):
+    from hermes_cli.body import alerts
+
+    calls = []
+    monkeypatch.setattr(alerts.services, "start_missing", lambda name: calls.append(name) or "worker verified")
+    state = {}
+    for t in (120, 240, 360, 480):
+        status = interruption if t == 240 and interruption != "new-boot" else "down"
+        services = {} if status == "missing" else {"pulse": {"enabled": True, "status": status}}
+        sample = point(t, services=services, boot=300 if interruption == "new-boot" and t >= 360 else 100)
+        if t == 240 and interruption == "new-boot":
+            continue
+        evaluate(state, sample)
+        alerts.heal(state, sample)
+        assert calls == (["pulse"] if t == 480 else [])
+
+
+def test_repair_follow_up_survives_policy_change_and_waits_for_listener_evidence(monkeypatch):
+    from hermes_cli.body import runner
+
+    name = "eva_gateway_0123456789abcdef"
+    monkeypatch.setattr(runner.sensors, "packages", list)
+    state = {"last": point(170), "pending_repairs": {name: {"at": 170, "boot": 100, "webapp_required": True}}}
+    for t, probes in ((290, {}), (410, {"webapp": True})):
+        item = point(t, services={name: {"enabled": True, "status": "running"}}, probes=probes)
+        runner.tick(state, item, heal=False, inbox=False, boot=True)
+        assert (name in state["pending_repairs"]) is (t == 290)
+    assert state["learning"]["repairs"][name]["verified"] == 1
+
+
+def test_latency_baseline_ignores_timeouts_and_needs_three_slow_responses():
+    state = {}
+
+    def check(t, ms, ok=True):
+        return evaluate(state, point(t, probes={"webapp": ok}, probe_ms={"webapp": ms}))
+
+    for t in range(120, 3720, 120):
+        assert check(t, 15) == ([], [])
+    assert check(3720, 700) == ([], [])
+    assert check(3840, 1500, False) == (["probe:webapp"], [])
+    assert check(3960, 700) == ([], ["probe:webapp"])
+    assert check(4080, 700) == ([], [])
+    assert check(4200, 700) == (["unusual-webapp-ms"], [])
+    assert evaluate(state, point(4320)) == ([], [])
+    assert check(4440, 25) == ([], ["unusual-webapp-ms"])
+    assert state["learning"]["webapp-ms"]["median"] == 15
+    assert set(state["baseline"]["webapp-ms"]) == {15}
+
+
+def test_hourly_trends_separate_missed_checks_from_successful_response_times():
+    rows = [point(120), point(455, probes={"webapp": True}, probe_ms={"webapp": 27}, collection_ms=190),
+            point(575, probes={"webapp": False}, probe_ms={"webapp": 1502}, collection_ms=1700)]
+    summary = trends(rows)
+    assert summary["sampling_gaps"] == 1 and summary["longest_interval_seconds"] == 335
+    assert summary["peak_collection_ms"] == 1700
+    assert summary["latency_ms"]["webapp"] == {"median": 27, "peak": 27, "successes": 1, "failures": 1}
+
+
+def test_a_new_incident_and_its_recovery_cannot_shift_the_baseline():
+    state = {}
+    for at, ok, latency in ((120, True, 16), (240, False, 900), (360, True, 700), (480, True, 12)):
+        evaluate(state, point(at, probes={"webapp": True, "dashboard": ok}, probe_ms={"webapp": latency}))
+    assert state["baseline"]["webapp-ms"] == [16, 12]
+    assert state["learning"]["load"]["samples"] == 2
