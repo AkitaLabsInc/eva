@@ -334,7 +334,7 @@ function useRecoveryRequestToasts(): void {
     billingSettingsSeenRef.current = billingSettingsRequest
 
     if (billingSettingsRequest > 0) {
-      navigate(`${SETTINGS_ROUTE}?tab=providers`)
+      void navigate(`${SETTINGS_ROUTE}?tab=providers`)
     }
   }, [billingSettingsRequest, navigate])
 
