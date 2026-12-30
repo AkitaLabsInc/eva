@@ -30,8 +30,15 @@ def _sample_label(data: dict) -> str:
     return status if age is None else f"{status} ({age}s ago)"
 
 
+def _service_label(name: str, row: dict) -> str:
+    status = row["status"]
+    if status == "down" and row.get("enabled") is False:
+        status = "disabled"  # eva_model=NO etc. is not a fault
+    return f"{name} {status}"
+
+
 def render(body: dict) -> list[str]:
-    names = ", ".join(f"{name} {row['status']}" for name, row in body["services"].items())
+    names = ", ".join(_service_label(name, row) for name, row in body["services"].items())
     top = ", ".join(f"{p['name']} ({p['pid']}) {p['cpu_pct']}%" for p in body["top_cpu"])
     rates = body["pulse"]
     pulse = (f"{rates['faults_s']} faults/s, {rates['ctxsw_s']} context switches/s, "

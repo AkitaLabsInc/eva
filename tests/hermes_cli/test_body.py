@@ -196,3 +196,16 @@ def test_a_sample_from_the_previous_boot_is_stale_even_after_a_fast_restart(monk
 
     monkeypatch.setattr(store.time, "time", lambda: 1000)
     assert store.sample_freshness({"last": {"at": 995, "boot": 500}}, boot=998)["sample_status"] == "stale"
+
+
+def test_a_disabled_service_reads_disabled_not_down():
+    from hermes_cli.body import runner
+
+    body = {
+        "services": {"eva_model": {"status": "down", "enabled": False},
+                     "pulse": {"status": "running", "enabled": True}},
+        "top_cpu": [], "pulse": None, "npf": {"state": "active", "blocks": 0},
+        "sample_status": "fresh", "sample_age_seconds": 5, "active": [],
+    }
+    text = "\n".join(runner.render(body))
+    assert "eva_model disabled" in text and "eva_model down" not in text
