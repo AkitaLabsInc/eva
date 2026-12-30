@@ -26,7 +26,7 @@ import { createVoiceTurnClock, type VoiceTurnClock } from '@/lib/voice-timing'
 import { isTtsEcho, MIN_FRAGMENT_LENGTH_FOR_ECHO } from '@/lib/voice-tts-echo'
 import { notify, notifyError } from '@/store/notifications'
 import { $voicePlayback } from '@/store/voice-playback'
-import { $bargeInEnabled, $bargeInThresholdMultiplier, $voiceAcknowledgements, $voiceSilenceMs } from '@/store/voice-prefs'
+import { $bargeInEnabled, $bargeInThresholdMultiplier, $voiceAcknowledgements, $voiceAckPhrases, $voiceSilenceMs } from '@/store/voice-prefs'
 import type { VoicePrompts } from '@/store/voice-prompts'
 
 import { useComposerScope } from '../scope'
@@ -349,12 +349,34 @@ export function useVoiceConversation({
   // (lib/voice-acknowledgement.ts). Played through the normal playback layer,
   // so barge-in and the echo guard see it like reply audio.
   // The lines are pre-synthesized at start() and played from memory (lib/voice-ack-cache.ts).
-  const ackCopy = () => ({ code: voiceCopy.ackCode, default: voiceCopy.ackDefault, web: voiceCopy.ackWeb })
+  const lastAckPhraseRef = useRef<null | string>(null)
+  const pickAckPhrase = () => {
+    const pool = $voiceAckPhrases.get()
+
+    if (pool.length === 0) {
+      return voiceCopy.ackDefault
+    }
+
+    const choices = pool.length > 1 ? pool.filter(phrase => phrase !== lastAckPhraseRef.current) : pool
+    const pick = choices[Math.floor(Math.random() * choices.length)] ?? pool[0]
+    lastAckPhraseRef.current = pick
+
+    return pick
+  }
+
+  const ackCopy = () => ({ code: voiceCopy.ackCode, default: pickAckPhrase(), web: voiceCopy.ackWeb })
 
   const progressCopy = () => voiceProgressCopy(voiceCopy)
 
   // Every cached line: the acknowledgements, the long-tool progress lines and the steer confirm.
-  const ackLines = () => [...Object.values(ackCopy()), ...Object.values(progressCopy()).flat(), voiceCopy.ackSteer]
+  const ackLines = () => [
+    voiceCopy.ackCode,
+    voiceCopy.ackDefault,
+    voiceCopy.ackWeb,
+    ...$voiceAckPhrases.get(),
+    ...Object.values(progressCopy()).flat(),
+    voiceCopy.ackSteer
+  ]
 
   const { gate: ackGate, $phase: $ackPhase } = useVoiceAcknowledgement({
     activeTool: () => activeToolLabel?.() ?? null,
@@ -1484,7 +1506,7 @@ export function useVoiceConversation({
     stopPendingRef.current = false
     listener.probeStreaming(owner)
     whenCallCannotSpeak(conversationRef)
-    void warmVoiceAcks([voiceCopy.ackCode, voiceCopy.ackDefault, voiceCopy.ackWeb], owner, { fresh: true })
+    void warmVoiceAcks([...ackLines()], owner, { fresh: true })
 
     pendingStartRef.current = true
     await startListening()

@@ -132,6 +132,23 @@ export function applyVoiceAcknowledgementsFromConfig(config: ConfigPayload) {
   $voiceAcknowledgements.set(voiceValue(config, 'acknowledgements') !== false)
 }
 
+// `voice.ack_phrases` — optional pool of holding lines for the default
+// acknowledgement, picked at random. Empty = the localized built-in line.
+export const $voiceAckPhrases = atom<readonly string[]>([])
+
+/** Seed the acknowledgement phrase pool (entries trimmed, blanks dropped). */
+export function applyVoiceAckPhrasesFromConfig(config: ConfigPayload) {
+  const raw = voiceValue(config, 'ack_phrases')
+  const list = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : []
+
+  $voiceAckPhrases.set(
+    list
+      .filter(entry => typeof entry === 'string' || typeof entry === 'number')
+      .map(entry => String(entry).trim())
+      .filter(entry => entry.length > 0)
+  )
+}
+
 // `voice.barge_in_threshold_multiplier` — barge-in sensitivity shared with the
 // CLI/TUI full-duplex listener. `null` = unset/invalid, so the monitor keeps its
 // built-in trigger levels (same as the backend's `float(v or 0)` → default).

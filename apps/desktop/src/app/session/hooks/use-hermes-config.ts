@@ -31,6 +31,7 @@ import {
   applyBargeInThresholdFromConfig,
   applyThinkingSoundFromConfig,
   applyVoiceAcknowledgementsFromConfig,
+  applyVoiceAckPhrasesFromConfig,
   applyVoiceEndpointFromConfig,
   applyVoiceSilenceMsFromConfig,
   applyVoiceStopPhraseFromConfig,
@@ -175,6 +176,7 @@ export function useHermesConfig({ activeSessionIdRef }: HermesConfigOptions) {
         applyBargeInEnabledFromConfig(config)
         applyBargeInThresholdFromConfig(config)
         applyVoiceAcknowledgementsFromConfig(config)
+        applyVoiceAckPhrasesFromConfig(config)
         applyThinkingSoundFromConfig(config)
         applyVoiceSilenceMsFromConfig(config, defaults)
         applyVoiceEndpointFromConfig(config)

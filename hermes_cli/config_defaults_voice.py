@@ -22,6 +22,10 @@ VOICE_DEFAULTS = {
     # while a reply is pending. False keeps the wait silent; the reply text still
     # streams in the chat.
     "acknowledgements": True,
+    # Optional pool of holding lines for the default acknowledgement, picked at
+    # random (never the same one twice in a row). Empty = the localized built-in
+    # line. Example: ["One moment.", "On it.", "Let me check."]
+    "ack_phrases": [],
     "gpt_live": {
         # Which credential GPT-Live runs on (speech/voice/live_auth.py):
         #   auto         — your ChatGPT sign-in first, then the OpenAI API key
