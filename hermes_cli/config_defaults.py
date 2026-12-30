@@ -1964,12 +1964,11 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "model_catalog": {
         "enabled": False,
         "url": "",
-        # Disk cache TTL in minutes. A /model open on an older cache sends one conditional request
-        # (If-None-Match); nothing refreshes on a timer. Network failures silently use the stale
-        # cache. Legacy `ttl_hours` is honoured if set.
+        # An expired picker cache revalidates on demand and survives network errors. Legacy ttl_hours still works.
         "ttl_minutes": 20,
-        # Per-provider override URLs for self-hosted curation lists using the same schema, e.g.
-        # providers: {openrouter: {url: https://example.com/my-curation.json}}.
+        # Local additions still pass through OpenRouter's live tool filter.
+        "extra_models": {"openrouter": []},
+        # Per-provider overrides, e.g. {openrouter: {url: https://example.com/my-curation.json}}.
         "providers": {},
     },
     # Per-model metadata overrides. Fields: context_window, supports_tools,

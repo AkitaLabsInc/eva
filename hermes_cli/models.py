@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 
 from agent.proxy_bypass import is_loopback_host
 from agent.bedrock_service_tiers import BEDROCK_ULTRAFAST_ROUTES, bedrock_fast_mode_overrides
+from hermes_cli import model_catalog
 from hermes_cli.models_process_fingerprint import drop_outdated_catalog_memo, plugin_settings_identity, process_catalog_identity
 from hermes_cli.route_identity import normalize_route_base_url
 from hermes_cli.urllib_security import open_credentialed_url
@@ -138,16 +139,9 @@ def _custom_provider_ssl_context(base_url: str):
     return verify
 
 
-# The curated OpenRouter list (the manifest's picks filtered by the live ~686KB /api/v1/models
-# catalog) is persisted so a picker open does not re-download that catalog. It records the manifest
-# it was filtered from: a replaced manifest makes it stale at once, whatever its age.
-
-
+# A filtered list belongs to both the curated manifest and the active profile’s additions.
 def _openrouter_catalog_disk_ttl() -> float:
-    """Same TTL as the catalog manifest this list is filtered from (honours ``model_catalog.ttl_minutes``)."""
-    from hermes_cli.model_catalog import refresh_interval_seconds
-
-    return refresh_interval_seconds()
+    return model_catalog.refresh_interval_seconds()
 
 
 def _openrouter_catalog_disk_path() -> Path:
@@ -162,12 +156,10 @@ class _OpenRouterSnapshot(NamedTuple):
     matches_manifest: bool
 
 
-def _read_openrouter_catalog_disk() -> _OpenRouterSnapshot | None:
+def _read_openrouter_catalog_disk(extras: list[str]) -> _OpenRouterSnapshot | None:
     """The persisted curated list, or None (missing, corrupt or empty)."""
-    from hermes_cli.model_catalog import manifest_written_at
-
     obj = _read_json_cache(_openrouter_catalog_disk_path())
-    if obj is None or not isinstance(items := obj.get("curated"), list):
+    if obj is None or obj.get("extras", []) != extras or not isinstance(items := obj.get("curated"), list):
         return None
     curated = [(str(it[0]), str(it[1])) for it in items if isinstance(it, (list, tuple)) and len(it) == 2]
     if not curated:
@@ -176,14 +168,14 @@ def _read_openrouter_catalog_disk() -> _OpenRouterSnapshot | None:
         in_ttl = time.time() - float(obj.get("fetched_at", 0)) <= _openrouter_catalog_disk_ttl()
     except (TypeError, ValueError):
         in_ttl = False
-    return _OpenRouterSnapshot(curated, in_ttl, obj.get("manifest_at") == manifest_written_at())
+    return _OpenRouterSnapshot(curated, in_ttl, obj.get("manifest_at") == model_catalog.manifest_written_at())
 
 
-def _write_openrouter_catalog_disk(curated: list[tuple[str, str]], manifest_at: float) -> None:
+def _write_openrouter_catalog_disk(curated: list[tuple[str, str]], manifest_at: float, extras: list[str]) -> None:
     try:
         _write_json_cache(
             _openrouter_catalog_disk_path(),
-            {"fetched_at": time.time(), "manifest_at": manifest_at, "curated": [list(c) for c in curated]})
+            {"fetched_at": time.time(), "manifest_at": manifest_at, "extras": extras, "curated": curated})
     except Exception as exc:
         logger.debug("openrouter curated catalog disk write failed: %s", exc)
 _ai_gateway_catalog_cache: list[tuple[str, str]] | None = None
@@ -550,7 +542,8 @@ def fetch_openrouter_models(
 
     A list from the current manifest refreshes in the background on expiry. ``cache_only``
     also avoids waiting when the manifest changed or the list is missing."""
-    snapshot = _read_openrouter_catalog_disk()
+    extras = model_catalog.openrouter_extra_ids()
+    snapshot = _read_openrouter_catalog_disk(extras)
     if snapshot is not None and snapshot.matches_manifest and not force_refresh:
         if not snapshot.in_ttl:
             _spawn_swr_refresh("openrouter")
@@ -559,14 +552,11 @@ def fetch_openrouter_models(
         _spawn_swr_refresh("openrouter")
         return list(snapshot.curated if snapshot is not None else OPENROUTER_MODELS)
 
-    # Remote catalog manifest first, in-repo snapshot when unreachable; the live /v1/models filter
-    # (tool support, free pricing) is applied on top either way.
-    from hermes_cli.model_catalog import get_curated_openrouter_models, manifest_written_at
     try:
-        remote = get_curated_openrouter_models()
+        remote = model_catalog.get_curated_openrouter_models()
     except Exception:
         remote = None
-    manifest_at = manifest_written_at()
+    manifest_at = model_catalog.manifest_written_at()
     fallback = list(remote) if remote else list(OPENROUTER_MODELS)
     previous = list(snapshot.curated) if snapshot is not None else None
 
@@ -583,10 +573,14 @@ def fetch_openrouter_models(
 
     curated: list[tuple[str, str]] = []
     silent_default = get_preferred_silent_default_model("openrouter")
-    for preferred_id, _ in fallback:
+    # Keep unverified additions out of offline fallback lists.
+    preferred = [mid for mid, _ in fallback]
+    for preferred_id in _merge_unique(preferred, extras):
         live_item = live_by_id.get(preferred_id)
         # Models without tool support fail on the first tool call (Kilo-Org/kilocode#9068).
         if live_item is None or not _openrouter_model_supports_tools(live_item):
+            if preferred_id in extras:
+                logger.debug("Skipping unavailable or non-tool OpenRouter model %r", preferred_id)
             continue
         if preferred_id == silent_default:
             desc = "default"  # keep the silent-default badge through the live refresh
@@ -595,10 +589,13 @@ def fetch_openrouter_models(
         curated.append((preferred_id, desc))
 
     if not curated:
-        return previous or fallback
-    if not curated[0][1]:
+        if not extras:
+            return previous or fallback
+        # A successful response can withdraw even the last validated addition.
+        curated = fallback
+    elif not curated[0][1] and curated[0][0] in preferred:
         curated[0] = (curated[0][0], "recommended")
-    _write_openrouter_catalog_disk(curated, manifest_at)
+    _write_openrouter_catalog_disk(curated, manifest_at, extras)
     return list(curated)
 
 
@@ -1734,6 +1731,8 @@ def _credential_fingerprint(provider: str) -> str:
 
     process_profile, process_parts = process_catalog_identity(provider)
     parts += process_parts + plugin_settings_identity(provider)
+    if provider == "openrouter" and (extras := model_catalog.openrouter_extra_ids()):
+        parts.append("extras=" + json.dumps(extras))
 
     # config.yaml's model.base_url changes the endpoint discovery probes (data-residency hosts)
     # without touching any env var, so it must change the fingerprint too.

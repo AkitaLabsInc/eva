@@ -16,7 +16,7 @@ Use, configure, theme, extend, and orchestrate Eva.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/autonomous-ai-agents/eva` |
-| Version | `3.3.0` |
+| Version | `3.4.0` |
 | Author | Hermes Agent + Teknium |
 | License | MIT |
 | Platforms | linux, freebsd, netbsd, macos, windows |
@@ -84,6 +84,8 @@ eva webapp                  # serve the Desktop/Webapp workspace in a browser
 eva dashboard               # web admin panel + embedded chat
 eva proxy                   # OpenAI-compatible local proxy backed by your OAuth provider
 ```
+
+For profile-specific OpenRouter picks, add a list of exact IDs to `model_catalog.extra_models.openrouter` in `config.yaml` and use `/model --refresh`. The normal tool-support filter applies even when remote manifests are off. Keep the tracked catalog clean.
 
 ## Key Paths
 

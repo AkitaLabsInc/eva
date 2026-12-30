@@ -167,3 +167,32 @@ def test_saved_but_unregistered_job_is_not_queued_twice(monkeypatch):
     assert alerts.notify(state, 10, ["Alert load (2)."])
     assert alerts.notify(state, 1200, []) == []
     assert len(attempts) == 1 and state["delivery"]["registered"] is False
+
+
+@pytest.mark.parametrize("at, status, age", [(None, "unavailable", None), (1050, "clock_skew", None),
+                                              (881, "fresh", 119), (879, "stale", 121)])
+def test_body_freshness_uses_sample_time_not_state_write(tmp_path, monkeypatch, at, status, age):
+    from hermes_cli.body import runner, store
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setattr(store.time, "time", lambda: 1000)
+    monkeypatch.setattr(runner.sensors, "kernel", lambda: {"top_cpu": [], "npf": {"state": "active", "blocks": 0},
+                                                         "pulse": None})
+    monkeypatch.setattr(runner.services, "inventory", dict)
+    folder = tmp_path / "body"
+    folder.mkdir()
+    if at is not None:
+        store.save(folder, {"last": {"at": at}, "active": {"memory": {"since": 700}}})
+    body = runner.snapshot()
+    assert body["sample_status"] == status
+    assert body["sample_age_seconds"] == age
+    assert status.replace("_", " ") in "\n".join(runner.render(body)).lower()
+    history = store.history(folder, 5)
+    assert (history["sample_status"], history["sample_age_seconds"]) == (status, age)
+
+
+def test_a_sample_from_the_previous_boot_is_stale_even_after_a_fast_restart(monkeypatch):
+    from hermes_cli.body import store
+
+    monkeypatch.setattr(store.time, "time", lambda: 1000)
+    assert store.sample_freshness({"last": {"at": 995, "boot": 500}}, boot=998)["sample_status"] == "stale"

@@ -1502,3 +1502,67 @@ class TestAzureFoundryPickerCatalog:
         monkeypatch.setattr(_models_mod, "_get_model_config_dict",
                             lambda: {"provider": "azure-foundry", "base_url": "https://b.openai.azure.com/openai/v1"})
         assert _models_mod._credential_fingerprint("azure-foundry") != fp_a
+
+
+class TestOpenRouterProfileExtras:
+    @staticmethod
+    def configure(ids):
+        from hermes_cli.config import atomic_config_write, get_config_path
+
+        atomic_config_write(get_config_path(), {"model_catalog": {"enabled": False, "extra_models": {"openrouter": ids}}})
+
+    @staticmethod
+    def catalog(monkeypatch, remote):
+        curated = [("vendor/main", ""), ("vendor/second", "")]
+        monkeypatch.setattr(_models_mod, "OPENROUTER_MODELS", [("builtin/one", "")] if remote else curated)
+        monkeypatch.setattr("hermes_cli.model_catalog.get_curated_openrouter_models", lambda: curated if remote else None)
+        live = [{"id": mid, "supported_parameters": ["tools"], "pricing": {"prompt": "1", "completion": "2"}}
+                for mid in ("vendor/main", "vendor/second", "vendor/extra")]
+        live += [{"id": "vendor/free", "supported_parameters": ["tools"], "pricing": {"prompt": "0", "completion": "0"}},
+                 {"id": "vendor/image", "supported_parameters": ["temperature"]}]
+        monkeypatch.setattr(_models_mod, "_fetch_live_catalog_index",
+                            lambda *a: (live, {model["id"]: model for model in live}))
+
+    @pytest.mark.parametrize("remote", [False, True])
+    def test_curated_first_then_verified_extras_with_pricing(self, monkeypatch, tmp_path, remote):
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        self.catalog(monkeypatch, remote)
+        self.configure([" vendor/free ", "vendor/second", "vendor/free", "", "vendor/image",
+                        "vendor/missing", 7, None, "vendor/extra"])
+        expected = [("vendor/main", "recommended"), ("vendor/second", ""),
+                    ("vendor/free", "free"), ("vendor/extra", "")]
+        assert fetch_openrouter_models() == expected
+        assert _models_mod.provider_model_ids("openrouter") == [row[0] for row in expected]
+        assert _models_mod.cached_provider_model_ids("openrouter") == [row[0] for row in expected]
+
+    def test_add_then_remove_invalidates_both_caches_without_force(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        self.catalog(monkeypatch, False)
+        baseline = _models_mod.cached_provider_model_ids("openrouter")
+        assert baseline == ["vendor/main", "vendor/second"]
+        self.configure(["vendor/extra"])
+        assert _models_mod.cached_provider_model_ids("openrouter") == [*baseline, "vendor/extra"]
+        self.configure([])
+        monkeypatch.setattr(_models_mod, "_spawn_swr_refresh", lambda *args: None)
+        assert fetch_openrouter_models(cache_only=True) == _models_mod.OPENROUTER_MODELS
+        assert _models_mod.cached_provider_model_ids("openrouter") == baseline
+
+    def test_offline_never_invents_unverified_or_removed_extras(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        self.catalog(monkeypatch, False)
+        self.configure(["vendor/extra"])
+        assert ("vendor/extra", "") in fetch_openrouter_models()
+        monkeypatch.setattr(_models_mod, "_fetch_live_catalog_index", lambda *args: None)
+        assert ("vendor/extra", "") in fetch_openrouter_models(force_refresh=True)
+        self.configure(["vendor/unknown"])
+        assert fetch_openrouter_models() == _models_mod.OPENROUTER_MODELS
+
+    def test_successful_refresh_forgets_last_extra_when_tools_disappear(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+        self.catalog(monkeypatch, False)
+        self.configure(["vendor/extra"])
+        assert ("vendor/extra", "") in fetch_openrouter_models()
+        model = {"id": "vendor/extra", "supported_parameters": ["temperature"]}
+        monkeypatch.setattr(_models_mod, "_fetch_live_catalog_index", lambda *args: ([model], {model["id"]: model}))
+        assert fetch_openrouter_models(force_refresh=True) == _models_mod.OPENROUTER_MODELS
+        assert fetch_openrouter_models(cache_only=True) == _models_mod.OPENROUTER_MODELS

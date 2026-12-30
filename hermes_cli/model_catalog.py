@@ -116,6 +116,7 @@ def _load_catalog_config() -> dict[str, Any]:
         "enabled": bool(url and raw.get("enabled", False)),
         "url": url,
         "ttl_hours": ttl_minutes / 60.0,
+        "extra_models": raw.get("extra_models"),
         "providers": raw.get("providers") if isinstance(raw.get("providers"), dict) else {}}
 
 
@@ -454,6 +455,15 @@ def _block_ids(block: dict[str, Any] | None) -> list[tuple[str, dict[str, Any]]]
     """``(id, entry)`` for every model entry of ``block`` with a non-empty id."""
     models = (block or {}).get("models", [])
     return [(mid, m) for m in models if isinstance(m, dict) and (mid := str(m.get("id") or "").strip())]
+
+
+def openrouter_extra_ids() -> list[str]:
+    """Profile additions apply independently of the optional remote manifest."""
+    extras = _load_catalog_config().get("extra_models")
+    ids = extras.get("openrouter") if isinstance(extras, dict) else None
+    if not isinstance(ids, list):
+        return []
+    return list(dict.fromkeys(item.strip() for item in ids if isinstance(item, str) and item.strip()))
 
 
 def get_curated_openrouter_models() -> list[tuple[str, str]] | None:

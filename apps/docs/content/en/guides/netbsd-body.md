@@ -7,7 +7,11 @@ eva host --json
 eva host history --limit 12
 ```
 
-The first reads current vitals, the Pulse counters, CPU and memory leaders and the Eva service workers. The second shows the last changes, active alerts and the trend over the last hour. Check the timestamps before relying on an old sample. An unavailable sensor cannot confirm recovery.
+The first reads current vitals, the Pulse counters, CPU and memory leaders and the Eva service workers. The second shows recent changes, recorded alerts and the hour ending at the last sample. An unavailable sensor cannot confirm recovery.
+
+Check `body.sample_status` and `body.sample_age_seconds` in `eva host --json`, or the same fields at the top level of `eva host history --json`. A stored reading older than the two-minute sampling interval is `stale`. The live report also flags readings from a previous boot. A missing timestamp is `unavailable` and a future timestamp is `clock_skew`. Both have a null age. Historical alerts stay visible until a later observation clears them. The service status check allows a longer grace period before declaring the monitor unhealthy.
+
+A separate job may write `logs/host-health.json`. Verify its own `at` timestamp against that job’s schedule. The body monitor reads its own state independently.
 
 ## Install on the appliance
 
@@ -63,6 +67,14 @@ eva cron list
 ```
 
 The job runs at 9 a.m. on Mondays in Toronto, including daylight saving changes. It reads the previous seven days of `feedback.jsonl` and the last MiB of `body/journal.md`. Only counts and up to 20 redacted feedback notes of 240 characters each go into the report. Avoid entering secrets in feedback. An empty week skips the model call. Otherwise the configured provider can charge for a tool-free review delivered to the local Inbox. The review proposes a change and a way to check it. It cannot edit code or memory. Use `eva cron pause JOB_ID` to suspend it. Reinstalling preserves a paused job.
+
+## Preserve the stock host
+
+Use the [NetBSD service overrides](https://man.netbsd.org/rc.conf.5) in `/etc/rc.conf.d` for individual Eva services. Keep local tools under Eva’s home or `/usr/local/bin`. Leave the kernel and base utilities on the normal NetBSD release path. Save dated, private copies of affected files with their modes and ownership before maintenance.
+
+Check the configured pkgsrc branch and architecture against the [binary package index](https://ftp.netbsd.org/pub/pkgsrc/packages/NetBSD/). For a current package assessment, refresh metadata with `pkgin -f update`, then preview with `pkgin -n upgrade`. Record the branch and preview date. A clean preview only describes the selected package set. Review removals, space on the target filesystem and rollback media before approving a branch change. Restoring a repository URL alone leaves installed packages unchanged.
+
+After a runtime upgrade, check package installer warnings and repeat the preview. Verify Python imports with `python3.14 -c 'import sqlite3, ssl, ctypes, hashlib'`, fresh service logs, loopback listeners, the webapp and a new body sample. Schedule any required restart with the operator. Preserve the current connection and test a separate login before closing it.
 
 ## Verify the runtime
 

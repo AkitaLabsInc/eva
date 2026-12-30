@@ -18,9 +18,16 @@ def _folder() -> Path:
 def snapshot() -> dict:
     state = store.load(_folder())
     body = sensors.kernel()
+    body.update(store.sample_freshness(state, boot=body.get("boot")))
     body.update(services=services.inventory(), active=state.get("active", {}), trends=state.get("trends", {}),
                 last_sample=state.get("last"), last_boot_check=state.get("boot_check"))
     return body
+
+
+def _sample_label(data: dict) -> str:
+    status = data["sample_status"].replace("_", " ")
+    age = data["sample_age_seconds"]
+    return status if age is None else f"{status} ({age}s ago)"
 
 
 def render(body: dict) -> list[str]:
@@ -32,7 +39,8 @@ def render(body: dict) -> list[str]:
     return ["", "◆ NetBSD body", f"  Pulse            {pulse}", f"  Services         {names or 'unavailable'}",
             f"  CPU leaders      {top or 'unavailable'}",
             f"  NPF              {body['npf']['state']}, blocked {body['npf']['blocks']}",
-            f"  Body alerts      {', '.join(body['active']) or 'none recorded'}"]
+            f"  Stored sample    {_sample_label(body)}",
+            f"  Recorded alerts  {', '.join(body['active']) or 'none recorded'}"]
 
 
 def collect(state: dict, now: int) -> dict:
@@ -134,7 +142,8 @@ def run(action: str, *, heal: bool = False, inbox: bool = False) -> dict:
             store.sample(folder, point)
         store.journal(folder, now, events)
         store.save(folder, state)
-    return {"events": events, "active": state.get("active", {}), "trends": state.get("trends", {}),
+    return {**store.sample_freshness(state), "events": events, "active": state.get("active", {}),
+            "trends": state.get("trends", {}),
             "last_sample": state.get("last"), "autopsies": state.get("autopsies", {})}
 
 
@@ -158,7 +167,8 @@ def dispatch(args) -> None:
         print(json.dumps(result, indent=2, sort_keys=True))
     elif args.body_action == "history":
         print("\n".join(result["journal"]) or "No body journal yet.")
-        print("Last hour:", result["trends"] or "no samples")
-        print("Active alerts:", ", ".join(result["active"]) or "none recorded")
+        print("Stored sample", _sample_label(result))
+        print("Hour ending at last sample", result["trends"] or "no samples")
+        print("Recorded alerts", ", ".join(result["active"]) or "none recorded")
     elif result["events"]:
         print("\n".join(result["events"]))

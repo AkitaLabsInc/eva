@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from collections import deque
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
@@ -82,6 +83,18 @@ def _tail(file: Path, limit: int) -> list[str]:
         return []
 
 
+def sample_freshness(state: dict, *, boot: int | None = None) -> dict:
+    """The two-minute monitor can rewrite state during shutdown or autopsy without sampling."""
+    last = state.get("last")
+    if not isinstance(last, dict) or type(at := last.get("at")) is not int or at <= 0:
+        return {"sample_status": "unavailable", "sample_age_seconds": None}
+    age = int(time.time()) - at
+    if age < 0:
+        return {"sample_status": "clock_skew", "sample_age_seconds": None}
+    stale = age > 120 or (boot is not None and last.get("boot") != boot)
+    return {"sample_status": "stale" if stale else "fresh", "sample_age_seconds": age}
+
+
 def history(folder: Path, limit: int) -> dict:
     samples = []
     for file in sorted(folder.glob("samples-????-??-??.jsonl"), reverse=True):
@@ -95,6 +108,6 @@ def history(folder: Path, limit: int) -> dict:
         if len(samples) >= limit:
             break
     state = load(folder)
-    return {"journal": _tail(folder / "journal.md", limit), "samples": samples[::-1],
+    return {**sample_freshness(state), "journal": _tail(folder / "journal.md", limit), "samples": samples[::-1],
             "active": state.get("active", {}), "trends": state.get("trends", {}),
             "autopsies": state.get("autopsies", {}), "latest_delivery": state.get("delivery")}

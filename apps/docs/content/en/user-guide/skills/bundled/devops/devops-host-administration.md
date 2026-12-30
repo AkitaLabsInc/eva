@@ -16,7 +16,7 @@ Maintain Linux, FreeBSD and NetBSD hosts safely.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/devops/host-administration` |
-| Version | `1.0.0` |
+| Version | `1.1.0` |
 | Author | sh4un (@sh4un-dot-com) + Hermes Agent |
 | License | MIT |
 | Platforms | linux, freebsd, netbsd |
@@ -61,6 +61,12 @@ These are local inspection commands. Check availability and the installed system
 | Memory and swap | `vmstat 1 3`, `swapinfo -h` | `vmstat 1 3`, `swapctl -l` | `free -h`, `vmstat 1 3` |
 | Storage | `geom disk list`, `gpart show` | `sysctl hw.disknames`, `dkctl DISK listwedges` | `lsblk -f`, `findmnt` |
 | USB, Bluetooth | `usbconfig list`, `hccontrol read_node_list` | `usbdevs -v`, `btconfig -l` | `lsusb`, `bluetoothctl list` |
+
+On a NetBSD Eva appliance, `sh scripts/netbsd_appliance.sh --check` in the Eva checkout reports baseline drift; the same script without `--check` converges rc.conf, sysctl.conf, sshd_config and npf.conf. Applying it can remove build packages. It does not reload services.
+
+On NetBSD with pkgin, verify the configured pkgsrc branch against available quarterly releases. Refresh metadata with `pkgin -f update` before reporting the result of `pkgin -n upgrade`. State the branch and time checked. Preview disk impact on the filesystem holding `/usr/pkg`. A branch change needs a reviewed plan and rollback packages or a snapshot. Restoring a repository URL alone cannot undo package replacements.
+
+After approved changes, check package warnings and the new preview. A package manager update can expose another batch. Verify Python imports, service logs, listeners and a fresh connection after runtime changes. Keep the original session open. Schedule disruptive restarts separately. Inspect process names and PIDs without dumping command arguments.
 
 ## Procedure
 
