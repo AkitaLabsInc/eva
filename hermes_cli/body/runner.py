@@ -5,6 +5,8 @@ import json
 import time
 from pathlib import Path
 
+from gateway.webapp_listener import webapp_settings
+from hermes_cli import rcd
 from hermes_cli.body import alerts, monitor, store
 from hermes_constants import get_hermes_home
 from hermes_platform.host import facts, vitals
@@ -51,29 +53,22 @@ def render(body: dict) -> list[str]:
 
 
 def _probes(rows: dict) -> dict[str, bool]:
-    """Answer 'is the running service actually talking on its loopback port?'
-
-    Only services that are enabled and running are probed, so a deliberately stopped
-    service never looks unresponsive. Ports follow the rc.d dashboard launch (9119)
-    and config ``webapp.port`` (9120 default).
-    """
-    webapp_port = 9120
-    try:
-        from hermes_cli.config import load_config
-        webapp_port = int(((load_config() or {}).get("webapp") or {}).get("port") or 9120)
-    except Exception:
-        pass
+    """Only check enabled, running services that should answer on IPv4 loopback."""
     probes: dict[str, bool] = {}
     dashboard = rows.get("eva_dashboard") or {}
     if dashboard.get("enabled") is True and dashboard.get("status") == "running":
         ok = sensors.http_probe(9119)
         if ok is not None:
             probes["dashboard"] = ok
-    gateway = next((row for name, row in rows.items() if name.startswith("eva_gateway_")), None)
-    if gateway and gateway.get("enabled") is True and gateway.get("status") == "running":
-        ok = sensors.http_probe(webapp_port)
-        if ok is not None:
-            probes["webapp"] = ok
+
+    home = get_hermes_home()
+    gateway = rows.get(rcd.service(home).name) or {}
+    if gateway.get("enabled") is True and gateway.get("status") == "running":
+        settings = webapp_settings(home)
+        if settings.enabled and settings.host in {"127.0.0.1", "localhost", "0.0.0.0"}:
+            ok = sensors.http_probe(settings.port)
+            if ok is not None:
+                probes["webapp"] = ok
     return probes
 
 

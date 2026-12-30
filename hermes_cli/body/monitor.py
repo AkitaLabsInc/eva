@@ -66,7 +66,8 @@ def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, 
     probes = point.get("probes")
     if probes is not None:
         for name in ("dashboard", "webapp"):
-            values[f"probe:{name}"] = (int(probes.get(name) is False), 1, 1)
+            if isinstance(probes.get(name), bool):
+                values[f"probe:{name}"] = (int(not probes[name]), 1, 1)
     return values
 
 

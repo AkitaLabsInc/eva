@@ -209,3 +209,39 @@ def test_a_disabled_service_reads_disabled_not_down():
     }
     text = "\n".join(runner.render(body))
     assert "eva_model disabled" in text and "eva_model down" not in text
+
+
+@pytest.mark.parametrize(("config", "expected"), [
+    ("enabled: false", []),
+    ("enabled: true, port: bad", []),
+    ("enabled: true, host: '::1'", []),
+    ("enabled: true", [9120]),
+    ("enabled: true, port: 9345", [9345]),
+])
+def test_webapp_probe_follows_the_running_profile_and_listener(tmp_path, monkeypatch, config, expected):
+    from hermes_cli import rcd
+    from hermes_cli.body import runner
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setattr(rcd, "service_directory", lambda: tmp_path)
+    (tmp_path / "config.yaml").write_text("webapp: {" + config + "}\n")
+    calls = []
+    monkeypatch.setattr(runner.sensors, "http_probe", lambda port: calls.append(port) or True)
+    running = {"enabled": True, "status": "running"}
+    other = rcd.service(tmp_path / "another").name
+    rows = {"eva_dashboard": running, other: running}
+    assert runner._probes(rows) == {"dashboard": True}
+    assert calls == [9119]
+
+    calls.clear()
+    rows[rcd.service().name] = running
+    rows["eva_dashboard"] = {"enabled": False, "status": "running"}
+    assert runner._probes(rows) == ({"webapp": True} if expected else {})
+    assert calls == expected
+
+
+def test_failed_http_check_needs_a_response_before_claiming_recovery():
+    state = {}
+    assert evaluate(state, point(120, probes={"webapp": False})) == (["probe:webapp"], [])
+    assert evaluate(state, point(240, probes={})) == ([], [])
+    assert evaluate(state, point(360, probes={"webapp": True})) == ([], ["probe:webapp"])
