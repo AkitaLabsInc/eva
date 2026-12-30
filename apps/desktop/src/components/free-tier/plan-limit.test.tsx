@@ -1,5 +1,6 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { atom } from 'nanostores'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { ChatRuntimeBoundary } from '@/app/chat'
@@ -8,12 +9,8 @@ import { stubThreadEnvironment } from '@/components/assistant-ui/test-utils'
 import { Thread } from '@/components/assistant-ui/thread'
 import { en } from '@/i18n/en'
 import { toChatMessages } from '@/lib/chat-messages'
-import { fmtClock } from '@/lib/time'
 import { $gateway } from '@/store/gateway'
 
-import { FreePlanLimitStrip } from './plan-limit'
-
-const copy = en.freePlanLimit
 const orgId = 'org-test'
 const portal = `https://portal.nousresearch.com/manage-subscription?org_id=${orgId}`
 const sessionId = 'limit-session'
@@ -69,9 +66,9 @@ function mount(resetsAt?: number) {
         onThreadMessagesChange={vi.fn()}
         suppressMessages={false}
       >
-        <Thread sessionId={sessionId} />
-        <FreePlanLimitStrip sessionId={sessionId} />
-        <FreePlanLimitStrip sessionId="other-session" />
+        <MemoryRouter>
+          <Thread sessionId={sessionId} />
+        </MemoryRouter>
       </ChatRuntimeBoundary>
     </SessionViewProvider>
   )
@@ -79,53 +76,25 @@ function mount(resetsAt?: number) {
   return { openExternal, reload, subscription }
 }
 
-it('opens the same portal from the thread and strip without inventing an unknown reset time', async () => {
-  const { openExternal } = mount()
-  expect(await screen.findByText(copy.body(null))).toBeTruthy()
-  expect(screen.getByText(copy.status(null))).toBeTruthy()
-  expect(screen.queryByRole('button', { name: copy.sendWhenResets })).toBeNull()
-  expect(screen.queryByText(/HTTP 429/)).toBeNull()
-  expect(screen.queryByText(/Your request was not processed/)).toBeNull()
+it.each([undefined, Math.floor(Date.now() / 1000) + 600])(
+  'keeps the saved prompt and ignores retired plan recovery with reset time %s',
+  async resetsAt => {
+    const { openExternal, reload, subscription } = mount(resetsAt)
+    const thread = en.assistant.thread
+    expect(await screen.findByText(thread.errorRetiredProvider)).toBeTruthy()
+    expect(screen.getByRole('button', { name: thread.errorConnectProvider })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: en.freePlanLimit.viewPlans })).toBeNull()
+    expect(screen.queryByRole('button', { name: en.freePlanLimit.sendWhenResets })).toBeNull()
+    expect(screen.queryByText(/HTTP 429/)).toBeNull()
+    expect(screen.queryByText(/Your request was not processed/)).toBeNull()
 
-  const links = screen.getAllByRole('link', { name: copy.viewPlans })
-  expect(links).toHaveLength(2)
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'))
+    })
 
-  for (const link of links) {
-    expect(link.getAttribute('href')).toBe(portal)
-    fireEvent.click(link)
+    expect(screen.getByText(prompt)).toBeTruthy()
+    expect(subscription.mock.calls.flat()).not.toContain('subscription.state')
+    expect(openExternal).not.toHaveBeenCalled()
+    expect(reload).not.toHaveBeenCalled()
   }
-
-  expect(openExternal.mock.calls).toEqual([[portal], [portal]])
-})
-
-it('can cancel a scheduled send, and offers the original prompt after upgrade instead of sending twice', async () => {
-  const resetsAt = Math.floor(Date.now() / 1000) + 600
-  const clock = fmtClock.format(resetsAt * 1000)
-  const { reload, subscription } = mount(resetsAt)
-  expect(await screen.findByText(copy.body(clock))).toBeTruthy()
-  expect(screen.getByText(copy.status(clock))).toBeTruthy()
-
-  const schedule = () => fireEvent.click(screen.getByRole('button', { name: copy.sendWhenResets }))
-  schedule()
-  expect(screen.getByText(copy.sendsAt(clock))).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: en.common.cancel }))
-  expect(screen.queryByText(copy.sendsAt(clock))).toBeNull()
-  schedule()
-
-  subscription.mockResolvedValue({
-    logged_in: true,
-    ok: true,
-    org_id: orgId,
-    paid_plan: true
-  })
-  act(() => {
-    window.dispatchEvent(new Event('focus'))
-  })
-  expect(await screen.findByText(copy.welcomeBack)).toBeTruthy()
-  expect(screen.queryByText(copy.status(clock))).toBeNull()
-  expect(screen.queryByText(copy.title)).toBeNull()
-  expect(screen.getByText(prompt)).toBeTruthy()
-  expect(reload).not.toHaveBeenCalled()
-  fireEvent.click(screen.getByRole('button', { name: copy.sendPrompt }))
-  await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
-})
+)

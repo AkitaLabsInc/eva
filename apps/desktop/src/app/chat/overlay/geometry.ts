@@ -11,7 +11,7 @@ function topEdge(dock: HTMLElement, input: DOMRect) {
       edge = new DOMRect(card.left, Math.max(card.top, drawer.top), card.width, card.height)
     }
   }
-  for (const strip of dock.querySelectorAll(':scope > [data-slot="composer-above"], :scope > .free-plan-limit-strip')) {
+  for (const strip of dock.querySelectorAll(':scope > [data-slot="composer-above"]')) {
     const box = strip.getBoundingClientRect()
     if (box.height > 0 && box.top < edge.top) {
       edge = box
