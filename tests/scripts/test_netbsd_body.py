@@ -7,6 +7,15 @@ import pytest
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/netbsd_body.sh"
 
 
+@pytest.mark.platforms("netbsd")
+def test_oneshot_service_reports_freshness_without_a_daemon(tmp_path):
+    subprocess.run(["sh", str(SCRIPT), "--root", str(tmp_path)], check=True)
+    # NetBSD registers daemon commands implicitly only when it can check a process.
+    service = tmp_path / "etc/rc.d/eva_body"
+    result = subprocess.run(["sh", str(service), "onestatus"], capture_output=True, text=True, check=False)
+    assert result.stdout.startswith(("Eva body last wrote state", "Eva body monitor stopped"))
+
+
 @pytest.mark.platforms("posix")
 def test_appliance_schedule_survives_repeat_install(tmp_path):
     table = tmp_path / "var/cron/tabs/root"

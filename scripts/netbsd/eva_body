@@ -11,7 +11,7 @@ rcvar=eva_body
 start_cmd=body_start
 stop_cmd=body_stop
 status_cmd=body_status
-extra_commands="sample"
+extra_commands="sample status"
 sample_cmd=body_sample
 marker=/var/run/eva_body.enabled
 export HOME=/root HERMES_HOME=/srv/eva-home
