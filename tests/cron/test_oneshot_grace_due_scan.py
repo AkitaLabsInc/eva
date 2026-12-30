@@ -79,15 +79,15 @@ class TestOneShotGraceDueScan:
         # Still stored (dispatch proceeds normally).
         assert [j["id"] for j in load_jobs()] == ["recent"]
 
-    def test_stale_with_claim_skipped_but_record_kept(self, cron_store):
-        # A (possibly stale) run_claim means a run may still be in flight in
-        # another process — the due-scan must not fire OR retire the record,
+    def test_stale_with_live_claim_skipped_but_record_kept(self, cron_store):
+        # A live run_claim means a run may still be in flight in another
+        # process — the due-scan must not fire OR retire the record,
         # so mark_job_run can still land.
         claimed = _oneshot(
             "claimed",
             FIXED_NOW - timedelta(hours=3),
             completed=1,
-            run_claim={"at": (FIXED_NOW - timedelta(hours=3)).isoformat(), "by": "other"},
+            run_claim={"at": (FIXED_NOW - timedelta(seconds=30)).isoformat(), "by": "other"},
         )
         save_jobs([claimed])
 
@@ -95,6 +95,40 @@ class TestOneShotGraceDueScan:
         assert [d["id"] for d in due] == []
         # Record preserved (not retired) despite being beyond grace.
         assert [j["id"] for j in load_jobs()] == ["claimed"]
+
+    def test_expired_claim_does_not_keep_the_record(self, cron_store):
+        # A claim older than its TTL is not live: the owner never landed
+        # mark_job_run (the gateway restarted mid-run), so the job is retired
+        # on the ordinary missed path instead of hanging in limbo forever.
+        expired = _oneshot(
+            "expired",
+            FIXED_NOW - timedelta(hours=3),
+            completed=0,
+            run_claim={"at": (FIXED_NOW - timedelta(hours=3)).isoformat(), "by": "other"},
+        )
+        save_jobs([expired])
+
+        due = get_due_jobs()
+        assert [d["id"] for d in due] == []
+        assert [j["id"] for j in load_jobs()] == []
+
+    def test_claim_with_proven_dead_owner_does_not_hold_the_record(self, cron_store):
+        # Same host, pid gone: _claim_is_live already proves the owner dead, so
+        # the claim must not keep a beyond-grace one-shot stuck.
+        import socket
+
+        dead = _oneshot(
+            "dead",
+            FIXED_NOW - timedelta(hours=3),
+            completed=0,
+            run_claim={"at": (FIXED_NOW - timedelta(seconds=60)).isoformat(),
+                       "by": f"{socket.gethostname()}:999999"},
+        )
+        save_jobs([dead])
+
+        due = get_due_jobs()
+        assert [d["id"] for d in due] == []
+        assert [j["id"] for j in load_jobs()] == []
 
     def test_retriggered_stale_oneshot_is_due(self, cron_store):
         # A user can still explicitly re-run a stale one-shot: trigger_job

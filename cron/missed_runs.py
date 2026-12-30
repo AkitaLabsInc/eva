@@ -125,15 +125,25 @@ def retire_expired_oneshot(d: Any) -> bool:
     elsewhere — skip but keep the record so its mark_job_run can land."""
     from cron import store_health
     from cron.jobs import (
-        ONESHOT_GRACE_SECONDS, _current_cron_store, _elapsed_seconds, record_cron_missed)
+        FIRE_CLAIM_TTL_SECONDS, ONESHOT_GRACE_SECONDS, _claim_is_live, _current_cron_store,
+        _elapsed_seconds, _oneshot_run_claim_ttl_seconds, record_cron_missed)
     from cron.dispatch_hold import grace_starts_at
     from cron.jobs_oneshot_diagnostics import write_missed
 
     if _elapsed_seconds(d.scan.now, d.next_run_dt) <= ONESHOT_GRACE_SECONDS:
         return False
+    # A claim whose owner is provably dead (or whose TTL passed) means the run never finished —
+    # the gateway restarted mid-dispatch. Treat it as no claim, or the job stays in limbo forever:
+    # the live-claim guard lets the due scan through, this gate then keeps the record because a
+    # claim "may be in flight elsewhere", and the dead owner never lands its mark_job_run.
+    run_claim, fire_claim = d.job.get("run_claim"), d.job.get("fire_claim")
+    if run_claim and not _claim_is_live(run_claim, d.scan.now, _oneshot_run_claim_ttl_seconds()):
+        run_claim = None
+    if fire_claim and not _claim_is_live(fire_claim, d.scan.now, FIRE_CLAIM_TTL_SECONDS):
+        fire_claim = None
     # Due while a gateway drain held dispatch: its grace counts from the end of the hold. A claimed
     # one-shot already fired once, so it never gets the extension (that would re-dispatch it).
-    claimed = d.job.get("run_claim") or d.job.get("fire_claim")
+    claimed = run_claim or fire_claim
     grace_start = d.next_run_dt.timestamp() if claimed else grace_starts_at(
         _current_cron_store().cron_dir, d.next_run_dt.timestamp(), ONESHOT_GRACE_SECONDS)
     if d.scan.now.timestamp() - grace_start <= ONESHOT_GRACE_SECONDS:
@@ -146,11 +156,11 @@ def retire_expired_oneshot(d: Any) -> bool:
     if store_health.outage_covers(
             _current_cron_store().cron_dir, d.next_run_dt.timestamp(), ONESHOT_GRACE_SECONDS):
         return False
-    claim = d.job.get("run_claim")
+    claim = run_claim
     # An outage-covered claim that never reached its fire claim never started: it stays covered.
-    if isinstance(claim, dict) and claim.get("outage") and not d.job.get("fire_claim"):
+    if isinstance(claim, dict) and claim.get("outage") and not fire_claim:
         return False
-    if not (claim or d.job.get("fire_claim")):
+    if not (run_claim or fire_claim):
         write_missed(d.job, d.next_run)
         d.scan.retire(d.job["id"])
         d.scan.on_saved.append(lambda job=d.job: record_cron_missed(job))
