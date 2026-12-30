@@ -227,7 +227,7 @@ describe('useVoiceConversation STT readiness barrier', () => {
     })
 
     await act(async () => {
-      hook.result.current.end()
+      await hook.result.current.end()
     })
     expect(syncSttLeaseSpy).toHaveBeenLastCalledWith('desktop:voice-input:test', false, OWNER_A)
 
@@ -259,7 +259,7 @@ describe('useVoiceConversation STT readiness barrier', () => {
     expect(transcribe.mock.calls[0][1]).toEqual(OWNER_A)
 
     await act(async () => {
-      hook.result.current.end()
+      await hook.result.current.end()
     })
     expect(syncSttLeaseSpy.mock.calls.every(call => JSON.stringify(call[2]) === JSON.stringify(OWNER_A))).toBe(true)
     expect(syncSttLeaseSpy).toHaveBeenLastCalledWith('desktop:voice-input:test', false, OWNER_A)

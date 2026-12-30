@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import type { OwnerScope } from '@/api/client'
 import { type ResolvedOwner, resolveOwnerNow } from '@/hermes'
@@ -1695,6 +1695,8 @@ export function useVoiceConversation({
     setStatus('thinking')
   }, [busy, enabled, handle, muted, status])
 
+  const consumeSilentReply = useEffectEvent(consumePendingResponse)
+
   // Drive the loop: when a voice-submitted reply appears, open a live speech
   // session (which feeds itself from then on). Otherwise start listening when
   // idle between turns.
@@ -1727,7 +1729,7 @@ export function useVoiceConversation({
         timing.finish()
         awaitingSpokenResponseRef.current = false
         dropSpeechSession()
-        consumePendingResponse()
+        consumeSilentReply()
         pendingStartRef.current = true
         setStatus('idle')
 
