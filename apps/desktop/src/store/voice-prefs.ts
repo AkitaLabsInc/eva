@@ -123,6 +123,15 @@ export function applyBargeInEnabledFromConfig(config: ConfigPayload) {
   $bargeInEnabled.set(voiceValue(config, 'barge_in') !== false)
 }
 
+// `voice.acknowledgements` — whether voice chat speaks its short holding lines
+// ("One moment.", "Still working on it.") while a reply is pending. Absent → enabled.
+export const $voiceAcknowledgements = atom<boolean>(true)
+
+/** Seed the spoken-acknowledgement gate from a loaded config payload. */
+export function applyVoiceAcknowledgementsFromConfig(config: ConfigPayload) {
+  $voiceAcknowledgements.set(voiceValue(config, 'acknowledgements') !== false)
+}
+
 // `voice.barge_in_threshold_multiplier` — barge-in sensitivity shared with the
 // CLI/TUI full-duplex listener. `null` = unset/invalid, so the monitor keeps its
 // built-in trigger levels (same as the backend's `float(v or 0)` → default).

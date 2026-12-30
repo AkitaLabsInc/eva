@@ -26,7 +26,7 @@ import { createVoiceTurnClock, type VoiceTurnClock } from '@/lib/voice-timing'
 import { isTtsEcho, MIN_FRAGMENT_LENGTH_FOR_ECHO } from '@/lib/voice-tts-echo'
 import { notify, notifyError } from '@/store/notifications'
 import { $voicePlayback } from '@/store/voice-playback'
-import { $bargeInEnabled, $bargeInThresholdMultiplier, $voiceSilenceMs } from '@/store/voice-prefs'
+import { $bargeInEnabled, $bargeInThresholdMultiplier, $voiceAcknowledgements, $voiceSilenceMs } from '@/store/voice-prefs'
 import type { VoicePrompts } from '@/store/voice-prompts'
 
 import { useComposerScope } from '../scope'
@@ -362,7 +362,10 @@ export function useVoiceConversation({
     progressCopy,
     steerCopy: () => voiceCopy.ackSteer,
     hasReplyText: () => responseIdRef.current !== null || pendingResponse() !== null,
-    speak: text => speakVoiceAck(text, ownerRef.current, ackLines(), timing, beginSpokenLine?.() ?? null)
+    speak: text =>
+      $voiceAcknowledgements.get()
+        ? speakVoiceAck(text, ownerRef.current, ackLines(), timing, beginSpokenLine?.() ?? null)
+        : Promise.resolve()
   })
 
   const beforeMicOpenRef = useRef(beforeMicOpen)

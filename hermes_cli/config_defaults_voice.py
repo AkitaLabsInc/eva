@@ -18,6 +18,10 @@ VOICE_DEFAULTS = {
     "voice_chat_mode": "auto",
     # The live voice greets you ("Hey, what can I do?") as soon as a call connects.
     "greeting": True,
+    # Voice chat speaks short holding lines ("One moment.", "Still working on it.")
+    # while a reply is pending. False keeps the wait silent; the reply text still
+    # streams in the chat.
+    "acknowledgements": True,
     "gpt_live": {
         # Which credential GPT-Live runs on (speech/voice/live_auth.py):
         #   auto         — your ChatGPT sign-in first, then the OpenAI API key
