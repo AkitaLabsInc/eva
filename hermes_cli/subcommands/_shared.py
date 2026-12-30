@@ -6,6 +6,14 @@ Import-cycle-free (no ``main`` import); ``main.py`` re-exports for compatibility
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
+
+from hermes_constants import display_hermes_home
+
+
+def home_for_help(home: Path | None = None) -> str:
+    """Escape literal percent signs in profile paths for argparse's help= templates."""
+    return display_hermes_home(home).replace("%", "%%")
 
 
 def add_accept_hooks_flag(parser: argparse.ArgumentParser) -> None:

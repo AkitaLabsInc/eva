@@ -165,9 +165,9 @@ def _render_relay_context(context: Any) -> Optional[str]:
 
 
 def _normalize_slack_parent_command(text: str, message_type: MessageType) -> tuple[str, MessageType]:
-    """Mirror native Slack ``/hermes`` routing for authenticated relay text."""
+    """Mirror native Slack /eva and legacy /hermes routing for authenticated relay text."""
     parent_parts = text.strip().split(maxsplit=1)
-    if not parent_parts or parent_parts[0] != "/hermes":
+    if not parent_parts or parent_parts[0] not in {"/eva", "/hermes"}:
         return text, message_type
 
     from hermes_cli.commands_platforms import slack_subcommand_map

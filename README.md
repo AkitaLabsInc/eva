@@ -47,7 +47,7 @@ Eva can keep a voice conversation going while you watch a remote screen or move 
 ## Migrate from Hermes to Eva
 
 **On the same machine, keep your existing data directory.** Fresh installs use
-`~/.eva` on macOS and Linux or `%LOCALAPPDATA%\eva` on Windows. Eva keeps using
+`~/.eva` on Linux, FreeBSD, NetBSD, and macOS or `%LOCALAPPDATA%\eva` on Windows. Eva keeps using
 your existing `~/.hermes` or `%LOCALAPPDATA%\hermes` directory when the new one
 is absent. If both exist, set `HERMES_HOME` to choose the directory that holds
 your profiles, sessions, memories, skills, `SOUL.md` and scheduled jobs.
@@ -217,7 +217,7 @@ The OpenClaw import supports the following data.
 
 - **SOUL.md** — persona file
 - **Memories** — MEMORY.md and USER.md entries
-- **Skills** — user-created skills → `~/.hermes/skills/openclaw-imports/`
+- **Skills** — user-created skills go to `skills/openclaw-imports/` in the active Eva home
 - **Command allowlist** — approval patterns
 - **Messaging settings** — platform configs, allowed users, working directory
 - **API keys** — allowlisted secrets (Telegram, OpenRouter, OpenAI, Anthropic, ElevenLabs), only with `--migrate-secrets`

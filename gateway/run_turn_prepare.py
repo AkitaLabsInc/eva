@@ -843,8 +843,7 @@ class GatewayTurnPrepareMixin:
                 if (await asyncio.to_thread(_lgc)).get_home_channel(source.platform):  # a full load: off the loop
                     home_env = "set"
         if not home_env:
-            # Slack routes every command through the parent `/hermes`; bare `/sethome` would fail.
-            sethome_cmd = "/hermes sethome" if source.platform == Platform.SLACK else "/sethome"
+            sethome_cmd = "/eva sethome" if source.platform == Platform.SLACK else "/sethome"
             await self._deliver_platform_notice(
                 source, t("gateway.notify.no_home_channel", platform=platform_name.title(), sethome_cmd=sethome_cmd),
             )

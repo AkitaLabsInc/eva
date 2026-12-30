@@ -58,7 +58,9 @@ def test_piped_one_liner_runs_the_installer():
 
 def test_rerun_parks_local_work_before_updating(tmp_path):
     origin = _origin(tmp_path / "origin")
-    assert _stage(tmp_path, origin).returncode == 0
+    first = _stage(tmp_path, origin)
+    assert first.returncode == 0, first.stdout + first.stderr
+    assert "Eva cloned" in first.stdout + first.stderr
     install = tmp_path / "install"
     (install / "README").write_text("local edit")
     _commit(origin, "two")

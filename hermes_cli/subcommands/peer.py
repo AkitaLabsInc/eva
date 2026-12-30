@@ -5,7 +5,7 @@ API is the transport (no new server surface). ``dm`` resolves the remote canonic
 "Bot Chat" session (creating it when missing) and runs ONE synchronous turn — the
 cross-machine twin of ``eva -p <bot> chat --in ~ -c "Bot Chat"``. ``run``/``status``
 /``stop`` do the same turn through the async Runs API. Peer labels/URLs live in
-config.yaml (``bot_peers``); the key lives in ``~/.hermes/.env`` as
+config.yaml (``bot_peers``); the key lives in the profile's ``.env`` as
 ``HERMES_PEER_<NAME>_KEY``. ``<peer>/<profile>`` targets the ``/p/<profile>/`` mirror.
 """
 
@@ -20,6 +20,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+
+from hermes_cli.subcommands._shared import home_for_help
+from hermes_constants import display_hermes_home
 from utils.text import sanitize_display_text
 
 BOT_CHAT_TITLE = "Bot Chat"
@@ -191,7 +194,7 @@ def _ensure_bot_chat(base: str, key: str) -> str:
             raise RuntimeError(
                 f"Peer already has a '{BOT_CHAT_TITLE}' session but it is hidden and the "
                 f"peer's gateway is too old to expose hidden sessions to this lookup "
-                f"(HTTP 400: {detail}). Update the peer's hermes-agent, or unhide the "
+                f"(HTTP 400: {detail}). Update Eva on the peer, or unhide the "
                 f"session there: PATCH /api/sessions/<id> {{\"hidden\": false}}.") from exc
         raise
     # Real api_server wraps the row: {"object": "hermes.session", "session": {...}}.
@@ -240,7 +243,7 @@ def _resolve_peer_target(target: str) -> tuple[str, str | None, dict, str]:
     if not key:
         raise PermissionError(
             f"No API key for peer '{peer_name}'. Set it: eva peer add {peer_name} "
-            f"--url <url> --key <key> (or add {_peer_key_env(peer_name)}=<key> to ~/.hermes/.env)")
+            f"--url <url> --key <key> (or add {_peer_key_env(peer_name)}=<key> to {display_hermes_home()}/.env)")
     return peer_name, profile, peer, key
 
 
@@ -303,12 +306,12 @@ def _peer_add(args) -> int:
         from hermes_cli.config import save_env_value
 
         save_env_value(_peer_key_env(name), key)
-        print(f"Peer '{name}' saved ({url}) — key stored as {_peer_key_env(name)} in ~/.hermes/.env")
+        print(f"Peer '{name}' saved ({url}) — key stored as {_peer_key_env(name)} in {display_hermes_home()}/.env")
     else:
         print(
             f"Peer '{name}' saved ({url}). No key given — set the peer's API_SERVER_KEY with:\n"
             f"  eva peer add {name} --url {url} --key <key>\n"
-            f"  (or add {_peer_key_env(name)}=<key> to ~/.hermes/.env)")
+            f"  (or add {_peer_key_env(name)}=<key> to {display_hermes_home()}/.env)")
     return 0
 
 
@@ -497,7 +500,7 @@ def build_peer_parser(subparsers) -> None:
             "agent's canonical Bot Chat over the peer's API server and prints "
             "the reply — the cross-machine twin of 'eva -p <bot> chat'. "
             "The peer must run the api_server platform; its API_SERVER_KEY is "
-            "stored locally as a credential in ~/.hermes/.env.",
+            f"stored locally as a credential in {display_hermes_home()}/.env.",
         epilog=(
             "Examples:\n"
             "  eva peer add spark --url http://spark.lan:8377 --key <API_SERVER_KEY>\n"
@@ -516,7 +519,7 @@ def build_peer_parser(subparsers) -> None:
     add_p = peer_sub.add_parser("add", aliases=["set"], help="Register (or update) a peer gateway")
     add_p.add_argument("name", help="Peer name (lowercase slug, e.g. spark, homelab)")
     add_p.add_argument("--url", required=True, help="Peer gateway base URL, e.g. http://spark.lan:8377")
-    add_p.add_argument("--key", default="", help="The peer's API_SERVER_KEY (stored in ~/.hermes/.env)")
+    add_p.add_argument("--key", default="", help=f"The peer's API_SERVER_KEY (stored in {home_for_help()}/.env)")
     add_p.add_argument("--note", default="", help="Optional description")
 
     peer_sub.add_parser("list", aliases=["ls"], help="List registered peers")

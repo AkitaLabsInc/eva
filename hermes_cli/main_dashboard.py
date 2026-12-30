@@ -18,6 +18,7 @@ from hermes_cli.cli_output import line_input
 from hermes_cli.process_identity import is_desktop_owned_backend as _is_desktop_owned_backend
 from hermes_cli._startup_fast import project_root_str
 from hermes_cli.web_server_boundary import DashboardAuthRefusal
+from hermes_constants import display_hermes_home
 
 _PRE_BUILD_HINT = "  Pre-build first:  pnpm install --frozen-lockfile --filter web... && pnpm --dir web run build"
 
@@ -869,9 +870,9 @@ def _maybe_setup_dashboard_auth_interactively(args) -> None:
             "the dashboard again:\n"
             "    eva dashboard register\n"
             "  It provisions a Nous Portal OAuth client and writes "
-            "HERMES_DASHBOARD_OAUTH_CLIENT_ID into ~/.hermes/.env for you.\n"
-            "  Docs: https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/index.mdx"
-            "user-guide/features/web-dashboard#authentication-gated-mode"
+            f"HERMES_DASHBOARD_OAUTH_CLIENT_ID into {display_hermes_home()}/.env for you.\n"
+            "  Docs: https://github.com/sh4un-dot-com/hermes-agent/blob/main/apps/docs/content/en/"
+            "user-guide/features/web-dashboard.md#authentication-gated-mode"
         )
         sys.exit(0)
 

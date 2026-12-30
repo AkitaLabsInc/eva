@@ -4,14 +4,17 @@ from __future__ import annotations
 
 from typing import Callable
 
+from hermes_constants import display_hermes_home
+
 
 def build_hooks_parser(subparsers, *, cmd_hooks: Callable) -> None:
     """Attach the ``hooks`` subcommand to ``subparsers``."""
+    home = display_hermes_home()
     hooks_parser = subparsers.add_parser(
         "hooks", help="Inspect and manage shell-script hooks",
-        description="Inspect shell-script hooks declared in ~/.hermes/config.yaml, "
+        description=f"Inspect shell-script hooks declared in {home}/config.yaml, "
             "test them against synthetic payloads, and manage the first-use "
-            "consent allowlist at ~/.hermes/shell-hooks-allowlist.json.")
+            f"consent allowlist at {home}/shell-hooks-allowlist.json.")
     hooks_subparsers = hooks_parser.add_subparsers(dest="hooks_action")
 
     hooks_subparsers.add_parser(

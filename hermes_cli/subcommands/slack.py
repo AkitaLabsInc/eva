@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Callable
 
+from hermes_cli.subcommands._shared import home_for_help
+
 
 def build_slack_parser(subparsers, *, cmd_slack: Callable) -> None:
     """Attach the ``slack`` subcommand to ``subparsers``."""
@@ -13,17 +15,16 @@ def build_slack_parser(subparsers, *, cmd_slack: Callable) -> None:
     slack_sub = slack_parser.add_subparsers(dest="slack_command")
     slack_manifest = slack_sub.add_parser(
         "manifest",
-        help="Print or write a Slack app manifest with every gateway command "
-        "registered as a native slash (/btw, /stop, /model, ...)",
-        description="Generate a Slack app manifest that registers every gateway "
-            "command in COMMAND_REGISTRY as a first-class Slack slash "
-            "command (matching Discord and Telegram parity). Paste the "
+        help="Print or write a Slack app manifest with /eva and common shortcuts",
+        description="Generate a Slack app manifest with /eva and native shortcuts "
+            "such as /btw, /stop and /model. Use /eva <command> for commands "
+            "that have no shortcut. Paste the "
             "output into Slack app config → Features → App Manifest → "
             "Edit, then Save. Reinstall the app if Slack prompts for it.")
     slack_manifest.add_argument(
         "--write", nargs="?", const=True, default=None, metavar="PATH",
         help="Write manifest to a file instead of stdout. With no PATH "
-        "writes to $HERMES_HOME/slack-manifest.json.")
+        f"writes to {home_for_help()}/slack-manifest.json.")
     slack_manifest.add_argument("--name", default=None, help='Bot display name (default: "Eva")')
     slack_manifest.add_argument(
         "--description", default=None, help="Bot description shown in Slack's app directory.")

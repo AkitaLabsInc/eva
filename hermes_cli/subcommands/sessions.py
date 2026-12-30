@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
-from hermes_cli.subcommands._shared import add_json_flag, add_yes_flag
+from hermes_cli.subcommands._shared import add_json_flag, add_yes_flag, home_for_help
 
 
 def _flag(parser, *names, help, **kw):
@@ -115,7 +115,7 @@ def build_sessions_parser(subparsers, *, cmd_sessions: Callable) -> None:
     sessions_export.add_argument("output", nargs="?", metavar="OUTPUT",
         help="Where to write. jsonl/html/trace: a file path, or a directory (existing, or ending in /) "
             "to write a default-named file into; - for stdout (jsonl/trace only; jsonl requires OUTPUT). "
-            "md/qmd: a directory, one file per session (default: <hermes home>/session-exports)")
+            f"md/qmd: a directory, one file per session (default: {home_for_help()}/session-exports)")
     sessions_export.add_argument(
         "--format", choices=["jsonl", "md", "qmd", "html", "trace"], default="jsonl",
         help="Export format (default: jsonl). 'trace' emits Claude Code JSONL "

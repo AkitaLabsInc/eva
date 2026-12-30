@@ -394,7 +394,7 @@ class TestAppMentionHandler:
         import re as _re
 
         assert isinstance(slash_matcher, _re.Pattern)
-        for expected in ("/hermes", "/btw", "/stop", "/model", "/help"):
+        for expected in ("/eva", "/hermes", "/btw", "/stop", "/model", "/help"):
             assert slash_matcher.match(
                 expected
             ), f"Slack slash regex does not match {expected}"
@@ -3228,15 +3228,11 @@ class TestSlashCommands:
 
 
     @pytest.mark.asyncio
-    async def test_legacy_hermes_prefix_still_works(self, adapter):
-        """Backward compat: /hermes btw foo must still route to /btw foo.
-
-        Old workspace manifests only declared /hermes as the single slash.
-        After users refresh their manifest they get /btw natively, but the
-        legacy form must keep working during the transition.
-        """
+    @pytest.mark.parametrize("parent", ["/eva", "/hermes"])
+    async def test_current_and_legacy_slack_parents(self, adapter, parent):
+        """Workspaces can keep the manifest they installed before the rename."""
         command = {
-            "command": "/hermes",
+            "command": parent,
             "text": "btw run the tests",
             "user_id": "U1",
             "channel_id": "C1",

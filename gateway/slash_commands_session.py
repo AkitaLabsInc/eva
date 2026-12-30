@@ -25,6 +25,7 @@ from gateway.platforms.base import EphemeralReply
 from gateway.platforms.event import MessageEvent, MessageType
 from gateway.run_topics import TopicLinkedElsewhere
 from gateway.session import SessionSource, build_session_key, is_shared_multi_user_session
+from gateway.session_ingress import discard_command_for
 from gateway.session_transcript import TranscriptReadError
 from gateway.session_usage import publish_compacted_context
 from gateway.slash_commands_branch_thread import (
@@ -207,11 +208,6 @@ async def paused_followers(runner, session_id) -> int:
     if not any(row.status == 'unknown' for row in rows):
         return 0
     return sum(row.status == 'queued' and row.principal_id.startswith('messaging:') for row in rows)
-
-
-def discard_command_for(source) -> str:
-    """The lost-turn discard command this chat can send: Slack registers no native ``/discard``."""
-    return '/hermes discard' if getattr(getattr(source, 'platform', None), 'value', None) == 'slack' else '/discard'
 
 
 @dataclasses.dataclass(frozen=True)

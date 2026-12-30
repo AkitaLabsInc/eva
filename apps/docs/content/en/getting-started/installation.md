@@ -351,9 +351,11 @@ These paths apply to fresh installs. If only the previous data directory exists
 When both directories exist, Eva uses the Eva directory by default. Each channel
 checks its own directory suffix independently.
 
-Set `HERMES_HOME` to select a different data directory. Eva also accepts
-`EVA_HOME` when `HERMES_HOME` is unset or blank. The POSIX script's `--dir`
-selects its source checkout independently. Windows provides `-HermesHome` and `-InstallDir`.
+Use `--eva-home PATH` with the POSIX installer to select a data directory.
+The existing `--hermes-home` alias still works. Use `--dir PATH` to choose
+the source checkout independently. For later commands, set `EVA_HOME` to
+the same data directory. A nonblank `HERMES_HOME` takes precedence over
+`EVA_HOME`. Windows provides `-HermesHome` and `-InstallDir`.
 Running the POSIX script as root does not select an automatic FHS layout:
 it uses root's home unless you provide an explicit source path.
 

@@ -296,6 +296,11 @@ async def _redelivered_unknown(authority, admissions, receipt, row):
     return pause_notice(authority, receipt.ref, 'unknown_execution')
 
 
+def discard_command_for(source) -> str:
+    """Slack's manifest has no slot for a standalone /discard command."""
+    return '/eva discard' if getattr(getattr(source, 'platform', None), 'value', None) == 'slack' else '/discard'
+
+
 def pause_notice(authority, ref, reason):
     """The committed input stays queued behind a paused FIFO (a turn lost across an owner
     restart, or a head the preflight refused). Tell the platform user through the ordinary
@@ -316,9 +321,7 @@ def pause_notice(authority, ref, reason):
     if reason == 'unknown_execution':
         # GW-10: the way out is in this chat. /discard acknowledges the lost turn (never replayed)
         # through the same fenced resolve_unknown as Desktop/TUI, and the saved messages then run.
-        # Slack registers no native /discard (its slash cap): the umbrella `/hermes discard` reaches it.
-        slack = getattr(getattr(live.source, 'platform', None), 'value', None) == 'slack'
-        discard = '/hermes discard' if slack else '/discard'
+        discard = discard_command_for(live.source)
         return ('⏸️ This conversation is paused: a previous turn did not finish when Eva restarted, '
                 f'and only you know whether to send it again. Your message is saved. Send {discard} to drop '
                 'the lost turn and continue (it is not re-run), or /reset to start a fresh conversation.')

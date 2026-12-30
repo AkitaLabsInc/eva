@@ -92,7 +92,7 @@ def settle_recovered_unattended(store, epoch) -> int:
     for record in records:
         if (record.target_session_id, record.owner_epoch, record.generation) not in executions:
             logger.warning('Session %s admission %s (profile=%s) remains unknown_execution; queued input is '
-                           'blocked, not replayed. Use /discard (Slack: /hermes discard) to acknowledge the '
+                           'blocked, not replayed. Use /discard (Slack: /eva discard) to acknowledge the '
                            'lost turn, or /reset', record.target_session_id, record.admission_id,
                            store.scope.hermes_home_key)
     settled = 0

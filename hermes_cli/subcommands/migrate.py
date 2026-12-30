@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from hermes_constants import display_hermes_home
+
 
 def _cmd_migrate(args):
     from hermes_cli.migrate import cmd_migrate
@@ -47,7 +49,7 @@ def build_migrate_parser(subparsers) -> None:
     migrate_relay = migrate_subparsers.add_parser(
         "relay", help="Convert legacy HERMES_NEMO_RELAY_ATIF_*/ATOF_* exporter vars into relay-plugins.toml",
         description="The NeMo Relay cutover stopped reading the legacy exporter variables. Generate "
-            "<hermes home>/relay-plugins.toml from them, point HERMES_NEMO_RELAY_PLUGINS_TOML at it, "
+            f"{display_hermes_home()}/relay-plugins.toml from them, point HERMES_NEMO_RELAY_PLUGINS_TOML at it, "
             "and comment the legacy lines out. `eva update` runs this for every profile automatically.")
     migrate_relay.add_argument(
         "--all-profiles", action="store_true",

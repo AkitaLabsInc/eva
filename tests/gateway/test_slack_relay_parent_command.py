@@ -21,6 +21,10 @@ def _wire(text: str, *, platform: str = "slack") -> dict:
 @pytest.mark.parametrize(
     ("wire_text", "expected"),
     [
+        ("/eva", "/help"),
+        ("/eva\tsethome", "/sethome"),
+        ("/eva discard", "/discard"),
+        ("/eva compact", "/compress"),
         ("/hermes sethome", "/sethome"),
         ("/hermes\tsethome", "/sethome"),
         (
@@ -37,5 +41,12 @@ def test_slack_relay_parent_becomes_gateway_command(wire_text: str, expected: st
     assert event.message_type == MessageType.COMMAND
     assert event.source.platform == Platform.SLACK
     assert event.source.delivered_via_upstream_relay is True
+
+
+@pytest.mark.parametrize("parent", ["/eva", "/hermes"])
+def test_slack_question_stays_chat_text(parent):
+    event = _event_from_wire(_wire(f"{parent} how is the build?"))
+    assert event.text == "how is the build?"
+    assert event.message_type == MessageType.TEXT
 
 

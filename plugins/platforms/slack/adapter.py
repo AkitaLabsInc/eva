@@ -69,7 +69,7 @@ try:  # sibling modules; support both package and flat plugin-dir import
     from .adapter_slash_reply import (
         attach_reply_owner, bind_reply_owner, follow_up_owner_bound, raw_owner_bound, reply_is_private,
         reply_owner_bound, slash_reply_owner)
-    from .adapter_slash_payload import slash_command_text, slash_thread_id
+    from .adapter_slash_payload import PARENT_NAMES, slash_command_text, slash_thread_id
     from .adapter_reactions_context import abandon_eyes_reaction, slack_reactions_marker
     from .adapter_socket_lifecycle import SlackSocketLifecycleMixin
     from .adapter_vault_code import SlackVaultCodeMixin
@@ -91,7 +91,7 @@ except ImportError:  # pragma: no cover - plugin loaded outside package context
     from adapter_slash_reply import (  # type: ignore
         attach_reply_owner, bind_reply_owner, follow_up_owner_bound, raw_owner_bound, reply_is_private,
         reply_owner_bound, slash_reply_owner)
-    from adapter_slash_payload import slash_command_text, slash_thread_id  # type: ignore
+    from adapter_slash_payload import PARENT_NAMES, slash_command_text, slash_thread_id  # type: ignore
     from adapter_reactions_context import abandon_eyes_reaction, slack_reactions_marker  # type: ignore
     from adapter_socket_lifecycle import SlackSocketLifecycleMixin  # type: ignore
     from adapter_vault_code import SlackVaultCodeMixin  # type: ignore
@@ -1650,12 +1650,10 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
         # ALSO be declared in the app manifest (`eva slack manifest`): Socket Mode won't
         # deliver undeclared commands at all.
         from hermes_cli.commands_platforms import slack_native_slashes
-        _slash_names = [name for name, _d, _h in slack_native_slashes()]
-        if _slash_names:
-            _slash_pattern = re.compile(
-                r"^/(?:" + "|".join(re.escape(n) for n in _slash_names) + r")$")
-        else:  # pragma: no cover - registry always non-empty
-            _slash_pattern = re.compile(r"^/hermes$")
+        # Keep listening for the parent name on previously installed manifests.
+        _slash_names = {name for name, _d, _h in slack_native_slashes()}
+        _slash_names.update(PARENT_NAMES)
+        _slash_pattern = re.compile(r"^/(?:" + "|".join(map(re.escape, sorted(_slash_names))) + r")$")
 
         self._app.command(_slash_pattern)(self._handle_hermes_command)
 
@@ -6225,7 +6223,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
 
     async def _handle_slash_command(self, command: dict) -> None:
         """Slash commands: native ``/<command> [args]`` for every COMMAND_REGISTRY entry, or
-        ``/hermes <subcommand> [args]``; other text after ``/hermes`` is a regular message."""
+        ``/eva <subcommand> [args]`` or its legacy spelling. Other text is a regular message."""
         user_id = command.get("user_id", "")
         channel_id = command.get("channel_id", "")
         team_id = command.get("team_id", "")
@@ -6257,7 +6255,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             message_type=(MessageType.COMMAND if text.startswith("/") else MessageType.TEXT),
             source=source, raw_message=command,
             channel_prompt=self._channel_prompt_with_identity(channel_id, team_id),
-            # Bound skills load only when a session starts; "/hermes <question>" can start one.
+            # Bound skills load only when a session starts. "/eva <question>" can start one.
             auto_skill=resolve_channel_skills(self.config.extra, channel_id, None))
         # A slash turn is a human turn: it re-pins the channel prompt and session context, so it
         # must carry the same names as a message here or the next message flips them. A command
@@ -6272,7 +6270,7 @@ class SlackAdapter(SlackSocketLifecycleMixin, SlackVaultCodeMixin, BasePlatformA
             lane = self._event_session_key(event)  # slot taken before any lookup is awaited
             ahead, handed_off = self._slash_lanes.reserve(lane)
         # This invocation's replies go ephemeral. COMMAND events only: free-form
-        # "/hermes <question>" replies must stay public.
+        # "/eva <question>" replies must stay public.
         if command.get("response_url") and user_id and channel_id and text.startswith("/"):
             attach_reply_owner(command, user_id, channel_id, team_id)
         try:

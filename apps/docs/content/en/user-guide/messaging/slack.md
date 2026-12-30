@@ -10,6 +10,10 @@ Connect Eva to Slack as a bot using Socket Mode. Socket Mode uses WebSockets ins
 public HTTP endpoints, so your Eva instance doesn't need to be publicly accessible — it works
 behind firewalls, on your laptop, or on a private server.
 
+This guide uses `~/.eva`, the default home for new installs. If you upgraded
+from Hermes, Eva keeps using your existing `~/.hermes` directory. For a named
+profile or custom home, run `eva config path` to find the active configuration.
+
 :::warning[Classic Slack Apps Deprecated]
 Classic Slack apps (using RTM API) were **fully deprecated in March 2025**. Eva uses the modern
 Bolt SDK with Socket Mode. If you have an old classic app, you must create a new one following
@@ -29,10 +33,9 @@ the steps below.
 
 ## Step 1: Create a Slack App
 
-The fastest path is to paste a manifest Eva generates for you. It
-declares every built-in slash command (`/btw`, `/stop`, `/model`, …),
-every required OAuth scope, every event subscription, and enables Socket
-Mode — all at once.
+Eva generates a manifest that registers `/eva` and common shortcuts,
+requests the required OAuth scopes, subscribes to events, and enables
+Socket Mode.
 
 ### Option A: From an Eva-generated manifest (recommended)
 
@@ -40,7 +43,7 @@ Mode — all at once.
    ```bash
    eva slack manifest --agent-view --write
    ```
-   This writes `~/.hermes/slack-manifest.json` and prints paste-in
+   This writes `~/.eva/slack-manifest.json` and prints paste-in
    instructions. Existing apps that still use Slack's legacy Assistant view
    can omit `--agent-view` until they are ready to migrate.
 
@@ -204,7 +207,7 @@ Member IDs look like `U01ABC2DEF3`. You need your own Member ID at minimum.
 
 ## Step 8: Configure Eva
 
-Add the following to your `~/.hermes/.env` file:
+Add your Slack credentials to `~/.eva/.env`.
 
 ```bash
 # Required
@@ -253,16 +256,10 @@ The bot will **not** automatically join channels. You must invite it to each cha
 
 ## Slash Commands
 
-Every Eva command (`/btw`, `/stop`, `/new`, `/model`, `/help`, ...)
-is a native Slack slash command — exactly the way they work on Telegram
-and Discord. Type `/` in Slack and the autocomplete picker lists every
-Eva command with its description.
-
-Under the hood: Eva ships with a generated Slack app manifest (see
-Step 1, Option A) that declares every command in
-[`COMMAND_REGISTRY`](https://github.com/sh4un-dot-com/hermes-agent/blob/main/hermes_cli/commands.py)
-as a slash command. In Socket Mode, Slack routes the command event
-through the WebSocket regardless of the manifest's `url` field.
+Type `/eva` for help, `/eva discard` to clear a lost turn, or
+`/eva how is the build going?` to ask a question. Type `/` in Slack
+to see shortcuts such as `/btw`, `/stop`, `/new`, and `/model`.
+For a gateway command without a shortcut, use `/eva <command> [args]`.
 
 ### Agent messaging experience
 
@@ -294,16 +291,16 @@ Then in Slack:
 1. Open [https://api.slack.com/apps](https://api.slack.com/apps) →
    your Eva app
 2. **Features → App Manifest → Edit**
-3. Paste the new contents of `~/.hermes/slack-manifest.json`
+3. Paste the contents of the file Eva printed when you ran `--write`.
 4. **Save**. Slack will prompt to reinstall the app if scopes or slash
    commands changed.
 
 ### Legacy `/hermes <subcommand>` still works
 
-For backward compatibility with older manifests, you can still type
-`/hermes bg run the tests` — Eva routes it the same way as `/bg
-run the tests`. Free-form questions also work: `/hermes what's the
-weather?` is treated as a regular message.
+If your workspace registered `/hermes`, keep using it until you refresh
+the manifest. For example, `/hermes discard` works like `/eva discard`.
+The new manifest replaces the `/hermes` entry with `/eva`. Update any
+saved Slack shortcuts that use the old name when you switch.
 
 ### Using commands inside threads (the `!cmd` prefix)
 
@@ -389,7 +386,7 @@ If you maintain your Slack manifest by hand and just want the slash
 command list:
 
 ```bash
-eva slack manifest --slashes-only > ~/.hermes/cache/scratch/slashes.json
+eva slack manifest --slashes-only > slashes.json
 ```
 
 Paste that array into the `features.slash_commands` key of your
@@ -415,7 +412,7 @@ In channels, always @mention the bot to start a conversation. Once the bot is ac
 
 ## Configuration Options
 
-Beyond the required environment variables from Step 8, you can customize Slack bot behavior through `~/.hermes/config.yaml`.
+Beyond the required environment variables from Step 8, you can customize Slack bot behavior through `~/.eva/config.yaml`.
 
 ### Thread & Reply Behavior
 
@@ -1007,7 +1004,7 @@ SLACK_BOT_TOKEN=xoxb-workspace1-token,xoxb-workspace2-token,xoxb-workspace3-toke
 SLACK_APP_TOKEN=xapp-your-app-token
 ```
 
-Or in `~/.hermes/config.yaml`:
+Or in `~/.eva/config.yaml`:
 
 ```yaml
 platforms:
@@ -1020,7 +1017,7 @@ platforms:
 In addition to tokens in the environment or config, Eva also loads tokens from an **OAuth token file** at:
 
 ```
-~/.hermes/slack_tokens.json
+~/.eva/slack_tokens.json
 ```
 
 This file is a JSON object mapping team IDs to token entries:
@@ -1069,7 +1066,7 @@ slack:
       performance implications.
 ```
 
-Keys are Slack channel IDs (find them via channel details → "About" → scroll to bottom). All messages in the matching channel, including slash-command turns (`/hermes <question>` and native `/<command>`), get the prompt injected as an ephemeral system instruction.
+Keys are Slack channel IDs (find them via channel details → "About" → scroll to bottom). All messages in the matching channel, including slash-command turns (`/eva <question>` and native `/<command>`), get the prompt injected as an ephemeral system instruction.
 
 ## Per-Channel Skill Bindings
 
@@ -1095,7 +1092,7 @@ slack:
 ```
 
 Notes:
-- The binding matches by channel ID. For threaded messages in a bound channel, the thread inherits the parent channel's binding. A session started by a slash command (`/hermes <question>`) loads the binding too.
+- The binding matches by channel ID. For threaded messages in a bound channel, the thread inherits the parent channel's binding. A session started by a slash command (`/eva <question>`) loads the binding too.
 - The skill is loaded only at session start (new session). If you change the binding, run `/new` for it to take effect.
 - Combine with `channel_prompts` for per-channel tone/constraints on top of the skill's instructions.
 
@@ -1139,7 +1136,7 @@ the gateway will **deny all messages** by default as a safety measure. Never sha
 treat them like passwords.
 :::
 
-- Tokens should be stored in `~/.hermes/.env` (file permissions `600`)
+- Tokens should be stored in `~/.eva/.env` (file permissions `600`)
 - Rotate tokens periodically via the Slack app settings
 - Audit who has access to your Eva config directory
 - Socket Mode means no public endpoint is exposed — one less attack surface

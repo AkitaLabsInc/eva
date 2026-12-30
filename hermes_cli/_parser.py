@@ -1,4 +1,4 @@
-"""Top-level argparse construction for the hermes CLI.
+"""Top-level argparse construction for the Eva CLI.
 
 Only the top-level parser and the ``chat`` subparser live here. Every other subparser (model,
 gateway, sessions, …) is built by ``hermes_cli/subcommands/<group>.py`` and wired in
@@ -10,6 +10,9 @@ import difflib
 import re
 import sys
 from functools import lru_cache
+
+from hermes_cli.subcommands._shared import home_for_help
+from hermes_constants import get_process_hermes_home
 
 # `--profile` / `-p` is consumed by ``main._apply_profile_override`` before argparse runs
 # (it sets ``HERMES_HOME`` and strips itself from ``sys.argv``), so it isn't on the parser.
@@ -28,16 +31,14 @@ _OPTIONAL_VALUE_FLAGS_FALLBACK: frozenset[str] = frozenset({"-c", "--continue"})
 
 
 def _cfg_path() -> str:
-    """``~/.hermes/config.yaml`` spelled for the active profile, for help text.
+    """The active profile's config path for argparse help.
 
     ``main._apply_profile_override`` builds this parser (via ``top_level_value_flag_sets``) BEFORE
     it re-homes the process to the sticky ``active_profile``; ``get_hermes_home()`` would emit the
-    "[HERMES_HOME fallback] ... wrong profile" warning on every ``hermes`` command for that
+    "[HERMES_HOME fallback] ... wrong profile" warning on every ``eva`` command for that
     throwaway help string. Read the process home directly: after the override it IS the profile home.
     """
-    from hermes_constants import display_hermes_home, get_process_hermes_home
-
-    return f"{display_hermes_home(get_process_hermes_home())}/config.yaml"
+    return f"{home_for_help(get_process_hermes_home())}/config.yaml"
 
 
 @lru_cache(maxsize=1)

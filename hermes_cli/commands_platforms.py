@@ -408,7 +408,7 @@ _SLACK_RESERVED_COMMANDS = frozenset({
     "me", "status", "away", "dnd", "shrug", "remind", "msg", "feed", "who", "collapse", "expand",
     "leave", "join", "open", "search", "topic", "mute", "pro", "shortcuts"})
 
-# Canonical commands deliberately routed through ``/hermes <command>`` on Slack only: the registry
+# Canonical commands deliberately routed through ``/eva <command>`` on Slack only: the registry
 # sits at Slack's 50-slash cap, so rather than let the clamp silently drop whichever command sorts
 # last (breaking the Telegram-parity test), low-frequency ones are demoted here. Rule: when a new
 # canonical command tips past the cap, demote a rarer one-off lookup (version, whoami, diff, ...)
@@ -417,9 +417,9 @@ _SLACK_RESERVED_COMMANDS = frozenset({
 _SLACK_VIA_HERMES_ONLY = frozenset({
     "billing", "moa", "debug", "init", "version", "diff", "update",
     "refine", "review", "pause", "whoami", "platforms", "insights", "login",
-    # Recovery-only, after a restart lost a turn: `/hermes discard` reaches it.
+    # Recovery-only, after a restart lost a turn: `/eva discard` reaches it.
     "discard",
-    # One-time answer to the low-disk prompt; `/hermes autoprune on` reaches it.
+    # One-time answer to the low-disk prompt; `/eva autoprune on` reaches it.
     "autoprune"})
 
 
@@ -432,16 +432,18 @@ def slack_native_slashes() -> list[tuple[str, str, str]]:
     """(slash_name, description, usage_hint) triples for Slack: every gateway-available command
     (canonical names first so they win slots at the cap, then aliases, then plugins) becomes a
     standalone slash, deduped and clamped to the 50-command cap; Slack built-ins and
-    _SLACK_VIA_HERMES_ONLY are skipped. ``/hermes`` is always first for anything dropped."""
+    _SLACK_VIA_HERMES_ONLY are skipped. ``/eva`` is always first for anything dropped."""
     available = _gateway_available_commands()
     wanted = [(cmd.name, cmd.describe(), cmd.args_hint or "") for cmd in available]
     wanted += [(alias, t("slash.shared.slack_alias_for", name=cmd.name, description=cmd.describe()),
                 cmd.args_hint or "") for cmd in available for alias in cmd.aliases]
     wanted += [(name, desc, hint or "") for name, desc, hint in _iter_plugin_command_entries()]
 
+    # Older workspaces still send /hermes. Reserve it on input without using
+    # another manifest slot or allowing a plugin to shadow it.
     entries: list[tuple[str, str, str]] = [
-        ("hermes", t("slash.hermes.description"), "[subcommand] [args]")]
-    seen = {"hermes"}
+        ("eva", t("slash.hermes.description"), "[subcommand] [args]")]
+    seen = {"eva", "hermes"}
     for name, desc, hint in wanted:
         slack_name = _sanitize_slack_name(name)
         if (not slack_name or slack_name in seen or slack_name in _SLACK_RESERVED_COMMANDS
@@ -455,7 +457,7 @@ def slack_native_slashes() -> list[tuple[str, str, str]]:
 
 
 def slack_app_manifest(
-    request_url: str = "https://hermes-agent.local/slack/commands") -> dict[str, Any]:
+    request_url: str = "https://eva.local/slack/commands") -> dict[str, Any]:
     """``features.slash_commands`` manifest portion only (decoupled from the rest of the manifest
     users configure in the Slack UI); ``request_url`` is schema-required, ignored in Socket Mode."""
     slashes = []
@@ -469,8 +471,7 @@ def slack_app_manifest(
 
 
 def slack_subcommand_map() -> dict[str, str]:
-    """name/alias -> "/command" for the Slack ``/hermes`` handler (input only), plugin commands and
-    retired names included: ``/hermes topup`` reaches the gateway as ``/topup`` and its rename notice."""
+    """Map /eva and legacy /hermes subcommands, including plugin commands and retired names."""
     mapping: dict[str, str] = {
         name: f"/{name}"
         for cmd in _gateway_available_commands() for name in (cmd.name, *cmd.aliases)}

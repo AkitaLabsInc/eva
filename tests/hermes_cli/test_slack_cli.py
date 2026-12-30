@@ -61,8 +61,16 @@ class TestSlackManifestConsoleExitStatus:
 class TestSlackManifestArgparse:
     """Slack manifest messaging-experience flags wire through argparse."""
 
-
-
+    def test_manifests_offer_eva_without_displacing_existing_shortcuts(self, capsys):
+        for flags in ([], ["--slashes-only"]):
+            args = _parse_slack_args(["slack", "manifest", *flags])
+            assert slack_manifest_command(args) == 0
+            data = json.loads(capsys.readouterr().out)
+            entries = data if flags else data["features"]["slash_commands"]
+            names = [entry["command"] for entry in entries]
+            assert names[0] == "/eva"
+            assert len(set(names)) == len(names) <= 50
+            assert {"/btw", "/stop", "/q"} <= set(names)
 
     def test_long_description_file_preserves_newlines(self, tmp_path, capsys):
         content = ("x" * 175) + "\r\n" + ("y" * 175) + "\r"

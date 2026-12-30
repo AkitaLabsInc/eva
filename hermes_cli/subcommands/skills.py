@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Callable
 
 from hermes_cli.subcommands._shared import add_json_flag, add_yes_flag
+from hermes_constants import display_hermes_home
 
 
 def _flag(parser, *names, help, **kw):
@@ -98,7 +99,7 @@ def build_skills_parser(subparsers, *, cmd_skills: Callable) -> None:
 
     skills_reset = skills_subparsers.add_parser("reset",
         help="Reset a bundled skill — clears 'user-modified' tracking so updates work again",
-        description="Clear a bundled skill's entry from the sync manifest (~/.hermes/skills/.bundled_manifest) "
+        description=f"Clear a bundled skill's entry from the sync manifest ({display_hermes_home()}/skills/.bundled_manifest) "
             "so future 'eva update' runs stop marking it as user-modified. Pass --restore to also "
             "replace the current copy with the bundled version.")
     skills_reset.add_argument("name", help="Skill name to reset (e.g. himalaya)")

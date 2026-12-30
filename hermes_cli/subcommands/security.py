@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Callable
 
 from hermes_cli.subcommands._shared import add_json_flag
+from hermes_constants import display_hermes_home
 
 
 def build_security_parser(subparsers, *, cmd_security: Callable) -> None:
@@ -13,7 +14,7 @@ def build_security_parser(subparsers, *, cmd_security: Callable) -> None:
         "security", help="Supply-chain audit (OSV.dev) for venv, plugins, and MCP servers",
         description="On-demand vulnerability scan against OSV.dev. Covers the Eva "
             "venv (installed PyPI dists), Python deps declared by plugins under "
-            "~/.hermes/plugins/, and pinned npx/uvx MCP servers in config.yaml. "
+            f"{display_hermes_home()}/plugins/, and pinned npx/uvx MCP servers in config.yaml. "
             "Does NOT scan globally-installed packages or editor/browser extensions.")
     security_subparsers = security_parser.add_subparsers(
         dest="security_command", metavar="<subcommand>")

@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from typing import Callable
 
-from hermes_cli.subcommands._shared import add_json_flag
+from hermes_cli.subcommands._shared import add_json_flag, home_for_help
 
 
 def build_approvals_parser(subparsers, *, cmd_approvals: Callable) -> None:
@@ -40,7 +40,7 @@ def build_approvals_parser(subparsers, *, cmd_approvals: Callable) -> None:
     suggest_parser.add_argument(
         "--limit", type=int, default=20, help="Maximum number of proposals to show (default: 20)")
     suggest_parser.add_argument(
-        "--db", help="Path to an alternate session database (default: ~/.hermes/state.db)")
+        "--db", help=f"Path to an alternate session database (default: {home_for_help()}/state.db)")
     suggest_parser.set_defaults(func=cmd_approvals)
 
     test_parser = approvals_subparsers.add_parser(
