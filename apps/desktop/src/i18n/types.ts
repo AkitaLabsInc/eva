@@ -4496,17 +4496,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       errorStartNewSession: string
       errorSwitchProvider: string
       errorChooseModel: string
-      /** usage_window: one click to the plan's recommended model; `note` is "free" / "included". */
-      errorSwitchToModel: (model: string, note: string) => string
-      errorSwitchModelFailed: string
-      /** usage_window: turn on Keep going on credits, then re-run the turn. */
-      errorUseCredits: string
-      errorUseCreditsFailed: string
-      /** usage_window with no balance: opens Settings → Billing to add credits. */
-      errorAddCredits: string
-      /** Error card button: opens Settings → Billing in-app (Keep going, buy credits). */
       errorOpenBillingSettings: string
-      /** Error card body when a Nous account is out of credits (its button opens Settings → Billing). */
       errorCompressConversation: string
       errorCompressFailed: string
       errorOpenHermesFolder: string
@@ -4515,8 +4505,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       /** One-click recovery for an expired/revoked OAuth grant: re-runs that
        *  provider's sign-in flow (auth layer, authKind 'oauth'). */
       errorSignInAgain: (provider: string) => string
-      /** Free-tier refusals: opens the free sign-in dialog (signing in is free and lifts the refusal). */
-      errorSignInFreeTier: string
+      errorRetiredProvider: string
       errorConnectProvider: string
       /** Explains WHY the turn failed for an OAuth 401 — the raw body
        *  ("HTTP 401: User not found.") doesn't say "sign in again". */

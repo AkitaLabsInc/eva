@@ -25,22 +25,16 @@ describe('parseErrorSurface', () => {
     })
   })
 
-  it('keeps the org-pinned plan link and reset only as provided by the gateway', () => {
-    const payload = {
+  it('drops subscription links carried by legacy error records', () => {
+    const surface = parseErrorSurface({
       layer: 'provider',
       code: 'free_plan_limit',
-      org_id: 'org1',
       resets_at: 1900000000,
-      billing_url: 'https://portal.nousresearch.com/manage-subscription?org_id=org1'
-    }
-
-    expect(parseErrorSurface(payload)).toMatchObject({
-      orgId: 'org1',
-      billingUrl: payload.billing_url,
-      resetsAt: 1900000000
+      billing_url: 'https://portal.nousresearch.com/manage-subscription'
     })
-    expect(parseErrorSurface({ ...payload, code: 'rate_limit' })?.billingUrl).toBeUndefined()
-    expect(parseErrorSurface({ ...payload, billing_url: 'file:///secret' })?.billingUrl).toBeUndefined()
+
+    expect(surface?.resetsAt).toBe(1900000000)
+    expect(surface?.billingUrl).toBeUndefined()
   })
 
   it('accepts every documented layer', () => {
@@ -171,33 +165,19 @@ describe('error copy never names a hidden Retry', () => {
   })
 })
 
-describe('free-tier refusals', () => {
-  const surface = parseErrorSurface({
-    code: 'free_tier_disabled',
-    layer: 'provider',
-    message: '  Using Eva without signing in is switched off right now. To sign in: /login. ',
-    provider: 'nous',
-    retryable: false
-  })!
-
-  it('carries the backend sentence and offers the free sign-in, never an OAuth re-login', () => {
-    expect(surface.message).toBe('Using Eva without signing in is switched off right now. To sign in: /login.')
-    expect(errorCardActions(surface)).toEqual({ primary: 'sign_in_free_tier' })
-  })
-
-  it('renders the backend sentence as the body under its own title', () => {
-    const { body, title } = errorCardText(en.assistant.thread, surface)
-    expect(title).toBe(en.assistant.thread.errorCodes.free_tier_disabled.title)
-    expect(body).toBe(surface.message)
-  })
-
-  it('falls back to the table body when an older backend sent no sentence', () => {
-    const bare = parseErrorSurface({ code: 'free_tier_rate_limited', layer: 'provider', retryable: true })!
-    expect(errorCardText(en.assistant.thread, bare).body).toBe(
-      en.assistant.thread.errorCodes.free_tier_rate_limited.body
-    )
-    // No refresh is promised, so the card offers the two ways on instead of Retry.
-    expect(errorCardActions(bare)).toEqual({ primary: 'sign_in_free_tier', secondary: 'connect_provider' })
+describe('saved account errors', () => {
+  it.each([
+    { code: 'free_tier_rate_limited', layer: 'provider' },
+    { code: 'free_plan_limit', layer: 'billing' },
+    { code: 'provider_policy_blocked', layer: 'provider', provider: 'Nous' },
+    { code: 'auth', layer: 'auth', provider: 'nous' },
+    { code: 'billing', layer: 'billing', provider: 'nous' },
+    { code: 'usage_window', layer: 'billing', usage_limit: { credits: { action: 'use_credits' } } }
+  ])('offers a configured provider for $code even with an old server message', payload => {
+    const surface = parseErrorSurface({ ...payload, message: 'Add Nous credits', retryable: true })
+    expect(errorCardActions(surface)).toEqual({ primary: 'connect_provider' })
+    expect(errorCardShowsDiagnostics(surface)).toBe(false)
+    expect(errorCardText(en.assistant.thread, surface).body).toMatch(/OpenRouter.*Ollama/)
   })
 })
 
@@ -243,85 +223,6 @@ describe('managed local model server down', () => {
   })
 })
 
-describe('usage-window refusal', () => {
-  it('shows the stop-line sentence, not the out-of-credits copy', () => {
-    const message = "You've hit your daily limit · resets 15:56 · turn on Keep going in /billing topup"
-    const surface = parseErrorSurface({ code: 'usage_window', layer: 'billing', message, retryable: false })!
-    const { body, title } = errorCardText(en.assistant.thread, surface)
-    expect(title).toBe(en.assistant.thread.errorCodes.usage_window.title)
-    expect(body).toBe(message)
-    const plain = parseErrorSurface({ code: 'billing', layer: 'billing', provider: 'nous', retryable: false })!
-    expect(body).not.toBe(errorCardText(en.assistant.thread, plain).body)
-  })
-
-  it('an older backend (no structured limit): Open billing and the model menu; no diagnostics', () => {
-    const surface = parseErrorSurface({
-      code: 'usage_window',
-      layer: 'billing',
-      resets_at: 1_800_000_000,
-      retryable: true
-    })!
-
-    expect(errorCardActions(surface)).toEqual({ primary: 'open_billing', secondary: 'choose_model' })
-    expect(errorCardShowsDiagnostics(surface)).toBe(false)
-    expect(surface.resetsAt).toBe(1_800_000_000)
-    // Out of credits is a fault worth diagnosing.
-    expect(errorCardShowsDiagnostics(parseErrorSurface({ code: 'billing', layer: 'billing', retryable: false }))).toBe(
-      true
-    )
-  })
-
-  it('with a structured limit: one-click Switch to <model> and Use credits, no provider menu', () => {
-    const surface = parseErrorSurface({
-      code: 'usage_window',
-      layer: 'billing',
-      retryable: true,
-      usage_limit: {
-        credits: { action: 'use_credits' },
-        suggestions: [
-          { label: 'Model A', model: 'example/model-a', note: 'included', provider: 'nous' },
-          { model: 'bad' },
-          { label: 'x' }
-        ]
-      }
-    })!
-
-    expect(surface.usageLimit).toEqual({
-      credits: 'use_credits',
-      suggestions: [
-        { label: 'Model A', model: 'example/model-a', note: 'included', provider: 'nous' },
-        { label: 'bad', model: 'bad', note: '', provider: 'nous' }
-      ]
-    })
-    expect(errorCardActions(surface)).toEqual({ primary: 'switch_to_model', secondary: 'use_credits' })
-
-    // No balance: Add credits (Billing) instead of Use credits.
-    const add = parseErrorSurface({
-      code: 'usage_window',
-      layer: 'billing',
-      retryable: true,
-      usage_limit: { credits: { action: 'add_credits' }, suggestions: [] }
-    })
-
-    expect(errorCardActions(add)).toEqual({ primary: 'open_billing' })
-
-    // Keep going off and no balance: both steps live on the Billing page, so Open billing (not Use credits).
-    const both = parseErrorSurface({
-      code: 'usage_window',
-      layer: 'billing',
-      retryable: true,
-      usage_limit: { credits: { action: 'add_credits_and_keep_going' }, suggestions: [] }
-    })
-
-    expect(errorCardActions(both)).toEqual({ primary: 'open_billing' })
-  })
-
-  it('falls back to its own table body when an older backend sent no sentence', () => {
-    const bare = parseErrorSurface({ code: 'usage_window', layer: 'billing', retryable: false })!
-    expect(errorCardText(en.assistant.thread, bare).body).toBe(en.assistant.thread.errorCodes.usage_window.body)
-  })
-})
-
 describe('limit reset (#98852)', () => {
   it('parses resets_at and renders its local "HH:mm"', () => {
     const now = Date.UTC(2026, 0, 1, 12, 0, 0)
@@ -351,8 +252,8 @@ describe('limit reset (#98852)', () => {
 })
 
 describe('out of credits (not a window plan)', () => {
-  it('offers Billing, then another provider, for Nous and other providers alike', () => {
-    for (const provider of ['nous', 'example']) {
+  it('keeps billing recovery available for other providers', () => {
+    for (const provider of ['openrouter', 'example']) {
       const surface = parseErrorSurface({ code: 'billing', layer: 'billing', provider, retryable: false })
 
       expect(errorCardActions(surface)).toEqual({ primary: 'open_billing', secondary: 'switch_provider' })
@@ -364,36 +265,6 @@ describe('out of credits (not a window plan)', () => {
 describe('error card actions: one main action, at most one second option', () => {
   const at = (surface: Record<string, unknown>) => errorCardActions(parseErrorSurface(surface))
   const later = Math.floor(Date.now() / 1000) + 600
-
-  it('a plan limit switches to the recommended model, else spends credits', () => {
-    const limit = (credits: string, suggestions: unknown[]) => ({
-      code: 'usage_window',
-      layer: 'billing',
-      retryable: true,
-      usage_limit: { credits: { action: credits }, suggestions }
-    })
-
-    const suggestion = { label: 'Model Free', model: 'example/free', provider: 'nous' }
-
-    expect(at(limit('add_credits', [suggestion]))).toEqual({ primary: 'switch_to_model', secondary: 'open_billing' })
-    expect(at(limit('use_credits', [suggestion]))).toEqual({ primary: 'switch_to_model', secondary: 'use_credits' })
-    expect(at({ ...limit('add_credits', []), resets_at: later })).toEqual({
-      primary: 'open_billing',
-      secondary: 'retry_at_reset'
-    })
-    // Too far ahead for a browser timer (a monthly window): no Retry until it passes.
-    expect(at({ ...limit('add_credits', []), resets_at: later + 30 * 86_400 })).toEqual({ primary: 'open_billing' })
-    // The reset has passed: the allowance is back, so a plain Retry.
-    expect(at({ ...limit('add_credits', []), resets_at: later - 1200 })).toEqual({
-      primary: 'open_billing',
-      secondary: 'retry'
-    })
-    // An older backend sends no structured limit: Billing, or another model.
-    expect(at({ code: 'usage_window', layer: 'billing', retryable: true })).toEqual({
-      primary: 'open_billing',
-      secondary: 'choose_model'
-    })
-  })
 
   it('offers another provider only when the provider side failed', () => {
     expect(at({ code: 'mystery', layer: 'provider', retryable: false }).primary).toBe('switch_provider')
@@ -443,7 +314,6 @@ describe('error card actions: one main action, at most one second option', () =>
 describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
   it('routes OAuth-only providers to sign-in even when an older backend omitted auth_kind', () => {
     for (const [provider, label] of [
-      ['nous', 'Nous Portal'],
       ['openai-codex', 'ChatGPT or Codex Subscription'],
       ['xai-oauth', 'xAI Grok'],
       ['minimax-oauth', 'MiniMax']
@@ -456,11 +326,11 @@ describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
     }
   })
 
-  it('recovers Nous and sibling OAuth sign-in from a bare older-backend auth surface using the error text', () => {
+  it('distinguishes retired accounts from supported OAuth when only old error text is available', () => {
     const bare = { code: 'auth_permanent', layer: 'auth', retryable: false }
     const nous = parseErrorSurface(bare, '⚠️ Eva is not logged into Nous Portal.')!
     expect(nous).toMatchObject({ authKind: 'oauth', provider: 'nous', providerLabel: 'Nous Portal' })
-    expect(errorCardActions(nous)).toEqual({ primary: 'sign_in_again', secondary: 'retry' })
+    expect(errorCardActions(nous)).toEqual({ primary: 'connect_provider' })
     expect(errorCardText(en.assistant.thread, nous).title).not.toMatch(/API key/i)
 
     const codex = parseErrorSurface(
@@ -508,7 +378,7 @@ describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
       auth_kind: 'oauth',
       code: 'auth',
       layer: 'auth',
-      provider: 'nous',
+      provider: 'openai-codex',
       retryable: false,
       tools_may_have_run: true
     }
@@ -532,6 +402,6 @@ describe('signed-out OAuth provider auth surfaces (HADESK-207)', () => {
 
     // Non-retry primary actions remain intact when toolsMayHaveRun strips only the secondary retry.
     expect(errorCardActions(parseErrorSurface(authCase)!)).toEqual({ primary: 'sign_in_again' })
-    expect(errorCardActions(parseErrorSurface(windowCase)!)).toEqual({ primary: 'open_billing' })
+    expect(errorCardActions(parseErrorSurface(windowCase)!)).toEqual({ primary: 'connect_provider' })
   })
 })

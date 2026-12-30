@@ -288,11 +288,7 @@ export const zhHantAssistant = {
         streaming: '串流連線錯誤'
       },
       errorRetry: '重試',
-      errorSwitchToModel: (model, note) => (note ? `切換到 ${model}（${note}）` : `切換到 ${model}`),
-      errorSwitchModelFailed: '無法切換模型',
-      errorUseCredits: '開啟用額度繼續',
-      errorUseCreditsFailed: '無法開啟用額度繼續',
-      errorAddCredits: '新增額度',
+      errorRetiredProvider: 'Eva 已不再支援此服務商。請選擇 OpenRouter、Ollama 或其他服務商。',
       errorOpenBillingSettings: '開啟帳單設定',
       errorRetryScheduled: (time, wait) => `將於 ${time} 重試 — 還剩 ${wait}`,
       errorRetryScheduledCancel: '取消',

@@ -16,8 +16,6 @@ import type { ErrorCardCopy } from '@/i18n/types'
 import { $touchPointer } from '@/lib/touch-interaction'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $displayTimestamps } from '@/store/display-timestamps'
-import { $activeSessionId } from '@/store/session'
-import { type SessionTileDelegate, setSessionTileDelegate } from '@/store/session-states'
 import { $settingsScopeOverride, $settingsScopeProfile } from '@/store/settings-scope'
 
 import { stubThreadEnvironment } from '../test-utils'
@@ -161,8 +159,8 @@ function oauthExpiredMessage(): ThreadMessage {
           authKind: 'oauth',
           code: 'auth',
           layer: 'auth',
-          provider: 'nous',
-          providerLabel: 'Nous Portal',
+          provider: 'xai-oauth',
+          providerLabel: 'xAI Grok',
           retryable: false
         }
       }
@@ -624,16 +622,6 @@ describe('error card layout (Error System Overhaul)', () => {
     expect(requestComposerInsert).toHaveBeenCalledWith('continue', { target: 'main' })
   })
 
-  it('names an out-of-credits turn on its card too: the banner may be off screen', async () => {
-    render(
-      <MemoryRouter>
-        <Harness assistant={failedMessage({ code: 'billing', layer: 'billing', provider: 'nous', retryable: false })} />
-      </MemoryRouter>
-    )
-
-    expect(await screen.findByRole('button', { name: en.assistant.thread.errorOpenBillingSettings })).toBeTruthy()
-  })
-
   it("opens the failing provider's own billing page from this chat's billing wall", async () => {
     const { $activeSessionId } = await import('@/store/session')
     const { clearBillingBlock, setBillingBlock } = await import('@/store/billing-block')
@@ -681,12 +669,13 @@ describe('error card layout (Error System Overhaul)', () => {
       render(
         <MemoryRouter>
           <Harness
-            assistant={failedMessage({ code: 'billing', layer: 'billing', provider: 'nous', retryable: false })}
+            assistant={failedMessage({ code: 'billing', layer: 'billing', provider: 'openrouter', retryable: false })}
           />
         </MemoryRouter>
       )
 
-      fireEvent.click(await screen.findByRole('button', { name: en.assistant.thread.errorOpenBillingSettings }))
+      expect(await screen.findByRole('button', { name: en.assistant.thread.errorSwitchProvider })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: en.assistant.thread.errorOpenBillingSettings })).toBeNull()
       expect(openExternalLink).not.toHaveBeenCalled()
     } finally {
       clearBillingBlock()
@@ -768,95 +757,27 @@ describe('scheduled retry at the usage-limit reset (#98852)', () => {
   })
 })
 
-describe("a window plan's limit: one-click switch and credits (no silent switch)", () => {
-  const limitMessage = (credits: 'add_credits' | 'use_credits', suggestions = true) =>
-    failedMessage(
-      {
-        code: 'usage_window',
-        layer: 'billing',
-        message: "You've hit your daily limit · resets 15:56",
-        provider: 'nous',
-        retryable: true,
-        // The parsed surface (lib/error-surface.ts parseUsageLimit), as chat-runtime stores it.
-        usageLimit: {
-          credits,
-          suggestions: suggestions
-            ? [{ label: 'Model Free', model: 'example/model-free:free', note: 'free', provider: 'nous' }]
-            : []
-        }
-      },
-      'HTTP 402: usage window'
-    )
-
-  afterEach(() => {
-    $activeSessionId.set(null)
-  })
-
-  it('switches THIS session to the recommended model, then re-runs the turn', async () => {
-    const switchSessionModel = vi.fn(async () => true)
-    const onReload = vi.fn(async () => {})
-    setSessionTileDelegate({ switchSessionModel } as unknown as SessionTileDelegate)
-    $activeSessionId.set('rt-1')
-
+describe('retired provider recovery in saved chats', () => {
+  it.each([
+    { code: 'usage_window', layer: 'billing', provider: 'nous', usageLimit: { credits: 'use_credits', suggestions: [] } },
+    { code: 'free_plan_limit', layer: 'provider', billingUrl: 'https://portal.nousresearch.com/billing' },
+    { code: 'billing', layer: 'billing', provider: 'nous' },
+    { code: 'auth', layer: 'auth', provider: 'nous', authKind: 'oauth' }
+  ])('takes $code to the provider picker without resending the turn', async surface => {
+    const onReload = vi.fn()
     render(
       <MemoryRouter>
-        <Harness assistant={limitMessage('add_credits')} onReload={onReload} />
+        <LocationProbe />
+        <Harness assistant={failedMessage({ ...surface, retryable: true })} onReload={onReload} />
       </MemoryRouter>
     )
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Switch to Model Free (free)' }))
-
-    await waitFor(() => expect(onReload).toHaveBeenCalledTimes(1))
-    expect(switchSessionModel).toHaveBeenCalledWith('rt-1', 'example/model-free:free', 'nous')
-    // No balance: the credits way on is Billing, labelled for what it does.
-    expect(screen.getByRole('button', { name: 'Open billing settings' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Turn on Keep going on credits' })).toBeNull()
-    // The generic provider menu is replaced by the one-click switch.
-    expect(screen.queryByRole('button', { name: 'Switch provider' })).toBeNull()
-  })
-
-  it('re-runs nothing while the switch is unconfirmed or the user keeps the current model', async () => {
-    // The gateway asked to confirm a guarded target and the user kept the current model.
-    const switchSessionModel = vi.fn(async () => false)
-    const executeSlash = vi.fn(async () => {})
-    const onReload = vi.fn(async () => {})
-    setSessionTileDelegate({ executeSlash, switchSessionModel } as unknown as SessionTileDelegate)
-    $activeSessionId.set('rt-1')
-
-    render(
-      <MemoryRouter>
-        <Harness assistant={limitMessage('add_credits')} onReload={onReload} />
-      </MemoryRouter>
-    )
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Switch to Model Free (free)' }))
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0))
-    })
-
+    expect((await screen.findByRole('alert')).textContent).toContain('OpenRouter')
+    expect(screen.getByRole('alert').textContent).not.toMatch(/nous|credits|subscription/i)
+    fireEvent.click(screen.getByRole('button', { name: en.assistant.thread.errorConnectProvider }))
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toMatch(/\?tab=providers$/))
     expect(onReload).not.toHaveBeenCalled()
-  })
-
-  it('with a balance and Keep going off, offers to turn on Keep going (a lasting setting)', async () => {
-    render(
-      <MemoryRouter>
-        <Harness assistant={limitMessage('use_credits')} />
-      </MemoryRouter>
-    )
-
-    expect(await screen.findByRole('button', { name: 'Turn on Keep going on credits' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Switch to Model Free (free)' })).toBeTruthy()
-  })
-
-  it('with no model to offer, still points at choosing one', async () => {
-    render(
-      <MemoryRouter>
-        <Harness assistant={limitMessage('add_credits', false)} />
-      </MemoryRouter>
-    )
-
-    expect(await screen.findByRole('button', { name: 'Open billing settings' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /^Switch to / })).toBeNull()
+    expect(startManualProviderOAuth).not.toHaveBeenCalled()
   })
 })
 
@@ -960,34 +881,30 @@ describe('expired OAuth grant recovery', () => {
   it('explains the expiry and re-runs that provider sign-in in one click', async () => {
     render(<Harness assistant={oauthExpiredMessage()} />)
 
-    expect(await screen.findByText(/Nous Portal sign-in expired/)).toBeTruthy()
+    expect(await screen.findByText(/xAI Grok sign-in expired/)).toBeTruthy()
     // Signing in changes the outcome, so Retry stays as the follow-up click.
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
 
-    screen.getByRole('button', { name: 'Sign in to Nous Portal again' }).click()
-    expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', undefined)
+    screen.getByRole('button', { name: 'Sign in to xAI Grok again' }).click()
+    expect(startManualProviderOAuth).toHaveBeenCalledWith('xai-oauth', undefined)
   })
 
-  it('offers Nous sign-in instead of API keys when an older backend sends a bare auth surface for a signed-out Nous turn', async () => {
+  it('recognizes a retired provider from an old auth error without starting OAuth', async () => {
     render(
       <MemoryRouter>
         <LocationProbe />
         <Harness
           assistant={failedMessage(
             { code: 'auth_permanent', layer: 'auth', retryable: false },
-            '⚠️ Eva is not logged into Nous Portal.'
+            'Eva is not logged into Nous Portal.'
           )}
         />
       </MemoryRouter>
     )
 
-    expect(await screen.findByText(/Nous Portal sign-in expired/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Update API key' })).toBeNull()
-
-    const before = screen.getByTestId('location').textContent
-    screen.getByRole('button', { name: 'Sign in to Nous Portal again' }).click()
-    expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', undefined)
-    expect(screen.getByTestId('location').textContent).toBe(before)
+    fireEvent.click(await screen.findByRole('button', { name: en.assistant.thread.errorConnectProvider }))
+    await waitFor(() => expect(screen.getByTestId('location').textContent).toMatch(/\?tab=providers$/))
+    expect(startManualProviderOAuth).not.toHaveBeenCalled()
   })
 
   it('targets the Bot tile owning connection and profile instead of the active gateway', async () => {
@@ -997,8 +914,8 @@ describe('expired OAuth grant recovery', () => {
       </ComposerScopeProvider>
     )
 
-    ;(await screen.findByRole('button', { name: 'Sign in to Nous Portal again' })).click()
-    expect(startManualProviderOAuth).toHaveBeenCalledWith('nous', { connectionId: 'gw-b', profile: 'bot-b' })
+    ;(await screen.findByRole('button', { name: 'Sign in to xAI Grok again' })).click()
+    expect(startManualProviderOAuth).toHaveBeenCalledWith('xai-oauth', { connectionId: 'gw-b', profile: 'bot-b' })
   })
 })
 

@@ -4082,12 +4082,8 @@ export const ruOverrides = {
   },
   assistant: {
     thread: {
-      errorSwitchToModel: (model: string, note?: string) =>
-        note ? `Переключиться на ${model} (${note})` : `Переключиться на ${model}`,
-      errorSwitchModelFailed: 'Не удалось переключить модель',
-      errorUseCredits: 'Включить «Продолжать за кредиты»',
-      errorUseCreditsFailed: 'Не удалось включить «Продолжать за кредиты»',
-      errorAddCredits: 'Пополнить кредиты',
+      errorRetiredProvider: 'Этот провайдер больше не доступен в Eva. Выберите OpenRouter, Ollama или другого провайдера.',
+      errorConnectProvider: 'Использовать другого провайдера',
       errorOpenBillingSettings: 'Открыть настройки оплаты',
       errorHideDetails: 'Скрыть подробности ошибки',
       errorDetailsCopy: 'Копировать подробности',

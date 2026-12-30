@@ -10,7 +10,7 @@ import {
   errorCardKey,
   type ErrorSurface,
   formatResetClock,
-  isFreeTierSurface,
+  isRetiredAccountError,
   scheduledRetryDelayMs
 } from './error-surface'
 
@@ -49,6 +49,10 @@ export function errorCardText(
   thread: Translations['assistant']['thread'],
   surface: ErrorSurface | null | undefined
 ): ErrorCardText {
+  if (isRetiredAccountError(surface)) {
+    return { title: render(thread.errorCodes.model_not_found.title, ''), body: thread.errorRetiredProvider }
+  }
+
   const provider = errorProviderName(thread, surface)
   const model = errorModelName(surface)
 
@@ -91,25 +95,15 @@ export function errorCardText(
     }
   }
 
-  if (surface?.code === 'data_policy_denied' && surface.freeModel) {
-    const copy = thread.errorDataPolicyFreeModel
-
-    return { body: render(copy.body, provider, model), title: render(copy.title, provider, model) }
-  }
-
   const key = errorCardKey(surface)
 
   if ('code' in key) {
     const copy = thread.errorCodes[key.code]
 
-    // Free-tier and usage-window refusals arrive with the backend's own sentence (the
-    // wait, the model, the way forward); the table body is only the fallback for an older backend.
-    const ownSentence = isFreeTierSurface(surface) || surface?.code === 'usage_window'
-
     const body = surface?.retryable === false && copy.bodyNoRetry ? copy.bodyNoRetry : copy.body
 
     return {
-      body: (ownSentence && surface?.message) || render(body, provider, model),
+      body: render(body, provider, model),
       title: render(copy.title, provider, model)
     }
   }

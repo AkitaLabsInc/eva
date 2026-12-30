@@ -10,7 +10,6 @@ import { sessionShouldHaveTranscript } from '@/app/session/hooks/use-session-act
 import { Thread } from '@/components/assistant-ui/thread'
 import { BranchTipProvider } from '@/components/assistant-ui/thread/branch-tip'
 import { TranscriptWindowProvider } from '@/components/assistant-ui/thread/transcript-window'
-import { FreePlanLimitProvider, useFreePlanLimitOwner } from '@/components/assistant-ui/thread/use-free-plan-limit'
 import { Backdrop } from '@/components/Backdrop'
 import { ChatIdentityChip } from '@/components/chat-identity-chip'
 import { ComposerSlot } from '@/components/free-tier/trial-ended'
@@ -427,13 +426,6 @@ export function ChatRuntimeBoundary({
   // still names older marks, so the entry point must stay live here too.
   const olderAvailable = history.page ? history.page.olderAvailable : windowed || restBackfillAvailable
   const isHistorical = Boolean(history.page)
-  const freeLimit = useFreePlanLimitOwner({
-    messages, busy, isHistorical,
-    sessionId: runtimeId,
-    storedId,
-    view,
-    reload: onReload
-  })
   const newerAvailable = history.page?.newerAvailable ?? false
   const { revealNewer, revealRow, returnToLatest } = history
   const historicalMessages = history.page?.messages
@@ -490,11 +482,9 @@ export function ChatRuntimeBoundary({
   return (
     <ComposerScopeProvider value={composerScope}>
       <TranscriptWindowProvider value={transcriptWindow}>
-        <FreePlanLimitProvider value={freeLimit}>
-          <BranchTipProvider value={branchTip}>
-            <AssistantRuntimeProvider runtime={runtime}>{children}</AssistantRuntimeProvider>
-          </BranchTipProvider>
-        </FreePlanLimitProvider>
+        <BranchTipProvider value={branchTip}>
+          <AssistantRuntimeProvider runtime={runtime}>{children}</AssistantRuntimeProvider>
+        </BranchTipProvider>
       </TranscriptWindowProvider>
     </ComposerScopeProvider>
   )
