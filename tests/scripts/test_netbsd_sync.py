@@ -1,7 +1,9 @@
 """Exercise the workstation/NetBSD sync against isolated Git repositories."""
 
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -206,3 +208,30 @@ def test_existing_merge_is_never_finished_by_sync(pair):
         netbsd_sync.sync(*pair, message="local work")
     assert _heads(*pair) == initial
     assert local.git("rev-parse", "MERGE_HEAD") == guest.git("rev-parse", "HEAD")
+
+
+@pytest.mark.skipif(shutil.which("ssh") is None, reason="OpenSSH client required")
+def test_ssh_reuse_is_private_to_one_run_even_when_interrupted(tmp_path, monkeypatch):
+    config = tmp_path / ".local/share/eva-netbsd/sshconfig"
+    config.parent.mkdir(parents=True)
+    config.touch()
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.setattr(sys, "argv", ["netbsd-sync", "--preview"])
+    sockets = []
+
+    def interrupt(local, guest, **kwargs):
+        # Ask OpenSSH how it would connect without opening a network connection.
+        output = subprocess.check_output([*guest.ssh, "-G", "-T", "eva-netbsd-root"], text=True)
+        options = dict(line.split(" ", 1) for line in output.splitlines() if line.startswith("control"))
+        assert options["controlmaster"] == "auto"
+        assert int(options["controlpersist"]) > 0
+        path = Path(options["controlpath"])
+        assert path.parent.stat().st_mode & 0o077 == 0
+        sockets.append(path)
+        raise netbsd_sync.SyncError("interrupted")
+
+    monkeypatch.setattr(netbsd_sync, "sync", interrupt)
+    for _ in range(2):
+        assert netbsd_sync.main() == 1
+        assert not sockets[-1].parent.exists()
+    assert sockets[0] != sockets[1]

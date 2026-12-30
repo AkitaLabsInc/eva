@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 import shlex
@@ -161,6 +163,22 @@ def sync(local: Checkout, guest: Checkout, *, message: str | None = None, previe
         _sync(local, guest, message, preview)
 
 
+@contextmanager
+def _guest_connection() -> Iterator[Checkout]:
+    config = Path.home() / ".local/share/eva-netbsd/sshconfig"
+    # All checks and Git uploads share one handshake. Bound the idle lifetime
+    # in case the workstation exits before it can close the control socket.
+    with tempfile.TemporaryDirectory(prefix="eva-ssh-") as folder:
+        control = Path(folder) / "control"
+        ssh = ("ssh", "-F", str(config), "-o", "BatchMode=yes", "-o", "ConnectTimeout=12",
+               "-o", "ControlMaster=auto", "-o", "ControlPersist=90s", "-S", str(control))
+        try:
+            yield Checkout("NetBSD", Path("/srv/eva-agent"), ssh)
+        finally:
+            if control.exists():
+                subprocess.run([*ssh, "-q", "-O", "exit", "eva-netbsd-root"], check=False, timeout=10)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     action = parser.add_mutually_exclusive_group()
@@ -169,12 +187,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.message is not None and not args.message.strip():
         parser.error("Use a nonempty commit message.")
-    config = Path.home() / ".local/share/eva-netbsd/sshconfig"
-    ssh = ("ssh", "-F", str(config), "-o", "BatchMode=yes", "-o", "ConnectTimeout=8")
     local = Checkout("Workstation", Path(__file__).resolve().parents[1])
-    guest = Checkout("NetBSD", Path("/srv/eva-agent"), ssh)
     try:
-        sync(local, guest, message=args.message, preview=args.preview)
+        with _guest_connection() as guest:
+            sync(local, guest, message=args.message, preview=args.preview)
     except (SyncError, OSError, subprocess.TimeoutExpired) as exc:
         print(f"Sync stopped. {exc}", file=sys.stderr)
         return 1
