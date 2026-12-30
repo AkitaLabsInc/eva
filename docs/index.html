@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#040710" />
+    <meta
+      name="description"
+      content="Meet Eva, a self-hosted AI agent from Akita Labs. Remember projects, schedule work and monitor your host on Linux, FreeBSD and NetBSD."
+    />
+    <meta property="og:title" content="Meet Eva · Akita Labs" />
+    <meta
+      property="og:description"
+      content="A self-hosted AI agent that remembers your work and watches over your machine."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./assets/eva.png" />
+    <title>Eva — Self-hosted AI agent by Akita Labs</title>
+    <link rel="icon" href="./assets/star.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" type="font/woff2" href="./assets/inter.woff2" crossorigin />
+    <link rel="stylesheet" href="./site.css" />
+    <script src="./site.js" defer></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+      <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="pulse" viewBox="0 0 24 24"><path d="M1 12h5l3-9 5 18 3-9h6" /></symbol>
+      <symbol id="memory" viewBox="0 0 24 24">
+        <path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5" />
+      </symbol>
+      <symbol id="clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M12 6v6l4 2" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></symbol>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#top" aria-label="Eva home"
+          ><img alt="" src="./assets/star.svg" width="36" height="36" />Eva</a
+        >
+        <button class="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">
+          <span></span><span></span>
+        </button>
+        <nav id="navigation" aria-label="Main">
+          <a href="#top" aria-current="location">Overview</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#market">Eva Market</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a class="lab" href="https://www.akitalabs.ca/"
+          >Akita Labs <svg class="icon" aria-hidden="true"><use href="#external" /></svg
+        ></a>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="title">
+        <div class="wrap scene">
+          <div class="portrait" aria-hidden="true">
+            <img src="./assets/eva.png" width="1254" height="1254" alt="" fetchpriority="high" />
+          </div>
+          <div class="intro">
+            <div class="eyebrow"><span class="signal"></span>Self-hosted AI agent</div>
+            <h1 id="title">Meet <span>Eva.</span></h1>
+            <p>
+              She remembers your work, automates everyday tasks, and watches over your system. All from a machine you
+              control.
+            </p>
+            <div class="actions">
+              <a class="primary" href="#capabilities"
+                >Explore Eva <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <a class="secondary" href="#example" id="demo"
+                ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none" /></svg
+                >See her in action</a
+              >
+            </div>
+          </div>
+        </div>
+        <canvas id="sky" aria-hidden="true"></canvas>
+      </section>
+      <div class="platforms">
+        <div class="wrap systems">
+          <div>
+            <span class="kicker">Runs on</span><strong>Linux</strong><strong>FreeBSD</strong><strong>NetBSD</strong>
+          </div>
+          <div><span class="kicker">Models via</span><strong>Ollama</strong><strong>OpenRouter</strong></div>
+        </div>
+      </div>
+      <section class="wrap block" id="capabilities" aria-labelledby="features-title">
+        <div class="eyebrow"><span class="rule"></span>Capabilities</div>
+        <h2 id="features-title">What can Eva do?</h2>
+        <div class="features">
+          <article>
+            <svg class="icon" aria-hidden="true"><use href="#memory" /></svg>
+            <h3>Remember your projects</h3>
+            <p>Search past conversations, pick up a task in another session, and save a useful procedure as a skill.</p>
+          </article>
+          <article>
+            <svg class="icon" aria-hidden="true"><use href="#clock" /></svg>
+            <h3>Keep a routine</h3>
+            <p>Schedule a morning brief, collect changes from a project, and have the results sent to your chat.</p>
+          </article>
+          <article>
+            <svg class="icon" aria-hidden="true"><use href="#pulse" /></svg>
+            <h3>Watch your host</h3>
+            <p>On NetBSD, Eva can record boot events, flag sustained load, and check whether a service recovered.</p>
+          </article>
+        </div>
+        <div class="example" id="example">
+          <div>
+            <span class="kicker">Example · NetBSD</span>
+            <h3>While you were away</h3>
+            <p>
+              Eva’s optional host monitor keeps a journal even when chat is closed. Open it in the morning to see what
+              happened overnight.
+            </p>
+          </div>
+          <div class="conversation">
+            <p class="question">Did anything need attention last night?</p>
+            <div class="reply">
+              <img src="./assets/avatar.png" width="34" height="34" loading="lazy" alt="Eva" />
+              <p>
+                The dashboard stopped at 02:14. I restarted it and checked that it responded. The gateway stayed online.
+              </p>
+            </div>
+            <div class="trace"><span></span>02:15 &nbsp; Dashboard check passed</div>
+          </div>
+        </div>
+      </section>
+      <section id="market" aria-labelledby="market-title">
+        <div class="wrap block">
+          <div class="eyebrow"><span class="rule"></span>Extensions</div>
+          <h2 id="market-title">Eva Market</h2>
+          <p class="lede">
+            Choose the tools that fit your work. Here are a few community plugins you can explore inside Eva.
+          </p>
+          <div class="filters" role="group" aria-label="Filter plugin examples" hidden>
+            <button aria-pressed="true" data-category="all">All</button>
+            <button aria-pressed="false" data-category="productivity">Productivity</button>
+            <button aria-pressed="false" data-category="tools">Tools</button>
+            <button aria-pressed="false" data-category="desktop">Desktop</button>
+          </div>
+          <ul class="plugins">
+            <li data-group="productivity">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m14 2 6 8-3 11-9-2-4-4 2-7 8-6Zm0 0-3 9 6 10M4 15l7-4 9-1" />
+              </svg>
+              <h3>Obsidian</h3>
+              <p>Work with notes, linked pages, and canvases in your vault.</p>
+            </li>
+            <li data-group="desktop">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="6" cy="6" r="3" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="18" r="3" />
+                <path d="M6 9v6m12 0v-5q0-4-4-4h-2m3-3-3 3 3 3" />
+              </svg>
+              <h3>Git Review</h3>
+              <p>Review file changes from the last turn alongside your chat.</p>
+            </li>
+            <li data-group="tools">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M8 20h10a4 4 0 1 0-.5-8A6 6 0 0 0 6 13a3.6 3.6 0 0 0 2 7ZM3 3l1.5 1.5M10 1v2M1 9h2m3-.5A4 4 0 0 1 13 7"
+                />
+              </svg>
+              <h3>Weather Cards</h3>
+              <p>See local conditions and hourly forecasts in a conversation.</p>
+            </li>
+            <li data-group="tools">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 2h8l5 5v15H5V2h1Zm8 0v6h5M9 12h6m-6 4h4" />
+              </svg>
+              <h3>PDF Shrink</h3>
+              <p>Fit a document under a file size limit on your own machine.</p>
+            </li>
+            <li data-group="productivity">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="3" />
+                <path d="M7 2v6m10-6v6M3 11h18m-14 4h3m4 0h3" />
+              </svg>
+              <h3>Calendar Agenda</h3>
+              <p>Bring today’s Google Calendar events into your daily brief.</p>
+            </li>
+            <li data-group="desktop">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="5" cy="19" r="1.5" />
+                <path d="M3 10a11 11 0 0 1 11 11M3 3a18 18 0 0 1 18 18" />
+              </svg>
+              <h3>RSS Reader</h3>
+              <p>Organize feeds, mute topics, and save searches for later.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section class="wrap block faq" id="faq" aria-labelledby="faq-title">
+        <div>
+          <div class="eyebrow"><span class="rule"></span>FAQ</div>
+          <h2 id="faq-title">Questions?</h2>
+        </div>
+        <div>
+          <details>
+            <summary>Where does Eva run?</summary>
+            <p>
+              Eva runs on your own host. Use the terminal, a web workspace, the desktop app, or a connected messaging
+              service to work with her.
+            </p>
+          </details>
+          <details>
+            <summary>Can I keep my conversations local?</summary>
+            <p>
+              Yes. Choose a local model with Ollama and local tools. OpenRouter sends model requests to your chosen
+              provider. Connected services and plugins can also send data outside your machine.
+            </p>
+          </details>
+          <details>
+            <summary>How much access does Eva have?</summary>
+            <p>
+              Eva runs with the permissions of the account you choose. You can configure command approval, including for
+              a dedicated host where Eva manages system services.
+            </p>
+          </details>
+          <details>
+            <summary>How do community plugins work?</summary>
+            <p>
+              Inside Eva Market, check the author, source, permissions, and compatibility before choosing an extension.
+              Catalog entries point to specific revisions. Some plugins need extra software or a service account.
+            </p>
+          </details>
+          <details>
+            <summary>Who builds Eva?</summary>
+            <p>
+              Akita Labs Inc. develops Eva in Niagara Falls, Ontario, Canada, with contributions from the open-source
+              community.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#top"><img src="./assets/star.svg" width="32" height="32" alt="" />Eva</a>
+        <address>
+          <a href="https://www.akitalabs.ca/">Akita Labs Inc.</a><br />4551 Zimmerman Ave., Niagara Falls, Ontario L2E
+          3M5, Canada
+        </address>
+        <a href="#top" class="back"
+          >Back to top <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg
+        ></a>
+      </div>
+    </footer>
+    <dialog aria-labelledby="demo-title">
+      <div class="dialog-bar">
+        <strong id="demo-title">Eva · Sample conversation</strong
+        ><button class="close" aria-label="Close example">
+          <svg class="icon" aria-hidden="true"><use href="#close" /></svg>
+        </button>
+      </div>
+      <div class="sample"></div>
+      <button class="next">
+        Next example <svg class="icon" aria-hidden="true"><use href="#arrow" /></svg>
+      </button>
+    </dialog>
+  </body>
+</html>

@@ -4,6 +4,8 @@
 
 <h1 align="center">Eva</h1>
 
+<p align="center"><a href="https://sh4un-dot-com.github.io/hermes-agent/">Conoce a Eva</a></p>
+
 <p align="center">
   <strong>Agente autohospedado para Linux, FreeBSD y NetBSD</strong>
 </p>
@@ -14,6 +16,8 @@ Eva ejecuta comandos, administra archivos y programa tareas en tu equipo. Puedes
 
 El asistente de configuración ofrece primero **OpenRouter** y después **Ollama local**. OpenRouter envía las solicitudes del modelo fuera del equipo. Con Ollama, la inferencia se ejecuta en el propio equipo.
 
+Busca extensiones por título o identificador en **Eva Market → Plugins**. Revisa el autor, el código de origen y la versión antes de instalar.
+
 ## Novedades
 
 - **[Voz](apps/docs/content/en/user-guide/features/voice-mode.md#desktop-voice-on-a-slow-connection)**. Eva ajusta la reproducción cuando los paquetes se retrasan. Las pasarelas remotas compatibles pueden usar Opus. Cada perfil guarda sus propias grabaciones.
@@ -23,7 +27,7 @@ El asistente de configuración ofrece primero **OpenRouter** y después **Ollama
 
 ## Instalación
 
-**¿Ya usas Hermes?** Antes de instalar Eva, detén la pasarela y crea una copia completa con `hermes -p default backup -o "$HOME/before-eva.zip"`. En el mismo equipo, conserva `~/.hermes` o tu directorio `HERMES_HOME`. Para trasladar los perfiles a otra máquina o VM, sigue la [guía de migración de Hermes a Eva](apps/docs/content/en/getting-started/migrate-from-hermes.md).
+**Conserva tus perfiles** Antes de reemplazar una instalación, detén la pasarela y haz una copia de seguridad. Conserva el directorio de datos existente. Consulta la [guía de migración](apps/docs/content/en/getting-started/migrate-from-hermes.md).
 
 En FreeBSD y NetBSD, sigue la [guía de instalación nativa](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd). Incluye los paquetes necesarios, el arranque con `rc.d` y la interfaz portátil.
 
@@ -52,6 +56,6 @@ eva doctor
 
 En un equipo dedicado, [configura la cuenta de servicio](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host) antes de habilitar el arranque automático. Eva hereda los permisos de esa cuenta. Si se ejecuta como root, puede modificar todo el sistema.
 
-Los scripts existentes pueden seguir usando los comandos `hermes` y `hermes-acp`.
+Los comandos anteriores siguen disponibles para los scripts existentes.
 
 [Documentación](apps/docs/content/en/index.mdx) · [Referencia de comandos](apps/docs/content/en/reference/cli-commands.md) · [Licencia MIT](LICENSE)

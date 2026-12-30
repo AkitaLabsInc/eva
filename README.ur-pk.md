@@ -4,6 +4,8 @@
 
 <h1 align="center">Eva</h1>
 
+<p align="center"><a href="https://sh4un-dot-com.github.io/hermes-agent/">ایوا کا تعارف</a></p>
+
 <p align="center">
   <strong>Linux، FreeBSD اور NetBSD کے لیے اپنے میزبان پر چلنے والا ایجنٹ</strong>
 </p>
@@ -14,6 +16,8 @@ Eva آپ کے کمپیوٹر پر کمانڈ چلاتی ہے، فائلیں سن
 
 سیٹ اپ میں پہلا انتخاب **OpenRouter** اور دوسرا **مقامی Ollama** ہے۔ OpenRouter ماڈل کی درخواستیں بیرونی سروس کو بھیجتا ہے۔ اپنے کمپیوٹر پر ماڈل چلانے کے لیے Ollama منتخب کریں۔
 
+**Eva Market → Plugins** میں عنوان یا اصل شناخت سے تلاش کریں۔ تنصیب سے پہلے مصنف، ماخذ اور ورژن کی جانچ کریں۔
+
 ## نئی سہولتیں
 
 - **[آواز](apps/docs/content/en/user-guide/features/voice-mode.md#desktop-voice-on-a-slow-connection)**۔ نیٹ ورک میں تاخیر ہو تو Eva پلے بیک کے لیے بفر کو ڈھالتی ہے۔ موافق ریموٹ گیٹ وے Opus استعمال کر سکتے ہیں۔ ہر پروفائل کی ریکارڈنگ الگ محفوظ ہوتی ہے۔
@@ -23,7 +27,7 @@ Eva آپ کے کمپیوٹر پر کمانڈ چلاتی ہے، فائلیں سن
 
 ## تنصیب
 
-**کیا آپ پہلے سے Hermes استعمال کر رہے ہیں؟** Eva نصب کرنے سے پہلے گیٹ وے بند کریں اور `hermes -p default backup -o "$HOME/before-eva.zip"` سے مکمل بیک اپ بنائیں۔ اسی کمپیوٹر پر `~/.hermes` یا `HERMES_HOME` میں درج ڈائریکٹری استعمال کریں۔ دوسرے کمپیوٹر یا ورچوئل مشین پر منتقل ہونے کے لیے [Hermes سے Eva پر منتقلی کی رہنمائی](apps/docs/content/en/getting-started/migrate-from-hermes.md) دیکھیں۔
+**موجودہ پروفائل محفوظ رکھیں** نئی تنصیب سے پہلے گیٹ وے روکیں، مکمل بیک اپ بنائیں اور موجودہ ڈیٹا ڈائریکٹری محفوظ رکھیں۔ [منتقلی کی رہنمائی](apps/docs/content/en/getting-started/migrate-from-hermes.md) دیکھیں۔
 
 FreeBSD اور NetBSD کے لیے [تنصیب کی ہدایات](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd) دیکھیں۔ ان میں ضروری پیکیج، `rc.d` کے ذریعے خودکار آغاز اور پورٹیبل انٹرفیس بنانے کا طریقہ شامل ہے۔
 
@@ -52,6 +56,6 @@ eva doctor
 
 خودکار آغاز فعال کرنے سے پہلے [سروس اکاؤنٹ کی ترتیب](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host) پڑھیں۔ Eva کو اس اکاؤنٹ کے اختیارات ملتے ہیں۔ اگر اکاؤنٹ root ہو تو وہ پورا نظام بدل سکتی ہے۔
 
-موجودہ اسکرپٹس میں `hermes` اور `hermes-acp` کمانڈز بدستور استعمال کی جا سکتی ہیں۔
+موجودہ اسکرپٹس پرانے کمانڈ نام استعمال کر سکتی ہیں۔
 
 [دستاویزات](apps/docs/content/en/index.mdx) · [کمانڈ کی فہرست](apps/docs/content/en/reference/cli-commands.md) · [MIT لائسنس](LICENSE)

@@ -4,6 +4,8 @@
 
 <h1 align="center">Eva</h1>
 
+<p align="center"><a href="https://sh4un-dot-com.github.io/hermes-agent/">了解 Eva</a></p>
+
 <p align="center">
   <strong>适用于 Linux、FreeBSD 和 NetBSD 的自托管智能体</strong>
 </p>
@@ -14,6 +16,8 @@ Eva 可以在主机上执行命令、管理文件、安排定时任务。终端�
 
 设置向导首先提供 **OpenRouter**，其次是**本地 Ollama**。OpenRouter 会将模型请求发送到外部服务。如果希望在本机完成推理，请选择 Ollama 和已安装的模型。
 
+在 **Eva Market → 插件** 中按标题或原始标识符搜索。安装前请核对作者、来源和版本。
+
 ## 新功能
 
 - **[语音](apps/docs/content/en/user-guide/features/voice-mode.md#desktop-voice-on-a-slow-connection)**。网络延迟时，Eva 会调整播放缓冲。兼容的远程网关可以使用 Opus。录音按当前配置文件分别保存。
@@ -23,7 +27,7 @@ Eva 可以在主机上执行命令、管理文件、安排定时任务。终端�
 
 ## 安装
 
-**已经在用 Hermes？** 安装 Eva 前，先停止网关，再运行 `hermes -p default backup -o "$HOME/before-eva.zip"` 创建完整备份。在同一台机器上可继续使用 `~/.hermes` 或 `HERMES_HOME` 指定的数据目录。迁移到其他机器或虚拟机时，请参阅[从 Hermes 迁移到 Eva](apps/docs/content/en/getting-started/migrate-from-hermes.md)。
+**保留现有配置** 替换安装前，请停止网关并完整备份。保留原有数据目录，详见[迁移指南](apps/docs/content/en/getting-started/migrate-from-hermes.md)。
 
 FreeBSD 和 NetBSD 用户请先阅读 [BSD 原生安装指南](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)，了解系统依赖、`rc.d` 开机启动和可移植界面的构建方法。
 
@@ -52,6 +56,6 @@ eva doctor
 
 在专用主机上启用开机启动前，请先[配置服务账户](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host)。Eva 继承该账户的权限。以 root 身份运行时，它能修改整个系统。
 
-现有脚本可以继续使用 `hermes` 和 `hermes-acp` 命令。
+现有脚本仍可使用旧版命令。
 
 [中文文档](apps/docs/content/zh-Hans/index.mdx) · [命令参考](apps/docs/content/en/reference/cli-commands.md) · [MIT 许可证](LICENSE)

@@ -1,26 +1,31 @@
 ---
 sidebar_position: 13
-sidebar_label: "Plugin Catalog"
-title: "Plugin Catalog"
-description: "Give Eva new powers with reviewed plugins you can install in one click"
+sidebar_label: "Eva Market"
+title: "Eva Market and the plugin catalog"
+description: "Find plugins by name or package key, check their source and understand how Eva handles existing extensions."
 ---
 
-# Plugin Catalog
+# Eva Market
 
-The plugin catalog is a curated, human-reviewed directory of Eva plugins you
-can install by name with a single command:
+Open **Eva Market → Plugins** in the web workspace or Desktop. Search by display title or original package key. Open a result to check the maintainer, repository, platform requirements and pinned revision. Different authors can use the same display title. For command-line operations use the package key shown on the detail page.
 
-```bash
-eva plugins install <name>
+```sh
+eva plugins search obsidian
+eva plugins info git-review
 ```
 
-Run `eva plugins search <term>` or browse the [catalog files](https://github.com/sh4un-dot-com/hermes-agent/tree/main/plugin-catalog).
-Each entry identifies the source repository and the commit reviewed for installation.
+These commands inspect the catalog without installing anything. The catalog ships with this checkout. A connection to the author's repository is needed to fetch a package.
 
-The catalog complements — it does not replace — the existing
-[plugin system](plugins.md). Anything you can install from the catalog is a
-normal plugin under the hood; the catalog just adds discovery and a review
-layer on top.
+## Existing plugins and new Eva editions
+
+An existing plugin can use the same [plugin system](plugins.md) and the same package key. A shorter display title has no effect on the install path, pinned commit, settings, enablement or update checks. Keep the original SDK imports and manifest fields when maintaining a compatible package. A directory listing alone cannot establish that a plugin runs on your platform.
+
+1. Inspect the exact pinned source, declared tools, credential needs and operating systems. Confirm that any services the plugin depends on are still available.
+2. Try the package in an isolated test profile with a disposable workspace. Test the actual feature and verify that disable, update and removal work. A profile separates configuration. It does not isolate code from the host.
+3. If a plugin needs changes, verify its license and attribution requirements before adapting it. For an independent Eva edition, use a distinct ID and repository, keep author credits and document how users can migrate settings. Follow the [plugin development guide](../../developer-guide/plugins/index.md).
+4. Validate and test the new edition, including on NetBSD if it claims support. Submit a catalog entry with an exact revision. Keep existing installations on their chosen package until their owner explicitly switches.
+
+Eva excludes retired publisher sources. A plugin that needs an unavailable hosted service requires a working alternative before it can be used here.
 
 During desktop onboarding, the setup guide can also offer catalog plugins and skills through an
 approval card. Each row installs into your `default` agent only when you click Install, at the
@@ -30,7 +35,7 @@ same reviewed commit this page describes.
 
 Each catalog entry is a small YAML file in the
 [`plugin-catalog/`](https://github.com/sh4un-dot-com/hermes-agent/tree/main/plugin-catalog)
-directory of the hermes-agent repository, declaring:
+directory of the Eva repository.
 
 | Field | Meaning |
 |---|---|
@@ -39,7 +44,7 @@ directory of the hermes-agent repository, declaring:
 | `repo` | The plugin's public git repository |
 | `sha` | The **exact 40-hex commit** that was reviewed — installs check out this pin, not a branch tip |
 | `subdir` | Path to the plugin inside the repo for monorepos — a plain relative path matching `[A-Za-z0-9._/-]+` (no `..`, `.`, empty segments, absolute or backslash forms) (optional, default repo root) |
-| `tier` | `official` (maintained by NousResearch), `verified` (verified by the Nous team to come from the reputable company whose product it integrates), or `community`. Only Nous maintainers set `official` or `verified` |
+| `tier` | Catalog provenance. Bundled or official packages, verified vendor entries and community contributions are grouped separately. Always check the maintainer and source. |
 | `category` | Browse shelf: `desktop` (default), `memory`, `platform`, `web`, `tools`, `voice`, `automation`, `models` or `general` |
 | `maintainer` | Who owns the plugin |
 | `capabilities` | Declared tools, hooks, middleware, and required env vars |
@@ -197,7 +202,7 @@ dependency metadata (`pyproject.toml`, `package.json`, lockfiles). If a user-sta
 path conflicts with the new tree's file/directory layout, the update stops before
 publication so the installed copy — and the user's data — remain intact.
 Edits you made to *tracked* files are not carried onto the new code; copies are
-saved under `~/.hermes/plugins-backup/<name>-<sha>/` and the update warns you.
+saved under `~/.eva/plugins-backup/<name>-<sha>/` and the update warns you.
 If the new pin renames the plugin's manifest, the old directory is removed and
 your enabled flag follows the new name. `eva plugins list` shows catalog
 installs as `catalog:<tier>@<sha>` so you can see provenance at a glance.
@@ -205,7 +210,7 @@ installs as `catalog:<tier>@<sha>` so you can see provenance at a glance.
 PM validates the dependencies of an active plugin before its new code replaces
 the installed version. A version, scan, dependency, or publication failure keeps
 the working code and dependency selection. Disabled plugins stay disabled.
-Provenance is recorded by the installer in `~/.hermes/plugins/.install-metadata.json`,
+Paths below use the default Eva home. For a named profile or an existing installation, substitute the active data directory. The installer records provenance in `~/.eva/plugins/.install-metadata.json`,
 outside the plugin's own tree — a repository cannot ship a file that makes it
 look like a reviewed catalog install. (The `.hermes-catalog.json` inside the
 plugin directory is a convenience copy only.) Installing a catalog entry with
@@ -220,7 +225,7 @@ A bare name that isn't a catalog entry is an error: there is no second,
 unreviewed name index. Install such plugins by `owner/repo` or Git URL instead
 (custom source, see below), or submit them to the catalog.
 
-### Live refresh
+### Refresh the catalog
 
 Eva reads the catalog shipped with your checkout. Update the checkout to get
 newly reviewed entries and removals. Installing a plugin can still require
