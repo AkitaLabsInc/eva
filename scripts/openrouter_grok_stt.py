@@ -104,6 +104,8 @@ def main() -> int:
         print(f"OpenRouter STT transport failed: {type(exc).__name__}", file=sys.stderr)
         return 1
     text = str(result.get("text") or "").strip()
+    # Speech-to-text favours common spellings; keep the owner's name right.
+    text = re.sub(r"\b(?:Sean|Shawn)\b", "Shaun", text)
     out = Path(args.output_file)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text + ("\n" if text else ""), encoding="utf-8")
