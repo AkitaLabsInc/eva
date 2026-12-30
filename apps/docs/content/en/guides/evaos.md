@@ -93,7 +93,7 @@ eva host history --limit 3 --json
 | --- | --- |
 | Installation | Selected profile, mounted volume, launcher, managed overrides and monitor marker |
 | Startup and scheduling | [rcorder](https://man.netbsd.org/rcorder.8) places Eva after LOGIN, savecore and installed workers, ahead of cron. Cron runs and the managed entry occurs once. |
-| Runtime | Current profile’s gateway, enabled workers, applicable local HTTP endpoints, NPF filtering and Pulse when enabled |
+| Runtime | Current profile’s gateway, enabled workers, applicable local HTTP endpoints, active NPF filtering, a live blocklistd hook, agreement with the validated policy and Pulse when enabled |
 | Continuity | A sample from this boot less than six minutes old, no outstanding body incidents and no observed hardware threshold crossings |
 | Crash preservation | [Dump device](https://man.netbsd.org/swapctl.8), panic setting, [savecore](https://man.netbsd.org/savecore.8) policy and a private archive with free space above its reserve |
 
@@ -112,6 +112,45 @@ The same hardware report appears under `hardware` in the check, `body.hardware` 
 | `environment` | [envstat](https://man.netbsd.org/envstat.8) supplies valid temperatures in Celsius and fan speeds in RPM by driver and sensor index. |
 
 The monitor records link changes locally. File table, inode and temperature alerts use [separate opening and clearing thresholds](./netbsd-body.md#what-triggers-a-response). A missing sensor cannot close an alert. A later valid reading from the same sensor can. The monitor never changes fan speeds, remounts filesystems or alters network settings.
+
+## Maintain the appliance
+
+Run `eva host maintain --json` for a local report. Check `sample_age_seconds` before interpreting recorded activity. `cached_update.checked_at` dates the most recent background update check. The report itself makes no network request. The [body journal](./netbsd-body.md#what-triggers-a-response) records automatic alert transitions and recovery outcomes between conversations.
+
+For a specific task, omit `--apply` to preview it. Eva can run these commands from an authorized maintenance session. Applying a task requires root and the dedicated `/srv/eva-home` profile. A maintenance lock serializes changes while the two-minute monitor keeps sampling. Look in `eva host history` for the request and outcome. A request without a result calls for inspection before a retry.
+
+```sh
+eva host maintain --task alerts --sensitivity sensitive
+eva host maintain --task alerts --sensitivity sensitive --apply
+eva host maintain --task clean
+eva host maintain --task restrict
+eva host maintain --task update
+```
+
+| Task | What applying it does | What to check |
+| --- | --- | --- |
+| `alerts` | Saves `normal` or `sensitive` thresholds in private body state. | Check the next sample. Restore `normal` the same way. Both settings preserve open incidents and fixed safety limits. |
+| `clean` | Runs the package manager’s regular unused-cache prune under `/srv/eva-home/cache/uv`. | Compare before and after byte counts with free space on `/srv`. Shared or hard-linked files can affect disk accounting. A large cache can still be in use. |
+| `checkpoint` | Saves a quick profile snapshot and pins the clean source revision under `refs/evaos/checkpoints/`. | Record both IDs. The snapshot uses Eva’s normal retention policy. It covers critical profile state. Back up operating system files and other data separately. |
+| `firewall` | Re-enables inspection with [npfctl start](https://man.netbsd.org/npfctl.8) if NPF is configured to run and its loaded rules match the validated file with the blocklistd hook. | No action when already active. Investigate drift at the console before rearming. |
+| `restrict` | Closes the managed baseline’s inbound IPv4 echo and UDP 33434–33600 exceptions. Validates the change, saves a private copy and reloads NPF. | Ping and some traceroute checks can stop responding. SSH, DHCP, loopback, outbound rules and the blocklistd hook remain in place. |
+| `packages` | Refreshes the configured [pkgin](https://pkgin.net/) index and checks the upgrade plan again. | Preview alone uses the existing index. Review `pkgin -n upgrade` locally for details. The task installs no packages. |
+| `update` | Checks out a forward update through Eva’s updater with a checkpoint, full backup and deferred gateway restart. | Check the installed revision and `eva pm doctor`. Restart the gateway separately in a quiet window. |
+| `gateway` | Requests a graceful restart of the idle, single-profile rc.d gateway when its code differs from the checkout. | Looks for a new worker PID, the expected revision and an answering local web listener when enabled. A current gateway is left running. |
+
+### Change firewall policy
+
+Keep a recovery console available. Compare `eva host maintain --task restrict` with the expected use of ping and traceroute on this host. The task refuses foreign files, a missing management rule, inactive filtering, unresolved drift and active or unreadable blocklist entries. With `--apply` it writes a private `npf-*.conf` backup under the profile’s `body` directory. If the reload fails verification, Eva attempts to restore the previous file and reload it. Check both the file and the live rules if that fails.
+
+Verify a fresh connection from the management host and run `eva host check`. To undo the restriction, compare the saved file with `/etc/npf.conf`, preserve intervening edits, validate the restored rules with `npfctl validate` and reload from the console. The appliance installer preserves the restriction on later runs. [NetBSD blocklistd](https://man.netbsd.org/blocklistd.8) continues to manage temporary blocks according to [local policy](https://man.netbsd.org/blocklistd.conf.5). Eva never turns a peer address from a log into a firewall command.
+
+### Maintain Eva’s own code
+
+Use the clean `main` checkout at `/srv/eva-agent`. Both the fetch and push URLs must point to `AkitaLabsInc/eva`. Preserve any pending work with [workstation sync](./netbsd-body.md#sync-the-workstation-github-and-netbsd). A checkpoint is useful before a local code change. Record the failing case, test the correction with `scripts/run_tests.sh`, run `python scripts/check`, review the diff and commit. A saved ref lets you compare with the prior code using `git diff REF HEAD`. Revert the specific change if verification fails.
+
+The update preview contacts GitHub. Application requires verified fast-forward ancestry. The updater backs up the profile and updates dependencies. If the reported revision differs from the planned one, inspect the checkout before continuing. For a VM, check free space on the workstation volume holding the disk image as well as inside the guest.
+
+Schedule `eva host maintain --task gateway --apply` from a separate administrator shell after jobs and conversations finish. Clients can briefly reconnect. The command refuses a busy, ambiguous or stale worker and never escalates to a forced kill. Recheck the web workspace, current logs and next scheduled body sample. Review [NetBSD packages and base system upgrades](./netbsd-body.md#preserve-the-stock-host) separately.
 
 ## Recover or roll back
 

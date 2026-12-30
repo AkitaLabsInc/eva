@@ -10,10 +10,10 @@ import socket
 import subprocess
 from pathlib import Path
 
-from hermes_platform.host.netbsd import hardware
+from hermes_platform.host.netbsd import guard, hardware
 
 
-_CONFIG_PATHS = ("/etc/rc.conf", "/etc/npf.conf", "/etc/ssh/sshd_config", "/var/cron/tabs/root")
+_CONFIG_PATHS = ("/etc/rc.conf", "/etc/npf.conf", "/etc/blocklistd.conf", "/etc/ssh/sshd_config", "/var/cron/tabs/root")
 
 
 def _digest(path: Path) -> str | None:
@@ -150,6 +150,14 @@ def _processes() -> list[dict]:
     return rows
 
 
+def firewall() -> dict:
+    path = Path("/etc/npf.conf")
+    live = command("/sbin/npfctl", "show")
+    checked = command("/sbin/npfctl", "validate", str(path)) if guard.trusted_policy(path) else None
+    return {"state": filtering(live or ""), "guard": guard.policy_status(live, checked),
+            "blocks": blocked_packets(command("/sbin/npfctl", "stats") or "")}
+
+
 def kernel() -> dict:
     rows = _processes()
     return {
@@ -162,8 +170,7 @@ def kernel() -> dict:
         "self_pid": os.getpid(),
         "top_cpu": sorted(rows, key=lambda row: row["cpu_pct"], reverse=True)[:5],
         "top_rss": sorted(rows, key=lambda row: row["rss_kib"], reverse=True)[:5],
-        "npf": {"state": filtering(command("/sbin/npfctl", "show") or ""),
-                "blocks": blocked_packets(command("/sbin/npfctl", "stats") or "")},
+        "npf": firewall(),
     }
 
 

@@ -24,7 +24,7 @@ def snapshot() -> dict:
     state = store.load(_folder())
     body = sensors.kernel()
     body.update(store.sample_freshness(state, boot=body.get("boot")))
-    body.update(services=services.inventory(), active=state.get("active", {}), trends=state.get("trends", {}),
+    body.update(learning=state.get("learning", {}), services=services.inventory(), active=state.get("active", {}), trends=state.get("trends", {}),
                 last_sample=state.get("last"), last_boot_check=state.get("boot_check"))
     return body
 
@@ -107,7 +107,7 @@ def collect(state: dict, now: int) -> dict:
         "memory_pct": reading.memory.percent_used, "swap_pct": reading.memory.swap_percent_used,
         "disks": {row.path: round(row.percent_used, 1) if row.percent_used is not None else None for row in reading.disks},
         "blocks": native["npf"]["blocks"], "npf_state": native["npf"]["state"],
-        "hardware": native.get("hardware", {}),
+        "hardware": native.get("hardware", {}), "npf_guard": native["npf"].get("guard", {}),
         "services": rows, "probes": _probes(rows), **logs.signals(state.setdefault("cursor", {})),
         "configs": sensors.configs(get_hermes_home() / "config.yaml"),
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
@@ -116,6 +116,7 @@ def collect(state: dict, now: int) -> dict:
     if _direct_openrouter():
         point["egress"] = sensors.egress()
     point["blind"] = sorted(k for k, v in point.items() if v is None or v == "unknown")
+    point["blind"].extend(f"npf.{key}" for key, value in point["npf_guard"].items() if value is None)
     hardware = point["hardware"]
     point["blind"].extend(f"hardware.{name}" for name, value in hardware.items() if value is None)
     return point
@@ -199,7 +200,7 @@ def run(action: str, *, heal: bool = False, inbox: bool = False) -> dict:
         store.journal(folder, now, events)
         store.save(folder, state)
     return {**store.sample_freshness(state), "events": events, "active": state.get("active", {}),
-            "trends": state.get("trends", {}),
+            "trends": state.get("trends", {}), "learning": state.get("learning", {}),
             "last_sample": state.get("last"), "autopsies": state.get("autopsies", {})}
 
 
@@ -221,6 +222,9 @@ def dispatch(args) -> None:
     if (args.heal or args.inbox) and args.body_action not in ("sample", "boot"):
         raise SystemExit("Use --heal or --inbox only with host sample or boot.")
     try:
+        if args.body_action == "maintain":
+            from hermes_cli.body import maintenance
+            return maintenance.dispatch(args)
         if args.body_action == "check":
             return _check(args.json)
         if args.body_action == "history":
@@ -237,6 +241,7 @@ def dispatch(args) -> None:
         print("\n".join(result["journal"]) or "No body journal yet.")
         print("Stored sample", _sample_label(result))
         print("Hour ending at last sample", result["trends"] or "no samples")
+        print("Learned baselines and repairs", result["learning"] or "collecting samples")
         print("Recorded alerts", ", ".join(result["active"]) or "none recorded")
     elif result["events"]:
         print("\n".join(result["events"]))

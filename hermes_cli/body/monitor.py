@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from statistics import mean
 
+from hermes_cli.body import learning
 from hermes_platform.host.vitals import HOT_TEMPERATURE_C
 
 
@@ -44,6 +45,67 @@ def hardware_readings(hardware: dict) -> dict[str, tuple[float | None, float, fl
     return readings
 
 
+def _auth_window(state: dict, point: dict, burst: int) -> int | None:
+    # Retain missing intervals so a log rotation cannot clear an ongoing incident.
+    now = point["at"]
+    previous = state.get("last", {})
+    if previous.get("boot") != point["boot"]:
+        state["auth_window"] = []
+    window = state["auth_window"] = [row for row in state.get("auth_window", []) if 0 < now - row[0] < 600][-63:]
+    failures = point.get("auth_failures")
+    interrupted = previous and not 0 < now - previous["at"] <= 300
+    gap = bool(interrupted or point.get("auth_gap") or failures is None)
+    window.append([now, failures or 0, gap])
+    total = sum(row[1] for row in window)
+    point["auth_10min"] = total
+    # Bursts have their own immediate alert. Only quieter intervals can open a
+    # second one, but a burst still prevents an existing alert from clearing.
+    if "auth-window" not in state.get("active", {}):
+        total = sum(row[1] for row in window if row[1] < burst)
+    if total < 8 and any(row[2] for row in window):
+        return None
+    return total
+
+
+def _visibility(state: dict, point: dict) -> int:
+    missing = []
+    if point.get("auth_failures") is None or point.get("auth_gap"):
+        missing.append("authlog")
+    if point.get("npf_state") == "unknown" or None in (point.get("npf_guard") or {}).values():
+        missing.append("NPF policy")
+    if point["services"].get("blocklistd", {}).get("enabled") is True and point.get("blocklistd") is None:
+        missing.append("blocklistd")
+    previous = state.get("last", {})
+    contiguous = previous.get("boot") == point["boot"] and 0 < point["at"] - previous["at"] <= 300
+    prior = previous.get("incomplete_checks", 0) if contiguous else 0
+    point["security_gaps"] = missing
+    point["incomplete_checks"] = min(3, prior + 1) if missing else 0
+    return point["incomplete_checks"]
+
+
+def _defence(state: dict, point: dict) -> dict:
+    def observed(key: str, threshold: int) -> int | None:
+        value = point.get(key)
+        if point.get("auth_gap") and (value or 0) < threshold:
+            return None
+        return value
+
+    burst = 3 if state.get("sensitivity") == "sensitive" else 5
+    values = {
+        "auth": (observed("auth_failures", burst), burst, burst),
+        "auth-window": (_auth_window(state, point, burst), 8, 4),
+        "ssh-after-failures": (observed("auth_after_failures", 1), 1, 1),
+        "active-blocks": (point.get("blocklistd"), 1, 1),
+        "security-visibility": (_visibility(state, point), 3, 1),
+    }
+    guard = point.get("npf_guard") or {}
+    for key, name in (("hook", "blocklist-hook"), ("policy_match", "firewall-drift")):
+        value = guard.get(key)
+        if isinstance(value, bool):
+            values[name] = (int(not value), 1, 1)
+    return values
+
+
 def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, float]]:
     # (value, open at or above, clear below). Keep a margin on noisy gauges.
     previous = state.get("last", {})
@@ -58,9 +120,10 @@ def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, 
         "swap": (point.get("swap_pct"), 80, 70),
         "load": (point["load_per_cpu"], 1.0, .8),
         "npf": (delta, 100, 100),
-        "auth": (point["auth_failures"], 5, 5),
         "kernel": (point["kernel_errors"], 1, 1),
     }
+    values.update(_defence(state, point))
+    values.update(learning.observations(state, point))
     values.update(hardware_readings(point.get("hardware", {})))
     for path, percent in point["disks"].items():
         values[f"disk:{path}"] = (percent, 90, 87)
@@ -130,7 +193,16 @@ def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
             continue
         if value >= threshold and key not in active:
             entry = {"since": point["at"], "value": value}
-            if key == "proc-cpu" and point.get("hot_proc"):
+            if key.startswith("unusual-"):
+                metric = state["learning"][key.removeprefix("unusual-")]
+                entry["detail"] = f"median {metric['median']}, alert threshold {metric['threshold']}"
+            elif key == "ssh-after-failures":
+                entry["detail"] = "SSH accepted after repeated failures from the same source. Review authlog locally"
+            elif key == "active-blocks":
+                entry["detail"] = "NetBSD is enforcing temporary blocks. Review blocklistd locally"
+            elif key == "security-visibility":
+                entry["detail"] = "Incomplete evidence from " + ", ".join(point["security_gaps"])
+            elif key == "proc-cpu" and point.get("hot_proc"):
                 entry["detail"] = f"{point['hot_proc']['name']} (pid {point['hot_proc']['pid']})"
             elif key.startswith("probe:"):
                 entry["detail"] = "no HTTP answer on its loopback port"

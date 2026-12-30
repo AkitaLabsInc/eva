@@ -10,6 +10,7 @@ import zlib
 from collections import Counter
 from pathlib import Path
 
+from hermes_platform.host.netbsd.guard import accepted_after_failures
 from hermes_platform.host.netbsd.sensors import command
 
 _AUTH = re.compile(r"failed (?:password|publickey|login)|authentication (?:failure|error)|login failed|invalid user", re.IGNORECASE)
@@ -50,7 +51,7 @@ def auth_window(path: Path, cursor: dict) -> tuple[int | None, bool]:
             inode, size = os.fstat(f.fileno()).st_ino, f.seek(0, 2)
             old = cursor.get("auth")
             offset = old[1] if old and old[0] == inode and old[1] <= size else 0
-            extra, gap = b"", False
+            extra, gap = b"", bool(old and old[0] == inode and old[1] > size)
             if old and old[0] != inode:
                 rotated = _rotated(path, old[1])
                 extra, gap = (rotated, False) if rotated is not None else (b"", True)
@@ -62,6 +63,7 @@ def auth_window(path: Path, cursor: dict) -> tuple[int | None, bool]:
         return None, False
     # Count each file separately: a predecessor without a final newline must not hide a match.
     chunks = (extra, raw) if old else ()
+    cursor["auth_after_failures"] = accepted_after_failures(chunks)
     cursor["auth_accepts"] = sum(len(_ACCEPT.findall(data.decode(errors="replace"))) for data in chunks)
     return sum(_failures(data) for data in chunks), gap or (bool(old) and start > offset)
 
@@ -131,6 +133,7 @@ def signals(cursor: dict) -> dict:
     auth, gap = auth_window(Path("/var/log/authlog"), cursor)
     return {"auth_failures": auth, "auth_gap": gap, "npflog": _pcap(cursor),
             "auth_accepts": cursor["auth_accepts"] if auth is not None else None,
+            "auth_after_failures": cursor["auth_after_failures"] if auth is not None else None,
             "kernel_errors": kernel_window(command("/sbin/dmesg"), cursor),
             "blocklistd": blocklistd()}
 

@@ -352,3 +352,90 @@ def test_evaos_check_tolerates_a_vm_but_requires_this_boot_and_the_profiles_gate
     assert not readiness.report(body, gateway, {}, {"archive": None})["ready"]
     body["active"] = {"memory": {"value": 99}}
     assert not check()["ready"]
+
+
+def test_spread_out_auth_attempts_and_recovery_require_observed_intervals():
+    state = {}
+    for t in (120, 240, 360):
+        assert evaluate(state, point(t, auth_failures=2)) == ([], [])
+    assert evaluate(state, point(480, auth_failures=2)) == (["auth-window"], [])
+    assert evaluate(state, point(600, auth_failures=None)) == ([], [])
+    assert evaluate(state, point(720, auth_gap=True)) == ([], [])
+    assert "auth-window" in state["active"]
+    assert evaluate(state, point(840, auth_after_failures=1)) == (["ssh-after-failures"], [])
+    assert evaluate(state, point(960, auth_after_failures=0)) == ([], ["ssh-after-failures"])
+    for t in range(1080, 1441, 120):
+        evaluate(state, point(t))
+    assert "auth-window" not in state["active"]
+
+
+def test_firewall_drift_is_separate_from_active_filtering_and_unavailable_is_unknown():
+    state = {}
+    assert evaluate(state, point(120, npf_guard={"hook": False, "policy_match": False}, npf_state="active")) == (
+        ["blocklist-hook", "firewall-drift"], [])
+    assert evaluate(state, point(240, npf_guard={"hook": None, "policy_match": None})) == ([], [])
+    assert evaluate(state, point(360, npf_guard={"hook": True, "policy_match": True})) == (
+        [], ["blocklist-hook", "firewall-drift"])
+
+
+def test_evaos_learns_normal_load_but_does_not_train_on_the_incident():
+    state = {}
+    for t in range(120, 3720, 120):
+        assert evaluate(state, point(t)) == ([], [])
+    assert evaluate(state, point(3720, load_per_cpu=.6)) == ([], [])
+    assert evaluate(state, point(3840, load_per_cpu=.6)) == ([], [])
+    assert evaluate(state, point(3960, load_per_cpu=.6)) == (["unusual-load"], [])
+    for t in range(4080, 20280, 120):
+        assert evaluate(state, point(t, load_per_cpu=.7)) == ([], [])
+    assert evaluate(state, point(20280, load_per_cpu=None)) == ([], [])
+    assert evaluate(state, point(20400)) == ([], ["unusual-load"])
+    assert state["learning"]["load"]["median"] == .1
+
+
+def test_recovery_feedback_is_verified_by_a_later_worker_and_probe(monkeypatch):
+    from hermes_cli.body import alerts
+
+    calls = []
+    monkeypatch.setattr(alerts.services, "start_missing", lambda name: calls.append(name) or "worker verified")
+    state = {}
+
+    def run(t, status, **probes):
+        row = point(t, services={"eva_dashboard": {"enabled": True, "status": status}}, probes=probes)
+        evaluate(state, row)
+        return alerts.heal(state, row)
+
+    run(120, "down")
+    run(240, "down")
+    assert calls == ["eva_dashboard"]
+    run(360, "running", dashboard=False)
+    record = state["learning"]["repairs"]["eva_dashboard"]
+    assert record["failed"] == 1 and record["verified"] == 0
+    run(4020, "down")
+    run(4140, "down")
+    assert len(calls) == 1
+    run(7560, "down")
+    assert len(calls) == 2
+    run(7680, "running", dashboard=True)
+    assert record["verified"] == 1 and record["cooldown_seconds"] == 3600
+
+
+def test_sensitive_mode_retains_fixed_limits_and_distinguishes_blocks_from_incursions():
+    state = {"sensitivity": "sensitive"}
+    opened, _ = evaluate(state, point(200, blocklistd=1, auth_failures=3))
+    assert set(opened) == {"auth", "active-blocks"}
+    assert evaluate(state, point(320, blocklistd=None, auth_gap=True)) == ([], [])
+    assert set(evaluate(state, point(440, blocklistd=0))[1]) == {"active-blocks", "auth"}
+
+
+def test_loss_of_security_evidence_alerts_after_three_incomplete_checks():
+    state = {}
+    for t in (110, 180):
+        assert evaluate(state, point(t, auth_failures=None)) == ([], [])
+    opened, _ = evaluate(state, point(240, auth_failures=None))
+    assert opened == ["security-visibility"]
+    assert evaluate(state, point(360, npf_guard={"policy_match": None, "hook": True})) == ([], [])
+    assert evaluate(state, point(480, auth_gap=True)) == ([], [])
+    assert evaluate(state, point(600, npf_guard={"policy_match": True, "hook": True})) == (
+        [], ["security-visibility"])
+    assert evaluate(state, point(720, auth_failures=None)) == ([], [])
+    assert evaluate(state, point(840, boot=800, auth_failures=None)) == ([], [])

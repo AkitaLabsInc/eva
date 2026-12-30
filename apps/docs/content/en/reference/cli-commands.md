@@ -790,6 +790,7 @@ platforms the gateway would start, and scheduled jobs. No key values are printed
 ```bash
 eva host [--json]
 eva host check [--json]
+eva host maintain [--task TASK] [--sensitivity normal|sensitive] [--apply] [--json]
 eva host history [--limit 30] [--json]
 eva host sample [--heal] [--inbox] [--json]
 eva host boot [--heal] [--inbox] [--json]
@@ -811,6 +812,13 @@ disk pressure, low battery, heat, high load) print under `Attention`.
 On the dedicated NetBSD appliance, `eva host check` verifies [EvaOS readiness](../guides/evaos.md#verify-the-installation)
 without recording a sample or starting services. With `--json`, inspect `ready`, `checks` and `hardware`.
 A ready report exits 0. A report needing attention exits 1.
+
+`eva host maintain` shows local EvaOS alerts, learned ranges, pending repairs, firewall state,
+the cached update check and outstanding gateway restart reminders. Use `--task` with `alerts`,
+`checkpoint`, `clean`, `firewall`, `restrict`, `packages`, `update` or `gateway` for a preview.
+`--sensitivity` belongs to `alerts`. Only `--apply` performs a task. It requires root and the
+dedicated profile. See [EvaOS maintenance](../guides/evaos.md#maintain-the-appliance) for
+preconditions, verification, backups and the distinction between application and package upgrades.
 
 On NetBSD the JSON report also includes `body` with kernel counters, hardware sensors, current service workers,
 busy processes, the most recent sample and one-hour trends. `history` reads the persistent

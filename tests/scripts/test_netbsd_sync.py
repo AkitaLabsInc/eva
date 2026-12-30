@@ -252,3 +252,18 @@ def test_sync_uses_renamed_repository_and_rejects_old_or_unrelated_push_targets(
         checkout.git("remote", "set-url", "--push", "origin", f"https://github.com/{remote}.git")
         with pytest.raises(netbsd_sync.SyncError, match="origin"):
             checkout.inspect()
+
+
+def test_disk_warning_checks_the_workstation_volume_holding_the_guest(tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+
+    usage = SimpleNamespace(total=100 * 2**30, free=4 * 2**30)
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: usage)
+    netbsd_sync.warn_vm_storage(tmp_path)
+    assert not capsys.readouterr().err
+    (tmp_path / "data.qcow2").touch()
+    netbsd_sync.warn_vm_storage(tmp_path)
+    assert "4.0 GiB" in capsys.readouterr().err
+    usage.free = 25 * 2**30
+    netbsd_sync.warn_vm_storage(tmp_path)
+    assert not capsys.readouterr().err

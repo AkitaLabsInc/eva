@@ -7,9 +7,12 @@ import time
 from pathlib import Path
 
 from hermes_platform.host import vitals
-from hermes_platform.host.netbsd.sensors import command
+from hermes_platform.host.netbsd.sensors import command, firewall
 
-_NAME = re.compile(r"(?:eva_gateway_[0-9a-f]{16}|eva_dashboard|eva_model|pulse)")
+_NAME = re.compile(r"(?:eva_gateway_[0-9a-f]{16}|eva_dashboard|eva_model|pulse|blocklistd|npfd)")
+
+
+_PROTECTION = {"blocklistd": "/sbin/blocklistd", "npfd": "/usr/sbin/npfd"}
 
 
 def _trusted(script: Path) -> bool:
@@ -34,7 +37,11 @@ def _process(script: Path, pid: int) -> dict:
     try:
         owner = ps.Process(pid)
         argv = owner.cmdline()
-        if script.name == "pulse":
+        if binary := _PROTECTION.get(script.name):
+            if owner.exe() != binary or owner.uids().real != 0:
+                return {"status": "stale-pid"}
+            worker = owner
+        elif script.name == "pulse":
             if not argv or Path(argv[0]).name != "pulse" or owner.name() != "pulse":
                 return {"status": "stale-pid"}
             worker = owner
@@ -81,6 +88,8 @@ def _already_running(script: Path) -> bool:
     expected = ["/bin/sh", str(script), "supervise"]
     try:
         for process in ps.process_iter(["name", "cmdline"]):
+            if script.name in _PROTECTION and process.info["name"] == script.name:
+                return True
             if script.name == "pulse" and process.info["name"] == "pulse":
                 return True
             if process.info["cmdline"] in (expected, expected[1:]):
@@ -99,6 +108,10 @@ def start_missing(name: str) -> str:
         return "state changed before start"
     if _already_running(script):
         return "start withheld, another owner may exist"
+    if name in _PROTECTION:
+        policy = firewall()
+        if policy["state"] != "active" or not all(policy["guard"].values()):
+            return "start withheld, check active NPF policy"
     if command(str(script), "start", timeout=20) is None:
         return "start failed"
     for _ in range(5):

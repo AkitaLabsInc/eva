@@ -5,6 +5,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 
 from hermes_cli import rcd
+from hermes_cli.body import learning
 from hermes_cli.diagnose_cmd import Finding, record_findings, resolve_incident
 from hermes_platform.host import facts
 from hermes_platform.host.netbsd import services
@@ -42,8 +43,8 @@ def _owned_gateway(name: str) -> bool:
 
 
 def heal(state: dict, point: dict) -> list[str]:
-    """One bounded attempt after two observations. A flapping service gets a one-hour cooldown."""
-    events = []
+    """One attempt per incident. Learn from the next observed worker and service probe."""
+    events = learning.verify(state, point)
     for name, row in point["services"].items():
         incident = state["active"].get(f"service:{name}")
         if not incident or name == "eva_model" or row["status"] != "down" or row["enabled"] is not True:
@@ -53,12 +54,16 @@ def heal(state: dict, point: dict) -> list[str]:
         if incident.get("attempted") or point["at"] - incident["since"] < 60:
             continue
         previous = state.setdefault("starts", {}).get(name)
-        if previous is not None and point["at"] - previous < 3600:
+        if previous is not None and point["at"] - previous < learning.cooldown(state, name):
             continue
         incident["attempted"] = True
         state["starts"][name] = point["at"]
         result = services.start_missing(name)
-        events.append(f"Recovery {name}: {result}. Awaiting next sample.")
+        if result in {"worker verified", "worker unverified", "start failed"}:
+            state.setdefault("pending_repairs", {})[name] = {"at": point["at"], "boot": point["boot"]}
+            events.append(f"Recovery {name}: {result}. Awaiting next sample.")
+        else:
+            events.append(f"Recovery {name} skipped. {result}.")
     return events
 
 

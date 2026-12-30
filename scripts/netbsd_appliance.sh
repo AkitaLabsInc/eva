@@ -230,6 +230,11 @@ sync_npf_conf() {
         blocked=yes
         return 0
     fi
+    # Reprovisioning must not reopen exceptions closed by eva host maintain.
+    restricted=no
+    if [ -f "$target" ] && grep -Fqx '    # EvaOS inbound diagnostics restricted' "$target"; then
+        restricted=yes
+    fi
     {
         printf '%s\n' "$BEGIN_MARK"
         sed "s/@EXT_IF@/$iface/g" <<'RULES'
@@ -258,8 +263,14 @@ group default {
     pass on lo0 all
     # Tolerate a DHCP client if this interface is ever switched to DHCP.
     pass in family inet4 proto udp from any port bootps to any port bootpc
-    pass in family inet4 proto icmp icmp-type echo all
-    pass in proto udp to any port 33434-33600
+RULES
+        if [ "$restricted" = yes ]; then
+            printf '%s\n' '    # EvaOS inbound diagnostics restricted'
+        else
+            printf '%s\n' '    pass in family inet4 proto icmp icmp-type echo all' \
+                '    pass in proto udp to any port 33434-33600'
+        fi
+        cat <<'RULES'
     pass stateful out all
 }
 RULES

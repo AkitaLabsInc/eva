@@ -49,9 +49,14 @@ For example, if the dashboard goes down at night, the monitor records the missin
 eva host check               # Is the appliance ready, and what needs attention?
 eva host history --limit 12  # What changed while I was away?
 eva host --json              # Which processes are busy? What do the sensors show?
+eva host maintain --json     # What has Eva learned? Is a repair waiting for verification?
 ```
 
 The [EvaOS integration kit](apps/docs/content/en/guides/evaos.md) covers native `rc.d` services, kernel counters, hardware sensors, NPF, service recovery and crash analysis. Start with a [NetBSD installation](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd) in a VM or on a dedicated machine. The monitor runs locally every two minutes without a chat session or model call. Optional Inbox summaries use your configured provider.
+
+Over time Eva learns what load and memory use look like on this machine. If a service starts but its web endpoint stays down, she records a failed recovery and backs off. She also watches for repeated login failures, an SSH login following several failures and differences between the running firewall and the saved rules.
+
+With [EvaOS maintenance](apps/docs/content/en/guides/evaos.md#maintain-the-appliance), Eva can save her code revision and profile before a repair, reclaim unused package cache space, tighten the appliance firewall, update from Akita Labs and bring an idle gateway onto the new revision. Each task previews its effect before `--apply`. The journal records what happened.
 
 ### Hardware from Akita Labs
 

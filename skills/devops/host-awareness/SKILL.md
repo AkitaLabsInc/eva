@@ -1,7 +1,7 @@
 ---
 name: host-awareness
 description: Sense this machine's health as Eva's own body.
-version: 1.4.0
+version: 1.5.0
 author: sh4un (@sh4un-dot-com) + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd]
@@ -36,6 +36,8 @@ When both `vitals.is_root` and `vitals.root_access_acknowledged` are true, root 
 On a NetBSD appliance, start a host investigation with `eva host history --limit 12 --json` and `eva host --json`. Read the most recent boot, alerts, recovery outcomes and one-hour memory change before attributing a load spike. Compare `body.top_cpu`, `body.top_rss` and `body.services` by PID. A rate can cover a different interval from a process ranking. Check `body.sample_status` and `body.sample_age_seconds` before citing recorded alerts or trends. Readings over two minutes old are stale. For `logs/host-health.json`, compare its own timestamp with the separate job schedule. Unknown boot causes and sensor gaps should stay explicit.
 
 For an EvaOS appliance, use `eva host check --json` to verify the selected profile, boot order, schedule, workers and crash archive. An exit status of 1 with a report means a check needs attention. Inspect `checks` for advice. Compare `body.hardware` with recent samples for disk and link changes, open files, inode use and individual temperature and fan readings. Missing sensors are common in VMs. Report only what the host can measure.
+
+For EvaOS maintenance, inspect `eva host maintain --json`. Distinguish live NPF state from the last sample’s login totals, the update check time and the learned ranges. Read pending repairs and verified outcomes before proposing another start. A process can be alive with an unavailable web endpoint. Keep local evidence private. Use `host-administration` for authorized changes and `self-healing` for incident review.
 
 On this appliance, Pulse runs from `/srv/eva-home/tools/pulse/pulse`. The optional kernel probe lives at `/usr/local/bin/kernpeek`. If the terminal cannot find a current Eva command, compare the launcher with `/root/.local/bin/eva` from the same profile. A dependency repair can replay an older source snapshot. Schedule service restarts separately.
 

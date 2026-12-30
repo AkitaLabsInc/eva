@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -164,9 +165,27 @@ def sync(local: Checkout, guest: Checkout, *, message: str | None = None, previe
         _sync(local, guest, message, preview)
 
 
+def warn_vm_storage(directory: Path) -> None:
+    """The guest's free space cannot show whether a growing disk image will fit."""
+    observed = set()
+    for image in directory.glob("*.qcow2"):
+        try:
+            device = image.stat().st_dev
+            if device in observed:
+                continue
+            usage = shutil.disk_usage(image)
+        except OSError:
+            continue
+        observed.add(device)
+        if usage.free < min(usage.total / 20, 8 * 2**30):
+            print(f"Low workstation storage for {image.name} ({usage.free / 2**30:.1f} GiB free). "
+                  "Check host space before backups or upgrades.", file=sys.stderr)
+
+
 @contextmanager
 def _guest_connection() -> Iterator[Checkout]:
     config = Path.home() / ".local/share/eva-netbsd/sshconfig"
+    warn_vm_storage(config.parent)
     # All checks and Git uploads share one handshake. Bound the idle lifetime
     # in case the workstation exits before it can close the control socket.
     with tempfile.TemporaryDirectory(prefix="eva-ssh-") as folder:

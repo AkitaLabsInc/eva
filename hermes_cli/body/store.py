@@ -18,14 +18,18 @@ def timestamp(at: int) -> str:
 
 
 @contextmanager
-def exclusive(folder: Path):
+def exclusive(folder: Path, *, maintenance: bool = False):
     import fcntl
 
     mkdir_under_hermes_home(folder)
     if folder.is_symlink() or (hasattr(os, "geteuid") and folder.stat().st_uid != os.geteuid()):
         raise PermissionError("Body directory must be owned by the service account")
     folder.chmod(0o700)
-    with (folder / ".lock").open("a") as file:
+    # A slow backup or upgrade must never block sampling. Journal writes are
+    # independent append operations and only the sampler lock protects state.
+    lock = folder / (".maintenance.lock" if maintenance else ".lock")
+    fd = os.open(lock, os.O_APPEND | os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "ab") as file:
         fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
         yield
 
@@ -110,4 +114,4 @@ def history(folder: Path, limit: int) -> dict:
     state = load(folder)
     return {**sample_freshness(state), "journal": _tail(folder / "journal.md", limit), "samples": samples[::-1],
             "active": state.get("active", {}), "trends": state.get("trends", {}),
-            "autopsies": state.get("autopsies", {}), "latest_delivery": state.get("delivery")}
+            "learning": state.get("learning", {}), "autopsies": state.get("autopsies", {}), "latest_delivery": state.get("delivery")}

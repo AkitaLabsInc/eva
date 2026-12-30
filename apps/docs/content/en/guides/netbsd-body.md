@@ -84,6 +84,8 @@ After a runtime upgrade, check package installer warnings and repeat the preview
 
 ## Sync the workstation, GitHub and NetBSD
 
+For local VM images, sync warns when the backing volume has less than 5% and less than 8 GiB available. This warning leaves sync enabled. Check the workstation separately before large package transactions, backups or crash dumps.
+
 Run `just netbsd-sync` in the workstation checkout to publish existing commits and bring all three copies of `main` to the same revision. On the configured workstation, `eva-netbsd sync` runs the same command from any directory.
 
 | Command | Effect |
@@ -120,7 +122,7 @@ PYTHON
 
 After a source update, restart idle services and repeat the terminal checks in a fresh session. Use `eva pm doctor` to check dependencies. Reserve `eva pm repair` for damaged dependencies. It replays the recorded build inputs, including their source snapshot, and may require the NetBSD build toolchain again. Back up the selected generation and its facts before rebuilding.
 
-For cache maintenance, check `du -sh /srv/eva-home/cache/uv` and `df -h /srv`. Save a private copy of costly NetBSD wheels before pruning, including those under older cache versions. With no build running, run `python3.14 -m pm.build_env --prune-cache --ci --cache /srv/eva-home/cache/uv` from the checkout, then recheck free space and a fresh invocation of Eva.
+For cache maintenance, check `eva host maintain --task clean` and `df -h /srv`. Save a private copy of costly NetBSD wheels before pruning. With no build running, use `eva host maintain --task clean --apply`, then recheck free space and a fresh invocation of Eva. Regular pruning can keep large reusable files. The task leaves scratch worktrees, running processes, conversations, logs and crash archives alone.
 
 For browser access, preview `pkgin -n install chromium` and resolve missing system sets first. If compiler-rt requires i386 libraries on amd64, verify the matching NetBSD release's `base32` set before installing it. Check `browser_exec` with a local test form that requires JavaScript. No login information is needed.
 
@@ -138,14 +140,28 @@ Local speech can use command providers in `tts.providers` and `stt.providers`. U
 | Inodes used per monitored filesystem | At least 90% | Below 85% |
 | System open file table used | At least 90% | Below 85% |
 | Temperature per NetBSD sensor | At least 85 °C | Below 80 °C on the same sensor |
-| New authentication failure lines | 5 per check | Fewer than 5 |
+| New authentication failure lines | 5 per check, or 3 in sensitive mode | Below the selected threshold on a complete reading |
+| Distributed authentication failures | 8 in ten minutes across checks below the burst threshold | Fewer than 4 total over a complete window |
+| SSH acceptance after failures | At least 3 failures followed by acceptance from the same address in one observation | No new sequence on a complete reading |
+| Active blocklist entries | At least 1 | A confirmed empty count |
+| NPF rules or blocklistd hook | Loaded rules differ from validated rules, or hook absent | A fresh match or confirmed hook |
+| Security monitoring gaps | 3 consecutive incomplete checks of authlog, NPF policy or enabled blocklistd | A complete check |
+| Unusual load or memory | 3 consecutive readings outside the learned range | A reading below the threshold minus one third of the minimum margin |
 | New NPF blocks | 100 per check | Fewer than 100 |
 | New matching kernel errors | 1 per check | No new matches |
 | Enabled service, Pulse or NPF | Worker absent, Pulse unavailable or filtering inactive | A later healthy reading |
 
 The first sample establishes counter baselines. Repeated bad samples keep an incident open without repeating its notification. Inspect the incident with `eva diagnose --history --json`. The monitor writes and resolves its own `body:` fingerprints. Use `eva diagnose --json` to inspect current evidence and check source availability. The NetBSD service check covers the appliance supervisors and their workers. Package inventory changes alone cannot determine which security updates are available.
 
-With `--heal`, two observations at least a minute apart allow one **start** of an absent, enabled Pulse, dashboard or Eva gateway service. Eva rechecks ownership and enablement, verifies the worker, and waits for a later sample before closing the alert. Attempts for the same service are at least an hour apart. A disabled model server remains disabled. The monitor never reboots, kills processes, changes networking, installs packages or repairs filesystems.
+Review a login sequence locally before concluding that an account was compromised. Multiple users can share an address. The check correlates SSH records in memory within a single read, including a readable rotation. The persistent ten-minute count groups failure lines across sources. It cannot identify an individual. A quiet interval clears the event condition. It cannot establish that an earlier login was authorized.
+
+With `--heal`, two observations at least a minute apart allow one **start** of an absent, enabled Pulse, dashboard, profile gateway, `blocklistd` or `npfd` service. Eva rechecks worker identity and enablement. The two protective daemons require active filtering and a verified policy with the blocklistd hook. A disabled model server remains disabled. The monitor never reboots, kills processes, rewrites rules, installs packages or repairs filesystems. Use [maintenance tasks](./evaos.md#maintain-the-appliance) for deliberate changes.
+
+### How Eva learns from this host
+
+`eva host maintain --json` and `eva host history --json` expose `learning`. The private state keeps up to 120 eligible load and memory readings per metric. Once there are 30, Eva compares new readings to the median plus six median absolute deviations, with a minimum margin of 0.35 load per CPU or 15 memory percentage points. Sensitive mode lowers those margins to 0.20 and 10 points. It keeps hard resource limits in place. Missing readings interrupt a streak. The monitor excludes outlying readings and pauses training while an incident remains open.
+
+After a start attempt, `pending_repairs` holds the service until a later sample verifies the worker and any applicable probe. A failed check doubles the minimum time between attempts for that service, from one hour up to one day. A verified recovery restores one hour. Each incident still permits one attempt. A reboot, disabled service or wait over 15 minutes ends verification without awarding a success. Counts and thresholds stay local. They cannot create commands, change source or authorize new actions.
 
 With `--inbox`, alert transitions, crash notices and recovery results queue a one-shot `self-healing` run through Eva’s scheduler. The summary has no tool access. It receives short event summaries and uses the configured model, which can incur provider charges. Runs are grouped within a 15-minute cooldown. The gateway must be available to deliver the summary. Local monitoring and journaling continue while it is down. A queued job ID records submission, not proof of delivery.
 

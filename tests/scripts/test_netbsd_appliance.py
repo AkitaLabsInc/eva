@@ -244,3 +244,43 @@ def test_respect_local_tailscale_assignment_across_reruns(tmp_path: Path):
     assert local in text
     assert "tailscaled=" not in block_of(text)
     assert run(root, "--check").returncode == 0
+
+
+def test_restricting_diagnostics_preserves_management_and_survives_reprovisioning(staged):
+    from hermes_platform.host.netbsd import policy
+
+    assert run(staged).returncode == 0
+    target = staged / "etc/npf.conf"
+    original = target.read_text()
+    restricted = policy.restricted(original)
+    assert "port 33434-33600" not in restricted and "icmp-type echo" not in restricted
+    assert "port ssh" in restricted and 'ruleset "blocklistd"' in restricted
+    assert policy.restricted(restricted) == restricted
+    target.write_text(restricted)
+    assert run(staged, "--check").returncode == 0
+    assert run(staged).returncode == 0
+    assert target.read_text() == restricted
+    with pytest.raises(ValueError):
+        policy.restricted("pass all\n" + original)
+    with pytest.raises(ValueError):
+        policy.restricted(original.replace("port ssh", "port 22"))
+
+
+def test_unverified_reload_restores_the_original_rules_and_keeps_the_backup(staged):
+    from hermes_platform.host.netbsd import policy
+
+    assert run(staged).returncode == 0
+    target = staged / "etc/npf.conf"
+    original = target.read_text()
+    records = []
+
+    def reload_and_verify(path):
+        records.append(path.read_text())
+        return len(records) > 1
+
+    with pytest.raises(ValueError, match="restored"):
+        policy.install(target, staged, original, policy.restricted(original), reload_and_verify)
+    assert records == [policy.restricted(original), original]
+    assert target.read_text() == original
+    backup, = staged.glob("npf-*.conf")
+    assert backup.read_text() == original and backup.stat().st_mode & 0o777 == 0o600

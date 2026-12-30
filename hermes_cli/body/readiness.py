@@ -21,6 +21,8 @@ _CHECKS = {
     "workers": "Check each enabled Eva worker with eva host.",
     "listeners": "Inspect the enabled dashboard and web workspace on loopback.",
     "filtering": "Review NPF status with npfctl show.",
+    "blocklist_hook": "Check the live blocklistd ruleset with npfctl show.",
+    "firewall_policy": "Compare npfctl validate /etc/npf.conf with the loaded rules.",
     "pulse": "Check the enabled Pulse service and its local vitals endpoint.",
     "pressure": "Inspect temperatures, inode use and the open file table with eva host.",
     "incidents": "Review outstanding alerts with eva host history.",
@@ -46,6 +48,8 @@ def report(body: dict, gateway: str, probes: dict, installation: dict) -> dict:
         "pressure": all(pressure) if pressure else None,
         "incidents": not body["active"],
     }
+    if guard := body["npf"].get("guard"):
+        results.update(blocklist_hook=guard["hook"], firewall_policy=guard["policy_match"])
     if probes:
         results["listeners"] = all(probes.values())
     if services.get("pulse", {}).get("enabled") is True:
