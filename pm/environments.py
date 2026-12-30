@@ -701,6 +701,17 @@ def _publication_may_expose_plugin_code(project_root: Path) -> bool:
         return True
 
 
+def _command_path(project_root: Path, environment: Path) -> list[str]:
+    """Prefer the live checkout or sealed payload over the venv's build-time snapshot (#124627)."""
+    directories = [payload_command_dir(project_root) or project_root.resolve() / ".hermes" / "bin"]
+    # A sealed payload's Windows venv redirectors never go on PATH: a shipped venv's still
+    # names the build machine, and a generation built since names PM's writable Python copy,
+    # which cannot start the package's executables (see venv_command).
+    if not (os.name == "nt" and _payload_manifest(project_root.resolve()) is not None):
+        directories.append(venv_bin_dir(environment))
+    return [str(path) for path in directories if path.is_dir()]
+
+
 def activate_dependencies(project_root: Path) -> None:
     """Select the committed tree at process boot, before third-party imports.
 
@@ -764,17 +775,7 @@ def activate_dependencies(project_root: Path) -> None:
                    *[entry for entry in sys.path if Path(entry).resolve() != selected.resolve()]]
     os.environ["PYTHONPATH"] = os.pathsep.join([str(project_root.resolve()), str(selected)])
     os.environ.pop("VIRTUAL_ENV", None)
-    # The venv's own `hermes`/`hermes-acp` console scripts are editable installs bound to
-    # the build-time source snapshot, not this checkout (#124627): a child that resolves
-    # `hermes` off PATH must hit the checkout's own launcher first, never the venv's copy.
-    # A sealed payload's launchers live in <payload>/bin instead.
-    directories = [payload_command_dir(project_root) or project_root.resolve() / ".hermes" / "bin"]
-    # A sealed payload's Windows venv redirectors never go on PATH: a shipped venv's still
-    # names the build machine, and a generation built since names PM's writable Python copy,
-    # which cannot start the package's executables (see venv_command).
-    if not (os.name == "nt" and _payload_manifest(project_root.resolve()) is not None):
-        directories.append(venv_bin_dir(environment))
-    prefix = [str(path) for path in directories if path.is_dir()]
+    prefix = _command_path(project_root, environment)
     if prefix:
         remember_inherited_path()
         os.environ["PATH"] = os.pathsep.join([*prefix, os.environ.get("PATH", "")])
@@ -812,7 +813,7 @@ def activation_environment(project_root: Path) -> dict[str, str]:
     if environment is not None and current_target() in BSD_TARGETS:
         # Ports and pkgsrc can provide only python3.14. The committed
         # environment supplies the python and python3 names used by scripts.
-        env["PATH"] = os.pathsep.join([str(venv_bin_dir(environment)), env.get("PATH", os.defpath)])
+        env["PATH"] = os.pathsep.join([*_command_path(project_root, environment), env.get("PATH", os.defpath)])
         env.setdefault("PYTHON", str(venv_python(environment)))
     # Nothing committed: the child's own hermes_bootstrap decides (a bare store Python refuses),
     # rather than inheriting the pre-PM in-tree venv from here.

@@ -21,6 +21,7 @@ BOOT_FILES = (
     "hermes_agent/compat/moves.py",
     "pm/environments.py", "pm/filesystem.py", "pm/paths.py", "hermes_cli/runtime_state.py",
     "hermes_cli/_early_recovery.py", "hermes_cli/_parser.py",
+    "hermes_cli/subcommands/__init__.py", "hermes_cli/subcommands/_shared.py",
     "hermes_cli/venv_sync.py", "hermes_cli/steward.py",
     "hermes_cli/stderr_timestamp.py",
     "scripts/hermes-gateway",
@@ -77,6 +78,29 @@ def select_generation(repo, name, value):
     (install_state_dir(repo) / 'facts.json').write_text(
         json.dumps({'packages': {'venv': {'environment': str(selected)}}}), encoding='utf-8')
     return selected
+
+
+@pytest.mark.platforms("posix")
+@pytest.mark.parametrize("name", ["eva", "eva-acp"])
+def test_checkout_commands_win_over_stale_environment_entry_points(tmp_path, monkeypatch, name):
+    repo, _home, _interpreter = fixture_tree(tmp_path, monkeypatch)
+    selected = select_generation(repo, "selected", "current")
+    stale = selected / "bin" / name
+    stale.parent.mkdir()
+    stale.write_text("#!/bin/sh\necho stale\nexit 1\n", encoding="utf-8")
+    stale.chmod(0o755)
+
+    # Startup puts this private directory ahead of the environment's console
+    # scripts. The user's optional ~/.local/bin need not be on a service PATH.
+    local = repo / ".hermes" / "bin"
+    _launchers.ensure_install_launchers(repo, local)
+    env = dict(os.environ, PATH=os.pathsep.join([str(local), str(stale.parent), os.defpath]))
+    env.pop("PYTHONPATH", None)
+    proc = subprocess.run([name, "host", "--json"], env=env, cwd=tmp_path, text=True,
+                          capture_output=True, timeout=30, check=False)
+    assert proc.returncode == 7, proc.stdout + proc.stderr
+    assert json.loads(proc.stdout)["value"] == "current"
+    assert json.loads(proc.stdout)["argv"] == ["host", "--json"]
 
 
 @pytest.mark.platforms("windows", "posix")
@@ -216,7 +240,7 @@ def test_posix_materializer_publishes_only_executable_shell_launchers(tmp_path, 
     assert all(os.access(p, os.X_OK) for p in launchers)
     assert set(out.iterdir()) == {*launchers, out / "eva", out / "eva-acp"}
     local = repo / ".hermes" / "bin"
-    assert {p.name for p in local.iterdir()} == set(_launchers.ENTRY_POINTS)
+    assert {p.name for p in local.iterdir()} == {*_launchers.ENTRY_POINTS, *_launchers.PUBLIC_COMMANDS}
     launcher = local / "hermes"
     expected = launcher.read_bytes()
     launcher.write_bytes(b"\xef\xbb\xbf" + expected if corruption == "bom" else expected.replace(b"\n", b"\r\n"))

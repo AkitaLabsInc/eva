@@ -1110,6 +1110,10 @@ def ensure_install_launchers(repo_root: Path, out_dir: Path) -> list[str]:
             continue
         if (path := stage_launcher(name, root, local)) is not None:
             written.append(str(path))
+    # Child terminals see this directory before the dependency environment.
+    # Its eva entry points otherwise load the snapshot from the last dependency sync.
+    if not _is_windows() and len(written) == len(WINDOWS_BIN_LAUNCHERS):
+        _publish_conveniences(root, local, PUBLIC_COMMANDS)
     if Path(out_dir).resolve() == local.resolve():  # a linked .hermes or bin: the same directory
         return written
     if len(written) != len(WINDOWS_BIN_LAUNCHERS):
