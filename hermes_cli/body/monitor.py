@@ -11,10 +11,23 @@ def trends(rows: list[dict]) -> dict:
     window = [row for row in rows if row["boot"] == last["boot"] and 0 <= last["at"] - row["at"] <= 3600]
     memory = [row["memory_pct"] for row in window if row.get("memory_pct") is not None]
     loads = [row["load_per_cpu"] for row in window if row.get("load_per_cpu") is not None]
-    return {"samples": len(window), "seconds": last["at"] - window[0]["at"],
-            "memory_change_pp": round(memory[-1] - memory[0], 2) if len(memory) >= 2 else None,
-            "mean_load_per_cpu": round(mean(loads), 3) if loads else None,
-            "peak_load_per_cpu": max(loads, default=None)}
+    result = {"samples": len(window), "seconds": last["at"] - window[0]["at"],
+              "memory_change_pp": round(memory[-1] - memory[0], 2) if len(memory) >= 2 else None,
+              "mean_load_per_cpu": round(mean(loads), 3) if loads else None,
+              "peak_load_per_cpu": max(loads, default=None)}
+    # A cautious capacity forecast: linear growth only, and only when the window
+    # is long enough and the trend is clearly upward.
+    forecast = {}
+    for path in (last.get("disks") or {}):
+        series = [(row["at"], row["disks"][path]) for row in window
+                  if row.get("disks") and row["disks"].get(path) is not None]
+        if len(series) >= 4 and series[-1][0] - series[0][0] >= 1800:
+            rate = (series[-1][1] - series[0][1]) / ((series[-1][0] - series[0][0]) / 86400)
+            if rate > 0.05 and series[-1][1] < 90:
+                forecast[path] = round((90 - series[-1][1]) / rate, 1)
+    if forecast:
+        result["disk_days_to_90"] = forecast
+    return result
 
 
 def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, float]]:
@@ -115,6 +128,20 @@ def changes(state: dict, point: dict, packages: list[str] | None) -> list[str]:
         state["packages"] = packages
     if point.get("auth_gap"):
         events.append("Authentication log rotated or exceeded the read limit. Counts may be incomplete.")
+    configs = point.get("configs")
+    if configs is not None:
+        prior = state.get("configs")
+        if prior is None:
+            events.append(f"Configuration baseline recorded ({len(configs)} files).")
+        else:
+            for path in sorted(set(configs) | set(prior)):
+                if path not in prior:
+                    events.append(f"Configuration added: {path}.")
+                elif path not in configs:
+                    events.append(f"Configuration removed: {path}.")
+                elif configs[path] != prior[path]:
+                    events.append(f"Configuration changed: {path}.")
+        state["configs"] = configs
     if point.get("blind") != previous.get("blind") and (point.get("blind") or previous):
         events.append("Unavailable sensors: " + (", ".join(point["blind"]) or "none"))
     return events

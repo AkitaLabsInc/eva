@@ -51,6 +51,7 @@ def collect(state: dict, now: int) -> dict:
         "disks": {row.path: round(row.percent_used, 1) if row.percent_used is not None else None for row in reading.disks},
         "blocks": native["npf"]["blocks"], "npf_state": native["npf"]["state"],
         "services": services.inventory(), **logs.signals(state.setdefault("cursor", {})),
+        "configs": sensors.configs(),
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
                                          "entropy_needed_bits", "sockets")},
     }
@@ -93,7 +94,7 @@ def tick(state: dict, point: dict, *, heal: bool, inbox: bool, boot: bool = Fals
     opened, closed = monitor.evaluate(state, point)
     recent = [row for row in state.get("recent", []) if row["boot"] == point["boot"]
               and 0 < point["at"] - row["at"] <= 3600]
-    recent.append({k: point[k] for k in ("boot", "at", "memory_pct", "load_per_cpu")})
+    recent.append({k: point[k] for k in ("boot", "at", "memory_pct", "load_per_cpu", "disks")})
     state["recent"] = recent[-120:]
     state["trends"] = monitor.trends(state["recent"])
     transitions = alerts.transitions(state, opened, closed)

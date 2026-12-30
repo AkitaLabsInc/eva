@@ -2,11 +2,41 @@
 from __future__ import annotations
 
 import http.client
+import hashlib
 import json
 import os
 import re
 import subprocess
 from pathlib import Path
+
+
+_CONFIG_PATHS = ("/etc/rc.conf", "/etc/npf.conf", "/etc/ssh/sshd_config", "/var/cron/tabs/root")
+
+
+def _digest(path: Path) -> str | None:
+    try:
+        with path.open("rb") as handle:
+            return hashlib.sha256(handle.read(1 << 20)).hexdigest()[:16]
+    except OSError:
+        return None
+
+
+def configs() -> dict[str, str] | None:
+    """Fingerprints of the files that define this body. Paths and hashes only, never contents."""
+    from hermes_constants import get_hermes_home
+
+    paths = [Path(p) for p in _CONFIG_PATHS]
+    try:
+        paths.extend(sorted(p for p in Path("/etc/rc.conf.d").iterdir() if p.is_file())[:64])
+    except OSError:
+        pass
+    paths.append(get_hermes_home() / "config.yaml")
+    out = {}
+    for path in paths:
+        digest = _digest(path)
+        if digest is not None:
+            out[str(path)] = digest
+    return out or None
 
 
 
