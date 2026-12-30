@@ -70,6 +70,9 @@ export interface StatusResponse {
   disk?: DiskPressureStatus;
   release_date: string;
   version: string;
+  /** Running identity: `<base>+<distance>` past a release tag, or `git.<sha>` on a tagless
+   * checkout where `version` stays `unknown`. Absent on older gateways. */
+  display_version?: string;
 }
 
 /** NS-656: coarse memory telemetry served by /api/status. */

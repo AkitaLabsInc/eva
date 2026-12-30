@@ -40,6 +40,7 @@ import { HermesConsoleModal } from "@/components/HermesConsoleModal";
 import { BackendMigrationCard } from "@/components/BackendMigrationCard";
 import { MultiplexMigrateOffer } from "@/components/MultiplexMigrateOffer";
 import { cn, themedBody } from "@/lib/utils";
+import { versionLabel } from "@/lib/version-label";
 import { useI18n } from "@/i18n";
 import { api } from "@/lib/api";
 import {
@@ -874,7 +875,7 @@ export default function SystemPage() {
               <div>
                 <div className="text-xs uppercase tracking-wider text-muted-foreground">Eva</div>
                 <div className="flex items-center gap-2">
-                  <span>v{stats?.hermes_version}</span>
+                  <span>{versionLabel(stats?.hermes_version, stats?.hermes_display_version)}</span>
                   {canUpdateHermes &&
                     updateInfo &&
                     (updateInfo.update_available ? (

@@ -501,7 +501,9 @@ def _status_local_reads() -> dict[str, Any]:
     auth store and (first call only) git provenance. Run on a worker thread: on the event loop that
     also serves the session WebSocket they stalled every Desktop request behind the disk (#143561)."""
     current_ver, latest_ver = check_config_version()
-    return {"version": get_version_info().base_version, "config_version": current_ver,
+    info = get_version_info()
+    return {"version": info.base_version, "display_version": info.display_version,
+            "config_version": current_ver,
             "latest_config_version": latest_ver,
             "can_update_hermes": not _dashboard_local_update_managed_externally(),
             "nous_session_valid": _nous_session_validity()}
@@ -556,7 +558,7 @@ def _fts_rebuild_status() -> Optional[dict[str, Any]]:
 #: by everyone on the network. The standalone dashboard keeps its public body: Hermes Cloud reads
 #: the profile list there without a session (#60585).
 _WEBAPP_SIGNED_OUT_STATUS_KEYS = frozenset({
-    "version", "release_date", "gateway_running", "gateway_state", "overall", "components",
+    "version", "display_version", "release_date", "gateway_running", "gateway_state", "overall", "components",
     "auth_required", "auth_providers", "auth_flows", "peer_access", "bound_host", "auth_provider_issuers"})
 
 
@@ -632,7 +634,8 @@ async def get_status(profile: Optional[str] = None,
         auth = _auth_gate_status(auth_registrations)
 
         status = {
-            "version": local["version"], "release_date": __release_date__,
+            "version": local["version"], "display_version": local["display_version"],
+            "release_date": __release_date__,
             # `eva import --keep-host` and /api/ops/transfer/*: a client checks it before a transfer.
             "import_keep_host": 1,
             # One import at a time, action ids with request keys, per-import status and undo
@@ -763,6 +766,7 @@ def get_system_stats():  # sync: FastAPI runs it on a worker (psutil.cpu_percent
     disk/uptime when available). Non-sensitive: no env values, no paths beyond hermes home."""
     import platform as _platform
 
+    version_info = get_version_info()
     info: dict[str, Any] = {
         **_display_system_platform(
             system=_platform.system(), release=_platform.release(), version=_platform.version(),
@@ -770,7 +774,9 @@ def get_system_stats():  # sync: FastAPI runs it on a worker (psutil.cpu_percent
         "arch": _platform.machine(), "hostname": _platform.node(),
         "python_version": _platform.python_version(),
         "python_impl": _platform.python_implementation(),
-        "hermes_version": get_version_info().base_version, "cpu_count": os.cpu_count()}
+        "hermes_version": version_info.base_version,
+        "hermes_display_version": version_info.display_version,
+        "cpu_count": os.cpu_count()}
 
     def _disk():
         du = psutil.disk_usage(str(get_hermes_home()))

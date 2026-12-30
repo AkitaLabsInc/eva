@@ -37,6 +37,16 @@ describe("footer-left / footer-right slots (SidebarFooter)", () => {
     expect(html).toContain("Eva");
   });
 
+  it("shows a tagless checkout's git identity instead of vunknown", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(SidebarFooter, {
+        status: { version: "unknown", display_version: "git.dd7a06c" } as never,
+      }),
+    );
+    expect(html).toContain("git.dd7a06c");
+    expect(html).not.toContain("vunknown");
+  });
+
   it("plugin content replaces the default left cell", () => {
     registerSlot("test-plugin", "footer-left", () =>
       React.createElement(Mark, { text: "PLUGIN-LEFT" }),

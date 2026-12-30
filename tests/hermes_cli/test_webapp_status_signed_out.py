@@ -60,6 +60,7 @@ def test_signed_out_webapp_status_carries_no_profile_or_install_identity(wildcar
     assert body["auth_required"] is True and body["auth_providers"] == ["basic"]
     assert body["gateway_running"] in (True, False) and body["overall"] in ("ok", "degraded")
     assert body["version"]
+    assert body["display_version"]
     if wildcard_gate == "dashboard":
         assert body["profiles"] == ["default", "coder"]  # Hermes Cloud's contract (#60585)
         return
