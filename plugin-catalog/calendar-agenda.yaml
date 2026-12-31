@@ -1,43 +1,21 @@
-# Catalog entry for the Hermes Agent Plugin Hackathon.
-# At submission time this file is added to the NousResearch/hermes-agent
-# repository as `plugin-catalog/calendar-agenda.yaml` via pull request.
-# Schema: plugin-catalog/README.md in AkitaLabsInc/eva
-# (mirrored at https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/developer-guide/plugins/catalog-submission.md)
-#
-# Attribution: author/maintainer is the owner himself, GitHub `sanpeita`;
-# the plugin is published as `sanpeita/hermes-calendar-agenda`.
-# 2026-11-11: re-pinned to 0.1.1 — Google sign-in now goes through Hermes'
-# `oauth:` route (hermes auth add calendar-agenda:google) instead of the
-# google-workspace skill's token file.
-
 name: calendar-agenda
-
-repo: https://github.com/sanpeita/hermes-calendar-agenda
-
-sha: cb7faabcdcef8ada4b721730a995e5d60327018d
-
-description: "Agent tools plus dashboard API routes for today's Google Calendar agenda — records what actually happened to each planned event (done / interrupted / cancelled / skipped, slot kept or released) in private extended properties, never touching titles or Google event status. Disclosure — reads today's events from your primary Google Calendar and writes private extended properties to them through your own Google OAuth client (signed in with `hermes auth add calendar-agenda:google`); when you release a slot it shortens the end time of events you own that have no guests, keeping the original end so it can be restored; its dashboard routes can change event state."
-
-maintainer: sanpeita
-
-tier: community
-
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: e6b3b54ea77b752e54e37a5d85404889e33ba717
+subdir: plugins/calendar-agenda
+title: Calendar Agenda
+description: "Google Calendar Agenda for Eva: today's primary-calendar agenda as two tools (calendar_agenda_list_today, calendar_agenda_set_state; toolset calendar_agenda) and two API routes under /plugins/calendar-agenda (GET /today, PATCH /events/{event_id}/state). State (done/interrupted/cancelled/skipped and keep-slot) lives in each event's private extended properties; personal events with no guests may have their end time shortened or restored. Reads and writes only Google Calendar v3 at www.googleapis.com through Eva's OAuth grant for calendar-agenda:google (scope calendar.events; client id and secret live in CALENDAR_AGENDA_GOOGLE_CLIENT_ID / CALENDAR_AGENDA_GOOGLE_CLIENT_SECRET; the plugin never sees a token). No telemetry, subprocesses, self-updating or background work."
+maintainer: AkitaLabsInc
+tier: official
 category: automation
-
-requires_hermes: ">=0.22.3"
-
-version: "0.1.1"
-
-title: Google Calendar Agenda
-
-known_issues:
-  - "Needs your own Google Cloud OAuth client: set CALENDAR_AGENDA_GOOGLE_CLIENT_ID and CALENDAR_AGENDA_GOOGLE_CLIENT_SECRET, then run `hermes auth add calendar-agenda:google` in your own terminal."
-  - "Timezone is currently fixed to Asia/Tokyo (a constant in calendar_agenda_service.py)."
-
+requires_hermes: '>=1.1.0'
+version: 0.2.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/calendar-agenda/README.md
+readme: true
+platforms: []
 capabilities:
   provides_tools:
-    - calendar_agenda_list_today
-    - calendar_agenda_set_state
+  - calendar_agenda_list_today
+  - calendar_agenda_set_state
   provides_hooks: []
   provides_middleware: []
   requires_env: []

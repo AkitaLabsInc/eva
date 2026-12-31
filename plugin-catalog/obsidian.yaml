@@ -1,14 +1,15 @@
 name: obsidian
-title: Obsidian
-repo: https://github.com/obsidianmd/obsidian-skills
-sha: a53f5910cd68e7bad88ea52f2f4eb95b9aa40800
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: e6b3b54ea77b752e54e37a5d85404889e33ba717
 subdir: plugins/obsidian
-version: "1.2.3"
-description: "Official Obsidian skills for Obsidian Flavored Markdown, Bases, JSON Canvas, the Obsidian CLI, Obsidian Headless (Sync and Publish), Defuddle web extraction and Knap templates. Agent Plugins v1 package (plugin.json + skills/), instructions only: no code, MCP servers, hooks or background processes. Disclosure: the obsidian-cli skill runs the obsidian command, which controls the user's running Obsidian desktop app and can read, write, move and delete notes in the vault; obsidian-headless runs ob, which signs in to the user's Obsidian account and syncs or publishes vaults; defuddle fetches the web pages the user asks for. Defuddle, Knap and Obsidian Headless aren't bundled, and the skills ask before installing them from npm."
-maintainer: Obsidian
-tier: verified
+title: Obsidian
+description: 'Work with notes, linked pages, and canvases in your Obsidian vault — Obsidian Flavored Markdown, Bases, JSON Canvas, the Obsidian CLI, Obsidian Headless (Sync and Publish), Defuddle web extraction and Knap templates. Adapted from obsidianmd/obsidian-skills (MIT, © Steph Ango). Disclosure: the obsidian-cli skill runs the `obsidian` command, which controls the running Obsidian desktop app and can read, write, move and delete notes; obsidian-headless runs `ob`, which signs in to the Obsidian account and syncs or publishes vaults; defuddle fetches the web pages the user asks for; Defuddle, Knap and Obsidian Headless are not bundled, and the skills ask before installing them from npm.'
+maintainer: AkitaLabsInc
+tier: official
 category: tools
-docs_url: https://help.obsidian.md/skills
+requires_hermes: '>=1.1.0'
+version: 1.3.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/obsidian/README.md
 readme: true
 platforms: []
 capabilities:
