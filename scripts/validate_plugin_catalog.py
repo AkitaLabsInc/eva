@@ -52,7 +52,9 @@ TIERS = ("official", "verified", "community")
 # Tiers whose entries may set ``default: true`` (installed and enabled in every home).
 DEFAULT_TIERS = ("official", "verified")
 CATEGORIES = ("desktop", "memory", "platform", "web", "tools", "voice", "automation", "models", "general")
-PLATFORMS = ("linux", "macos", "windows")
+# Platform tokens an entry may list.  Adamantium is the Akita Labs FreeBSD-based
+# OS (FreeBSD ABI); freebsd/netbsd/openbsd cover the BSD hosts Eva runs on.
+PLATFORMS = ("linux", "macos", "windows", "freebsd", "netbsd", "openbsd", "adamantium")
 CAPABILITY_KEYS = (
     "provides_tools",
     "provides_hooks",

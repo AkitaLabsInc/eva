@@ -258,6 +258,13 @@ def test_unknown_platform_fails(tmp_path):
     _expect_error(tmp_path, {"platforms": ["linux", "amiga"]}, "platforms")
 
 
+def test_bsd_and_adamantium_platforms_pass(tmp_path):
+    entry = {**VALID_ENTRY, "platforms": ["freebsd", "netbsd", "openbsd", "adamantium"]}
+    path = write_entry(tmp_path, entry)
+    result = run_validator(str(path))
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_entry_not_a_mapping_fails(tmp_path):
     path = tmp_path / "entry.yaml"
     path.write_text("- just\n- a\n- list\n", encoding="utf-8")
