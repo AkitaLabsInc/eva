@@ -1,0 +1,25 @@
+name: spotify
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 09eafb7db9e144a8da261d1b044b89cc3bd1f734
+subdir: plugins/spotify
+title: Spotify
+description: "Spotify for Eva: seven tools (playback, devices, queue, search, playlists, albums, library) over the Spotify Web API, plus `eva spotify login|status|logout` (browser sign-in with your own Spotify developer app) and a `/spotify play|pause|skip|np|queue` slash command. Premium is needed for playback control. Disclosure — reads and writes your Spotify account over api.spotify.com through Eva's OAuth service (the client ID is saved as HERMES_SPOTIFY_CLIENT_ID in the profile's .env and the grant in the profile's auth.json, under providers.spotify); playlist cover uploads fetch an http(s) image_url through Eva's image cache (a data: URL is decoded locally); stores the default device name in the plugin's settings; runs no subprocesses and writes no files of its own."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: ">=1.0.6"
+version: "2.3.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/spotify/README.md
+readme: true
+capabilities:
+  provides_tools:
+    - spotify_playback
+    - spotify_devices
+    - spotify_queue
+    - spotify_search
+    - spotify_playlists
+    - spotify_albums
+    - spotify_library
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
