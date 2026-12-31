@@ -132,6 +132,8 @@ It keeps its settings in a `# >>> eva appliance >>>` block inside
 that already holds rules of its own or a `/boot.cfg` with its own `banner=` lines
 is left for you to merge. The managed sshd block sets `Banner /etc/issue`, and
 `/etc/motd` and `/etc/issue` are replaced with the EvaOS face and wordmark. The
+boot banner uses Eva's Braille portrait when the console is serial (`consdev=com…`)
+and the plain-ASCII face otherwise. The
 baseline npf ruleset includes the QEMU-host webapp exception to port 9120 from
 10.0.2.2 alongside SSH. `EVA_EXT_IF` names the external interface for the ruleset,
 and `--root DIR` stages `/etc` and `/boot.cfg` under a directory.

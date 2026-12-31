@@ -223,10 +223,28 @@ render_issue() {
 EVA_ISSUE
 }
 
-# The NetBSD boot loader accepts at most 12 banner lines and prints plain text.
-# This ASCII adaptation of Eva's portrait keeps the boot menu face legible on
-# VGA and serial consoles.
-render_boot_cfg() {
+# The NetBSD boot loader accepts at most 12 banner lines and prints each one
+# verbatim. A serial console (UTF-8) gets Eva's 32x12 Braille portrait, the
+# middle rows of the same canonical portrait used by the MOTD; VGA consoles
+# get the plain-ASCII adaptation.
+render_boot_cfg_serial() {
+    cat <<'EVA_BOOT_SERIAL'
+banner=⠀⠀⠀⠀⣠⣿⡿⠁⢀⣠⠖⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⢄⠀⠀⠀⠀⠀⠀⠀⠀⠀  EvaOS
+banner=⠀⠀⠀⣼⠟⠁⣠⣶⣿⣧⠄⠀⠀⠀⠀⠀⠀⠀⡀⠀⠀⠀⠀⠑⣄⠀⠀⠀⠀⠀⠀⠀  Eva on NetBSD
+banner=⠀⠀⣼⠃⠀⠘⡽⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣆⠀⠀⠀⠀⠈⣧⠀⠀⠀⠀⠀⠀  Akita Labs Inc.
+banner=⠀⢠⠃⠀⢀⡜⠀⠀⠀⠀⢠⠴⠖⠀⡠⠀⢀⣿⣿⣿⣆⠀⠀⠀⠠⣼⣧⠀⠀⠀⠀⠀
+banner=⠀⠈⠀⢀⣎⠄⠀⡀⡠⠚⠉⢀⣠⣄⣥⣾⣿⣿⣭⣭⣭⣄⠀⠀⠀⠈⠛⢧⠀⠀⠀⠀
+banner=⠀⠠⡴⠋⠀⠀⠀⠻⠀⠀⢀⠀⣤⢉⣿⣿⣿⣿⡏⠡⠀⡈⠁⠀⠀⠀⠲⣄⠙⠀⠀⠀
+banner=⠀⠀⠀⡀⠀⠀⠀⠈⠳⣶⣶⣶⣾⣿⣿⣿⣿⣿⣿⣿⣶⣷⣾⠀⠀⠀⠀⠈⢢⠀⠠⠀
+banner=⠀⢀⠘⠁⠀⠀⠀⠠⠀⠸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⡆⠀⠀⢤⡀⢡⡀⠀
+banner=⠀⠁⣤⡴⠀⠀⠀⠀⠑⠦⢻⣿⣿⣿⣿⣛⣟⣻⣿⣿⣿⣿⠷⠞⠀⠀⠀⠀⢙⠲⣇⠀
+banner=⠀⠀⡟⠀⠀⠀⠀⠀⠀⠀⠘⢿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⢠⣼⡆⢹⠀
+banner=⠀⠀⠀⠂⢻⣆⠀⠀⠀⠀⠀⠀⠈⠙⠻⢿⣿⡿⢟⡏⠀⠀⠀⠀⠀⢀⣦⣾⠋⠇⠀⠀
+banner=⠀⠀⠀⠀⠈⠙⠆⠀⠀⡀⠀⠀⠀⣧⣄⣠⣴⣾⣿⡇⢀⢀⣤⣶⠞⠾⠋⠉⠀⠀⠀⠀
+EVA_BOOT_SERIAL
+}
+
+render_boot_cfg_ascii() {
     cat <<'EVA_BOOT_BANNER'
 banner=      .--::::.   EvaOS
 banner=    **=..    .. .   Eva on NetBSD
@@ -369,6 +387,11 @@ RULES
     replace "$target"
 }
 
+# A serial boot console can render the UTF-8 Braille portrait; VGA gets ASCII.
+boot_cfg_is_serial() {
+    grep -Eq '^[[:space:]]*consdev=com[0-9]+(kbd)?([[:space:],#].*)?$' "$1"
+}
+
 # The boot loader keeps every banner= line, so branding of its own must be
 # merged by the operator instead of silently exceeding its 12-line limit.
 sync_boot_cfg() {
@@ -378,7 +401,11 @@ sync_boot_cfg() {
         blocked=yes
         return 0
     fi
-    sync_block "$target" render_boot_cfg
+    if [ -f "$target" ] && boot_cfg_is_serial "$target"; then
+        sync_block "$target" render_boot_cfg_serial
+    else
+        sync_block "$target" render_boot_cfg_ascii
+    fi
 }
 
 prune_packages() {

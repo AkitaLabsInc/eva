@@ -162,7 +162,8 @@ def test_apply_writes_managed_blocks_and_keeps_operator_lines(staged: Path):
     banner = [line for line in block_of(boot_text).splitlines() if line.startswith("banner=")]
     assert len(banner) == 12
     assert any("EvaOS" in line for line in banner)
-    assert all(line.isascii() for line in banner)
+    for face_row, banner_line in zip(portrait["fullMono"][2:14], banner):
+        assert banner_line.startswith("banner=" + face_row)
 
 
 def test_second_apply_changes_nothing(staged: Path):
@@ -213,8 +214,22 @@ def test_boot_branding_preserves_operator_lines_and_owns_only_its_block(tmp_path
     banners = [line for line in block.splitlines() if line.startswith("banner=")]
     assert len(banners) == 12
     assert any("EvaOS" in line for line in banners)
-    assert all(line.isascii() for line in banners)
+    assert any("⠀" in line for line in banners)
     assert "menu=Boot rescue:boot -s" not in block
+    assert run(root, "--check").returncode == 0
+
+
+def test_vga_boot_console_gets_ascii_banner(tmp_path: Path):
+    vga = BOOT_CFG.replace("consdev=com0", "consdev=pc")
+    root = stage(tmp_path / "root", boot_cfg=vga)
+    assert run(root).returncode == 0
+
+    text = (root / "boot.cfg").read_text(encoding="utf-8")
+    assert "consdev=pc" in text
+    banners = [line for line in block_of(text).splitlines() if line.startswith("banner=")]
+    assert len(banners) == 12
+    assert any("EvaOS" in line for line in banners)
+    assert all(line.isascii() for line in banners)
     assert run(root, "--check").returncode == 0
 
 
@@ -227,6 +242,7 @@ def test_missing_boot_cfg_gets_only_the_branding_block(tmp_path: Path):
     banners = [line for line in block_of(text).splitlines() if line.startswith("banner=")]
     assert len(banners) == 12
     assert any("EvaOS" in line for line in banners)
+    assert all(line.isascii() for line in banners)
     assert text.startswith(BEGIN + "\n") and text.endswith(END + "\n")
     assert run(root, "--check").returncode == 0
 
