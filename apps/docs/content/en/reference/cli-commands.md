@@ -2229,8 +2229,8 @@ Manage agents — multiple isolated Eva instances, each with its own config, ses
 | `show <name>` | Show agent details (home directory, config, etc.). |
 | `alias <name> [--remove] [--name NAME]` | Manage wrapper scripts for quick agent access. |
 | `rename <old> <new>` | Rename an agent. |
-| `export <name> [-o FILE]` | Export an agent to a `.tar.gz` archive (local backup). |
-| `import <archive> [--name NAME]` | Import an agent from a `.tar.gz` archive (local restore). |
+| `export <name> [-o FILE] [--passphrase-stdin]` | Export an agent to a `.tar.gz` archive (local backup). An output name ending in `.eva` writes a passphrase-sealed archive instead; the passphrase is asked for at the terminal, or read from stdin with `--passphrase-stdin`. |
+| `import <archive> [--name NAME] [--passphrase-stdin]` | Import an agent from a `.tar.gz` archive, or from a sealed `.eva` archive (the passphrase is asked for, or read from stdin). |
 | `install <source> [--name N] [--alias] [--force] [-y]` | Install an agent distribution from a git URL or local directory. |
 | `update <name> [--force-config] [-y]` | Re-pull a distribution; preserves user data (memories, sessions, auth). |
 | `info <name>` | Show an agent's distribution manifest (version, requirements, source). |
@@ -2245,6 +2245,8 @@ eva profile use work
 eva profile alias work --name h-work
 eva profile export work -o work-backup.tar.gz
 eva profile import work-backup.tar.gz --name restored
+eva profile export default -o eva.eva          # passphrase-sealed: the whole agent (soul, memories, skills, sessions)
+eva profile import eva.eva --name restored     # on the new machine
 eva profile install github.com/user/my-distro --alias
 eva profile update work
 eva -p work chat -q "Hello from work profile"

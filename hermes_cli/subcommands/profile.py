@@ -129,13 +129,20 @@ def build_profile_parser(subparsers, *, cmd_profile: Callable) -> None:
     profile_export.add_argument(
         "-o", "--output", default=None,
         help="Output file (default: a managed profile-exports/<name>-<timestamp>.tar.gz "
-             "under the default Eva home)")
+             "under the default Eva home). A name ending in .eva writes a passphrase-sealed "
+             "archive readable by `eva profile import`")
+    profile_export.add_argument(
+        "--passphrase-stdin", action="store_true",
+        help="Read the .eva passphrase from the first line of standard input")
 
     profile_import = profile_subparsers.add_parser("import", help="Import a profile from archive")
-    profile_import.add_argument("archive", help="Path to .tar.gz archive")
+    profile_import.add_argument("archive", help="Path to a .tar.gz or passphrase-sealed .eva archive")
     profile_import.add_argument(
         "--name", dest="import_name", metavar="NAME",
         help="Profile name (default: inferred from archive)")
+    profile_import.add_argument(
+        "--passphrase-stdin", action="store_true",
+        help="Read the .eva passphrase from the first line of standard input")
 
     # ---------- Distribution subcommands (issue #20456) ----------
     profile_install = profile_subparsers.add_parser(

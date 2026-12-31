@@ -486,20 +486,43 @@ def _profile_purge_identity(args):
 
 
 def _profile_export(args):
+    import tempfile
+    from hermes_cli import soul_archive
     from hermes_cli.profiles import export_profile, get_profile_export_path
     name = args.profile_name
     try:
         output = args.output or str(get_profile_export_path(name))
-        result_path = export_profile(name, output)
-        print(f"✓ Exported '{name}' to {result_path}")
+        if soul_archive.wants_sealed(output):
+            # A .eva output is the same profile export, sealed with a passphrase the user types.
+            passphrase = soul_archive.prompt_passphrase(
+                stdin=getattr(args, "passphrase_stdin", False), confirm=True)
+            with tempfile.TemporaryDirectory(prefix="eva-soul-") as tmp:
+                inner = Path(tmp) / f"{name}.tar.gz"
+                export_profile(name, str(inner))
+                result_path = soul_archive.seal(inner, Path(output), passphrase)
+            print(f"✓ Exported '{name}' to {result_path} (passphrase-sealed .eva)")
+        else:
+            result_path = export_profile(name, output)
+            print(f"✓ Exported '{name}' to {result_path}")
     except (ValueError, FileNotFoundError, OSError) as e:
         _die(f"Error: {e}")
 
 
 def _profile_import(args):
+    import contextlib
+    import tempfile
+    from hermes_cli import soul_archive
     from hermes_cli.profiles import check_alias_collision, create_wrapper_script, import_profile
     try:
-        profile_dir = import_profile(args.archive, name=getattr(args, "import_name", None))
+        archive = str(args.archive)
+        with contextlib.ExitStack() as stack:
+            if soul_archive.is_sealed(Path(archive)):
+                passphrase = soul_archive.prompt_passphrase(
+                    stdin=getattr(args, "passphrase_stdin", False))
+                tmp = stack.enter_context(tempfile.TemporaryDirectory(prefix="eva-soul-"))
+                archive = str(soul_archive.open_sealed(Path(archive), Path(tmp) / "profile.tar.gz",
+                                                       passphrase))
+            profile_dir = import_profile(archive, name=getattr(args, "import_name", None))
         name = profile_dir.name
         print(f"✓ Imported profile '{name}' at {profile_dir}")
         if not check_alias_collision(name):
