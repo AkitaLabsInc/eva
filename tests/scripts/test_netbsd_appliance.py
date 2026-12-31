@@ -117,6 +117,9 @@ def test_apply_writes_managed_blocks_and_keeps_operator_lines(staged: Path):
     assert "set bpf.jit off" in npf.splitlines()
     # npf applies the last matching rule, so the default deny comes first.
     assert npf.index("block all apply") < npf.index("pass stateful out all")
+    # tailnet peers arrive on tun0, whose own group must pass before the default deny.
+    assert 'group "tailscale" on tun0 {' in npf
+    assert npf.index('group "tailscale" on tun0') < npf.index("group default")
 
 
 def test_second_apply_changes_nothing(staged: Path):

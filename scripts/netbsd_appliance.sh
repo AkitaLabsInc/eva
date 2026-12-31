@@ -258,6 +258,12 @@ group "external" on $ext_if {
     ruleset "blocklistd"
 }
 
+# Tailscale peers arrive on tun0, the WireGuard tunnel owned by tailscaled.
+# Tailscale already authenticates and encrypts this traffic, so pass it all.
+group "tailscale" on tun0 {
+    pass all
+}
+
 group default {
     block all apply "log"
     pass on lo0 all
