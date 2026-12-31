@@ -1,0 +1,27 @@
+name: google-meet
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: fc2e330ecf1b7c3a57ba545c888c8ea039a1256b
+subdir: plugins/google-meet
+title: Google Meet
+description: "Google Meet for Eva: join a meet.google.com call in headless Chromium and scrape live captions into a transcript, optionally speak in the call (OpenAI Realtime + virtual audio), run remote transcribe-only node hosts on other machines, and drive it from the `eva meet` CLI. Disclosure — spawns a detached headless Chromium (Playwright) child process per meeting; `eva meet install` runs `python -m playwright install chromium` and, with --realtime after a prompt (or --yes), package installs for the audio devices; reads meet.google.com with Playwright and wss://api.openai.com for realtime speech; writes a Google session cookie file (0600), node tokens (0600), transcripts and status JSON under the plugin data directory; remote nodes connect over a websocket to operator-approved hosts. Converted from the retired Hermes official plugin; live calls are untested."
+maintainer: AkitaLabsInc
+tier: official
+category: general
+requires_hermes: ">=1.1.0"
+version: "0.7.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/google-meet/README.md
+readme: true
+platforms:
+  - linux
+  - macos
+capabilities:
+  provides_tools:
+    - meet_join
+    - meet_leave
+    - meet_say
+    - meet_status
+    - meet_transcript
+  provides_hooks:
+    - on_session_finalize
+  provides_middleware: []
+  requires_env: []

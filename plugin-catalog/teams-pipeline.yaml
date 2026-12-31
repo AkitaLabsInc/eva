@@ -1,0 +1,25 @@
+name: teams-pipeline
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: fc2e330ecf1b7c3a57ba545c888c8ea039a1256b
+subdir: plugins/teams-pipeline
+title: Teams Meeting Pipeline
+description: "Microsoft Teams meeting pipeline for Eva: resolves Graph online meetings, fetches the transcript (or transcribes the recording through Eva's transcription service), summarizes it with the profile's model and delivers the summary to Teams (incoming webhook or Graph), plus Notion and Linear when those sinks are enabled; durable job store with an `eva teams-pipeline` CLI. Disclosure — reads Microsoft Graph with the MSGRAPH_* app credentials (downloads capped at 10 MiB), sends summaries to the configured Teams/Notion/Linear sinks, and stores jobs in teams_pipeline_store.json. Graph webhook notifications are not bound automatically in this build (the SDK has no seam to attach to the core msgraph_webhook adapter): notifications are acknowledged and dropped until wired, while the CLI operates jobs and subscriptions. Settings live under `plugins.entries.teams-pipeline.settings`. Tested with offline stand-ins only, not against a real tenant."
+maintainer: AkitaLabsInc
+tier: official
+category: general
+requires_hermes: ">=1.1.0"
+version: "0.3.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/teams-pipeline/README.md
+readme: true
+platforms:
+  - linux
+  - macos
+  - windows
+capabilities:
+  provides_tools: []
+  provides_hooks: []
+  provides_middleware: []
+  requires_env:
+    - MSGRAPH_TENANT_ID
+    - MSGRAPH_CLIENT_ID
+    - MSGRAPH_CLIENT_SECRET

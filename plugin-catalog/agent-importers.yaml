@@ -1,0 +1,18 @@
+name: agent-importers
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: fc2e330ecf1b7c3a57ba545c888c8ea039a1256b
+subdir: plugins/agent-importers
+title: Agent Importers
+description: "`eva import-agent`: import an OpenClaw, Claude Code, Codex CLI, Cursor, Antigravity (one profile per project), Grok Bot or OpenBot setup into Eva — instructions and memories, skills, MCP servers, hooks, cron routines and permission rules; always previews first; `eva claw migrate|cleanup` and the openclaw-migration skill are included. Disclosure — reads the source agent directories read-only; writes config.yaml, SOUL.md, memories/, skills/, .env, shell hooks and import-sync.json in the profile; runs `eva profile create/show` as a subprocess for per-project profiles; Grok Bot routines become paused cron jobs through Eva's cron service; credentials are never imported except OpenClaw's allowlisted secrets with --migrate-secrets. Per-Bot profiles and multi-profile status scans are not covered in this build. Converted from the retired Hermes official plugin."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: ">=1.1.0"
+version: "1.5.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/agent-importers/README.md
+readme: true
+capabilities:
+  provides_tools: []
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

@@ -1,0 +1,18 @@
+name: mcp-serve
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: fc2e330ecf1b7c3a57ba545c888c8ea039a1256b
+subdir: plugins/mcp-serve
+title: MCP Serve
+description: "Run Eva as a stdio MCP server (`eva mcp-serve`): any MCP client (Claude Code, Claude Desktop, Cursor, Codex) can list this profile's conversations, read their messages and poll message events, read through Eva's SDK session reader. Disclosure — reads the profile's session store only; no files, subprocesses or network. Sending messages, the channel directory and the optional `--tools` / `--tools-only` tool face are not served in this build (no SDK seam for outbound send, channel lookups or tool schemas outside a live tool call); those flags are accepted and refused with an explanation. Converted from the retired Hermes official plugin."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: ">=1.1.0"
+version: "1.2.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/mcp-serve/README.md
+readme: true
+capabilities:
+  provides_tools: []
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
