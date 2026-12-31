@@ -5,6 +5,14 @@ Curated Eva plugins. Each YAML file in this directory
 `eva plugins catalog` / `eva plugins search` and installable with
 `eva plugins install <name>`.
 
+## Platform focus
+
+Eva is EvaOS/NetBSD-first. Plugins that run on NetBSD (EvaOS) or are explicitly
+compatible with it are the highest priority, with FreeBSD and Linux support
+close behind. Eva's focus differs from Hermes: deep host integration, stability
+and speed matter more than matching upstream breadth. Hermes-compatible plugins
+are welcome when they meet those priorities.
+
 ## Admission policy
 
 Presence in this directory **is** the trust signal. The rules that keep it

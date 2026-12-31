@@ -255,6 +255,9 @@ To start with a conversation, use the
 [Submit a Mod](https://github.com/AkitaLabsInc/eva-market/issues/new?template=submit-mod.yml)
 issue form in `AkitaLabsInc/eva-market`. Listings themselves are pull requests
 that add one `plugin-catalog/<name>.yaml` file.
+Eva prioritizes EvaOS/NetBSD-first or NetBSD-compatible plugins, with FreeBSD
+and Linux support close behind; integration, stability, and speed are the focus.
+Hermes-compatible plugins remain welcome when they meet those priorities.
 The complete guidelines live in
 **[Submitting to the plugin catalog](../../developer-guide/plugins/catalog-submission.md)**:
 what to check before you submit, how the PR and review work, every admission

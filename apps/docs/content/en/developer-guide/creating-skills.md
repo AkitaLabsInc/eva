@@ -50,9 +50,9 @@ description: Brief description (shown in skill search results)
 version: 1.0.0
 author: Your Name
 license: MIT
-platforms: [macos, linux]          # Optional — restrict to specific OS platforms
-                                   #   Valid: macos, linux, windows
-                                   #   Omit to load on all platforms (default)
+platforms: [netbsd, freebsd, linux]  # Optional — restrict to specific OS platforms
+                                     #   Valid: macos, linux, windows, freebsd, netbsd
+                                     #   Omit to load on all platforms (default)
 metadata:
   hermes:
     tags: [Category, Subcategory, Keywords]
@@ -100,11 +100,16 @@ How the agent confirms it worked.
 
 ### Platform-Specific Skills
 
+Eva is EvaOS/NetBSD-first, with FreeBSD and Linux support also important. Prefer
+skills that work on NetBSD (EvaOS) or explicitly declare the platforms they
+support; use `netbsd`, `freebsd`, and `linux` in the `platforms` list.
+
 Skills can restrict themselves to specific operating systems using the `platforms` field:
 
 ```yaml
 platforms: [macos]            # macOS only (e.g., iMessage, Apple Reminders)
 platforms: [macos, linux]     # macOS and Linux
+platforms: [netbsd, freebsd, linux]  # EvaOS/NetBSD, FreeBSD and Linux
 platforms: [windows]          # Windows only
 ```
 
