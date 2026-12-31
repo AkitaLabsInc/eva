@@ -100,9 +100,10 @@ How the agent confirms it worked.
 
 ### Platform-Specific Skills
 
-Eva is EvaOS/NetBSD-first, with FreeBSD and Linux support also important. Prefer
-skills that work on NetBSD (EvaOS) or explicitly declare the platforms they
-support; use `netbsd`, `freebsd`, and `linux` in the `platforms` list.
+Eva supports NetBSD (EvaOS), FreeBSD, and Linux equally, with our tightest
+integration for autonomy on NetBSD/EvaOS. Prefer skills that work on NetBSD
+(EvaOS) or explicitly declare the platforms they support; use `netbsd`,
+`freebsd`, and `linux` in the `platforms` list.
 
 Skills can restrict themselves to specific operating systems using the `platforms` field:
 
