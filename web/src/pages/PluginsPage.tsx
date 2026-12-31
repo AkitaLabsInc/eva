@@ -4,6 +4,7 @@ import type { Translations } from "@/i18n/types";
 import { Link } from "react-router";
 import { externalUrlTarget } from "@hermes/shared";
 import { api } from "@/lib/api";
+import { filterPluginCatalog, partitionPluginCatalog, pluginCatalogTitle } from "@/lib/plugin-catalog-view";
 import { runDashboardPluginUpdate } from "@/lib/plugin-update";
 import { InstalledPluginsHeader } from "@/pages/PluginsPage_updateAll";
 import { setupHasDetails, setupHasInstallableSteps } from "@/lib/memory-provider-setup";
@@ -532,25 +533,9 @@ export default function PluginsPage() {
   const rows = hub?.plugins ?? [];
   const providers = hub?.providers;
 
-  const catalogEntries = useMemo(() => {
-    const entries = catalog?.entries ?? [];
-    const q = catalogSearch.trim().toLowerCase();
-    if (!q) return entries;
-    return entries.filter((entry) =>
-      [
-        entry.name,
-        entry.description,
-        entry.maintainer,
-        ...entry.capabilities.provides_tools,
-      ].some((haystack) => haystack.toLowerCase().includes(q)),
-    );
-  }, [catalog, catalogSearch]);
+  const catalogEntries = useMemo(() => filterPluginCatalog(catalog?.entries ?? [], catalogSearch), [catalog, catalogSearch]);
 
-  const removedByName = useMemo(() => {
-    const map = new Map<string, CatalogRemovedEntry>();
-    for (const r of catalog?.removed ?? []) map.set(r.name, r);
-    return map;
-  }, [catalog]);
+  const removedByName = useMemo(() => new Map((catalog?.removed ?? []).map((r) => [r.name, r] as const)), [catalog]);
 
   const selectedMemoryName = memorySel === MEMORY_PROVIDER_BUILTIN ? "" : memorySel;
   const selectedMemoryInfo = selectedMemoryName
@@ -916,19 +901,7 @@ export default function PluginsPage() {
               </a>
             </p>
           ) : (
-            <ul className="flex flex-col gap-3">
-              {catalogEntries.map((entry) => (
-                <li key={entry.name}>
-                  <CatalogEntryCard
-                    busy={catalogBusy === entry.name}
-                    entry={entry}
-                    onInstall={() => setCatalogConfirm(entry)}
-                    removed={removedByName.get(entry.name) ?? null}
-                    t={t}
-                  />
-                </li>
-              ))}
-            </ul>
+            <PluginCatalogList {...{ busyName: catalogBusy, entries: catalogEntries, onInstall: setCatalogConfirm, removedByName, t }} />
           )}
         </div>
 
@@ -1269,6 +1242,46 @@ function PluginRowCard(props: PluginRowCardProps) {
   );
 }
 
+function PluginCatalogList(props: {
+  busyName: string | null;
+  entries: CatalogEntry[];
+  onInstall: (entry: CatalogEntry) => void;
+  removedByName: Map<string, CatalogRemovedEntry>;
+  t: Translations;
+}) {
+  const { busyName, entries, onInstall, removedByName, t } = props;
+  const { native, hermes } = partitionPluginCatalog(entries);
+  const groups = [
+    { key: "native", heading: t.pluginsPage.catalogNativeHeading ?? "Eva Native Apps", entries: native },
+    { key: "hermes", heading: t.pluginsPage.catalogHermesHeading ?? "Hermes-compatible plugins", entries: hermes },
+  ].filter((group) => group.entries.length > 0);
+
+  return (
+    <div className="flex flex-col gap-4">
+      {groups.map((group) => (
+        <div className="flex flex-col gap-2" data-testid={`plugin-catalog-${group.key}`} key={group.key}>
+          <h4 className="font-mondwest text-[0.6875rem] tracking-[0.12em] text-text-secondary">
+            {group.heading}
+          </h4>
+          <ul className="flex flex-col gap-3">
+            {group.entries.map((entry) => (
+              <li key={entry.name}>
+                <CatalogEntryCard
+                  busy={busyName === entry.name}
+                  entry={entry}
+                  onInstall={() => onInstall(entry)}
+                  removed={removedByName.get(entry.name) ?? null}
+                  t={t}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 interface CatalogEntryCardProps {
   busy: boolean;
   entry: CatalogEntry;
@@ -1302,7 +1315,7 @@ function CatalogEntryCard(props: CatalogEntryCardProps) {
       <CardContent className="flex flex-col gap-3 px-6 py-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-            <span className="truncate font-semibold">{entry.name}</span>
+            <span className="truncate font-semibold">{pluginCatalogTitle(entry)}</span>
 
             <Badge tone={entry.tier === "community" ? "secondary" : "success"}>
               {entry.tier}

@@ -432,6 +432,8 @@ export interface Translations {
     // Catalog section (en-only fallback convention — optional keys).
     catalogHeading?: string;
     catalogHint?: string;
+    catalogNativeHeading?: string;
+    catalogHermesHeading?: string;
     catalogSearchPlaceholder?: string;
     catalogEmpty?: string;
     catalogEmptyDocsLink?: string;

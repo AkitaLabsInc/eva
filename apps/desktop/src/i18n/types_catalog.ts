@@ -82,6 +82,8 @@ export interface CatalogTranslations {
     official: { title: string; blurb: string }
     verified: { title: string; blurb: string }
   }
+  nativePlugins: { title: string; blurb: string }
+  nativeSkills: { title: string; blurb: string }
   moreToExplore: string
   moreToExploreBlurb: string
   skillsFor: (category: string) => string

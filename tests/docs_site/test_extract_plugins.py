@@ -64,6 +64,7 @@ def test_valid_entry_is_extracted_with_install_command(mod, tmp_path):
         catalog,
         "example-plugin",
         tier="official",
+        title="Example Plugin",
         docs_url="https://example.com/docs",
         requires_hermes=">=0.19",
         platforms=["linux"],
@@ -80,6 +81,7 @@ def test_valid_entry_is_extracted_with_install_command(mod, tmp_path):
     assert len(entries) == 1
     e = entries[0]
     assert e["name"] == "example-plugin"
+    assert e["title"] == "Example Plugin"
     assert e["repo"] == "https://github.com/example/example-plugin"
     assert e["sha"] == "38fe0fb53eff98d477f807432e965429e665ca33"
     assert e["shaShort"] == "38fe0fb"
@@ -182,6 +184,7 @@ def test_page_fields_screenshots_readme_url_and_maintainer_slug(mod, tmp_path):
     assert entries["other"]["readme"] is False and entries["other"]["readmeUrl"] == ""
     assert entries["plain"]["readme"] is True and entries["plain"]["readmeUrl"].endswith("/README.md")
     assert entries["plain"]["screenshots"] == [] and entries["plain"]["maintainerSlug"] == "example"
+    assert entries["plain"]["title"] == ""
     assert entries["optout"]["readme"] is False and entries["optout"]["readmeUrl"] == ""
 
 

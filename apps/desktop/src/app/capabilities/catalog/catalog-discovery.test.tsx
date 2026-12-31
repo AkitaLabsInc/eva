@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import type { CatalogEntry } from './catalog-data'
+import type { CatalogEntry, CatalogKind } from './catalog-data'
 import { CatalogDiscovery } from './catalog-discovery'
 
 const entry = (name: string, category: string, source = 'community') =>
@@ -10,14 +10,14 @@ const entry = (name: string, category: string, source = 'community') =>
 const sections = (container: HTMLElement) =>
   [...container.querySelectorAll('[data-catalog-section]')].map(node => node.getAttribute('data-catalog-section')).filter(id => id !== 'developer')
 
-const renderDiscovery = (entries: CatalogEntry[], byCategory: boolean) =>
+const renderDiscovery = (entries: CatalogEntry[], byCategory: boolean, kind: CatalogKind = 'plugins', narrowed = byCategory) =>
   render(
     <CatalogDiscovery
       byCategory={byCategory}
       card={item => <article key={item.id}>{item.name}</article>}
       entries={entries}
-      kind="plugins"
-      narrowed={byCategory}
+      kind={kind}
+      narrowed={narrowed}
       onCategory={() => {}}
     />
   ).container
@@ -39,13 +39,60 @@ describe('multi-category discovery', () => {
     expect(container.querySelector('[data-catalog-section]')).toBe(banner)
   })
 
-  it('gives every picked category its own shelf, small ones included, with no tier shelves', () => {
-    expect(sections(renderDiscovery(picked, true)).sort()).toEqual(['memory', 'tools'])
+  it('gives every picked category its own shelf, small ones included, below the native shelf', () => {
+    expect(sections(renderDiscovery(picked, true))).toEqual(['native', 'memory', 'tools'])
   })
 
-  it('keeps the default page folding small categories and splitting tiers', () => {
-    // One official becomes the hero pick; the other keeps the Official shelf.
-    expect(sections(renderDiscovery(picked, false))).toEqual(['featured', 'official', 'more'])
+  it('keeps the default page folding small categories with native entries in their own top shelf', () => {
+    // One official entry becomes the hero pick; the other stays in the native shelf.
+    expect(sections(renderDiscovery(picked, false))).toEqual(['native', 'featured', 'more'])
+  })
+})
+
+describe('Eva native shelf', () => {
+  it('puts first-party plugins above verified and community shelves', () => {
+    const rows = [
+      { ...entry('soul-courier', 'automation'), repo: 'https://github.com/AkitaLabsInc/eva-market' },
+      entry('official-plugin', 'tools', 'official'),
+      entry('verified-plugin', 'tools', 'verified'),
+      entry('community-a', 'memory'),
+      entry('community-b', 'memory'),
+      entry('community-c', 'memory')
+    ] as CatalogEntry[]
+
+    const container = renderDiscovery(rows, false, 'plugins', true)
+    expect(sections(container)).toEqual(['native', 'verified', 'memory'])
+
+    const native = container.querySelector('[data-catalog-section="native"]')!
+    expect(native.textContent).toContain('soul-courier')
+    expect(native.textContent).toContain('official-plugin')
+    expect(native.textContent).not.toContain('verified-plugin')
+    expect(native.textContent).not.toContain('community-a')
+
+    expect(container.querySelector('[data-catalog-section="verified"]')!.textContent).toContain('verified-plugin')
+    expect(container.querySelector('[data-catalog-section="memory"]')!.textContent).toContain('community-a')
+  })
+
+  it('puts native skills at the top and leaves community skills in their category shelves', () => {
+    const rows = [
+      entry('bundled-one', 'tools', 'built-in'),
+      entry('optional-one', 'tools', 'optional'),
+      entry('community-a', 'tools', 'skills.sh'),
+      entry('community-b', 'tools', 'skills.sh'),
+      entry('community-c', 'tools', 'skills.sh')
+    ]
+
+    const container = renderDiscovery(rows, false, 'skills', true)
+    expect(sections(container)).toEqual(['native', 'tools'])
+
+    const native = container.querySelector('[data-catalog-section="native"]')!
+    expect(native.textContent).toContain('bundled-one')
+    expect(native.textContent).toContain('optional-one')
+    expect(native.textContent).not.toContain('community-a')
+
+    const tools = container.querySelector('[data-catalog-section="tools"]')!
+    expect(tools.textContent).toContain('community-a')
+    expect(tools.textContent).not.toContain('bundled-one')
   })
 })
 

@@ -56,6 +56,21 @@ describe('public catalog data', () => {
     expect(entry.installIdentifier).toBe('clawhub/apple-design')
   })
 
+  it('shows the catalog title while keeping the original key for installs', () => {
+    const [entry] = parseCatalog('plugins', [
+      {
+        name: 'soul-courier',
+        title: 'Soul Courier',
+        tier: 'community',
+        repo: 'https://github.com/AkitaLabsInc/eva-market',
+        sha: 'a'.repeat(40)
+      }
+    ])
+
+    expect(entry.name).toBe('soul-courier')
+    expect(entry.displayName).toBe('Soul Courier')
+  })
+
   it('keeps each plugin tier, pinned install target, and published detail metadata together', () => {
     const rows = ['official', 'community', 'future-tier'].map(tier => ({
       name: `${tier}-plugin`,
