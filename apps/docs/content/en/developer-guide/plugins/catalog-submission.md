@@ -57,6 +57,11 @@ for word, and a test fails the build if the two drift apart.
 
 ## Opening the PR
 
+To start intake before opening a pull request, use the
+[Submit a Mod](https://github.com/AkitaLabsInc/eva-market/issues/new?template=submit-mod.yml)
+issue form in `AkitaLabsInc/eva-market`. A maintainer can help shape the
+entry; listing still requires the reviewed PR below.
+
 1. Add **one** file, `plugin-catalog/<name>.yaml`, to
    [`AkitaLabsInc/eva`](https://github.com/AkitaLabsInc/eva).
    The fields are documented in the README's

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
-import { PLUGIN_CATALOG_DOCS_URL, SKILLS_DOCS_URL, SUBMIT_MOD_URL } from '@/lib/plugin-catalog'
+import { PLUGIN_DEVELOPER_DOCS_URL, SKILLS_DEVELOPER_DOCS_URL, SUBMIT_MOD_URL } from '@/lib/plugin-catalog'
 
 import type { CatalogKind } from './catalog-data'
 
@@ -25,7 +25,7 @@ export function CatalogDeveloper({ kind, actions }: { kind: CatalogKind; actions
             <Button onClick={() => void openExternalLink(SUBMIT_MOD_URL)} size="sm" variant="default">
               {d.submit}<Codicon name="arrow-up-right" />
             </Button>
-            <Button onClick={() => void openExternalLink(kind === 'plugins' ? PLUGIN_CATALOG_DOCS_URL : SKILLS_DOCS_URL)} size="sm" variant="secondary">
+            <Button onClick={() => void openExternalLink(kind === 'plugins' ? PLUGIN_DEVELOPER_DOCS_URL : SKILLS_DEVELOPER_DOCS_URL)} size="sm" variant="secondary">
               {d.docs}<Codicon name="arrow-up-right" />
             </Button>
           </div>

@@ -220,6 +220,9 @@ meaningful:
 The step-by-step submission guide, with the same rules and what reviewers check,
 lives at
 [Submitting to the plugin catalog](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/developer-guide/plugins/catalog-submission.md).
+To start intake before opening a PR, use the
+[Submit a Mod](https://github.com/AkitaLabsInc/eva-market/issues/new?template=submit-mod.yml)
+issue form in `AkitaLabsInc/eva-market`.
 
 ## Entry schema
 

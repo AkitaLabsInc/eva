@@ -3,7 +3,7 @@
 import { type ConnectionState, PLUGIN_CATALOG_NAME_RE } from '@hermes/shared'
 import type { ReadableAtom } from 'nanostores'
 
-import { DOCS_BASE, EVA_REPO_URL } from '@/lib/docs'
+import { DOCS_BASE } from '@/lib/docs'
 import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { BACKEND_BOOT_WAIT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 import { requestGatewayForActiveRoute } from '@/store/active-route-request'
@@ -12,9 +12,9 @@ import { $gatewayState } from '@/store/session'
 
 export const CATALOG_BASE = `${import.meta.env.BASE_URL}catalog`
 export const PLUGIN_CATALOG_URL = `${CATALOG_BASE}/plugins.json`
-export const PLUGIN_CATALOG_DOCS_URL = `${EVA_REPO_URL}/tree/main/plugin-catalog`
-export const SKILLS_DOCS_URL = `${DOCS_BASE}/user-guide/features/skills.md`
-export const SUBMIT_MOD_URL = `${EVA_REPO_URL}/compare`
+export const PLUGIN_DEVELOPER_DOCS_URL = `${DOCS_BASE}/developer-guide/plugins/index.md`
+export const SKILLS_DEVELOPER_DOCS_URL = `${DOCS_BASE}/developer-guide/creating-skills.md`
+export const SUBMIT_MOD_URL = 'https://github.com/AkitaLabsInc/eva-market/issues/new?template=submit-mod.yml'
 
 const FETCH_TIMEOUT_MS = 15_000
 const LOOKUP_TIMEOUT_MS = 20_000

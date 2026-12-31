@@ -251,7 +251,10 @@ catalog for discovery.
 
 ## Submitting a plugin to the catalog
 
-Submissions are pull requests that add one `plugin-catalog/<name>.yaml` file.
+To start with a conversation, use the
+[Submit a Mod](https://github.com/AkitaLabsInc/eva-market/issues/new?template=submit-mod.yml)
+issue form in `AkitaLabsInc/eva-market`. Listings themselves are pull requests
+that add one `plugin-catalog/<name>.yaml` file.
 The complete guidelines live in
 **[Submitting to the plugin catalog](../../developer-guide/plugins/catalog-submission.md)**:
 what to check before you submit, how the PR and review work, every admission
