@@ -134,6 +134,9 @@ def build_profile_parser(subparsers, *, cmd_profile: Callable) -> None:
     profile_export.add_argument(
         "--passphrase-stdin", action="store_true",
         help="Read the .eva passphrase from the first line of standard input")
+    profile_export.add_argument(
+        "--seal", action="store_true",
+        help="Seal any output name (not only one ending in .eva) with the passphrase")
 
     profile_import = profile_subparsers.add_parser("import", help="Import a profile from archive")
     profile_import.add_argument("archive", help="Path to a .tar.gz or passphrase-sealed .eva archive")

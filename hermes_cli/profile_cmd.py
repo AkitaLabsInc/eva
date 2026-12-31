@@ -492,7 +492,7 @@ def _profile_export(args):
     name = args.profile_name
     try:
         output = args.output or str(get_profile_export_path(name))
-        if soul_archive.wants_sealed(output):
+        if soul_archive.wants_sealed(output) or getattr(args, "seal", False):
             # A .eva output is the same profile export, sealed with a passphrase the user types.
             passphrase = soul_archive.prompt_passphrase(
                 stdin=getattr(args, "passphrase_stdin", False), confirm=True)

@@ -2245,8 +2245,8 @@ eva profile use work
 eva profile alias work --name h-work
 eva profile export work -o work-backup.tar.gz
 eva profile import work-backup.tar.gz --name restored
-eva profile export default -o eva.eva          # passphrase-sealed: the whole agent (soul, memories, skills, sessions)
-eva profile import eva.eva --name restored     # on the new machine
+eva profile export default -o eva-$(hostname)-$(date -u +%Y%m%d-%H%M%S)-soul.tar.gz --seal   # passphrase-sealed: the whole agent (soul, memories, skills, sessions)
+eva profile import eva-<host>-<date>-soul.tar.gz --name restored     # on the new machine
 eva profile install github.com/user/my-distro --alias
 eva profile update work
 eva -p work chat -q "Hello from work profile"
