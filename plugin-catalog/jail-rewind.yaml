@@ -1,6 +1,6 @@
 name: jail-rewind
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 0d521b5303aa9ecd0910d7c44289e2a93c940cf9
+sha: c07387d87d72afd06df5f751074882dcb1754cab
 subdir: plugins/jail-rewind
 title: Jail Time Machine
 description: "ZFS snapshots and one-command undo for FreeBSD jails. Resolves a jail to its dataset (running path from jls, otherwise the jail.conf path), takes rewind-<timestamp> snapshots with optional notes, lists the timeline, prunes old rewind snapshots, and rolls a dataset back — stopping the jail first when it is running and starting it again afterwards. Tools jail_snapshots, jail_snapshot, jail_restore plus `eva jail-rewind snapshots|snapshot|timeline|restore|prune`; pairs with Jail Warden's snapshot_before_stop; FreeBSD + ZFS only (tools hidden elsewhere). Disclosure — runs zfs(8), jls(8), service(1) and jail(8) as root; a restore destroys newer snapshots and stops/restarts the jail, only when a command or tool asks; notes stored in plugin state; no telemetry."
