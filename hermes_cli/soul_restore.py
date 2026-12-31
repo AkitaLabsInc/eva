@@ -89,7 +89,6 @@ def restore_soul(archive: Path, hermes_home: Path, *, passphrase: Optional[str] 
             tops = {parts[0] for _, parts in entries}
             strip = False
             if len(tops) == 1:
-                only = next(iter(tops))
                 single = [(m, p) for m, p in entries if len(p) == 1]
                 strip = all(len(p) > 1 for m, p in entries if not m.isdir()) and (
                     not single or all(m.isdir() for m, _ in single))

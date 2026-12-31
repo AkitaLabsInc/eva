@@ -18,6 +18,8 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from agent.secret_sources.base import build_minimal_provider_env
+
 SEALED_MAGIC = b"Salted__"   # openssl enc -salt header
 SUFFIX = ".eva"
 _PASS_ENV = "EVA_SOUL_PASSPHRASE"
@@ -45,11 +47,10 @@ def is_sealed(path: Path) -> bool:
 
 
 def _run(argv: list[str], passphrase: str, what: str) -> None:
-    env = dict(os.environ)
-    env[_PASS_ENV] = passphrase
+    env = build_minimal_provider_env(os.environ, extra_env={_PASS_ENV: passphrase})
     try:
         result = subprocess.run([*argv, "-pass", f"env:{_PASS_ENV}"], env=env, capture_output=True,
-                                text=True, timeout=120)
+                                text=True, timeout=120, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise SoulArchiveError(f"could not {what}: {exc}") from exc
     if result.returncode != 0:
