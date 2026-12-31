@@ -1,28 +1,23 @@
 name: zotero
-title: Zotero Research
-repo: https://github.com/suhas-svg/hermes_zotero
-sha: ee8a7ad87bcda0f98250eba7e9b0385fd77b3a75
-version: "1.0.1"
-description: "Research with your own Zotero library: search it, read your PDF highlights and full text, cite with Zotero's citation engine (any CSL style, BibTeX/RIS export), add papers by DOI/arXiv with PDFs, and check a draft's citations against the library. Reads Zotero desktop's local API on loopback; zotero_add alone writes to the library and calls Crossref/arXiv. No telemetry, no credentials."
-maintainer: suhas-svg
-tier: community
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: a07cfeeba37a8da453367dfd72e0226aee2ccaeb
+subdir: plugins/zotero
+title: Zotero
+description: "Zotero for Eva: search and read the papers in your Zotero library before the web, from a local, read-only full-text index built from a copy of zotero.sqlite and Zotero's extracted text cache, so it works with Zotero open or closed. Four tools (zotero_status, zotero_search, zotero_read, zotero_sync) with coverage verdicts, highlights and notes, tables and provenance flags; an `eva zotero doctor|snapshot|sync` CLI; and the bundled `zotero:zotero-library` skill. No API key, no Python dependencies, no subprocesses. Disclosure: reads the Zotero data directory (zotero.sqlite and its WAL, and .zotero-ft-cache files under storage/), Zotero's prefs.js to locate it, and the optional markdown_path folder; writes only its own plugin data directory (the snapshot copy, the FTS5 index and a sync lock); its single network call is an optional loopback request to Zotero 7's local API on 127.0.0.1:23119 for formatted citations (off by default in Zotero), bypassing proxies; no telemetry, credentials, shell commands or background processes. Adapted from gerdosi/hermes-zotero (MIT, © Gábor Erdősi)."
+maintainer: AkitaLabsInc
+tier: official
 category: tools
-requires_hermes: ">=0.22.5"
-docs_url: https://github.com/suhas-svg/hermes_zotero#readme
+requires_hermes: '>=1.1.0'
+version: 1.0.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/zotero/README.md
 readme: true
 platforms: []
-known_issues:
-  - "Requires Zotero 7+ desktop running with Settings -> Advanced -> 'Allow other applications on this computer to communicate with Zotero' enabled."
-  - "zotero_add saves into the collection currently selected in Zotero."
 capabilities:
   provides_tools:
-    - zotero_status
-    - zotero_search
-    - zotero_item
-    - zotero_fulltext
-    - zotero_cite
-    - zotero_add
-    - zotero_verify
+  - zotero_read
+  - zotero_search
+  - zotero_status
+  - zotero_sync
   provides_hooks: []
   provides_middleware: []
   requires_env: []

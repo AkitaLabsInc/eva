@@ -1,23 +1,19 @@
 name: mqtt
-repo: https://github.com/JasonSwindle/hermes-mqtt
-sha: 2ef33918e2a6d1f48a94896df952941ab7284a93
-description: "MQTT as a Hermes platform: one authenticated broker connection, per-topic routing (deliver, agent, job, drop) and JSON replies published outside the consumed namespace; ships its own standard-library MQTT 3.1.1/5.0 client over TCP or TLS (verified by default, optional private CA/mTLS) with keepalive, reconnect and opt-in burst coalescing, and drops unmatched topics. Disclosure — holds one outbound broker connection and its reconnect loop, reads the MQTT username/password through Hermes's scoped secret route and optional TLS files at operator-provided paths, and enables trusted_inbound (the broker's authentication is the trust boundary): any publisher the broker's ACL admits can start agent turns, and on topics you map to deliver or job it can post text to the chat you name on another connected platform or run the cron job you name, while payload text can never issue gateway commands; job and cross-platform delivery go through Hermes internals (tools.cronjob_tools, the gateway runner), so a Hermes update can disable them; no telemetry, no shell, no writes."
-maintainer: JasonSwindle
-tier: community
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: a07cfeeba37a8da453367dfd72e0226aee2ccaeb
+subdir: plugins/mqtt
+title: MQTT
+description: "MQTT as an Eva platform, adapted from Jason Swindle's MIT community plugin hermes-mqtt (https://github.com/JasonSwindle/hermes-mqtt). Connects to an authenticated broker as its own user with a bundled standard-library MQTT 3.1.1/5.0 client (no paho dependency; TCP or TLS with certificate and hostname verification on by default, optional private CA and mutual TLS, QoS 0-1, keepalive, reconnect), subscribes to a topic filter and routes each message by a per-topic policy: deliver renders text (limited to publishing on the reply topic in the Eva SDK), agent starts a turn, job fires an existing cron job via `eva cron run`, drop ignores it. Agent and job policies can opt into burst coalescing (coalesce seconds / coalesce_max). Unmatched topics are dropped rather than escalated, and replies are published as JSON outside the consumed namespace so they can never be re-consumed. Disclosure: one outbound broker connection per gateway (broker url/port/TLS and routing table in plugin settings, password in EVA_MQTT_PASSWORD; CA/cert/key files are read from disk when configured); any publisher the broker ACL admits can start agent turns for topics routed to agent, so set the gateway sender allowlist EVA_MQTT_ALLOWED_USERS=mqtt (the gateway refuses senders while it is empty); job mode spawns `eva cron run <job_id>` as a subprocess with HERMES_HOME set to the profile (the rendered event context is not forwarded); cross-platform deliver to another messaging platform is not available in the plugin SDK."
+maintainer: AkitaLabsInc
+tier: official
 category: platform
-requires_hermes: ">=0.22.3"
-docs_url: https://github.com/JasonSwindle/hermes-mqtt#readme
-version: "0.7.1"
-title: "MQTT"
-image: https://raw.githubusercontent.com/JasonSwindle/hermes-mqtt/2ef33918e2a6d1f48a94896df952941ab7284a93/docs/banner.png
-platforms: [linux, macos, windows]
-known_issues:
-  - "Intel Macs are not tested or supported (CI covers macos-latest, which is Apple Silicon)."
-  - "trusted_inbound is on: every publisher the broker's ACL admits can start agent turns, so scope the broker account to the subscription filter and reply topic."
+requires_hermes: '>=1.1.0'
+version: 0.8.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/mqtt/README.md
+readme: true
+platforms: []
 capabilities:
   provides_tools: []
   provides_hooks: []
   provides_middleware: []
-  requires_env:
-    - MQTT_HERMES_URL
-    - MQTT_HERMES_PASSWORD
+  requires_env: []

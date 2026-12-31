@@ -1,34 +1,22 @@
 name: tabella
-repo: https://github.com/dyiapanis/tabella
-sha: b108c38b6d8db15f558c8d5ace3fb3b05bc3bc52
-description: |
-  Read, create and convert documents — .docx, .xlsx, .pptx, .pdf, .odt, .ods, .odp — from structured JSON or HTML/CSS, with OCR for scanned files.
-
-  Disclosures
-  - Shells out to pandoc for conversion, a TeX engine for PDF output, and tesseract for OCR.
-  - Re-execs into its own dependency venv, bootstrapped from PyPI on first run.
-  - Optional self-host HTTP server; a bearer token is generated into the plugin data directory on first run.
-  - Reads and writes only the filesystem paths you pass.
-  - Runs entirely locally: no network calls, no telemetry.
-maintainer: dyiapanis
-tier: community
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: a07cfeeba37a8da453367dfd72e0226aee2ccaeb
+subdir: plugins/tabella
+title: Tabella
+description: "Read, convert and create documents entirely on this machine: .docx, .xlsx, .pptx, .pdf, .odt, .ods and .odp; extract text from Office files, PDFs, EPUB, RTF, CSV and plain text; OCR scanned PDFs and images; convert between formats with pandoc and a TeX engine. Adapted from tabella by D Yiapanis (https://github.com/dyiapanis/tabella, MIT). Disclosure: runs locally and shells out with argv lists only (never a shell) to pandoc for conversions, a TeX engine (xelatex or pdflatex) for PDF output, tesseract (and pdftoppm when present) for OCR fallbacks, and — only when the user runs `eva tabella install` and confirms (or passes --yes) — the OS package manager (pkgin, pkg, apt-get or brew) to install missing external tools. Reads only the document, template and image paths passed to a tool, each checked with Eva's read policy; writes only the output path passed or defaulted, checked with Eva's write policy. Temporary files (extracted PDF markdown, OCR page images) go to the system temp directory (TMPDIR) and are deleted. No network access, no telemetry, no credentials, no plugin settings or key files written. On NetBSD/FreeBSD the optional firecrawl-anydoc and liteparse wheels do not exist; pure-Python fallbacks read DOCX/XLSX/PPTX/ODT/ODS/ODP/CSV/EPUB/RTF and tesseract covers OCR."
+maintainer: AkitaLabsInc
+tier: official
 category: tools
-requires_hermes: ">=0.21"
-docs_url: https://github.com/dyiapanis/tabella#readme
-version: "2.0.8"
-image: https://raw.githubusercontent.com/dyiapanis/tabella/b108c38b6d8db15f558c8d5ace3fb3b05bc3bc52/docs/banner.jpg
+requires_hermes: '>=1.1.0'
+version: 2.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/tabella/README.md
 readme: true
-platforms:
-  - linux
-  - macos
-  - windows
+platforms: []
 capabilities:
   provides_tools:
-    - doc_read
-    - doc_read_meta
-    - doc_convert
-    - doc_create_document
-    - doc_edit_pdf
+  - doc_convert
+  - doc_create
+  - doc_read
   provides_hooks: []
   provides_middleware: []
   requires_env: []
