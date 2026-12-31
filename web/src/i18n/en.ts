@@ -495,6 +495,8 @@ export const en: Translations = {
     catalogHeading: "Plugin catalog",
     catalogHint:
       "Curated, Nous-reviewed plugins pinned to exact commits. Install from here for supply-chain-safe versions.",
+    catalogNativeHeading: "Eva Native Apps",
+    catalogHermesHeading: "Hermes-compatible plugins",
     catalogSearchPlaceholder: "Search catalog...",
     catalogEmpty: "No catalog entries match.",
     catalogEmptyDocsLink: "Learn about Eva plugins",

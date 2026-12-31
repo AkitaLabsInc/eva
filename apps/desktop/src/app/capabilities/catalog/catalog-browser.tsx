@@ -783,7 +783,7 @@ const leadWithProviders = (entries: CatalogEntry[], sources?: Record<string, str
 const detailFooter = (selected: CatalogEntry, snapshotHint: string) => (selected.provider ? undefined : snapshotHint)
 
 /** Shelves (not a flat grid) while nothing narrows or ranks by use the catalog, and also
- *  while only tiers (plugins) or several categories do: Official / Verified
+ *  while only tiers (plugins) or several categories do: Eva Native / Verified
  *  stay their own shelves, Community and multi-category picks keep their
  *  category shelves. One category is a drill-in, so it stays a flat grid. An explicit sort
  *  (Name, Newest, Recently updated, Most starred…) is a flat sorted grid instead, so the shelves

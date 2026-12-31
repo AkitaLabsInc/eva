@@ -1,6 +1,6 @@
 import './catalog-discovery.css'
 
-import { featuredPicks, groupCatalogPlugins, isOfficialSkillSource, PLUGIN_CATEGORIES } from '@hermes/shared'
+import { featuredPicks, groupCatalogPlugins, isEvaNativePlugin, isOfficialSkillSource, PLUGIN_CATEGORIES } from '@hermes/shared'
 import { memo, type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -66,8 +66,13 @@ function skillSections(entries: CatalogEntry[]): [string, string, CatalogEntry[]
   return catalogCategories(entries).map(([key, meta]) => [key, meta.label, buckets.get(key) ?? []])
 }
 
-/** Plugin tiers in page order; community keeps its category shelves. */
-const PLUGIN_TIERS: Exclude<PluginTier, 'community'>[] = ['official', 'verified']
+/** Non-native plugin tiers in page order; native entries get their own top shelf and
+ *  community keeps its category shelves. */
+const PLUGIN_TIERS: Exclude<PluginTier, 'community'>[] = ['verified']
+
+/** Eva's own apps and skills sit above the Hermes-compatible catalog. */
+const isNativeEntry = (kind: CatalogKind, entry: CatalogEntry) =>
+  kind === 'plugins' ? isEvaNativePlugin(entry) : isOfficialSkillSource(entry.source)
 
 /** Category shelves shown at first, and how many more each viewport batch / "Show more" adds. */
 const CATEGORY_PAGE = 3
@@ -120,6 +125,8 @@ const discoveryShelves = memoArgs(
     sources: Record<string, string> | undefined
   ) => {
     const { providerShelves, publicEntries } = providerSections(entries, kind, sources)
+    const nativeEntries = publicEntries.filter(entry => isNativeEntry(kind, entry))
+    const nativeIds = new Set(nativeEntries)
 
     // Same pick as the website: curated ranks from the feed, rotated weekly.
     // Every curated pick, this week's first; more than one becomes a slider.
@@ -129,7 +136,7 @@ const discoveryShelves = memoArgs(
           publicEntries,
           entry => ({
             featured: entry.featured,
-            official: kind === 'plugins' ? pluginTier(entry) === 'official' : isOfficialSkillSource(entry.source),
+            official: isNativeEntry(kind, entry),
             pictured: Boolean(entry.imageUrl),
             addedAt: entry.addedAt,
             stars: entry.stars
@@ -137,9 +144,13 @@ const discoveryShelves = memoArgs(
           week * WEEK_MS
         )
 
-    // A slide leaves its shelf, as the single hero always did.
+    // A slide leaves its shelf, as the single hero always did. Native entries keep their own
+    // top shelf; when every native entry is this week's hero it still shows there so the
+    // section never disappears.
     const slides = new Set(featured)
-    const others = publicEntries.filter(entry => !slides.has(entry))
+    const nativeRemaining = nativeEntries.filter(entry => !slides.has(entry))
+    const native = nativeRemaining.length ? nativeRemaining : nativeEntries
+    const others = publicEntries.filter(entry => !slides.has(entry) && !nativeIds.has(entry))
     const byTier = kind === 'plugins' && !byCategory
 
     const tiers = byTier
@@ -159,7 +170,7 @@ const discoveryShelves = memoArgs(
         : skillSections(remaining)
     ).sort((a, b) => topStars(b[2]) - topStars(a[2]))
 
-    return { featured, tiers, sections, providerShelves }
+    return { featured, native, tiers, sections, providerShelves }
   }
 )
 
@@ -187,10 +198,13 @@ export const CatalogDiscovery = memo(function CatalogDiscovery({ entries, kind, 
   const [expandedSources, setExpandedSources] = useState<string[]>([])
   const moreShelvesRef = useRef<HTMLDivElement>(null)
   const title = kind === 'plugins' ? t.skills.tabPlugins : t.skills.tabSkills
-  const { featured, tiers, sections, providerShelves } = discoveryShelves(
+  const { featured, native, tiers, sections, providerShelves } = discoveryShelves(
     entries, kind, Boolean(narrowed), Boolean(byCategory), currentWeek(), sources
   )
+  const nativeCopy = kind === 'plugins' ? t.catalog.nativePlugins : t.catalog.nativeSkills
   const tiered = tiers.map(({ tier, items }) => ({ tier, ...t.catalog.tiers[tier], items }))
+  const nativeRows = tierRows.native ?? TIER_ROWS_PAGE
+  const nativePacked = packBento(native, BENTO_COLUMNS, nativeRows, false)
 
   // A category too small to fill a row reads as a stray full-width strip; those
   // fold into one mixed shelf at the end instead.
@@ -237,6 +251,25 @@ export const CatalogDiscovery = memo(function CatalogDiscovery({ entries, kind, 
   return (
     <div className="catalog-discovery">
       <CatalogDeveloper actions={actions} kind={kind} />
+      {native.length > 0 && (
+        <section data-catalog-native data-catalog-section="native">
+          <header className="catalog-section-heading">
+            <div>
+              <h2>{nativeCopy.title}</h2>
+              <p>{nativeCopy.blurb}</p>
+            </div>
+          </header>
+          {renderPacked(nativePacked)}
+          {native.length > nativePacked.length && (
+            <CatalogMoreButton
+              className="mt-4"
+              onMore={() =>
+                setTierRows(current => ({ ...current, native: (current.native ?? TIER_ROWS_PAGE) + TIER_ROWS_PAGE }))
+              }
+            />
+          )}
+        </section>
+      )}
       {featured.length > 0 && (
         <section data-catalog-section="featured">
           <header className="catalog-section-heading">

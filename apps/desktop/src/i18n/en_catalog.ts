@@ -80,6 +80,8 @@ export const enCatalog: CatalogTranslations = {
     official: { title: 'Official Plugins', blurb: 'Plugins included with Eva.' },
     verified: { title: 'Verified Plugins', blurb: 'From the company behind the integration.' }
   },
+  nativePlugins: { title: 'Eva Native Apps', blurb: 'First-party plugins built and maintained for Eva.' },
+  nativeSkills: { title: 'Eva Native Skills', blurb: 'Skills bundled with Eva and maintained by the project.' },
   moreToExplore: 'More to explore',
   moreToExploreBlurb: 'Smaller corners of the catalog, all in one place.',
   skillsFor: (category: string) => `Skills for ${category.toLowerCase()}.`,

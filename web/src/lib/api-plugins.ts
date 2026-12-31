@@ -51,6 +51,7 @@ export interface CatalogCapabilities {
 
 export interface CatalogEntry {
   name: string;
+  title?: string;
   description: string;
   repo: string;
   sha: string;

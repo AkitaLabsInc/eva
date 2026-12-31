@@ -15,6 +15,23 @@ export const PLUGIN_CATEGORIES: Record<string, { label: string; icon: string; bl
 export const PLUGIN_CATEGORY_ORDER = Object.keys(PLUGIN_CATEGORIES)
 export type PluginCatalogSort = 'stars' | 'newest' | 'updated'
 
+const EVA_FIRST_PARTY_REPO = /^https:\/\/github\.com\/akitalabsinc\/[a-z0-9._-]+\/?$/i
+
+export interface CatalogPluginIdentity {
+  source?: string | null
+  tier?: string | null
+  repo?: string | null
+}
+
+/** First-party Eva plugins: project-maintained (`official`) or bundled plugins, plus
+ *  repositories under the AkitaLabsInc GitHub organisation (the eva-market monorepo
+ *  and siblings). Other entries are Hermes-compatible vendor/community plugins. */
+export function isEvaNativePlugin(entry: CatalogPluginIdentity): boolean {
+  const tier = (entry.tier ?? entry.source ?? '').trim().toLowerCase()
+
+  return tier === 'official' || tier === 'bundled' || EVA_FIRST_PARTY_REPO.test((entry.repo ?? '').trim())
+}
+
 export function sortCatalogPlugins<T extends { name: string; addedAt?: string | null; updatedAt?: string | null }>(entries: T[], sort: PluginCatalogSort): T[] {
   // The published snapshot already sorts stars descending, then name. Preserve
   // its order, including ties, rather than reinterpreting missing star counts.

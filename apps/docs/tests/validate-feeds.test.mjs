@@ -10,7 +10,7 @@ const fetchedAt = new Date().toISOString();
 // The published feed is a copy of this file, so the real list must satisfy the publishing gate.
 const shippedRevocations = path.resolve(import.meta.dirname, '../../../hermes_cli/data/revoked-skills.json');
 const plugins = [
-  { name: 'alpha', repo: 'https://github.com/acme/alpha', sha: '0'.repeat(40), category: 'memory', tier: 'official' },
+  { name: 'alpha', title: 'Alpha Plugin', repo: 'https://github.com/acme/alpha', sha: '0'.repeat(40), category: 'memory', tier: 'official' },
   { name: 'beta', repo: 'https://github.com/acme/beta', sha: '1'.repeat(40), category: 'tools', tier: 'community' },
 ];
 const index = {
@@ -145,6 +145,7 @@ const corruptions = {
     f['skills-index.json'] = { ...index, generated_at: stale };
     f['skills-meta.json'].indexGeneratedAt = stale;
   },
+  'a non-string plugin title': (f) => { f['plugins.json'][0].title = 7; },
   'plugin totals that disagree': (f) => { f['plugins-meta.json'].total = 3; },
   'plugin tiers that disagree': (f) => { f['plugins-meta.json'].byTier.verified = 1; },
   'a removed count that disagrees': (f) => { f['plugins-meta.json'].removedCount = 0; },
