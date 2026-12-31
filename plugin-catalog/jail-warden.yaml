@@ -1,0 +1,26 @@
+name: jail-warden
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 0d521b5303aa9ecd0910d7c44289e2a93c940cf9
+subdir: plugins/jail-warden
+title: Jail Warden
+description: "See and manage every FreeBSD jail from chat or the shell: lists running jails from jls(8) and configured-but-stopped jails parsed from jail.conf + jail.conf.d (defaults, * wildcards, $name expansion), shows state, jid, hostname, path, addresses and ZFS usage, and starts, stops, restarts or execs into jails through `service jail` (falling back to jail -c / jail -r). Tools jail_list, jail_status, jail_start, jail_stop, jail_restart, jail_exec plus `eva jail-warden list|status|start|stop|restart|exec|doctor`; FreeBSD only (tools hidden elsewhere). Disclosure — runs jls(8), jail(8), jexec(8), service(1) and optionally zfs(8) as root; jails start/stop/restart only when a command or tool asks; with snapshot_before_stop on, stopping takes a ZFS snapshot rewind-<timestamp> of the jail dataset; no telemetry."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: ">=1.0.6"
+version: "0.1.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/jail-warden/README.md
+readme: true
+platforms:
+  - freebsd
+capabilities:
+  provides_tools:
+    - jail_exec
+    - jail_list
+    - jail_restart
+    - jail_start
+    - jail_status
+    - jail_stop
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
