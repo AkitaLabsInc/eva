@@ -127,14 +127,19 @@ sh scripts/netbsd_appliance.sh            # apply, as root
 ```
 
 It keeps its settings in a `# >>> eva appliance >>>` block inside
-`/etc/rc.conf`, `/etc/sysctl.conf`, `/etc/ssh/sshd_config` and `/etc/npf.conf`,
-so a second run replaces only its own lines, and an `/etc/npf.conf` that already
-holds rules of its own is left for you to merge. `EVA_EXT_IF` names the external
-interface for the ruleset, and `--root DIR` stages the files under a directory.
+`/etc/rc.conf`, `/etc/sysctl.conf`, `/etc/ssh/sshd_config`, `/etc/npf.conf` and
+`/boot.cfg`, so a second run replaces only its own lines, and an `/etc/npf.conf`
+that already holds rules of its own or a `/boot.cfg` with its own `banner=` lines
+is left for you to merge. The managed sshd block sets `Banner /etc/issue`, and
+`/etc/motd` and `/etc/issue` are replaced with the EvaOS face and wordmark. The
+baseline npf ruleset includes the QEMU-host webapp exception to port 9120 from
+10.0.2.2 alongside SSH. `EVA_EXT_IF` names the external interface for the ruleset,
+and `--root DIR` stages `/etc` and `/boot.cfg` under a directory.
 When `/etc/rc.d/tailscaled` exists, the script defaults to enabling Tailscale.
 It respects an existing `tailscaled=NO` in `rc.conf`, including inside its managed
-block. An assignment outside the block takes precedence. Service and firewall
-changes take effect at the next boot. Securelevel 1 can only be raised.
+block. An assignment outside the block takes precedence. The script does not
+reload services or restart the gateway; service, SSH banner and firewall changes
+take effect at the next boot. Securelevel 1 can only be raised.
 
 `rust-bin`, `cmake` and `gmake` are build-time dependencies of the install, and
 `go` or `go127` come along with some image builds. The script removes them once

@@ -1,15 +1,17 @@
 """Behaviour contract for ``scripts/netbsd_appliance.sh``.
 
 The script is the on-host half of the NetBSD appliance spec: it converges
-rc.conf, sysctl.conf, sshd_config, npf.conf and the package set on a dedicated
-Eva box, and ``--check`` reports drift for anything already deployed. These
-tests run it against a staged ``/etc`` on a temp root, so they exercise the
-real file rewrite logic (block stripping, ordering, idempotency) with no
-NetBSD host required.
+rc.conf, sysctl.conf, sshd_config, npf.conf, EvaOS MOTD, login banner and
+boot-menu branding, and the package set on a dedicated Eva box. ``--check``
+reports drift for anything already deployed. These tests run it against a
+staged root with a temp ``/etc`` and ``/boot.cfg``, so they exercise the real
+file rewrite logic (block stripping, ordering, idempotency) with no NetBSD host
+required.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -33,9 +35,19 @@ SYSCTL_CONF = """kern.maxfiles=10000
 
 SSHD_CONFIG = """PermitRootLogin prohibit-password
 MaxAuthTries 6
+Banner none
 PasswordAuthentication no
 AllowUsers root eva
 Subsystem sftp internal-sftp
+"""
+
+BOOT_CFG = """menu=Boot normally:rndseed /var/db/entropy-file;boot
+menu=Boot single user:rndseed /var/db/entropy-file;boot -s
+menu=Drop to boot prompt:prompt
+default=1
+timeout=0
+clear=1
+consdev=com0
 """
 
 
@@ -58,6 +70,7 @@ def stage(
     sysctl_conf: str = SYSCTL_CONF,
     sshd_config: str = SSHD_CONFIG,
     npf_conf: str = "# local ruleset\n",
+    boot_cfg: str | None = BOOT_CFG,
 ) -> Path:
     etc = root / "etc"
     (etc / "ssh").mkdir(parents=True, exist_ok=True)
@@ -71,6 +84,8 @@ def stage(
     }
     for name, text in content.items():
         (etc / name).write_text(text, encoding="utf-8")
+    if boot_cfg is not None:
+        (root / "boot.cfg").write_text(boot_cfg, encoding="utf-8")
     return root
 
 
@@ -109,10 +124,16 @@ def test_apply_writes_managed_blocks_and_keeps_operator_lines(staged: Path):
     assert "net.inet.ip.redirect=0" in sysctl.splitlines()
     assert "net.inet.icmp.rediraccept=0" in sysctl.splitlines()
 
+    sshd_config = (staged / "etc" / "ssh" / "sshd_config").read_text(encoding="utf-8")
+    assert "Banner none" not in sshd_config
+    assert "Banner /etc/issue" in block_of(sshd_config).splitlines()
+
     npf = (staged / "etc" / "npf.conf").read_text(encoding="utf-8")
     assert '$ext_if = "vioif0"' in npf
     assert "@EXT_IF@" not in npf
     assert 'ruleset "blocklistd"' in npf
+    assert 'pass stateful in on $ext_if proto tcp from 10.0.2.2 to $ext_addrs port 9120 apply "log"' in npf
+    assert npf.index("port 9120") < npf.index('ruleset "blocklistd"')
     # securelevel 1 blocks loading bpfjit, so the ruleset must not ask for it.
     assert "set bpf.jit off" in npf.splitlines()
     # npf applies the last matching rule, so the default deny comes first.
@@ -121,17 +142,103 @@ def test_apply_writes_managed_blocks_and_keeps_operator_lines(staged: Path):
     assert 'group "tailscale" on tun0 {' in npf
     assert npf.index('group "tailscale" on tun0') < npf.index("group default")
 
+    motd = (staged / "etc" / "motd").read_text(encoding="utf-8")
+    assert "EvaOS" in motd and "Eva on NetBSD" in motd and "Akita Labs Inc." in motd
+    assert "⠀⠀" in motd
+    issue = (staged / "etc" / "issue").read_text(encoding="utf-8")
+    assert "EvaOS" in issue and "Eva on NetBSD" in issue and "Akita Labs Inc." in issue
+    assert "⠀⠀" in issue
+    portrait = json.loads((REPO_ROOT / "hermes_cli" / "data" / "eva.json").read_text(encoding="utf-8"))
+    for face_row, motd_row in zip(portrait["fullMono"], motd.splitlines()):
+        assert motd_row.startswith(face_row)
+    for face_row, issue_row in zip(portrait["smallMono"], issue.splitlines()):
+        assert issue_row.startswith(face_row)
+
+    boot = staged / "boot.cfg"
+    assert not (staged / "etc" / "boot.cfg").exists()
+    boot_text = boot.read_text(encoding="utf-8")
+    assert "menu=Boot normally:rndseed /var/db/entropy-file;boot" in boot_text
+    assert "default=1" in boot_text and "timeout=0" in boot_text and "consdev=com0" in boot_text
+    banner = [line for line in block_of(boot_text).splitlines() if line.startswith("banner=")]
+    assert len(banner) == 12
+    assert any("EvaOS" in line for line in banner)
+    assert all(line.isascii() for line in banner)
+
 
 def test_second_apply_changes_nothing(staged: Path):
     assert run(staged).returncode == 0
-    snapshot = {p: p.read_bytes() for p in (staged / "etc").rglob("*") if p.is_file()}
+    snapshot = {p: p.read_bytes() for p in staged.rglob("*") if p.is_file()}
 
     second = run(staged)
     assert second.returncode == 0, second.stdout + second.stderr
     assert "updated:" not in second.stdout
     assert "ok" in second.stdout
-    after = {p: p.read_bytes() for p in (staged / "etc").rglob("*") if p.is_file()}
+    after = {p: p.read_bytes() for p in staged.rglob("*") if p.is_file()}
     assert after == snapshot
+
+
+def test_branding_drift_is_reported_without_writes_and_converges(tmp_path: Path):
+    root = stage(tmp_path / "root")
+    assert run(root).returncode == 0
+    motd = root / "etc" / "motd"
+    issue = root / "etc" / "issue"
+    boot = root / "boot.cfg"
+    original = {path: path.read_text(encoding="utf-8") for path in (motd, issue, boot)}
+
+    motd.write_text("operator motd\n", encoding="utf-8")
+    issue.write_text("operator issue\n", encoding="utf-8")
+    boot.write_text(boot.read_text(encoding="utf-8").replace("EvaOS", "Eva", 1), encoding="utf-8")
+    drifted = {path: path.read_text(encoding="utf-8") for path in (motd, issue, boot)}
+
+    result = run(root, "--check")
+    assert result.returncode == 1
+    for path in (motd, issue, boot):
+        assert f"drift: {path}" in result.stdout
+    assert {path: path.read_text(encoding="utf-8") for path in (motd, issue, boot)} == drifted
+
+    assert run(root).returncode == 0
+    assert {path: path.read_text(encoding="utf-8") for path in (motd, issue, boot)} == original
+    assert run(root, "--check").returncode == 0
+
+
+def test_boot_branding_preserves_operator_lines_and_owns_only_its_block(tmp_path: Path):
+    custom = BOOT_CFG + "menu=Boot rescue:boot -s\n"
+    root = stage(tmp_path / "root", boot_cfg=custom)
+    assert run(root).returncode == 0
+
+    text = (root / "boot.cfg").read_text(encoding="utf-8")
+    assert text.startswith(custom)
+    assert text.count(BEGIN) == 1
+    block = block_of(text)
+    banners = [line for line in block.splitlines() if line.startswith("banner=")]
+    assert len(banners) == 12
+    assert any("EvaOS" in line for line in banners)
+    assert all(line.isascii() for line in banners)
+    assert "menu=Boot rescue:boot -s" not in block
+    assert run(root, "--check").returncode == 0
+
+
+def test_missing_boot_cfg_gets_only_the_branding_block(tmp_path: Path):
+    root = stage(tmp_path / "root", boot_cfg=None)
+    assert run(root).returncode == 0
+
+    boot = root / "boot.cfg"
+    text = boot.read_text(encoding="utf-8")
+    banners = [line for line in block_of(text).splitlines() if line.startswith("banner=")]
+    assert len(banners) == 12
+    assert any("EvaOS" in line for line in banners)
+    assert text.startswith(BEGIN + "\n") and text.endswith(END + "\n")
+    assert run(root, "--check").returncode == 0
+
+
+def test_foreign_boot_banner_is_left_alone(tmp_path: Path):
+    operator = BOOT_CFG + "banner=Operator splash\n"
+    root = stage(tmp_path / "root", boot_cfg=operator)
+
+    result = run(root)
+    assert result.returncode == 1
+    assert "banner lines of its own: merge the baseline by hand" in result.stdout
+    assert (root / "boot.cfg").read_text(encoding="utf-8") == operator
 
 
 def test_check_reports_drift_and_writes_nothing(tmp_path: Path):
@@ -258,6 +365,7 @@ def test_restricting_diagnostics_preserves_management_and_survives_reprovisionin
     restricted = policy.restricted(original)
     assert "port 33434-33600" not in restricted and "icmp-type echo" not in restricted
     assert "port ssh" in restricted and 'ruleset "blocklistd"' in restricted
+    assert 'from 10.0.2.2 to $ext_addrs port 9120' in restricted
     assert policy.restricted(restricted) == restricted
     target.write_text(restricted)
     assert run(staged, "--check").returncode == 0

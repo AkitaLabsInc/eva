@@ -1370,7 +1370,7 @@ stage_complete() {
     fi
     if [ "$(uname -s)" = NetBSD ]; then
         sh "$INSTALL_DIR/scripts/netbsd_tor.sh" || log_warn "Optional Tor setup skipped. Local browsing remains available."
-        log "Appliance host: 'sh $INSTALL_DIR/scripts/netbsd_appliance.sh --check' reports drift against Eva's NetBSD baseline; without --check it converges firewall, sshd, sysctl and the build-only packages (run it as root)"
+        log "Appliance host: 'sh $INSTALL_DIR/scripts/netbsd_appliance.sh --check' reports drift against Eva's NetBSD baseline; without --check it converges firewall, sshd, sysctl, EvaOS branding and the build-only packages (run it as root)"
     fi
     log_success "Eva installation complete. Run eva"
 }

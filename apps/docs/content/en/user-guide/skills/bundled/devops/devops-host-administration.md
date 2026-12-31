@@ -16,7 +16,7 @@ Maintain Linux, FreeBSD and NetBSD hosts safely.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/devops/host-administration` |
-| Version | `1.3.0` |
+| Version | `1.4.0` |
 | Author | sh4un (@sh4un-dot-com) + Eva |
 | License | MIT |
 | Platforms | linux, freebsd, netbsd |
@@ -74,7 +74,7 @@ Honor standing authorization on a dedicated appliance. Root is intentional where
 - Use `update` for Akita Labs source and dependencies. Check disk space and the recovery path first. Use `packages` to review pkgsrc separately. Applying that task refreshes the index only. Keep NetBSD release upgrades separate.
 - Use `gateway` from a separate maintenance shell during an idle window to load a changed revision. It checks work and drains the supervised process. Never restart from inside the active conversation. Verify the new PID, revision, web workspace and logs.
 
-On a NetBSD Eva appliance, `sh scripts/netbsd_appliance.sh --check` in the Eva checkout reports baseline drift; the same script without `--check` converges rc.conf, sysctl.conf, sshd_config and npf.conf. Applying it can remove build packages. It does not reload services.
+On a NetBSD Eva appliance, `sh scripts/netbsd_appliance.sh --check` in the Eva checkout reports baseline drift; the same script without `--check` converges rc.conf, sysctl.conf, sshd_config, npf.conf, EvaOS MOTD, the `/etc/issue` login banner and `/boot.cfg` branding. Applying it can remove build packages. It does not reload services or restart the gateway.
 
 On NetBSD with pkgin, verify the configured pkgsrc branch against available quarterly releases. Refresh metadata with `pkgin -f update` before reporting the result of `pkgin -n upgrade`. State the branch and time checked. Preview disk impact on the filesystem holding `/usr/pkg`. A branch change needs a reviewed plan and rollback packages or a snapshot. Restoring a repository URL alone cannot undo package replacements.
 

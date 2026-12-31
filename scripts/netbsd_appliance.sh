@@ -4,13 +4,15 @@
 #
 #   netbsd_appliance.sh              apply, then report what changed
 #   netbsd_appliance.sh --check      report drift and exit 1, change nothing
-#   netbsd_appliance.sh --root DIR   stage /etc under DIR, run no commands
+#   netbsd_appliance.sh --root DIR   stage /etc and /boot.cfg under DIR, run no commands
 #
 # Managed: rc.conf services and a headless console, sysctl.conf redirects off
-# with securelevel 1, a default-deny npf.conf with the blocklistd(8) hook,
-# sshd connection limits, and no build-only packages left behind. Each file
-# keeps Eva's settings in a marked block, so a second run replaces only its
-# own lines. Sizing, sets and package contents are install-time decisions:
+# with securelevel 1, a default-deny npf.conf with the blocklistd(8) hook and
+# the QEMU webapp exception, sshd connection limits with the /etc/issue login
+# banner, EvaOS MOTD and boot-menu branding, and no build-only packages left
+# behind. Configuration files keep Eva's settings in a marked block, so a
+# second run replaces only its own lines; /etc/motd and /etc/issue are generated
+# display files. Sizing, sets and package contents are install-time decisions:
 # see the NetBSD appliance section of
 # apps/docs/content/en/getting-started/installation.md.
 #
@@ -20,8 +22,8 @@ set -eu
 
 BEGIN_MARK='# >>> eva appliance >>>'
 END_MARK='# <<< eva appliance <<<'
-SSH_KEYS='MaxAuthTries LoginGraceTime ClientAliveInterval ClientAliveCountMax AllowTcpForwarding'
-SSH_LINES='MaxAuthTries 3;LoginGraceTime 30;ClientAliveInterval 300;ClientAliveCountMax 2;AllowTcpForwarding local'
+SSH_KEYS='MaxAuthTries LoginGraceTime ClientAliveInterval ClientAliveCountMax AllowTcpForwarding Banner'
+SSH_LINES='MaxAuthTries 3;LoginGraceTime 30;ClientAliveInterval 300;ClientAliveCountMax 2;AllowTcpForwarding local;Banner /etc/issue'
 BUILD_ONLY='rust-bin go go127 cmake'
 
 mode=apply
@@ -49,12 +51,14 @@ if [ -n "$root" ]; then
     [ -d "$root" ] || { echo "netbsd_appliance: no such directory: $root" >&2; exit 2; }
     root=$(cd "$root" && pwd)
     etc=$root/etc
+    boot_cfg=$root/boot.cfg
     if [ "$mode" = apply ]; then mkdir -p "$etc/ssh"; fi
 elif [ "$mode" = apply ] && [ "$(id -u)" != 0 ]; then
     echo 'netbsd_appliance: run as root' >&2
     exit 2
 else
     etc=/etc
+    boot_cfg=/boot.cfg
 fi
 
 # A read-only check must also work when the caller cannot write to /etc.
@@ -106,6 +110,13 @@ sync_block() {
     replace "$target"
 }
 
+# Branded display files have no operator settings and carry no visible markers.
+sync_file() {
+    target=$1
+    "$2" > "$tmp"
+    replace "$target"
+}
+
 # True when the file holds rules outside Eva's marked block.
 has_foreign_rules() {
     awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
@@ -113,6 +124,17 @@ has_foreign_rules() {
         inblock && $0 == e { inblock = 0; next }
         inblock { next }
         !/^[ \t]*(#.*)?$/ { found = 1 }
+        END { exit !found }
+    ' "$1"
+}
+
+# True when boot.cfg already carries banner lines outside Eva's marked block.
+has_foreign_banner() {
+    awk -v b="$BEGIN_MARK" -v e="$END_MARK" '
+        $0 == b { inblock = 1; next }
+        inblock && $0 == e { inblock = 0; next }
+        inblock { next }
+        /^[ \t]*banner=/ { found = 1 }
         END { exit !found }
     ' "$1"
 }
@@ -165,6 +187,60 @@ kern.maxfiles=32768
 # boot; a running system keeps the level it booted with until it reboots.
 kern.securelevel=1
 SYSCTL
+}
+
+render_motd() {
+    cat <<'EVA_MOTD'
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⣤⠤⠖⠒⠒⠒⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀  EvaOS
+⠀⠀⠀⠀⠀⣀⣤⣴⠾⠋⠁⠀⠀⠀⠀⠀⠀⠀⡢⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀  Eva on NetBSD
+⠀⠀⠀⠀⣠⣿⡿⠁⢀⣠⠖⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⢄⠀⠀⠀⠀⠀⠀⠀⠀⠀  Akita Labs Inc.
+⠀⠀⠀⣼⠟⠁⣠⣶⣿⣧⠄⠀⠀⠀⠀⠀⠀⠀⡀⠀⠀⠀⠀⠑⣄⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⣼⠃⠀⠘⡽⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀⢰⣿⣆⠀⠀⠀⠀⠈⣧⠀⠀⠀⠀⠀⠀
+⠀⢠⠃⠀⢀⡜⠀⠀⠀⠀⢠⠴⠖⠀⡠⠀⢀⣿⣿⣿⣆⠀⠀⠀⠠⣼⣧⠀⠀⠀⠀⠀
+⠀⠈⠀⢀⣎⠄⠀⡀⡠⠚⠉⢀⣠⣄⣥⣾⣿⣿⣭⣭⣭⣄⠀⠀⠀⠈⠛⢧⠀⠀⠀⠀
+⠀⠠⡴⠋⠀⠀⠀⠻⠀⠀⢀⠀⣤⢉⣿⣿⣿⣿⡏⠡⠀⡈⠁⠀⠀⠀⠲⣄⠙⠀⠀⠀
+⠀⠀⠀⡀⠀⠀⠀⠈⠳⣶⣶⣶⣾⣿⣿⣿⣿⣿⣿⣿⣶⣷⣾⠀⠀⠀⠀⠈⢢⠀⠠⠀
+⠀⢀⠘⠁⠀⠀⠀⠠⠀⠸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡇⠀⡆⠀⠀⢤⡀⢡⡀⠀
+⠀⠁⣤⡴⠀⠀⠀⠀⠑⠦⢻⣿⣿⣿⣿⣛⣟⣻⣿⣿⣿⣿⠷⠞⠀⠀⠀⠀⢙⠲⣇⠀
+⠀⠀⡟⠀⠀⠀⠀⠀⠀⠀⠘⢿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠋⠀⠀⠀⠀⠀⢠⣼⡆⢹⠀
+⠀⠀⠀⠂⢻⣆⠀⠀⠀⠀⠀⠀⠈⠙⠻⢿⣿⡿⢟⡏⠀⠀⠀⠀⠀⢀⣦⣾⠋⠇⠀⠀
+⠀⠀⠀⠀⠈⠙⠆⠀⠀⡀⠀⠀⠀⣧⣄⣠⣴⣾⣿⡇⢀⢀⣤⣶⠞⠾⠋⠉⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠁⠀⠀⠸⣿⣿⣿⣿⣿⡇⠀⠉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠄⠀⠀⣿⣿⣿⣿⡟⠀⠢⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+EVA_MOTD
+}
+
+render_issue() {
+    cat <<'EVA_ISSUE'
+⠀⠀⢀⣀⡤⠒⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀  EvaOS
+⠀⢠⠞⣫⣴⠁⠀⠀⠀⠀⠀⠀⡀⠀⠀⠀  Eva on NetBSD
+⠀⠋⠀⠋⠀⣀⠀⠀⢰⣷⡀⠀⢰⡄⠀⠀  Akita Labs Inc.
+⠀⡠⠂⠠⠊⠁⠒⣾⣿⠟⠓⠀⠀⢙⠄⠀
+⠀⠀⠀⠀⠙⣿⣿⣿⣿⣿⣿⡇⠀⢀⠀⠀
+⠀⡖⠀⠀⠀⢻⣿⣿⣿⣿⡿⠋⠀⠀⡝⠆
+⠀⠀⠳⠀⠀⠀⢨⣙⣛⣯⢀⣠⠤⠞⠁⠀
+⠀⠀⠀⠀⠀⠁⠀⣿⣿⡟⠀⠀⠀⠀⠀⠀
+EVA_ISSUE
+}
+
+# The NetBSD boot loader accepts at most 12 banner lines and prints plain text.
+# This ASCII adaptation of Eva's portrait keeps the boot menu face legible on
+# VGA and serial consoles.
+render_boot_cfg() {
+    cat <<'EVA_BOOT_BANNER'
+banner=      .--::::.   EvaOS
+banner=    **=..    .. .   Eva on NetBSD
+banner=  -*=+#*     .  .::   Akita Labs Inc.
+banner= := ==.      *#   .+
+banner= : -:  :=-.:+%#+  .#=
+banner= :-:.-: .+*@@@+--  .=:
+banner=  :  .=##%@@@@@#%:  .-..
+banner= ..  .:+@@@@@@@@@:- :==
+banner= -=    .%@@%%@@%=.  .+=-
+banner=  .*=    .=*##*   .=#-:
+banner=    :  :  #*%@*.=+--
+banner=        . =@@@-:
+EVA_BOOT_BANNER
 }
 
 # sshd_config keeps the first value it reads for a keyword and settings after a
@@ -254,6 +330,9 @@ procedure "log" {
 
 group "external" on $ext_if {
     pass stateful in on $ext_if proto tcp from any to $ext_addrs port ssh apply "log"
+    # Eva Webapp (browser workspace) from the QEMU host side of the NAT link only;
+    # the gateway gates it with the Webapp password sign-in.
+    pass stateful in on $ext_if proto tcp from 10.0.2.2 to $ext_addrs port 9120 apply "log"
     # Hook for blocklistd(8) to insert blocked addresses.
     ruleset "blocklistd"
 }
@@ -290,6 +369,18 @@ RULES
     replace "$target"
 }
 
+# The boot loader keeps every banner= line, so branding of its own must be
+# merged by the operator instead of silently exceeding its 12-line limit.
+sync_boot_cfg() {
+    target=$boot_cfg
+    if [ -f "$target" ] && has_foreign_banner "$target"; then
+        note "$target has banner lines of its own: merge the baseline by hand"
+        blocked=yes
+        return 0
+    fi
+    sync_block "$target" render_boot_cfg
+}
+
 prune_packages() {
     if ! command -v pkgin >/dev/null 2>&1; then
         note 'skip: pkgin is not on PATH'
@@ -323,6 +414,9 @@ sync_block "$etc/rc.conf" render_rc_conf
 sync_block "$etc/sysctl.conf" render_sysctl_conf
 sync_sshd_config
 sync_npf_conf
+sync_file "$etc/motd" render_motd
+sync_file "$etc/issue" render_issue
+sync_boot_cfg
 if [ -z "$root" ]; then
     prune_packages
     runtime_status
