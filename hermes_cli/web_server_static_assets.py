@@ -7,6 +7,9 @@ build copies into its own dist, but the Webapp serves ``apps/desktop/dist-webapp
 from the served dist is read from the packaged dashboard dist (``HERMES_WEB_DIST`` / ``web_dist``,
 which is all a Nix or wheel install ships, since those exclude ``web/``), then from a source
 checkout's ``web/public``.
+
+The Webapp's build emits the Eva Market catalog snapshots under ``/catalog/``. They are static
+files fetched as JSON, so a miss must be a 404 rather than an HTML page that fails to parse.
 """
 from __future__ import annotations
 
@@ -15,7 +18,8 @@ from hermes_cli._startup_fast import project_root_str
 
 # Requests under these prefixes are files, never client-side routes, so a miss is a 404 rather
 # than the SPA shell (a font answered with HTML renders in a fallback face, silently).
-STATIC_ASSET_PREFIXES: tuple[str, ...] = ("assets/", "ds-assets/", "fonts/", "fonts-terminal/")
+STATIC_ASSET_PREFIXES: tuple[str, ...] = (
+    "assets/", "catalog/", "ds-assets/", "fonts/", "fonts-terminal/")
 # Root files that answer without sign-in (the page icons and the Webapp's notification worker), so
 # a missing (or out-of-dist) one must be a 404, not the SPA shell served anonymously.
 STATIC_ASSET_FILES: frozenset[str] = frozenset({"apple-touch-icon.png", "favicon.ico", "notification-worker.js"})

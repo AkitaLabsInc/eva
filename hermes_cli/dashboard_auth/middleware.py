@@ -50,6 +50,9 @@ _GATE_PUBLIC_PREFIXES: tuple[str, ...] = (
     "/api/auth/providers", "/api/mcp/oauth/callback/",
     # A saved gateway's sign-in redirect: its one-use state is the credential (gateway_connections_oauth).
     "/webapp/gateway-connections/oauth/callback",
+    # Build-emitted public market catalogs. Desktop fetches them with ``credentials: 'omit'`` so the
+    # static assets work without the browser session; a redirect to /login returns HTML, not JSON.
+    "/catalog/",
     "/assets/", "/dashboard-plugins/", "/favicon.ico", "/ds-assets/", "/fonts/", "/fonts-terminal/")
 
 # Root files matched exactly. Browsers fetch the page icons without cookies (the Webapp's page icon and
