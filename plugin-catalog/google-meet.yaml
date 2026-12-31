@@ -1,27 +1,30 @@
 name: google-meet
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: fc2e330ecf1b7c3a57ba545c888c8ea039a1256b
+sha: 5bd386584bc482ecf73a59e4a598cd06e1372856
 subdir: plugins/google-meet
 title: Google Meet
-description: "Google Meet for Eva: join a meet.google.com call in headless Chromium and scrape live captions into a transcript, optionally speak in the call (OpenAI Realtime + virtual audio), run remote transcribe-only node hosts on other machines, and drive it from the `eva meet` CLI. Disclosure — spawns a detached headless Chromium (Playwright) child process per meeting; `eva meet install` runs `python -m playwright install chromium` and, with --realtime after a prompt (or --yes), package installs for the audio devices; reads meet.google.com with Playwright and wss://api.openai.com for realtime speech; writes a Google session cookie file (0600), node tokens (0600), transcripts and status JSON under the plugin data directory; remote nodes connect over a websocket to operator-approved hosts. Converted from the retired Hermes official plugin; live calls are untested."
+description: "Join a Google Meet call, transcribe live captions, optionally speak in it, and follow up afterwards. Transcribe-only is the default; mode='realtime' adds speech out (text to OpenAI Realtime, the returned audio played into the call through BlackHole/PulseAudio; meeting audio is never sent anywhere); a remote node host runs a transcribe-only bot on a different machine than the gateway. Explicit by design: only joins meet.google.com URLs passed in, with no calendar scanning and no auto-dial. Formerly built into Eva core as google_meet. Disclosure: spawns a detached headless Chromium child process per meeting, driven by Playwright on Linux/macOS/Windows and by Selenium + the system ChromeDriver on NetBSD/FreeBSD; runs `python -m playwright install chromium` from `eva meet install` (Linux/macOS/Windows) or, after a prompt (or --yes), pkgin install chromium / pkg install chromium chromedriver (NetBSD/FreeBSD), and apt-get/brew (or pkgin/pkg install pulseaudio on NetBSD/FreeBSD) for audio packages; reads meet.google.com with that browser, wss://api.openai.com for realtime speech, and ws:// to operator-approved remote nodes; writes a Google session cookie file (auth.json, mode 0600), node tokens (mode 0600), transcripts and status JSON under the plugin data dir."
 maintainer: AkitaLabsInc
 tier: official
 category: general
-requires_hermes: ">=1.1.0"
-version: "0.7.0"
+requires_hermes: '>=1.1.0'
+version: 0.8.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/google-meet/README.md
 readme: true
 platforms:
-  - linux
-  - macos
+- linux
+- macos
+- windows
+- netbsd
+- freebsd
 capabilities:
   provides_tools:
-    - meet_join
-    - meet_leave
-    - meet_say
-    - meet_status
-    - meet_transcript
+  - meet_join
+  - meet_leave
+  - meet_say
+  - meet_status
+  - meet_transcript
   provides_hooks:
-    - on_session_finalize
+  - on_session_finalize
   provides_middleware: []
   requires_env: []
