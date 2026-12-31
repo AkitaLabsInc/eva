@@ -459,6 +459,9 @@ Options:
 | `--non-interactive` | Use defaults / environment values without prompts. |
 | `--reset` | Reset configuration to defaults before setup. |
 | `--reconfigure` | Backwards-compat alias — bare `eva setup` on an existing install now does this by default. |
+| `--import ARCHIVE` | Restore a sealed soul archive (`eva-<host>-<date>-soul.tar.gz` / `.eva`) into this installation first, then ask only for what is still missing (API keys and the like). Works with `--non-interactive` for an unsealed archive. On a first run, an archive found in `~/Downloads`, the current directory or `$HOME` is offered automatically. |
+
+**Moving Eva to another box:** export on the old host with `eva profile export default -o eva-$(hostname)-$(date -u +%Y%m%d-%H%M%S)-soul.tar.gz --seal`, copy the archive, then `eva setup --import <archive>` (or `scripts/install.sh --import <archive>`) on the new one. The archive carries the soul, memories, skills, settings and sessions — not API keys, which setup asks for again.
 
 ## `eva whatsapp`
 

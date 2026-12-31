@@ -45,6 +45,7 @@ GATEWAY_SERVICE=""
 VERBOSE=false
 SKIP_BROWSER=false
 SKIP_COMPUTER_USE=false
+SOUL_IMPORT=""
 INSTALL_LADDER=false
 INSTALL_STARTED=0
 INSTALL_RUN_ID=""
@@ -54,7 +55,7 @@ INSTALL_IN_STAGE=false
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --branch|-Branch|--commit|-Commit|--channel|-Channel|--dir|--eva-home|--hermes-home|-HermesHome|--stage|-Stage)
+        --branch|-Branch|--commit|-Commit|--channel|-Channel|--dir|--eva-home|--hermes-home|-HermesHome|--stage|-Stage|--import|-Import)
             option="$1"
             if [ $# -lt 2 ] || [ -z "$2" ] || [[ "$2" == -* ]]; then
                 printf '%s needs a value\n' "$option" >&2
@@ -67,6 +68,7 @@ while [ $# -gt 0 ]; do
                 --dir) INSTALL_DIR="$2" ;;
                 --eva-home|--hermes-home|-HermesHome) HERMES_HOME="$2" ;;
                 --stage|-Stage) STAGE="$2" ;;
+                --import|-Import) SOUL_IMPORT="$2" ;;
             esac
             shift 2 ;;
         --manifest|-Manifest) WANT_MANIFEST=true; shift ;;
@@ -103,6 +105,11 @@ while [ $# -gt 0 ]; do
             echo "                  --non-interactive; skipped where no service manager exists."
             echo "  --no-gateway-service"
             echo "                  Do not install the background service; the choice is saved."
+            echo "  --import ARCHIVE"
+            echo "                  Restore an Eva soul archive (eva-<host>-<date>-soul.tar.gz) during"
+            echo "                  setup, so this box starts as the same Eva: soul, memories,"
+            echo "                  skills, settings and sessions. Sealed archives ask for the"
+            echo "                  passphrase; unsealed ones also work with --non-interactive."
             exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 1 ;;
     esac
@@ -1290,14 +1297,25 @@ save_gateway_decline() {
 }
 
 stage_setup() {
-    if [ "$NON_INTERACTIVE" = true ]; then return 0; fi
+    if [ "$NON_INTERACTIVE" = true ]; then
+        if [ -n "$SOUL_IMPORT" ]; then
+            "$INSTALL_DIR/.hermes/bin/hermes" setup --import "$SOUL_IMPORT" --non-interactive </dev/null \
+                || fail "soul archive import failed" setup_failed
+        fi
+        return 0
+    fi
     # Save --no-gateway-service before setup runs, so setup never asks about the service.
     if [ "$GATEWAY_SERVICE" = decline ]; then save_gateway_decline; fi
     if ! has_terminal; then
         log "setup skipped (no terminal); run 'eva setup' after install"
         return 0
     fi
-    "$INSTALL_DIR/.hermes/bin/hermes" setup </dev/tty || fail "setup failed" setup_failed
+    if [ -n "$SOUL_IMPORT" ]; then
+        "$INSTALL_DIR/.hermes/bin/hermes" setup --import "$SOUL_IMPORT" </dev/tty \
+            || fail "setup failed" setup_failed
+    else
+        "$INSTALL_DIR/.hermes/bin/hermes" setup </dev/tty || fail "setup failed" setup_failed
+    fi
 }
 
 stage_gateway() {

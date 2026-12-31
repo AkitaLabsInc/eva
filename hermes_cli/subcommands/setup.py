@@ -37,4 +37,10 @@ def build_setup_parser(subparsers, *, cmd_setup: Callable) -> None:
         "--quick", action="store_true",
         help="On existing installs: only prompt for items that are missing "
         "or unset, instead of running the full reconfigure wizard.")
+    setup_parser.add_argument(
+        "--import", dest="soul_import", metavar="ARCHIVE",
+        help="Restore an Eva soul archive (eva-<host>-<date>-soul.tar.gz, or a sealed .eva) into "
+             "this installation before setup continues; afterwards only missing settings "
+             "(API keys and the like) are asked for. Works without a terminal "
+             "(--non-interactive) when the archive is not passphrase-sealed.")
     setup_parser.set_defaults(func=cmd_setup)

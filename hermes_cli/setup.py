@@ -654,6 +654,15 @@ def _run_setup_wizard_impl(args):
     config = load_config()
     hermes_home = get_hermes_home()
 
+    # `eva setup --import ARCHIVE`: restore a soul archive first — before the non-interactive
+    # check so it also works without a terminal (an unsealed archive needs no passphrase).
+    soul_import = getattr(args, "soul_import", None)
+    soul_restored = ""
+    if soul_import:
+        from hermes_cli import soul_restore
+        soul_restored = soul_restore.restore_for_setup(Path(soul_import).expanduser(), hermes_home)
+        config = load_config()
+
     # Non-interactive environments (headless SSH, Docker, CI/CD)
     if getattr(args, 'non_interactive', False) or not is_interactive_stdin():
         print_noninteractive_setup_guidance("Running in a non-interactive environment (no TTY detected).")
@@ -674,6 +683,20 @@ def _run_setup_wizard_impl(args):
                   "│  Let's configure your Eva installation.       │",
                   "│  Press Ctrl+C at any time to exit.                     │")
     imported_from = ""
+    if soul_restored:
+        # The archive brought config.yaml back: show current values as defaults and only ask for
+        # what is still missing (API keys and the like), unless a full reconfigure was asked for.
+        imported_from = soul_restored
+        is_existing = True
+        quick_requested = not reconfigure_requested
+    elif not is_existing:
+        from hermes_cli import soul_restore
+        restored = soul_restore.offer_soul_restore(hermes_home)
+        if restored:
+            imported_from = restored
+            config = load_config()
+            is_existing = True
+            quick_requested = not reconfigure_requested
     if is_existing:
         # Full reconfigure wizard is the default (Enter keeps each current value); `--quick`
         # narrows it to missing items (partial import, cleared key). --reconfigure is a
