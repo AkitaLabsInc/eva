@@ -1,0 +1,23 @@
+name: comms-digest
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: f0aebfc149addaf92402d3ad4cd5dbbace020d02
+subdir: plugins/comms-digest
+title: Comms Digest
+description: "Cross-service briefing builder for Eva (wave 4 of the meetings & comms studio, the capstone): reads the export files OTHER comms plugins produce — slack-tools export JSON/Markdown, teams-tools and telegram-tools events JSON/Markdown, minutes JSON/Markdown, WhatsApp-style chat export JSON, IRC export JSON and plain Markdown notes — auto-detects each file's source from its schema or headers, merges every event by UTC day into one chronological timeline, counts messages per source and per participant, extracts highlights (non-system messages, top senders, busiest hours), pulls open action items and decisions from any minutes files with a carry-over list, and renders ONE daily or weekly digest as Markdown, print-ready HTML or plain text. Tools (toolset digest): digest_build, digest_write, digest_latest, digest_sources. CLI: eva digest build|show|sources. Disclosure: local and offline only — it reads only export files you point it at (or the inbox folder under its data directory) after Eva's read-policy check; it never talks to Slack, Teams, Telegram or any other network service, opens no sockets, runs no subprocesses, calls no model and does not summarise or rewrite what the exports say. Files written: one copy of each saved digest (JSON record plus the rendered Markdown/HTML/text) under services.data_dir/digests, and, when you pass a path to digest_write, that one file after Eva's write-policy check. No telemetry, no background work, no credentials or env vars. The digest reflects the supplied exports only; check the source services for authoritative message state and treat action items as notes rather than assignments. Not legal advice."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/comms-digest/README.md
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - digest_build
+  - digest_latest
+  - digest_sources
+  - digest_write
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
