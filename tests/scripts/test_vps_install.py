@@ -142,6 +142,13 @@ def test_evaos_uses_the_appliance_layout_and_commissioning_steps(tmp_path: Path)
     assert "security.root_access_acknowledged true" in proc.stdout
     assert "host setup --apply" in proc.stdout
     assert "host check" in proc.stdout
+    assert "netbsd_appliance.sh" not in proc.stdout
+
+
+def test_evaos_appliance_option_adds_the_baseline_step(tmp_path: Path):
+    proc, _ = run(tmp_path, NETBSD_ROOT, "--evaos", "--appliance", "--dry-run", "root@vps")
+    assert proc.returncode == 0, proc.stderr
+    assert "sh scripts/netbsd_appliance.sh" in proc.stdout
 
 
 def test_evaos_refuses_a_non_netbsd_host(tmp_path: Path):
