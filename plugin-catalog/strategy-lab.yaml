@@ -1,0 +1,25 @@
+name: strategy-lab
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: a6f185f3207a01797e118ab1aa77d73b27480a26
+subdir: plugins/strategy-lab
+title: Strategy Lab
+description: "Strategy Lab for Eva: a YAML rule strategy backtester for the finance suite. Six tools (toolset strategy: strategy_list, strategy_backtest, strategy_walk_forward, strategy_save, strategy_get, strategy_delete) and the `eva strategy list|backtest|walk-forward|save|show| delete` CLI cover built-in templates (buy_hold baseline, ma_cross and ma_trend moving averages, rsi_mean_reversion with a stop-loss, dual_momentum against a risk-off asset) and the full YAML rule schema (streaming sma/ema/rsi/roc/atr indicators, all/any/not/cross and comparison rules, close-based stop-loss/take-profit/trailing-stop overlay, optional risk-off asset). strategy_backtest runs a template, saved strategy or inline YAML over one symbol's OHLCV history and returns fills, closed trades, an equity summary and metrics (total return, CAGR, annualised volatility, Sharpe, Sortino, max drawdown with peak/trough/recovery dates, Calmar, hit rate, profit factor, exposure, turnover, trade count, fees and slippage). strategy_walk_forward splits history into rolling train/test windows, optimises a numeric parameter grid on each train window (best Sharpe, total return, CAGR or Calmar) and evaluates the chosen parameters out of sample, reporting per-window and aggregate OOS metrics. strategy_save/get/delete store user YAML strategies in SQLite under services.data_dir. Signals use closed bars only: indicators are streaming state machines and a rule that fires at bar t's close fills at bar t+1's open; long/flat, all-in, fractional units. Data: keyless crypto via Coinbase Exchange public candles (api.exchange.coinbase.com, 300 candles per request, paginated) with Kraken public OHLC (api.kraken.com, 720 bars per request) as fallback; equities/ETFs only when the profile has an optional free key for Twelve Data (api.twelvedata.com), FMP (financialmodelingprep.com) or Alpha Vantage (www.alphavantage.co); or a user CSV read only after services.policy.check_read allows it. Disclosure: this plugin makes HTTPS GET requests only, through Eva's services.http.request, to those five hosts; keys come from Eva secrets (optional_env) and travel only in query strings, are never logged or echoed and are scrubbed from errors. Responses and saved strategies are cached in one SQLite database (strategy-lab.sqlite3) under the plugin data directory (services.data_dir); nothing else is written. Backtests are hypothetical simulations of one historical path: they start flat, ignore taxes, dividends (price return only), borrow, market impact and liquidity, do not correct for survivorship or corporate actions, and close-based stops can fill far beyond their level after a gap. No orders are placed, no broker is contacted and nothing here is investment advice. Pure-stdlib Python (no pandas/numpy). No telemetry, no subprocesses, no background work, no self-updating."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/strategy-lab/README.md
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - strategy_backtest
+  - strategy_delete
+  - strategy_get
+  - strategy_list
+  - strategy_save
+  - strategy_walk_forward
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
