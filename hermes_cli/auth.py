@@ -1734,8 +1734,7 @@ def _optional_base_url(value: Any) -> Optional[str]:
 _NOUS_PORTAL_ALLOWED_HOSTS: frozenset[str] = frozenset({
     "portal.nousresearch.com", "localhost", "127.0.0.1"})
 
-# Collapse managed-tool startup checks into one locked resolution per profile. Requests bound
-# to a Portal origin must instead check the current sign-in, even inside the startup burst.
+# The legacy guest handoff still clears the profile cache under this lock.
 _RESOLVE_TOKEN_CACHE_LOCK = threading.Lock()
 _RESOLVE_TOKEN_CACHE: dict[str, tuple[float, str]] = {}
 _RESOLVE_TOKEN_CACHE_TTL_S = 5.0
@@ -1749,11 +1748,8 @@ def resolve_nous_access_token(
                     code="provider_retired", retryable=False)
 
 
-def _resolve_nous_access_token(
-    *, timeout_seconds: float, insecure: Optional[bool], ca_bundle: Optional[str], stale_access_token: Optional[str],
-    refresh_skew_seconds: int, expected_portal_origin: tuple[str, str, int | None] | None) -> str:
-    raise AuthError("This account service is retired. Run eva model.", provider="nous",
-                    code="provider_retired", retryable=False)
+# The old uncached entry point accepted the same keywords.
+_resolve_nous_access_token = resolve_nous_access_token
 
 
 # ── Status helpers ──────────────────────────────────────────────────────────────────────────────────

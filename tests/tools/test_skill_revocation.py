@@ -722,6 +722,9 @@ def online(home, monkeypatch):
     """The published list, served through the real downloader: set ``body`` to bytes or an exception."""
     from tools import skill_revocation
 
+    hosts = ("catalog.invalid", "mirror.invalid")
+    monkeypatch.setattr(skill_revocation, "LIVE_URLS", tuple(f"https://{host}/revoked-skills.json" for host in hosts))
+    monkeypatch.setattr(plugin_catalog, "_LIVE_CATALOG_HOSTS", frozenset(hosts))
     monkeypatch.setattr(skill_revocation, "_fetch_failed_until", 0.0)
     server = SimpleNamespace(body=b"", hits=0, module=skill_revocation)
 
@@ -1199,7 +1202,7 @@ def test_a_local_session_answers_a_revoked_command_and_its_alias_with_the_notice
 # ── The download's time limit ────────────────────────────────────────────────
 
 def _response(chunks, redirect=False):
-    request = httpx.Request("GET", "https://hermes-assets.nousresearch.com/api/revoked-skills.json")
+    request = httpx.Request("GET", "https://catalog.invalid/revoked-skills.json")
     response = httpx.Response(302 if redirect else 200, request=request,
                               headers={"location": str(request.url)} if redirect else {})
     if redirect:

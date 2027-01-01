@@ -26,8 +26,8 @@ from pathlib import Path
 
 from tests.e2e.core.upgrade import _helpers as H
 
-OFFICIAL_HTTPS = "https://github.com/NousResearch/hermes-agent.git"
-OFFICIAL_SSH = "git@github.com:NousResearch/hermes-agent.git"
+OFFICIAL_HTTPS = "https://github.com/AkitaLabsInc/eva.git"
+OFFICIAL_SSH = "git@github.com:AkitaLabsInc/eva.git"
 TRACEBACK = "Traceback (most recent call last)"
 FAKE_KEY = "sk-fake-e2e-install-update"
 
@@ -223,7 +223,9 @@ def new_sandbox(root: Path, origin: Path | None = None, *, pythonpath: Path | No
     # A fresh machine: ~/.local/bin is NOT on PATH yet; the installer must wire it up.
     if origin is not None:
         (home / ".gitconfig").write_text(
-            f'[url "file://{origin}"]\n  insteadOf = {OFFICIAL_HTTPS}\n  insteadOf = {OFFICIAL_SSH}\n', encoding="utf-8")
+            f'[url "file://{origin}"]\n  insteadOf = {OFFICIAL_HTTPS}\n  insteadOf = {OFFICIAL_SSH}\n'
+            # Older releases in the upgrade matrix still clone the original checkout.
+            '  insteadOf = https://github.com/NousResearch/hermes-agent.git\n  insteadOf = git@github.com:NousResearch/hermes-agent.git\n', encoding="utf-8")
     wrap.mkdir(exist_ok=True)
     real_git = shutil.which("git")
     shim = wrap / "git"
@@ -232,6 +234,7 @@ def new_sandbox(root: Path, origin: Path | None = None, *, pythonpath: Path | No
         'p2=""; p1=""\n'
         'for a in "$@"; do\n'
         f'  if [ "$p2" = remote ] && [ "$p1" = get-url ] && [ "$a" = origin ]; then echo "{OFFICIAL_HTTPS}"; exit 0; fi\n'
+        f'  if [ "$p2" = ls-remote ] && [ "$p1" = --get-url ] && [ "$a" = "{OFFICIAL_HTTPS}" ]; then echo "$a"; exit 0; fi\n'
         '  p2="$p1"; p1="$a"\n'
         "done\n"
         f'exec "{real_git}" "$@"\n', encoding="utf-8")

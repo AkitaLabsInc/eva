@@ -35,6 +35,9 @@ from tests.e2e.core._pm_dependencies import select_test_dependencies
 from tests.fakes.providers.catalog_fake import USAGE_IN, USAGE_OUT, CatalogFake, Recorded
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
+# The three shards and the fallback suite can run together. Each turn starts
+# both a CLI and its own gateway, so eight workers per file can swamp the host.
+TURN_WORKERS = 3
 # Hard bound per child. A row that talks to its vendor host instead of the fake ends on its own:
 # the sentinel refuses the CONNECT at once and ``auto_recovery_cycles: 0`` (see ``write_home``)
 # stops the retry ladder (xai: 7 refused CONNECTs, rc 2 after ~18 s). No earlier wall-clock
@@ -245,6 +248,8 @@ def write_home(root: Path, model: dict[str, Any], extra_cfg: dict[str, Any] | No
            # auto_recovery_cycles: 0 — the documented post-exhaustion ladder (15/30/60/60/60 s) would
            # otherwise park a transport-failed turn for minutes; one bounded attempt is the contract here.
            "agent": {"api_max_retries": 1, "auto_recovery_cycles": 0}, "updates": {"check": False},
+           # A row never reuses its home. Release the gateway after the client detaches.
+           "gateway": {"unmanaged_idle_exit_seconds": 3},
            # The gateway's periodic model-catalog refresh fetches catalog, OpenRouter and Nous hosts
            # on its own clock; a slow turn overlapping it reads as foreign-provider egress.
            "model_catalog": {"enabled": False},
@@ -400,7 +405,7 @@ def drive_shard(shard: int, tmp_path_factory: pytest.TempPathFactory) -> dict[st
     catalog = discover_catalog()
     runnable = [r for r in shard_rows(shard) if r.skip_reason() is None and r.dialect]
     roots = {r.name: Path(tmp_path_factory.mktemp(f"cat-{r.name}")) for r in runnable}
-    with ThreadPoolExecutor(max_workers=8, thread_name_prefix="catalog") as pool:
+    with ThreadPoolExecutor(max_workers=TURN_WORKERS, thread_name_prefix="catalog") as pool:
         futs = {r.name: pool.submit(drive_turn, r, roots[r.name], catalog) for r in runnable}
         return {name: f.result() for name, f in futs.items()}
 
