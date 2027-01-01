@@ -1,0 +1,25 @@
+name: irc
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 18b7b976c378a65aab5fb90aeb488b31e3936c10
+subdir: plugins/irc
+title: IRC
+description: "IRC as an Eva platform: connect to any IRC server (ircd) as Eva's own nick with a bundled standard-library client (no third-party dependency; socket + ssl + select + threading). Plain TCP or TLS (ports 6667/6697 by default, certificate verification on unless use_tls_verify is off), optional server password (PASS) and SASL PLAIN, NICK/USER registration with nick fallback, keepalive PING/PONG, JOIN of the configured channels, parsing of PRIVMSG, NOTICE, JOIN, PART, NICK, QUIT, TOPIC, KICK, names and the usual numerics, IRC formatting stripping, CTCP ACTION and splitting long messages to the 512-byte IRC line limit. Inbound PRIVMSGs from allowlisted nicks start Eva turns (channel messages only when they mention the bot's nick unless mention_required is off; private messages always); replies go back to the channel or nick. Adds the irc toolset (irc_status, irc_channels, irc_send, irc_history, irc_join, irc_part) and `eva irc status|channels|send|history`. Disclosure: one outbound IRC connection per gateway to the configured server:port over TCP or TLS, plus a short-lived connection for cron/standalone sends, `eva irc send`, and irc_send when the gateway connection is not in this process; server password in EVA_IRC_SERVER_PASSWORD (or platforms.irc.token) and SASL password in EVA_IRC_SASL_PASSWORD; inbound turns are gated by the nick allowlist EVA_IRC_ALLOWED_USERS (empty refuses every sender); channel messages, notices and connection state are kept in a local SQLite ring buffer (default 200 messages per channel) at services.data_dir/irc_state.sqlite3; no subprocesses, no telemetry, no other network targets."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/irc/README.md
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - irc_channels
+  - irc_history
+  - irc_join
+  - irc_part
+  - irc_send
+  - irc_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
