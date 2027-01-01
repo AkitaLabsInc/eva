@@ -50,9 +50,30 @@ while [ $# -gt 0 ]; do
     esac
 done
 
+check_netbsd_disk() {
+    # A mounted GPT wedge is named dkN even when the parent is named sdN.
+    raw_index=$(sysctl -n kern.rawpartition) || die "cannot identify the raw disk partition"
+    raw=$(awk -v i="$raw_index" 'BEGIN { printf "%c", 97 + i }')
+    name=${device##*/}
+    disk=${name%"$raw"}
+    case "$disk" in *[0-9]) ;; *) die "$device must be a whole disk" ;; esac
+    [ "$device" = "/dev/$disk$raw" ] || die "use the whole disk /dev/$disk$raw"
+    wedges=$(dkctl "$disk" listwedges) || die "cannot check wedges on $device"
+    listing=$(mount) || die "cannot check mounts"
+    mounts=$(printf '%s\n' "$wedges" "$listing" | awk -v disk="/dev/$disk" '
+        $1 ~ /^dk[0-9]+:$/ {
+            sub(/:$/, "", $1)
+            child["/dev/" $1] = 1
+        }
+        (index($1, disk) == 1 && substr($1, length(disk) + 1) ~ /^[a-z]?$/) || ($1 in child)
+    ')
+}
+
 check_device() {
     [ -b "$device" ] || die "$device is not a block device"
-    if command -v lsblk >/dev/null 2>&1; then
+    if [ "$(uname -s)" = NetBSD ]; then
+        check_netbsd_disk
+    elif command -v lsblk >/dev/null 2>&1; then
         kind=$(lsblk -dnro TYPE "$device") || die "cannot inspect $device"
         [ "$kind" = disk ] || die "$device must be a whole disk"
         mounts=$(lsblk -nro MOUNTPOINT "$device") || die "cannot check mounts on $device"

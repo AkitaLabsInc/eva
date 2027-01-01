@@ -5,7 +5,7 @@ description: "Install NetBSD from USB, provision EvaOS locally or over SSH, and 
 
 # EvaOS on NetBSD
 
-EvaOS is Akita Labs’ integrated edition of Eva on stock NetBSD. Install it on a dedicated host or a virtual machine. NetBSD supplies the kernel, drivers, base system and operating system updates. Eva supplies the gateway, monitoring, incident history and optional recovery. There is no separate OS image to flash.
+EvaOS is Akita Labs’ integrated edition of Eva on stock NetBSD. Install it on a dedicated host or a virtual machine. NetBSD supplies the kernel, drivers, base system and operating system updates. Eva supplies the gateway, monitoring, incident history and optional recovery. You can build a NetBSD installer image that carries the EvaOS setup files.
 
 On Linux, FreeBSD, Adamantium and NetBSD, [`eva host`](../reference/cli-commands.md#eva-host) shows live vitals, recent logs and changes recorded by the gateway. EvaOS adds a boot service, a two-minute sampling schedule and a local journal. If a service disappears while nobody is chatting, Eva can show when it stopped and whether a later check confirmed recovery.
 
@@ -77,6 +77,10 @@ For a local `.img` or `.img.gz`, pass `--sha512 HEX` to check the exact input
 bytes against a trusted digest. A modified EvaOS image has its own digest.
 Without `--yes` the helper neither downloads nor writes.
 
+On NetBSD/amd64, give the helper the whole block device, for example
+`/dev/sd0d` for `sd0`. Check `dkctl sd0 listwedges` first. A mounted
+partition can appear as `/dev/dkN` even when the disk is named `sd0`.
+
 On macOS, unmount the USB drive and replace `/dev/rdiskN` with its raw
 device. For an uncompressed image, run
 
@@ -89,7 +93,8 @@ Boot the **target machine** from the stick. In `sysinst`, confirm the destinatio
 disk before choosing a whole-disk GPT layout. This erases the selected disk.
 Include the `base`, `etc`, `comp` and `modules` sets. For the dedicated layout,
 plan a separate `/srv` volume and enable `log` on FFS mounts for `/` and `/srv`.
-Set a root password, remove the stick and boot from the installed disk.
+Set a hostname, configure networking and set a root password. Remove the
+stick and boot from the installed disk.
 
 ### Run the setup files from the USB drive
 
