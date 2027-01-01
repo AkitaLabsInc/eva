@@ -59,6 +59,10 @@ these shortcuts preserve each destination's current agent and machine scope. The
 stays visible when sessions are hidden. Sessions appear only in Chats; other global pages
 use that space, and returning to Chats preserves your sidebar visibility preference.
 
+![Eva workspace in dark mode — navigation rail, agent card, chat list and composer](/img/webapp/workspace-dark.png)
+
+![Eva workspace in light mode with the chat sidebar hidden](/img/webapp/workspace-light.png)
+
 Enabled plugins that contribute pages appear beneath Routines in the rail.
 Select a page to open it; use the Plugins tab in Capabilities to manage plugin settings. Pinned chats
 live in Pinned and are not duplicated under their agents; pinned rows show the agent name, while
@@ -494,6 +498,12 @@ The pre-window reader is a small YAML subset, not the full parser the rest of Ev
 
 Manage providers, models, tools, and credentials from a real UI instead of editing YAML. First-run onboarding gets you to your first message in seconds. The settings panes cover providers/keys, model selection, toolset configuration, MCP servers, machines, and session management.
 
+The Appearance page sets color mode, accent color, sidebar view, and background artwork:
+
+![Settings → Appearance in dark mode — color mode, accent colors, sidebar views and background artwork](/img/webapp/appearance-dark.png)
+
+![Settings → Appearance in light mode — the same controls with the light palette](/img/webapp/appearance-light.png)
+
 - **Providers settings pane** — a dedicated place to manage inference providers, with an Accounts / API-keys UX for signing in and storing credentials per provider. Accounts, API keys, and Custom Endpoints share the Settings **Applies to** selection: credential reads and edits, OAuth account removal, custom-endpoint save/test, and sign-in launched here target the selected agent, not the active chat agent. The sign-in flow keeps that target through credential saving and model selection. Changing **Applies to** discards unsaved credential drafts. Closing sign-in cancels polling and ignores late results; a credential write already sent may still finish in its original agent. Externally managed CLI credentials use their own CLI and are not covered by this agent selector. Its **Local Models** view installs and manages an on-device llama.cpp runtime — see [Local Models](./local-models.md).
 - **Every provider and model in the menus** — the GUI surfaces the full provider list and every model that `eva model` knows about, so you pick from the same catalog the CLI sees rather than a curated subset.
 - **Custom endpoints with an API mode** — **Settings → Providers → Custom Endpoints** has an **API Mode** selector (**Auto-detect**, **Chat Completions**, **Responses API**, **Anthropic Messages**) — the same choice `eva model` offers for a custom provider. It is saved as `providers.<id>.api_mode` in `config.yaml`, so a Responses-only or Anthropic-compatible host is no longer called on `/chat/completions`. **Test** checks the transport you will actually use, not just `/v1/models`: it sends a one-token request to the pinned mode's route (or to the mode Auto-detect resolves to) and fails with the transport named when the host does not serve it. **Test** also keeps the alias metadata a gateway advertises in `/v1/models` (`canonical_model`, `reasoning_effort`): picking an alias such as `gpt-5.6-sol-high` saves the canonical model and pins its effort under `agent.reasoning_overrides`.
@@ -549,6 +559,10 @@ The **Agents** view ships with both [Eva Desktop](#agent-workspace) and the
 with its own avatar (blob face, geometric face, uploaded image,
 AI-generated portrait, or pixel pet), its own canonical **Bot Chat**
 conversation, and its own **Routines** (recurring tasks backed by Eva cron).
+
+![Agents page — Eva on this device](/img/webapp/agents-dark.png)
+
+![Eva agent settings — identity, conversation style, voice, model, memory and connected apps](/img/webapp/agent-detail-dark.png)
 
 - **Redesigned interface (default in Desktop and Webapp):** agents appear as
   machine-grouped cards in the **Agents** section of the left **Chats** sidebar

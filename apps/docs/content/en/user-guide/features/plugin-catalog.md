@@ -22,6 +22,10 @@ A missing plugin may have been delisted. A saved profile can still contain its
 settings. Check installed copies separately with `eva plugins list`.
 A connection to the author's repository is needed to fetch a package.
 
+![Eva Market in dark mode — Eva Native Apps, first-party plugins and the developer card](/img/webapp/market-dark.png)
+
+![Eva Market in light mode — the same catalog in the light palette](/img/webapp/market-light.png)
+
 ## Existing plugins and new Eva editions
 
 An existing plugin can use the same [plugin system](plugins.md) and the same package key. A shorter display title has no effect on the install path, pinned commit, settings, enablement or update checks. Keep the original SDK imports and manifest fields when maintaining a compatible package. A directory listing alone cannot establish that a plugin runs on your platform.

@@ -8,6 +8,12 @@ description: "Connect a mobile browser to your own Eva gateway."
 Use a mobile browser to open the same Eva workspace you use on a computer.
 The gateway runs on your host. Your conversations, files and tools stay on that host.
 
+![Eva on a phone — chat view with the composer and model controls](/img/webapp/mobile-chat.png)
+
+![Eva on a phone — navigation drawer with chats and rail destinations](/img/webapp/mobile-drawer.png)
+
+![Eva on a phone — Eva Market with first-party apps and the developer card](/img/webapp/mobile-market.png)
+
 ## Prepare the host
 
 1. Check the installed version and gateway with `eva --version` and `eva gateway status`.

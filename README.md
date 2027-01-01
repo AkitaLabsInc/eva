@@ -23,6 +23,10 @@
 
 **Eva is Akita Labs’ independent fork of Hermes Agent.** Run her on Linux, FreeBSD, NetBSD or [Akita Labs Adamantium](https://github.com/AkitaLabsInc/Adamantium). Start a project in the terminal, review the changes in the browser and ask for a progress report from your phone. Your conversations, skills and scheduled work follow the same profile.
 
+<p align="center">
+  <img src="apps/docs/public/img/webapp/workspace-dark.png" alt="Eva workspace in the redesigned Webapp — navigation rail, agent card, chat and composer" width="920">
+</p>
+
 ## Why choose Eva?
 
 If you already use Hermes, you can bring your history with you. Eva adds a workspace for managing your own hosts and a NetBSD edition that keeps watch between conversations.
@@ -78,6 +82,8 @@ eva plugins info git-review
 ```
 
 The catalog ships with Eva. A community plugin installs from the author's repository at a specific commit. Existing packages keep their original IDs, manifest fields and version checks. Compatibility depends on each plugin's operating system, tools and service requirements. Read the [Eva Market guide](apps/docs/content/en/user-guide/features/plugin-catalog.md) for installation, updates and how to adapt a plugin.
+
+![Eva Market in the Webapp — Eva Native Apps, first-party plugins and the developer card](apps/docs/public/img/webapp/market-dark.png)
 
 ## Eva updates and support
 

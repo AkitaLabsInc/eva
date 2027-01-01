@@ -8,6 +8,8 @@ description: "Schedule automated tasks with natural language, manage them with o
 
 Schedule tasks to run automatically with natural language or cron expressions. Eva exposes cron management through a single `cronjob_manage` tool with action-style operations instead of separate schedule/list/remove tools.
 
+![Eva Routines view — scheduled jobs with their cadence and owning agent](/img/webapp/routines-dark.png)
+
 ## What cron can do now
 
 Cron jobs can:
