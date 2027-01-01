@@ -199,7 +199,7 @@ prereq_command() {
         zypper) printf '%s%s --non-interactive install %s' "$SUDO" "$pm" "$list" ;;
         pacman) printf '%s%s -Sy --noconfirm --needed %s' "$SUDO" "$pm" "$list" ;;
         apk) printf '%s%s add --no-cache %s' "$SUDO" "$pm" "$list" ;;
-        pkg_add) printf '%senv PKG_PATH=${PKG_PATH:-https://cdn.netbsd.org/pub/pkgsrc/current/pkgsrc/$(uname -p)/All} %s %s' "$SUDO" "$pm" "$list" ;;
+        pkg_add) printf '%senv PKG_PATH="${PKG_PATH:-https://cdn.netbsd.org/pub/pkgsrc/packages/NetBSD/$(uname -p)/$(uname -r)/All/}" %s %s' "$SUDO" "$pm" "$list" ;;
         pkg) printf '%senv ASSUME_ALWAYS_YES=yes %s install -y %s' "$SUDO" "$pm" "$list" ;;
         *) printf '' ;;
     esac

@@ -24,6 +24,13 @@ js-install:
 portable-ui:
     node scripts/portable-ui.mjs
 
+# Build an EvaOS installer image in a new file (Linux, NetBSD/amd64 media)
+[group('setup')]
+[linux]
+[positional-arguments]
+evaos-image output *args:
+    output="$1"; shift; sh scripts/evaos_usb.sh --output "$output" --yes "$@"
+
 # Compile the two pinned developer binaries unavailable through NetBSD's Python toolchain
 [group('setup')]
 [unix]

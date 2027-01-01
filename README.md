@@ -50,6 +50,8 @@ On Linux, FreeBSD, NetBSD and Adamantium, [`eva host`](apps/docs/content/en/refe
 
 **EvaOS** integrates Eva with stock NetBSD. Its boot service and scheduler keep a local journal even when the gateway is down. Start with the [USB installation guide](apps/docs/content/en/guides/evaos.md#install-from-a-usb-drive) for a new machine or [provision an existing NetBSD host over SSH](apps/docs/content/en/getting-started/installation.md#remote-vps-over-ssh).
 
+On Linux, [build an EvaOS installer image](apps/docs/content/en/guides/evaos.md#build-an-evaos-image) with `just evaos-image ./EvaOS.img`. The USB boots the NetBSD installer and carries the Eva setup script pinned to your checkout’s commit. You can include the terminal UI, dashboard and browser desktop on the same drive.
+
 For example, if the dashboard goes down at night, the monitor records the missing worker. With recovery enabled, it can start the service after a second observation. A later sample verifies the worker, and a separate check tests the local web endpoint. In the morning you can inspect the evidence.
 
 ```sh
@@ -159,6 +161,11 @@ Eva keeps the original checkout and makes a private data backup. Profiles,
 credentials, memories and conversations stay in their existing directory.
 There is no importer plugin to install. See the [migration guide](apps/docs/content/en/getting-started/migrate-from-hermes.md)
 for prerequisites, custom paths, verification, moving to a new VM and rollback.
+
+Use `eva` for new commands. The `hermes` launcher and the `hermes_*.py` module
+names keep older scripts, updaters and plugins working. Eva accepts `EVA_HOME`
+and honors an existing `HERMES_HOME` first. Keep using the same profile directory
+when switching commands.
 
 ## Quick Install
 

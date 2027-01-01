@@ -22,40 +22,67 @@ On a VM, the guest sees the devices exposed by the hypervisor. A server with sup
 
 ## Install from a USB drive
 
-Prepare the stick on your **workstation**. It boots the stock NetBSD installer.
-You’ll install Eva after booting the new system from its own disk.
+The USB boots the NetBSD installer. Build an image that carries Eva’s setup
+files, or write a stock NetBSD image and fetch Eva later. In both cases,
+install NetBSD on a separate disk first. Eva setup is a manual step after
+you boot that disk.
 
-**Writing the image erases the entire USB drive.** Back up the stick, confirm its
-device name and capacity, and unmount all its partitions. Replace `/dev/sdX` with
-the whole USB device. From the Eva checkout, preview the write.
+### Build an EvaOS image
+
+Use a **Linux workstation** with Git, Python 3.11 or later, `sfdisk`
+(util-linux), mtools, curl and a SHA-512 utility. Allow about 4 GiB of free
+space for the download, uncompressed image and temporary files. Run from
+an Eva checkout as an ordinary user. The first command previews the build.
+The second creates a new file.
 
 ```sh
-sh scripts/evaos_usb.sh --device /dev/sdX
+sh scripts/evaos_usb.sh --output ./EvaOS.img
+just evaos-image ./EvaOS.img
 ```
 
-The preview shows the target and image path without downloading or writing.
-The defaults are `--version 11.1 --arch amd64`. On a system with a block device
-and a `dd` that accepts `bs=4m`, repeat the command with write privileges and
-`--yes` to write the stick. The helper checks for mounted partitions and
-verifies new downloads against the release’s `SHA512` file. Verify cached
-images and local `--image PATH` files (`.img` or `.img.gz`) yourself.
+Without `just`, append `--yes` to the preview. The builder copies NetBSD’s
+amd64 installer, checks the partition boundaries, adds `evaos/` to the EFI
+partition and reads the files back before publishing the image. It leaves
+the source and any existing output alone. Setup uses the installer committed
+at `HEAD` and pins the checkout to that revision. Choose a commit available
+on Akita Labs’ GitHub repository. Uncommitted changes are excluded.
 
-For either manual method below, download the compressed image from the URL
-shown in the preview or use the cached file. Compare its SHA-512 checksum
-with the entry in `SHA512` in the same release’s `images/` directory.
-
-**Linux with GNU `dd`** requires uppercase `M`. Use the manual command below
-from the directory containing the verified image.
+To include all three interfaces, [build the portable UI](../getting-started/installation.md#build-and-use-the-tui-dashboard-and-desktop)
+from the same clean checkout and give the image a fresh name.
 
 ```sh
-gunzip -c NetBSD-11.1-amd64-install.img.gz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+just portable-ui
+just evaos-image ./EvaOS-with-UI.img --ui-bundle ../eva-bsd-ui.tar.gz
 ```
 
-**macOS** users writing through a raw device can use this command after
-replacing `/dev/rdiskN` with the USB drive’s raw device.
+Use a trusted archive. The builder checks the archive layout and portable
+build receipts. The installed machine still needs network access for Eva’s
+Git checkout and native packages.
+
+### Write and boot the USB drive
+
+**Writing the image erases the entire USB drive.** Back up the drive, check
+its device name and capacity, and unmount all partitions. On Linux, replace
+`/dev/sdX` with the whole USB disk and use the filename you built. Run the
+preview first and verify the target before the second command.
 
 ```sh
-gunzip -c NetBSD-11.1-amd64-install.img.gz | sudo dd of=/dev/rdiskN bs=4m
+sh scripts/evaos_usb.sh --device /dev/sdX --image ./EvaOS.img
+sudo sh scripts/evaos_usb.sh --device /dev/sdX --image ./EvaOS.img --yes
+```
+
+Omit `--image` to download the stock NetBSD 11.1 amd64 image. The helper
+checks new and cached downloads against the [release SHA512 file](https://cdn.netbsd.org/pub/NetBSD/images/11.1/SHA512).
+For a local `.img` or `.img.gz`, pass `--sha512 HEX` to check the exact input
+bytes against a trusted digest. A modified EvaOS image has its own digest.
+Without `--yes` the helper neither downloads nor writes.
+
+On macOS, unmount the USB drive and replace `/dev/rdiskN` with its raw
+device. For an uncompressed image, run
+
+```sh
+sudo dd if=./EvaOS.img of=/dev/rdiskN bs=4m
+sync
 ```
 
 Boot the **target machine** from the stick. In `sysinst`, confirm the destination
@@ -63,6 +90,28 @@ disk before choosing a whole-disk GPT layout. This erases the selected disk.
 Include the `base`, `etc`, `comp` and `modules` sets. For the dedicated layout,
 plan a separate `/srv` volume and enable `log` on FFS mounts for `/` and `/srv`.
 Set a root password, remove the stick and boot from the installed disk.
+
+### Run the setup files from the USB drive
+
+For an image you built, reconnect the stick after booting the new system.
+Review the [dedicated host settings](#provision-an-installed-netbsd-host)
+before continuing. Identify the USB device and its EFI partition with
+`sysctl hw.disknames` and `dkctl sd0 listwedges`. Replace `sd0` with the
+USB disk and `dkN` below with **that disk’s EFI wedge**. As root, mount
+the partition read-only and preview the setup.
+
+```sh
+mkdir -p /mnt/evausb
+mount -t msdos -o ro /dev/dkN /mnt/evausb
+cd /mnt/evausb/evaos
+cat readme.txt
+more install.sh
+sh setup.sh --dry-run
+```
+
+Once the plan looks right, run `sh setup.sh` with the same options, then
+[verify the installation](#verify-the-installation). For a stock image,
+use the download instructions below.
 
 ## Provision an installed NetBSD host
 
@@ -73,7 +122,9 @@ jobs. For a regular user account, use the [native BSD installation](../getting-s
 
 On the **NetBSD host**, confirm that `/srv` is mounted and that the native
 package tools can reach a binary repository for the installed release and
-architecture. The script uses `/usr/pkg/sbin/pkg_add` for missing packages.
+architecture. The installer uses `pkg_add` for missing packages and honors
+`PKG_PATH`. Its default is the [NetBSD binary package repository](https://www.netbsd.org/docs/pkgsrc/using.html)
+for the host’s architecture and release.
 As root, fetch the script, inspect it and preview the commands.
 
 ```sh

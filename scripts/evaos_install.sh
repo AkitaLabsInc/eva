@@ -93,68 +93,56 @@ run() {
 }
 
 say "Installing the NetBSD packages EvaOS needs"
-missing=
-for package in bash python314 py314-uv git-base curl rust-bin pkgconf libffi libjpeg-turbo libheif ripgrep gmake cmake daemonize; do
-    ls /usr/pkg/pkgdb 2>/dev/null | grep -q "^$package-[0-9]" || missing="$missing $package"
-done
-if [ -n "$missing" ]; then
-    if $dry_run; then
-        printf '  env PKG_PATH=... /usr/pkg/sbin/pkg_add%s\n' "$missing"
-    else
-        # shellcheck disable=SC2086
-        env PKG_PATH="${PKG_PATH:-https://cdn.netbsd.org/pub/pkgsrc/current/pkgsrc/$(uname -p)/All}" \
-            /usr/pkg/sbin/pkg_add $missing
-    fi
-fi
-PATH="$PATH:/usr/pkg/bin:/usr/pkg/sbin"
+PATH="$PATH:/usr/pkg/bin:/usr/pkg/sbin:/usr/sbin"
 export PATH
-
-eva_bin="$dir/.hermes/bin/hermes"
+set --
+for package in bash python314 py314-uv git-base curl rust-bin pkgconf libffi libjpeg-turbo libheif ripgrep gmake cmake daemonize; do
+    if ! pkg_info -qe "$package-[0-9]*" 2>/dev/null; then
+        set -- "$@" "$package"
+    fi
+done
+if [ "$#" -gt 0 ]; then
+    # A stock system may only have the base package tools. Respect the operator's package mirror.
+    pkg_add=$(command -v pkg_add || printf '%s' /usr/sbin/pkg_add)
+    if [ -x /usr/pkg/sbin/pkg_add ]; then pkg_add=/usr/pkg/sbin/pkg_add; fi
+    release=$(uname -r)
+    packages=${PKG_PATH:-https://cdn.netbsd.org/pub/pkgsrc/packages/NetBSD/$(uname -p)/${release%%_*}/All/}
+    run env PKG_PATH="$packages" "$pkg_add" "$@"
+fi
 
 say "Fetching the Eva checkout into $dir"
 if [ -d "$dir/.git" ]; then
     say "Using the existing checkout at $dir"
-elif $dry_run; then
-    printf '  git clone --filter=blob:none %s %s\n' "$repo" "$dir"
 else
-    mkdir -p "$(dirname "$dir")"
-    if [ -n "$branch" ]; then
-        git clone --filter=blob:none --branch "$branch" "$repo" "$dir"
-    else
-        git clone --filter=blob:none "$repo" "$dir"
-    fi
-    if [ -n "$commit" ]; then git -C "$dir" checkout "$commit"; fi
+    run mkdir -p "$(dirname "$dir")"
+    set -- git clone --filter=blob:none
+    if [ -n "$branch" ]; then set -- "$@" --branch "$branch"; fi
+    run "$@" "$repo" "$dir"
+    if [ -n "$commit" ]; then run git -C "$dir" checkout "$commit"; fi
 fi
 
-installer_args="--dir $dir --eva-home $eva_home --non-interactive --no-gateway-service"
-if $skip_browser; then installer_args="$installer_args --skip-browser"; fi
-if $skip_computer_use; then installer_args="$installer_args --skip-computer-use"; fi
-if [ -n "$branch" ]; then installer_args="$installer_args --branch $branch"; fi
-if [ -n "$commit" ]; then installer_args="$installer_args --commit $commit"; fi
+set -- --dir "$dir" --eva-home "$eva_home" --non-interactive --no-gateway-service
+if $skip_browser; then set -- "$@" --skip-browser; fi
+if $skip_computer_use; then set -- "$@" --skip-computer-use; fi
+if [ -n "$branch" ]; then set -- "$@" --branch "$branch"; fi
+if [ -n "$commit" ]; then set -- "$@" --commit "$commit"; fi
 
 say "Running the Eva installer"
-if $dry_run; then
-    printf '  env HERMES_HOME=%s bash %s/scripts/install.sh %s\n' "$eva_home" "$dir" "$installer_args"
-else
-    # shellcheck disable=SC2086
-    HERMES_HOME="$eva_home" bash "$dir/scripts/install.sh" $installer_args
-fi
+run env HERMES_HOME="$eva_home" bash "$dir/scripts/install.sh" "$@"
 
 if [ -n "$ui_bundle" ]; then
     say "Unpacking the portable UI bundle"
     run tar -xzf "$ui_bundle" -C "$dir"
 fi
 
+eva_bin="$dir/.hermes/bin/eva"
+if ! $dry_run && [ ! -x "$eva_bin" ]; then eva_bin="$dir/.hermes/bin/hermes"; fi
+
 if $setup_host; then
     say "Applying the standalone host profile ($provider)"
-    setup_args="setup --standalone $provider"
-    if [ -n "$model" ]; then setup_args="$setup_args --model $model"; fi
-    if $dry_run; then
-        printf '  env HERMES_HOME=%s %s %s\n' "$eva_home" "$eva_bin" "$setup_args"
-    else
-        # shellcheck disable=SC2086
-        HERMES_HOME="$eva_home" "$eva_bin" $setup_args
-    fi
+    set -- setup --standalone "$provider"
+    if [ -n "$model" ]; then set -- "$@" --model "$model"; fi
+    run env HERMES_HOME="$eva_home" "$eva_bin" "$@"
 fi
 
 if $service; then

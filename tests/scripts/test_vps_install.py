@@ -101,6 +101,8 @@ def test_netbsd_uses_pkg_add_package_names(tmp_path: Path):
     proc, _ = run(tmp_path, NETBSD_BARE, "--dry-run", "root@vps")
     assert proc.returncode == 0, proc.stderr
     assert "pkg_add git-base bash" in proc.stdout
+    assert "/pub/pkgsrc/packages/NetBSD/$(uname -p)/" in proc.stdout
+    assert "$(uname -r)" in proc.stdout
 
 
 def test_channel_and_commit_reach_the_installer(tmp_path: Path):

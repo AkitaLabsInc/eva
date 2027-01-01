@@ -20,7 +20,7 @@ def stubs(tmp_path: Path, *, os_name: str = "NetBSD", uid: str = "0") -> Path:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
     uname = bin_dir / "uname"
-    uname.write_text(f'#!/bin/sh\nif [ "$1" = "-p" ]; then echo x86_64; else echo {os_name}; fi\n')
+    uname.write_text(f'#!/bin/sh\ncase "$1" in -p) echo x86_64;; -r) echo 11.1;; *) echo {os_name};; esac\n')
     uname.chmod(0o755)
     ident = bin_dir / "id"
     ident.write_text(f"#!/bin/sh\necho {uid}\n")
@@ -40,7 +40,8 @@ def test_dry_run_plans_the_whole_evaos_install(tmp_path: Path):
     proc = run(tmp_path, "--dry-run")
     assert proc.returncode == 0, proc.stderr
     out = proc.stdout
-    assert "/usr/pkg/sbin/pkg_add" in out and "python314" in out
+    assert "pkg_add" in out and "python314" in out
+    assert "https://cdn.netbsd.org/pub/pkgsrc/packages/NetBSD/x86_64/11.1/All/" in out
     assert "git clone --filter=blob:none" in out and "/srv/eva-agent" in out
     assert "scripts/install.sh" in out
     assert "--dir /srv/eva-agent --eva-home /srv/eva-home --non-interactive --no-gateway-service" in out
@@ -80,3 +81,25 @@ def test_invalid_options_are_refused(tmp_path: Path):
     assert run(tmp_path, "--branch", "main", "--commit", "abc").returncode == 2
     assert run(tmp_path, "--provider", "bogus").returncode == 2
     assert run(tmp_path, "--ui-bundle", str(tmp_path / "nope.tar.gz"), "--dry-run").returncode == 2
+
+
+def test_real_argument_boundaries_survive_the_installer_and_setup(tmp_path: Path):
+    checkout = tmp_path / "Eva checkout"
+    home = tmp_path / "Eva home"
+    bin_dir = stubs(tmp_path)
+    (checkout / ".git").mkdir(parents=True)
+    (checkout / "scripts").mkdir()
+    (checkout / ".hermes/bin").mkdir(parents=True)
+    (bin_dir / "pkg_info").write_text("#!/bin/sh\nexit 0\n")
+    (bin_dir / "pkg_info").chmod(0o755)
+    (checkout / "scripts/install.sh").write_text('printf "%s\\n" "$@" > "$HERMES_HOME.install"\n')
+    launcher = checkout / ".hermes/bin/hermes"
+    launcher.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$HERMES_HOME.setup"\n')
+    launcher.chmod(0o755)
+    proc = run(tmp_path, "--dir", str(checkout), "--eva-home", str(home), "--model", "local model",
+               "--no-service", "--skip-browser")
+    assert proc.returncode == 0, proc.stderr
+    assert home.with_suffix(".install").read_text().splitlines() == [
+        "--dir", str(checkout), "--eva-home", str(home), "--non-interactive", "--no-gateway-service", "--skip-browser"]
+    assert home.with_suffix(".setup").read_text().splitlines() == [
+        "setup", "--standalone", "openrouter", "--model", "local model"]

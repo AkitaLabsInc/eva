@@ -52,7 +52,7 @@ async function compile(source, output) {
   }
 }
 
-const archive = resolve(process.argv[2] ?? join(repoRoot, '..', 'hermes-bsd-ui.tar.gz'))
+const archive = resolve(process.argv[2] ?? join(repoRoot, '..', 'eva-bsd-ui.tar.gz'))
 if (existsSync(archive)) throw new Error('Choose a new output path. File already exists at ' + archive)
 const work = mkdtempSync(join(tmpdir(), 'hermes-ui-'))
 try {
