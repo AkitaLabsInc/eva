@@ -49,7 +49,7 @@ result before hitting Enter.
 :::
 
 ```sh
-mkdir -p ~/.hermes
+mkdir -p ~/.eva
 docker run -it --rm \
   -v ~/.eva:/opt/data \
   localhost/eva setup
@@ -67,7 +67,7 @@ Once configured, run the container in the background as a persistent gateway (Te
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
   -v ~/.eva:/opt/data \
   -p 8642:8642 \
@@ -103,7 +103,7 @@ Note: the API server is gated on `API_SERVER_ENABLED=true`. To expose it beyond 
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
   -v ~/.eva:/opt/data \
   -p 8642:8642 \
@@ -134,7 +134,7 @@ A non-loopback `host` or non-loopback `public_url` requires a [Webapp sign-in pr
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
   -v ~/.eva:/opt/data \
   -p 127.0.0.1:9120:9120 \
@@ -157,7 +157,7 @@ webapp:
   enabled: true
   host: 0.0.0.0                              # reachable from the proxy's container
   port: 9120
-  public_url: "https://hermes.example.com"   # the address the browser opens
+  public_url: "https://eva.example.com"   # the address the browser opens
 dashboard:
   trusted_proxies:
     - "172.30.0.0/24"                        # a network only the proxy and Eva share
@@ -192,7 +192,7 @@ networks:
         - subnet: 172.30.0.0/24
 ```
 
-Point the tunnel's public hostname at `http://hermes:9120`.
+Point the tunnel's public hostname at `http://eva:9120`.
 
 ### Next to the legacy dashboard [#webapp-next-to-the-dashboard]
 
@@ -210,7 +210,7 @@ The legacy web dashboard runs as a supervised s6-rc service alongside the gatewa
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
   -v ~/.eva:/opt/data \
   -p 8642:8642 \
@@ -270,11 +270,11 @@ A dashboard reached through a proxy or tunnel at its own `https://` hostname has
 `dashboard.trusted_proxies` already applies to the Webapp. These commands read each one for the `dashboard` slot, where the dashboard runs in the `eva` container itself; for the Compose `dashboard` service, read step 2 from its own container, `hermes-dashboard`, instead:
 
 ```sh
-docker exec hermes eva config get webapp.public_url                   # set already: leave it
-docker exec hermes grep '^HERMES_DASHBOARD_PUBLIC_URL=' /opt/data/.env   # 1
-docker exec hermes printenv HERMES_DASHBOARD_PUBLIC_URL                  # 2 (Compose: docker exec hermes-dashboard printenv ...)
-docker exec hermes eva config get dashboard.public_url                # 3
-docker exec hermes eva config set webapp.public_url https://dashboard.example.com   # the first one found
+docker exec eva eva config get webapp.public_url                   # set already: leave it
+docker exec eva grep '^HERMES_DASHBOARD_PUBLIC_URL=' /opt/data/.env   # 1
+docker exec eva printenv HERMES_DASHBOARD_PUBLIC_URL                  # 2 (Compose: docker exec eva-dashboard printenv ...)
+docker exec eva eva config get dashboard.public_url                # 3
+docker exec eva eva config set webapp.public_url https://dashboard.example.com   # the first one found
 ```
 
 ### The `dashboard` slot (`HERMES_DASHBOARD=1`)
@@ -282,9 +282,9 @@ docker exec hermes eva config set webapp.public_url https://dashboard.example.co
 1. Point the Webapp at the dashboard's address. Use the container's `HERMES_DASHBOARD_HOST` and `HERMES_DASHBOARD_PORT` when you set them; these are their defaults:
 
    ```sh
-   docker exec hermes eva config set webapp.enabled true
-   docker exec hermes eva config set webapp.host 0.0.0.0
-   docker exec hermes eva config set webapp.port 9119
+   docker exec eva eva config set webapp.enabled true
+   docker exec eva eva config set webapp.host 0.0.0.0
+   docker exec eva eva config set webapp.port 9119
    ```
 
    When the dashboard had a public address and `webapp.public_url` is unset, copy it into `webapp.public_url` as shown above.
@@ -292,9 +292,9 @@ docker exec hermes eva config set webapp.public_url https://dashboard.example.co
 2. Recreate the container without `HERMES_DASHBOARD` (a container's environment cannot change on restart). Use your own `docker run` line minus `-e HERMES_DASHBOARD=1`, still publishing the port and passing the sign-in variables. The [Running the dashboard](#running-the-dashboard) example becomes:
 
    ```sh
-   docker rm -f hermes
+   docker rm -f eva
    docker run -d \
-     --name hermes \
+     --name eva \
      --restart unless-stopped \
      -v ~/.eva:/opt/data \
      -p 8642:8642 \
@@ -307,8 +307,8 @@ docker exec hermes eva config set webapp.public_url https://dashboard.example.co
 3. Check that the gateway serves the address and that no old backend is left, then open the old address in a browser (the public `https://` one when there is one) and sign in:
 
    ```sh
-   docker exec hermes eva webapp --status
-   docker exec hermes eva gateway migrate --backends
+   docker exec eva eva webapp --status
+   docker exec eva eva gateway migrate --backends
    ```
 
    A gateway that has just started takes a few seconds to serve the address: if `webapp --status` prints "The gateway is not running", wait 5 seconds and run it again.
@@ -325,7 +325,7 @@ The repo's `docker-compose.yml` runs the dashboard as a second container at `127
    docker compose exec gateway eva config set webapp.port 9119
    ```
 
-   When the dashboard had a public address and `webapp.public_url` is unset, find it in the order shown above (the Eva home's `.env`, then `docker exec hermes-dashboard printenv HERMES_DASHBOARD_PUBLIC_URL`, then `dashboard.public_url`) and copy it: `docker compose exec gateway eva config set webapp.public_url https://dashboard.example.com`.
+   When the dashboard had a public address and `webapp.public_url` is unset, find it in the order shown above (the Eva home's `.env`, then `docker exec eva-dashboard printenv HERMES_DASHBOARD_PUBLIC_URL`, then `dashboard.public_url`) and copy it: `docker compose exec gateway eva config set webapp.public_url https://dashboard.example.com`.
 
 2. Delete the `dashboard:` service from the Compose file. Move any `HERMES_DASHBOARD_*` sign-in variables it had to the `gateway` service's `environment:`.
 
@@ -382,20 +382,20 @@ What Eva does about it (since v2026.9.14):
 
 - A **fresh** database whose directory is on a virtiofs/9p mount is created in rollback (`DELETE`) journal mode and a one-time warning is logged. Nothing to do.
 - An **existing** WAL database on such a mount is never live-downgraded — other Eva processes may hold it open, and a live switch destroys their uncheckpointed commits. Instead, every process logs a one-time error at startup and `eva doctor` flags the database. Fix it one of two ways:
-  1. Stop every Eva process that uses the database, then run a one-time offline conversion with the Python that ships in the image (it has no `sqlite3` shell): `docker exec hermes python3 -c "import sqlite3; print(sqlite3.connect('/opt/data/state.db').execute('PRAGMA journal_mode=DELETE').fetchone()[0])"`. Set `database.journal_mode: delete` in `config.yaml` so a later open does not switch it back to WAL.
-  2. Move the data directory onto a native volume — a named Docker volume (`-v hermes-data:/opt/data`) lives on the VM's own ext4 filesystem and supports WAL normally.
+  1. Stop every Eva process that uses the database, then run a one-time offline conversion with the Python that ships in the image (it has no `sqlite3` shell): `docker exec eva python3 -c "import sqlite3; print(sqlite3.connect('/opt/data/state.db').execute('PRAGMA journal_mode=DELETE').fetchone()[0])"`. Set `database.journal_mode: delete` in `config.yaml` so a later open does not switch it back to WAL.
+  2. Move the data directory onto a native volume — a named Docker volume (`-v eva-data:/opt/data`) lives on the VM's own ext4 filesystem and supports WAL normally.
 
 Detection reads `/proc/self/mountinfo` inside the container, so it works regardless of the host operating system. NFS, CIFS/SMB and sshfs mounts are detected separately: a fresh database there starts in rollback (`DELETE`) journal mode unless `database.journal_mode` is set (set `wal` to force WAL), because every WAL shared-memory lock is a network round trip and concurrent connections stall on it. An existing WAL database on one keeps WAL, logs a one-time warning at startup with the `eva sessions set-journal-mode delete` remedy, and is flagged by `eva doctor`. Generic FUSE mounts are not classified; on those, set `database.journal_mode: delete` explicitly. Eva does not offer SQLite's `locking_mode=EXCLUSIVE` as an alternative because the gateway, cron, and worker processes open the database concurrently.
 
 ### Immutable install tree
 
-In hosted and published Docker images, `/opt/hermes` is the installed application tree. It is root-owned and read-only to the runtime `eva` user, so agent turns, gateway sessions, dashboard actions, and normal `docker exec hermes hermes ...` commands cannot edit the core source, bundled `.venv`, `node_modules`, or TUI bundle in place.
+In hosted and published Docker images, `/opt/hermes` is the installed application tree. It is root-owned and read-only to the runtime `eva` user, so agent turns, gateway sessions, dashboard actions, and normal `docker exec eva hermes ...` commands cannot edit the core source, bundled `.venv`, `node_modules`, or TUI bundle in place.
 
 All mutable Eva state belongs under `/opt/data`: config, `.env`, agents, skills, memories, sessions, logs, dashboard uploads, plugins, and other user-managed files. The image also disables runtime `.pyc` writes and Eva lazy dependency installs into `/opt/hermes`; optional platform dependencies needed by the published image should be baked into the image or installed through a new image build.
 
 On hosted/published images, agent self-improvement is scoped to skills, memory, plugins, and config under `/opt/data`. The installed core source under `/opt/hermes` is immutable; core changes are made via PRs to the repo and shipped by updating the image, not by live-editing the running install.
 
-If an operator needs to repair or inspect files outside `/opt/data`, use a root shell intentionally. The `eva` shim normally drops `docker exec hermes hermes ...` back to the runtime user; set `HERMES_DOCKER_EXEC_AS_ROOT=1` for a one-off root invocation when you explicitly need root semantics.
+If an operator needs to repair or inspect files outside `/opt/data`, use a root shell intentionally. The `eva` shim normally drops `docker exec eva hermes ...` back to the runtime user; set `HERMES_DOCKER_EXEC_AS_ROOT=1` for a one-off root invocation when you explicitly need root semantics.
 
 Skill CLIs that store credentials under `~` must be initialized against the subprocess HOME, not just the data-volume root. For example, the [xurl skill](./skills/bundled/social-media/social-media-xurl.md) stores OAuth state in `~/.xurl`; in the official Docker layout, Eva tool calls read that as `/opt/data/home/.xurl`, so run manual xurl auth with `HOME=/opt/data/home` and verify with `HOME=/opt/data/home xurl auth status`.
 
@@ -414,24 +414,24 @@ Each agent created with `eva profile create <name>` gets:
 - Per-agent rotated logs at `${HERMES_HOME}/logs/gateways/<name>/current` (10 archives × 1 MB each).
 - State persistence across container restarts: the boot-time reconciler reads `gateway_state.json` from each agent directory and brings the slot back up only for agents whose recorded run intent is `running` (`desired_state`, written by `eva gateway start`/`stop`; on older volumes the legacy `gateway_state`, which boot records as `desired_state` for a slot it starts so a restart mid-boot can't erase it). A non-standalone agent's slot stays down: its intent starts the root gateway that multiplexes it. Only a gateway you explicitly stopped (`eva gateway stop`) stays down across a restart — a container restart, image upgrade, or unexpected exit leaves the recorded state as `running`, so the gateway auto-starts on the next boot.
 
-An agent created from the **host** against a bind-mounted `~/.hermes` gets its directory but no slot (the host process cannot reach the container's `/run/hermes-service`). Inside the container, `eva -p <name> gateway start` registers the missing slot on demand and starts it — no `docker restart` needed. Only `start` does this, and only for a real agent directory (one carrying `SOUL.md`); `stop`/`restart` on an unregistered agent and a mistyped `-p` name still fail with `✗ no such gateway`.
+An agent created from the **host** against a bind-mounted `~/.eva` gets its directory but no slot (the host process cannot reach the container's `/run/hermes-service`). Inside the container, `eva -p <name> gateway start` registers the missing slot on demand and starts it — no `docker restart` needed. Only `start` does this, and only for a real agent directory (one carrying `SOUL.md`); `stop`/`restart` on an unregistered agent and a mistyped `-p` name still fail with `✗ no such gateway`.
 
 The lifecycle commands you'd run on the host work the same way from inside the container:
 
 ```sh
 # Create a profile — registers the gateway-<name> s6 slot.
-docker exec hermes eva profile create coder
+docker exec eva eva profile create coder
 
 # Start / stop / restart — dispatches s6-svc; the gateway lifecycle survives docker restart.
-docker exec hermes eva -p coder gateway start
-docker exec hermes eva -p coder gateway stop
-docker exec hermes eva -p coder gateway restart
+docker exec eva eva -p coder gateway start
+docker exec eva eva -p coder gateway stop
+docker exec eva eva -p coder gateway restart
 
 # Status — reports `Manager: s6 (container supervisor)` inside the container.
-docker exec hermes eva -p coder gateway status
+docker exec eva eva -p coder gateway status
 
 # Remove a profile — tears down the s6 slot too.
-docker exec hermes eva profile delete coder
+docker exec eva eva profile delete coder
 ```
 
 Under the hood, `eva gateway start/stop/restart` inside the container is intercepted and routed to `s6-svc` against the right service directory; you don't need to learn the s6 commands directly. For raw supervisor state, use `/command/s6-svstat /run/hermes-service/gateway-<name>` (note `/command/` is on PATH only for processes spawned by the supervision tree — when calling from `docker exec`, pass the absolute path).
@@ -446,7 +446,7 @@ Two different surfaces reach an agent's gateway from outside, and they behave di
 
 ```sh
 # Create the profile (registers its gateway-<name> s6 slot)
-docker exec hermes eva profile create work
+docker exec eva eva profile create work
 
 # Point its API server at a free port (write to the profile's own .env)
 cat >> /opt/data/profiles/work/.env <<'EOF'
@@ -454,7 +454,7 @@ API_SERVER_ENABLED=true
 API_SERVER_PORT=8643
 EOF
 
-docker exec hermes eva -p work gateway restart
+docker exec eva eva -p work gateway restart
 ```
 
 Keep `API_SERVER_PORT` in each agent's **own** `.env`, never in the container-wide `environment:` block — a global value would force every agent onto the same port and they would collide. With bridge networking, publish the extra port in `docker-compose.yml` (`- "8643:8643"`); with `network_mode: host` it is already reachable on the host. The default agent's 8642 connection is untouched.
@@ -470,7 +470,7 @@ Before the s6 migration, "one container per agent" was the recommended pattern b
 | Agent creation | `docker exec ... eva profile create <name>` (seconds) | New `docker run` invocation + port allocation + bind-mount config |
 | Per-agent crash recovery | `s6-supervise` auto-restart | Docker's `--restart unless-stopped` (slower, kills sibling work) |
 | Logs | Per-agent rotated file via `s6-log`, plus container-boot audit log | `docker logs <name>` per container — no built-in rotation |
-| Backup | One `~/.hermes` directory | N directories to coordinate |
+| Backup | One `~/.eva` directory | N directories to coordinate |
 
 The default agent (`default`) is always registered on first boot, so a fresh container ships with one supervised gateway out of the box. Additional agents are pure runtime adds.
 
@@ -487,28 +487,28 @@ In those cases, declare one service per agent with distinct `container_name`, `v
 
 ```yaml
 services:
-  hermes-work:
+  eva-work:
     image: localhost/eva:latest
-    container_name: hermes-work
+    container_name: eva-work
     restart: unless-stopped
     command: gateway run
     ports:
       - "8642:8642"
     volumes:
-      - ~/.hermes-work:/opt/data
+      - ~/.eva-work:/opt/data
 
-  hermes-personal:
+  eva-personal:
     image: localhost/eva:latest
-    container_name: hermes-personal
+    container_name: eva-personal
     restart: unless-stopped
     command: gateway run
     ports:
       - "8643:8642"
     volumes:
-      - ~/.hermes-personal:/opt/data
+      - ~/.eva-personal:/opt/data
 ```
 
-The warning from [Persistent volumes](#persistent-volumes) still applies: never point two containers at the same `~/.hermes` directory simultaneously. The s6 supervisor inside each container manages its own agent set; cross-container sharing of a data volume corrupts session files and memory stores.
+The warning from [Persistent volumes](#persistent-volumes) still applies: never point two containers at the same `~/.eva` directory simultaneously. The s6 supervisor inside each container manages its own agent set; cross-container sharing of a data volume corrupts session files and memory stores.
 
 ## Where the logs go
 
@@ -519,7 +519,7 @@ The s6 container has four distinct log surfaces, and "why isn't my gateway showi
 | **Per-agent gateway** (`eva gateway run` and per-agent gateways under s6) | Tee'd to two places: `docker logs <container>` (real time, no extra prefix) **and** `${HERMES_HOME}/logs/gateways/<profile>/current` (rotated, ISO-8601 timestamped, 10 archives × 1 MB each) | `docker logs -f hermes` or `tail -F ~/.eva/logs/gateways/default/current` on the host |
 | **Dashboard** (when `HERMES_DASHBOARD=1`) | `docker logs <container>` (no prefix) | `docker logs -f hermes` — interleaved with gateway lines |
 | **Boot reconciler** (records which agent gateways were restored on each container start) | `${HERMES_HOME}/logs/container-boot.log` (append-only audit log) | `tail -F ~/.eva/logs/container-boot.log` |
-| **Generic Eva logs** (`agent.log`, `errors.log`) | `${HERMES_HOME}/logs/` (agent-aware) | `docker exec hermes eva logs --follow [--level WARNING] [--session <id>]` |
+| **Generic Eva logs** (`agent.log`, `errors.log`) | `${HERMES_HOME}/logs/` (agent-aware) | `docker exec eva eva logs --follow [--level WARNING] [--session <id>]` |
 
 For an interactive container with terminal input and output (such as `docker run -it ... --tui` or `bash`), the foreground command owns the terminal. The entrypoint defaults to `S6_LOGGING=2` and `S6_CMD_USE_TERMINAL=1` so supervised gateway and dashboard output does not overwrite that screen. Their console output goes to s6's rotated catch-all log at `/run/uncaught-logs/current` inside the container. The per-agent gateway file logs and normal Eva logs remain available at the paths above. The catch-all directory is runtime storage, so it does not survive a container restart or removal.
 
@@ -656,7 +656,7 @@ docker compose up -d --build
 To verify what PortAudio sees inside the container:
 
 ```sh
-docker exec hermes /opt/hermes/.venv/bin/python -c "import sounddevice as sd; print(sd.query_devices())"
+docker exec eva /opt/hermes/.venv/bin/python -c "import sounddevice as sd; print(sd.query_devices())"
 ```
 
 ## Resource limits
@@ -675,7 +675,7 @@ Set limits in Docker:
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
   --memory=4g --cpus=2 \
   -v ~/.eva:/opt/data \
@@ -768,7 +768,7 @@ If you must override the entrypoint, add Docker's init as PID 1 so orphans are r
 
 ```yaml
 services:
-  hermes-dashboard:
+  eva-dashboard:
     image: localhost/eva:latest
     init: true                                      # docker-init becomes PID 1 and reaps orphans
     entrypoint: ["/opt/hermes/.venv/bin/hermes"]
@@ -780,7 +780,7 @@ services:
 
 ### `docker exec` automatically drops to the `eva` user
 
-`docker exec eva <cmd>` defaults to running as root inside the container, but the image ships a thin shim at `/opt/hermes/bin/hermes` (earliest on PATH) that detects root callers and transparently re-execs through `s6-setuidgid hermes`. So `docker exec hermes eva login`, `docker exec hermes eva profile create …`, `docker exec hermes eva setup`, etc. all write files owned by UID 10000 — i.e. readable by the supervised gateway — with no extra `--user` flag needed. Non-root callers (the supervised processes themselves, `docker exec --user hermes`, kanban subagents inside the container) hit a short-circuit that exec's the venv binary directly, so there's no overhead on the hot paths.
+`docker exec eva <cmd>` defaults to running as root inside the container, but the image ships a thin shim at `/opt/hermes/bin/hermes` (earliest on PATH) that detects root callers and transparently re-execs through `s6-setuidgid hermes`. So `docker exec eva eva login`, `docker exec eva eva profile create …`, `docker exec eva eva setup`, etc. all write files owned by UID 10000 — i.e. readable by the supervised gateway — with no extra `--user` flag needed. Non-root callers (the supervised processes themselves, `docker exec --user hermes`, kanban subagents inside the container) hit a short-circuit that exec's the venv binary directly, so there's no overhead on the hot paths.
 
 If you specifically need a `docker exec` that retains root semantics (diagnostic sessions, inspecting root-only state, files outside `/opt/data` that root happens to own), opt out per invocation:
 
@@ -794,7 +794,7 @@ The shim accepts `1` / `true` / `yes` (case-insensitive). Anything else — incl
 
 Root contexts resolve commands from root-owned directories only. The image `PATH` (`/opt/hermes/bin`, `/opt/hermes/.venv/bin`, then the system dirs) is what PID 1, the cont-init and service scripts, and root `docker exec` see, and the root-run scripts additionally pin their own `PATH` to the system directories. The `eva` user's `~/.local/bin` (`/opt/data/.local/bin`: profile aliases from `eva profile create`, `pip --user`, `uv tool`) sits on the writable data volume, so only processes that already run as `eva` get it, in its usual place right after `/opt/hermes/.venv/bin` (ahead of the system dirs, so tools installed there still win for the `eva` user): the container's CMD after the privilege drop, the dashboard, supervised gateways, `docker exec <c> hermes …` (via the shim), and non-root login shells.
 
-A direct, non-login `docker exec` therefore does not find tools installed there by bare name, whether it runs as root or with `--user hermes`: the image `PATH` it gets does not list `~/.local/bin`. Use a login shell as the `eva` user (`docker exec -it -u hermes hermes bash -l`, then `work chat`, or `docker exec -u hermes hermes bash -lc 'work chat'`), the profile flag (`docker exec hermes eva -p work chat`), or the tool's absolute path under `/opt/data/.local/bin` as the `eva` user (`docker exec -u hermes hermes /opt/data/.local/bin/<tool>`).
+A direct, non-login `docker exec` therefore does not find tools installed there by bare name, whether it runs as root or with `--user hermes`: the image `PATH` it gets does not list `~/.local/bin`. Use a login shell as the `eva` user (`docker exec -it -u hermes hermes bash -l`, then `work chat`, or `docker exec -u hermes hermes bash -lc 'work chat'`), the profile flag (`docker exec eva eva -p work chat`), or the tool's absolute path under `/opt/data/.local/bin` as the `eva` user (`docker exec -u hermes hermes /opt/data/.local/bin/<tool>`).
 
 ### Per-agent gateway supervision [#per-profile-gateway-supervision]
 
@@ -820,9 +820,9 @@ When a migration is needed, Eva writes timestamped backups next to
 ```sh
 git pull --ff-only origin main
 docker build -t localhost/eva:latest .
-docker rm -f hermes
+docker rm -f eva
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
   -v ~/.eva:/opt/data \
   localhost/eva gateway run
@@ -881,13 +881,13 @@ RUN apt-get update \
 Build it and use it in place of the official image:
 
 ```sh
-docker build -t my-hermes:latest .
+docker build -t my-eva:latest .
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
   -v ~/.eva:/opt/data \
   -p 8642:8642 \
-  my-hermes:latest gateway run
+  my-eva:latest gateway run
 ```
 
 The entrypoint script and `/opt/data` semantics are inherited unchanged, so the rest of this page still applies. Remember to rebuild the image when pulling a newer upstream `localhost/eva`.
@@ -908,17 +908,17 @@ services:
     volumes:
       - ~/.eva:/opt/data
     networks:
-      - hermes-net
+      - eva-net
 
   my-tool:
     image: example/my-tool:latest
     container_name: my-tool
     restart: unless-stopped
     networks:
-      - hermes-net
+      - eva-net
 
 networks:
-  hermes-net:
+  eva-net:
     driver: bridge
 ```
 
@@ -949,7 +949,7 @@ services:
     ports:
       - "8000:8000"
     networks:
-      - hermes-net
+      - eva-net
     deploy:
       resources:
         reservations:
@@ -966,10 +966,10 @@ services:
     volumes:
       - ~/.eva:/opt/data
     networks:
-      - hermes-net
+      - eva-net
 
 networks:
-  hermes-net:
+  eva-net:
     driver: bridge
 ```
 
@@ -998,7 +998,7 @@ If your inference server runs directly on the host (not in Docker), use `host.do
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   -v ~/.eva:/opt/data \
   -p 8642:8642 \
   localhost/eva gateway run
@@ -1017,7 +1017,7 @@ model:
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --network host \
   -v ~/.eva:/opt/data \
   localhost/eva gateway run
@@ -1040,12 +1040,12 @@ model:
 From inside the Eva container, confirm the inference server is reachable:
 
 ```sh
-docker exec hermes curl -s http://vllm:8000/v1/models
+docker exec eva curl -s http://vllm:8000/v1/models
 ```
 
 You should see a JSON response listing your served model. If this fails, check:
 
-1. Both containers are on the same Docker network (`docker network inspect hermes-net`)
+1. Both containers are on the same Docker network (`docker network inspect eva-net`)
 2. The inference server is listening on `0.0.0.0`, not `127.0.0.1`
 3. The port number matches
 
@@ -1065,7 +1065,7 @@ model:
 
 ### Container exits immediately
 
-Check logs: `docker logs hermes`. Common causes:
+Check logs: `docker logs eva`. Common causes:
 - Missing or invalid `.env` file — run interactively first to complete setup
 - Port conflicts if running with exposed ports
 
@@ -1080,7 +1080,7 @@ On a NAS (UGOS, Synology, unRAID) the data directory is typically a **bind mount
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   -e PUID=1000 -e PGID=10 \
   -v /volume1/docker/hermes:/opt/data \
   localhost/eva gateway run
@@ -1114,7 +1114,7 @@ Chromium needs shared memory. Add `--shm-size=1g` to your Docker run command:
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --shm-size=1g \
   -v ~/.eva:/opt/data \
   localhost/eva gateway run

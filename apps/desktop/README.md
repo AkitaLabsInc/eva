@@ -95,7 +95,7 @@ Point the app at a specific source checkout, or sandbox it away from your real c
 # throwaway HERMES_HOME, separate Electron userData, distinct app name to avoid the single-instance lock
 ../../scripts/dev-sandbox.sh pnpm run dev
 HERMES_DESKTOP_HERMES_ROOT=/path/to/clone pnpm run dev
-HERMES_HOME=$HOME/.hermes/cache/scratch/throwaway pnpm run dev
+HERMES_HOME=$HOME/.eva/cache/scratch/throwaway pnpm run dev
 pnpm run dev:fake-boot   # exercise the startup overlay with deterministic delays
 ```
 
@@ -236,9 +236,9 @@ Boot logs land in `HERMES_HOME/logs/desktop.log` (includes backend output and re
 
 ```bash
 # Force a clean first-launch setup
-rm "$HOME/.hermes/hermes-agent/.hermes-bootstrap-complete"
+rm "$HOME/.eva/hermes-agent/.hermes-bootstrap-complete"
 # Rebuild a broken Python venv
-rm -rf "$HOME/.hermes/hermes-agent/venv"
+rm -rf "$HOME/.eva/hermes-agent/venv"
 # Reset a stuck macOS microphone prompt (macOS only)
 tccutil reset Microphone "$(osascript -e 'id of app "Eva"')"
 ```
@@ -247,7 +247,7 @@ tccutil reset Microphone "$(osascript -e 'id of app "Eva"')"
 
 ```powershell
 # Force a clean first-launch setup
-Remove-Item "$env:LOCALAPPDATA\hermes\hermes-agent\.hermes-bootstrap-complete"
+Remove-Item "$env:LOCALAPPDATA\eva\hermes-agent\.hermes-bootstrap-complete"
 # Rebuild a broken Python venv
 Remove-Item -Recurse -Force "$env:LOCALAPPDATA\hermes\hermes-agent\venv"
 ```

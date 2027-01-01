@@ -265,7 +265,7 @@ If a response (or any text inside it — typically the last line) contains the l
 ```
 Here is your rendered chart:
 
-/home/user/.hermes/cache/chart-q4-2025.png
+/home/user/.eva/cache/chart-q4-2025.png
 
 [[as_document]]
 ```

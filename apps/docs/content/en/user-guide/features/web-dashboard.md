@@ -213,7 +213,7 @@ If you still run a legacy `eva dashboard` under `systemd`:
 
 ```ini
 [Service]
-EnvironmentFile=%h/.hermes/.env
+EnvironmentFile=%h/.eva/.env
 ExecStart=/path/to/venv/bin/python -m hermes_cli.main dashboard \
     --host 0.0.0.0 --port 9119 --no-open
 Restart=always
@@ -493,7 +493,7 @@ The dry run prints what moving this home's old `eva dashboard` / `eva serve` bac
 gateway's Webapp would do. The command itself changes nothing: no file, unit, plist, config, `.env` or
 process. It reads `GET /api/health` and, when sign-in is required, `GET /api/auth/providers` for
 interactive sign-in choices. A failed provider-list read leaves those choices unknown. A backend from Eva before v2026.7.30 has no `/api/health`: the dry run then
-stops and says to restart that backend with the updated hermes, then preview the move again. Add
+stops and says to restart that backend with the updated Eva, then preview the move again. Add
 `--apply` to make the move (see
 [Moving a dashboard backend to the gateway](#moving-a-dashboard-backend-to-the-gateway)).
 

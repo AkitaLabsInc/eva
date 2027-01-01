@@ -41,7 +41,7 @@ Dashboard 终端使用 `pywinpty`/ConPTY，不再是尚未实现的 POSIX-only �
 | 安装方式 | 代码 | 命令入口 | 默认数据目录 |
 |---|---|---|---|
 | POSIX 源码脚本 | `~/.eva/hermes-agent/` | `~/.local/bin/eva` 包装器 | `~/.eva/` |
-| Windows 源码脚本 | `%LOCALAPPDATA%\hermes\hermes-agent\` | `%LOCALAPPDATA%\hermes\bin\` | `%LOCALAPPDATA%\hermes\` |
+| Windows 源码脚本 | `%LOCALAPPDATA%\eva\hermes-agent\` | `%LOCALAPPDATA%\eva\bin\` | `%LOCALAPPDATA%\eva\` |
 | 桌面软件包 | 应用包内部 | 包内启动器；Windows 执行别名 | 平台默认数据目录 |
 | Docker | `/opt/hermes/` | 镜像入口和 `eva` | 挂载的 `/opt/data/` |
 | Termux APT | `$PREFIX/lib/hermes-agent/` | `$PREFIX/bin/` 符号链接 | `~/.eva/` |

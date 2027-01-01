@@ -792,9 +792,9 @@ See [`eva backup` vs `eva profile export`](../reference/faq.md#hermes-backup-vs-
 ### Manual Uninstall
 
 ```bash
-rm -f ~/.local/bin/hermes
+rm -f ~/.local/bin/eva ~/.local/bin/eva-acp ~/.local/bin/hermes
 rm -rf /path/to/hermes-agent
-rm -rf ~/.hermes            # Optional — keep if you plan to reinstall
+rm -rf ~/.eva ~/.hermes     # Optional — keep if you plan to reinstall
 ```
 
 :::info

@@ -23,7 +23,7 @@ Eva 可在 Windows 10 和 Windows 11 上原生运行——无需 WSL、Cygwin �
 iex (irm https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/install.ps1)
 ```
 
-无需管理员权限。安装程序会写入 `%LOCALAPPDATA%\hermes\`，并将 `eva` 添加到你的**用户 PATH**——安装完成后打开新终端即可使用。
+无需管理员权限。安装程序会写入 `%LOCALAPPDATA%\eva\`，并将 `eva` 添加到你的**用户 PATH**——安装完成后打开新终端即可使用。
 
 **安装程序选项：**
 
@@ -195,11 +195,11 @@ eva gateway uninstall   # 移除 schtasks 条目、Startup 快捷方式、pid �
 
 | 路径 | 内容 |
 |---|---|
-| `%LOCALAPPDATA%\hermes\hermes-agent\` | 源码安装的 checkout；纯 MSIX 安装没有此目录。 |
-| `%LOCALAPPDATA%\hermes\tools\` | 可写工具存储；MSIX 基础工具保留在包内。 |
-| `%LOCALAPPDATA%\hermes\installs\` | 每个安装的环境选择、事务日志和 Python 代际。 |
-| `%LOCALAPPDATA%\hermes\bin\` | 源码安装启动器；MSIX 使用执行别名。 |
-| `%LOCALAPPDATA%\hermes\` | 用户配置、密钥、会话、插件、技能和日志。 |
+| `%LOCALAPPDATA%\eva\hermes-agent\` | 源码安装的 checkout；纯 MSIX 安装没有此目录。 |
+| `%LOCALAPPDATA%\eva\tools\` | 可写工具存储；MSIX 基础工具保留在包内。 |
+| `%LOCALAPPDATA%\eva\installs\` | 每个安装的环境选择、事务日志和 Python 代际。 |
+| `%LOCALAPPDATA%\eva\bin\` | 源码安装启动器；MSIX 使用执行别名。 |
+| `%LOCALAPPDATA%\eva\` | 用户配置、密钥、会话、插件、技能和日志。 |
 
 这些是默认路径，`HERMES_HOME` 可以更改数据位置。
 不要删除整个 `%LOCALAPPDATA%\eva` 来修复应用，否则会丢失共享数据。
@@ -215,18 +215,18 @@ ARM64 Windows 上固定的 Chromium 是 x64 构建，通过 Windows 的 x64 模�
 
 ### 安装后的 PATH
 
-安装程序通过 `[Environment]::SetEnvironmentVariable` 将 `%LOCALAPPDATA%\hermes\bin` 添加到你的**用户 PATH**。已打开的终端不会获取此更新——安装完成后请打开新的 PowerShell 窗口（或 Windows Terminal 标签页）。关闭并重新打开，不要手动执行 `$env:PATH += …`，除非你清楚自己在做什么。
+安装程序通过 `[Environment]::SetEnvironmentVariable` 将 `%LOCALAPPDATA%\eva\bin` 添加到你的**用户 PATH**。已打开的终端不会获取此更新——安装完成后请打开新的 PowerShell 窗口（或 Windows Terminal 标签页）。关闭并重新打开，不要手动执行 `$env:PATH += …`，除非你清楚自己在做什么。
 
 验证：
 
 ```powershell
-Get-Command eva        # 应输出 C:\Users\<you>\AppData\Local\hermes\bin\hermes.exe
+Get-Command eva        # 应输出 C:\Users\<you>\AppData\Local\eva\bin\eva.cmd
 eva --version
 ```
 
 ### 环境变量
 
-Eva 同时支持 `$env:X`（进程作用域）和用户环境变量（永久，在系统属性 → 环境变量中设置）。将 API key 放在所选 `HERMES_HOME` 的 `.env` 中（默认 `%LOCALAPPDATA%\hermes\.env`）——与 Linux 相同：
+Eva 同时支持 `$env:X`（进程作用域）和用户环境变量（永久，在系统属性 → 环境变量中设置）。将 API key 放在所选 `HERMES_HOME` 的 `.env` 中（默认 `%LOCALAPPDATA%\eva\.env`）——与 Linux 相同：
 
 ```
 OPENROUTER_API_KEY=sk-or-...
@@ -276,7 +276,7 @@ eva uninstall
 ## 常见问题
 
 **安装后立即出现 `hermes: command not found`。**
-打开新的 PowerShell 窗口。安装程序已将 `%LOCALAPPDATA%\hermes\bin` 添加到用户 PATH，但现有 shell 需要重启才能获取更新。在此期间可以运行 `& "$env:LOCALAPPDATA\hermes\bin\hermes.exe"`。
+打开新的 PowerShell 窗口。安装程序已将 `%LOCALAPPDATA%\eva\bin` 添加到用户 PATH，但现有 shell 需要重启才能获取更新。在此期间可以运行 `& "$env:LOCALAPPDATA\eva\bin\eva.cmd"`。
 
 **运行工具时出现 `WinError 193: %1 is not a valid Win32 application`。**
 你触发了绕过 `.cmd` 垫片的 shebang 脚本调用。Eva 通过 `shutil.which(cmd, path=local_bin)` 解析命令，使 PATHEXT 能识别 `.CMD`——如果你通过硬编码路径调用工具，请切换到 `.cmd` 变体（例如使用 `npx.cmd` 而非 `npx`）。

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 14
 title: "API Server"
-description: "Expose hermes-agent as an OpenAI-compatible API for any frontend"
+description: "Expose Eva as an OpenAI-compatible API for any frontend"
 ---
 
 # API Server

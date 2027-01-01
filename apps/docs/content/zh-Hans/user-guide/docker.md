@@ -27,9 +27,9 @@ docker build -t localhost/eva:latest .
 如果这是你第一次运行 Eva，请在宿主机上创建一个数据目录，并以交互方式启动容器以运行设置向导：
 
 ```sh
-mkdir -p ~/.hermes
+mkdir -p ~/.eva
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   localhost/eva setup
 ```
 
@@ -41,9 +41,9 @@ docker run -it --rm \
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   -p 8642:8642 \
   localhost/eva gateway run
 ```
@@ -54,9 +54,9 @@ docker run -d \
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   -p 8642:8642 \
   -e API_SERVER_ENABLED=true \
   -e API_SERVER_HOST=0.0.0.0 \
@@ -73,9 +73,9 @@ docker run -d \
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   -p 8642:8642 \
   -p 9119:9119 \
   -e HERMES_DASHBOARD=1 \
@@ -125,7 +125,7 @@ Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后
 
 ```sh
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   localhost/eva
 ```
 
@@ -155,11 +155,11 @@ docker run -it --rm \
 
 ### 不可变安装树
 
-在托管/发布的 Docker 镜像中，`/opt/hermes` 是安装好的应用树。它由 root 拥有，并且对运行时的 `eva` 用户只读，因此 agent 回合、gateway 会话、dashboard 操作以及普通的 `docker exec hermes hermes ...` 命令都不能原地修改核心源码、打包的 `.venv`、`node_modules` 或 TUI bundle。
+在托管/发布的 Docker 镜像中，`/opt/hermes` 是安装好的应用树。它由 root 拥有，并且对运行时的 `eva` 用户只读，因此 agent 回合、gateway 会话、dashboard 操作以及普通的 `docker exec eva hermes ...` 命令都不能原地修改核心源码、打包的 `.venv`、`node_modules` 或 TUI bundle。
 
 所有可变的 Eva 状态都应位于 `/opt/data` 下：配置、`.env`、智能体、skills、memories、sessions、logs、dashboard 上传、plugins 以及其他用户管理的文件。官方镜像还会阻止在运行时向不可变的 `/opt/hermes` 树写入 `.pyc` 或执行 Eva 的懒安装依赖流程。
 
-如果运维人员确实需要修复或检查 `/opt/data` 之外的文件，请有意识地使用 root shell。`eva` shim 默认会把 `docker exec hermes hermes ...` 降回运行时用户；只有在你明确需要 root 语义时，才临时设置 `HERMES_DOCKER_EXEC_AS_ROOT=1`。
+如果运维人员确实需要修复或检查 `/opt/data` 之外的文件，请有意识地使用 root shell。`eva` shim 默认会把 `docker exec eva hermes ...` 降回运行时用户；只有在你明确需要 root 语义时，才临时设置 `HERMES_DOCKER_EXEC_AS_ROOT=1`。
 
 某些 skill CLI 会把凭据写到 `~` 下，因此在官方 Docker 布局里要针对子进程 HOME 初始化，而不是只针对数据卷根目录。例如 [xurl skill](./skills/bundled/social-media/social-media-xurl.md) 会把 OAuth 状态存到 `~/.xurl`；在容器里这对应 `/opt/data/home/.xurl`，因此手动认证时应使用 `HOME=/opt/data/home xurl auth status` 之类的调用。
 
@@ -182,15 +182,15 @@ Eva 支持[多个智能体](../reference/profile-commands.md)——各自独立�
 
 ```sh
 # 创建 profile —— 同时注册 gateway-<name> s6 槽位
-docker exec hermes eva profile create coder
+docker exec eva eva profile create coder
 
 # 启停/重启 —— 底层分发给 s6-svc
-docker exec hermes eva -p coder gateway start
-docker exec hermes eva -p coder gateway stop
-docker exec hermes eva -p coder gateway restart
+docker exec eva eva -p coder gateway start
+docker exec eva eva -p coder gateway stop
+docker exec eva eva -p coder gateway restart
 
 # 状态 —— 容器内会显示 `Manager: s6 (container supervisor)`
-docker exec hermes eva -p coder gateway status
+docker exec eva eva -p coder gateway status
 ```
 
 若第二个智能体也要暴露 OpenAI 兼容 API server，请在**该智能体自己的** `.env` 中设置不同的 `API_SERVER_PORT`，然后重启该智能体的 gateway；不要把端口放进容器级 `environment:`，否则所有智能体都会争抢同一个端口。更底层的监管细节见后文的 [每个智能体的 gateway 监管](#per-profile-gateway-supervision)。
@@ -201,7 +201,7 @@ API 密钥从容器内的 `/opt/data/.env` 读取。你也可以直接传递环�
 
 ```sh
 docker run -it --rm \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   -e ANTHROPIC_API_KEY="sk-ant-..." \
   -e OPENAI_API_KEY="sk-..." \
   localhost/eva
@@ -219,16 +219,16 @@ docker run -it --rm \
 
 ```yaml
 services:
-  hermes:
+  eva:
     image: localhost/eva:latest
-    container_name: hermes
+    container_name: eva
     restart: unless-stopped
     command: gateway run
     ports:
       - "8642:8642"   # gateway API
       - "9119:9119"   # dashboard（仅在 HERMES_DASHBOARD=1 时生效）
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.eva:/opt/data
     environment:
       - HERMES_DASHBOARD=1
       # 取消注释以直接转发特定环境变量而非使用 .env 文件：
@@ -260,10 +260,10 @@ Eva 容器需要适量资源。推荐最低配置：
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
   --memory=4g --cpus=2 \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   localhost/eva gateway run
 ```
 
@@ -332,11 +332,11 @@ eva profile delete coder            # 拆除 s6 槽
 ```sh
 git pull --ff-only origin main
 docker build -t localhost/eva:latest .
-docker rm -f hermes
+docker rm -f eva
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   localhost/eva gateway run
 ```
 
@@ -386,13 +386,13 @@ USER hermes
 构建并替换官方镜像使用：
 
 ```sh
-docker build -t my-hermes:latest .
+docker build -t my-eva:latest .
 docker run -d \
-  --name hermes \
+  --name eva \
   --restart unless-stopped \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   -p 8642:8642 \
-  my-hermes:latest gateway run
+  my-eva:latest gateway run
 ```
 
 入口点脚本和 `/opt/data` 语义原样继承，本页其余内容仍然适用。更新本地 `localhost/eva` 时记得重新构建镜像。
@@ -403,27 +403,27 @@ docker run -d \
 
 ```yaml
 services:
-  hermes:
+  eva:
     image: localhost/eva:latest
-    container_name: hermes
+    container_name: eva
     restart: unless-stopped
     command: gateway run
     ports:
       - "8642:8642"
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.eva:/opt/data
     networks:
-      - hermes-net
+      - eva-net
 
   my-tool:
     image: example/my-tool:latest
     container_name: my-tool
     restart: unless-stopped
     networks:
-      - hermes-net
+      - eva-net
 
 networks:
-  hermes-net:
+  eva-net:
     driver: bridge
 ```
 
@@ -454,27 +454,27 @@ services:
     ports:
       - "8000:8000"
     networks:
-      - hermes-net
+      - eva-net
     deploy:
       resources:
         reservations:
           devices:
             - capabilities: [gpu]
 
-  hermes:
+  eva:
     image: localhost/eva:latest
-    container_name: hermes
+    container_name: eva
     restart: unless-stopped
     command: gateway run
     ports:
       - "8642:8642"
     volumes:
-      - ~/.hermes:/opt/data
+      - ~/.eva:/opt/data
     networks:
-      - hermes-net
+      - eva-net
 
 networks:
-  hermes-net:
+  eva-net:
     driver: bridge
 ```
 
@@ -503,8 +503,8 @@ model:
 
 ```sh
 docker run -d \
-  --name hermes \
-  -v ~/.hermes:/opt/data \
+  --name eva \
+  -v ~/.eva:/opt/data \
   -p 8642:8642 \
   localhost/eva gateway run
 ```
@@ -522,9 +522,9 @@ model:
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --network host \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   localhost/eva gateway run
 ```
 
@@ -545,12 +545,12 @@ model:
 从 Eva 容器内部确认推理服务器可达：
 
 ```sh
-docker exec hermes curl -s http://vllm:8000/v1/models
+docker exec eva curl -s http://vllm:8000/v1/models
 ```
 
 你应该看到列出已服务模型的 JSON 响应。如果失败，请检查：
 
-1. 两个容器是否在同一 Docker 网络上（`docker network inspect hermes-net`）
+1. 两个容器是否在同一 Docker 网络上（`docker network inspect eva-net`）
 2. 推理服务器是否监听 `0.0.0.0` 而非 `127.0.0.1`
 3. 端口号是否匹配
 
@@ -570,7 +570,7 @@ model:
 
 ### 容器立即退出
 
-检查日志：`docker logs hermes`。常见原因：
+检查日志：`docker logs eva`。常见原因：
 - `.env` 文件缺失或无效——先以交互方式运行以完成设置
 - 开放端口时存在端口冲突
 
@@ -579,7 +579,7 @@ model:
 容器的 stage2 hook 通过 `s6-setuidgid` 在每个受监管的服务内将权限降至非 root 用户 `eva`（UID 10000）。如果宿主机的 `~/.eva/` 由不同 UID 拥有，请设置 `HERMES_UID`/`HERMES_GID` 以匹配宿主机用户，或确保数据目录可写：
 
 ```sh
-chmod -R 755 ~/.hermes
+chmod -R 755 ~/.eva
 ```
 
 ### 浏览器工具无法使用
@@ -588,9 +588,9 @@ Chromium 需要共享内存。在 Docker run 命令中添加 `--shm-size=1g`：
 
 ```sh
 docker run -d \
-  --name hermes \
+  --name eva \
   --shm-size=1g \
-  -v ~/.hermes:/opt/data \
+  -v ~/.eva:/opt/data \
   localhost/eva gateway run
 ```
 
@@ -599,7 +599,7 @@ docker run -d \
 `--restart unless-stopped` 标志可处理大多数瞬时故障。如果 gateway 卡住，重启容器：
 
 ```sh
-docker restart hermes
+docker restart eva
 ```
 
 ### 检查容器健康状态

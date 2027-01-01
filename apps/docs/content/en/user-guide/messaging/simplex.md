@@ -82,7 +82,7 @@ under `platforms.simplex.extra` in `~/.eva/config.yaml`:
 platforms:
   simplex:
     extra:
-      files_folder: /home/you/.hermes/simplex/files
+      files_folder: /home/you/.eva/simplex/files
 ```
 
 The daemon reports received-attachment paths relative to its `--files-folder`

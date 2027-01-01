@@ -324,7 +324,7 @@ enabled = true
 
 [[components.config.atof.sinks]]
 type = "file"
-output_directory = "/home/you/.hermes/telemetry/nemo-relay/atof"
+output_directory = "/home/you/.eva/telemetry/nemo-relay/atof"
 filename = "hermes-atof.jsonl"
 mode = "append"
 
@@ -332,7 +332,7 @@ mode = "append"
 enabled = true
 agent_name = "Eva"
 model_name = "unknown"
-output_directory = "/home/you/.hermes/telemetry/nemo-relay/atif"
+output_directory = "/home/you/.eva/telemetry/nemo-relay/atif"
 filename_template = "trajectory-{session_id}.json"
 
 [components.config.opentelemetry]
@@ -345,7 +345,7 @@ unknown_field = "warn"
 unsupported_value = "error"
 ```
 
-Then add `HERMES_NEMO_RELAY_PLUGINS_TOML=/home/you/.hermes/relay-plugins.toml` to `.env` and restart the gateway.
+Then add `HERMES_NEMO_RELAY_PLUGINS_TOML=/home/you/.eva/relay-plugins.toml` to `.env` and restart the gateway.
 
 #### Session-span segmentation (continuous sessions)
 

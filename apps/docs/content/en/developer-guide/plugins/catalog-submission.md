@@ -21,7 +21,7 @@ for word, and a test fails the build if the two drift apart.
 Eva supports NetBSD (EvaOS), FreeBSD, and Linux equally. NetBSD/EvaOS offers our
 tightest integration for autonomy, so plugins that run on NetBSD (EvaOS) or are
 explicitly compatible with it are especially valuable. Eva's focus differs from
-Hermes: deep host integration, stability, and speed are first-class priorities.
+Eva: deep host integration, stability, and speed are first-class priorities.
 Hermes-compatible plugins are welcome when they meet those priorities. List the
 operating systems a plugin supports in its `platforms` field and test on them
 where you can.

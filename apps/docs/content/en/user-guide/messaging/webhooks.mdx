@@ -145,7 +145,7 @@ platforms:
           secret: "todoist-secret"
           filters:
             - field: "payload.labels"
-              contains: "hermes"
+              contains: "eva"
             - any:
                 - field: "payload.priority"
                   equals: 4
@@ -211,13 +211,13 @@ Use `script` when declarative filters are not enough. Scripts must live under `~
 The route payload is sent to stdin as JSON:
 
 ```python
-# ~/.eva/scripts/todoist-hermes-label.py
+# ~/.eva/scripts/todoist-eva-label.py
 import json
 import sys
 
 payload = json.load(sys.stdin)
 labels = payload.get("payload", {}).get("labels", [])
-if "hermes" not in labels:
+if "eva" not in labels:
     print("[SILENT]")
     raise SystemExit(0)
 

@@ -85,7 +85,7 @@ hermes-agent/
 └── apps/docs/            # Fumadocs docs app
 ```
 
-**User state:** `~/.hermes/config.yaml` (settings), `.env` (secrets only), `logs/` (`eva logs`);
+**User state:** `~/.eva/config.yaml` (settings), `.env` (secrets only), `logs/` (`eva logs`);
 all profile-aware via `get_hermes_home()`.
 
 ### Packages and Python shape
@@ -119,7 +119,7 @@ per variant and a name → variant table (`terminal_backends/`, its table still 
 - **Never infer process identity from argv substrings;** use
   `gateway.status.looks_like_gateway_command_line` / `hermes_cli.update_cmd._hermes_holder_subcommand`
   (HX003).
-- **Never hardcode `~/.hermes`:** `get_hermes_home()` for paths, `display_hermes_home()` for text
+- **Never hardcode `~/.eva`:** `get_hermes_home()` for paths, `display_hermes_home()` for text
   (HX001). `_get_profiles_root()` is HOME-anchored on purpose.
 - **One process serves many profiles.** Code that runs outside a turn (boot probes, eviction,
   tickers, deferred callbacks, RPC methods, thread hops, child spawns) binds the owning profile scope
@@ -144,7 +144,7 @@ per variant and a name → variant table (`terminal_backends/`, its table still 
 - **Tests:** always `scripts/run_tests.sh`, never bare `pytest`; behaviour contracts (and
   Hypothesis for property/stateful contracts), never change-detectors or source-reading tests;
   OS-specific code runs on that OS via `@pytest.mark.platforms(...)`, never by faking
-  `sys.platform`; never write to `~/.hermes/`.
+  `sys.platform`; never write to `~/.eva/`.
 
 ## Routing Table
 

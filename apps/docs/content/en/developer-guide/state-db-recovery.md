@@ -66,9 +66,9 @@ is still up. Next steps:
 
 ```bash
 eva gateway stop
-HERMES_HOME="$HOME/.hermes" eva sessions recover --source "$HOME/.eva/state.db" --inspect-only
+HERMES_HOME="$HOME/.eva" eva sessions recover --source "$HOME/.eva/state.db" --inspect-only
 # if recoverable:
-HERMES_HOME="$HOME/.hermes" eva sessions recover --source "$HOME/.eva/state.db" --output "$HOME/recovered-state.db"
+HERMES_HOME="$HOME/.eva" eva sessions recover --source "$HOME/.eva/state.db" --output "$HOME/recovered-state.db"
 ```
 
 or restore the newest snapshot from `state-snapshots/`.
@@ -80,8 +80,8 @@ Keep them stopped for the complete repair and verification window.
 
 ```bash
 eva gateway stop
-HERMES_HOME="$HOME/.hermes" eva sessions repair --check-only
-HERMES_HOME="$HOME/.hermes" eva sessions repair
+HERMES_HOME="$HOME/.eva" eva sessions repair --check-only
+HERMES_HOME="$HOME/.eva" eva sessions repair
 ```
 
 `sessions repair` creates a SQLite backup by default and performs structural
@@ -93,7 +93,7 @@ After repair, verify the health probe, stale marker, trigger set, and canonical
 row counts before restarting the gateway:
 
 ```bash
-HERMES_HOME="$HOME/.hermes" eva sessions repair --check-only
+HERMES_HOME="$HOME/.eva" eva sessions repair --check-only
 sqlite3 "$HOME/.eva/state.db" \
   "SELECT key, value FROM state_meta WHERE key = 'fts_stale';"
 sqlite3 "$HOME/.eva/state.db" \

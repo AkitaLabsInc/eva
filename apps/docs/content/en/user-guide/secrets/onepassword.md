@@ -37,7 +37,7 @@ When you authenticate with a **service-account token**, that token is itself the
 
    ```ini
    [Service]
-   EnvironmentFile=-/home/youruser/.hermes/.op.env
+   EnvironmentFile=-/home/youruser/.eva/.op.env
    ```
 
    A token injected this way takes precedence — Eva detects that `OP_SERVICE_ACCOUNT_TOKEN` is already set and skips loading `.op.env` entirely.

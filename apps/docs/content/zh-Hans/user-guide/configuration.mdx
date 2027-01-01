@@ -361,7 +361,7 @@ terminal:
   docker_volumes:
     - "/home/user/projects:/workspace/projects"   # 读写（默认）
     - "/home/user/datasets:/data:ro"              # 只读
-    - "/home/user/.hermes/cache/documents:/output" # Gateway 可见的导出
+    - "/home/user/.eva/cache/documents:/output" # Gateway 可见的导出
 ```
 
 适用于：
@@ -369,10 +369,10 @@ terminal:
 - **从 agent 接收文件**（生成的代码、报告、导出）
 - **共享工作区**，您和 agent 都访问相同的文件
 
-如果您使用消息 gateway 并希望 agent 通过 `MEDIA:/...` 发送生成的文件，建议使用专用的宿主可见导出挂载，例如 `/home/user/.hermes/cache/documents:/output`。
+如果您使用消息 gateway 并希望 agent 通过 `MEDIA:/...` 发送生成的文件，建议使用专用的宿主可见导出挂载，例如 `/home/user/.eva/cache/documents:/output`。
 
 - 在 Docker 中将文件写入 `/output/...`
-- 在 `MEDIA:` 中发出**宿主路径**，例如：`MEDIA:/home/user/.hermes/cache/documents/report.txt`
+- 在 `MEDIA:` 中发出**宿主路径**，例如：`MEDIA:/home/user/.eva/cache/documents/report.txt`
 - **不要**发出 `/workspace/...` 或 `/output/...`，除非该确切路径在宿主上对 gateway 进程也存在
 
 :::warning

@@ -154,14 +154,14 @@ eva gateway
 terminal:
   backend: docker
   docker_volumes:
-    - "/home/user/.hermes/cache/documents:/output"
+    - "/home/user/.eva/cache/documents:/output"
 ```
 
 然后：
 
 - 在 Docker 内将文件写入 `/output/...`
 - 在 `MEDIA:` 中使用**宿主机可见**的路径，例如：
-  `MEDIA:/home/user/.hermes/cache/documents/report.txt`
+  `MEDIA:/home/user/.eva/cache/documents/report.txt`
 
 如果你已有 `docker_volumes:` 部分，将新挂载添加到同一列表中。YAML 重复键会静默覆盖之前的值。
 
@@ -309,7 +309,7 @@ stt:
 禁用 STT 后，gateway 仍会将语音/音频附件下载到 Eva 的音频缓存中，但**不进行转录**。Agent 收到的消息带有如下标记：
 
 ```
-[The user sent a voice message: /home/<user>/.hermes/cache/audio/<hash>.ogg]
+[The user sent a voice message: /home/<user>/.eva/cache/audio/<hash>.ogg]
 ```
 
 你的工具或技能可以直接读取该路径（例如，将其传递给本地说话人分离管道、更丰富的转录模型，或上传到长期存储）。文件扩展名反映 Telegram 投递的原始格式（语音备忘录为 `.ogg`，音频附件为 `.mp3`/`.m4a` 等）。
@@ -462,7 +462,7 @@ telegram.error.InvalidToken: Not Found
 tail -f ~/.eva/logs/gateway.log | grep -iE "telegram|cache"
 ```
 
-你应该看到 `[Telegram] Cached user voice at /home/<user>/.hermes/cache/audio/...` 行，且**没有**"文件过大"拒绝。结合上方的 `stt.enabled: false`，原始音频文件的路径会出现在 Agent 的入站消息中，供下游处理使用。
+你应该看到 `[Telegram] Cached user voice at /home/<user>/.eva/cache/audio/...` 行，且**没有**"文件过大"拒绝。结合上方的 `stt.enabled: false`，原始音频文件的路径会出现在 Agent 的入站消息中，供下游处理使用。
 
 ## 群聊使用
 

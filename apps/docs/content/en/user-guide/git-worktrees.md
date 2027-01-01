@@ -236,7 +236,7 @@ repositories' `.worktrees/`:
 |---|---|
 | Idle past its tier (`hermes-*`/`subagent-*` 24 h, named trees 72 h), clean and merged or pushed | removed |
 | Idle past its tier with uncommitted changes or unpushed commits | **archived, then removed** |
-| A live hermes lock owner, or any live process whose cwd (Linux: or an open file) is inside | never touched |
+| A live lock owner, or any live process whose cwd (Linux: or an open file) is inside | never touched |
 | File, `HEAD` or reflog activity younger than its tier (a deleted file counts through its folder) | never touched |
 | Kanban task trees (`t_<hex>`) | never touched (the Kanban GC owns them) |
 | Any submodule: a gitlink in the index, or a submodule repository kept under the tree's `modules/` (even after `git submodule deinit`) | kept (`keep-submodule-work`: an archive records only the submodule pointer). A clean merged tree is removed only if its submodules were never initialized |

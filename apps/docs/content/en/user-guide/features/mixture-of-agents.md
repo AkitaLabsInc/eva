@@ -211,7 +211,7 @@ moa:
         reasoning_effort: high
 ```
 
-Omit `reasoning_effort` to use the provider/Hermes default for that slot.
+Omit `reasoning_effort` to use the provider/Eva default for that slot.
 
 ## Terminal preset management
 

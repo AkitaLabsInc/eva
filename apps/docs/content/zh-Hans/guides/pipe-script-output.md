@@ -143,7 +143,7 @@ fi
 ```bash
 # Crontab 条目
 0 9 * * * /usr/local/bin/generate-metrics.sh \
-  | /home/me/.hermes/bin/hermes send \
+  | /home/me/.eva/bin/eva send \
       --to telegram --subject "Daily metrics $(date +%Y-%m-%d)"
 ```
 

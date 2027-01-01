@@ -18,7 +18,7 @@ Source files: the storage contracts in `persistence/`, the entry point `persiste
 `get_hermes_home()` is the authoritative filesystem resolver for state and
 configuration. It uses a context-local override first, then the `HERMES_HOME`
 environment variable, and finally the platform default (`~/.eva` on macOS
-and Linux; `%LOCALAPPDATA%/hermes` on Windows). Consequently, the default
+and Linux; `%LOCALAPPDATA%/eva` on Windows). Consequently, the default
 database is always `get_hermes_home() / "state.db"`, not a path that callers
 should hard-code as `~/.eva/state.db`.
 

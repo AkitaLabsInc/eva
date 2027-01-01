@@ -152,7 +152,7 @@ eva checkpoints
 Sample output:
 
 ```text
-Checkpoint base: /home/you/.hermes/checkpoints
+Checkpoint base: /home/you/.eva/checkpoints
 Total size:      142.3 MB
   store/         138.1 MB
   legacy-*       4.2 MB

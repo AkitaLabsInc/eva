@@ -1709,7 +1709,7 @@ def pricing_key(base_url):
 ### Send the Eva User-Agent header
 
 `hermes_cli.version_info.hermes_user_agent(product)` returns `<product>/<Eva version>`, for
-example `Hermes-Agent/0.23.1`, for the `User-Agent` header of a request your plugin sends. Pass the
+example `Eva-Agent/0.23.1`, for the `User-Agent` header of a request your plugin sends. Pass the
 product name the service knows your integration by; the default is `hermes-cli`. Call it where the
 request is built, not at module level: on a source checkout it reads the version from git.
 
@@ -1717,7 +1717,7 @@ request is built, not at module level: on a source checkout it reads the version
 from hermes_cli.version_info import hermes_user_agent
 
 def request_headers(api_key):
-    return {"Authorization": f"Bearer {api_key}", "User-Agent": hermes_user_agent("Hermes-Agent")}
+    return {"Authorization": f"Bearer {api_key}", "User-Agent": hermes_user_agent("Eva-Agent")}
 ```
 
 ### Call xAI with the credentials Eva resolves

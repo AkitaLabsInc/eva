@@ -29,9 +29,9 @@ pnpm run perf cold-start stream keystroke transcript --spawn --prod --update-bas
 ## Profiling an existing workspace
 
 ```bash
-node scripts/perf/run.mjs live-window --seconds 15 --json ~/.hermes/cache/scratch/live-window.json
+node scripts/perf/run.mjs live-window --seconds 15 --json ~/.eva/cache/scratch/live-window.json
 # Attribution is a separate pass, not an FPS comparison:
-node scripts/perf/run.mjs live-window --seconds 10 --cpuprofile ~/.hermes/cache/scratch
+node scripts/perf/run.mjs live-window --seconds 10 --cpuprofile ~/.eva/cache/scratch
 ```
 
 `live-window` never opens/closes tabs, seeds messages, moves focus, or forces GC.
@@ -58,7 +58,7 @@ immediately. `--spawn` / `perf:serve` launch with their own `--user-data-dir`
 and their own `--remote-debugging-port`. Synthetic scenarios drive `$messages`
 directly via `window.__PERF_DRIVE__`, so no LLM credits are spent.
 
-The isolated home is seeded from `~/.hermes` (`config.yaml`, `.env`, `auth.json`)
+The isolated home is seeded from `~/.eva` (`config.yaml`, `.env`, `auth.json`)
 so it skips onboarding, with every messaging platform written back as
 `enabled: false` in canonical and overriding shorthand blocks (`lib/seed-home.mjs`),
 without changing unrelated YAML scalar values. Its gateway must never open a second

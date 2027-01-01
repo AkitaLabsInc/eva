@@ -254,7 +254,7 @@ eva uninstall
 ```bash
 rm -f ~/.local/bin/hermes
 rm -rf /path/to/hermes-agent
-rm -rf ~/.hermes            # 可选 — 如计划重新安装则保留
+rm -rf ~/.eva ~/.hermes     # 可选 — 如计划重新安装则保留
 ```
 
 :::info

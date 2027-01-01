@@ -360,7 +360,7 @@ stopped.
 `eva gateway enroll` accepts `--token`, `--connector-url`, `--gateway-id`, and `--wake-url`. It exchanges the enrollment token with the connector and writes the resulting `GATEWAY_RELAY_ID`, `GATEWAY_RELAY_SECRET`, `GATEWAY_RELAY_DELIVERY_KEY`, optional `GATEWAY_RELAY_URL`, and (when `--wake-url` is given) `GATEWAY_RELAY_WAKE_URL` values to the active agent's `.env`.
 
 :::tip[WSL users]
-Use `eva gateway run` instead of `eva gateway start` — WSL's systemd support is unreliable. Wrap it in tmux for persistence: `tmux new -s hermes 'eva gateway run'`. See [WSL FAQ](./faq.md#wsl-gateway-keeps-disconnecting-or-eva-gateway-start-fails) for details.
+Use `eva gateway run` instead of `eva gateway start` — WSL's systemd support is unreliable. Wrap it in tmux for persistence: `tmux new -s eva 'eva gateway run'`. See [WSL FAQ](./faq.md#wsl-gateway-keeps-disconnecting-or-eva-gateway-start-fails) for details.
 :::
 
 ### Local runtime discovery and startup
@@ -1031,7 +1031,7 @@ eva egress config                   # print the path to proxy.yaml for inspectio
 ```bash
 # First-time setup
 export OPENROUTER_API_KEY=…
-eva egress setup && hermes egress start
+eva egress start
 eva config set terminal.backend docker   # if not already
 
 # Switching credential source after the fact
@@ -2273,7 +2273,7 @@ eva completion bash >> ~/.bashrc
 eva completion zsh >> ~/.zshrc
 
 # Fish
-eva completion fish > ~/.config/fish/completions/hermes.fish
+eva completion fish > ~/.config/fish/completions/eva.fish
 ```
 
 ## `eva pm`
@@ -2312,7 +2312,7 @@ external update owner. See [Updating & Uninstalling](../getting-started/updating
 
 `eva update` follows this installation's update channel. A source checkout of the official repository defaults to `stable`, the latest published `vX.Y.Z` GitHub release at its exact commit; forks and mirrors default to `main`. To follow every commit on `main` instead, run `eva update --set-channel main`; `eva update --set-channel stable` switches back. On the `main` channel, a checkout on another branch may be switched to the update branch before pulling. Commit branch work before updating when you want to keep it outside the update autostash flow.
 
-After an update, when this agent still runs an old `eva dashboard` / `eva serve` backend, `eva update` prints one paragraph naming it and the command that shows the move to the gateway without changing anything: `eva -p <profile> gateway migrate --backends` (`eva -p default` for the default agent). When `HERMES_HOME` names a root other than the platform default (such as `/srv/team-hermes`), the command pins it, because `-p` looks agents up under the shell's own `HERMES_HOME`: `HERMES_HOME=/srv/team-hermes eva -p default ...`, or `$env:HERMES_HOME='C:\team-hermes'; eva -p default ...` in PowerShell; a home that is not an agent is named the same way with its own path (see [Previewing a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run) and [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). The paragraph also says that a move makes the address serve the Webapp, that the Web Dashboard's pages are not served at that address, and that the dry run lists what changes (see [What changes in the browser](../user-guide/features/web-dashboard.md#what-changes-in-the-browser)). The paragraph is only a notice: it never stops, restarts, migrates or prompts. A backend the update did not restart may still run an Eva older than v2026.7.30, which has no `/api/health`: the dry run then says to restart it with the updated hermes first. The update looks for such a backend (using the same scan as `eva gateway migrate --backends`) only when it already met a serve/dashboard backend of this agent (not a Desktop's, not another agent's) while restarting services, so an update without one prints and runs exactly what it did before. Once a backend migration has stopped the old backend (`backend_migration.json` in the home, also when that file cannot be read), the update's dashboard restart leaves a stopped `hermes-dashboard.service` stopped.
+After an update, when this agent still runs an old `eva dashboard` / `eva serve` backend, `eva update` prints one paragraph naming it and the command that shows the move to the gateway without changing anything: `eva -p <profile> gateway migrate --backends` (`eva -p default` for the default agent). When `HERMES_HOME` names a root other than the platform default (such as `/srv/team-hermes`), the command pins it, because `-p` looks agents up under the shell's own `HERMES_HOME`: `HERMES_HOME=/srv/team-hermes eva -p default ...`, or `$env:HERMES_HOME='C:\team-hermes'; eva -p default ...` in PowerShell; a home that is not an agent is named the same way with its own path (see [Previewing a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run) and [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). The paragraph also says that a move makes the address serve the Webapp, that the Web Dashboard's pages are not served at that address, and that the dry run lists what changes (see [What changes in the browser](../user-guide/features/web-dashboard.md#what-changes-in-the-browser)). The paragraph is only a notice: it never stops, restarts, migrates or prompts. A backend the update did not restart may still run an Eva older than v2026.7.30, which has no `/api/health`: the dry run then says to restart it with the updated Eva first. The update looks for such a backend (using the same scan as `eva gateway migrate --backends`) only when it already met a serve/dashboard backend of this agent (not a Desktop's, not another agent's) while restarting services, so an update without one prints and runs exactly what it did before. Once a backend migration has stopped the old backend (`backend_migration.json` in the home, also when that file cannot be read), the update's dashboard restart leaves a stopped `hermes-dashboard.service` stopped.
 
 | Option | Description |
 |--------|-------------|

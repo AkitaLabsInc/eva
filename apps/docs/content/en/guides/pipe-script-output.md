@@ -159,7 +159,7 @@ fi
 ```bash
 # Crontab entry
 0 9 * * * /usr/local/bin/generate-metrics.sh \
-  | /home/me/.hermes/bin/hermes send \
+  | /home/me/.eva/bin/eva send \
       --to telegram --subject "Daily metrics $(date +%Y-%m-%d)"
 ```
 
@@ -199,8 +199,8 @@ that exits as soon as the message is delivered.
 
 If a platform reports `not configured`, the error lists the exact files it
 read and what each one held, e.g.
-`Looked in: C:\Users\me\AppData\Local\hermes\.env (no DISCORD_BOT_TOKEN),
-C:\Users\me\AppData\Local\hermes\config.yaml (no platforms.discord block),
+`Looked in: C:\Users\me\AppData\Local\eva\.env (no DISCORD_BOT_TOKEN),
+C:\Users\me\AppData\Local\eva\config.yaml (no platforms.discord block),
 environment (DISCORD_BOT_TOKEN unset), external secret sources (none configured)`.
 When a gateway started from the same home has that platform connected, the
 token only exists in the gateway's process environment — add it to that home's

@@ -13,8 +13,8 @@ User data normally lives outside the application:
 
 | Host | Default data location |
 |---|---|
-| Linux, macOS, WSL, Termux | `~/.hermes/` |
-| Native Windows | `%LOCALAPPDATA%\hermes\` |
+| Linux, macOS, WSL, Termux | `~/.eva/` |
+| Native Windows | `%LOCALAPPDATA%\eva\` |
 | Official Docker container | `/opt/data/`, mapped to host storage |
 
 `HERMES_HOME` and the selected agent can override these defaults. Record the
@@ -144,7 +144,7 @@ Stop the source runtime, leave its activation, and open the packaged app.
 Inspect which CLI command resolves before using `eva` again:
 
 ```bash
-command -v hermes
+command -v eva
 ```
 
 On Windows, use `Get-Command eva -All`. Do not replace an unrelated command

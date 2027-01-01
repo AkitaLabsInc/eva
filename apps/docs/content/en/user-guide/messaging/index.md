@@ -811,7 +811,7 @@ An installed unit (or launchd plist) belongs to the `HERMES_HOME` it pins. A gat
 :::
 
 :::info[Multiple installations]
-If you run multiple Eva installations on the same machine (with different `HERMES_HOME` directories), each gets its own systemd service name. The default `~/.hermes` uses `hermes-gateway`; other installations use `hermes-gateway-<hash>`. The `eva gateway` commands automatically target the correct service for your current `HERMES_HOME`.
+If you run multiple Eva installations on the same machine (with different `HERMES_HOME` directories), each gets its own systemd service name. The default `~/.eva` uses `hermes-gateway`; other installations use `hermes-gateway-<hash>`. The `eva gateway` commands automatically target the correct service for your current `HERMES_HOME`.
 :::
 
 ### macOS (launchd)
@@ -852,7 +852,7 @@ Agents run as threads inside the one gateway process; the only child processes a
 :::
 
 :::info[Multiple installations]
-Like the Linux systemd service, each `HERMES_HOME` directory gets its own launchd label. The default `~/.hermes` uses `ai.hermes.gateway`; other installations use `ai.hermes.gateway-<suffix>`.
+Like the Linux systemd service, each `HERMES_HOME` directory gets its own launchd label. The default `~/.eva` uses `ai.hermes.gateway`; other installations use `ai.hermes.gateway-<suffix>`.
 :::
 
 ### Windows (Task Scheduler)
@@ -864,7 +864,7 @@ eva gateway stop                  # Drain and stop the service
 eva gateway status                # Check status, including registration drift
 ```
 
-The Scheduled Task runs `wscript.exe` on a generated `.vbs` launcher under `%USERPROFILE%\.hermes\gateway-service\`. The launcher starts `python.exe -m hermes_cli.main gateway run` with a hidden window and **exits immediately** — by design: `wscript.exe` has no console, so at logon it never receives the `CTRL_CLOSE_EVENT` that kills a `cmd.exe`-hosted gateway, and the gateway inherits one hidden console instead of every subprocess flashing its own (see `hermes_cli/gateway_windows.py::_build_gateway_vbs_script`).
+The Scheduled Task runs `wscript.exe` on a generated `.vbs` launcher under `%LOCALAPPDATA%\eva\gateway-service\`. The launcher starts `python.exe -m hermes_cli.main gateway run` with a hidden window and **exits immediately** — by design: `wscript.exe` has no console, so at logon it never receives the `CTRL_CLOSE_EVENT` that kills a `cmd.exe`-hosted gateway, and the gateway inherits one hidden console instead of every subprocess flashing its own (see `hermes_cli/gateway_windows.py::_build_gateway_vbs_script`).
 
 :::warning[RestartOnFailure covers the launcher, not the gateway]
 Because the launcher returns as soon as the gateway is spawned, Task Scheduler only ever sees the launcher's exit code. The `<RestartOnFailure>` policy in the registered task therefore fires only when `wscript.exe` itself fails to start the gateway — it does **not** restart a gateway that crashes or is killed later. Gateway auto-restart on Windows relies on the gateway's own in-process restart path (`/restart`, updates, and the `eva gateway restart` command); a gateway killed from outside stays down until `eva gateway start` or `schtasks /Run /TN <task>`.

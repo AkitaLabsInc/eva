@@ -125,7 +125,7 @@ Google Chat 是 Google Workspace 的一部分。你可以在个人 Workspace（�
 # 必填
 GOOGLE_CHAT_PROJECT_ID=my-chat-bot-123
 GOOGLE_CHAT_SUBSCRIPTION_NAME=projects/my-chat-bot-123/subscriptions/hermes-chat-events-sub
-GOOGLE_CHAT_SERVICE_ACCOUNT_JSON=/home/you/.hermes/google-chat-sa.json
+GOOGLE_CHAT_SERVICE_ACCOUNT_JSON=/home/you/.eva/google-chat-sa.json
 
 # 授权 — 粘贴允许与机器人对话的用户邮箱
 GOOGLE_CHAT_ALLOWED_USERS=you@yourdomain.com,coworker@yourdomain.com

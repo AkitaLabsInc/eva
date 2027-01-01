@@ -125,7 +125,7 @@ See the [Python Library guide](../user-guide/features/code-execution.md) for ful
 
 ### Installation Issues
 
-#### `hermes: command not found` after installation
+#### `eva: command not found` after installation
 
 **Cause:** Your shell hasn't reloaded the updated PATH.
 
@@ -140,8 +140,8 @@ source ~/.zshrc     # zsh
 
 If it still doesn't work, verify the install location:
 ```bash
-which hermes
-ls ~/.local/bin/hermes
+which eva
+ls ~/.local/bin/eva
 ```
 
 :::tip
@@ -209,7 +209,7 @@ source ~/.bashrc
 ```bash
 # Don't use sudo with the installer — it installs to ~/.local/bin
 # If you previously installed with sudo, clean up:
-sudo rm /usr/local/bin/hermes
+sudo rm /usr/local/bin/eva
 # Then re-run the standard installer
 curl -fsSL https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/install.sh | bash
 ```
@@ -486,8 +486,8 @@ eva config show
 eva gateway run
 
 # Option 2: Persistent via tmux (survives terminal close)
-tmux new -s hermes 'eva gateway run'
-# Reattach later: tmux attach -t hermes
+tmux new -s eva 'eva gateway run'
+# Reattach later: tmux attach -t eva
 
 # Option 3: Background via nohup
 nohup eva gateway run > ~/.eva/logs/gateway.log 2>&1 &
