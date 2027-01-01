@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 
 import httpx
 import hermes_yaml as yaml
-from agent.skill_utils import EXCLUDED_SKILL_DIRS
+from agent.skill_utils import EXCLUDED_SKILL_DIRS, skill_metadata
 
 logger = logging.getLogger("tools.skills_hub")
 
@@ -187,10 +187,8 @@ def _parse_frontmatter(content: str) -> dict:
 
 
 def _hermes_tags(fm: dict) -> Any:
-    """``metadata.hermes.tags`` from parsed frontmatter, or ``[]`` (unvalidated type)."""
-    metadata = fm.get("metadata", {})
-    hermes_meta = metadata.get("hermes", {}) if isinstance(metadata, dict) else None
-    return hermes_meta.get("tags", []) if isinstance(hermes_meta, dict) else []
+    """Skill tags from parsed frontmatter, or an empty list."""
+    return skill_metadata(fm).get("tags", [])
 
 
 def source_url_for_bundle(bundle: SkillBundle) -> str:

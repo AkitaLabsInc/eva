@@ -26,6 +26,7 @@ sys.path.insert(0, str(REPO))
 # The sibling converter module (hyphenated script names are not importable).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eva import yaml
+from agent.skill_utils import skill_metadata
 from normalize_content_syntax import iter_fence_aware_lines, normalize_fumadocs_syntax
 
 DOCS = REPO / "apps" / "docs" / "content" / "en"
@@ -353,9 +354,9 @@ def render_skill_page(
         "inspecting-hermes-desktop-dom": "Inspecting Eva Desktop DOM",
     }.get(name, name.replace("-", " ").replace("_", " ").title())
 
-    hermes_meta = (fm.get("metadata") or {}).get("hermes") or {}
-    tags = hermes_meta.get("tags") or []
-    related = hermes_meta.get("related_skills") or []
+    settings = skill_metadata(fm)
+    tags = settings.get("tags") or []
+    related = settings.get("related_skills") or []
     platforms = fm.get("platforms")
     version = fm.get("version")
     author = fm.get("author")

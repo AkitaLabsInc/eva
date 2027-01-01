@@ -75,7 +75,7 @@ function skills(root: string) {
         name: row.name,
         description: row.description,
         category: path.split('/')[0],
-        tags: row.metadata?.hermes?.tags ?? row.tags,
+        tags: row.metadata?.hermes?.tags ?? row.metadata?.eva?.tags ?? row.tags,
         author: row.author,
         license: row.license,
         platforms: row.platforms,

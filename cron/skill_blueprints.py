@@ -1,7 +1,8 @@
 """Blueprints: shareable plain-language automations layered on skills + cron.
 
 A blueprint is NOT a new object type: it is an ordinary skill whose frontmatter declares
-``metadata.hermes.blueprint`` (``schedule`` required; optional ``deliver`` [default "origin"],
+``metadata.eva.blueprint`` or its legacy ``metadata.hermes.blueprint`` equivalent
+(``schedule`` required, optional ``deliver`` [default "origin"],
 ``prompt``, ``no_agent``, ``model``, ``provider``, ``enabled_toolsets``), so it rides the whole
 skills-hub pipeline for free. This module only bridges that block to cron ``create_job()``.
 """
@@ -12,6 +13,8 @@ import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+from agent.skill_utils import skill_metadata
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +34,7 @@ class BlueprintError(ValueError):
 
 @dataclass
 class BlueprintSpec:
-    """Parsed ``metadata.hermes.blueprint`` automation spec for a skill."""
+    """Parsed ``metadata.eva.blueprint`` automation spec for a skill."""
 
     skill_name: str
     schedule: str
@@ -64,7 +67,7 @@ def _split_frontmatter(text: str) -> Optional[dict[str, Any]]:
 def parse_blueprint(skill_md_text: str) -> Optional[BlueprintSpec]:
     """Extract a BlueprintSpec from a SKILL.md string, or None if not a blueprint.
 
-    A skill is a blueprint iff ``metadata.hermes.blueprint`` is a mapping with a
+    A skill is a blueprint iff ``metadata.eva.blueprint`` is a mapping with a
     non-empty ``schedule``. Raises BlueprintError if the block exists but is
     structurally invalid (so a typo surfaces instead of silently no-op'ing).
     """
@@ -72,13 +75,11 @@ def parse_blueprint(skill_md_text: str) -> Optional[BlueprintSpec]:
     if not fm:
         return None
 
-    meta = fm.get("metadata")
-    hermes = meta.get("hermes") if isinstance(meta, dict) else None
-    blueprint = hermes.get("blueprint") if isinstance(hermes, dict) else None
+    blueprint = skill_metadata(fm).get("blueprint")
     if blueprint is None:
         return None
     if not isinstance(blueprint, dict):
-        raise BlueprintError("metadata.hermes.blueprint must be a mapping")
+        raise BlueprintError("The skill blueprint must be a mapping")
 
     schedule = str(blueprint.get("schedule", "")).strip()
     if not schedule:

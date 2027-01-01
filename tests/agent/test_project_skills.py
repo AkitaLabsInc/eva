@@ -67,6 +67,29 @@ class TestFindProjectRoot:
 
 
 class TestTrustGate:
+    def test_eva_skills_share_the_project_trust_decision(self, project_env):
+        repo = project_env["repo"]
+        native = repo / ".eva" / "skills"
+        (native / "preview").mkdir(parents=True)
+        (native / "preview" / "SKILL.md").write_text("---\nname: preview\ndescription: Test\n---\nPreview")
+        assert su.get_untrusted_project_skills_root() == (repo.resolve(), 3)
+        assert not su.get_project_skills_dirs()
+
+        _trust(project_env["config"], repo)
+        dirs = su.get_project_skills_dirs()
+        assert dirs == [(repo / prefix / "skills").resolve() for prefix in (".eva", ".hermes", ".agents")]
+        assert {p.parent.name for d in dirs for p in su.iter_project_skill_files(d)} == {
+            "preview", "repo-skill", "conv-skill",
+        }
+
+    @pytest.mark.platforms("posix")
+    def test_linked_eva_and_hermes_skills_only_count_once(self, project_env):
+        repo = project_env["repo"]
+        (repo / ".eva").symlink_to(repo / ".hermes", target_is_directory=True)
+        assert su.get_untrusted_project_skills_root() == (repo.resolve(), 2)
+        _trust(project_env["config"], repo)
+        assert len(su.get_project_skills_dirs()) == 2
+
     def test_untrusted_loads_nothing(self, project_env):
         assert su.get_project_skills_dirs() == []
 

@@ -530,13 +530,13 @@ def resolve_skill_catalog(entries: list[dict[str, Any]]) -> list[dict[str, Any]]
     return out
 
 
-# Project-local skills (<root>/.hermes/skills, <root>/.agents/skills; root = nearest
+# Project-local skills (.eva/skills, .hermes/skills and .agents/skills under the nearest
 # .git ancestor) are a prompt-injection vector if auto-sourced from any clone, so
 # they load only when the root is in ``skills.trusted_project_dirs``; then they
 # override same-named profile/bundled skills. cwd + trust list are session-fixed
 # so the skills index stays byte-stable.
 
-PROJECT_SKILLS_SUBDIRS = (os.path.join(".hermes", "skills"), os.path.join(".agents", "skills"))
+PROJECT_SKILLS_SUBDIRS = tuple(os.path.join(root, "skills") for root in (".eva", ".hermes", ".agents"))
 
 _PROJECT_ROOT_MAX_DEPTH = 64  # walk-up bound for pathological cwds
 
@@ -601,8 +601,10 @@ def _candidate_project_skills_dirs(root: Path) -> list[Path]:
     dirs: list[Path] = []
     for cand in (root / sub for sub in PROJECT_SKILLS_SUBDIRS):
         try:
-            if cand.is_dir() and cand.resolve() != local_skills:
-                dirs.append(cand.resolve())
+            if cand.is_dir():
+                resolved = cand.resolve()
+                if resolved != local_skills and resolved not in dirs:
+                    dirs.append(resolved)
         except OSError:
             continue
     return dirs
@@ -791,11 +793,19 @@ def is_external_skill_path(path) -> bool:
     return any(candidate.is_relative_to(_resolve_for_skill_ownership(root)) for root in roots)
 
 
-def _hermes_metadata(frontmatter: dict[str, Any]) -> dict[str, Any]:
-    """``metadata.hermes`` mapping from frontmatter, or ``{}`` when malformed."""
+def skill_metadata(frontmatter: dict[str, Any]) -> dict[str, Any]:
+    """Read Eva and legacy declarations without mutating the parsed skill.
+
+    Existing fields win on collisions so adding Eva tags cannot silently replace an
+    older tool requirement, platform restriction or install source.
+    """
     metadata = frontmatter.get("metadata")
-    hermes = metadata.get("hermes") if isinstance(metadata, dict) else None
-    return hermes if isinstance(hermes, dict) else {}
+    if not isinstance(metadata, dict):
+        return {}
+    native, legacy = metadata.get("eva"), metadata.get("hermes")
+    if not isinstance(native, dict):
+        return legacy if isinstance(legacy, dict) else {}
+    return native | legacy if isinstance(legacy, dict) else native
 
 
 # ``session_platforms`` is the gateway-channel gate: session platforms the skill
@@ -805,14 +815,14 @@ _CONDITION_KEYS = ("fallback_for_toolsets", "requires_toolsets", "fallback_for_t
 
 def extract_skill_conditions(frontmatter: dict[str, Any]) -> dict[str, list]:
     """Extract conditional activation fields from parsed frontmatter (absent = ``[]``)."""
-    hermes = _hermes_metadata(frontmatter)
-    return {key: hermes.get(key, []) for key in _CONDITION_KEYS}
+    settings = skill_metadata(frontmatter)
+    return {key: settings.get(key, []) for key in _CONDITION_KEYS}
 
 
 def extract_skill_config_vars(frontmatter: dict[str, Any]) -> list[dict[str, Any]]:
-    """Extract ``metadata.hermes.config`` declarations (key/description/default/prompt).
+    """Extract skill configuration declarations (key/description/default/prompt).
     Entries missing ``key`` or ``description`` are skipped; ``prompt`` defaults to the description."""
-    raw = _hermes_metadata(frontmatter).get("config")
+    raw = skill_metadata(frontmatter).get("config")
     if isinstance(raw, dict):
         raw = [raw]
     if not raw or not isinstance(raw, list):

@@ -22,7 +22,7 @@ widgets.
 
 ## How to Run
 
-1. Use `write_file` to create `~/.hermes/tui-widgets/<name>.mjs` (see
+1. Use `write_file` to create `~/.eva/tui-widgets/<name>.mjs` (see
    `templates/clock.mjs` for a complete working widget).
 2. If the TUI is running it hot-loads the file within ~a second (the
    widgets directory is watched); `/widgets-reload` forces a rescan.
@@ -131,7 +131,7 @@ Contract essentials:
   `width` equal to the Dialog width — that is the number of columns a rail
   reserves.
 - A thrown `register()` is logged and skipped; check
-  `~/.hermes/logs/tui_gateway_crash.log` if a widget never appears. The same
+  `~/.eva/logs/tui_gateway_crash.log` if a widget never appears. The same
   log shows a successful load as `[tui-parent] ... user widgets registered:
   <id>` — grep it to confirm the TUI picked the file up.
 - Widgets run inside the TUI's Node process, so global `fetch` is available
@@ -153,7 +153,7 @@ Contract essentials:
    ```
 
 2. After writing the file, confirm the load: grep the parent log
-   `~/.hermes/logs/tui_gateway_crash.log` for `user widgets registered: <id>`
+   `~/.eva/logs/tui_gateway_crash.log` for `user widgets registered: <id>`
    (or `/widgets-reload` and check the transcript lists the file under
    `loaded:`).
 3. `/<id>`: an ambient widget appears docked above the status bar while the

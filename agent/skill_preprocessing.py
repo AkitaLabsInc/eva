@@ -1,4 +1,4 @@
-"""Shared SKILL.md preprocessing helpers: ``${HERMES_*}`` template tokens and
+"""Shared SKILL.md preprocessing helpers: Eva and legacy template tokens and
 inline ``!`cmd``` shell expansion."""
 
 import json
@@ -12,9 +12,8 @@ from hermes_cli._subprocess_compat import IS_WINDOWS, windows_hide_flags
 
 logger = logging.getLogger(__name__)
 
-# ${HERMES_SKILL_DIR} / ${HERMES_SESSION_ID} tokens. Unresolvable ones (e.g. no
-# session) are left as-is so the author can spot them.
-_SKILL_TEMPLATE_RE = re.compile(r"\$\{(HERMES_SKILL_DIR|HERMES_SESSION_ID)\}")
+# Both spellings resolve only these skill tokens. Never interpolate arbitrary environment values.
+_SKILL_TEMPLATE_RE = re.compile(r"\$\{(?:EVA|HERMES)_(SKILL_DIR|SESSION_ID)\}")
 # Inline shell snippets like !`date +%Y-%m-%d` — single-line only.
 _INLINE_SHELL_RE = re.compile(r"!`([^`\n]+)`")
 # Cap inline-shell output so a runaway command can't blow out the context.
@@ -34,12 +33,12 @@ def load_skills_config() -> dict:
 
 
 def substitute_template_vars(content: str, skill_dir: Path | None, session_id: str | None) -> str:
-    """Replace ${HERMES_SKILL_DIR} / ${HERMES_SESSION_ID}; tokens without a value stay in place."""
+    """Expand the skill path and session id. Leave unavailable values in place."""
     if not content:
         return content
     values = {
-        "HERMES_SKILL_DIR": str(skill_dir) if skill_dir else None,
-        "HERMES_SESSION_ID": str(session_id) if session_id else None,
+        "SKILL_DIR": str(skill_dir) if skill_dir else None,
+        "SESSION_ID": str(session_id) if session_id else None,
     }
     return _SKILL_TEMPLATE_RE.sub(lambda m: values[m.group(1)] or m.group(0), content)
 

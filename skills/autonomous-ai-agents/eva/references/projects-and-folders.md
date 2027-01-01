@@ -6,7 +6,7 @@ workspaces the desktop sidebar groups chats by, and a kanban task linked to a pr
 primary folder defaults to a worktree and branch under that repo.
 
 Projects are **not** git concepts and not config keys: they live in their own SQLite store,
-one per profile (`$HERMES_HOME/projects.db`; `~/.hermes` by default, `%LOCALAPPDATA%\hermes`
+one per profile (`$HERMES_HOME/projects.db`; `~/.eva` by default, `%LOCALAPPDATA%\hermes`
 on Windows), created on first use. `eva -p <profile> project list` shows another
 profile's projects.
 
@@ -97,7 +97,7 @@ accept the display name; get the slug from `eva project list`.
 
 ```bash
 # Make a project for a repo and start using it
-eva project create "Eva" ~/Work/hermes-agent --use
+eva project create "Eva" ~/Work/eva --use
 
 # A workspace spanning two repos (first given = primary)
 eva project create "Payments" ~/Work/payments-api ~/Work/payments-web
@@ -142,7 +142,7 @@ eva kanban create "Wire the webhook" --project payments
 
 - `references/cli-reference.md` — `eva project` in the CLI command map.
 - `references/background-systems.md` — kanban overview.
-- `references/project-context-files.md` — a different feature: `AGENTS.md` / `.hermes.md` /
+- `references/project-context-files.md` — a different feature: `AGENTS.md` / `.eva.md` /
   `CLAUDE.md` instruction files that load into a session.
 - https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/features/kanban.md#managing-boards-from-the-dashboard
   (board ↔ project binding) and

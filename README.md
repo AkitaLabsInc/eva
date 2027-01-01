@@ -91,6 +91,13 @@ eva a2a board     # Saved plans and progress
 
 Eva ranks matching peers by availability, health and latency. You can [save and resume a plan](apps/docs/content/en/user-guide/messaging/a2a.md#run-a-plan-from-the-terminal), try peers one at a time with `failover` or [require agreement before sharing a result](apps/docs/content/en/user-guide/messaging/a2a.md#check-a-result-before-sharing-it). Preview recipients with `--dry-run` and use `--until` to pause for review. If a step needs another pass, `--rerun` refreshes it and its downstream tasks.
 
+## Project instructions and skills
+
+Save project rules in [`EVA.md` or `.eva.md`](apps/docs/content/en/user-guide/features/context-files.md#eva-project-rules).
+Keep shared workflows in [`.eva/skills/`](apps/docs/content/en/user-guide/features/skills.md#project-local-skills).
+Review the repository before running `eva skills trust`. Existing Hermes rules and skills continue to work.
+Use `eva config path` to check which profile is active.
+
 ## Eva Market
 
 Eva starts with [built-in skills](apps/docs/content/en/reference/skills-catalog.md) for everyday work, including meeting notes, market briefs and code review. Browse the [optional catalog](apps/docs/content/en/reference/optional-skills-catalog.md) for specialist workflows. To add podcast production to the current profile, run

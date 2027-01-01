@@ -36,8 +36,10 @@ ClawHub; use a GitHub `owner/repo/skill` identifier instead.)
 Use the same target with `eva skills install <identifier>`:
 
 ```text
-hermes://skill/install?identifier=official%2Fsecurity%2F1password
+eva://skill/install?identifier=official%2Fsecurity%2F1password
 ```
+
+Desktop also accepts `hermes://` links. Use that spelling when sharing a link with someone on an older release.
 
 Desktop shows **Install “skill-name”?** with separate **Source** and **Install to**
 rows. Cancel makes no changes. After confirmation the dialog shows **Installing…**,
@@ -204,6 +206,8 @@ for this, it still refreshes the `/skill-name` slash commands.
 
 ## SKILL.md Format
 
+Use `metadata.eva` for new skills. Eva also reads `metadata.hermes`. If both blocks set the same field, the Hermes value wins so existing requirements and schedules stay in effect. Keep `metadata.hermes` when sharing a skill with older clients that only read that block.
+
 ```markdown
 ---
 name: my-skill
@@ -211,7 +215,7 @@ description: Brief description of what this skill does
 version: 1.0.0
 platforms: [macos, linux]     # Optional — restrict to specific OS platforms
 metadata:
-  hermes:
+  eva:
     tags: [python, automation]
     category: devops
     fallback_for_toolsets: [web]    # Optional — conditional activation (see below)
@@ -291,7 +295,7 @@ Skills can automatically show or hide themselves based on which tools are availa
 
 ```yaml
 metadata:
-  hermes:
+  eva:
     fallback_for_toolsets: [web]      # Show ONLY when these toolsets are unavailable
     requires_toolsets: [terminal]     # Show ONLY when these toolsets are available
     fallback_for_tools: [web_search]  # Show ONLY when these specific tools are unavailable
@@ -331,7 +335,7 @@ Skills can also declare non-secret config settings (paths, preferences) stored i
 
 ```yaml
 metadata:
-  hermes:
+  eva:
     config:
       - key: myplugin.path
         description: Path to the plugin data directory
@@ -480,11 +484,12 @@ Paths support `~` expansion and `${VAR}` substitution; relative paths resolve ag
 Repos can carry their own skills, active only for sessions started inside that project — the same pattern other agent harnesses use for repo-local configuration. When you launch Eva inside a git checkout, it looks for skills in:
 
 ```text
-<project-root>/.hermes/skills/    # Eva-native location
+<project-root>/.eva/skills/       # Eva project skills
+<project-root>/.hermes/skills/    # existing Hermes projects
 <project-root>/.agents/skills/    # cross-tool convention (shared with other agent CLIs)
 ```
 
-The project root is the nearest ancestor directory containing `.git` (worktrees and submodules count).
+The project root is the nearest ancestor directory containing `.git` (worktrees and submodules count). The same trust decision covers all three locations. If two locations point to the same directory, Eva scans it once.
 
 ### Trusting a project
 
@@ -1029,7 +1034,7 @@ owner/repo
 Rules:
 - Each skill lives in its own directory under the tap's root path (default `skills/`).
 - The directory name becomes the skill's install slug.
-- Each skill directory must contain a `SKILL.md` with standard [SKILL.md frontmatter](#skillmd-format) (`name`, `description`, plus optional `metadata.hermes.tags`, `version`, `author`, `platforms`, `metadata.hermes.config`).
+- Each skill directory must contain a `SKILL.md` with standard [SKILL.md frontmatter](#skillmd-format) (`name`, `description`, plus optional `metadata.eva.tags`, `version`, `author`, `platforms`, `metadata.eva.config`).
 - Subdirectories like `references/`, `templates/`, `scripts/`, `assets/` are downloaded alongside `SKILL.md` at install time.
 - Skills whose directory name starts with `.` or `_` are ignored.
 
@@ -1038,7 +1043,7 @@ Eva discovers skills by listing every subdirectory of the tap path and probing e
 #### Minimal tap example
 
 ```
-my-org/hermes-skills
+my-org/eva-skills
 └── skills/
     └── deploy-runbook/
         └── SKILL.md
@@ -1053,7 +1058,7 @@ description: Our deployment runbook — services, rollback, Slack channels
 version: 1.0.0
 author: My Org Platform Team
 metadata:
-  hermes:
+  eva:
     tags: [deployment, runbook, internal]
 ---
 
@@ -1065,9 +1070,9 @@ Step 1: ...
 After pushing that to GitHub, any Eva user can subscribe and install:
 
 ```bash
-eva skills tap add my-org/hermes-skills
+eva skills tap add my-org/eva-skills
 eva skills search deploy
-eva skills install my-org/hermes-skills/deploy-runbook
+eva skills install my-org/eva-skills/deploy-runbook
 ```
 
 #### Non-default paths

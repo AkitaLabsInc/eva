@@ -10,6 +10,8 @@ from unittest.mock import patch
 import pytest
 from hypothesis import given, settings, strategies as hst
 
+from agent.skill_utils import extract_skill_conditions, extract_skill_config_vars
+from tools.skills_hub_official import OptionalSkillSource
 import tools.skills_tool as skills_tool_module
 from tools.skills_tool import (
     _get_required_environment_variables,
@@ -330,6 +332,28 @@ class TestSkillsList:
 
 
 class TestSkillView:
+    def test_eva_skill_metadata_survives_catalog_and_activation(self, tmp_path, monkeypatch):
+        root = tmp_path / "skills"
+        monkeypatch.setenv("HERMES_OPTIONAL_SKILLS", str(root))
+        monkeypatch.setattr(skills_tool_module, "SKILLS_DIR", root)
+        _make_skill(root, "triage-note", category="office", frontmatter_extra=(
+            "metadata:\n  eva:\n    tags: [inbox]\n    related_skills: [weekly-brief]\n"))
+        [entry] = OptionalSkillSource().list_local()
+        assert entry.tags == ["inbox"]
+        result = json.loads(skill_view("triage-note"))
+        assert result["tags"] == ["inbox"] and result["related_skills"] == ["weekly-brief"]
+
+    def test_mixed_metadata_keeps_legacy_gates_and_adds_native_config(self):
+        fields = {"metadata": {
+            "hermes": {"requires_toolsets": ["kanban"]},
+            "eva": {"requires_toolsets": [], "session_platforms": ["cli"],
+                    "config": [{"key": "city", "description": "Delivery city"}]},
+        }}
+        conditions = extract_skill_conditions(fields)
+        assert conditions["requires_toolsets"] == ["kanban"]
+        assert conditions["session_platforms"] == ["cli"]
+        assert extract_skill_config_vars(fields)[0]["key"] == "city"
+
     def test_view_resolves_by_dir_name_and_frontmatter_name(self, tmp_path):
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
             _make_skill(

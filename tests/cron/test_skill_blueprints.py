@@ -61,8 +61,9 @@ metadata:
 
 
 class TestParseBlueprint:
-    def test_parses_full_blueprint(self):
-        spec = parse_blueprint(BLUEPRINT_SKILL)
+    @pytest.mark.parametrize("brand", ["eva", "hermes"])
+    def test_parses_full_blueprint(self, brand):
+        spec = parse_blueprint(BLUEPRINT_SKILL.replace("  hermes:", f"  {brand}:"))
         assert spec is not None
         assert spec.skill_name == "morning-brief"
         assert spec.schedule == "0 8 * * *"

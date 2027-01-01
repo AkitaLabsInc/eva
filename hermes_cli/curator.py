@@ -8,6 +8,8 @@ from datetime import datetime, timezone, UTC
 from pathlib import Path
 from typing import Optional
 
+from eva import display_eva_home
+
 
 def _parse_ts(ts) -> Optional[datetime]:
     """ISO timestamp -> aware UTC datetime, or None when unparseable."""
@@ -415,7 +417,7 @@ def _cmd_backup(args) -> int:
     if snap is None:
         print("curator: snapshot failed — check logs (backup disabled or IO error)")
         return 1
-    print(f"curator: snapshot created at ~/.hermes/skills/.curator_backups/{snap.name}")
+    print(f"curator: snapshot created at {display_eva_home(snap)}")
     return 0
 
 
@@ -596,10 +598,9 @@ def _cmd_rollback(args) -> int:
             else:
                 print(f"  cron jobs:   not in snapshot ({cron.get('reason', 'not captured')})")
     print(
-        "\nThis will replace the current ~/.hermes/skills/ tree (a safety "
-        "snapshot of the current state is taken first so this is undoable). "
-        "Cron jobs that still exist will have their skills/skill fields "
-        "restored from the snapshot; all other cron fields are left alone.")
+        f"\nThis will replace the skills in {display_eva_home(curator_backup._skills_dir())}. "
+        "Eva saves a snapshot first so you can undo the change. "
+        "For existing cron jobs, Eva restores only the skills/skill fields.")
     if not getattr(args, "yes", False) and not _confirm("Proceed? [y/N] "):
         return 1
     ok, msg, _ = curator_backup.rollback(backup_id=target_path.name)
@@ -724,14 +725,14 @@ _SUBCOMMANDS = (
              help="Show what would be archived without doing it")),
     (
         "backup",
-        "Take a manual tar.gz snapshot of ~/.hermes/skills/ "
+        "Take a manual tar.gz snapshot of the active profile's skills "
         "(curator also does this automatically before every real run)",
         _cmd_backup,
         _arg("--reason", default=None,
              help="Free-text label stored in manifest.json (default: 'manual')")),
     (
         "rollback",
-        "Restore ~/.hermes/skills/ from a curator snapshot, or a single "
+        "Restore the active profile's skills from a snapshot, or a single "
         "mutation by ledger entry id (see `eva curator ledger`)",
         _cmd_rollback,
         _arg("entry_id", nargs="?", default=None,

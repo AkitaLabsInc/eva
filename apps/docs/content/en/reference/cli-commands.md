@@ -1683,7 +1683,7 @@ Subcommands:
 | `opt-out` | Stop bundled skills from being seeded into the active agent. Writes a `.no-bundled-skills` marker so the installer, `eva update`, and any sync skip bundled-skill seeding. Safe by default — nothing on disk is touched. With `--remove`, also deletes already-present bundled skills that are **unmodified** (user-edited, hub-installed, and hand-written skills are never removed; previews and confirms first, `--yes` to skip). |
 | `opt-in` | Undo `opt-out` by removing the `.no-bundled-skills` marker so bundled skills are seeded again on the next `eva update`. With `--sync`, re-seed immediately. |
 | `repair-official <name\|all>` | Backfill provenance metadata for official optional skills from the repository source. With `--restore`, replace matching local copies with the official versions instead (existing copies are backed up first; `-y` skips the prompt). |
-| `trust` / `untrust` | Trust a project so its repo-local skills (`./.hermes/skills`, `./.agents/skills`) load, or revoke that trust. |
+| `trust` / `untrust` | Trust a project so its repo-local skills (`./.eva/skills`, `./.hermes/skills`, `./.agents/skills`) load, or revoke that trust. |
 | `publish` | Publish a skill to a registry. |
 | `snapshot` | Export/import skill configurations. |
 | `tap` | Manage custom skill sources. |

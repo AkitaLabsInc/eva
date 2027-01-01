@@ -210,5 +210,5 @@ Plugin and provider commands depend on the installed extensions. Check `eva plug
 | Skills catalog | `eva skills browse` · [Skills catalog](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/skills-catalog.md) |
 | Provider setup | `eva model` · [Providers guide](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/integrations/providers.md) |
 | Env variables | `eva config env-path` · [Env vars reference](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/reference/environment-variables.md) |
-| Gateway logs | `~/.hermes/logs/gateway.log` (or `eva logs`) |
+| Gateway logs | `~/.eva/logs/gateway.log` (or `eva logs`) |
 | Sessions | `eva sessions browse` (reads state.db) |

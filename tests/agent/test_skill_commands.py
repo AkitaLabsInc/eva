@@ -1,5 +1,6 @@
 """Tests for agent/skill_commands.py — skill slash command scanning and platform filtering."""
 
+import json
 import os
 from unittest.mock import patch
 
@@ -668,6 +669,19 @@ class TestSkillDirectoryHeader:
 class TestTemplateVarSubstitution:
     """``${HERMES_SKILL_DIR}`` and ``${HERMES_SESSION_ID}`` in SKILL.md body
     are replaced before the agent sees the content."""
+
+    def test_eva_and_hermes_tokens_resolve_the_same_skill_and_session(self, tmp_path):
+        with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
+            skill_dir = _make_skill(
+                tmp_path, "mixed", category="with spaces",
+                body="${EVA_SKILL_DIR} ${HERMES_SKILL_DIR} ${EVA_SESSION_ID} ${HERMES_SESSION_ID} ${EVA_OTHER}",
+            )
+            scan_skill_commands()
+            message = build_skill_invocation_message("/mixed", task_id="one")
+            viewed = json.loads(skills_tool_module.skill_view("mixed", task_id="two"))
+        assert f"{skill_dir} {skill_dir} one one" in message
+        assert f"{skill_dir} {skill_dir} two two" in viewed["content"]
+        assert "${EVA_OTHER}" in message and "${EVA_OTHER}" in viewed["content"]
 
     def test_substitutes_skill_dir(self, tmp_path):
         with patch("tools.skills_tool.SKILLS_DIR", tmp_path):

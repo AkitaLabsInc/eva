@@ -53,7 +53,7 @@ verification), `scripts/citation_reports.py` (report scope and publishing) and
 Retrieval comes from whatever is configured: `web_search`, `web_extract`,
 `browser_exec`, or `terminal` (curl, CLIs).
 
-Ledger location: `$HERMES_HOME/cache/citations/ledger.json` (profile-aware).
+The ledger lives in `cache/citations/ledger.json` inside the active Eva profile.
 Override per task with `--ledger <path>` or `HERMES_CITATION_LEDGER`. A report
 written to disk gets its own ledger with `--report <dir>` (stored privately in
 `<dir>/.citations/`), so concurrent reports never share or reset each other's ids.
@@ -61,7 +61,7 @@ written to disk gets its own ledger with `--report <dir>` (stored privately in
 ## How to Run
 
 ```bash
-S=~/.hermes/skills/research/grounded-citations/scripts/sources.py
+S="${EVA_SKILL_DIR}/scripts/sources.py"
 
 python "$S" reset                                  # start a clean ledger
 python "$S" add https://example.com/a --title "A"  # prints: [1]

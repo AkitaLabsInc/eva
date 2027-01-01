@@ -166,12 +166,13 @@ def _is_dir_or_denied(path: Path) -> bool:
 
 
 def _find_hermes_md(cwd: Path) -> Optional[Path]:
-    """Nearest ``.hermes.md`` / ``HERMES.md`` from *cwd* up to the git root, else None."""
+    """Find the nearest Eva or legacy project rules, stopping at the Git root."""
+    names = (".eva.md", "EVA.md", ".hermes.md", "HERMES.md")
     stop_at = _find_git_root(cwd)
     current = cwd.resolve()
     # No git root: cwd only — walking parents could pick up a file planted in /tmp, /home, etc.
     for directory in [current, *current.parents] if stop_at else [current]:
-        found = next((directory / n for n in (".hermes.md", "HERMES.md") if _is_file_or_denied(directory / n)), None)
+        found = next((directory / n for n in names if _is_file_or_denied(directory / n)), None)
         if found or directory == stop_at:
             return found
     return None
@@ -1807,7 +1808,7 @@ _ContextCandidate = tuple[str, Path, Optional[str]]
 
 
 def _hermes_md_candidates(cwd_path: Path) -> list[_ContextCandidate]:
-    """.hermes.md / HERMES.md — nearest match walking up to the git root."""
+    """Eva and Hermes project rules share one search up to the Git root."""
     path = _find_hermes_md(cwd_path)
     if path is None:
         return []
@@ -1911,10 +1912,10 @@ def _project_context_suppressed(cwd: Optional[str], cwd_path: Path, allow_instal
 
 
 def _load_hermes_md(cwd_path: Path, context_length: Optional[int] = None) -> str:
-    """.hermes.md / HERMES.md — nearest match walking up to the git root."""
+    """Eva and Hermes project rules share one search up to the Git root."""
     for label, path, content in _hermes_md_candidates(cwd_path):
         if content:
-            return _context_section(_strip_yaml_frontmatter(content), label, ".hermes.md", path, context_length)
+            return _context_section(_strip_yaml_frontmatter(content), label, path.name, path, context_length)
     return ""
 
 
@@ -1968,7 +1969,7 @@ def build_context_files_prompt(
 ) -> str:
     """Discover and load context files for the system prompt (each capped, see ``_get_context_file_max_chars``).
 
-    Only ONE project context type loads, first found wins: .hermes.md/HERMES.md (walk to git root) →
+    Only ONE project context type loads, first found wins: Eva or Hermes rules (walk to Git root) →
     AGENTS.md chain (git root → cwd) → CLAUDE.md (cwd) → .cursorrules + .cursor/rules/*.mdc (cwd). SOUL.md
     from HERMES_HOME is independent and always included unless *skip_soul* (already the identity slot).
     """

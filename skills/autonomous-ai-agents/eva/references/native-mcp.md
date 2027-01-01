@@ -27,7 +27,7 @@ python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 ## Quick Start
 
-Add MCP servers to `~/.hermes/config.yaml` under the `mcp_servers` key:
+Add MCP servers to `~/.eva/config.yaml` under the `mcp_servers` key:
 
 ```yaml
 mcp_servers:
@@ -93,7 +93,7 @@ Note: A server config must have either `command` (stdio) or `url` (HTTP), not bo
 
 When Eva starts, `discover_mcp_tools()` is called during tool initialization:
 
-1. Reads `mcp_servers` from `~/.hermes/config.yaml`
+1. Reads `mcp_servers` from `~/.eva/config.yaml`
 2. For each server, spawns a connection in a dedicated background event loop
 3. Initializes the MCP session and calls `list_tools()` to discover available tools
 4. Registers each tool in the Eva tool registry
@@ -199,7 +199,7 @@ python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 ### "No MCP servers configured"
 
-No `mcp_servers` key in `~/.hermes/config.yaml`, or it's empty. Add at least one server.
+No `mcp_servers` key in `~/.eva/config.yaml`, or it's empty. Add at least one server.
 
 ### "Failed to connect to MCP server 'X'"
 
@@ -268,7 +268,7 @@ mcp_servers:
     timeout: 60
 ```
 
-`${VAR}` placeholders resolve from the environment (which includes `~/.hermes/.env`) when the server connects, so the token itself never sits in `config.yaml`.
+`${VAR}` placeholders resolve from the environment (which includes `~/.eva/.env`) when the server connects, so the token itself never sits in `config.yaml`.
 
 Registers tools like `mcp_github_list_issues`, `mcp_github_create_pull_request`, etc.
 

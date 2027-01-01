@@ -22,6 +22,24 @@ def _by_label(sources):
     return {s["label"]: s for s in sources}
 
 
+@pytest.mark.parametrize("filename", [".eva.md", "EVA.md"])
+def test_project_rules_prefer_eva_in_one_directory_but_keep_the_nearest_file(project, filename):
+    sub = project / "src"
+    sub.mkdir()
+    (project / filename).write_text("---\ncomment: metadata\n---\nNative instructions")
+    (project / ".hermes.md").write_text("Previous instructions")
+    (project / "AGENTS.md").write_text("Generic instructions")
+    prompt = build_context_files_prompt(cwd=str(sub), home_override=project)
+    assert "Native instructions" in prompt and "metadata" not in prompt
+    assert "Previous instructions" not in prompt and "Generic instructions" not in prompt
+    sources = _by_label(list_context_file_sources(cwd=str(sub), home_override=project))
+    assert sources[filename]["loaded"] and not sources["../AGENTS.md"]["loaded"]
+
+    (sub / "HERMES.md").write_text("Closer instructions")
+    prompt = build_context_files_prompt(cwd=str(sub), home_override=project)
+    assert "Closer instructions" in prompt and "Native instructions" not in prompt
+
+
 def test_manifest_matches_what_the_prompt_actually_loads(project, tmp_path_factory):
     """Every context type present at once; the ladder picks .hermes.md, the chain lists both AGENTS files,
     CLAUDE.md/.cursorrules/.cursor/rules/*.mdc are shadowed, an empty file never wins, SOUL.md rides along."""

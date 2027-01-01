@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
-from agent.skill_utils import parse_frontmatter
+from agent.skill_utils import parse_frontmatter, skill_metadata
 
 # v0.23.3 and earlier gateways cache agent.skill_utils at boot without get_skill_desc_limit.
 _skill_utils = importlib.import_module("agent.skill_utils")
@@ -115,12 +115,11 @@ def _check_frontmatter(frontmatter: dict[str, Any], skill_dir: Optional[Path]) -
     for key in ("version", "author", "license"):
         if key not in frontmatter:
             yield _warn("missing-metadata", f"frontmatter is missing '{key}'; every peer skill has it.")
-    meta = frontmatter.get("metadata")
-    hermes_meta = meta.get("hermes") if isinstance(meta, dict) else None
-    if not isinstance(hermes_meta, dict):
-        yield _warn("missing-metadata", "frontmatter is missing metadata.hermes.{tags, related_skills}.")
-    elif "tags" not in hermes_meta:
-        yield _warn("missing-metadata", "metadata.hermes.tags is missing.")
+    settings = skill_metadata(frontmatter)
+    if not settings:
+        yield _warn("missing-metadata", "frontmatter is missing metadata.eva.{tags, related_skills}.")
+    elif "tags" not in settings:
+        yield _warn("missing-metadata", "metadata.eva.tags is missing.")
     author = str(frontmatter.get("author", ""))
     if author and author.strip().lower() in ("eva", "hermes", "agent", "hermes agent") and (
         author not in ("Eva", "Hermes Agent")):

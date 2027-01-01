@@ -62,7 +62,7 @@ eva model
 eva doctor
 
 # Other surfaces
-eva desktop                 # launch the native desktop app (alias: hermes gui)
+eva desktop                 # launch the native desktop app (alias: eva gui)
 eva webapp                  # serve the Desktop/Webapp workspace in a browser
 eva dashboard               # web admin panel + embedded chat
 eva proxy                   # OpenAI-compatible local proxy backed by your OAuth provider
@@ -72,22 +72,25 @@ For profile-specific OpenRouter picks, add a list of exact IDs to `model_catalog
 
 ## Key Paths
 
-```
-~/.hermes/config.yaml       Main configuration (settings — never secrets)
-~/.hermes/.env              API keys and secrets ONLY (under $HERMES_HOME if set)
-$HERMES_HOME/skills/        Installed skills
-~/.hermes/skins/            Custom themes (see references/themes.md)
-~/.hermes/desktop-plugins/  Desktop app UI plugins (see references/desktop-plugins.md)
-~/.hermes/tui-widgets/      TUI widget apps (see references/tui-widgets.md)
-~/.hermes/pets/             Installed pet mascots (see references/petdex.md)
-~/.hermes/state.db          Canonical session store (SQLite + FTS5)
-~/.hermes/sessions/         Gateway routing index, request dumps, *.jsonl transcripts
-~/.hermes/logs/             Gateway and error logs
-~/.hermes/auth.json         OAuth tokens and credential pools
-~/.hermes/hermes-agent/     Source code (if git-installed)
+Run `eva config path` to find the active profile’s `config.yaml`. Its parent directory is the profile home. On a fresh install this is normally `~/.eva` on POSIX or `%LOCALAPPDATA%\eva` on Windows. Existing `.hermes` homes stay in use when the Eva directory is absent. Named profiles live under `profiles/<name>`.
+
+`EVA_HOME` can select a custom home. An explicit `HERMES_HOME` takes precedence for compatibility. Use the active directory for all paths below.
+
+```text
+config.yaml       Settings
+.env              Secrets
+skills/           Installed skills
+skins/            Custom themes
+desktop-plugins/  Desktop UI plugins
+tui-widgets/      TUI widget apps
+pets/             Installed pet mascots
+state.db          Session storage managed by Eva
+sessions/         Gateway routing, request dumps and transcripts
+logs/             Gateway and error logs
+auth.json         OAuth tokens and credential pools
 ```
 
-Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile is active, resolve the real home from `$HERMES_HOME` — never hardcode `~/.hermes`.
+Use `eva --version` to locate the installation. Keep the checkout separate from profile data when resolving paths.
 
 ## Routing Table — load the reference for the task
 
@@ -100,7 +103,7 @@ Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile i
 | Listing/inspecting/closing chat sessions (open rows, active work, end an idle session) | `references/sessions.md` |
 | Provider setup, API keys, OAuth | `references/providers-and-models.md` |
 | config.yaml sections, toolsets, voice/STT/TTS | `references/configuration.md` |
-| AGENTS.md / .hermes.md / CLAUDE.md project rules | `references/project-context-files.md` |
+| EVA.md / AGENTS.md / CLAUDE.md project rules | `references/project-context-files.md` |
 | Secret redaction, PII, approval modes, "reset permissions" | `references/security-privacy.md` |
 | Delegation, cron, curator, kanban | `references/background-systems.md` |
 | `eva project` workspaces, multi-folder projects, desktop sidebar groups | `references/projects-and-folders.md` |
@@ -152,7 +155,7 @@ Eva uses prompt_toolkit, which requires a real terminal. Use tmux for interactiv
 
 ```
 # Start
-terminal(command="tmux new-session -d -s agent1 -x 120 -y 40 'hermes'", timeout=10)
+terminal(command="tmux new-session -d -s agent1 -x 120 -y 40 'eva'", timeout=10)
 
 # Wait for the input prompt (❯), then send a message
 terminal(command="for i in $(seq 90); do tmux capture-pane -t agent1 -p | grep -q '❯' && break; sleep 1; done; tmux capture-pane -t agent1 -p | grep -q '❯' && tmux send-keys -t agent1 'Build a FastAPI auth service' && sleep 0.5 && tmux send-keys -t agent1 Enter", timeout=100)
@@ -170,7 +173,7 @@ terminal(command="tmux send-keys -t agent1 '/exit' && sleep 0.5 && tmux send-key
 **No tmux** (`command -v tmux` prints nothing, e.g. an older Eva Docker image): run Eva as a PTY background process and drive it with `process_manage`. Stdin only exists with `pty=true`. `submit` sends the text plus the Enter key a keyboard sends, and Eva submits it the same way as a one-call tmux `send-keys`. The recipe below instead `write`s the text, pauses, and `write`s the Enter (`"\r"`) on its own, which does not depend on burst timing. Wait for the input prompt before the first write: during startup Eva queries the terminal's colours and then flushes its input, so text written before the prompt appears is silently dropped.
 
 ```
-terminal(command="hermes", background=true, pty=true)   # returns session_id
+terminal(command="eva", background=true, pty=true)   # returns session_id
 process_manage(action="log", session_id="<id>", limit=20)   # repeat, with terminal(command="sleep 1") between, until the ❯ prompt line shows
 process_manage(action="write", session_id="<id>", data="Build a FastAPI auth service")
 terminal(command="sleep 0.5")
@@ -230,5 +233,5 @@ terminal(command="tmux new-session -d -s resumed 'eva --resume 20260225_143052_a
 - **Never break prompt caching** — don't change past context, toolsets, or the system prompt mid-conversation. The only exception is context compression.
 - **Message role alternation** — never two assistant or two user messages in a row; only `tool` results can repeat.
 - **Secrets in `.env`, settings in `config.yaml`** — never tell a user to put a non-credential setting in `.env`.
-- **Profile-safe paths** — `get_hermes_home()` in code, `$HERMES_HOME` when resolving paths in a session.
+- **Profile-safe paths** — use `from eva import get_eva_home` in application code and `eva config path` from the CLI.
 - **Never hand-edit `config.yaml` for the user** — use `eva config set KEY VAL`; a stray indent can corrupt the file and break the live gateway.

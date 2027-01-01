@@ -30,6 +30,7 @@ from pathlib import Path
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, REPO_ROOT)
 from eva import yaml
+from agent.skill_utils import skill_metadata
 from scripts.ci.validate_deploy_index import is_retired
 
 LOCAL_SKILL_DIRS = [
@@ -302,12 +303,7 @@ def extract_local_skills():
             rel = os.path.relpath(root, base_path)
             category = rel.split(os.sep)[0]
 
-            tags = []
-            metadata = fm.get("metadata")
-            if isinstance(metadata, dict):
-                hermes_meta = metadata.get("hermes", {})
-                if isinstance(hermes_meta, dict):
-                    tags = hermes_meta.get("tags", [])
+            tags = skill_metadata(fm).get("tags", [])
             if not tags:
                 tags = fm.get("tags", [])
             if isinstance(tags, str):
