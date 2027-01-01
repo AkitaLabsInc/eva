@@ -26,6 +26,14 @@ from hermes_constants import (
 
 
 class TestGetDefaultHermesRoot:
+    @pytest.mark.parametrize("leaf", [".eva", ".hermes"])
+    def test_default_home_stops_named_profile_lookup(self, tmp_path, leaf):
+        account = tmp_path / ".eva" / "profiles" / "account"
+        home = account / leaf
+        assert hermes_constants.named_profile_home(home / "logs") is None
+        named = home / "profiles" / "work"
+        assert hermes_constants.named_profile_home(named / "logs") == named
+
     """Tests for get_default_hermes_root() — Docker/custom deployment awareness."""
 
     @pytest.mark.platforms("posix")

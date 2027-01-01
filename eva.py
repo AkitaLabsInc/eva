@@ -8,6 +8,12 @@ Keep optional dependencies and storage off the bootstrap path. In particular, a
 caller resolving its home during an update might have only the standard library.
 """
 
+# The CLI repairs interrupted updates before any other checkout module can be imported.
+if __name__ == "__main__":
+    from hermes_cli.main import main
+
+    raise SystemExit(main())
+
 from importlib import import_module
 from types import ModuleType
 from typing import TYPE_CHECKING
@@ -74,9 +80,3 @@ def __getattr__(name: str) -> ModuleType:
 
 def __dir__() -> list[str]:
     return sorted(set(globals()) | set(__all__))
-
-
-if __name__ == "__main__":
-    from hermes_cli.main import main
-
-    main()

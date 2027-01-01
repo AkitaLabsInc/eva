@@ -24,7 +24,7 @@ from agent.runtime_scope import bind_state, scope_for_profile
 from agent.secret_scope import current_secret_scope, current_secret_scope_home
 from agent.terminal_env_provider import HostLaunch
 from agent.turn_lineage import mark_turn_child_env
-from hermes_constants import get_hermes_home_override, get_process_hermes_home
+from hermes_constants import get_hermes_home_override, get_process_hermes_home, sync_child_home
 from hermes_constants_scratch import subtree_touched_since, written_since
 from terminal_backends.environment import BaseEnvironment, _SHELL_ENV_NAME_RE
 from terminal_backends.environment_output import _pipe_stdin
@@ -493,6 +493,8 @@ def build_subprocess_env(
         _apply_profile_home(env)
     if extra:
         env.update(extra)
+        if inherit_profile_home:
+            sync_child_home(env)
     strip_supervised_process_identity(env)
     from agent.delegation_context import delegated_child_subprocess_env
     return delegated_child_subprocess_env(env)
@@ -586,6 +588,7 @@ def _profile_child_env(
         if not (routed if target else secrets is not None):
             _restore_bootstrap_tokens(env, os.environ if base is None else base)
     _carry_bridge_markers(env, base if base is not None else os.environ, own_profile=not routed)
+    sync_child_home(env, target)
     return env
 
 

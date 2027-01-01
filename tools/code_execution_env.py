@@ -14,6 +14,7 @@ from typing import Dict
 
 from agent.runtime_cwd import process_cwd, scope_terminal_cwd
 from agent.turn_lineage import mark_turn_child_env
+from hermes_constants import apply_subprocess_home_env, get_hermes_home_override
 from pm.user_facing import git_path_for_children
 from session_rules.local_create import is_secret_env_name
 from terminal_backends.local_env_policy import (
@@ -27,7 +28,7 @@ logger = logging.getLogger("tools.code_execution_tool")
 _IS_WINDOWS = platform.system() == "Windows"
 
 # Scrub order: secret-substring block first; whatever is left must match a safe
-# prefix, the exact-name HERMES_ allowlist, or (Windows) an OS-essential name.
+# prefix, the exact-name runtime allowlist, or (Windows) an OS-essential name.
 # The broad "HERMES_" prefix is deliberately NOT safe — it leaked config vars
 # without a secret substring (HERMES_BASE_URL, HERMES_KANBAN_DB, *_WEBHOOK).
 # HERMES_RPC_SOCKET / HERMES_RPC_DIR / TZ / HOME are injected after scrubbing.
@@ -39,7 +40,7 @@ _SAFE_ENV_PREFIXES = ("PATH", "HOME", "USER", "LANG", "LC_", "TERM", "TMPDIR", "
 # along or a child that imports Hermes code loses the Kanban mutation guard
 # while still inheriting HERMES_HOME.
 _HERMES_CHILD_ALLOWED = frozenset({
-    "HERMES_HOME", "HERMES_PROFILE", "HERMES_CONFIG", "HERMES_ENV", "HERMES_DELEGATED_CHILD_CONTEXT",
+    "EVA_HOME", "HERMES_HOME", "HERMES_PROFILE", "HERMES_CONFIG", "HERMES_ENV", "HERMES_DELEGATED_CHILD_CONTEXT",
 })
 
 # Windows-only: without these the CRT itself fails — socket.socket() raises
@@ -61,7 +62,7 @@ def _scrub_child_env(source_env, is_passthrough=None, is_windows=None, toolchain
     through the active profile secret scope — an absent scoped value is
     omitted; (2) secret-substring names and Tier-1 names (``_is_always_strip``) are blocked; (3) safe prefixes pass,
     as do a local session's client ``toolchain`` names (NVM_DIR, GOPATH...);
-    (4) operational HERMES_* pass by exact name; (5) on Windows the
+    (4) operational variables pass by exact name; (5) on Windows the
     OS-essential allowlist passes by exact name.
     """
     try:
@@ -133,7 +134,6 @@ def _scrub_child_env(source_env, is_passthrough=None, is_windows=None, toolchain
 def _build_child_env(*, rpc_endpoint: str, rpc_token: str, tmpdir: str,
                      child_python: str) -> dict[str, str]:
     """Build the scrubbed child environment both execution paths share."""
-    from hermes_constants import apply_scratch_tmp_env, apply_subprocess_home_env, get_hermes_home_override
     from agent.session_client_env import tool_env, toolchain_environ
     # A local session's client toolchain replaces the daemon's PATH / venv, then the whole scrub (secret
     # names, delegated-child restrictions) runs over the merged environment.
@@ -159,16 +159,10 @@ def _build_child_env(*, rpc_endpoint: str, rpc_token: str, tmpdir: str,
     if _tz_name and not _IS_WINDOWS:
         child_env["TZ"] = _tz_name
     child_env.pop("HERMES_TIMEZONE", None)
+    # Bind the turn before deriving either home alias or the scratch directory.
+    if home := get_hermes_home_override():
+        child_env["HERMES_HOME"] = home
     apply_subprocess_home_env(child_env)
-    # Multiplexed gateway/Desktop (#110303): the server process env carries the machine-default
-    # HERMES_HOME, but this turn runs under a per-profile override (ContextVar bound per turn).
-    # The scrub above passed the stale default through; rewrite it so skill scripts see the
-    # active profile's home — the same per-turn rewrite apply_subprocess_home_env does for HOME.
-    # No override (dedicated per-profile process) → leave the inherited value untouched.
-    _home_override = get_hermes_home_override()
-    if _home_override:
-        child_env["HERMES_HOME"] = _home_override
-        apply_scratch_tmp_env(child_env)  # TMPDIR follows the routed home, like HOME does
     # PYTHONPATH: the staging dir (hermes_tools.py) must always be importable even when project
     # mode changes CWD. Hermes's root is added ONLY when the child runs in Hermes's Python env —
     # exposing Hermes's site-packages to an external interpreter can mix incompatible compiled

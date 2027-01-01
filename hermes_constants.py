@@ -76,6 +76,13 @@ def home_env_value(environ: Mapping[str, str]) -> str:
     return environ.get("HERMES_HOME", "").strip() or environ.get("EVA_HOME", "").strip()
 
 
+def sync_child_home(env: MutableMapping[str, str], target: str | Path | None = None) -> None:
+    """Give Eva and legacy children the same explicit profile. Leave an unpinned child unpinned."""
+    home = str(target) if target else home_env_value(env)
+    if home:
+        env["EVA_HOME"] = env["HERMES_HOME"] = home
+
+
 def platform_home_candidates(environ: Mapping[str, str], user_home: Callable[[], Path]) -> tuple[Path, Path]:
     """The Eva and Hermes data directories for the same account and channel."""
     suffix = environ.get("HERMES_DATA_DIR_SUFFIX", "")
@@ -432,7 +439,7 @@ def named_profile_home(path: str | Path) -> Path | None:
         if (candidate.parent.name == "profiles" and not candidate.name.startswith(".")
                 and _is_hermes_profiles_root(candidate.parent)):
             return candidate
-        if candidate.name == ".hermes":  # default home: a coincidental profiles/ ancestor is not a root
+        if candidate.name in (".eva", ".hermes"):  # A default home can itself sit under profiles/.
             return None
     return None
 
@@ -1062,8 +1069,8 @@ def get_subprocess_home(env: dict[str, str] | None = None) -> str | None:
 
 
 def apply_subprocess_home_env(env: MutableMapping[str, str]) -> None:
-    """Apply Eva' subprocess HOME contract to *env* in-place: ``HOME``/``HERMES_REAL_HOME``
-    per the home mode, and the temp vars re-pointed at ``env["HERMES_HOME"]``'s scratch dir."""
+    """Align child profile names, apply the HOME mode and select the profile's scratch directory."""
+    sync_child_home(env)
     real_home = get_real_home(env)
     if real_home:
         env["HERMES_REAL_HOME"] = real_home

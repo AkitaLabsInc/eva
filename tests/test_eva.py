@@ -1,11 +1,27 @@
 """Eva code and existing launchers must work in the same process and profile."""
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+
+
+def test_module_launch_can_reach_bootstrap_without_constants(tmp_path):
+    """A partial source update must reach the launcher's repair step first."""
+    root = Path(__file__).resolve().parents[1]
+    (tmp_path / "hermes_cli").mkdir()
+    for file in ("eva.py", "hermes_cli/__init__.py", "hermes_cli/main.py"):
+        shutil.copy2(root / file, tmp_path / file)
+    (tmp_path / "hermes_bootstrap.py").write_text("print('repair reached')\nraise SystemExit(0)\n")
+    result = subprocess.run(
+        [sys.executable, "-S", "-m", "eva"], cwd=tmp_path, capture_output=True, text=True,
+        env={**os.environ, "PYTHONPATH": str(tmp_path), "HERMES_HOME": str(tmp_path / "home")},
+        timeout=60, check=False,
+    )
+    assert result.returncode == 0 and result.stdout.strip() == "repair reached", result.stderr
 
 
 @pytest.mark.parametrize("first", ["eva", "hermes"])

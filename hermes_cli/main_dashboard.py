@@ -1234,10 +1234,11 @@ def _route_named_profile_dashboard(
     # empty auto-seeded home with only the default profile and no install stamp.
     # get_default_hermes_root() strips a trailing profiles/<name> for both layouts.
     try:
-        from hermes_constants import get_default_hermes_root
-        env["HERMES_HOME"] = str(get_default_hermes_root())
+        from hermes_constants import get_default_hermes_root, sync_child_home
+        sync_child_home(env, get_default_hermes_root())
     except Exception:
         env.pop("HERMES_HOME", None)  # prior behaviour rather than blocking the reroute
+        env.pop("EVA_HOME", None)
     # On Windows os.execvpe() spawns via CreateProcess then exits, which under
     # Python 3.14+ can crash with STATUS_ACCESS_VIOLATION; use Popen + exit.
     if sys.platform == "win32":

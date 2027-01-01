@@ -14,7 +14,8 @@ import sys
 
 import pytest
 
-from terminal_backends.local import served_profile_child_env
+from hermes_constants import set_hermes_home_override
+from terminal_backends.local import build_subprocess_env, served_profile_child_env
 
 # Gates injected outside any dotenv — the shape a name-list scrub cannot see. Mix of allowlist,
 # deny list, allow-all opt-in, bot policy, channel scoping and a plugin adapter's gate.
@@ -54,6 +55,29 @@ def test_routed_child_drops_gates_and_same_home_child_keeps_them(homes):
     assert _seen_by_child(served_profile_child_env(base=os.environ, target_home=a)) == set(_GATES)
 
 
+def test_profile_children_agree_on_eva_and_legacy_home(homes, monkeypatch):
+    launch, target = homes
+    monkeypatch.setenv("EVA_HOME", str(launch))
+    with set_hermes_home_override(target):
+        task = build_subprocess_env()
+    routed = served_profile_child_env(base=os.environ, target_home=target)
+    for env in (task, routed):
+        result = subprocess.run(
+            [sys.executable, "-c", "import os,json;print(json.dumps([os.getenv('EVA_HOME'),os.getenv('HERMES_HOME')]))"],
+            env=env, capture_output=True, text=True, timeout=60, check=True,
+        )
+        assert json.loads(result.stdout) == [str(target)] * 2
+    assert os.environ["EVA_HOME"] == os.environ["HERMES_HOME"] == str(launch)
+
+
+def test_legacy_children_can_use_a_native_home_and_explicit_legacy_setting_wins(homes):
+    launch, target = map(str, homes)
+    native = build_subprocess_env(base={"EVA_HOME": target})
+    mixed = build_subprocess_env(base={"EVA_HOME": launch, "HERMES_HOME": target})
+    assert native["HERMES_HOME"] == native["EVA_HOME"] == target
+    assert mixed["HERMES_HOME"] == mixed["EVA_HOME"] == target
+
+
 def test_update_recovery_child_env_drops_gates_only_for_other_profiles(homes):
     """The updater relaunches EVERY profile from one environment; the per-profile child env must
     strip gates for a foreign profile and keep them for the profile the updater itself runs as."""
@@ -61,6 +85,7 @@ def test_update_recovery_child_env_drops_gates_only_for_other_profiles(homes):
 
     routed = recovery._child_environment("b")
     same = recovery._child_environment("default")
+    assert routed["EVA_HOME"] == routed["HERMES_HOME"] == str(homes[1].resolve())
     assert not any(key in routed for key in _GATES)
     assert all(same[key] == value for key, value in _GATES.items())
     # The recovery marker and the gateway-owner scrub are unchanged on both.

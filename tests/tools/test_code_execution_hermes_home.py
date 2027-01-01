@@ -46,10 +46,13 @@ class TestMultiplexedHermesHome:
         """The reported bug: a child must see the ACTIVE profile's home, not the server default,
         and sequential turns for different profiles each see their own."""
         monkeypatch.setenv("HERMES_HOME", "/machine/default/.hermes")
+        monkeypatch.setenv("EVA_HOME", "/machine/default/.hermes")
         alpha = home_override(tmp_path / "profiles" / "alpha")
-        assert _child_env()["HERMES_HOME"] == alpha
+        child = _child_env()
+        assert child["HERMES_HOME"] == child["EVA_HOME"] == alpha
         beta = home_override(tmp_path / "profiles" / "beta")
-        assert _child_env()["HERMES_HOME"] == beta
+        child = _child_env()
+        assert child["HERMES_HOME"] == child["EVA_HOME"] == beta
 
     def test_no_override_leaves_inherited_value_untouched(self, monkeypatch):
         """Dedicated per-profile processes (no override): zero behavior change."""
@@ -57,3 +60,10 @@ class TestMultiplexedHermesHome:
         monkeypatch.setenv("HERMES_HOME", "/machine/default/.hermes")
 
         assert _child_env()["HERMES_HOME"] == "/machine/default/.hermes"
+
+    def test_dedicated_eva_home_without_legacy_variable(self, monkeypatch, tmp_path):
+        home = str(tmp_path / "Eva profile")
+        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.setenv("EVA_HOME", home)
+        child = _child_env()
+        assert child["HERMES_HOME"] == child["EVA_HOME"] == home
