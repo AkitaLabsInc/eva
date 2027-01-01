@@ -749,6 +749,7 @@ class AgentPluginRow(Result):
     key: str
     version: str
     description: str
+    author: str | None = None
     source: str
     status: str
     portable: bool

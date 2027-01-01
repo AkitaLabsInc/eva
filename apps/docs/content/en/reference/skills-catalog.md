@@ -29,6 +29,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`codex`](../user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md) | Delegate coding to OpenAI Codex CLI (features, PRs). | `autonomous-ai-agents/codex` |
 | [`computer-use`](../user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use.md) | Drive desktop apps using screenshots and UI controls. | `autonomous-ai-agents/computer-use` |
 | [`eva`](../user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-eva.md) | Use, configure, theme, extend, and orchestrate Eva. | `autonomous-ai-agents/eva` |
+| [`swarm-ops`](../user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-swarm-ops.md) | Use when running a multi-agent swarm or task graph. | `autonomous-ai-agents/swarm-ops` |
 
 ## creative
 

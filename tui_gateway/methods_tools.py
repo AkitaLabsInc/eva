@@ -1653,6 +1653,19 @@ def _plugin_rows() -> list[dict]:
         return _plugin_rows_in_snapshot()
 
 
+def _plugin_author(dir_path: Path | None) -> str:
+    """The plugin manifest's ``author`` line ('' when absent), for the Plugins hub cards."""
+    if dir_path is None:
+        return ""
+    try:
+        from hermes_cli.plugins_manifest import _display_author
+        raw = _tools_mod("hermes_cli.plugins_cmd")._read_manifest(dir_path).get("author")
+        value = ", ".join(str(x) for x in raw if x) if isinstance(raw, (list, tuple)) else _display_author(raw)
+        return str(value).strip()
+    except Exception:
+        return ""
+
+
 def _plugin_rows_in_snapshot() -> list[dict]:
     pc = _tools_mod("hermes_cli.plugins_cmd")
     cat = _tools_mod("hermes_cli.plugins_cmd_catalog")
@@ -1682,6 +1695,7 @@ def _plugin_rows_in_snapshot() -> list[dict]:
         provenance = cat.catalog_row_fields(_dir, pins, versions)
         out.append({
             "name": name, "key": key, "version": str(version or ""), "description": desc or "",
+            "author": _plugin_author(_dir_path),
             "source": source, "status": status, "portable": portable,
             "install_dir": str(_dir_path) if _dir_path else "",
             "has_desktop_half": bool(_dir_path and _tools_mod("hermes_cli.desktop_plugin_halves").desktop_source(_dir_path)),

@@ -140,3 +140,25 @@ def test_plugins_manage_list_resolves_the_live_catalog_once_per_listing(tmp_path
     # ONE resolution for the whole listing (the pre-hoist code paid one per installed plugin).
     assert len(resolver_calls) == 1
 
+
+
+def test_plugins_manage_list_reports_the_manifest_author(tmp_path):
+    """The Plugins hub card shows the plugin.yaml author line ('' only when the manifest has none)."""
+    authored = tmp_path / "notes"
+    authored.mkdir()
+    (authored / "plugin.yaml").write_text("name: notes\nversion: '1.0'\ndescription: Notes\nauthor: Akita Labs\n", encoding="utf-8")
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    rows = [
+        ("notes", "1.0", "Notes", "user", authored, "notes"),
+        ("bare", "1.0", "Bare", "user", bare, "bare"),
+    ]
+    with patch("hermes_cli.plugins_cmd._discover_all_plugins", return_value=rows), \
+         patch("hermes_cli.plugins_cmd._get_enabled_set", return_value=set()), \
+         patch("hermes_cli.plugins_cmd._get_disabled_set", return_value=set()), \
+         patch("hermes_cli.plugins_cmd_catalog.catalog_rows_maps", return_value=({}, {}, {}, set())):
+        resp = server.handle_request({"id": "1", "method": "plugins.manage", "params": {"action": "list"}})
+
+    by_name = {r["name"]: r for r in resp["result"]["plugins"]}
+    assert by_name["notes"]["author"] == "Akita Labs"
+    assert by_name["bare"]["author"] == ""

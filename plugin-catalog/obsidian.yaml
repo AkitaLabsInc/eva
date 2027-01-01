@@ -4,7 +4,7 @@ sha: e6b3b54ea77b752e54e37a5d85404889e33ba717
 subdir: plugins/obsidian
 title: Obsidian
 description: 'Work with notes, linked pages, and canvases in your Obsidian vault — Obsidian Flavored Markdown, Bases, JSON Canvas, the Obsidian CLI, Obsidian Headless (Sync and Publish), Defuddle web extraction and Knap templates. Adapted from obsidianmd/obsidian-skills (MIT, © Steph Ango). Disclosure: the obsidian-cli skill runs the `obsidian` command, which controls the running Obsidian desktop app and can read, write, move and delete notes; obsidian-headless runs `ob`, which signs in to the Obsidian account and syncs or publishes vaults; defuddle fetches the web pages the user asks for; Defuddle, Knap and Obsidian Headless are not bundled, and the skills ask before installing them from npm.'
-maintainer: AkitaLabsInc
+maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: '>=1.1.0'

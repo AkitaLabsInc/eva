@@ -101,6 +101,7 @@ export function buildSkillCatalog(skills: SkillInfo[], hubData: SkillHubSourcesR
         name: skill.name,
         description: skill.description,
         category: skill.category,
+        author: skill.author,
         source: skill.provider && skill.identifier && registeredSources.has(skill.identifier.split(':')[0]) ? skill.identifier.split(':')[0] : skill.provenance === 'bundled' ? 'built-in' : skill.provenance === 'hub' ? 'hub' : 'local',
         ...(skill.provider && skill.identifier && registeredSources.has(skill.identifier.split(':')[0]) ? { provider: skill.provider, identifier: skill.identifier, author: skill.provider.author, version: skill.installed_version } : {})
       }]

@@ -4,7 +4,7 @@ sha: e6b3b54ea77b752e54e37a5d85404889e33ba717
 subdir: plugins/calendar-agenda
 title: Calendar Agenda
 description: "Google Calendar Agenda for Eva: today's primary-calendar agenda as two tools (calendar_agenda_list_today, calendar_agenda_set_state; toolset calendar_agenda) and two API routes under /plugins/calendar-agenda (GET /today, PATCH /events/{event_id}/state). State (done/interrupted/cancelled/skipped and keep-slot) lives in each event's private extended properties; personal events with no guests may have their end time shortened or restored. Reads and writes only Google Calendar v3 at www.googleapis.com through Eva's OAuth grant for calendar-agenda:google (scope calendar.events; client id and secret live in CALENDAR_AGENDA_GOOGLE_CLIENT_ID / CALENDAR_AGENDA_GOOGLE_CLIENT_SECRET; the plugin never sees a token). No telemetry, subprocesses, self-updating or background work."
-maintainer: AkitaLabsInc
+maintainer: Akita Labs
 tier: official
 category: automation
 requires_hermes: '>=1.1.0'

@@ -1308,6 +1308,8 @@ export interface SkillInfo extends Partial<CatalogManagedInstallation> {
   description: string
   enabled: boolean
   name: string
+  /** Frontmatter author line of the SKILL.md ('Akita Labs + Eva' for our own skills). Absent on older backends. */
+  author?: string
   /** Total observed activity (use + view + patch). Absent on older backends. */
   usage?: number
   /** 'agent' = learned/local (editable), 'bundled' = ships with Hermes, 'hub' = installed,
@@ -1327,6 +1329,8 @@ export interface OfficialSkillInfo {
   identifier: string
   installed: boolean
   name: string
+  /** Frontmatter author line, from the optional-skills scan. */
+  author?: string
   tags: string[]
 }
 

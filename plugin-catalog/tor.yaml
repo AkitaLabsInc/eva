@@ -5,7 +5,7 @@ subdir: plugins/tor
 title: Tor
 description: "Tor for Eva: status, configuration and service control for the system Tor client. `eva tor apply` renders settings (SOCKS/control ports, exit country, bridges) into a managed torrc fragment (eva-tor.conf, %included by the main torrc exactly once), verified with tor --verify-config before install, and restarts only when asked; `eva tor start|stop` drive the installed service (NetBSD /etc/rc.d/tor onestart/onestop, FreeBSD service(8), Linux systemd) and verify the SOCKS listener; bootstrap progress is read from the cookie-authenticated control port. Tools tor_status, tor_start, tor_stop, tor_apply, tor_bootstrap; CLI eva tor status|start|stop|apply|bootstrap. Pairs with the built-in browser Tor (browser.use_tor starts the stock client on demand; this plugin configures and inspects it). Disclosure — runs tor(1), the tor rc service and loopback socket checks as root; apply writes eva-tor.conf beside torrc (0644, no secrets beyond the bridges you configured) and adds one %include line to torrc; no service changes happen until start/stop/apply --restart is asked; no telemetry. Also runs on Akita Labs Adamantium (FreeBSD-based OS): manage only the standard tor service fragment there — Adamantium's transparent Tor (own torrc, ipfw rules, VM routing) is left untouched."
 
-maintainer: AkitaLabsInc
+maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: ">=1.0.6"

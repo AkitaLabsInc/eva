@@ -4,7 +4,7 @@ sha: bf31451fbd282a4edc4c201d5150eab493b06e31
 subdir: plugins/calibre-library
 title: Calibre Library
 description: "Search your calibre e-book libraries and read their EPUB and TXT books, read-only and offline. Three tools (calibre_search, calibre_book, calibre_read; toolset calibre_library) work on the calibre libraries you configure in plugins.entries.calibre-library.settings.paths: the metadata.db database and the book files beside it, with case- and accent-insensitive search, filters, sorting and paged book text. Disclosure: reads only the configured library folders and files inside them; metadata.db is opened read-only and closed after each call; EPUB files are read in place, never extracted; configured library paths and every book file are checked against Eva's read policy before opening. Writes nothing, starts no subprocesses, makes no network calls, uses no credentials and runs no background work. Only EPUB and TXT can be read as text; calibre itself does not need to be installed."
-maintainer: AkitaLabsInc
+maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: '>=1.1.0'

@@ -4,7 +4,7 @@ sha: bf31451fbd282a4edc4c201d5150eab493b06e31
 subdir: plugins/tabella
 title: Tabella
 description: "Read, convert and create documents entirely on this machine: .docx, .xlsx, .pptx, .pdf, .odt, .ods and .odp; extract text from Office files, PDFs, EPUB, RTF, CSV and plain text; OCR scanned PDFs and images; convert between formats with pandoc and a TeX engine. Adapted from tabella by D Yiapanis (https://github.com/dyiapanis/tabella, MIT). Disclosure: runs locally and shells out with argv lists only (never a shell) to pandoc for conversions, a TeX engine (xelatex or pdflatex) for PDF output, tesseract (and pdftoppm when present) for OCR fallbacks, and — only when the user runs `eva tabella install` and confirms (or passes --yes) — the OS package manager (pkgin, pkg, apt-get or brew) to install missing external tools. Reads only the document, template and image paths passed to a tool, each checked with Eva's read policy; writes only the output path passed or defaulted, checked with Eva's write policy. Temporary files (extracted PDF markdown, OCR page images) go to the system temp directory (TMPDIR) and are deleted. No network access, no telemetry, no credentials, no plugin settings or key files written. On NetBSD/FreeBSD the optional firecrawl-anydoc and liteparse wheels do not exist; pure-Python fallbacks read DOCX/XLSX/PPTX/ODT/ODS/ODP/CSV/EPUB/RTF and tesseract covers OCR."
-maintainer: AkitaLabsInc
+maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: '>=1.1.0'

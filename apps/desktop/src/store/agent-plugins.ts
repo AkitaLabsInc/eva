@@ -45,6 +45,8 @@ export interface AgentPluginRow {
   key?: string
   version: string
   description: string
+  /** Manifest author line ('Akita Labs' for our own plugins); absent on older backends. */
+  author?: string
   /** 'bundled' | 'user' | 'git' | 'project' | 'entrypoint' */
   source: string
   status: 'enabled' | 'disabled' | 'not enabled'

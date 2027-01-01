@@ -167,4 +167,11 @@ describe('buildSkillCatalog provider update offers', () => {
     expect(catalog.entries[0].updateAvailable).toBe(true)
     expect(buildSkillCatalog([hub], undefined, undefined, { updates: [] }, []).entries[0].updateAvailable).toBe(false)
   })
+
+  it('a local skill keeps its SKILL.md author line in the catalog row', () => {
+    const authored = { name: 'Host Awareness', description: '', category: 'devops', enabled: true, provenance: 'bundled', author: 'Akita Labs + Eva' } as SkillInfo
+    const catalog = buildSkillCatalog([authored], undefined, undefined, undefined, [])
+
+    expect(catalog.entries[0].author).toBe('Akita Labs + Eva')
+  })
 })
