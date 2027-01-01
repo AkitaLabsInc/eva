@@ -331,6 +331,21 @@ def test_hardware_pressure_needs_the_same_sensor_to_clear_and_a_margin():
     assert not opened and set(closed) == expected
 
 
+def test_journaling_loss_opens_on_an_unlogged_ffs_mount_and_needs_a_logged_read_to_clear():
+    from hermes_cli.body.monitor import unlogged_mounts
+
+    state = {}
+    ok = {"/": {"type": "ffs", "log": True}, "/srv": {"type": "ffs", "log": True}}
+    assert unlogged_mounts({"mounts": ok}) == []
+    assert unlogged_mounts({"mounts": {"/": {"type": "zfs", "log": False}}}) == []
+    assert unlogged_mounts({"mounts": None}) is None and unlogged_mounts({}) is None
+    assert unlogged_mounts({"mounts": {"/": {"type": "ffs", "log": False}}}) == ["/"]
+    assert evaluate(state, point(120, hardware={"mounts": {"/": {"type": "ffs", "log": False}}})) == (["journaling"], [])
+    assert state["active"]["journaling"]["detail"] == "ffs mount without log: /"
+    assert evaluate(state, point(240, hardware={"mounts": None})) == ([], [])
+    assert evaluate(state, point(360, hardware={"mounts": ok})) == ([], ["journaling"])
+
+
 def test_device_changes_survive_an_unreadable_tick_without_spurious_removals():
     from hermes_cli.body.monitor import changes
 

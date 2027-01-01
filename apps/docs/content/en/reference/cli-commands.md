@@ -795,7 +795,7 @@ eva host [--json]
 eva host monitor [--json]
 eva host setup [--policy observe|heal|inbox|both] [--stage DIR] [--apply] [--json]
 eva host check [--json]
-eva host maintain [--task TASK] [--sensitivity normal|sensitive] [--apply] [--json]
+eva host maintain [--task TASK] [--sensitivity normal|sensitive] [--when-idle] [--apply] [--json]
 eva host history [--limit 30] [--json]
 eva host sample [--heal] [--inbox] [--json]
 eva host boot [--heal] [--inbox] [--json]
@@ -853,8 +853,10 @@ A ready report exits 0. A report needing attention exits 1.
 the cached update check and outstanding gateway restart reminders. Use `--task` with `alerts`,
 `checkpoint`, `clean`, `firewall`, `restrict`, `packages`, `update` or `gateway` for a preview.
 `--sensitivity` belongs to `alerts`. Only `--apply` performs a task. It requires root and the
-dedicated profile. See [EvaOS maintenance](../guides/evaos.md#maintain-the-appliance) for
-preconditions, verification, backups and the distinction between application and package upgrades.
+dedicated profile. `--when-idle` belongs to `gateway`: it schedules the restart for the first
+moment the gateway has no active turn, so a running conversation is not cut off. See
+[EvaOS maintenance](../guides/evaos.md#maintain-the-appliance) for preconditions, verification,
+backups and the distinction between application and package upgrades.
 
 On NetBSD the JSON report also includes `body` with kernel counters, hardware sensors, current service workers,
 busy processes, the most recent sample and one-hour trends. `history` reads the persistent

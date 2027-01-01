@@ -203,7 +203,7 @@ eva host maintain --task update
 | `restrict` | Closes the managed baseline’s inbound IPv4 echo and UDP 33434–33600 exceptions. Validates the change, saves a private copy and reloads NPF. | Ping and some traceroute checks can stop responding. SSH, DHCP, loopback, outbound rules and the blocklistd hook remain in place. |
 | `packages` | Refreshes the configured [pkgin](https://pkgin.net/) index and checks the upgrade plan again. | Preview alone uses the existing index. Review `pkgin -n upgrade` locally for details. The task installs no packages. |
 | `update` | Checks out a forward update through Eva’s updater with a checkpoint, full backup and deferred gateway restart. | Check the installed revision and `eva pm doctor`. Restart the gateway separately in a quiet window. |
-| `gateway` | Requests a graceful restart of the idle, single-profile rc.d gateway when its code differs from the checkout. | Looks for a new worker PID, the expected revision and an answering local web listener when enabled. A current gateway is left running. |
+| `gateway` | Requests a graceful restart of the idle, single-profile rc.d gateway when its code differs from the checkout. With `--when-idle`, `--apply` starts a detached waiter instead of refusing active work: it waits for an empty active-work list, then drains and verifies exactly as the immediate task does. | Looks for a new worker PID, the expected revision and an answering local web listener when enabled. A current gateway is left running. The waiter logs its outcome to the body journal and to `logs/gateway-idle-restart.log`. |
 
 ### Change firewall policy
 

@@ -39,11 +39,8 @@ def report(body: dict, gateway: str, probes: dict, installation: dict) -> dict:
     current = boot is not None and (body.get("last_sample") or {}).get("boot") == boot
     readings = monitor.hardware_readings(body["hardware"])
     pressure = [value < threshold for value, threshold, _ in readings.values() if value is not None]
-    mounted = body["hardware"].get("mounts")
-    journaling = None
-    if isinstance(mounted, dict) and mounted:
-        journaling = all(isinstance(entry, dict) and (entry.get("type") != "ffs" or entry.get("log") is True)
-                         for entry in mounted.values())
+    unlogged = monitor.unlogged_mounts(body["hardware"])
+    journaling = None if unlogged is None else not unlogged
     results = {
         **installation,
         "freshness": current and age is not None and 0 <= age < 360,

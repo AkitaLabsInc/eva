@@ -15,7 +15,8 @@ def test_host_apply_requires_an_explicit_maintenance_task():
     parser = argparse.ArgumentParser()
     build_host_parser(parser.add_subparsers(), cmd_host=cmd_host)
     for tokens in (["--apply"], ["sample", "--task", "clean"], ["maintain", "--apply"],
-                   ["maintain", "--task", "alerts", "--apply"]):
+                   ["maintain", "--task", "alerts", "--apply"], ["--when-idle"],
+                   ["maintain", "--task", "clean", "--when-idle"]):
         with pytest.raises(SystemExit):
             cmd_host(parser.parse_args(["host", *tokens]))
 
@@ -127,6 +128,77 @@ def test_refresh_waits_for_verified_idle_work_and_checks_the_new_gateway(monkeyp
     current["code_sha"] = tip
     assert runtime.refresh(tmp_path, tmp_path, True)["action"] == "none"
     assert len(events) == 2
+
+
+def test_deferred_gateway_refresh_previews_and_spawns_an_idle_waiter(monkeypatch, tmp_path):
+    from hermes_cli.body import maintenance, runtime
+
+    old, tip = "1" * 40, "2" * 40
+    busy = {"pid": 71, "code_sha": old, "active_agents": 1, "active_work": [{"kind": "chat"}],
+            "restart_requested": False}
+    monkeypatch.setattr(runtime.source, "clean_head", lambda repo: tip)
+    monkeypatch.setattr(runtime, "worker", lambda home: busy)
+    assert runtime.refresh(tmp_path, tmp_path, False, when_idle=True)["action"] == "defer"
+    spawned = []
+
+    class _Child:
+        pid = 4242
+
+    def popen(argv, **kwargs):
+        spawned.append((argv, kwargs))
+        return _Child()
+
+    monkeypatch.setattr(runtime.subprocess, "Popen", popen)
+    result = runtime.refresh(tmp_path, tmp_path, True, when_idle=True)
+    assert result["action"] == "deferred" and result["waiter_pid"] == 4242
+    argv, kwargs = spawned[0]
+    assert argv[1:5] == ["-m", "hermes_cli.body.runtime", "--when-idle", "--home"]
+    assert kwargs["start_new_session"] is True and kwargs["stdin"] is not None
+    with pytest.raises(ValueError, match="when-idle"):
+        maintenance.run(tmp_path, "clean", False, None, when_idle=True)
+
+
+def test_idle_waiter_waits_for_three_idle_polls_then_journals_the_restart(monkeypatch, tmp_path):
+    from hermes_cli.body import runtime
+
+    ticks = {"t": 0}
+
+    def monotonic():
+        ticks["t"] += 10
+        return ticks["t"]
+
+    monkeypatch.setattr(runtime.time, "monotonic", monotonic)
+    monkeypatch.setattr(runtime.time, "sleep", lambda seconds: None)
+    works = iter([{"active_work": [{"kind": "chat"}], "active_agents": 1},
+                  {"active_work": [], "active_agents": 0},
+                  {"active_work": [], "active_agents": 0},
+                  {"active_work": [], "active_agents": 0}])
+    monkeypatch.setattr(runtime, "_live_work", lambda home: next(works))
+    monkeypatch.setattr(runtime, "refresh", lambda repo, home, apply: {
+        "action": "restarted", "previous_pid": 7, "pid": 8, "running": "abc12345" + "0" * 32})
+    notes = []
+    monkeypatch.setattr(runtime, "_journal", lambda home, message: notes.append(message))
+    assert runtime.wait_idle_and_restart(tmp_path, tmp_path, grace=10, max_wait=1000, interval=1) == 0
+    assert notes == ["Gateway restarted when idle (pid 7 → 8, code abc12345)."]
+
+
+def test_idle_waiter_gives_up_without_ever_seeing_an_idle_gateway(monkeypatch, tmp_path):
+    from hermes_cli.body import runtime
+
+    ticks = {"t": 0}
+
+    def monotonic():
+        ticks["t"] += 100
+        return ticks["t"]
+
+    monkeypatch.setattr(runtime.time, "monotonic", monotonic)
+    monkeypatch.setattr(runtime.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(runtime, "_live_work", lambda home: {"active_work": [{"kind": "chat"}], "active_agents": 1})
+    monkeypatch.setattr(runtime, "refresh", lambda *args, **kwargs: pytest.fail("restarted while busy"))
+    notes = []
+    monkeypatch.setattr(runtime, "_journal", lambda home, message: notes.append(message))
+    assert runtime.wait_idle_and_restart(tmp_path, tmp_path, grace=10, max_wait=250, interval=1) == 1
+    assert notes == ["Deferred gateway restart timed out after 250s."]
 
 
 def test_gateway_replacement_requires_new_pid_expected_code_and_listener(monkeypatch, tmp_path):

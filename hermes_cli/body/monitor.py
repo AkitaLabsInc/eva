@@ -58,6 +58,15 @@ def trends(rows: list[dict]) -> dict:
     return result
 
 
+def unlogged_mounts(hardware: dict) -> list[str] | None:
+    """Monitored ffs mounts running without WAPBL journaling; None when the read is unusable."""
+    mounts = hardware.get("mounts")
+    if not isinstance(mounts, dict) or not mounts or not all(isinstance(entry, dict) for entry in mounts.values()):
+        return None
+    return sorted(path for path, entry in mounts.items()
+                  if entry.get("type") == "ffs" and entry.get("log") is not True)
+
+
 def hardware_readings(hardware: dict) -> dict[str, tuple[float | None, float, float]]:
     readings = {"open-files": ((hardware.get("files") or {}).get("percent"), 90, 85)}
     for path, used in hardware.get("inodes_pct", {}).items():
@@ -161,6 +170,8 @@ def _readings(state: dict, point: dict) -> dict[str, tuple[float | None, float, 
     if pulse is not None:
         values["pulse-unavailable"] = (int(pulse and point.get("pulse") is None), 1, 1)
     values["proc-cpu"] = (_leader_cpu(state, point), 70, 50)
+    unlogged = unlogged_mounts(point.get("hardware", {}))
+    values["journaling"] = (None if unlogged is None else int(bool(unlogged)), 1, 1)
     # A process that is alive but no longer answering on its port is stalled, not healthy.
     probes = point.get("probes")
     if probes is not None:
@@ -245,6 +256,8 @@ def evaluate(state: dict, point: dict) -> tuple[list[str], list[str]]:
                 entry["detail"] = "Incomplete evidence from " + ", ".join(point["security_gaps"])
             elif key == "proc-cpu" and point.get("hot_proc"):
                 entry["detail"] = f"{point['hot_proc']['name']} (pid {point['hot_proc']['pid']})"
+            elif key == "journaling":
+                entry["detail"] = "ffs mount without log: " + ", ".join(unlogged_mounts(point.get("hardware", {})) or [])
             elif key.startswith("probe:"):
                 entry["detail"] = "no HTTP answer on its loopback port"
             elif key == "egress":

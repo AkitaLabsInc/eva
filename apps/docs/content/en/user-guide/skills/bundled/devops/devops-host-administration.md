@@ -16,7 +16,7 @@ Maintain Linux, FreeBSD and NetBSD hosts safely.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/devops/host-administration` |
-| Version | `1.5.0` |
+| Version | `1.5.1` |
 | Author | Akita Labs + Eva |
 | License | MIT |
 | Platforms | linux, freebsd, netbsd, adamantium |
@@ -72,7 +72,7 @@ Honor standing authorization on a dedicated appliance. Root is intentional where
 - Use `firewall` only to rearm a matching policy. Use `restrict` to close the optional inbound ping and traceroute exceptions on the managed appliance. Preserve console access. Compare the saved private policy to `/etc/npf.conf`, validate any rollback with `npfctl validate` and verify a new management connection after changes. Never flush NPF or modify SSH to resolve an alert.
 - Before editing Eva, run `eva host maintain --task checkpoint --apply` on clean main. Keep the saved Git ref and snapshot ID. Add a reproducer, make the smallest correction, run `scripts/run_tests.sh` and `python scripts/check`, review the diff and commit under the correct identity. Use workstation `eva-netbsd sync` to preserve local commits. Revert a failed change individually.
 - Use `update` for Akita Labs source and dependencies. Check disk space and the recovery path first. Use `packages` to review pkgsrc separately. Applying that task refreshes the index only. Keep NetBSD release upgrades separate.
-- Use `gateway` from a separate maintenance shell during an idle window to load a changed revision. It checks work and drains the supervised process. Never restart from inside the active conversation. Verify the new PID, revision, web workspace and logs.
+- Use `gateway` from a separate maintenance shell during an idle window to load a changed revision, or `eva host maintain --task gateway --apply --when-idle` to spawn a detached waiter that restarts at the first idle moment without cutting the current turn. It checks work and drains the supervised process. Never restart from inside the active conversation without that deferral. Verify the new PID, revision, web workspace and logs.
 
 On a NetBSD Eva appliance, `sh scripts/netbsd_appliance.sh --check` in the Eva checkout reports baseline drift; the same script without `--check` converges rc.conf, sysctl.conf, sshd_config, npf.conf, EvaOS MOTD, the `/etc/issue` login banner and `/boot.cfg` branding. Applying it can remove build packages. It does not reload services or restart the gateway.
 

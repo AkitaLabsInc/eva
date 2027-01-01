@@ -178,6 +178,7 @@ Local speech can use command providers in `tts.providers` and `stt.providers`. U
 | Security monitoring gaps | 3 consecutive incomplete checks of authlog, NPF policy or enabled blocklistd | A complete check |
 | Unusual load or memory | 3 consecutive readings outside the learned range | A reading below the threshold minus one third of the minimum margin |
 | Unusual web app or dashboard latency | 3 consecutive successful checks above the learned range | A successful check below the threshold minus one third of the minimum margin |
+| Monitored ffs mount without `log` | Any ffs mount on `/` or `/srv` reports journaling off | A complete read shows every ffs mount with `log` |
 | New NPF blocks | 100 per check | Fewer than 100 |
 | New matching kernel errors | 1 per check | No new matches |
 | Enabled service, Pulse or NPF | Worker absent, Pulse unavailable or filtering inactive | A later healthy reading |

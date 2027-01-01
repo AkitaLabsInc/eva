@@ -26,6 +26,8 @@ def build_host_parser(subparsers, *, cmd_host: Callable) -> None:
     host_parser.add_argument("--task", choices=("alerts", "checkpoint", "clean", "firewall", "restrict", "gateway", "packages", "update"),
                              help="Preview an EvaOS maintenance task. Omit for local status.")
     host_parser.add_argument("--sensitivity", choices=("normal", "sensitive"), help="Set the alerts task's thresholds")
+    host_parser.add_argument("--when-idle", dest="when_idle", action="store_true",
+                             help="With maintain --task gateway: restart once the gateway has no active turn")
     host_parser.add_argument("--apply", action="store_true", help="Perform and verify setup or the selected maintenance task")
     host_parser.add_argument("--allow", action="store_true", help="With host reboot: allow Eva to restart this host")
     host_parser.add_argument("--revoke", action="store_true", help="With host reboot: withdraw that permission")
