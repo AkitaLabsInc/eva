@@ -120,7 +120,7 @@ def run(home: Path) -> dict:
         rows = con.execute(f"SELECT {cols} FROM entries ORDER BY uses DESC, last_used DESC").fetchall()
         pinned = ""
         try:
-            pinned = (home / "memories" / "MEMORY.md").read_text(encoding="utf-8", errors="replace")
+            pinned = (home / "memories" / "MEMORY.md").read_text(encoding="utf-8-sig", errors="replace")
         except OSError:
             pass
         for row in rows[:10]:

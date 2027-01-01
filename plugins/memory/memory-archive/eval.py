@@ -79,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
     if not qfile.exists():
         print("Memory eval: question set missing.")
         return 1
-    questions = json.loads(qfile.read_text(encoding="utf-8"))["questions"]
+    questions = json.loads(qfile.read_text(encoding="utf-8-sig"))["questions"]
     if not db.exists():
         print("Memory eval: archive.db missing — nothing to evaluate.")
         return 1
@@ -112,8 +112,12 @@ def main(argv: list[str] | None = None) -> int:
     at1 = sum(1 for r in positives if r.get("search_at1"))
     at5 = sum(1 for r in positives if r.get("search_at5"))
     pre = sum(1 for r in positives if r.get("prefetch_at3"))
-    mrr = statistics.mean(1 / r["rank"] for r in positives if r.get("rank")) if any(
-        r.get("rank") for r in positives) else 0.0
+    ranks: list[int] = []
+    for r in positives:
+        rank = r.get("rank")
+        if isinstance(rank, int) and not isinstance(rank, bool):
+            ranks.append(rank)
+    mrr = statistics.mean(1.0 / rank for rank in ranks) if ranks else 0.0
     clean = sum(1 for r in controls if r.get("passed"))
     misses = [r for r in positives if not r.get("search_at5")]
     false_controls = [r for r in controls if not r.get("passed")]

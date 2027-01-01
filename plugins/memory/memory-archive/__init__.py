@@ -129,7 +129,7 @@ class ArchiveMemory(MemoryProvider):
 
     def prefetch(self, query: str, *, session_id: str = "") -> str:
         hits = self._search(query, limit=PREFETCH_HITS)
-        if not hits:
+        if not isinstance(hits, list) or not hits:
             self._last = None
             return ""
         lines = ["Archive memory (local notes recalled for this turn):"]
@@ -201,9 +201,12 @@ class ArchiveMemory(MemoryProvider):
         return json.dumps({"error": f"unknown tool {tool_name}"})
 
     def _get(self, args: dict[str, Any]) -> dict[str, Any]:
+        raw_id = args.get("id")
+        if isinstance(raw_id, bool) or not isinstance(raw_id, (int, str)):
+            return {"error": "id must be an integer"}
         try:
-            note_id = int(args.get("id"))
-        except (TypeError, ValueError):
+            note_id = int(raw_id)
+        except ValueError:
             return {"error": "id must be an integer"}
         with self._lock, self._connect() as con:
             row = con.execute(
