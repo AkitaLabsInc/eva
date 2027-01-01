@@ -800,6 +800,7 @@ eva host history [--limit 30] [--json]
 eva host sample [--heal] [--inbox] [--json]
 eva host boot [--heal] [--inbox] [--json]
 eva host shutdown
+eva host reboot [--allow | --revoke] [--reason TEXT] [--json]
 eva host autopsy [--json]
 ```
 
@@ -822,6 +823,13 @@ sensors the OS cannot report degrade to `unavailable`. Stability and security wa
 | Option | Description |
 |--------|-------------|
 | `--json` | Emit `{"identity": ..., "vitals": ..., "telemetry": ..., "logs": ..., "watch": ...}` JSON for scripts (plus `body` on NetBSD). |
+
+`eva host reboot` restarts the host. Shell power commands stay on the terminal tool's
+unconditional hardline floor, so this is the sanctioned path: an operator allows it once with
+`eva host reboot --allow` (stored in the profile as `body/reboot.allow`) and withdraws it with
+`--revoke`. Without the permission, or while the gateway is running live sessions, the command
+refuses and changes nothing. The reason (`--reason TEXT`) is written to the body journal before
+the platform's own shutdown command runs.
 
 `eva host monitor` records one host-watch sample now, including the log evidence, and
 prints the change events since the previous sample (`--json` for scripts). The gateway

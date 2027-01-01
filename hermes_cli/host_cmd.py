@@ -530,6 +530,29 @@ def _with_hardware(reading: vitals.HostVitals, hardware: dict) -> vitals.HostVit
     return replace(updated, warnings=vitals.vitals_warnings(updated))
 
 
+def _run_reboot(args) -> None:
+    from hermes_cli import host_reboot
+    from hermes_constants import get_hermes_home
+
+    home = get_hermes_home()
+    if getattr(args, "allow", False):
+        host_reboot.allow(home)
+        print("Self-reboot permitted for this profile. Eva can restart this host with: eva host reboot")
+        return
+    if getattr(args, "revoke", False):
+        removed = host_reboot.revoke(home)
+        print("Self-reboot permission revoked." if removed else "Self-reboot was not permitted.")
+        return
+    try:
+        result = host_reboot.request(getattr(args, "reason", None) or "", home=home)
+    except (PermissionError, ValueError, OSError) as exc:
+        raise SystemExit(f"Host reboot refused. {exc}") from None
+    if getattr(args, "json", False):
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        print(f"Rebooting now: {' '.join(result['command'])}")
+
+
 def cmd_host(args) -> None:
     """Print the host body report, or JSON when ``--json`` was passed."""
     action = getattr(args, "body_action", None)
@@ -539,6 +562,12 @@ def cmd_host(args) -> None:
         raise SystemExit("Use --policy or --stage with host setup.")
     if action not in ("setup", "maintain") and getattr(args, "apply", False):
         raise SystemExit("Use --apply with host setup or host maintain.")
+    if action != "reboot" and (getattr(args, "allow", False) or getattr(args, "revoke", False)
+                               or getattr(args, "reason", None)):
+        raise SystemExit("Use --allow, --revoke or --reason with host reboot.")
+    if action == "reboot":
+        _run_reboot(args)
+        return
     if action == "monitor":
         if getattr(args, "heal", False) or getattr(args, "inbox", False):
             raise SystemExit("Use --heal or --inbox with host sample or boot.")
