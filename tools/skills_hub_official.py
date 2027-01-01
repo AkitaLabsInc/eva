@@ -279,9 +279,11 @@ class OptionalSkillSource(SkillSource):
                 continue
             fm = _parse_frontmatter(content)
             tags = _hermes_tags(fm)
-            results.append(self._meta(parent.relative_to(self._optional_dir).as_posix(), fm.get("name", parent.name),
-                                      fm.get("description", "")[:200], tags if isinstance(tags, list) else [],
-                                      upstream=self._upstream_pointer_from_frontmatter(fm)))
+            meta = self._meta(parent.relative_to(self._optional_dir).as_posix(), fm.get("name", parent.name),
+                              fm.get("description", "")[:200], tags if isinstance(tags, list) else [],
+                              upstream=self._upstream_pointer_from_frontmatter(fm))
+            meta.extra["author"] = str(fm.get("author") or "")
+            results.append(meta)
         return results
 
 

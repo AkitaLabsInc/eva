@@ -4,7 +4,7 @@ description: Sense this machine's health as Eva's own body.
 version: 1.6.0
 author: sh4un (@sh4un-dot-com) + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [host, vitals, health, stability, security]

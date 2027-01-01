@@ -4,7 +4,7 @@ description: "Read a link, PDF or repo fully and brief it with sources."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Research, Reading, Briefing, Citations, Summary]

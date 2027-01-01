@@ -78,6 +78,7 @@ def _skill_meta_to_payload(m) -> dict:
     return {
         "name": m.name, "description": m.description, "source": m.source,
         "identifier": m.identifier, "trust_level": m.trust_level, "repo": m.repo,
+        "author": (getattr(m, "extra", None) or {}).get("author", ""),
         "tags": list(m.tags or [])}
 
 
@@ -160,7 +161,8 @@ async def list_official_skills(profile: Optional[str] = None):
             payload["category"] = rel.split("/", 1)[0] if "/" in rel else "general"
             payload["installed"] = ident in installed
             out.append(payload)
-        return {"skills": out}
+        from hermes_cli.skill_priority import eva_first
+        return {"skills": eva_first(out, lambda row: row.get("author"))}
 
     with http_failure("official skills catalog listing failed", 502, "Official catalog failed"):
         return await asyncio.to_thread(_run)

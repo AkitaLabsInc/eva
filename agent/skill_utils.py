@@ -132,6 +132,11 @@ def parse_frontmatter(content: str) -> tuple[dict[str, Any], str]:
     return frontmatter, body
 
 
+# Platform tokens that stand for another platform family. Adamantium is Akita Labs'
+# FreeBSD-based OS, so a ``adamantium`` platform entry matches FreeBSD hosts too.
+PLATFORM_ALIASES = {"adamantium": ("freebsd",)}
+
+
 def skill_matches_platform_list(platforms: Any) -> bool:
     """Return True when *platforms* is compatible with the current OS."""
     if not platforms:
@@ -144,6 +149,9 @@ def skill_matches_platform_list(platforms: Any) -> bool:
         mapped = PLATFORM_MAP.get(normalized, normalized)
         if current.startswith(mapped):
             return True
+        for alias in PLATFORM_ALIASES.get(normalized, ()):
+            if current.startswith(alias):
+                return True
     return False
 
 

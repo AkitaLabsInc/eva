@@ -4,7 +4,7 @@ description: "Watch a repo and report its test results per commit."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Development, Testing, CI, Git, FreeBSD, Jail]

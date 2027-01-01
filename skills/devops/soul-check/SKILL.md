@@ -4,7 +4,7 @@ description: "Verify the sealed soul archive still restores cleanly."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Soul, Backup, Restore, Integrity, Eva]

@@ -4,7 +4,7 @@ description: "Roll the day into a dated journal entry and next moves."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Journal, Daily, Summary, Planning, Reflection]

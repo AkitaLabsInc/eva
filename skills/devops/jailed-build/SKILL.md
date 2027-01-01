@@ -4,7 +4,7 @@ description: "Run untrusted commands in a throwaway FreeBSD jail sandbox."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [freebsd]
+platforms: [freebsd, adamantium]
 metadata:
   hermes:
     tags: [FreeBSD, Jail, Sandbox, Safety, Untrusted Code]

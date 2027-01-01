@@ -4,7 +4,7 @@ description: Triage host logs and security signals, then heal safely.
 version: 1.6.0
 author: sh4un (@sh4un-dot-com) + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [host, diagnostics, logs, security, stability, self-healing]

@@ -4,7 +4,7 @@ description: "Extract, file and total household receipts by month."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Receipts, Expenses, Household, Finance, Filing]

@@ -4,7 +4,7 @@ description: "Track a price and alert only on a real drop."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Prices, Shopping, Alerts, Watches]

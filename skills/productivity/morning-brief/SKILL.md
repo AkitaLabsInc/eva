@@ -4,7 +4,7 @@ description: "Assemble the day's brief: calendar, inbox, host and watches."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Daily, Brief, Calendar, Inbox, Productivity, Morning]

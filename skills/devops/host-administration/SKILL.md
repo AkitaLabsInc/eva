@@ -4,7 +4,7 @@ description: Maintain Linux, FreeBSD and NetBSD hosts safely.
 version: 1.4.0
 author: sh4un (@sh4un-dot-com) + Eva
 license: MIT
-platforms: [linux, freebsd, netbsd]
+platforms: [linux, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [system-administration, freebsd, netbsd, linux, maintenance]
