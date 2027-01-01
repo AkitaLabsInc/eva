@@ -16,7 +16,7 @@ In addition to built-in tools, Eva can load tools dynamically from MCP servers. 
 
 ## Agent-to-agent tools
 
-Use [A2A](../user-guide/messaging/a2a.md) to work with a peer agent. `a2a_discover` reads its Agent Card, `a2a_list` shows known peers and conversations, and `a2a_history` recalls a saved conversation by context ID. `a2a_call` sends a message to one peer; `a2a_orchestrate` routes a request by advertised capability. Only send content you intend to share with the receiving agents.
+Use [A2A](../user-guide/messaging/a2a.md) to work with a peer agent. `a2a_discover` reads its Agent Card, `a2a_list` shows known peers and conversations, and `a2a_history` recalls a saved conversation by context ID. `a2a_call` sends a message to one peer; `a2a_orchestrate` routes a request by advertised capability. `swarm_nodes` and `swarm_discover` probe configured peers' Agent Cards for liveness, latency and skills; `swarm_dispatch` fans a task out to the healthiest matching peers (with an optional quorum) and `swarm_vote` tallies a vote across peers. Only send content you intend to share with the receiving agents.
 
 ## `browser` toolset
 

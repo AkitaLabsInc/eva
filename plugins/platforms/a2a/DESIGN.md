@@ -32,6 +32,24 @@ must not touch core files.** A2A now lives entirely under
   coarse heuristic; errors never win, and an all-error fan-out reports the
   failures instead of picking one).
 
+### Swarm layer (`swarm.py`, same `a2a` toolset)
+- `swarm_nodes()` — membership table from Agent-Card probes: online state,
+  latency, configured capabilities and advertised skills. Cached ~30 s keyed
+  by the configured peer signature.
+- `swarm_discover(urls?, timeout?)` — force a refresh, optionally probing
+  extra URLs (never cached, never added to config).
+- `swarm_dispatch(capability, message, mode?, quorum?, limit?)` — capability
+  match (config `capabilities` or card skill id/name/tags), peers ranked
+  online-first then by latency then name, reusing `_call_peer_sync`/`_send_task`
+  for transport, card trust, redaction, audit and persistence. `quorum` requires
+  N successful replies and the reply says whether it was reached; `limit` caps
+  the peer count. If every match probes offline the matched peers are still
+  attempted (a probe failure must not strand a configured swarm).
+- `swarm_vote(question, options, capability?, quorum?)` — same fan-out, then
+  per-peer reply parsing (exact first/second line, then token-boundary search)
+  and a tally with majority/plurality winner, tie or quorum-shortfall report.
+  Nothing is fabricated when inconclusive.
+
 Peers resolved from `config.yaml` → `a2a_agents`, or a direct URL.
 
 ### Inbound — platform adapter
@@ -141,6 +159,7 @@ them (#11025 requirement). The `a2a_history` tool recalls them by context id.
 | #56435 | Task completion notifications | push notifications (`_send_push_notification`) |
 | #25176, #689 | Agent↔agent messaging across machines | client tools + inbound adapter |
 | #7517 et al. | Multi-peer orchestration | `a2a_orchestrate` |
+| Swarm intelligence | Multi-node Evas: membership, health-aware dispatch, voting | `swarm.py` (`swarm_*` tools) |
 
 ## Deliberately out of scope (future, not this pass)
 - **a2a-sdk / gRPC + HTTP+JSON bindings.** Only the JSONRPC binding is
@@ -158,6 +177,7 @@ plugins/platforms/a2a/
 ├── __init__.py      # register(): platform adapter + client tools
 ├── adapter.py       # inbound A2A v1.0 server (stdlib http.server)
 ├── tools.py         # outbound client tools
+├── swarm.py         # swarm layer: membership, health-ranked dispatch, voting
 ├── protocol.py      # Agent Card, JSON-RPC framing, task store, persistence
 ├── security.py      # auth/identity, injection filters, redaction, audit
 ├── DESIGN.md

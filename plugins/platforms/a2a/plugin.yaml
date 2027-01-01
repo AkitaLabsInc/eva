@@ -11,6 +11,12 @@ description: >
   tasks over JSON-RPC — works with any A2A-compliant peer (Eva, LangChain,
   CrewAI, Google ADK, OpenClaw, ...).
 
+  SWARM (multi-node layer): swarm_nodes, swarm_discover, swarm_dispatch and
+  swarm_vote turn the configured a2a_agents into a swarm — Agent-Card-probed
+  membership with liveness and latency, capability matching that includes
+  advertised skills, health-ranked dispatch with optional quorum, and
+  cross-node voting for consensus.
+
   INBOUND (platform adapter): exposes Eva as an A2A-discoverable agent. An
   Agent Card is served at /.well-known/agent-card.json (v1.0 canonical path;
   legacy agent.json also answers) and incoming tasks are routed
@@ -36,6 +42,10 @@ provides_tools:
   - a2a_list
   - a2a_history
   - a2a_orchestrate
+  - swarm_nodes
+  - swarm_discover
+  - swarm_dispatch
+  - swarm_vote
 # requires_env / optional_env are surfaced in the `eva config` UI via the
 # platform-plugin env var injector in hermes_cli/config.py.
 requires_env: []

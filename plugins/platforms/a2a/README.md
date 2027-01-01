@@ -31,7 +31,7 @@ a2a_agents:
 
 ## Outbound — call other agents
 
-The agent gets five tools:
+The agent gets nine tools — five direct A2A client tools and four swarm tools:
 
 - `a2a_discover(url)` — what can this agent do?
 - `a2a_call(agent, message, context_id?)` — send it a task, get the reply.
@@ -39,6 +39,18 @@ The agent gets five tools:
 - `a2a_history(context_id)` — recall a saved A2A conversation.
 - `a2a_orchestrate(capability, message, mode?)` — fan-out a task to every
   peer advertising a capability (`all` / `first` / `best`).
+- `swarm_nodes()` — swarm membership: liveness, latency, capabilities, skills
+  probed from Agent Cards (cached ~30s).
+- `swarm_discover(urls?, timeout?)` — refresh membership now (optional extra
+  URLs) and list advertised skills.
+- `swarm_dispatch(capability, message, mode?, quorum?, limit?)` — dispatch to
+  online capability-matched peers ranked by latency; optional quorum/limit.
+- `swarm_vote(question, options, capability?, quorum?)` — ask peers to pick an
+  option and tally the vote (majority/plurality, ties reported).
+
+Swarm tools treat the configured `a2a_agents` as one multi-node Eva: Agent Card
+skills extend capability matching, offline peers are ranked last (and skipped
+when an online match exists), and replies report whether a quorum was reached.
 
 ## Inbound — be callable
 

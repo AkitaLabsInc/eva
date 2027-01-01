@@ -8,6 +8,7 @@ It interoperates with any A2A-compliant peer — another Eva, LangChain, CrewAI,
 
 - **Eva ↔ Eva across machines** — let your desktop agent hand tasks to an Eva on a server, or vice versa, each with its own memory, tools, and credentials.
 - **Delegating to specialist agents** — a peer that advertises `web_search`/`research`/`coding` skills on its Agent Card can be discovered and called mid-conversation.
+- **Swarm of Eva nodes** — link several Eva instances (tailnet, LAN, hosts) and let them act as one multi-node agent: membership probing, health-ranked dispatch and peer voting through the `swarm_*` tools.
 - **Being a callable service** — expose your Eva so other frameworks' agents can send it tasks.
 
 When you want multiple agents on the **same machine**, prefer [delegation](../features/delegation.md) (in-process subagents) or the [kanban board](../features/kanban.md) (durable multi-agent work queue) — A2A is for crossing process/machine/framework boundaries.
@@ -50,6 +51,10 @@ With the `a2a` toolset enabled, the agent gets:
 | `a2a_list()` | Configured peers, saved conversations, metrics |
 | `a2a_history(context_id)` | Recall a persisted A2A conversation |
 | `a2a_orchestrate(capability, message, mode?)` | Fan a task out to every peer advertising a capability (`all` / `first` / `best`) |
+| `swarm_nodes()` | Swarm membership: each peer's liveness, latency, capabilities and advertised skills (cached ~30s) |
+| `swarm_discover(urls?, timeout?)` | Probe configured peers (plus optional extra URLs) now and list their advertised skills |
+| `swarm_dispatch(capability, message, mode?, quorum?, limit?)` | Capability-matched fan-out ranked online-first then by latency; `quorum` requires N successful replies |
+| `swarm_vote(question, options, capability?, quorum?)` | Ask peers to pick one option and tally the vote (majority/plurality winner, ties reported) |
 
 Configure known peers in `config.yaml`:
 
@@ -63,6 +68,22 @@ a2a_agents:
 ```
 
 Then just ask: *"Ask the researcher agent to summarize today's arXiv postings."* Direct URLs work too — `a2a_call` accepts any A2A endpoint.
+
+## Swarm: linking many Eva nodes
+
+Configure several peers — other Eva instances on your tailnet, LAN or other hosts — and the `swarm_*` tools treat them as one multi-node agent:
+
+- **Membership** — `swarm_discover` probes each peer's Agent Card and records liveness, latency, configured capabilities and advertised skills; `swarm_nodes` reads the cached table (~30 s). Online peers always outrank offline ones, then lower latency wins (name breaks ties).
+- **Capability matching** — a peer matches a capability when it is listed in that peer's `capabilities` config **or** appears as a skill id, name or tag on its Agent Card, so a peer advertising the `research` toolset can be dispatched to without duplicating its config.
+- **Health-aware dispatch** — `swarm_dispatch` uses the same `all` / `first` / `best` modes as `a2a_orchestrate` and adds `limit` (call only the best-ranked N peers) and `quorum` (require N successful replies; the reply states whether the quorum was reached). If every matched peer probes offline they are still attempted, so a transient probe failure cannot strand a configured swarm — except a peer whose card failed trust verification, which is never called and is reported by name.
+- **Peer voting** — `swarm_vote` puts a question with a list of options to the matching peers, parses each reply, and reports the tally plus a majority/plurality winner — or the tie, or the quorum shortfall. Nothing is invented when the vote is inconclusive.
+
+```text
+swarm_dispatch(capability="research", message="Summarize today's arXiv postings", mode="best")
+swarm_vote(question="Deploy the new sensor daemon now?", options=["deploy", "wait"], quorum=2)
+```
+
+Swarm calls use the same transport and security as `a2a_call`: peer cards are verified against `A2A_TRUSTED_SIGNERS` when configured (a rejected card marks that node offline instead of using it), outbound text is redacted, and exchanges are audited and persisted per peer.
 
 ## Inbound: being callable
 
@@ -119,7 +140,7 @@ Secure by default; every widening step is explicit:
 - **Peer calls stay on the configured origin** — a peer's Agent Card may choose the RPC path and tenant on the scheme, host and port of its `a2a_agents` URL. A card that names another origin, including one served from another host after a redirect, is ignored with a warning, and the call goes to the configured URL; point `url:` at the origin the card advertises if that peer's RPC endpoint lives there.
 - **Audit log** — every exchange appends to `~/.eva/a2a_audit.jsonl`.
 - **Anti-loop** — per-context turn caps stop two agents ping-ponging forever.
-- **Peer Agent Card signatures** (A2A v1.0 §8.4) — off until you set `A2A_TRUSTED_SIGNERS` to a JWKS of the public keys you trust. A peer card whose signature does not verify against one of them is refused by `a2a_discover`, `a2a_call` and `a2a_orchestrate`. An attacker who controls the card can also just drop its signature, so set `A2A_REQUIRE_CARD_SIGNATURE=true` to refuse unsigned or unfetchable cards too; without it an unsigned card is still accepted.
+- **Peer Agent Card signatures** (A2A v1.0 §8.4) — off until you set `A2A_TRUSTED_SIGNERS` to a JWKS of the public keys you trust. A peer card whose signature does not verify against one of them is refused by `a2a_discover`, `a2a_call`, `a2a_orchestrate` and the `swarm_*` tools (an untrusted node is reported offline in `swarm_nodes`/`swarm_discover` and is never dispatched to). An attacker who controls the card can also just drop its signature, so set `A2A_REQUIRE_CARD_SIGNATURE=true` to refuse unsigned or unfetchable cards too; without it an unsigned card is still accepted.
 
 ## Configuration reference
 
