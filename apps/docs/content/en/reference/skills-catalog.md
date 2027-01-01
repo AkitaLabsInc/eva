@@ -100,12 +100,15 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`microsoft-office`](../user-guide/skills/bundled/productivity/productivity-microsoft-office.md) | Create, read, and edit Word, PowerPoint, and Excel files. | `productivity/microsoft-office` |
 | [`morning-brief`](../user-guide/skills/bundled/productivity/productivity-morning-brief.md) | Assemble the day's brief: calendar, inbox, host and watches. | `productivity/morning-brief` |
 | [`nightly-summarizer`](../user-guide/skills/bundled/productivity/productivity-nightly-summarizer.md) | Roll the day into a dated journal entry and next moves. | `productivity/nightly-summarizer` |
+| [`package-tracker`](../user-guide/skills/bundled/productivity/productivity-package-tracker.md) | Track and inspect parcels across Canadian and US carriers. | `productivity/package-tracker` |
 | [`pdf`](../user-guide/skills/bundled/productivity/productivity-pdf.md) | PDF files: create, read, merge, fill, OCR, edit text. | `productivity/pdf` |
+| [`plow-tracker`](../user-guide/skills/bundled/productivity/productivity-plow-tracker.md) | Check Niagara-on-the-Lake snow plow activity. | `productivity/plow-tracker` |
 | [`price-watch`](../user-guide/skills/bundled/productivity/productivity-price-watch.md) | Track a price and alert only on a real drop. | `productivity/price-watch` |
 | [`product-price-monitor`](../user-guide/skills/bundled/productivity/productivity-product-price-monitor.md) | Watch product, flight, or listing prices; alert on target. | `productivity/product-price-monitor` |
 | [`receipt-runner`](../user-guide/skills/bundled/productivity/productivity-receipt-runner.md) | Extract, file and total household receipts by month. | `productivity/receipt-runner` |
 | [`seaway-bridges`](../user-guide/skills/bundled/productivity/productivity-seaway-bridges.md) | Check St. Lawrence Seaway bridge status, closures and next arrivals. | `productivity/seaway-bridges` |
 | [`teams-meeting-pipeline`](../user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md) | Teams meeting summaries, job replay, Graph subscriptions. | `productivity/teams-meeting-pipeline` |
+| [`traffic`](../user-guide/skills/bundled/productivity/productivity-traffic.md) | Ontario 511 traffic, roadwork, conditions and alerts. | `productivity/traffic` |
 | [`trip-planner`](../user-guide/skills/bundled/productivity/productivity-trip-planner.md) | Plan a trip: route, stays, calendar holds and budget. | `productivity/trip-planner` |
 | [`voice-note`](../user-guide/skills/bundled/productivity/productivity-voice-note.md) | Dictate a thought and have it filed with a read-back. | `productivity/voice-note` |
 | [`weekly-brief`](../user-guide/skills/bundled/productivity/productivity-weekly-brief.md) | Roll the week into one brief: done, slipped, next week. | `productivity/weekly-brief` |
