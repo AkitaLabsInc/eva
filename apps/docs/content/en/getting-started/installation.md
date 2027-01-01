@@ -32,6 +32,35 @@ to install from the current branch.
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
+### Remote VPS over SSH
+
+`scripts/vps_install.sh` runs the same installer against a remote Linux,
+FreeBSD or NetBSD host. It probes the host, installs git and curl (and bash on
+BSD) with the host's package manager, runs `scripts/install.sh
+--non-interactive`, applies `eva setup --standalone`, and installs the gateway
+as a system service.
+
+```sh
+scripts/vps_install.sh root@203.0.113.10
+```
+
+It needs key-based SSH (`ssh -o BatchMode=yes`), and passwordless sudo when the
+SSH account is not root. `--dry-run` prints the remote commands without running
+them. `--channel stable` installs a published release instead of `main`;
+`--commit SHA` pins one revision; `--eva-home` and `--dir` move the remote
+paths; `--provider ollama --model <tag>` selects a local model. Pass extra ssh
+options one argument at a time, for example
+`--ssh-opt=-p2222 --ssh-opt=-i/home/me/.ssh/vps`.
+
+The webapp stays on the host's loopback. Tunnel it from your workstation, then
+open `http://127.0.0.1:9120`:
+
+```sh
+ssh -N -L 9120:127.0.0.1:9120 root@203.0.113.10
+```
+
+Store the provider key in the remote Eva home `.env` before the first turn.
+
 ### Windows (native)
 
 Open PowerShell in the root of this checkout and run `.\scripts\install.ps1`.
