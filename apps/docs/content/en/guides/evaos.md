@@ -29,6 +29,10 @@ then provision EvaOS on the installed system.
    gunzip -c NetBSD-11.1-amd64-install.img.gz | sudo dd of=/dev/rdiskN bs=4m
    ```
 
+   `scripts/evaos_usb.sh --device /dev/sdX` does the same: it downloads the image from the
+   release's `images/` directory, verifies its SHA512, refuses a mounted device, and writes it
+   once `--yes` is passed (`--image PATH` uses a local copy instead).
+
 2. Boot the target machine from the stick. In the guided `sysinst` installer choose the GPT
    disk label, the whole disk, and the `base`, `etc`, `comp` and `modules` sets. Set a root
    password and reboot.
