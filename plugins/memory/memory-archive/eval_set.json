@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "questions": [
+    {"category": "host", "q": "How much RAM and how many CPU cores does this VM have?", "expect_title": "Host layout"},
+    {"category": "host", "q": "Which device and size backs the /srv filesystem?", "expect_title": "Host layout"},
+    {"category": "host", "q": "Which local ports do the dashboard, webapp and pulse listen on?", "expect_title": "Host layout"},
+    {"category": "host", "q": "What is the VM's network interface and IP address?", "expect_title": "Host layout"},
+    {"category": "incident", "q": "What two kernel panics hit this host on January 1 2027?", "expect_title": "Root filesystem corruption"},
+    {"category": "incident", "q": "Why did the root filesystem become corrupt?", "expect_title": "Root filesystem corruption"},
+    {"category": "runbook", "q": "How do you force a full fsck at the next boot?", "expect_title": "Forced fsck recipe"},
+    {"category": "incident", "q": "What caused the kernel panic on December 29 2026?", "expect_title": "Tailscale tunread panic"},
+    {"category": "host", "q": "Is the local Qwen model loaded, and how big would it be in RAM?", "expect_title": "eva_model unloaded"},
+    {"category": "evaos", "q": "How often does the body monitor sample, and where is its state stored?", "expect_title": "Body monitor mechanics"},
+    {"category": "evaos", "q": "What refreshes the selfcheck note after a reboot?", "expect_title": "Selfcheck note"},
+    {"category": "runbook", "q": "Which launcher does the eva command on PATH resolve to?", "expect_title": "Launchers and environments"},
+    {"category": "runbook", "q": "How can a gateway restart wait for the current chat turn to finish?", "expect_title": "Gateway restart deferral"},
+    {"category": "constraint", "q": "Why can't the Webapp UI bundle be built on NetBSD?", "expect_title": "UI bundle constraint"},
+    {"category": "tooling", "q": "How do I switch the TTS voice to another speaker?", "expect_title": "Voice pipeline details"},
+    {"category": "tooling", "q": "Which speech-to-text model is used and what is the local fallback?", "expect_title": "Voice pipeline details"},
+    {"category": "host", "q": "Where does the pkgin download cache live and is it safe to clear?", "expect_title": "Disk hygiene notes"},
+    {"category": "runbook", "q": "What are the EvaOS maintenance tasks and their preconditions?", "expect_title": "EvaOS maintenance tasks"},
+    {"category": "runbook", "q": "Where are crash dumps stored and how are they analyzed?", "expect_title": "Crash archive and autopsy"},
+    {"category": "convention", "q": "What happened when the workstation sync reset the checkout?", "expect_title": "Git sync and reset hazard"},
+    {"category": "convention", "q": "What is the rule about personal details in upstream commits?", "expect_title": "Privacy rule for upstream"},
+    {"category": "memory", "q": "What memory tiers and archive tools exist in January 2027?", "expect_title": "Memory subsystem"},
+    {"category": "control", "q": "What is the capital of France?", "control": true},
+    {"category": "control", "q": "Who won the 1998 Tour de France?", "control": true}
+  ]
+}

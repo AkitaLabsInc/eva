@@ -1,0 +1,4 @@
+name: memory-archive
+version: 1.2.0
+description: Local FTS5 archive memory — durable notes outside the prompt budget, recalled on demand.
+provides_tools: [archive_write, archive_search, archive_get]

@@ -307,6 +307,14 @@ The update preview contacts GitHub. Application requires verified fast-forward a
 
 Schedule `eva host maintain --task gateway --apply` from a separate administrator shell after jobs and conversations finish. Clients can briefly reconnect. The command refuses a busy, ambiguous or stale worker and never escalates to a forced kill. Recheck the web workspace, current logs and next scheduled body sample. Review [NetBSD packages and base system upgrades](./netbsd-body.md#preserve-the-stock-host) separately.
 
+## Memory on the appliance
+
+Eva's pinned memory is two files injected into every request: `USER.md` (`memory.user_char_limit`, default 3300 here) and `MEMORY.md` (`memory.memory_char_limit`, default 6600 here). Long-tail facts, decisions and lessons live in the bundled `memory-archive` provider — a local SQLite FTS5 database at `memories/archive.db` — so the per-turn prompt cost stays constant while the archive grows with the disk.
+
+Enable it per profile with `eva plugins enable memory-archive`, `eva config set memory.provider memory-archive` and a gateway restart. Tools: `archive_write` (sha256 dedupe, near-duplicate merge at token-set Jaccard ≥ 0.75), `archive_search` (weighted BM25 with a usage/recency boost) and `archive_get`. Each non-trivial turn prefetches up to three recall cards (≤ 700 chars).
+
+The provider's directory carries two maintenance scripts. `curator.py` merges duplicates, optimises the index, lists promotion candidates for the pinned memory and writes `memories/archive-curator.md`. `eval.py` with `eval_set.json` scores recall (search@1/5, prefetch@3, MRR, controls, latency) into `memories/memory-eval.md` and `memories/memory-eval-history.jsonl`. Copy them into `$HERMES_HOME/scripts` and schedule them with `eva cron create --script … --no-agent` for weekly runs.
+
 ## Recover or roll back
 
 - **Pause for maintenance.** Run `/etc/rc.d/eva_body stop`. Cron leaves the monitor idle until `/etc/rc.d/eva_body start`. Coordinate any gateway restart separately.
