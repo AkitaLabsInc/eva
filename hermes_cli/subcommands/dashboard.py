@@ -103,8 +103,9 @@ def build_dashboard_parser(
     subparsers, *, cmd_dashboard: Callable) -> None:
     """Attach ``dashboard`` (browser UI) and ``serve`` (headless backend the desktop spawns)."""
     dashboard_parser = subparsers.add_parser(
-        "dashboard", help="Start the local web dashboard",
-        description="Launch the Eva web dashboard for managing config, API keys, and sessions",
+        "dashboard", help="Start the legacy local web dashboard (use `eva webapp` for the redesigned workspace)",
+        description="Launch the Eva web dashboard for managing config, API keys, and sessions. "
+            "The redesigned browser workspace is the Webapp: run `eva webapp`.",
     )
     _add_server_runtime_args(dashboard_parser)
     dashboard_parser.add_argument(

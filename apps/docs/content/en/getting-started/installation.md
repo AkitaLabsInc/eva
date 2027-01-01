@@ -251,12 +251,14 @@ checkout as the installation owner. Install Node.js first with
 ```sh
 tar -xzf ../eva-bsd-ui.tar.gz
 eva --tui
-eva dashboard --no-open
+eva webapp --no-open
 eva desktop --no-open
 ```
 
 Run each interface separately. On BSD, `desktop` and `gui` open the same
-browser workspace as `eva webapp`. The dashboard and Desktop use
+browser workspace as `eva webapp`. The legacy `eva dashboard` serves the
+deprecated dashboard pages; the Webapp serves the redesigned browser
+workspace by default. The dashboard and Desktop use
 different local servers. Keep sign-in links private. These builds exclude
 Electron, native window controls and bundled browser and computer-use tools.
 After a frontend update, move the old `ui-tui/dist`, `hermes_cli/web_dist`

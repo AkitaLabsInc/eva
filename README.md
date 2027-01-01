@@ -199,8 +199,9 @@ Use `eva-netbsd sync --preview` to review pending work first.
 | --- | --- |
 | `eva` | Interactive chat |
 | `eva --tui` | Terminal UI with history, multiline editing and streaming output |
-| `eva dashboard` | Local dashboard |
+| `eva webapp` | Webapp — the redesigned browser workspace (recommended) |
 | `eva desktop` | Desktop workspace |
+| `eva dashboard` | Legacy web dashboard (deprecated; use `eva webapp`) |
 | `eva model` | Provider and model selection |
 | `eva tools` | Tool configuration |
 | `eva gateway setup` | Messaging connections |
@@ -218,7 +219,7 @@ eva setup --standalone ollama --model mymodel:7b  # Use your installed tag
 
 This configures local execution and automatic command approval for local single queries and scheduled jobs. Commands inherit the service account's operating system permissions. A root-owned service can change the entire machine. Read the [host administration guide](apps/docs/content/en/getting-started/installation.md#administer-a-linux-freebsd-or-netbsd-host) before enabling boot startup.
 
-The CLI, TUI, dashboard and Desktop use **Platinum** by default. It pairs a black background and silver borders with platinum text and baby-blue controls. Use Appearance to switch themes. Saved Plasma Red selections fall back to Platinum.
+The CLI, TUI, Webapp and Desktop use **Platinum** by default. It pairs a black background and silver borders with platinum text and baby-blue controls. Use Appearance to switch themes. Saved Plasma Red selections fall back to Platinum.
 
 ### Existing scripts and web access
 
