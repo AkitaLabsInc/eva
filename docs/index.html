@@ -47,6 +47,7 @@
         <nav id="navigation" aria-label="Main">
           <a href="#top" aria-current="location">Overview</a>
           <a href="#capabilities">Features</a>
+          <a href="#evaos">EvaOS</a>
           <a href="#market">Eva Market</a>
           <a href="#faq">Questions</a>
         </nav>
@@ -105,16 +106,30 @@
           </article>
           <article>
             <svg class="icon" aria-hidden="true"><use href="#pulse" /></svg>
-            <h3>Watch her system on EvaOS</h3>
-            <p>On NetBSD, Eva learns her host’s normal workload, spots a failed service and checks whether a restart worked.</p>
+            <h3>Check her own health</h3>
+            <p>Ask Eva which process is using the most memory, how much disk space she has left or what changed overnight.</p>
           </article>
+        </div>
+      </section>
+      <section class="wrap block" id="evaos" aria-labelledby="evaos-title">
+        <div class="section-heading">
+          <h2 id="evaos-title">EvaOS</h2>
+          <a
+            href="https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/guides/evaos.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open the EvaOS guide in a new tab"
+            title="Open the EvaOS guide in a new tab"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#external" /></svg>
+          </a>
         </div>
         <div class="example" id="example">
           <div>
             <h3>While you were away</h3>
             <p>
-              EvaOS keeps a local journal while chat is closed. With recovery enabled, Eva can show you what
-              failed and how she fixed it.
+              EvaOS pairs Eva with NetBSD. She starts at boot, learns what’s normal for her machine and keeps
+              a local journal even when nobody is signed in.
             </p>
           </div>
           <div class="conversation">
@@ -122,16 +137,30 @@
             <div class="reply">
               <img src="./assets/avatar.png" width="34" height="34" loading="lazy" alt="Eva" />
               <p>
-                The dashboard stopped at 02:14. I started it at 02:16 and verified it answered at 02:18. The gateway stayed online.
+                I found the dashboard down at 02:14. I restarted it at 02:16 and confirmed it responded at 02:18. The gateway stayed online.
               </p>
             </div>
             <div class="trace"><span></span>02:18 &nbsp; Dashboard check passed</div>
           </div>
         </div>
+        <div class="features">
+          <article>
+            <h3>Self-acknowledgement</h3>
+            <p>Eva knows her hardware and permissions. She can explain what she changed and what she couldn’t verify.</p>
+          </article>
+          <article>
+            <h3>Self-healing</h3>
+            <p>With recovery enabled, Eva checks twice before restarting a stopped service, then verifies it’s back online.</p>
+          </article>
+          <article>
+            <h3>Full autonomy</h3>
+            <p>You choose which jobs run unattended. Eva can run checks, verify repairs and send you a morning report.</p>
+          </article>
+        </div>
       </section>
       <section id="market" aria-labelledby="market-title">
         <div class="wrap block">
-          <div class="market-heading">
+          <div class="section-heading">
             <h2 id="market-title">Eva Market</h2>
             <a
               href="https://github.com/AkitaLabsInc/eva-market"
@@ -250,9 +279,9 @@
           <details>
             <summary>What is EvaOS?</summary>
             <p>
-              EvaOS pairs Eva with stock NetBSD. Her self-awareness comes from live readings and a journal that
-              starts at boot. She learns her host’s usual CPU and memory use. Ask her which processes were busy
-              overnight or schedule a morning report. The
+              EvaOS is Akita Labs’ edition of Eva for a dedicated machine or virtual machine running NetBSD.
+              Her self-awareness comes from live readings and a history of CPU load, memory use and response times.
+              New installations start with monitoring. You can enable recovery for supported services. The
               <a href="https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/guides/evaos.md">EvaOS guide</a>
               covers installation, service recovery and opt-in Tor browsing. If the Tor proxy fails, Chromium may
               connect directly.
@@ -286,8 +315,9 @@
           <details>
             <summary>How much access does Eva have?</summary>
             <p>
-              Eva runs with the permissions of the account you choose. You can configure command approval, including for
-              a dedicated host where Eva manages system services.
+              Eva runs with the permissions of the account you choose. You decide which commands need approval.
+              On a dedicated EvaOS machine, you can give her full administrator access for maintenance.
+              Rebooting the machine requires separate permission.
             </p>
           </details>
           <details>

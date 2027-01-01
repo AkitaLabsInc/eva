@@ -110,7 +110,7 @@ nav,
 .actions a,
 .systems,
 .systems > div,
-.market-heading,
+.section-heading,
 .back,
 .next,
 .dialog-bar,
@@ -146,7 +146,7 @@ nav a {
 }
 nav a[aria-current],
 nav a:hover,
-.market-heading a:hover,
+.section-heading a:hover,
 .back:hover,
 footer a:hover {
   color: #fff;
@@ -328,6 +328,9 @@ h1 span {
 .block {
   padding-block: clamp(76px, 8vw, 136px);
 }
+#capabilities {
+  padding-bottom: 0;
+}
 h2 {
   font-size: clamp(42px, 4.6vw, 74px);
   line-height: 1.1;
@@ -335,8 +338,19 @@ h2 {
   letter-spacing: -0.065em;
 }
 h2,
-.market-heading {
+.section-heading {
   margin-bottom: 25px;
+}
+.section-heading h2 {
+  margin: 0;
+}
+.section-heading a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--blue);
+  font-size: 22px;
 }
 h3,
 .plugins h4 {
@@ -362,7 +376,7 @@ address {
 }
 .features {
   gap: 5.5%;
-  margin: 60px 0;
+  margin-top: 60px;
 }
 .features .icon,
 .plugins .icon {
@@ -430,17 +444,6 @@ address {
 #market {
   border-block: 1px solid var(--line);
   background: radial-gradient(ellipse at 15% 5%, #12254b66, transparent 58%), #070c17;
-}
-.market-heading h2 {
-  margin: 0;
-}
-.market-heading a {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--blue);
-  font-size: 22px;
 }
 .lede {
   font-size: 19px;
@@ -637,6 +640,9 @@ dialog::backdrop {
   .intro p {
     max-width: 90%;
   }
+  #evaos .features h3 {
+    font-size: 19px;
+  }
 }
 @media (max-width: 790px) {
   :root {
@@ -764,10 +770,10 @@ dialog::backdrop {
     gap: 32px;
   }
   .features {
-    margin: 38px 0;
+    margin-top: 38px;
     gap: 25px;
   }
-  .features article {
+  .features article:has(.icon) {
     padding-left: 49px;
     position: relative;
   }
