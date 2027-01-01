@@ -4,12 +4,8 @@ Every cell drives the real ``python -m hermes_cli.main`` in a hermetic HOME (fak
 under it, no real credentials) against ``tests.fakes.providers.catalog_oauth.OAuthFake`` — the
 vendor's OAuth authorization server and a bearer-checking inference server on 127.0.0.1. All other
 egress goes through the ``CatalogFake`` sentinel proxy, which refuses and records any non-loopback
-host. Cells assert user-visible outcomes: the device-code polling cadence the vendor sees, the
-reply on stdout, the bearer on the next wire request, and the tokens persisted to auth.json.
-
-Open bugs are merge-order-safe, message-gated run-time xfails (``KNOWN`` +
-``tests.e2e.core._pending_fixes.known_failure``): a cell XFAILs only while its gated assertion
-fails with that bug's signature, any other failure stays red, and a fixed bug simply passes.
+host. Legacy Nous accounts must stay local and unused. A supported MiniMax
+account still has to refresh, run inference and save the rotated credentials.
 
 NOT COVERED (not redirectable to a loopback fake): openai-codex and qwen-oauth refresh (token URLs
 are module constants, no env/config override) and the Copilot token exchange (hardcoded
@@ -28,7 +24,6 @@ from typing import Any
 
 import pytest
 
-from tests.e2e.core.providers._catalog_helpers import Known, gate, known_gate
 from tests.fakes.providers.catalog_fake import CatalogFake
 from tests.fakes.providers.catalog_oauth import NOUS_INVOKE_SCOPE, OAuthFake, make_jwt
 
@@ -39,14 +34,6 @@ PROD_NOUS_INFERENCE = "https://inference-api.nousresearch.com/v1"
 TURN_TIMEOUT = 120.0
 # Public, credential-free model-metadata catalog (pricing/context lookups); never carries a vendor token.
 CREDENTIAL_FREE_HOSTS = frozenset({"models.dev:443"})
-
-# Signature regex on the gated assertion's own text. Delete an entry when its fix lands.
-KNOWN: dict[str, Known] = {
-    "nous_401_retry_route": Known(
-        r"^401 recovery retry left NOUS_INFERENCE_BASE_URL: egress to \[[^\]]*'inference-api\.nousresearch\.com:443'",
-        "#121323 Nous 401 pool recovery retries on the stored production host, "
-        "dropping the NOUS_INFERENCE_BASE_URL override"),
-}
 
 _PASSTHROUGH_ENV = frozenset({"PATH", "LANG", "LANGUAGE", "USER", "LOGNAME", "SHELL", "TZ"})
 _SECRET_SUFFIXES = ("_API_KEY", "_TOKEN", "_SECRET", "_ACCESS_KEY")
@@ -68,6 +55,7 @@ class Home:
             # egress the sentinel records is the credential-bearing turn itself.
             + (f"  base_url: {base_url}\n" if base_url else "") +
             "updates:\n  check: false\n"
+            "gateway:\n  unmanaged_idle_exit_seconds: 3\n"
             "agent:\n  api_max_retries: 1\n  auto_recovery_cycles: 0\n")
 
     @property
@@ -140,15 +128,6 @@ def _row(store: dict[str, Any], provider: str, row_id: str) -> dict[str, Any]:
     return rows[0]
 
 
-def _assert_untouched(before: dict[str, Any], after: dict[str, Any]) -> None:
-    for provider, row_id in (("nous", OTHER_NOUS_ROW), ("openrouter", "or-1")):
-        want, got = _row(before, provider, row_id), _row(after, provider, row_id)
-        for key in ("access_token", "refresh_token"):
-            assert got.get(key) == want.get(key), (
-                f"persisting the rotation clobbered credential_pool.{provider}[{row_id}].{key}: "
-                f"{want.get(key)!r} -> {got.get(key)!r}")
-
-
 def _describe(proc: subprocess.CompletedProcess[str], fake: OAuthFake, sentinel: CatalogFake) -> str:
     wire = [(r.method, r.path, r.bearer[-12:]) for r in fake.requests]
     return (f"rc={proc.returncode}\nstdout={proc.stdout[-1500:]}\nstderr={proc.stderr[-2500:]}\n"
@@ -166,110 +145,39 @@ def sentinel():
         yield s
 
 
-# --- Nous device-code login ------------------------------------------------------------------
-
-# Two pendings around one slow_down: the gaps before slow_down show the base interval the client
-# honours, the gaps after it show the +1s RFC 8628 growth.
-DEVICE_SCRIPT = ["authorization_pending", "slow_down", "authorization_pending"]
-DEVICE_INTERVAL = 2
-
-
-@pytest.fixture(scope="module")
-def device_login(tmp_path_factory):
-    """One real ``hermes auth add nous --type oauth`` device-code login against the fake Portal."""
-    root = tmp_path_factory.mktemp("nous-device")
-    with CatalogFake() as sentinel, OAuthFake(device_interval=DEVICE_INTERVAL, poll_script=DEVICE_SCRIPT) as fake:
-        home = Home(root, sentinel, "nous", "oauth-e2e/model")
+@pytest.mark.parametrize("flags", [[], ["--type", "oauth", "--no-browser"]], ids=["default", "oauth"])
+def test_retired_device_login_stops_before_polling(tmp_path, sentinel, flags):
+    with OAuthFake() as fake:
+        home = Home(tmp_path, sentinel, "nous", "oauth-e2e/model")
         seed = {"version": 1, "credential_pool": {"openrouter": [OPENROUTER_ROW]}}
         home.seed_auth(seed)
-        proc = home.run(["auth", "add", "nous", "--type", "oauth", "--no-browser", "--portal-url", fake.origin],
+        proc = home.run(["auth", "add", "nous", *flags],
                         extra_env={"NOUS_INFERENCE_BASE_URL": f"{fake.origin}/v1"}, timeout=90)
-        yield {"proc": proc, "fake": fake, "home": home, "seed": seed, "sentinel": sentinel,
-               "gaps": [b.t - a.t for a, b in zip(fake.device_polls(), fake.device_polls()[1:])]}
-
-
-def test_nous_device_login_persists_tokens(device_login) -> None:
-    proc, fake, home = device_login["proc"], device_login["fake"], device_login["home"]
-    info = _describe(proc, fake, device_login["sentinel"])
-    assert proc.returncode == 0, f"device-code login failed\n{info}"
-    assert len(fake.device_polls()) == len(DEVICE_SCRIPT) + 1, f"login stopped polling early\n{info}"
-    assert "OAUT-HE2E" in proc.stdout, f"user code never shown to the user\n{info}"
-    issued = fake.issued[0]
-    store = home.auth()
-    state = store.get("providers", {}).get("nous") or {}
-    assert state.get("refresh_token") == issued["refresh_token"], (
-        f"providers.nous did not persist the login's refresh token: {state.get('refresh_token')!r}\n{info}")
-    assert state.get("access_token") == issued["access_token"], f"providers.nous access token not persisted\n{info}"
-    pooled = [r.get("refresh_token") for r in store.get("credential_pool", {}).get("nous", [])]
-    assert issued["refresh_token"] in pooled, f"credential_pool.nous missing the login: {pooled}\n{info}"
-    assert _row(store, "openrouter", "or-1")["access_token"] == OPENROUTER_ROW["access_token"], (
-        "login clobbered an unrelated credential_pool row")
-    assert not _vendor_egress(device_login["sentinel"]), f"login leaked egress: {_vendor_egress(device_login['sentinel'])}"
-
-
-def test_nous_device_login_slow_down_grows_interval(device_login) -> None:
-    gaps = device_login["gaps"]
-    assert len(gaps) == len(DEVICE_SCRIPT), f"unexpected poll count, gaps={gaps}"
-    before, after = gaps[0], gaps[1:]
-    assert all(g >= before + 0.9 for g in after), (
-        f"slow_down did not grow the poll interval by >=1s: gap before slow_down {before:.2f}s, "
-        f"after {[round(g, 2) for g in after]}")
-
-
-# --- Nous token refresh ----------------------------------------------------------------------
-
-
-def _nous_turn(tmp_path: Path, sentinel: CatalogFake, fake: OAuthFake, access: str, ttl_s: int):
-    home = Home(tmp_path, sentinel, "nous", "oauth-e2e/model", base_url=f"{fake.origin}/v1")
-    seed = _nous_store(fake, access, "rt-seed-0", ttl_s)
-    home.seed_auth(seed)
-    proc = home.run(["-z", "Say hi", "--provider", "nous", "-m", "oauth-e2e/model"],
-                    extra_env={"NOUS_INFERENCE_BASE_URL": f"{fake.origin}/v1"})
-    return home, seed, proc
-
-
-def _assert_rotation_persisted(home: Home, seed: dict[str, Any], fake: OAuthFake, info: str) -> str:
-    refreshes = fake.refreshes()
-    assert refreshes, f"no refresh-token exchange reached the Portal\n{info}"
-    assert refreshes[0].headers.get("x-nous-refresh-token") == "rt-seed-0", (
-        f"refresh redeemed the wrong token: {refreshes[0].headers.get('x-nous-refresh-token')!r}\n{info}")
-    rotated = fake.issued[-1]
-    store = home.auth()
-    assert store["providers"]["nous"].get("refresh_token") == rotated["refresh_token"], (
-        f"providers.nous kept a spent refresh token {store['providers']['nous'].get('refresh_token')!r} "
-        f"instead of the rotation {rotated['refresh_token']!r}\n{info}")
-    assert _row(store, "nous", "nous-dc-1").get("refresh_token") == rotated["refresh_token"], (
-        f"credential_pool.nous[nous-dc-1] kept a spent refresh token "
-        f"{_row(store, 'nous', 'nous-dc-1').get('refresh_token')!r}\n{info}")
-    _assert_untouched(seed, store)
-    return rotated["access_token"]
-
-
-def test_nous_expired_access_token_refreshes_before_turn(tmp_path, sentinel) -> None:
-    stale = make_jwt("expired", ttl_s=-60)
-    with OAuthFake(valid_refresh={"rt-seed-0"}, revoked={stale}) as fake:
-        home, seed, proc = _nous_turn(tmp_path, sentinel, fake, stale, ttl_s=-60)
         info = _describe(proc, fake, sentinel)
-        assert proc.returncode == 0 and fake.reply in proc.stdout, f"turn with an expired token failed\n{info}"
-        fresh = _assert_rotation_persisted(home, seed, fake, info)
-        bearers = {r.bearer for r in fake.inference()}
-        assert bearers == {fresh}, f"inference used {bearers}, expected only the refreshed token\n{info}"
-        assert len(fake.refreshes()) == 1, f"refresh token redeemed {len(fake.refreshes())}x\n{info}"
-        assert not _vendor_egress(sentinel), f"turn leaked egress: {_vendor_egress(sentinel)}"
+        assert proc.returncode != 0 and "retired" in (proc.stdout + proc.stderr), info
+        assert not fake.requests and not _vendor_egress(sentinel), info
+        assert home.auth() == seed
 
 
-def test_nous_inference_401_refreshes_rotates_and_retries(tmp_path, sentinel) -> None:
-    revoked = make_jwt("revoked-by-server", ttl_s=7200)
-    with OAuthFake(valid_refresh={"rt-seed-0"}, revoked={revoked}) as fake:
-        home, seed, proc = _nous_turn(tmp_path, sentinel, fake, revoked, ttl_s=7200)
+@pytest.mark.parametrize("ttl", [-60, 3600], ids=["expired", "unexpired"])
+def test_retired_provider_does_not_refresh_or_send_saved_credentials(tmp_path, sentinel, ttl):
+    access = make_jwt("legacy", ttl_s=ttl)
+    with OAuthFake(valid_refresh={"rt-seed-0"}, revoked={access}) as fake:
+        home = Home(tmp_path, sentinel, "nous", "oauth-e2e/model", base_url=f"{fake.origin}/v1")
+        seed = _nous_store(fake, access, "rt-seed-0", ttl)
+        home.seed_auth(seed)
+        proc = home.run(["-z", "Say hi", "--provider", "nous", "-m", "oauth-e2e/model"],
+                        extra_env={"NOUS_INFERENCE_BASE_URL": f"{fake.origin}/v1"})
         info = _describe(proc, fake, sentinel)
-        assert any(r.bearer == revoked for r in fake.inference()), f"the stale bearer was never tried\n{info}"
-        fresh = _assert_rotation_persisted(home, seed, fake, info)
-        with known_gate(KNOWN["nous_401_retry_route"]):
-            gate(not _vendor_egress(sentinel),
-                 f"401 recovery retry left NOUS_INFERENCE_BASE_URL: egress to {_vendor_egress(sentinel)}\n{info}")
-        assert any(r.bearer == fresh for r in fake.inference()), f"no retry with the refreshed token\n{info}"
-        assert proc.returncode == 0 and fake.reply in proc.stdout, f"turn failed after refresh\n{info}"
+        assert proc.returncode != 0 and "retired" in (proc.stdout + proc.stderr), info
+        assert not fake.refreshes() and not fake.inference() and not _vendor_egress(sentinel), info
+        assert all(not req.bearer for req in fake.requests), info
+        saved = home.auth()
+        assert saved["providers"]["nous"] == seed["providers"]["nous"]
+        for provider, row_id in (("nous", "nous-dc-1"), ("nous", OTHER_NOUS_ROW), ("openrouter", "or-1")):
+            before, after = _row(seed, provider, row_id), _row(saved, provider, row_id)
+            for field in ("refresh_token", "access_token"):
+                assert before.get(field) == after.get(field)
 
 
 # --- MiniMax OAuth refresh -------------------------------------------------------------------

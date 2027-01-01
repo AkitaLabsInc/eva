@@ -1,11 +1,7 @@
-"""A Cloud agent's first remote config read, in a cold process, with the Nous credential.
+"""Cold remote reads through a configured IdP and retirement of legacy account access.
 
-In Cloud mode (no ``GATEWAY_RELAY_IDP_*``) the plane bearer is the Nous Portal access token from the
-profile's ``auth.json``. Resolving it imports ``hermes_cli.auth`` inside the profile's first fetch;
-that import discovers model providers, and provider discovery reads config (the gate on
-pip-installed provider plugins). That read used to wait on the fetch's own lock forever, so a Cloud
-agent never booted (stage2's ``refresh_dependencies`` hung). These tests run real imports in a
-fresh interpreter, as the boot does; the in-process suites stub the credential and cannot see it.
+Run real imports in fresh processes. Provider discovery and credential lookup during
+a profile's first fetch must never try to wait on the same fetch.
 """
 from __future__ import annotations
 
@@ -18,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from .stub_plane import INSTANCE, NOUS_TOKEN, StubPlane
+from .stub_plane import NOUS_TOKEN, TOKEN, StubPlane, remote_env
 
 REPO = Path(__file__).resolve().parents[3]
 HARD_TIMEOUT_S = 60  # a healthy run takes about a second; the deadlock never ends
@@ -82,8 +78,8 @@ def _install_probe_provider(home: Path, layout: str) -> None:
 
 
 @pytest.mark.parametrize("expired, layout", [(False, None), (True, None), (False, "model-providers"), (False, "flat")],
-                         ids=["valid-token", "token-refreshed-at-boot", "home-provider-plugin", "flat-provider-plugin"])
-def test_cloud_agent_first_remote_read_completes_cold(tmp_path, expired, layout):
+                         ids=["legacy-token", "expired-legacy-token", "home-provider-plugin", "flat-provider-plugin"])
+def test_idp_agent_first_remote_read_completes_cold(tmp_path, expired, layout):
     home = tmp_path / "home"
     home.mkdir()
     if layout:
@@ -92,10 +88,8 @@ def test_cloud_agent_first_remote_read_completes_cold(tmp_path, expired, layout)
         plane.upper = {"display": {"skin": "ares"}}
         (home / "auth.json").write_text(json.dumps(_auth_json(plane, expired=expired)))
         env = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "TZ", "TMPDIR", "PYTHONHASHSEED"}}
-        env.update(HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(REPO), PYTHONDONTWRITEBYTECODE="1",
-                   HERMES_CONFIG_BACKEND="remote", HERMES_CONFIG_REMOTE_URL=plane.url,
-                   HERMES_CONFIG_INSTANCE_ID=INSTANCE, PROBE_PROVIDER="1" if layout else "")
-        assert not any(k.startswith("GATEWAY_RELAY_IDP_") for k in env)  # Cloud: the Nous credential
+        env.update(remote_env(plane), HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(REPO),
+                   PYTHONDONTWRITEBYTECODE="1", PROBE_PROVIDER="1" if layout else "")
 
         assert _value(_run([sys.executable, "-c", STAGE2_SNIPPET], env)) == "ares"
         cli = _run([sys.executable, "-m", "hermes_cli.main", "config", "get", "display.skin"], env)
@@ -103,8 +97,8 @@ def test_cloud_agent_first_remote_read_completes_cold(tmp_path, expired, layout)
         assert cli.stdout.strip().splitlines()[-1] == "ares"
 
         gets = [r for r in plane.requests if r["method"] == "GET"]
-        assert len(gets) >= 2 and {r["auth"] for r in gets} == {f"Bearer {NOUS_TOKEN}"}
-        assert plane.nous_refreshes == (1 if expired else 0)
+        assert len(gets) >= 2 and {r["auth"] for r in gets} == {f"Bearer {TOKEN}"}
+        assert plane.nous_refreshes == 0 and plane.token_requests >= 2
         assert not (home / "config.yaml").exists()
 
 
@@ -116,17 +110,20 @@ def refuse(*a, **k):
     reads.append(1)
     raise cb.ConfigBackendUnavailable("this test's backend refuses every read")
 cb._route = refuse  # every config read, through any backend, now raises
-import hermes_cli.auth
-from hermes_cli.auth import resolve_nous_access_token
-assert resolve_nous_access_token() == sys.argv[1]
+from hermes_cli.auth import AuthError, resolve_nous_access_token
+try:
+    resolve_nous_access_token()
+except AuthError as exc:
+    assert exc.retryable is False and "retired" in str(exc)
+else:
+    raise AssertionError("unexpected legacy account access")
 assert reads == [], reads
 print("RESULT=" + '"ok"')
 """
 
 
 def test_importing_auth_and_resolving_the_nous_token_read_no_config(tmp_path):
-    """The Cloud credential path (import hermes_cli.auth, resolve the Nous token) must not need the
-    config it is used to fetch: under a backend whose every read raises, both succeed cold."""
+    """Even a valid-looking legacy record must fail locally without reading remote config."""
     home = tmp_path / "home"
     home.mkdir()
     _install_probe_provider(home, "model-providers")  # a $HERMES_HOME provider plugin is not read either
@@ -134,7 +131,7 @@ def test_importing_auth_and_resolving_the_nous_token_read_no_config(tmp_path):
         (home / "auth.json").write_text(json.dumps(_auth_json(plane, expired=False)))
         env = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "TZ", "TMPDIR", "PYTHONHASHSEED"}}
         env.update(HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(REPO), PYTHONDONTWRITEBYTECODE="1")
-        assert _value(_run([sys.executable, "-c", AUTH_IMPORT_READS_NO_CONFIG, NOUS_TOKEN], env)) == "ok"
+        assert _value(_run([sys.executable, "-c", AUTH_IMPORT_READS_NO_CONFIG], env)) == "ok"
 
 
 CONCURRENT_AUTH_IMPORT = """
@@ -169,8 +166,6 @@ def test_cold_auth_import_on_another_thread_never_waits_for_the_fetch(tmp_path):
     """Thread A holds a profile's fetch lock; thread B cold-imports hermes_cli.auth. The import
     must not read config (it would wait for A's fetch while A, resolving its own credential, can
     need the import lock B holds)."""
-    from .stub_plane import remote_env
-
     home = tmp_path / "home"
     home.mkdir()
     with StubPlane() as plane:
@@ -193,11 +188,16 @@ def refuse(*a, **k):
 cb._route = refuse
 from agent.secret_scope import set_multiplex_active
 set_multiplex_active(True)
-from plugins.config_backends.remote.credentials import plane_token
+from plugins.config_backends.remote.credentials import PlaneCredentialError, plane_token
 out = {}
-t = threading.Thread(target=lambda: out.setdefault("token", plane_token(Path(sys.argv[2]))))
+def resolve():
+    try:
+        plane_token(Path(sys.argv[1]))
+    except PlaneCredentialError as exc:
+        out["retired"] = "retired" in str(exc) and not exc.retryable
+t = threading.Thread(target=resolve)
 t.start(); t.join(30)
-assert out.get("token") == sys.argv[1], out
+assert out.get("retired"), out
 assert reads == [], reads
 print("RESULT=" + '"ok"')
 """
@@ -206,7 +206,7 @@ print("RESULT=" + '"ok"')
 def test_multiplexed_token_resolution_binds_its_scope_without_reading_config(tmp_path):
     """Under multiplexing the credential binds the profile's secret scope before resolving; that
     binding runs inside the profile's first fetch, so it must not read config either (cold imports
-    included). The refresh goes to the Portal the profile's .env names."""
+    included). The retired service must never refresh."""
     home = tmp_path / "home"
     home.mkdir()
     with StubPlane() as plane:
@@ -215,5 +215,5 @@ def test_multiplexed_token_resolution_binds_its_scope_without_reading_config(tmp
         env = {k: v for k, v in os.environ.items() if k in {"PATH", "LANG", "TZ", "TMPDIR", "PYTHONHASHSEED"}}
         env.update(HOME=str(tmp_path), HERMES_HOME=str(home), PYTHONPATH=str(REPO), PYTHONDONTWRITEBYTECODE="1",
                    HERMES_SHARED_AUTH_DIR=str(tmp_path / "shared"))
-        assert _value(_run([sys.executable, "-c", MULTIPLEX_TOKEN_READS_NO_CONFIG, NOUS_TOKEN, str(home)], env)) == "ok"
-        assert plane.nous_refreshes == 1
+        assert _value(_run([sys.executable, "-c", MULTIPLEX_TOKEN_READS_NO_CONFIG, str(home)], env)) == "ok"
+        assert plane.nous_refreshes == 0 and not plane.requests

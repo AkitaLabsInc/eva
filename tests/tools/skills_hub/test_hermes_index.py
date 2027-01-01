@@ -14,6 +14,16 @@ from tools import skills_hub_search as search
 from tools.skills_hub_search import HERMES_INDEX_TTL, _load_hermes_index
 
 
+MIRROR = "https://mirror.example.com/skills-index.json"
+DOCS = "https://docs.example.com/skills-index.json"
+
+
+@pytest.fixture(autouse=True)
+def index_sites(monkeypatch):
+    # Eva ships without upstream index URLs. Exercise mirror fallback with test-only endpoints.
+    monkeypatch.setattr(search, "HERMES_INDEX_URLS", (MIRROR, DOCS))
+
+
 @pytest.fixture
 def allow_public_skill_fetches(monkeypatch):
     monkeypatch.setattr("tools.skills_hub.is_safe_url", lambda _url: True)
@@ -88,14 +98,14 @@ class TestLoadHermesIndex:
     def test_the_cdn_mirror_is_read_first_and_the_docs_url_when_it_fails(
         self, monkeypatch, tmp_path, mirror_answer
     ):
-        """hermes-assets serves the index; a mirror outage or a broken mirror copy falls back to docs."""
+        """A mirror outage or a broken mirror copy falls back to docs."""
         self._isolate_cache(monkeypatch, tmp_path)
         asked = []
 
         def fake_get(url, *args, **kwargs):
             asked.append(httpx.URL(url).host)
             resp = MagicMock()
-            if url.startswith("https://hermes-assets.nousresearch.com/"):
+            if url == MIRROR:
                 resp.status_code = mirror_answer if isinstance(mirror_answer, int) else 200
                 if isinstance(mirror_answer, Exception):
                     resp.json.side_effect = mirror_answer
@@ -109,7 +119,7 @@ class TestLoadHermesIndex:
         monkeypatch.setattr("tools.skills_hub._ssrf_safe_http_get", fake_get)
 
         assert _load_hermes_index() == {"skills": [{"name": "from-docs"}]}
-        assert asked == ["hermes-assets.nousresearch.com", "hermes-agent.nousresearch.com"]
+        assert asked == ["mirror.example.com", "docs.example.com"]
 
     def test_stalled_hosts_share_one_fetch_allowance(self, monkeypatch, tmp_path):
         """Both hosts stalling must not outlast the single-URL 15s wait: search runs in a 30s fan-out."""
@@ -127,9 +137,6 @@ class TestLoadHermesIndex:
 
         assert _load_hermes_index() == {"skills": [{"name": "stale"}]}
         assert len(waits) == 2 and sum(waits) <= 15.0
-
-
-MIRROR, DOCS = search.HERMES_INDEX_URLS
 
 
 @pytest.fixture

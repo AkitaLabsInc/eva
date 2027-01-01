@@ -113,6 +113,8 @@ def captured(monkeypatch):
 # --- config plane bearer ---------------------------------------------------------------------
 
 @pytest.mark.parametrize("url", [
+    "",                                            # Eva requires an explicit operator endpoint
+    "https://config-config.nousresearch.com",      # retired default
     "http://foreign.example:8443/plane",          # ambient non-loopback http
     "http://config-config.nousresearch.com",       # HTTPS -> HTTP downgrade of the real default
     "ftp://plane.example",
@@ -130,7 +132,6 @@ def test_bearer_refused_before_send_for_forbidden_plane_url(monkeypatch, tmp_pat
 
 
 @pytest.mark.parametrize("url, expect", [
-    ("", "https://config-config.nousresearch.com/v1/config/self?profile=default"),   # D19 default
     ("https://config.corp.internal:9443/plane/", "https://config.corp.internal:9443/plane/v1/config/self?profile=default"),
     ("http://localhost:8080", "http://localhost:8080/v1/config/self?profile=default"),
     ("http://127.0.0.1:9", "http://127.0.0.1:9/v1/config/self?profile=default"),

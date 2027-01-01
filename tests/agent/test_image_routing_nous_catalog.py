@@ -9,13 +9,14 @@ catalog.
 """
 
 import json
+import os
 import threading
 
 import pytest
 
 import hermes_cli.models as models_mod
 from agent.image_routing import _lookup_supports_vision, decide_image_input_mode
-from hermes_cli import models_reasoning_caps
+from hermes_cli import models_pricing, models_reasoning_caps
 
 
 SEES = "vendor/sees-images-0101"
@@ -95,6 +96,12 @@ def cold_process(monkeypatch):
 
 @pytest.fixture
 def portal(cold_process, monkeypatch):
+    # The distribution has no default Portal. Keep both catalog endpoints in the fixture.
+    def endpoint():
+        base = os.environ.get("NOUS_INFERENCE_BASE_URL", "https://portal.example.test")
+        return "", base.removesuffix("/v1")
+
+    monkeypatch.setattr(models_pricing, "_resolve_nous_pricing_credentials", endpoint)
     return _Portal(monkeypatch)
 
 

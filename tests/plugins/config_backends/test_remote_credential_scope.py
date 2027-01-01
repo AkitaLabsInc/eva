@@ -44,19 +44,27 @@ def launch_home(tmp_path, monkeypatch):
 
 @pytest.fixture
 def refreshes(monkeypatch):
-    from hermes_cli import auth, auth_nous
+    """Exercise real profile binding without depending on the retired service."""
+    from agent.secret_scope import get_secret
+    from hermes_cli import auth
+    from hermes_constants import get_hermes_home
 
     seen: list[tuple[str, str]] = []
 
-    def fake_refresh(*, client, portal_base_url, client_id, refresh_token, scope=None):
-        seen.append((portal_base_url, refresh_token))
-        return {"access_token": f"access-from-{portal_base_url}", "refresh_token": refresh_token,
-                "expires_in": 3600}
+    def resolve():
+        record = json.loads((get_hermes_home() / "auth.json").read_text())["providers"]["nous"]
+        portal = get_secret("HERMES_PORTAL_BASE_URL") or record["portal_base_url"]
+        seen.append((portal, record["refresh_token"]))
+        return f"access-from-{portal}"
 
-    monkeypatch.setattr(auth, "_RESOLVE_TOKEN_CACHE", {})
-    monkeypatch.setattr(auth, "_refresh_access_token", fake_refresh)
-    monkeypatch.setattr(auth_nous, "_refresh_access_token", fake_refresh)
+    monkeypatch.setattr(auth, "resolve_nous_access_token", resolve)
     return seen
+
+
+def test_retired_service_is_not_retried(launch_home):
+    with pytest.raises(credentials.PlaneCredentialError, match="retired") as failure:
+        credentials.plane_token(launch_home)
+    assert failure.value.retryable is False
 
 
 def _in_fresh_thread(fn):

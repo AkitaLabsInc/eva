@@ -1674,7 +1674,7 @@ def test_tui_shared_metrics_set_refuses_a_locked_consent(plane, monkeypatch):
 
     answer = server._methods["shared_metrics.set"](1, {"enabled": True, "send": True})
 
-    assert answer["error"]["code"] == 4002 and "locked" in answer["error"]["message"]
+    assert answer["error"]["code"] == 4002 and "unavailable" in answer["error"]["message"]
     assert plane.patches() == [] and recorded == []
 
 

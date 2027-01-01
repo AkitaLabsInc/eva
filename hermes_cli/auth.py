@@ -1745,13 +1745,13 @@ def resolve_nous_access_token(
     *, timeout_seconds: float = 15.0, insecure: Optional[bool] = None, ca_bundle: Optional[str] = None,
     expected_portal_origin: tuple[str, str, int | None] | None = None,
     refresh_skew_seconds: int = ACCESS_TOKEN_REFRESH_SKEW_SECONDS, stale_access_token: Optional[str] = None) -> str:
-    raise AuthError("This account service is retired. Run eva model.", provider="nous")
+    raise AuthError("This account service is retired. Run eva model.", provider="nous", retryable=False)
 
 
 def _resolve_nous_access_token(
     *, timeout_seconds: float, insecure: Optional[bool], ca_bundle: Optional[str], stale_access_token: Optional[str],
     refresh_skew_seconds: int, expected_portal_origin: tuple[str, str, int | None] | None) -> str:
-    raise AuthError("This account service is retired. Run eva model.", provider="nous")
+    raise AuthError("This account service is retired. Run eva model.", provider="nous", retryable=False)
 
 
 # ── Status helpers ──────────────────────────────────────────────────────────────────────────────────

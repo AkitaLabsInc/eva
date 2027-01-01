@@ -1,6 +1,6 @@
 """The plane credential (design §4.4 step 2, D26, D31, D32).
 
-Cloud: the Nous access token from the profile's ``auth.json`` (``resolve_nous_access_token``).
+The legacy Nous resolver is retired in Eva. It fails without a network request.
 On-prem: an IdP workload token from the OAuth2 client-credentials grant, configured by
 ``GATEWAY_RELAY_IDP_*`` values in ``.env``. Never from config.yaml (the config is what this token
 fetches) and never from a secret source: :data:`PLANE_CREDENTIAL_ENV_NAMES` lists every env name
@@ -73,7 +73,9 @@ def _nous_token(home: Path) -> str:
         return resolve_nous_access_token()
     except Exception as exc:
         # A missing login or a revoked session needs a human; a refresh that hit the network can retry.
-        fatal = bool(getattr(exc, "relogin_required", False)) or getattr(exc, "code", None) == "nous_auth_missing"
+        fatal = (getattr(exc, "retryable", None) is False
+                 or bool(getattr(exc, "relogin_required", False))
+                 or getattr(exc, "code", None) == "nous_auth_missing")
         raise PlaneCredentialError(
             f"no Nous access token for {home} (auth.json): {exc}", retryable=not fatal) from exc
     finally:
