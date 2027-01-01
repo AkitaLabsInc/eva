@@ -1,10 +1,21 @@
 /**
- * `hermes://` deep-link registration. Every launch rewrites the OS handler (on Windows,
+ * Eva and legacy Hermes deep-link registration. Every launch rewrites the OS handler (on Windows,
  * HKCU\Software\Classes\<protocol>), so a test or dev run of an unpackaged checkout would
  * repoint the user's installed handler at that checkout. `HERMES_DESKTOP_SKIP_PROTOCOL_REGISTRATION=1`
  * (set by the E2E harnesses) leaves the OS registration untouched; deep links that arrive
  * through argv / second-instance still route normally.
  */
+
+const RELEASE_SCHEMES = ['eva', 'hermes'] as const
+const DEV_SCHEMES = ['eva-dev', 'hermes-dev'] as const
+
+/** Dev accepts production links from argv without taking over either installed handler. */
+export function deepLinkSchemes(development: boolean) {
+  return {
+    register: development ? DEV_SCHEMES : RELEASE_SCHEMES,
+    accept: development ? [...DEV_SCHEMES, ...RELEASE_SCHEMES] : RELEASE_SCHEMES
+  }
+}
 
 export interface ProtocolRegistrar {
   setAsDefaultProtocolClient: (protocol: string, path?: string, args?: string[]) => boolean
@@ -23,7 +34,7 @@ export interface DeepLinkProtocolOptions {
 }
 
 /**
- * `hermes://launch` opens and focuses the app and does nothing else: nothing it carries
+ * `eva://launch` and its legacy spelling open and focuses the app and does nothing else: nothing it carries
  * (path, query) is read or reaches the renderer. Checked on the raw URL before any path
  * decoding, so a malformed tail cannot stop the launch. A window not yet revealed is left to
  * its own reveal (showing it early exposes a blank pre-paint frame); once revealed — the repair

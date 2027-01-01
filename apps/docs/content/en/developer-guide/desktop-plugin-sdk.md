@@ -1866,20 +1866,20 @@ ctx.os.notify({
   body: 'Someone matched your signal',
   icon: '/abs/path/to/icon.png', // Electron Notification icon
   // Body click → focus Eva + navigate. Same vocabulary as OS deep links:
-  activate: 'hermes://index-network/intent/1',
+  activate: 'eva://index-network/intent/1',
   // or: activate: '/index-network/intent/1'
   // or: activate: { path: '/index-network/intent/1' }
   onActivate: () => focusLocalState('1'), // optional renderer callback
   actions: [
-    { id: 'open', label: 'Open', activate: 'hermes://index-network/intent/1' },
+    { id: 'open', label: 'Open', activate: 'eva://index-network/intent/1' },
     { id: 'dismiss', label: 'Dismiss', onAction: () => dismiss('1') },
   ],
 })
 ```
 
-`activate` is deeplink-compatible: `hermes://index-network/intent/1` and the
+`activate` is deeplink-compatible: `eva://index-network/intent/1` and the
 hash path `/index-network/intent/1` resolve to the same in-app route (and the
-same `hermes://…` URL works as an OS deep link). Action buttons only render on
+same `eva://…` URL works as an OS deep link). Action buttons only render on
 signed macOS builds; elsewhere the body click still activates. Navigation only
 happens on user click — never from a background event alone.
 
@@ -2524,10 +2524,10 @@ and the tooltip points at **Install from Git** with the Desktop target checked.
 ### Distributing with an install link [#install-link]
 
 Ship your plugin repo (agent half, desktop half, or both) and link to it with
-the `hermes://` scheme — a plain anchor on your website or README:
+the `eva://` scheme. Use `hermes://` for a link that also works with older clients.
 
 ```html
-<a href="hermes://plugin/install?repo=owner/repo&enable=1">Install in Eva</a>
+<a href="eva://plugin/install?repo=owner/repo&enable=1">Install in Eva</a>
 ```
 
 The user gets a confirmation dialog (repo id, source links, a probe of what

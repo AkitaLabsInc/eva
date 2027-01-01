@@ -1,6 +1,6 @@
 /**
  * Shared resolver for in-app navigation targets that must stay compatible with
- * `hermes://` deep links and `host.navigate('/path?…')`.
+ * `eva://` and `hermes://` deep links and `host.navigate('/path?…')`.
  *
  * Notification activation, deep-link delivery, and plugin `activate` payloads
  * all funnel through here so a toast click and an OS deep link land on the
@@ -13,8 +13,6 @@
  */
 
 export type HermesOpenTarget = string | { href: string } | { path: string; params?: Record<string, string> }
-
-const HERMES_PROTOCOL = 'hermes:'
 
 /** Hostnames owned by core deep-link handlers — never treated as plugin routes. */
 const RESERVED_DEEP_LINK_KINDS = new Set([
@@ -73,7 +71,7 @@ export function normalizeHermesOpenString(raw: string): string | null {
     return null
   }
 
-  if (trimmed.startsWith('hermes://') || trimmed.startsWith(`${HERMES_PROTOCOL}//`)) {
+  if (trimmed.startsWith('eva://') || trimmed.startsWith('hermes://')) {
     try {
       const url = new URL(trimmed)
       const host = url.hostname || ''

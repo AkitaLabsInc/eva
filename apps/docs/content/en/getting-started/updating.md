@@ -190,8 +190,8 @@ schema isolation: newer builds can change stored data that an older build cannot
 read. Back up shared data before testing. The desktop and standalone CLI warn
 when another live installation uses the same agent; this is advisory, not a
 lock. Desktop post-update notices are scoped to the application, so launching
-canary cannot consume stable's pending notice. The `hermes://` URL scheme remains
-shared; the application that most recently registered it handles links.
+canary cannot consume stable's pending notice. Desktop builds share the `eva://` and `hermes://`
+URL schemes. The app that last registered each scheme handles its links.
 
 :::tip
 `eva update` automatically detects new configuration options and prompts you to add them. If you skipped that prompt, you can manually run `eva config check` to see missing options, then `eva config migrate` to interactively add them.

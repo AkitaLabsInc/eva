@@ -74,9 +74,9 @@ describe('resolveDeepLinkAction', () => {
     ).toMatchObject({ type: 'plugin-install', legacyHint: 'agent' })
   })
 
-  it('only routes skill installs with an explicit, unchanged identifier', () => {
+  it.each(['eva', 'hermes'])('routes %s skill installs only with an explicit, unchanged identifier', scheme => {
     const identifier = 'skills-sh/owner/repo/a skill?mode=one&two#readme'
-    const url = new URL(`hermes://skill/install?${new URLSearchParams({ identifier })}`)
+    const url = new URL(`${scheme}://skill/install?${new URLSearchParams({ identifier })}`)
 
     expect(
       resolveDeepLinkAction({

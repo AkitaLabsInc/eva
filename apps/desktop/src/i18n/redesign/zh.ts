@@ -1014,7 +1014,7 @@ export const zhRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        '此机器上的 Eva 需要更新才能进行无对话设置。请在该机器上运行 hermes update，重启 Eva，然后重试。你的对话保持不变。',
+        '此机器上的 Eva 需要更新才能进行无对话设置。请在该机器上运行 eva update，重启 Eva，然后重试。你的对话保持不变。',
       intro: '完成几项可选偏好设置后，即可正常对话。设置过程不会创建对话。'
     },
     intro: {

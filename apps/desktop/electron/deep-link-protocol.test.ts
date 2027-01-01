@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 import { test } from 'vitest'
 
-import { handleLaunchDeepLink, registerDeepLinkProtocol } from './deep-link-protocol'
+import { deepLinkSchemes, extractDeepLink, handleLaunchDeepLink, registerDeepLinkProtocol } from './deep-link-protocol'
 
 function run(env: NodeJS.ProcessEnv, defaultApp = true) {
   const calls: unknown[][] = []
@@ -50,4 +50,18 @@ test('hermes://launch only focuses the app, whatever it carries, malformed tails
   for (const url of ['hermes://', 'hermes://open/launch', 'hermes://plugin/install?repo=launch', 'hermes://launcher', 'hermes://close-preview', 'other://launch', 'not a url']) {
     assert.deepEqual(launch(url), { handled: false, activated: 0 }, url)
   }
+})
+
+test('Eva and Hermes links arrive through the same launch path, with dev handlers kept separate', () => {
+  const release = deepLinkSchemes(false)
+  const dev = deepLinkSchemes(true)
+  assert.deepEqual(release.register, ['eva', 'hermes'])
+  assert.deepEqual(dev.register, ['eva-dev', 'hermes-dev'])
+
+  for (const scheme of [...release.register, ...dev.register]) {
+    const url = `${scheme}://skill/install?identifier=official%2Fmedia%2Fpodcast-studio`
+    assert.equal(extractDeepLink(['app', url], release.accept), scheme.endsWith('-dev') ? null : url)
+    assert.equal(extractDeepLink(['app', url], dev.accept), url)
+  }
+  assert.equal(extractDeepLink(['app', 'other://launch'], dev.accept), null)
 })

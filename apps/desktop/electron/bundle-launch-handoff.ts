@@ -33,7 +33,7 @@ import {
   stopInstalledMacApp
 } from './bundle-process-handoff'
 import { provisionCliLinks, shouldProvisionBundledCliLinks, wouldReplaceBundledCliLink } from './cli-provision'
-import { extractDeepLink } from './deep-link-protocol'
+import { deepLinkSchemes, extractDeepLink } from './deep-link-protocol'
 import type { InstallStamp } from './install-stamp'
 import {
   detectInstalledLinuxStableBundle,
@@ -296,8 +296,8 @@ export interface PrimaryOrSecondaryLock {
   secondaryBundleHandoff: boolean
 }
 
-// Both URL schemes main.ts accepts (dev adds `hermes-dev`); a launch carrying either is a delivery.
-const LAUNCH_DEEP_LINK_SCHEMES = ['hermes', 'hermes-dev'] as const
+// A launch carrying any supported URL must reach the running instance.
+const LAUNCH_DEEP_LINK_SCHEMES = deepLinkSchemes(true).accept
 
 /** A launch whose argv carries something the running app must receive (deep link or summon flag). */
 function carriesLaunchDelivery(argv: readonly string[]): boolean {

@@ -13,6 +13,12 @@ describe('normalizeHermesOpenString', () => {
     expect(normalizeHermesOpenString('#/index-network/intent/1')).toBe('/index-network/intent/1')
   })
 
+  it('routes Eva links like their legacy equivalents without turning install requests into app paths', () => {
+    expect(resolveHermesOpenPath({ href: 'eva://open/settings/plugins' })).toBe('/settings/plugins')
+    expect(normalizeHermesOpenString('eva://index-network/intent/1?focus=true')).toBe('/index-network/intent/1?focus=true')
+    expect(normalizeHermesOpenString('eva://plugin/install')).toBeNull()
+  })
+
   it('maps plugin-scoped hermes:// deep links to the same path', () => {
     expect(normalizeHermesOpenString('hermes://index-network/intent/1')).toBe('/index-network/intent/1')
     expect(normalizeHermesOpenString('hermes://index-network/intent/1?focus=true')).toBe(

@@ -448,10 +448,10 @@ OAuth discovery and dynamic-client-registration requests (the `/.well-known/...`
 
 ## Add to Eva link
 
-MCP vendors and docs can offer a one-click **"Add to Eva"** button that opens the Eva desktop app with a pre-filled server config, mirroring Cursor's `cursor://anysphere.cursor-deeplink/mcp/install` scheme:
+An **Add to Eva** button can open Desktop with a prefilled server configuration. Use `eva://` for current builds. Links that use `hermes://` also work on older releases.
 
 ```text
-hermes://mcp/install?name=NAME&config=BASE64
+eva://mcp/install?name=NAME&config=BASE64
 ```
 
 - `name` — the server name. Must match `^[A-Za-z0-9._-]{1,64}$`.
@@ -461,7 +461,7 @@ Example (JavaScript):
 
 ```js
 const config = { url: 'https://mcp.example.com/mcp' }
-const link = `hermes://mcp/install?name=example&config=${btoa(JSON.stringify(config))
+const link = `eva://mcp/install?name=example&config=${btoa(JSON.stringify(config))
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`
 ```
 

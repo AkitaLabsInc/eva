@@ -152,7 +152,7 @@ describe('macOS handoff-only launch facing a live older GUI', () => {
   })
 
   it('a launch carrying a deep link or summon flag delivers it to the running GUI and exits, never hanging', async () => {
-    for (const extra of ['hermes://blueprint/x', '--close-preview']) {
+    for (const extra of ['eva://blueprint/x', 'hermes://blueprint/x', '--close-preview']) {
       const { lock, state, handoff } = await launch({
         otherHoldsLock: true,
         ownerBundle: INSTALLED,

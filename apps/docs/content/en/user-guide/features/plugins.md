@@ -581,15 +581,14 @@ can change those files. See [Package management](../../reference/package-managem
 and the [plugin authoring guide](../../developer-guide/plugins/index.md#lazy-install-optional-python-dependencies).
 ### One-click install links (Desktop)
 
-Eva Desktop registers the `hermes://` URL scheme, so a website, README, or
-chat message can link straight to a plugin install:
+Use `eva://` in a website, README, or chat message to open the plugin installation
+dialog. Desktop still accepts `hermes://` links for compatibility with older releases.
 
 ```
-hermes://plugin/install?catalog=NAME               # catalog entry, installs the reviewed pin
-hermes://plugin/install?repo=owner/repo            # any git repo
-hermes://plugin/install?repo=owner/repo&enable=1   # enable the agent plugin after install
-hermes://plugin/install?repo=owner/repo&force=1    # replace an existing install
-hermes://plugin/install?catalog=<name>             # reviewed catalog entry at its pinned commit
+eva://plugin/install?catalog=NAME               # catalog entry, installs the reviewed pin
+eva://plugin/install?repo=owner/repo            # any git repo
+eva://plugin/install?repo=owner/repo&enable=1   # enable the agent plugin after install
+eva://plugin/install?repo=owner/repo&force=1    # replace an existing install
 ```
 
 The `catalog=<name>` form is what the **Open in Eva Desktop** button on
@@ -614,13 +613,13 @@ deep links never auto-install, and agent-plugin installs go through the same
 Hybrid repos (agent + desktop halves in one repo) use one link and one
 dialog. The same modal is reachable without a link via **Capabilities →
 Plugins → Install from Git**. Legacy `hermes://plugin-agent/…` and
-`hermes://plugin-desktop/…` URLs route into the same dialog. In dev builds
-(`pnpm run dev`) the scheme is `hermes-dev://`.
+`hermes://plugin-desktop/…` URLs route into the same dialog. Development builds
+(`pnpm run dev`) register `eva-dev://` and `hermes-dev://` so installed apps keep their handlers.
 
 Websites need no SDK — a normal anchor works:
 
 ```html
-<a href="hermes://plugin/install?repo=owner/repo&enable=1">Install in Eva</a>
+<a href="eva://plugin/install?repo=owner/repo&enable=1">Install in Eva</a>
 ```
 
 MCP servers have the equivalent link form — see
