@@ -53,6 +53,8 @@ eva [global-options] <command> [subcommand/options]
 | `eva auth` | 管理凭据——添加、列出、删除、重置、设置策略。处理 Codex/Nous/Anthropic 的 OAuth 流程。 |
 | `eva login` / `logout` | **已弃用** — 请改用 `eva auth`。 |
 | `eva status` | 显示 agent、auth 和平台状态。 |
+| [`eva host`](#eva-host) | 查看主机资源、日志和变化，在 NetBSD 上管理 EvaOS。 |
+| [`eva a2a`](#eva-a2a) | 查看 Eva Swarm 节点、按能力分配任务并恢复已保存的计划。 |
 | `eva cron` | 检查并触发 cron 调度器。 |
 | `eva kanban` | 多智能体协作看板（任务、链接、调度器）。 |
 | `eva webhook` | 管理用于事件驱动激活的动态 webhook 订阅。 |
@@ -81,7 +83,8 @@ eva [global-options] <command> [subcommand/options]
 | `eva sessions` | 浏览、导出、修剪、重命名和删除会话。 |
 | `eva insights` | 显示 token/费用/活动分析。 |
 | `eva claw` | OpenClaw 迁移辅助工具。 |
-| `eva dashboard` | 启动用于管理配置、API 密钥和会话的 Web 控制台。 |
+| [`eva webapp`](#eva-webapp) | 在浏览器中打开网关提供的工作区。 |
+| `eva dashboard` | 启动旧版 Web 控制台。此命令已弃用。 |
 | `eva profile` | 管理智能体——多个隔离的 Eva 实例。 |
 | `eva completion` | 打印 shell 补全脚本（bash/zsh/fish）。 |
 | `eva --version` | 显示版本信息。 |
@@ -348,6 +351,28 @@ eva status [--all] [--deep]
 |--------|-------------|
 | `--all` | 以可分享的脱敏格式显示所有详情。 |
 | `--deep` | 运行可能耗时更长的深度检查。 |
+
+## `eva host`
+
+`eva host` 只读显示当前主机的资源占用、近期日志和变化。加上 `--json` 可供脚本读取。网关运行期间约每分钟采样一次。`eva host monitor` 会立即记录一次采样，首次运行时建立基准，之后会显示与上次采样的差异。
+
+在 [EvaOS 专用主机](../getting-started/installation.md#evaos)上可以使用以下命令。
+
+| 命令 | 用途 |
+| --- | --- |
+| `eva host check --json` | 检查就绪状态。通过时退出码为 0，需要处理时为 1。 |
+| `eva host history --limit 12` | 查看近期采样和服务日志。 |
+| `eva host watch --limit 20` | 从监控服务读取 20 次实时 CPU 和内存采样，约需 10 秒。 |
+| `eva host review` | 读取已保存的每日报告。 |
+| `eva host selfcheck` | 根据当前状态和过去 24 小时的事件更新 `body/selfcheck.md`。 |
+
+`eva host reboot --allow` 为当前配置持久授权，`eva host reboot --revoke` 撤销授权。授权后，`eva host reboot` 会请求立即重启整台主机。网关报告有正在执行的任务时，Eva 会拒绝重启。
+
+## `eva a2a`
+
+在当前配置的 `config.yaml` 中用 `a2a_agents` 指定节点。`eva a2a status` 列出节点和计划，`eva a2a health` 查看本机状态，`eva a2a nodes` 查看各节点的能力、可用性和延迟。
+
+`eva a2a plan` 保存任务和依赖关系。用 `eva a2a run ID` 执行或继续计划，`eva a2a board ID` 查看进度。默认跳过已完成的任务，`--force` 会重置整个计划。参阅[两台机器协作生成简报的示例](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/messaging/a2a.md#run-a-plan-from-the-terminal)。
 
 ## `eva cron`
 
@@ -1151,7 +1176,13 @@ eva claw migrate --preset user-data --overwrite
 eva claw migrate --source /home/user/old-openclaw
 ```
 
+## `eva webapp`
+
+运行 `eva webapp` 在浏览器中打开网关提供的工作区。通过 SSH 隧道访问无图形界面的服务器时，先转发网关端口，再在服务器上运行 `eva webapp --no-open`。请在有效期内打开完整的一次性登录链接，并妥善保管该链接。
+
 ## `eva dashboard`
+
+此命令已弃用。新安装请使用 `eva webapp`。
 
 ```bash
 eva dashboard [options]

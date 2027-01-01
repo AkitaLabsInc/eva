@@ -16,8 +16,14 @@
     "distribute-via-pip": "通过-pip-分发"
   },
   "/getting-started/installation": {
+    "build-and-use-the-tui-dashboard-and-desktop": null,
+    "dedicated-host-profile": null,
     "desktop-packages-on-macos-windows-and-linux": null,
-    "linux--macos--wsl2": "linux--macos--wsl2"
+    "evaos-over-ssh": null,
+    "freebsd-and-netbsd": null,
+    "linux--macos--wsl2": "linux--macos--wsl2",
+    "netbsd-appliance-baseline": null,
+    "remote-vps-over-ssh": "通过-ssh-部署到远程服务器"
   },
   "/getting-started/learning-path": {
     "by-experience-level": "按经验水平",
@@ -101,6 +107,7 @@
     "display-settings": "显示设置",
     "docker-backend": "docker-后端",
     "full-auxiliary-config-reference": "完整辅助配置参考",
+    "openrouter-realtime-for-desktop": "openrouter-realtime",
     "openrouter-routing--pareto-code-for-auxiliary-tasks": "openrouter-路由和辅助任务的-pareto-code",
     "prompt-caching": "prompt-缓存",
     "quick-commands": "快速命令",

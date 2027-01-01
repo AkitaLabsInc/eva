@@ -2,7 +2,7 @@
 sidebar_position: 2
 title: "Installation"
 seo_title: "Install Eva on Linux, FreeBSD, NetBSD or Adamantium"
-description: "Install Eva from source, configure a host and set up the gateway, terminal UI, dashboard and Desktop."
+description: "Install Eva locally or over SSH, prepare a NetBSD appliance and connect to the gateway from the Webapp, terminal or Desktop."
 ---
 
 # Installation
@@ -10,17 +10,28 @@ description: "Install Eva from source, configure a host and set up the gateway, 
 If you already run Hermes, [back up your profiles before installing Eva](./migrate-from-hermes.md).
 The guide covers both keeping the current data directory and moving to another machine.
 
-Use the [Eva repository](https://github.com/AkitaLabsInc/eva) as the
-source for all components. On FreeBSD, NetBSD and Adamantium, start with the
-[native package requirements](#freebsd-and-netbsd).
-See [dedicated host setup](#dedicated-host-profile) for unattended operation.
+Choose the path that matches your host.
+
+| Starting point | Instructions |
+| --- | --- |
+| Local computer | [Linux, macOS or WSL2](#linux--macos--wsl2), [Windows](#windows-native) or [FreeBSD, NetBSD and Adamantium](#freebsd-and-netbsd) |
+| Server with SSH access | [Preview a remote installation](#remote-vps-over-ssh), including the NetBSD `--evaos` option |
+| Dedicated machine with an empty disk | [Install NetBSD from USB](../guides/evaos.md#install-from-a-usb-drive) |
+| Fresh NetBSD installation with console access | [Provision EvaOS locally](../guides/evaos.md#provision-an-installed-netbsd-host) |
+| Existing Eva gateway on a dedicated NetBSD host | [Preview the monitor setup](../guides/evaos.md#preview-and-install) |
 
 ## Quick Install
 
 ### Linux / macOS / WSL2
 
-Install Git, Bash and curl. In the root of your Eva checkout, run these stages
-to install from the current branch.
+Install Git, Bash and curl. If you need a fresh copy of the [Eva repository](https://github.com/AkitaLabsInc/eva), run
+
+```sh
+git clone https://github.com/AkitaLabsInc/eva.git
+cd eva
+```
+
+In the root of your checkout, run these stages to install from the current branch.
 
 ```sh
 (
@@ -30,46 +41,92 @@ to install from the current branch.
   done
 )
 export PATH="$HOME/.local/bin:$PATH"
+eva --version
 ```
+
+Continue with the [quickstart](./quickstart.mdx) for your first chat or
+[dedicated host setup](#dedicated-host-profile) for unattended operation.
 
 ### Remote VPS over SSH
 
-`scripts/vps_install.sh` runs the same installer against a remote Linux,
-FreeBSD or NetBSD host. It probes the host, installs git and curl (and bash on
-BSD) with the host's package manager, runs `scripts/install.sh
---non-interactive`, applies `eva setup --standalone`, and installs the gateway
-as a system service.
+From a checkout on your **workstation**, use `scripts/vps_install.sh` to install
+Eva on a Linux, FreeBSD or NetBSD server. Use an account that can sign in
+without a prompt (`ssh -o BatchMode=yes`). A non-root account needs
+passwordless sudo for package and system service installation.
+
+Replace `deploy@203.0.113.10` with your SSH destination. Preview the commands
+first. **`--dry-run` connects to the host** to check the OS, account and
+prerequisites. It skips installation and configuration changes.
 
 ```sh
-scripts/vps_install.sh root@203.0.113.10
+scripts/vps_install.sh --dry-run deploy@203.0.113.10
 ```
 
-It needs key-based SSH (`ssh -o BatchMode=yes`), and passwordless sudo when the
-SSH account is not root. `--dry-run` prints the remote commands without running
-them. `--channel stable` installs a published release instead of `main`;
-`--commit SHA` pins one revision; `--eva-home` and `--dir` move the remote
-paths; `--provider ollama --model <tag>` selects a local model. Pass extra ssh
-options one argument at a time, for example
-`--ssh-opt=-p2222 --ssh-opt=-i/home/me/.ssh/vps`.
+By default the script installs missing Git, curl and Bash packages, runs the
+source installer noninteractively, applies [`eva setup --standalone`](#dedicated-host-profile)
+and starts a system gateway service as the SSH account. This profile
+auto-approves commands for local single queries and scheduled jobs. Check the
+account and paths in the preview before proceeding.
 
-The webapp stays on the host's loopback. Tunnel it from your workstation, then
-open `http://127.0.0.1:9120`:
+| Option | When to use it |
+| --- | --- |
+| `--no-setup`, `--no-service` | Skip the standalone configuration or the gateway service step, respectively. |
+| `--channel stable`, `--branch NAME`, `--commit SHA` | Select a release, branch or revision. The default is `main`. Choose only one of `--branch` and `--commit`. |
+| `--eva-home PATH`, `--dir PATH` | Set the remote profile and checkout paths. For EvaOS keep the appliance defaults below. |
+| `--provider ollama --model TAG` | Use an Ollama model installed on the server. The default provider is OpenRouter. |
+| `--ssh-opt=-p2222 --ssh-opt=-i/home/me/.ssh/vps` | Pass one SSH argument per `--ssh-opt`. |
+
+After reviewing your plan, repeat the command with the same options and omit
+`--dry-run`. For a standard installation with the default paths, verify the
+service from your workstation.
 
 ```sh
-ssh -N -L 9120:127.0.0.1:9120 root@203.0.113.10
+scripts/vps_install.sh deploy@203.0.113.10
+ssh deploy@203.0.113.10 '~/.local/bin/eva gateway service-status --json'
 ```
 
-Store the provider key in the remote Eva home `.env` before the first turn.
+#### EvaOS over SSH
 
-On a NetBSD host, `--evaos` selects the EvaOS appliance layout: `/srv/eva-agent`,
-`/srv/eva-home` and the native packages from the
-[FreeBSD and NetBSD](#freebsd-and-netbsd) section, then
-`eva config set security.root_access_acknowledged true`, `eva host setup --apply`
-and the `eva host check` commissioning check. Add `--appliance` to also apply
-`scripts/netbsd_appliance.sh` (firewall, SSH and sysctl baseline). BSD hosts
-cannot build the TUI, web UI or webapp: pass `--ui-bundle PATH` with a portable
-bundle built on Linux at the same revision (`node scripts/portable-ui.mjs
-../eva-bsd-ui.tar.gz`), or `--build-ui` to build it on this machine first.
+For a **dedicated NetBSD host**, use `--evaos` in place of the standard
+install above. This option requires a root SSH login and runs Eva as root.
+For console access, use the [local installer](../guides/evaos.md#provision-an-installed-netbsd-host).
+
+```sh
+scripts/vps_install.sh --evaos --dry-run root@203.0.113.10
+```
+
+Keep `/srv/eva-agent` and `/srv/eva-home` for the checkout and profile.
+The installer adds missing native packages, acknowledges the root role, runs
+`eva host setup --apply` and finishes with `eva host check`. Add `--appliance`
+only after reviewing the [optional firewall, SSH and system settings](#netbsd-appliance-baseline).
+Keep console access available. Remove `--dry-run` to install, then
+[verify readiness](../guides/evaos.md#verify-the-installation). The installer
+can finish even when `eva host check` reports items needing attention.
+
+#### Open the remote Webapp
+
+For BSD, build the [portable UI](#build-and-use-the-tui-dashboard-and-desktop)
+on Linux at the same revision. Pass `--ui-bundle PATH` to both the preview
+and the install so the installer can check that the archive exists.
+
+On a Linux workstation, `--build-ui` can build and transfer the archive
+during installation. Combining it with `--dry-run` skips the build and then
+stops with `no such UI bundle`. Use a prebuilt archive for a complete preview.
+
+For OpenRouter, save `OPENROUTER_API_KEY` in the remote profile’s private
+`.env` before chatting. Keep the listener on loopback. From the workstation,
+forward the default port and leave the SSH session open.
+
+```sh
+ssh -N -L 127.0.0.1:9120:127.0.0.1:9120 deploy@203.0.113.10
+```
+
+In a second terminal, sign in to the server as the gateway account. Select
+the installed profile (`export HERMES_HOME=/srv/eva-home` for EvaOS) and run
+`eva webapp --no-open`. Open the **full printed link** in your workstation’s
+browser before it expires. Keep the [one-use sign-in link](../user-guide/desktop.md#how-local-sign-in-and-sessions-work)
+private. If the gateway uses another port, use that port at both ends of the
+tunnel and run `eva webapp --no-open` again.
 
 ### Windows (native)
 
@@ -78,7 +135,7 @@ The installer uses this project's repository by default.
 
 ### Desktop packages on macOS, Windows and Linux [#desktop-packages-on-macos-windows-and-linux]
 
-Use `eva desktop` for the browser workspace. For a native build, see the
+Use `eva webapp` for the browser workspace. For a native build, see the
 [desktop build instructions](https://github.com/AkitaLabsInc/eva/blob/main/apps/desktop/BUILDING.md).
 Use the same checkout for the backend and the frontend.
 

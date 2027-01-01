@@ -1,18 +1,18 @@
 ---
 sidebar_position: 2
 title: "安装"
-description: "在 Linux、macOS、WSL2 或原生 Windows 上安装 Eva"
+description: "在本机安装 Eva，通过 SSH 部署到服务器，或在 NetBSD 专用主机上配置 EvaOS。"
 ---
 
 # 安装
 
-使用 [Eva 源码仓库](https://github.com/AkitaLabsInc/eva) 安装。FreeBSD 和 NetBSD 用户请先阅读 [BSD 原生安装指南](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)。
+使用 [Eva 源码仓库](https://github.com/AkitaLabsInc/eva) 安装。FreeBSD、NetBSD 和 Adamantium 用户请先阅读 [BSD 原生安装指南](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd)。
 
 ## 快速安装
 
 ### Linux / macOS / WSL2 [#linux--macos--wsl2]
 
-安装 Git、Bash 和 curl 后，在仓库根目录运行以下命令。安装程序会保留当前分支。
+安装 Git、Bash 和 curl。如果还没有源码，先运行 `git clone https://github.com/AkitaLabsInc/eva.git` 和 `cd eva`。在仓库根目录运行以下命令，安装当前分支。
 
 ```sh
 (
@@ -22,7 +22,30 @@ description: "在 Linux、macOS、WSL2 或原生 Windows 上安装 Eva"
   done
 )
 export PATH="$HOME/.local/bin:$PATH"
+eva --version
 ```
+
+### 通过 SSH 部署到远程服务器
+
+在本机的 Eva 仓库中运行以下命令，将 `deploy@203.0.113.10` 换成实际的 SSH 用户和地址。服务器可以运行 Linux、FreeBSD 或 NetBSD。SSH 需要支持非交互式登录，非 root 用户还需要免密 sudo。
+
+```sh
+scripts/vps_install.sh --dry-run deploy@203.0.113.10
+```
+
+`--dry-run` 会连接服务器检查系统、账户和依赖，预览期间不会安装软件。默认安装会运行 `eva setup --standalone`，并以 SSH 用户的身份启动网关系统服务。此配置会自动批准本地单次查询和定时任务中的命令。核对账户、路径和权限后，去掉 `--dry-run` 执行安装。
+
+默认使用 OpenRouter，首次对话前请将 `OPENROUTER_API_KEY` 写入远程配置目录下的 `.env`。若服务器已安装 Ollama 模型，可在预览和安装时都加上 `--provider ollama --model TAG`，将 `TAG` 换成模型名称。
+
+### EvaOS
+
+空白机器请先[用 U 盘安装 NetBSD](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/guides/evaos.md#install-from-a-usb-drive)。写入镜像会清空 U 盘。请仔细核对目标设备。已安装 NetBSD 的专用主机可在控制台以 root 身份运行 `sh scripts/evaos_install.sh --dry-run`，或从工作站通过 SSH 预览部署。
+
+```sh
+scripts/vps_install.sh --evaos --dry-run root@203.0.113.10
+```
+
+两种方式都以 root 身份运行 Eva。保留默认源码目录 `/srv/eva-agent` 和配置目录 `/srv/eva-home`。安装完成后，在主机上执行 `export HERMES_HOME=/srv/eva-home`，运行 [`eva host check`](../reference/cli-commands.md#eva-host) 检查服务和启动记录。详见 [EvaOS 部署与验证指南](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/guides/evaos.md#provision-an-installed-netbsd-host)。
 
 ### Windows（原生，PowerShell） [#windows-native]
 

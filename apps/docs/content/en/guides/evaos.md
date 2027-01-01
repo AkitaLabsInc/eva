@@ -1,13 +1,18 @@
 ---
 title: "EvaOS on NetBSD"
-description: "Set up Eva on a dedicated NetBSD host, verify the boot path and monitor the hardware between conversations."
+description: "Install NetBSD from USB, provision EvaOS locally or over SSH, and verify the gateway, host monitor and boot journal."
 ---
 
 # EvaOS on NetBSD
 
 EvaOS is Akita Labs’ integrated edition of Eva on stock NetBSD. Install it on a dedicated host or a virtual machine. NetBSD supplies the kernel, drivers, base system and operating system updates. Eva supplies the gateway, monitoring, incident history and optional recovery. There is no separate OS image to flash.
 
-On Linux and FreeBSD, `eva host` reports live machine vitals. EvaOS also connects those readings to the NetBSD boot sequence, a two-minute sampling schedule and a local journal. If a service disappears while nobody is chatting, Eva can show when it stopped and whether a later check confirmed recovery.
+On Linux, FreeBSD and NetBSD, [`eva host`](../reference/cli-commands.md#eva-host) shows live vitals, recent logs and changes recorded by the gateway. EvaOS adds a boot service, a two-minute sampling schedule and a local journal. If a service disappears while nobody is chatting, Eva can show when it stopped and whether a later check confirmed recovery.
+
+- **Empty machine** — [install NetBSD from USB](#install-from-a-usb-drive) first.
+- **NetBSD already installed** — provision EvaOS [at the console](#provision-an-installed-netbsd-host) or [over SSH](../getting-started/installation.md#evaos-over-ssh).
+- **Eva already installed** — [check the profile and gateway](#start-with-a-working-gateway) before adding the monitor.
+- **Existing appliance** — [check readiness](#verify-the-installation) or [upgrade the monitor](#upgrade-an-existing-monitor).
 
 ## Choose your hardware
 
@@ -17,39 +22,87 @@ On a VM, the guest sees the devices exposed by the hypervisor. A server with sup
 
 ## Install from a USB drive
 
-For a physical machine that has no operating system yet, install NetBSD from a USB stick first,
-then provision EvaOS on the installed system.
+Prepare the stick on your **workstation**. It boots the stock NetBSD installer.
+You’ll install Eva after booting the new system from its own disk.
 
-1. Write the NetBSD 11.1 amd64 install image to a USB stick. This erases the stick.
+**Writing the image erases the entire USB drive.** Back up the stick, confirm its
+device name and capacity, and unmount all its partitions. Replace `/dev/sdX` with
+the whole USB device. From the Eva checkout, preview the write.
 
-   ```sh
-   # Linux
-   gunzip -c NetBSD-11.1-amd64-install.img.gz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
-   # macOS, with the raw device node
-   gunzip -c NetBSD-11.1-amd64-install.img.gz | sudo dd of=/dev/rdiskN bs=4m
-   ```
+```sh
+sh scripts/evaos_usb.sh --device /dev/sdX
+```
 
-   `scripts/evaos_usb.sh --device /dev/sdX` does the same: it downloads the image from the
-   release's `images/` directory, verifies its SHA512, refuses a mounted device, and writes it
-   once `--yes` is passed (`--image PATH` uses a local copy instead).
+The preview shows the target and image path without downloading or writing.
+The defaults are `--version 11.1 --arch amd64`. On a system with a block device
+and a `dd` that accepts `bs=4m`, repeat the command with write privileges and
+`--yes` to write the stick. The helper checks for mounted partitions and
+verifies new downloads against the release’s `SHA512` file. Verify cached
+images and local `--image PATH` files (`.img` or `.img.gz`) yourself.
 
-2. Boot the target machine from the stick. In the guided `sysinst` installer choose the GPT
-   disk label, the whole disk, and the `base`, `etc`, `comp` and `modules` sets. Set a root
-   password and reboot.
+For either manual method below, download the compressed image from the URL
+shown in the preview or use the cached file. Compare its SHA-512 checksum
+with the entry in `SHA512` in the same release’s `images/` directory.
 
-3. On the installed system, as root, fetch and run the provisioning script:
+**Linux with GNU `dd`** requires uppercase `M`. Use the manual command below
+from the directory containing the verified image.
 
-   ```sh
-   ftp -o /root/evaos_install.sh https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/evaos_install.sh
-   sh /root/evaos_install.sh
-   ```
+```sh
+gunzip -c NetBSD-11.1-amd64-install.img.gz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+```
 
-   The script installs the native packages, clones Eva into `/srv/eva-agent`, installs with
-   `HERMES_HOME=/srv/eva-home`, applies the standalone host profile, installs the gateway
-   system service and the EvaOS monitor, and runs `eva host check`. `--dry-run` prints the plan
-   without changing anything. `--appliance` also applies the
-   [appliance baseline](../getting-started/installation.md#netbsd-appliance-baseline), and
-   `--ui-bundle PATH` unpacks a portable UI bundle built on Linux.
+**macOS** users writing through a raw device can use this command after
+replacing `/dev/rdiskN` with the USB drive’s raw device.
+
+```sh
+gunzip -c NetBSD-11.1-amd64-install.img.gz | sudo dd of=/dev/rdiskN bs=4m
+```
+
+Boot the **target machine** from the stick. In `sysinst`, confirm the destination
+disk before choosing a whole-disk GPT layout. This erases the selected disk.
+Include the `base`, `etc`, `comp` and `modules` sets. For the dedicated layout,
+plan a separate `/srv` volume and enable `log` on FFS mounts for `/` and `/srv`.
+Set a root password, remove the stick and boot from the installed disk.
+
+## Provision an installed NetBSD host
+
+Use this path on a fresh, dedicated machine. The installer runs Eva as root
+and applies the [standalone profile](../getting-started/installation.md#dedicated-host-profile),
+which automatically approves commands for local single queries and scheduled
+jobs. For a regular user account, use the [native BSD installation](../getting-started/installation.md#freebsd-and-netbsd).
+
+On the **NetBSD host**, confirm that `/srv` is mounted and that the native
+package tools can reach a binary repository for the installed release and
+architecture. The script uses `/usr/pkg/sbin/pkg_add` for missing packages.
+As root, fetch the script, inspect it and preview the commands.
+
+```sh
+ftp -o /root/evaos_install.sh https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/evaos_install.sh
+more /root/evaos_install.sh
+sh /root/evaos_install.sh --dry-run
+```
+
+Keep the default checkout (`/srv/eva-agent`) and profile (`/srv/eva-home`).
+Changing either path skips the monitor, optional baseline and readiness check.
+Include any options in both the preview and the install.
+
+| Option | Effect |
+| --- | --- |
+| `--provider ollama --model TAG` | Select a model already installed on this host. OpenRouter is the default. |
+| `--ui-bundle PATH` | Extract a [portable UI archive](../getting-started/installation.md#build-and-use-the-tui-dashboard-and-desktop) copied from a Linux build of the same revision. |
+| `--appliance` | Also apply the [appliance baseline](../getting-started/installation.md#netbsd-appliance-baseline). Review its SSH, firewall and package changes first. |
+
+For the default installation, run
+
+```sh
+sh /root/evaos_install.sh
+```
+
+The script installs missing packages, fetches Eva, configures the profile,
+starts the gateway service, records the root role and installs the monitor.
+It runs `eva host check` and reports anything needing attention. For OpenRouter,
+save `OPENROUTER_API_KEY` in `/srv/eva-home/.env` before chatting. Continue
+with [verification](#verify-the-installation) to check the running system.
 
 ## Start with a working gateway
 
@@ -136,8 +189,13 @@ Use `eva config set browser.use_tor true` to opt in for this profile. Eva starts
 
 ## Verify the installation
 
+On the appliance, select the same profile as the service. Run these checks
+after a local or remote installation and again after a reboot.
+
 ```sh
-eva host check
+export HERMES_HOME=/srv/eva-home
+export PATH="/root/.local/bin:$PATH"
+eva gateway service-status --json
 eva host check --json
 eva host --json
 eva host history --limit 3 --json
@@ -157,6 +215,11 @@ eva host review
 | Crash preservation | [Dump device](https://man.netbsd.org/swapctl.8), panic setting, [savecore](https://man.netbsd.org/savecore.8) policy and a private archive with free space above its reserve |
 
 Repeat the history check after two scheduled samples. Confirm timestamps advance. The normal two-minute freshness indicator is stricter than the six-minute commissioning grace period. A passing archive check does not guarantee a complete dump will fit. Review available space against the expected dump size before relying on it.
+
+`eva host review` reads the saved daily report. To refresh the summary of
+current readiness, open alerts and the last 24 hours of events, run
+`eva host selfcheck`. It writes `body/selfcheck.md` in the appliance profile.
+The first scheduled sample after a reboot refreshes a missing or pre-boot note.
 
 ## Upgrade an existing monitor
 
@@ -204,6 +267,24 @@ eva host maintain --task update
 | `packages` | Refreshes the configured [pkgin](https://pkgin.net/) index and checks the upgrade plan again. | Preview alone uses the existing index. Review `pkgin -n upgrade` locally for details. The task installs no packages. |
 | `update` | Checks out a forward update through Eva’s updater with a checkpoint, full backup and deferred gateway restart. | Check the installed revision and `eva pm doctor`. Restart the gateway separately in a quiet window. |
 | `gateway` | Requests a graceful restart of the idle, single-profile rc.d gateway when its code differs from the checkout. | Looks for a new worker PID, the expected revision and an answering local web listener when enabled. A current gateway is left running. |
+
+### Restart the host
+
+Use `eva host maintain --task gateway` to preview a gateway restart when only
+the gateway needs new code. A [host reboot](../reference/cli-commands.md#eva-host)
+interrupts every service on the machine. Schedule a maintenance window, check
+for active work and keep console access available.
+
+Self-reboot starts disabled. An operator can grant permission to the active
+profile with `eva host reboot --allow` and withdraw it with `eva host reboot --revoke`.
+The permission persists across restarts. Service recovery policies and
+[Eva Swarm votes](../user-guide/messaging/a2a.md) do not grant it.
+
+Once permitted, `eva host reboot --reason "planned maintenance"` requests
+an **immediate** reboot. Eva refuses when the gateway reports active work and
+records the request before invoking the system command. After reconnecting,
+[verify the boot and services](#verify-the-installation). A journal entry
+for the request alone cannot confirm a successful restart.
 
 ### Change firewall policy
 

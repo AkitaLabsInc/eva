@@ -7,27 +7,53 @@ no `a2a-sdk` dependency.
 
 ## Enable
 
-```bash
-eva gateway setup      # pick A2A, or:
-```
+For outbound calls, add your peers under `a2a_agents` in the active profile’s
+`config.yaml`. Set `RESEARCHER_TOKEN` in that profile’s private `.env` and
+replace the example endpoint with the one your peer provides.
 
 ```yaml
-# ~/.hermes/config.yaml
+a2a_agents:
+  researcher:
+    url: "https://research.example.org"
+    auth: { type: bearer, token: "${RESEARCHER_TOKEN}" }
+    timeout: 120
+    capabilities: [web_search, research]
+```
+
+Check the peer from the shell with `eva a2a nodes`. To let the agent call
+peers in CLI and TUI sessions, run `eva tools enable a2a --platform cli`
+and start a new session. Outbound calls work without an inbound listener.
+
+To accept incoming tasks, select A2A in the gateway setup wizard.
+
+```bash
+eva gateway setup
+```
+
+Alternatively, add the listener to `config.yaml` and start or restart the gateway.
+
+```yaml
 gateway:
   platforms:
     a2a:
       enabled: true
       extra:
         port: 9900
-
-# peers you want to call (outbound):
-a2a_agents:
-  researcher:
-    url: "http://localhost:9999"
-    auth: { type: bearer, token: "sk-..." }
-    timeout: 120
-    capabilities: [web_search, research]
 ```
+
+## Eva Swarm from the terminal
+
+```sh
+eva a2a health     # Local readings and the health block advertised to peers
+eva a2a status     # Peer availability and saved plans
+eva a2a board      # Progress across plans
+```
+
+With the researcher configured, `eva a2a dispatch research "Find two recent robotics papers" --limit 1`
+sends one request to the highest-ranked match. For a multi-step job, follow
+the [two-agent briefing example](../../../apps/docs/content/en/user-guide/messaging/a2a.md#run-a-plan-from-the-terminal).
+The [CLI reference](../../../apps/docs/content/en/reference/cli-commands.md#eva-a2a)
+covers discovery, voting, identity, trust and plan commands.
 
 ## Outbound — call other agents
 
@@ -45,8 +71,8 @@ The agent gets sixteen tools — five direct A2A client tools and eleven swarm t
   (optional extra URLs, or online tailnet peers via `tailscale status`) and
   list advertised skills.
 - `swarm_dispatch(capability, message, mode?, quorum?, limit?)` — dispatch to
-  online capability-matched peers ranked by health then latency; optional
-  quorum/limit.
+  matching peers ranked by availability, health and latency. Set a quorum or
+  limit the number of recipients.
 - `swarm_vote(question, options, capability?, quorum?)` — ask peers to pick an
   option and tally the vote (majority/plurality, ties reported).
 - `swarm_plan(goal, tasks?, capability?, plan_id?, replace?)` — validate a task
@@ -58,9 +84,9 @@ The agent gets sixteen tools — five direct A2A client tools and eleven swarm t
   dependents of a failed task become blocked.
 - `swarm_board(plan_id?, task_id?, full?)` — read the blackboard: saved plans,
   task statuses (peer, attempts, snippets), or one task's full output.
-- `swarm_consensus(action, evidence?, capability?, quorum?)` — body-consensus
-  gate before a disruptive host action: peers APPROVE/REJECT; any REJECT
-  vetoes, silence never counts as approval.
+- `swarm_consensus(action, evidence?, capability?, quorum?)` — ask peers to
+  assess a host action. Any rejection vetoes the proposal. Silence never counts
+  as approval. The command reports the decision without acting on it.
 - `swarm_identity(rotate?)` — show (minting on first use) this node's ES256
   swarm identity (node id + public JWKS); the Agent Card is signed with it.
 - `swarm_trust(action?, url?, node?)` — list, pin or unpin peer node
@@ -87,9 +113,7 @@ config. Live health: Agent Cards carry a `swarm` block of live readings from
 `hermes_platform.host.vitals` (health tier `ok|busy|degraded|critical`,
 `load_pct`, `mem_pct`, `uptime_s`, `temp_c`, `active_tasks`, `role` from
 `A2A_SWARM_ROLE`) unless `A2A_ADVERTISE_HEALTH=false`; `swarm_nodes` shows it
-and dispatch/vote/planning rank healthier peers first. The `eva a2a ...` CLI
-(`status|nodes|discover|dispatch|vote|consensus|plan|run|board|identity|trust|`
-`health`) mirrors the tools from a shell.
+and dispatch/vote/planning rank healthier peers first.
 
 ## Inbound — be callable
 
@@ -139,9 +163,9 @@ via `tasks/get`.
   verify against the pinned key even when `A2A_TRUSTED_SIGNERS` is unset, and
   a card served at the pinned peer's URL must present that node identity.
 - Push callbacks are SSRF-guarded and HMAC-SHA256 signed (`X-A2A-Signature`).
-- Every exchange is logged to `~/.hermes/a2a_audit.jsonl`.
-- Conversations persist to `~/.hermes/a2a_conversations/` — they survive context
-  compaction and restarts (`a2a_history` recalls them).
+- The active Eva profile stores the audit log in `a2a_audit.jsonl`, conversations
+  in `a2a_conversations/` and plans in `a2a_swarm/plans/`. Use `a2a_history`
+  to recall conversations after compaction or a restart.
 
 ## Env vars
 

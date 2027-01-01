@@ -11,11 +11,17 @@ Install from the [project checkout](./installation.md). Build the UI from the
 same revision as the host, especially when you transfer it between Linux and
 BSD machines.
 
+For a remote Linux, FreeBSD or NetBSD machine, use the
+[SSH installer](./installation.md#remote-vps-over-ssh). A dedicated NetBSD
+machine can run [EvaOS](../guides/evaos.md). Start with a
+[USB installer](../guides/evaos.md#install-from-a-usb-drive) on an empty
+machine or provision an existing system locally or over SSH.
+
 ### FreeBSD and NetBSD source installs
 
 On amd64, use the [BSD installation guide](./installation.md#freebsd-and-netbsd)
 for the CLI, foreground gateway and optional `rc.d` boot service. The TUI,
-dashboard and browser-based Desktop run from a portable build with native
+Webapp and legacy dashboard run from a [portable build](./installation.md#build-and-use-the-tui-dashboard-and-desktop) with native
 Node.js. Electron installers and native Desktop integrations remain unavailable.
 
 ### Adamantium

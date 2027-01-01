@@ -982,8 +982,12 @@ These entries depend on the installed plugin or service. For ordinary setup, use
 | Variable | Purpose |
 |---|---|
 | `A2A_AGENT_NAME` | Agent Card display name. Defaults to a name derived from the host. |
+| `A2A_ADVERTISE_HOST` | Include OS, architecture and hardware details in the public Agent Card by default. Set to `false` to omit the `host` block. |
+| `A2A_ADVERTISE_HEALTH` | Include the live `swarm` block on the Agent Card by default. Set to `false` to omit health, load, memory, uptime, temperature, task count and role. |
+| `A2A_SWARM_ROLE` | Optional `coordinator`, `worker` or `leaf` role used for [Eva Swarm routing](../user-guide/messaging/a2a.md). |
 | `A2A_HOST`, `A2A_PORT` | Inbound A2A listener. Default `127.0.0.1:9900`; keep it local unless you have configured authentication and network access controls. |
 | `A2A_BEARER_TOKEN`, `A2A_PEER_TOKENS` | Shared inbound credential or per-peer credentials. Prefer separate tokens when you need to identify individual peers. |
+| `A2A_TRUSTED_PEERS` | Comma-separated identities allowed to send tasks. See the [A2A configuration reference](../user-guide/messaging/a2a.md#configuration-reference) for network listeners and peer verification. |
 | `A2A_ALLOW_ALL_USERS` | Allow all authenticated peers. For development only. |
 | `A2A_PUSH_SECRET` | Signing secret for push notifications; defaults to the shared bearer token. |
 | `A2A_HOME_CHANNEL` | Task or context ID for A2A notifications and scheduled delivery. |

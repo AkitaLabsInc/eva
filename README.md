@@ -10,9 +10,10 @@
 
 <p align="center">
   <a href="https://akitalabsinc.github.io/eva/">Meet Eva</a> ·
-  <a href="#evaos-on-netbsd">EvaOS</a> ·
-  <a href="#hardware-from-akita-labs">Hardware</a> ·
   <a href="#quick-install">Setup</a> ·
+  <a href="#evaos-on-netbsd">EvaOS</a> ·
+  <a href="#eva-swarm">Eva Swarm</a> ·
+  <a href="#hardware-from-akita-labs">Hardware</a> ·
   <a href="#eva-market">Eva Market</a> ·
   <a href="#moving-an-existing-host">Migration</a> ·
   <a href="#dedicated-host-setup">Dedicated host setup</a> ·
@@ -36,6 +37,7 @@ If you already use Hermes, you can bring your history with you. Eva adds a works
 | Keep years of work | [Preview the migration](#migrate-from-hermes-to-eva) from a Hermes Git install. Eva backs up your data, keeps the old checkout and reuses your profiles, credentials and memories. |
 | Run your own infrastructure | [EvaOS](#evaos-on-netbsd) records boots, tracks service workers and checks whether a recovery actually held. The journal stays on your machine. |
 | Work across machines | Use the [web workspace or Desktop](apps/docs/content/en/user-guide/desktop.md) to talk to a remote gateway, inspect files and manage backups. |
+| Share a task across hosts | [Eva Swarm](#eva-swarm) finds agents with the right skills, checks their health and saves progress so you can resume a plan. |
 | Keep useful extensions | [Eva Market](#eva-market) recognises original plugin identifiers. Inspect a community plugin’s author, source and pinned revision before installing it. |
 | Choose where requests go | Use **Ollama** for local inference or **OpenRouter** for hosted models. Eva checks for application updates only at [AkitaLabsInc/eva](https://github.com/AkitaLabsInc/eva). |
 
@@ -45,7 +47,9 @@ Use `eva model` to review the active provider. External tools, plugins and messa
 
 > **“Did anything break overnight, and how do we know it’s working again?”**
 
-**EvaOS** is Eva integrated with stock NetBSD. This is where Eva has her deepest host integration. On Linux and FreeBSD, `eva host` gives you live vitals. On an EvaOS appliance, NetBSD’s boot system and scheduler also give her a history she can consult after a restart, even if the gateway was down.
+On Linux, FreeBSD and NetBSD, [`eva host`](apps/docs/content/en/reference/cli-commands.md#eva-host) shows busy processes, disk usage, available sensors, recent logs and recorded changes. The gateway samples about once a minute. Run `eva host monitor` to record a sample immediately.
+
+**EvaOS** integrates Eva with stock NetBSD. Its boot service and scheduler keep a local journal even when the gateway is down. Start with the [USB installation guide](apps/docs/content/en/guides/evaos.md#install-from-a-usb-drive) for a new machine or [provision an existing NetBSD host over SSH](apps/docs/content/en/getting-started/installation.md#remote-vps-over-ssh).
 
 For example, if the dashboard goes down at night, the monitor records the missing worker. With recovery enabled, it can start the service after a second observation. A later sample verifies the worker, and a separate check tests the local web endpoint. In the morning you can inspect the evidence.
 
@@ -54,11 +58,11 @@ eva host check               # Is the appliance ready, and what needs attention?
 eva host history --limit 12  # What changed while I was away?
 eva host watch --limit 20    # Follow ten seconds of CPU and memory readings
 eva host review              # Read the daily service check and trend proposals
-eva host --json              # Which processes are busy? What do the sensors show?
+eva host selfcheck           # Refresh the note on current health and the last 24 hours
 eva host maintain --json     # What has Eva learned? Is a repair waiting for verification?
 ```
 
-The [EvaOS integration kit](apps/docs/content/en/guides/evaos.md) covers native `rc.d` services, kernel counters, hardware sensors, NPF, service recovery and crash analysis. Start with a [NetBSD installation](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd) in a VM or on a dedicated machine. A local worker measures CPU and memory twice a second. Every two minutes Eva checks services and records a broader sample. Each day she reviews the journal, log counts and up to seven completed days of measurements. These checks run without an open chat or a model call. Optional Inbox summaries use your configured provider.
+The [EvaOS integration kit](apps/docs/content/en/guides/evaos.md) covers native `rc.d` services, kernel counters, hardware sensors, NPF, service recovery and crash analysis. A local worker measures CPU and memory twice a second. Every two minutes Eva checks services and records a broader sample. Each day she reviews the journal, log counts and up to seven completed days of measurements. These checks run without an open chat or a model call. Optional Inbox summaries use your configured provider.
 
 Over time Eva learns this machine’s normal load, memory use and local web response times. Her history shows when checks ran late, how long they took and which repairs held. A gap in monitoring resets the evidence needed to start a missing service. If a worker comes back but its web endpoint stays down, Eva records a failed recovery and backs off.
 
@@ -72,13 +76,28 @@ The gateway starts automatically when NetBSD boots, before anyone signs in. EvaO
 
 [Akita Labs Inc.](https://www.akitalabs.ca/) offers Eva on a range of hardware, including **1U rackmount servers**. For help choosing a configuration, tell us which models you want to run locally, how many people will use the host and how much storage you need for projects, backups and crash recovery.
 
+## Eva Swarm
+
+Use [Eva Swarm over A2A](apps/docs/content/en/user-guide/messaging/a2a.md) when a job needs more than one machine. For example, a NetBSD host can report service health and a second agent can turn the results into a morning brief. Each agent keeps its own profile, tools and credentials.
+
+After adding peers under `a2a_agents` in your profile’s `config.yaml`, inspect the group from the terminal.
+
+```sh
+eva a2a health    # This machine’s load, memory and role
+eva a2a nodes     # Configured peers, advertised skills and availability
+eva a2a board     # Saved plans and progress
+```
+
+Eva ranks matching peers by availability, health and latency. You can [save and resume a plan](apps/docs/content/en/user-guide/messaging/a2a.md#run-a-plan-from-the-terminal) or ask peers to vote on a proposed repair. A vote leaves the decision to act with the operator.
+
 ## Eva Market
 
-In the web workspace or Desktop, open **Eva Market → Plugins**. Search by title or by the original package key. Check the publisher, source, requested access and version before installing. For example, you can inspect two entries from the terminal without installing anything.
+In the web workspace or Desktop, open **Eva Market → Plugins**. Search by title or by the original package key. Check the publisher, source, requested access and version before installing. For example, inspect **Comms Digest** to see which chat exports and meeting notes it can combine into a local briefing.
 
 ```sh
 eva plugins search obsidian
 eva plugins info git-review
+eva plugins info comms-digest
 ```
 
 The catalog ships with Eva. A community plugin installs from the author's repository at a specific commit. Existing packages keep their original IDs, manifest fields and version checks. Compatibility depends on each plugin's operating system, tools and service requirements. Read the [Eva Market guide](apps/docs/content/en/user-guide/features/plugin-catalog.md) for installation, updates and how to adapt a plugin.
@@ -144,10 +163,23 @@ for prerequisites, custom paths, verification, moving to a new VM and rollback.
 
 ## Quick Install
 
+| Where will Eva run? | Start here |
+| --- | --- |
+| This computer | [Install the CLI](#eva-cli) or follow the [BSD and Adamantium instructions](#freebsd-and-netbsd). |
+| A remote Linux, FreeBSD or NetBSD server | [Preview the SSH installer](apps/docs/content/en/getting-started/installation.md#remote-vps-over-ssh) from your workstation. It sets up a dedicated profile and gateway service by default. |
+| A new EvaOS appliance | [Prepare a NetBSD USB installer](apps/docs/content/en/guides/evaos.md#install-from-a-usb-drive), then [provision EvaOS](apps/docs/content/en/guides/evaos.md#provision-an-installed-netbsd-host) on the installed system. |
+| A machine already running Hermes | [Preview migration](#migrate-from-hermes-to-eva) before installing. |
+
 ### Eva CLI
 
-On Linux, macOS or WSL2, install Git, Bash and curl. Run these commands from
-the root of your Eva checkout. They install the current branch in place.
+On Linux, macOS or WSL2, install Git, Bash and curl. For a fresh checkout, run
+
+```sh
+git clone https://github.com/AkitaLabsInc/eva.git
+cd eva
+```
+
+From the root of a new or existing checkout, install the current branch in place.
 
 ```sh
 (
@@ -157,6 +189,7 @@ the root of your Eva checkout. They install the current branch in place.
   done
 )
 export PATH="$HOME/.local/bin:$PATH"
+eva --version
 ```
 
 For a new profile, run `eva setup` for guided configuration or use [dedicated host setup](#dedicated-host-setup).
@@ -205,6 +238,8 @@ Use `eva-netbsd sync --preview` to review pending work first.
 | `eva model` | Provider and model selection |
 | `eva tools` | Tool configuration |
 | `eva gateway setup` | Messaging connections |
+| `eva host` | Live vitals, recent logs and host changes |
+| `eva a2a status` | Eva Swarm peers and saved plans |
 | `eva doctor` | Installation and configuration checks |
 
 ## Dedicated host setup
@@ -253,6 +288,7 @@ Browse the [Eva guides](apps/docs/content/en/index.mdx) or jump to a topic below
 | Section | What's Covered |
 | --- | --- |
 | [EvaOS integration kit](apps/docs/content/en/guides/evaos.md) | NetBSD appliance setup, hardware, readiness and rollback |
+| [Eva Swarm](apps/docs/content/en/user-guide/messaging/a2a.md) | Peer setup, health, identity, voting and resumable plans |
 | [Quickstart](apps/docs/content/en/getting-started/quickstart.mdx) | Install, configure a provider and start a conversation |
 | [Desktop](apps/docs/content/en/user-guide/desktop.md) | Remote machines, file downloads, backups and Bot Screen |
 | [Voice mode](apps/docs/content/en/user-guide/features/voice-mode.md) | Microphone setup, Opus, live calls and troubleshooting |

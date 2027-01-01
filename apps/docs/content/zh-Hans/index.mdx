@@ -13,7 +13,7 @@ Eva 在你的计算机上运行。连接模型后，就能让 Eva 执行任务�
 
 ## 安装
 
-请先阅读[安装指南](./getting-started/installation.md)和[快速入门](./getting-started/quickstart.mdx)。
+在本机使用 Eva，请先阅读[安装指南](./getting-started/installation.md)和[快速入门](./getting-started/quickstart.mdx)。如果要部署到服务器，可以[通过 SSH 预览安装步骤](./getting-started/installation.md#通过-ssh-部署到远程服务器)。专用主机请参阅 [EvaOS 安装说明](./getting-started/installation.md#evaos)。
 
 ```sh
 eva setup
@@ -24,7 +24,13 @@ eva
 
 ## Eva 是什么？
 
-Eva 能在主机上执行命令、编辑文件、记住偏好、安排任务。终端、控制面板、桌面应用和消息网关共用同一份配置。运行 `eva doctor` 可以检查安装情况。
+Eva 能在主机上执行命令、编辑文件、记住偏好、安排任务。终端、网页工作区、桌面应用和消息网关共用同一份配置。运行 `eva doctor` 检查安装情况，用 `eva webapp` 在浏览器中打开工作区。
+
+## 主机监控与多机协作
+
+在 Linux、FreeBSD 和 NetBSD 上，用 [`eva host`](./reference/cli-commands.md#eva-host) 查看资源占用、近期日志和主机变化。在 EvaOS 上还可以查看启动记录，确认故障恢复后服务能否正常响应。
+
+[Eva Swarm](./reference/cli-commands.md#eva-a2a) 通过 A2A 连接不同机器上的智能体。用 `eva a2a status` 查看节点和已保存的计划，按能力分配任务，或从上次中断的地方继续。
 
 ## 快速链接
 

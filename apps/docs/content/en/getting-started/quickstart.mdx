@@ -1,16 +1,12 @@
 ---
 sidebar_position: 1
 title: "Eva Quickstart"
-description: "Your first conversation with Eva — from install to chatting in under 5 minutes"
+description: "Install Eva, choose a provider and verify your first conversation in the terminal or Webapp."
 ---
 
 # Eva Quickstart
 
-Python dependency commands on this page use a
-[PM-prepared source checkout](../reference/package-management.md#developer-workflow).
-After a dependency change, reactivate the checkout and restart Eva.
-
-This guide gets you from zero to a working Eva setup that survives real use. Install, choose a provider, verify a working chat, and know exactly what to do when something breaks.
+Start with one conversation in the terminal. Once it works, you can open the same profile in a browser with `eva webapp`.
 
 ## 1. Install Eva
 
@@ -21,12 +17,17 @@ Follow the [source installation guide](./installation.md) for your system. On
 FreeBSD, NetBSD and Adamantium, install the [native packages](./installation.md#freebsd-and-netbsd)
 before running the installation stages. Check the result with `eva --version`.
 
+For a remote server, [preview the SSH installer](./installation.md#remote-vps-over-ssh).
+For a dedicated NetBSD machine, follow the [EvaOS guide](../guides/evaos.md).
+Both installers configure a standalone profile by default. Check its provider
+with `eva status` before changing settings.
+
 ## 2. Choose a Provider
 
-The single most important setup step. Use `eva model` to walk through the choice interactively:
+On a fresh local installation, run the setup wizard. To change providers later, use `eva model`.
 
 ```bash
-eva model
+eva setup
 ```
 
 :::tip[Choose where inference runs]
@@ -277,7 +278,9 @@ ACP support ships with the standard `[all]` extras, so the curl installer alread
 eva acp
 ```
 
-(If you installed without `[all]`, run `cd ~/.eva/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"` first.)
+If you installed without `[all]`, run `eva pm install --extra acp` first.
+After a dependency change, reactivate your [source checkout](../reference/package-management.md#developer-workflow)
+and restart Eva.
 
 See [ACP Editor Integration](../user-guide/features/acp.md).
 
@@ -316,12 +319,14 @@ That sequence gets you from "broken vibes" back to a known state fast.
 | Command | Description |
 |---------|-------------|
 | `eva` | Start chatting |
+| `eva webapp` | Open the browser workspace |
+| `eva host` | Check live vitals and recent host changes |
 | `eva model` | Choose your LLM provider and model |
 | `eva tools` | Configure which tools are enabled per platform |
 | `eva setup` | Full setup wizard (configures everything at once) |
 | `eva doctor` | Diagnose issues |
 | `eva update` | Update to latest version |
-| `eva gateway` | Start the messaging gateway |
+| `eva gateway run` | Run the messaging gateway in the foreground |
 | `eva --continue` | Resume last session |
 
 ## Next Steps

@@ -163,6 +163,10 @@ voice:
 
 **订阅还是 API 密钥：** GPT-Live 和 Grok Voice 可以使用消费级订阅登录（GPT-Live 用 ChatGPT 登录，Grok Voice 用 `eva auth add xai-oauth` 的 SuperGrok / X Premium+ 登录），也可以使用你自己的 API 密钥。`voice.gpt_live.auth` 与 `voice.grok_live.auth` 按引擎选择：`auto`（默认）先用订阅，当套餐拒绝通话或语音额度用完时改用 API 密钥（按分钟计费）并提示；`subscription` 只用订阅，失败时提示可一键切换到 API 密钥；`api_key` 只用 API 密钥。Desktop 应用的 **设置 → 语音 → 对话** 在引擎选择器下方显示每个引擎的登录与密钥状态、这一选择，以及下次通话将使用哪种凭据。Gemini Live 没有订阅选项：没有任何 Google 套餐包含 Live API，必须使用 Gemini API 密钥。
 
+### OpenRouter Realtime
+
+在桌面应用中选择 `openrouter-live` 可通过 OpenRouter 使用 Grok Voice。`auto` 不会选用此引擎。客户端会收到当前配置的 OpenRouter API 密钥并直接连接语音服务。请只在可信的客户端上使用，详见 [OpenRouter Realtime 配置](../configuration.mdx#openrouter-realtime)。
+
 ### 静音检测
 
 两阶段算法检测您是否已停止说话：

@@ -12,9 +12,17 @@ Open **Eva Market → Plugins** in the web workspace or Desktop. Search by displ
 ```sh
 eva plugins search obsidian
 eva plugins info git-review
+eva plugins info comms-digest
 ```
 
-These commands inspect the catalog without installing anything. The catalog ships with this checkout. To refresh it, check your source with
+These commands inspect the catalog without installing anything. For example,
+**WhatsApp Tools** (`whatsapp-tools`) reads an exported chat file. You can
+pass its JSON export to **Comms Digest** (`comms-digest`) to combine the
+conversation with meeting notes in a local briefing. The briefing covers
+only the files you supply. For a live connection, see the
+[WhatsApp messaging guide](../messaging/whatsapp.md).
+
+The catalog ships with this checkout. To refresh it, check your source with
 `git remote get-url origin` in the Eva checkout. It should point to
 [AkitaLabsInc/eva](https://github.com/AkitaLabsInc/eva). Use `eva update --check`
 and follow the [update guide](../../getting-started/updating.md#source-installs-and-update-channels).

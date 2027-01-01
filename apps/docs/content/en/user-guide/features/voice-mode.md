@@ -232,14 +232,20 @@ voice:
 
 ### Voice instructions
 
-Tell Eva how to talk with you in every voice conversation, in your own words. They go with each spoken turn (after the response guidance above, so they win where they differ) and are added to the live persona of every live engine (GPT-Live, Grok Voice, Gemini Live, ElevenLabs Realtime). Typed messages never see them.
+Use `voice.instructions` to tell Eva how to speak in every voice conversation.
+Eva applies these instructions to spoken turns and each live engine’s persona.
+Typed messages are unaffected.
 
 ```yaml
 voice:
   instructions: "I speak English, sometimes Indonesian. Always reply in English."
 ```
 
-Use them for the language to answer in, how much detail you want read aloud, or how to pronounce names. `voice.instructions` still applies with `concise_responses: false`. `voice.gpt_live.instructions`, `voice.grok_live.instructions`, `voice.gemini_live.instructions` and `voice.elevenlabs_live.instructions` stay as per-engine additions. In the Desktop app both settings are under **Settings → Voice → Conversation**.
+Specify the language, level of detail or pronunciation of names. `voice.instructions`
+still applies with `concise_responses: false`. Add engine-specific guidance with
+`voice.gpt_live.instructions`, `voice.grok_live.instructions`, `voice.gemini_live.instructions`,
+`voice.elevenlabs_live.instructions` or `voice.openrouter_live.instructions`.
+In Desktop, open **Settings → Voice → Conversation**.
 
 ### Silence Detection
 
@@ -343,7 +349,10 @@ only. Time to first audio can include how long you took to speak.
 
 ### Desktop: live voice engines (GPT-Live, Grok Voice, Gemini Live, ElevenLabs Realtime)
 
-The chained loop above is one way to wire the desktop voice chat. The others replace the whole STT → turn → TTS chain with **one full-duplex speech-to-speech model** — the "mouth" — while Eva stays the "brain". The live model listens while it speaks, handles interruptions and background noise itself, stays quiet while you talk (no "mm-hmm"s, and a pause mid-sentence is not the end of your request), and keeps only the conversation itself: greetings, thanks and "are you there?", "how far along are you?" (from the task's progress, without starting another task), and asking which request you mean. Every question or request (facts, arithmetic, follow-ups about what was already said, anything that needs tools, your files, accounts, apps or memory, current information, or starting and steering work) is *delegated* to Eva, so one brain answers with its memory and tools; an instant acknowledgement covers the wait. Eva answers as usual — with whatever model and provider the session has selected, the full toolset, memory and approvals.
+In a Desktop call, a live speech model listens and responds to interruptions.
+It handles greetings, clarifications and progress questions directly. Requests
+that need information or action go to Eva with the session’s selected model,
+tools, memory and approvals.
 
 | Engine | `voice_chat_mode` | Needs | How Eva's answer is spoken |
 |---|---|---|---|
@@ -351,10 +360,11 @@ The chained loop above is one way to wire the desktop voice chat. The others rep
 | xAI Grok Voice (`wss://api.x.ai/v1/realtime`) | `grok-live` | a SuperGrok / X Premium+ sign-in (`eva auth add xai-oauth`), `XAI_API_KEY`, or `voice.grok_live.api_key` | spoken word for word as it streams |
 | Google Gemini Live (constrained WebSocket) | `gemini-live` | `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `voice.gemini_live.api_key` | said by the voice, which is told to say it word for word |
 | ElevenLabs Realtime (`wss://api.elevenlabs.io/v1/convai/realtime`, OpenAI Realtime protocol) | `elevenlabs-live` | `ELEVENLABS_API_KEY` (the key ElevenLabs TTS/STT use) or `voice.elevenlabs_live.api_key` | the voice is asked to say each sentence word for word; $0.08 per minute plus model tokens, paid from the ElevenLabs plan's credits; a call ends at ElevenLabs' 10-minute session cap and the notice offers **Call again** |
+| [OpenRouter Realtime](#openrouter-realtime) | `openrouter-live` | The profile’s `OPENROUTER_API_KEY` | Grok Voice reads Eva’s reply as it streams. |
 
 ```yaml
 voice:
-  voice_chat_mode: auto         # auto (new installs) | chained | gpt-live | grok-live | gemini-live | elevenlabs-live
+  voice_chat_mode: auto         # auto | chained | gpt-live | grok-live | gemini-live | elevenlabs-live | openrouter-live
   greeting: true                # the voice says "Hey, what can I do?" when a call connects
   gpt_live:
     auth: auto                  # auto | subscription | api_key
@@ -378,9 +388,18 @@ voice:
     instructions: ""
 ```
 
-`auto` checks the active profile for GPT-Live, Grok Voice and Gemini Live, in that order. If none is available, Eva uses the chained loop. Select ElevenLabs Realtime explicitly to use it. Existing profiles set to `chained` keep that choice.
+`auto` checks the active profile for GPT-Live, Grok Voice and Gemini Live, in that order. If none is available, Eva uses the chained loop. Select ElevenLabs Realtime or OpenRouter Realtime explicitly to use them. Existing profiles set to `chained` keep that choice.
 
 The voice menu shows which engine `auto` would use. Add a key under **Settings → Providers → API keys** or sign in from the GPT-Live or Grok Voice row. Voice credentials are separate from your chat model choice. For example, selecting Ollama for chat can still send audio to a cloud speech provider.
+
+#### OpenRouter Realtime
+
+Select **OpenRouter Real-time** in Desktop or set `voice.voice_chat_mode`
+to `openrouter-live`. This uses the profile’s OpenRouter key for Grok Voice.
+The Desktop client receives the API key to open the audio connection directly
+to OpenRouter. Use a trusted client, including when connecting to a remote
+gateway. Calls can incur usage charges. See the
+[model, voice and instruction settings](../configuration.mdx#openrouter-realtime-for-desktop).
 
 #### Subscription or API key
 
@@ -398,7 +417,27 @@ In the Desktop app, **Settings → Voice → Conversation** shows, under the eng
 
 **Update Desktop and Eva together.** The voice engines, the per-engine sign-in and key rows and the `auth` choice are served by the Eva backend the app talks to, local or remote. A backend older than the app shows no account rows under the engine picker and cannot start an engine it does not know yet (such as ElevenLabs Realtime); run `eva update` on that machine.
 
-How it works: the vendor key never leaves the machine. For GPT-Live the machine exchanges the desktop's WebRTC offer for the session (`POST /api/audio/voice-live/session`); for Grok Voice, Gemini Live and ElevenLabs Realtime it mints a short-lived token with the persona and the hand-off tools (`ask_hermes`, `steer_hermes`, `cancel_hermes`) locked in, and the desktop dials the vendor with that token. The token fetch is prewarmed when you hover the voice button, so a call starts without waiting on it. Each delegation becomes a normal turn on the open chat (the bubble shows what you said; the recent spoken exchange rides the model input as a per-turn note, never the system prompt, so the reply is speakable prose); `steer_hermes` redirects the turn already running. The voice acknowledges a hand-off by restating it in a few words ("I'll grab the top three stories from Hacker News.") and stays conversational while Eva works: it keeps up small talk itself, and a side question goes to Eva without stopping or restarting that task (the voice only acknowledges it): GPT-Live's joins the running task as a note, and Grok Voice, Gemini Live and ElevenLabs Realtime ask it right after the task's result, and confirms a change or a cancel out loud. Tool activity is fed to the voice as quiet context so it can tell you what is happening if you ask; a task that runs 12 seconds with nobody speaking gets one short spoken progress line from that context, then at most one every 20 seconds, never while you talk. The answer is streamed back sentence by sentence, but never over you: while you are talking, or the voice is answering something you just asked, the rest of the answer waits for a quiet moment (and is dropped if you have since asked for something new). Hanging up does not stop a delegated turn: it finishes in the chat. When the turn stops to ask you something (a clarify question) or for permission (a command, folder or site approval), every Desktop voice chat, live or chained, asks it out loud once ("Which table should I book? Your options: 1, 7 pm; 2, 8 pm." / "Eva wants to run …. Should it go ahead? Say yes or no.") and your next words answer it: a choice by name or position ("the second one", "option 3", "the last"), or "yes / go ahead" and "no / don't" for an approval. The card on screen keeps working as usual. Saying the stop phrase ends the conversation.
+Desktop requests a session from `POST /api/audio/voice-live/session`.
+For GPT-Live, the gateway exchanges Desktop’s WebRTC offer for a session.
+For direct Grok Voice, Gemini Live and ElevenLabs Realtime, the gateway
+issues a short-lived token. OpenRouter Realtime uses the profile key as
+described above. Desktop can request these WebSocket credentials when you
+hover over the voice button.
+
+Each handoff becomes a normal turn in the open chat. The voice model can
+start work (`ask_hermes`), redirect it (`steer_hermes`) or request cancellation
+(`cancel_hermes`). Recent speech accompanies the turn as a note and leaves
+the system prompt unchanged. Hanging up leaves an active turn running in chat.
+
+During long tasks you can ask for progress or continue talking. After
+12 seconds of silence, Eva can give a short progress update. Further updates
+come at least 20 seconds apart, less often when the status stays the same.
+Eva waits for a quiet moment to read the answer sentence by sentence.
+
+In both live and chained calls, Eva reads clarification and approval
+requests aloud. Choose an option by name or position (“the second one”),
+say yes or no to an approval, or use the card on screen. Saying the stop
+phrase ends the conversation.
 
 For GPT-Live with ChatGPT, use **Sign in with ChatGPT** in the voice menu. The call uses the profile's ChatGPT sign-in and voice allowance.
 

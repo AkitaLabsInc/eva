@@ -8,6 +8,10 @@ translations live in `content/zh-Hans`. Public URLs remain under `/docs/` and
 This app has its own npm lockfile and is deliberately excluded from the root
 product workspaces. Installing Eva does not install the docs toolchain.
 
+For user documentation, start with [installation](content/en/getting-started/installation.md),
+the [quickstart](content/en/getting-started/quickstart.mdx) or the
+[Simplified Chinese guide](content/zh-Hans/index.mdx).
+
 ## Local development
 
 The local site uses `http://localhost:3000/docs`. For a deployment, set
@@ -64,11 +68,11 @@ to check Automation Blueprints and other features that read `/docs/api/`.
 - Use `localizedHref` for Next links and `publicHref` for public assets.
   `src/lib/urls.ts` supplies the `/docs` prefix. Next has no `basePath`.
 
-Generated skill pages and catalogs are rebuilt with:
-
-```sh
-uv run --with ruamel.yaml scripts/generate-skill-docs.py
-```
+To refresh generated skill pages and catalogs, run `just docs-generate` at
+the repository root. It extracts skill metadata before rebuilding the pages.
+The generated install commands use `AkitaLabsInc/eva/skills/<path>` for
+built-in skills and `official/<path>` for optional skills. Curated artwork
+comes from [the catalog images](public/img/catalog/) on Eva’s `main` branch.
 
 ## Python plugin SDK reference
 
@@ -91,13 +95,26 @@ pages by hand.
 
 ## Checks
 
-Run from `apps/docs`:
+From `apps/docs`, check the source links, translations and production build.
+For local checks without live search, use the same public placeholder values
+as [Docs Site Checks](../../.github/workflows/docs-site-checks.yml).
 
 ```sh
-npm test
+export NEXT_PUBLIC_ALGOLIA_APP_ID=TESTAPP NEXT_PUBLIC_ALGOLIA_SEARCH_KEY=fixture
+python3 scripts/check_doc_links.py
 node scripts/check-source-links.mjs
-uv run --with ruamel.yaml scripts/check_doc_links.py
 npm run typecheck
+npm test
+npm run build
+node --import tsx scripts/check-fragments.mjs
+npm run search:sync -- --dry-run
+```
+
+From the repository root, use the [test environment](../../CONTRIBUTING.md)
+to check the catalog feeds, document syntax and CLI and configuration coverage.
+
+```sh
+scripts/run_tests.sh tests/docs_site tests/ci/test_docs_drift.py
 ```
 
 CI also lints diagrams with `ascii-guard`. Use Mermaid fences or plain lists and
@@ -139,11 +156,15 @@ current checkout to generate and validate the feeds in `.cache/catalogs`.
 Both copies in the Pages export must match those files before publication.
 Keep the existing catalog and OAuth URLs available for released clients.
 
-To check a local snapshot, place `skills-index.json` and `plugin-stars.json`
-in `.cache/catalog-inputs` and run these commands from `apps/docs`:
+To check a snapshot, copy `skills-index.json` and `plugin-stars.json` from
+the [scheduled `skills-index` artifact](../../.github/workflows/skills-index.yml)
+into `apps/docs/.cache/catalog-inputs/`. Eva uses the supplied star counts
+and has no default hosted copy. An empty star map or a missing timestamp
+fails validation. From `apps/docs`, with the checkout’s Python environment
+active, run
 
 ```sh
-uv run --no-project --with ruamel.yaml node scripts/prepare-catalogs.mjs --input-dir .cache/catalog-inputs
+node scripts/prepare-catalogs.mjs --input-dir .cache/catalog-inputs
 ```
 
 It writes `.cache/catalogs` only when all nine feeds pass `scripts/validate-feeds.mjs`.

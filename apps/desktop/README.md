@@ -25,7 +25,7 @@ The Platinum theme pairs black and silver with baby blue accents.
 
 ### Install with Eva (recommended)
 
-Already have the Eva CLI? Just run:
+If you already have the Eva CLI, run
 
 ```bash
 eva desktop
@@ -33,8 +33,13 @@ eva desktop
 
 It builds and launches the GUI against your existing install — same config, keys, sessions, and skills. If Desktop cannot find a usable runtime or saved remote connection, first launch lets you connect to an existing Eva gateway or install Eva locally. Local onboarding then walks you through choosing a provider and model.
 
+To use the [workspace in a browser](../docs/content/en/user-guide/desktop.md#use-the-desktop-workspace-from-a-browser),
+run `eva webapp`. For a remote machine, [install the gateway over SSH](../docs/content/en/getting-started/installation.md#remote-vps-over-ssh)
+and follow the [connection guide](#connections-projects-and-switching).
+
 ### FreeBSD and NetBSD
 
+On BSD, `eva desktop` and `eva webapp` open the same browser workspace.
 Use the [BSD build guide](../docs/content/en/getting-started/installation.md#build-and-use-the-tui-dashboard-and-desktop)
 to build and run the web interface on your host. See [BUILDING.md](BUILDING.md) for native packaging.
 
@@ -128,9 +133,10 @@ The app has three boundaries:
   filesystem/git/window capabilities, and exposes a narrow preload bridge.
 - **React** owns the Desktop routes, panes, interaction state, and
   `@assistant-ui/react` transcript.
-- **Eva** runs as a headless `eva serve` process and exposes the
-  `tui_gateway` JSON-RPC/WebSocket API. The renderer connects through
-  [`apps/shared`](../shared/), which is also used by the browser dashboard.
+- **The Eva gateway** owns sessions and runs agent turns. For a local
+  connection, Electron runs `eva gateway ensure --json` to find or start
+  the gateway. Desktop uses a fresh ticket for each WebSocket connection.
+  Closing Desktop leaves the gateway and its work running.
 
 A bundled artifact uses its payload. If that payload is unusable, the app
 reports damage rather than installing a second checkout. It does not adopt
@@ -139,9 +145,6 @@ an arbitrary `eva` command on PATH or a system Python installation.
 Non-bundled builds can use the explicit source-root override, development
 checkout, completed managed install, or `HERMES_DESKTOP_HERMES` deployment
 override before offering bootstrap. Candidates are probed before use.
-A runtime that predates `serve` falls back to headless
-`dashboard --no-open`. This is compatibility for the backend command only and
-does not launch or embed the dashboard UI.
 
 The Electron orchestration entry point is `electron/main.ts`; pure resolution,
 probe, hardening, and platform policies live in focused modules beside it. The

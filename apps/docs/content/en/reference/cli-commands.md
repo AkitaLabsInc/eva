@@ -64,11 +64,12 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `eva login` / `logout` | **Deprecated** — use `eva auth` instead. |
 | `eva send` | Send a one-shot message to a configured messaging platform (Telegram, Discord, Slack, Signal, SMS, …). Useful from shell scripts, cron jobs, CI hooks, and monitoring daemons — no agent loop, no LLM. |
 | `eva peer` | Register peer Eva gateways on other machines and DM their agents' canonical Bot Chats (`eva peer dm <peer>[/<agent>] "…"`). The transport behind cross-machine agent-to-agent messaging. |
+| [`eva a2a`](#eva-a2a) | Check Eva Swarm peers, dispatch tasks by capability and resume saved plans. |
 | `eva secrets` | Manage external secret sources (currently Bitwarden Secrets Manager) for pulling API keys at process startup instead of from `~/.eva/.env`. |
 | `eva migrate` | Move over from another agent (`migrate grok-bot`, `migrate claude-code`, ... or bare to detect), or rewrite `config.yaml` for retired models and deprecated settings (`migrate xai`). |
 | `eva codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Eva-managed block in `~/.codex/config.toml` for the selected agent. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
 | `eva status` | Show agent, auth, and platform status. |
-| `eva host` | Inspect this machine’s hardware and live vitals. On NetBSD, set up and maintain EvaOS. |
+| [`eva host`](#eva-host) | Inspect hardware, logs and recent changes. On NetBSD, set up and maintain EvaOS. |
 | `eva diagnose` | Read-only host diagnosis from bounded logs, failed services, auth failures, firewall state, updates, advisories and Eva logs; optional per-profile incident ledger. |
 | `eva usage` | Show the configured account's rate-limit windows (the `/usage` block) without a session; `--json` for scripts. |
 | `eva cron` | Inspect and tick the cron scheduler. |
@@ -111,7 +112,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `eva claw` | OpenClaw migration (`migrate`, `cleanup`), from the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin; `eva claw migrate` is the same as `eva import-agent openclaw`. |
 | `eva import-agent` | Import an OpenClaw, Claude Code, Codex CLI or Cursor setup (from the [`agent-importers`](../user-guide/import-from-other-agents.md) plugin). |
 | `eva dashboard` | Launch the web dashboard for managing config, API keys, and sessions. Deprecated: the gateway's Webapp and Eva Desktop replace it. |
-| `eva serve` | Start the Eva backend server (headless; powers the desktop app and remote backends). Deprecated as a way to host chats: the gateway is the supported backend. |
+| `eva serve` | Start the legacy headless dashboard backend. Use the gateway to host chats. |
 | `eva webapp` | Open the Desktop workspace in a browser, served by the gateway. |
 | `eva desktop` (alias `gui`) | Build and launch the native Electron desktop app. |
 | `eva profile` | Manage agents — multiple isolated Eva instances. |
@@ -596,6 +597,32 @@ cross-machine teammates without SOUL edits. See
 
 Exit codes: `0` on success, `1` on delivery/peer failure, `2` on usage errors.
 
+## `eva a2a`
+
+The bundled [A2A plugin](../user-guide/messaging/a2a.md) uses `a2a_agents` in
+the active profile’s `config.yaml`. `eva peer` uses a separate list of Eva
+gateways for direct messages. Run `eva a2a` without arguments for `status`.
+
+| Subcommand | What it does |
+| --- | --- |
+| `status`, `nodes`, `health` | Show peers and plans, list peers with capabilities and latency, or inspect this node’s health. |
+| `discover [--urls URL,URL] [--timeout SECONDS] [--tailnet] [--port PORT]` | Refresh Agent Cards. Extra URLs and online Tailscale peers are candidates for this check only. |
+| `identity [--rotate]` | Show the node ID and public keys, creating the identity on first use. Rotating the key requires peers to pin the new identity. |
+| `trust [list]`, `trust pin NAME_OR_URL`, `trust unpin NODE_ID` | Inspect or change the profile’s pinned peer identities. |
+| `dispatch CAPABILITY MESSAGE` | Send a task to matching peers. `--limit N` caps recipients. `--mode all` returns all replies, `first` the first success and `best` the longest success. |
+| `vote QUESTION --options A,B` | Ask peers to choose an option and report the tally. |
+| `consensus ACTION [--evidence TEXT]` | Ask peers to approve or reject a proposal. Any rejection vetoes it. The command reports a decision without performing the action. |
+| `plan --goal TEXT [--plan-id ID]` | Save a single task with `--capability NAME` or supply a JSON task array with `--tasks` or `--tasks-file PATH`. `--replace` resets an existing plan. |
+| `run ID [--retries N] [--force]` | Run tasks in dependency order. `--retries` limits total attempts per task (default 2). Completed tasks are skipped unless `--force` resets the plan and runs them again. |
+| `board [ID [TASK_ID]] [--full]` | List plans, check a plan’s progress or read one task’s result. Use `--full` with a plan ID for all results. |
+
+`dispatch`, `vote` and `consensus` accept `--quorum N` and `--context-id ID`.
+Use `--capability NAME` with `vote` or `consensus` to narrow the group.
+Check the reported quorum, decision or plan status before acting. A command
+can finish successfully with too few replies or a failed task.
+See [Run a plan from the terminal](../user-guide/messaging/a2a.md#run-a-plan-from-the-terminal)
+for a complete example.
+
 ## `eva secrets`
 
 ```bash
@@ -790,54 +817,65 @@ platforms the gateway would start, and scheduled jobs. No key values are printed
 
 ## `eva host`
 
+Run `eva host` for a read-only snapshot of the machine running Eva.
+`eva host monitor` records one sample. On an EvaOS appliance,
+`eva host watch` follows the live CPU and memory stream.
+
 ```bash
 eva host [--json]
 eva host monitor [--json]
+eva host reboot [--allow | --revoke] [--reason TEXT] [--json]
+```
+
+Use `eva host --json` for a structured snapshot. Readings that the OS cannot
+provide appear as unavailable.
+
+| JSON field | What to look for |
+| --- | --- |
+| `identity` | OS, architecture, CPU, RAM, GPU and machine type, including WSL and containers |
+| `vitals` | Uptime, load, CPU, memory, swap, disk space, battery, temperature, network traffic, processes and warnings |
+| `telemetry` | Per-core CPU usage, frequencies and CPU time, memory details, thermal limits, fans, busy processes, filesystems, disk I/O, network errors and GPU driver |
+| `logs` | Service failures, selected system, kernel and authentication log entries from the last hour, firewall and update state, and which sources were available |
+| `watch` | Last sample time, freshness, active warnings and recent changes |
+| `body` | NetBSD kernel counters, hardware sensors, service workers, recent sample and trends |
+
+`eva host monitor` saves a baseline on the first run, then reports changes
+since the previous sample. It includes recent log evidence. The gateway
+samples vitals roughly once a minute. Without a gateway, you can schedule
+`eva host monitor` from cron. Each chat session receives new changes once
+with the next user message. The active profile stores this history in
+`host/watch.json`.
+
+**Reboot permission.** `eva host reboot --allow` grants persistent permission
+to the active profile in `body/reboot.allow`. `--revoke` removes it. Neither
+operation restarts the machine. With permission, `eva host reboot` requests
+an immediate restart, including when you pass `--json`. Eva refuses if the
+gateway reports live work. It records the request and optional reason in
+the journal before calling the operating system. The account still needs
+permission to restart the machine. See [Restart the host](../guides/evaos.md#restart-the-host).
+
+### EvaOS on NetBSD
+
+```bash
 eva host setup [--policy observe|heal|inbox|both] [--stage DIR] [--apply] [--json]
 eva host check [--json]
 eva host maintain [--task TASK] [--sensitivity normal|sensitive] [--apply] [--json]
 eva host history [--limit 30] [--json]
+eva host watch [--limit 30] [--json]
+eva host review [--json]
+eva host selfcheck [--json]
 eva host sample [--heal] [--inbox] [--json]
 eva host boot [--heal] [--inbox] [--json]
 eva host shutdown
-eva host reboot [--allow | --revoke] [--reason TEXT] [--json]
 eva host autopsy [--json]
 ```
 
-Read-only snapshot of the machine running this process: hardware identity (kind, OS,
-architecture, CPU, RAM, GPU, WSL/container), live vitals (uptime, load average, CPU
-busy, memory and swap, home and working-directory disks, battery, hottest thermal sensor,
-network interfaces and bytes, process count) and four further sections. `Environment`
-adds deep telemetry: CPU topology, per-core busy %, frequency, cumulative CPU-time split
-and load per core; full memory and swap detail; every thermal sensor with its
-high/critical limits; fan speeds; battery detail; top CPU and top memory processes; each
-physical filesystem with usage; per-disk I/O counters; each network interface with state,
-speed, bytes and errors/drops; GPU class and CUDA driver. `Live logs` carries the bounded,
-sanitized last-hour evidence: sources and status, failed services, system errors, kernel
-lines, auth lines, firewall and update state. `Recent changes` shows the host watcher's
-last sample (freshness, active warnings, recorded change events). It changes nothing;
-sensors the OS cannot report degrade to `unavailable`. Stability and security warnings
-(root execution, memory or disk pressure, low battery, heat, high load) print under
-`Attention`.
-
-| Option | Description |
-|--------|-------------|
-| `--json` | Emit `{"identity": ..., "vitals": ..., "telemetry": ..., "logs": ..., "watch": ...}` JSON for scripts (plus `body` on NetBSD). |
-
-`eva host reboot` restarts the host. Shell power commands stay on the terminal tool's
-unconditional hardline floor, so this is the sanctioned path: an operator allows it once with
-`eva host reboot --allow` (stored in the profile as `body/reboot.allow`) and withdraws it with
-`--revoke`. Without the permission, or while the gateway is running live sessions, the command
-refuses and changes nothing. The reason (`--reason TEXT`) is written to the body journal before
-the platform's own shutdown command runs.
-
-`eva host monitor` records one host-watch sample now, including the log evidence, and
-prints the change events since the previous sample (`--json` for scripts). The gateway
-housekeeping thread samples every minute while it runs (due-gated to about 55 s); on hosts
-without the gateway, schedule `eva host monitor` from cron. Changes a chat session has not
-seen yet arrive once as a `[Host notice — N host change(s); ...]` line on its next user
-message, so the cached system prompt is untouched. Watch state lives in `host/watch.json`
-under the active profile; the other `eva host` forms stay read-only.
+`watch` and `history` accept 1–240 readings (default 30). `watch --json`
+streams one JSON object per reading from the `eva_body` service, normally
+twice a second. The service runs `eva host watchdog` to produce that stream.
+`review` reads the saved daily review. `selfcheck` refreshes
+`body/selfcheck.md` with current readiness and a summary of the last 24 hours,
+including when you request JSON.
 
 `eva host setup` previews [EvaOS installation](../guides/evaos.md#preview-and-install).
 `--apply` installs changes and rechecks the managed files and schedule. Omitting `--policy`
@@ -856,11 +894,11 @@ the cached update check and outstanding gateway restart reminders. Use `--task` 
 dedicated profile. See [EvaOS maintenance](../guides/evaos.md#maintain-the-appliance) for
 preconditions, verification, backups and the distinction between application and package upgrades.
 
-On NetBSD the JSON report also includes `body` with kernel counters, hardware sensors, current service workers,
-busy processes, the most recent sample and one-hour trends. `history` reads the persistent
-journal and up to 240 samples. Its report includes monitoring gaps, local web response
-times, learned thresholds and repairs awaiting verification. `sample` records a reading. The rc.d service uses `boot`
-and `shutdown` to record lifecycle events. `autopsy` retries offline analysis of a saved
+`history` reads the persistent journal and recorded samples. Its report includes
+monitoring gaps, local web response times, learned thresholds and repairs awaiting
+verification. `sample` records a reading. The `rc.d` service uses `boot` and
+`shutdown` to record lifecycle events. `shutdown` only records the event and
+leaves the host running. `autopsy` retries offline analysis of a saved
 kernel and core. See the [NetBSD body monitor guide](../guides/netbsd-body.md) for alert
 thresholds, optional service starts with `--heal` and model-backed summaries with `--inbox`.
 
@@ -2161,7 +2199,13 @@ eva serve [options]
 
 **Deprecated as a way to host chats:** the gateway is the supported backend for Eva Desktop, the Webapp and the mobile apps. Started from a terminal, the command says so once on stderr after its ready line (also in `--help`); the ready and port-in-use sentinels stay the first line, a refusal prints what it always did, and a backend an app starts for itself (`--isolated`, or `HERMES_DESKTOP` set) prints no notice.
 
-Start the Eva **backend server** — the JSON-RPC/WebSocket gateway the [desktop app](../user-guide/desktop.md) and remote clients connect to. It is the same server `eva dashboard` runs, but **headless**: it never opens a browser UI. The desktop app launches its own `eva serve` backend; use this command directly when you want a headless backend on a remote host. Accepts the same `--host` / `--port` / `--insecure` / `--skip-build` / `--stop` / `--status` options as `eva dashboard` below (a non-loopback bind engages the same auth gate). Requires the `[web]` extra; the embedded Chat socket additionally needs `[pty]` on a POSIX host.
+`eva serve` runs the [dashboard backend](#eva-dashboard) without building
+or opening the browser UI. Existing deployments can use the same `--host`,
+`--port`, `--insecure`, `--skip-build`, `--stop` and `--status` options as
+`eva dashboard`. A non-loopback address requires authentication.
+[Eva Desktop](../user-guide/desktop.md) uses `eva gateway ensure --json`
+to find or start its local gateway. To preview moving an existing backend
+to the gateway, run [`eva gateway migrate --backends`](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway).
 
 Chats a client opens over `/api/ws` run in the gateway for the same agent, which serve starts when none runs. That gateway also runs the agent's scheduled jobs and configured messaging platforms, and keeps running after serve exits when it has such work. Set `dashboard.sessions: legacy` to run them in serve's own process as before ([details](../user-guide/features/web-dashboard.md#dashboard-chats-run-in-the-gateway-dashboardsessions)). The same applies to `eva dashboard`.
 

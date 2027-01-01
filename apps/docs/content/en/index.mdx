@@ -17,9 +17,14 @@ Eva runs on your own machine. Connect a model, give Eva a task and save useful w
 Moving an existing installation? [Migrate to Eva](./getting-started/migrate-from-hermes.md)
 to keep your profiles and conversations on this machine or move them to a new host.
 
-[Install from this checkout](./getting-started/installation.md) or go directly to
-the [FreeBSD, NetBSD and Adamantium guide](./getting-started/installation.md#freebsd-and-netbsd).
-The [quickstart](./getting-started/quickstart.mdx) walks through your first chat.
+| Where do you want to run Eva? | Start here |
+| --- | --- |
+| On this computer | [Install from source](./getting-started/installation.md) or check the [FreeBSD, NetBSD and Adamantium packages](./getting-started/installation.md#freebsd-and-netbsd). |
+| On a remote server | [Preview the SSH installation](./getting-started/installation.md#remote-vps-over-ssh) from your workstation. |
+| On a dedicated EvaOS machine | [Prepare a NetBSD USB drive](./guides/evaos.md#install-from-a-usb-drive) or [provision an installed system](./guides/evaos.md#provision-an-installed-netbsd-host). |
+
+After a local installation, follow the [quickstart](./getting-started/quickstart.mdx)
+or run these commands for your first conversation.
 
 ```sh
 eva setup
@@ -32,8 +37,8 @@ machine, choose Ollama and select a locally installed model. Run `eva model` to 
 ## What is Eva?
 
 Eva can run commands, edit files, remember preferences and schedule work on your
-host. Use the terminal, Webapp, Desktop or messaging gateway with a single profile.
-Start with `eva doctor` to check your installation.
+host. Run `eva doctor` to check your installation. Use `eva webapp` to open
+the same profile in a browser, or connect Desktop or a messaging gateway.
 
 ## Eva Market
 
@@ -41,7 +46,17 @@ Open **Eva Market → Plugins** in the web workspace or Desktop. Search by title
 
 ## NetBSD host monitoring
 
-[EvaOS](./guides/evaos.md) integrates Eva with stock NetBSD. Use `eva host check` to verify the appliance, `eva host` for current readings and `eva host history` to review the [boot and service journal](./guides/netbsd-body.md).
+On Linux, FreeBSD and NetBSD, [`eva host`](./reference/cli-commands.md#eva-host)
+shows resource usage, recent logs and changes. `eva host monitor` records a sample.
+On [EvaOS](./guides/evaos.md), use `eva host check` to verify the appliance and
+`eva host history` to review the [boot and service journal](./guides/netbsd-body.md).
+
+## Eva Swarm
+
+[Connect agents over A2A](./user-guide/messaging/a2a.md) to share a job across
+machines. `eva a2a status` shows the available peers and saved plans. Try the
+[two-agent briefing example](./user-guide/messaging/a2a.md#run-a-plan-from-the-terminal)
+to pass a result from a researcher to an editor and resume after an interruption.
 
 ## Working over a slow connection
 

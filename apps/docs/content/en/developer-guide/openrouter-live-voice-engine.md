@@ -1,5 +1,9 @@
 # OpenRouter Realtime as a live voice engine — design pass
 
+> Eva now includes `openrouter-live` as an opt-in Desktop engine. See
+> [OpenRouter Realtime settings](../user-guide/configuration.mdx#openrouter-realtime-for-desktop)
+> for setup and how Desktop uses the profile key. The original design follows.
+
 This note records how an `openrouter-live` engine would slot into Eva's live voice stack: the verified vendor behaviour, the exact code seams on the backend and the desktop renderer, and the open decisions. It follows the existing engine contract (`speech/voice/live_engines.py`, `apps/desktop/src/lib/voice-live-engines.ts`) rather than adding a new transport.
 
 ## Why

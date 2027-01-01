@@ -48,7 +48,7 @@ def test_deploy_reuses_the_cache_without_any_github_call(mod, tmp_path, monkeypa
     monkeypatch.setattr(mod, "_graphql", boom)
     monkeypatch.setattr(mod, "_http_json", boom)
 
-    assert mod.main(catalog_dir=cat, output=out, probe=False, live_urls=()) == 0
+    assert mod.main(catalog_dir=cat, output=out, probe=False) == 0
     assert json.loads(out.read_text())["stars"] == {"a/one": 7}
 
 
@@ -116,18 +116,21 @@ def test_probe_batches_large_catalogs_and_every_repo_gets_a_count(mod, monkeypat
     assert stars[f"o/r{mod._BATCH}"] == 0 and stars[f"o/r{mod._BATCH + 1}"] == 1
 
 
-def test_a_mirror_outage_keeps_the_docs_copy_of_the_counts(mod, tmp_path, monkeypatch):
-    """A deploy has no local copy; with the mirror down the docs copy must still supply the counts,
-    since empty counts with ``fetched_at: null`` fail the feed checks and stop the deploy."""
+def test_a_mirror_outage_keeps_the_explicit_backup_counts(mod, tmp_path, monkeypatch):
+    """A caller supplying two sources can recover from a failed mirror without a local copy."""
     cat = _catalog(tmp_path, "https://github.com/a/one")
     out = tmp_path / "plugin-stars.json"
     published = {"fetched_at": "2026-12-16T06:00:00+00:00", "stars": {"a/one": 7}}
+    sources = ("https://mirror.example.org/plugin-stars.json", "https://docs.example.org/plugin-stars.json")
+    requested = []
 
     def http_json(url, headers, timeout=15.0):
-        if "hermes-assets" in url:
+        requested.append(url)
+        if url == sources[0]:
             raise urllib.error.URLError("mirror down")
         return published
     monkeypatch.setattr(mod, "_http_json", http_json)
 
-    assert mod.main(catalog_dir=cat, output=out, probe=False, live_urls=mod.LIVE_URLS) == 0
+    assert mod.main(catalog_dir=cat, output=out, probe=False, live_urls=sources) == 0
+    assert set(requested) == set(sources)
     assert json.loads(out.read_text()) == published

@@ -1,6 +1,11 @@
 # Eva — Web UI
 
-Browser-based dashboard for managing Eva configuration, API keys, and monitoring active sessions.
+This directory contains the legacy `eva dashboard` UI for managing configuration,
+API keys and active sessions. For the current browser workspace, run
+[`eva webapp`](../apps/docs/content/en/user-guide/desktop.md#use-the-desktop-workspace-from-a-browser).
+The gateway serves that workspace from [Eva Desktop](../apps/desktop/README.md).
+See the [dashboard guide](../apps/docs/content/en/user-guide/features/web-dashboard.md)
+for migration instructions.
 
 ## Stack
 
@@ -10,33 +15,37 @@ Browser-based dashboard for managing Eva configuration, API keys, and monitoring
 
 ## Development
 
+Start at the repository root in an [isolated development environment](../apps/docs/content/en/reference/package-management.md#developer-workflow).
+Install the workspace dependencies once. Use the same `HERMES_HOME` and
+`HERMES_DASHBOARD_SESSION_TOKEN` in both terminals.
+
 ```bash
+pnpm install --frozen-lockfile
+
 # Pick a session token both processes share (no page carries it)
 export HERMES_DASHBOARD_SESSION_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 
-# Start the backend API server
-cd ../
-python -m hermes_cli.main web --no-open
+# Terminal 1
+eva dashboard --no-open
 
-# In another terminal (with the same HERMES_DASHBOARD_SESSION_TOKEN), start the Vite dev server
-cd web/
-pnpm install
-pnpm run dev
+# Terminal 2, with the same environment
+pnpm --dir web run dev
 ```
 
 The Vite dev server prints a one-use sign-in link (`http://localhost:5173/__hermes/dev-launch#ticket=…`) to its terminal. Open it within 60 seconds: it signs that tab in (the token goes to the tab's sessionStorage, never into a page or URL) and opens the live-reload UI. Reloads keep the sign-in. The link works once; restart the dev server (`r` + Enter) for a new one. Run `pnpm run dev` in a terminal: with piped output it prints no link. Only a loopback connection can exchange the link, even when the dev server listens on every interface (`--host`): the exchange answers with the backend token over plain HTTP. The check applies to the dev server's immediate TCP peer, so do not expose the dev server through a local reverse proxy or tunnel: every request through one arrives from loopback. Give the dev server the plain token value: with a `file:<path>` value it refuses to start, because it serves files from disk and a token file under one of its directories would be readable without a ticket.
 
-`eva dashboard` on port 9119 serves the **built** bundle from `hermes_cli/web_dist/`, not the Vite dev server — changes in `web/src/` will not appear there until you run `pnpm run build` and restart the dashboard (or use `web --no-open` + Vite as above).
-
-The Vite dev server proxies `/api` and `/dashboard-plugins` to `http://127.0.0.1:9119` (the FastAPI backend).
+Use Vite for live changes to `web/src/`. It proxies `/api` and `/dashboard-plugins`
+to `http://127.0.0.1:9119` (the FastAPI backend). To see changes on port 9119
+itself, rebuild the bundle and restart `eva dashboard`.
 
 ## Build
 
 ```bash
-pnpm run build
+pnpm --dir web run build
 ```
 
-This outputs to `../hermes_cli/web_dist/`, which the FastAPI server serves as a static SPA. The built assets are included in the Python package via `pyproject.toml` package-data.
+This writes the static app to `hermes_cli/web_dist/` at the repository root.
+FastAPI serves the bundle and `pyproject.toml` includes it in the Python package.
 
 ## Structure
 
