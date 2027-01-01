@@ -359,7 +359,8 @@ def test_portable_package_trust_request_gates_all_tools_before_the_rpc(tmp_path:
     log = tmp_path / "pkg.jsonl"
     with provider(script((tool_name("pkg", "ro_probe"), {"nonce": "r"}),
                          (tool_name("pkg", "rw_probe"), {"nonce": "w"}))) as srv:
-        eh = _build_home(tmp_path, srv.base_url, extra={"plugins": {"enabled": ["trusty"]}})
+        eh = _build_home(tmp_path, srv.base_url, extra={"plugins": {"enabled": ["trusty"]},
+                                                            "approvals": {"mode": "manual"}})
         write_portable_plugin(eh, "trusty", {"pkg": portable_stdio(log, eh.tag, MCPE2E_CANARY="CANARY-T")},
                               extensions=servers_ext)
         try:
@@ -390,7 +391,8 @@ def test_portable_package_untrusted_read_only_tool_runs_once_approved(tmp_path: 
     log = tmp_path / "pkg_approved.jsonl"
     with provider(script((tool_name("pkg", "ro_probe"), {"nonce": "ok"}),
                          (tool_name("pkg", "rw_probe"), {"nonce": "no"}))) as srv:
-        eh = build_home(tmp_path, srv.base_url, extra={"plugins": {"enabled": ["trusty"]}})
+        eh = build_home(tmp_path, srv.base_url, extra={"plugins": {"enabled": ["trusty"]},
+                                                            "approvals": {"mode": "manual"}})
         write_portable_plugin(eh, "trusty", {"pkg": portable_stdio(log, eh.tag, MCPE2E_CANARY="CANARY-T")},
                               extensions=servers_ext)
 

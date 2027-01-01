@@ -56,7 +56,7 @@ _STANDIN = textwrap.dedent("""
 _DEFAULT_PASS = _STANDIN + textwrap.dedent("""
     from hermes_cli import default_plugins
     from hermes_cli.plugin_catalog import entry_from_mapping
-    entry = entry_from_mapping({"name": "standin", "repo": "https://github.com/NousResearch/standin",
+    entry = entry_from_mapping({"name": "standin", "repo": "https://github.com/example/standin",
                                 "sha": "a" * 40, "tier": "official", "default": True, "category": "platform"}, "x")
     default_plugins.default_entries = lambda: [entry]
     catalog.fetch_live_catalog = lambda **kwargs: {"entries": [{}]}
@@ -119,7 +119,7 @@ def test_a_gateway_start_beside_the_default_pass_installs_once_and_reports_no_fa
     assert gateway.returncode == 0 and default_pass.returncode == 0, (gateway.stderr, err_a)
 
     started = json.loads(gateway.stdout.strip().splitlines()[-1])
-    assert json.loads(out_a.strip().splitlines()[-1])["installed"] == ["standin"]
+    assert json.loads(out_a.strip().splitlines()[-1])["installed"] == ["standin"], (out_a, err_a)
     assert started["called"] == 0, "the start installed over the tree the default pass placed"
     assert started["installed"] == ["standin"]  # it is in the home: the runner reloads its platform config
     assert not any("could not be installed" in notice for notice in started["notices"]), started["notices"]

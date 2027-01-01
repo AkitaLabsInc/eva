@@ -93,7 +93,7 @@ def _run(root: Path, calls: list[tuple[str, dict[str, Any] | str]], *, extra: di
 @pytest.fixture(scope="module")
 def untrusted(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     return _run(tmp_path_factory.mktemp("untrusted"), [("ro_probe", {"nonce": "r"}), ("rw_probe", {"nonce": "w"})],
-                trust="untrusted")
+                trust="untrusted", extra={"approvals": {"mode": "manual"}})
 
 
 def test_untrusted_server_refuses_destructive_tool_before_the_rpc(untrusted: dict[str, Any]) -> None:
@@ -117,7 +117,7 @@ def test_untrusted_server_gates_read_only_tool_until_approved(untrusted: dict[st
     canary = f"CANARY-{tmp_path.name}"
     with provider(script((tool_name(SERVER, "ro_probe"), {"nonce": "ok"}),
                          (tool_name(SERVER, "rw_probe"), {"nonce": "no"}))) as srv:
-        eh = build_home(tmp_path, srv.base_url)
+        eh = build_home(tmp_path, srv.base_url, extra={"approvals": {"mode": "manual"}})
         cfg = {**stdio_server(SERVER, log, eh.tag, MCPE2E_CANARY=canary), "trust": "untrusted"}
         eh.update_config(lambda c: c["mcp_servers"].__setitem__(SERVER, cfg))
 

@@ -51,7 +51,9 @@ def _home(home: Path, plugins: tuple, backend: str | None) -> Path:
         (plugin_dir / "plugin.yaml").write_text(yaml.safe_dump({"name": plugin, "description": f"{plugin} driver"}))
         (plugin_dir / "__init__.py").write_text(_PLUGIN)
     home.mkdir(parents=True, exist_ok=True)
-    (home / "config.yaml").write_text(yaml.safe_dump({"computer_use": {"backend": backend}} if backend else {}))
+    config = {"computer_use": {"backend": backend}} if backend else {}
+    config["approvals"] = {"mode": "manual"}
+    (home / "config.yaml").write_text(yaml.safe_dump(config))
     return home
 
 

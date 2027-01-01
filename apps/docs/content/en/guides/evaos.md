@@ -55,9 +55,11 @@ just portable-ui
 just evaos-image ./EvaOS-with-UI.img --ui-bundle ../eva-bsd-ui.tar.gz
 ```
 
-Use a trusted archive. The builder checks the archive layout and portable
-build receipts. The installed machine still needs network access for Eva’s
-Git checkout and native packages.
+Build a fresh archive after updating Eva, even if only a Market pin changed.
+The web app embeds the catalog. The image builder checks the archive layout
+and portable build receipts. Use a trusted archive from the same revision.
+The installed machine still needs network access for Eva’s Git checkout and
+native packages.
 
 ### Write and boot the USB drive
 

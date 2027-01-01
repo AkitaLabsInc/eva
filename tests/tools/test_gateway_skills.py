@@ -13,6 +13,7 @@ from agent import prompt_builder as pb
 from agent.skills_index_delta import stage_skills_index_note
 from agent.system_prompt import _skills_prompt
 from agent.turn_context import consume_skills_index_note
+from tools import gateway_skills
 from tools.gateway_skills import CACHE_TTL_SECONDS, clear_gateway_skills_cache, resolve_gateway_skill_view
 from tools.skills_tool import skill_view, skills_list
 
@@ -77,7 +78,7 @@ def _sign_in(home, *, state: dict | None = None, **claims) -> None:
 
 
 @pytest.fixture()
-def gateway(tmp_path, monkeypatch):
+def local_gateway(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     local = tmp_path / "skills" / "gateway" / "notes" / "SKILL.md"
     local.parent.mkdir(parents=True)
@@ -89,6 +90,29 @@ def gateway(tmp_path, monkeypatch):
     yield SimpleNamespace(server=server, home=tmp_path)
     clear_gateway_skills_cache()
     server._server.shutdown()
+
+
+def test_shipped_eva_ignores_retired_gateway_claims(local_gateway):
+    _sign_in(local_gateway.home, flags=GATE)
+    assert "gateway:hosted-artifacts" not in {row["name"] for row in json.loads(skills_list())["skills"]}
+    assert "not found" in json.loads(skill_view("gateway:hosted-artifacts"))["error"]
+    assert local_gateway.server.requests == []
+
+
+@pytest.fixture
+def gateway(local_gateway, monkeypatch):
+    """Exercise guide caching and gating on a local service with a synthetic identity."""
+    (local_gateway.home / "config.yaml").write_text("tools:\n  connectors:\n    enabled: true\n")
+
+    def state():
+        path = local_gateway.home / "auth.json"
+        return json.loads(path.read_text())["providers"]["nous"] if path.exists() else {}
+
+    monkeypatch.setattr(gateway_skills, "_read_nous_provider_state", state)
+    monkeypatch.setattr(gateway_skills, "held_connectors_token", lambda record: record.get("access_token"))
+    monkeypatch.setattr(gateway_skills, "managed_gateway_auth_headers",
+                        lambda url: {"Authorization": "Bearer test"} if url.startswith(local_gateway.server.origin + "/") else {})
+    return local_gateway
 
 
 def _session(platform: str = "cli"):
@@ -174,12 +198,12 @@ def test_skill_view_fetches_the_current_guide_and_its_files(gateway):
     server.guides[(guide_path, "references/gone.md")] = 410
     gone = json.loads(skill_view("gateway:hosted-artifacts", file_path="references/gone.md"))
     assert gone["success"] is False and "no longer available" in gone["error"]
-    (gateway.home / "config.yaml").write_text("skills:\n  disabled: [gateway:hosted-artifacts]\n")
+    (gateway.home / "config.yaml").write_text("tools:\n  connectors:\n    enabled: true\nskills:\n  disabled: [gateway:hosted-artifacts]\n")
     assert "gateway:hosted-artifacts" not in {row["name"] for row in json.loads(skills_list())["skills"]}
     (gateway.home / "config.yaml").write_text("tools:\n  connectors:\n    enabled: false\n")
     assert "gateway:hosted-artifacts" not in {row["name"] for row in json.loads(skills_list())["skills"]}
     assert "not found" in json.loads(skill_view("gateway:hosted-artifacts"))["error"]
-    (gateway.home / "config.yaml").write_text("tools:\n  connectors:\n    disabled_connectors: [artifacts]\n")
+    (gateway.home / "config.yaml").write_text("tools:\n  connectors:\n    enabled: true\n    disabled_connectors: [artifacts]\n")
     assert "disabled" in json.loads(skill_view("gateway:hosted-artifacts"))["error"]
     assert "gateway:hosted-artifacts" not in {row["name"] for row in json.loads(skills_list())["skills"]}
     assert len(server.requests) == 5
