@@ -35,6 +35,7 @@ If you already use Hermes, you can bring your history with you. Eva adds a works
 | Keep years of work | [Preview the migration](#migrate-from-hermes-to-eva) from a Hermes Git install. Eva backs up your data, keeps the old checkout and reuses your profiles, credentials and memories. |
 | Run your own infrastructure | [EvaOS](#evaos-on-netbsd) records boots, tracks service workers and checks whether a recovery actually held. The journal stays on your machine. |
 | Work across machines | Use the [web workspace or Desktop](apps/docs/content/en/user-guide/desktop.md) to talk to a remote gateway, inspect files and manage backups. |
+| Track changing decisions | [Eva Echo](plugins/memory/memory-archive/README.md) keeps a local history of saved facts. Ask which launch date you agreed on last week, what replaced it and when. |
 | Share a task across hosts | [Eva Swarm](#eva-swarm) finds agents with the right skills, checks their health and saves progress so you can resume a plan. |
 | Keep useful extensions | [Eva Market](#eva-market) recognises original plugin identifiers. Inspect a community plugin’s author, source and pinned revision before installing it. |
 | Choose where requests go | Use **Ollama** for local inference or **OpenRouter** for hosted models. Eva checks for application updates only at [AkitaLabsInc/eva](https://github.com/AkitaLabsInc/eva). |
