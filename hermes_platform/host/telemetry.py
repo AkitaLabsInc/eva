@@ -96,14 +96,14 @@ def cpu_readings(sample_seconds: float | None = None) -> dict[str, Any]:
     if valid:
         cpu["per_core_percent"] = [vitals._rounded(value) for value in valid]
         cpu["percent"] = vitals._rounded(sum(valid) / len(valid))
-    frequency = vitals._attempt("cpu frequency", ps.cpu_freq, None)
+    frequency = vitals._attempt("cpu frequency", lambda: ps.cpu_freq(), None)
     if frequency is not None:
         cpu["frequency_mhz"] = {
             "current": _mhz(_field(frequency, "current")),
             "min": _mhz(_field(frequency, "min")),
             "max": _mhz(_field(frequency, "max")),
         }
-    times = vitals._attempt("cpu times", ps.cpu_times, None)
+    times = vitals._attempt("cpu times", lambda: ps.cpu_times(), None)
     seconds: dict[str, float] = {}
     for name in getattr(times, "_fields", ()) if times is not None else ():
         number = vitals._finite(getattr(times, name, None))
@@ -143,7 +143,7 @@ def memory_detail() -> dict[str, Any]:
     ps = vitals._psutil()
     if ps is None:
         return memory
-    virtual = vitals._attempt("memory", ps.virtual_memory, None)
+    virtual = vitals._attempt("memory", lambda: ps.virtual_memory(), None)
     if virtual is not None:
         for key, attribute in (
             ("total_bytes", "total"),
@@ -163,7 +163,7 @@ def memory_detail() -> dict[str, Any]:
             memory["percent_used"] = vitals._used_percent(
                 memory["total_bytes"], memory["available_bytes"]
             )
-    swap = vitals._attempt("swap", ps.swap_memory, None)
+    swap = vitals._attempt("swap", lambda: ps.swap_memory(), None)
     if swap is not None:
         memory["swap_total_bytes"] = vitals._byte_count(getattr(swap, "total", None))
         memory["swap_used_bytes"] = vitals._byte_count(getattr(swap, "used", None))
@@ -280,7 +280,7 @@ def network_interfaces(limit: int = _MAX_INTERFACES) -> dict[str, Any]:
     ps = vitals._psutil()
     if ps is None:
         return {"interfaces": {}, "totals": None}
-    stats = vitals._attempt("network interfaces", ps.net_if_stats, None)
+    stats = vitals._attempt("network interfaces", lambda: ps.net_if_stats(), None)
     counters = vitals._attempt("network io", lambda: ps.net_io_counters(pernic=True), None)
     stats = stats if isinstance(stats, dict) else {}
     counters = counters if isinstance(counters, dict) else {}
@@ -289,7 +289,7 @@ def network_interfaces(limit: int = _MAX_INTERFACES) -> dict[str, Any]:
         interfaces[facts.one_line(str(name), 64)] = _interface_row(
             stats.get(name), counters.get(name)
         )
-    total = vitals._attempt("network totals", ps.net_io_counters, None)
+    total = vitals._attempt("network totals", lambda: ps.net_io_counters(), None)
     totals = (
         {
             key: convert(getattr(total, attribute, None))
@@ -462,7 +462,7 @@ def boot_time() -> float | None:
     ps = vitals._psutil()
     if ps is None:
         return None
-    boot = vitals._finite(vitals._attempt("boot time", ps.boot_time, None))
+    boot = vitals._finite(vitals._attempt("boot time", lambda: ps.boot_time(), None))
     return round(boot, 1) if boot is not None and boot > 0 else None
 
 

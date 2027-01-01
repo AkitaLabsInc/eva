@@ -377,3 +377,38 @@ def test_read_telemetry_is_json_ready_on_a_fake_host(monkeypatch):
     assert payload["sensors"]["battery"]["available"] is True
     assert payload["boot_time"] == 1_700_000_000.0
     assert payload["gpu"] == {"class": None, "nvidia_platform": None, "cuda_driver_version": None}
+
+
+def test_readings_survive_psutil_without_optional_attributes(monkeypatch):
+    """NetBSD's psutil has no cpu_freq, net_if_stats or sensor readers: readings must degrade, not raise."""
+    _fake_psutil(
+        monkeypatch,
+        cpu_count=lambda logical=True: 8 if logical else 4,
+        cpu_percent=lambda *, interval, percpu: [10.0, 20.0],
+        cpu_times=lambda: _readings(_fields=("user", "system"), user=1.0, system=1.0),
+        virtual_memory=lambda: _readings(total=16 * _GIB, available=8 * _GIB, percent=50.0),
+        swap_memory=lambda: _readings(total=0, used=0, free=0, percent=0.0),
+        disk_partitions=lambda all=False: [],
+        disk_io_counters=lambda perdisk=True: {},
+        net_io_counters=lambda pernic=False: None,
+        process_iter=lambda _attrs: [],
+        boot_time=lambda: 1_700_000_000.0,
+    )
+    monkeypatch.setattr(facts, "cpu_count", lambda: 8)
+    monkeypatch.setattr(vitals, "load_average", lambda: (0.5, 0.25, 0.1))
+    monkeypatch.setattr(facts, "gpu_class", lambda: "none")
+    monkeypatch.setattr(products, "nvidia_platform", lambda: None)
+    _fake_time(monkeypatch, ticks=[0.0, 0.1])
+
+    cpu = telemetry.cpu_readings(sample_seconds=0.0)
+
+    assert cpu["frequency_mhz"] is None
+    assert cpu["per_core_percent"] == [10.0, 20.0] and cpu["percent"] == 15.0
+    assert cpu["times_percent"] == {"user": 50.0, "system": 50.0}
+    assert telemetry.network_interfaces() == {"interfaces": {}, "totals": None}
+    sensors = telemetry.sensors()
+    assert sensors["temperatures"] == [] and sensors["fans"] == []
+    assert sensors["battery"]["available"] is False
+    payload = json.loads(json.dumps(telemetry.read_telemetry()))
+    assert payload["cpu"]["frequency_mhz"] is None
+    assert payload["sensors"]["battery"]["available"] is False
