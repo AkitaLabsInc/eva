@@ -27,6 +27,7 @@ body,
 h1,
 h2,
 h3,
+h4,
 p,
 ul {
   margin: 0;
@@ -332,7 +333,8 @@ h2 {
   letter-spacing: -0.065em;
   margin-bottom: 25px;
 }
-h3 {
+h3,
+.plugins h4 {
   font-weight: 550;
   font-size: clamp(21px, 1.66vw, 28px);
   line-height: 1.25;
@@ -382,7 +384,8 @@ address {
   background:
     radial-gradient(ellipse at top right, #35528c4d, transparent 68%), linear-gradient(120deg, #0b1729, #080e1c);
 }
-.example h3 {
+.example h3,
+#professionals-title {
   font-size: clamp(31px, 3.2vw, 52px);
   letter-spacing: -0.056em;
 }
@@ -466,6 +469,12 @@ address {
 }
 .plugins p {
   font-size: 16px;
+}
+#professionals {
+  scroll-margin-top: 28px;
+}
+.plugins:has(> li:not([hidden])) + #professionals {
+  margin-top: clamp(44px, 5vw, 72px);
 }
 .faq {
   display: grid;
@@ -599,6 +608,9 @@ dialog::backdrop {
   }
   .plugins {
     grid-template-columns: repeat(2, 1fr);
+  }
+  #professionals li:last-child {
+    grid-column: 1 / -1;
   }
   .example {
     padding: 34px;
@@ -783,7 +795,8 @@ dialog::backdrop {
     gap: 2px;
   }
   .filters button {
-    padding: 10px 12px;
+    flex: 1 0 auto;
+    padding: 10px 4px;
     font-size: 13px;
   }
   .actions {
@@ -821,7 +834,7 @@ dialog::backdrop {
     font-size: 14px;
   }
   .filters button {
-    padding: 9px 8px;
+    padding-block: 9px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
