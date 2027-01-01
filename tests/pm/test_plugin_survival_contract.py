@@ -104,15 +104,12 @@ def _local_conflict_members(home: Path) -> tuple[Path, Path, Path, Path]:
     """plug-a and plug-b both need a local project named sharedlib, but
     map it to DIFFERENT path sources (v1 vs v2) — a union with NO valid
     solution, resolvable by uv fully OFFLINE."""
-    shared1 = home / "sidecars" / "sharedlib-v1"
-    shared2 = home / "sidecars" / "sharedlib-v2"
-    for path, version in ((shared1, "1.0.0"), (shared2, "2.0.0")):
-        path.mkdir(parents=True)
-        (path / "pyproject.toml").write_text(
-            "[project]\nname = \"sharedlib\"\n"
-            f'version = "{version}"\nrequires-python = ">=3.11"\n',
-            encoding="utf-8",
-        )
+    # Source directories without a build backend implicitly fetch setuptools.
+    # Keep the conflicting path sources local even with an empty build cache.
+    wheels = home / "sidecars"
+    wheels.mkdir()
+    shared1 = _fixtures._wheel(wheels, "sharedlib", "1.0.0")
+    shared2 = _fixtures._wheel(wheels, "sharedlib", "2.0.0")
     plugins_dir = home / "plugins"
     members = []
     for name, pin, shared in (("plug-a", "1.0.0", shared1), ("plug-b", "2.0.0", shared2)):
@@ -474,7 +471,7 @@ def test_recorded_plugin_is_retried_only_when_changed_and_never_displaces_an_ena
     from pm.packages import Venv
 
     tmp_path, home = admission_env
-    plug_a, plug_b, _, _ = _local_conflict_members(home)
+    plug_a, plug_b, shared1, shared2 = _local_conflict_members(home)
     _write_enabled(home, ["plug-a", "plug-b"])
     sync_venv(explicit=True, evict_incompatible_plugins=True)
 
@@ -509,7 +506,7 @@ def test_recorded_plugin_is_retried_only_when_changed_and_never_displaces_an_ena
     # Only the enabled plugin it conflicted with changes, and the conflict is gone: it comes back.
     manifest = plug_a / "pyproject.toml"
     manifest.write_text(manifest.read_text(encoding="utf-8").replace('"sharedlib==1.0.0"', '"sharedlib>=1"').replace(
-        "sharedlib-v1", "sharedlib-v2"), encoding="utf-8")
+        shared1.name, shared2.name), encoding="utf-8")
     sync_venv(explicit=True, evict_incompatible_plugins=True)
     plugins = yaml.safe_load((home / "config.yaml").read_text(encoding="utf-8"))["plugins"]
     assert plugins["enabled"] == ["plug-a", "plug-b"] and not plugins.get("disabled")
