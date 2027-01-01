@@ -15,6 +15,38 @@ On Linux and FreeBSD, `eva host` reports live machine vitals. EvaOS also connect
 
 On a VM, the guest sees the devices exposed by the hypervisor. A server with supported sensor drivers can report temperatures and fan speeds. If `envstat` reports no registered drivers, `eva host` explains why the readings are missing. A missing reading tells you nothing about the physical server’s temperature.
 
+## Install from a USB drive
+
+For a physical machine that has no operating system yet, install NetBSD from a USB stick first,
+then provision EvaOS on the installed system.
+
+1. Write the NetBSD 11.1 amd64 install image to a USB stick. This erases the stick.
+
+   ```sh
+   # Linux
+   gunzip -c NetBSD-11.1-amd64-install.img.gz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+   # macOS, with the raw device node
+   gunzip -c NetBSD-11.1-amd64-install.img.gz | sudo dd of=/dev/rdiskN bs=4m
+   ```
+
+2. Boot the target machine from the stick. In the guided `sysinst` installer choose the GPT
+   disk label, the whole disk, and the `base`, `etc`, `comp` and `modules` sets. Set a root
+   password and reboot.
+
+3. On the installed system, as root, fetch and run the provisioning script:
+
+   ```sh
+   ftp -o /root/evaos_install.sh https://raw.githubusercontent.com/AkitaLabsInc/eva/main/scripts/evaos_install.sh
+   sh /root/evaos_install.sh
+   ```
+
+   The script installs the native packages, clones Eva into `/srv/eva-agent`, installs with
+   `HERMES_HOME=/srv/eva-home`, applies the standalone host profile, installs the gateway
+   system service and the EvaOS monitor, and runs `eva host check`. `--dry-run` prints the plan
+   without changing anything. `--appliance` also applies the
+   [appliance baseline](../getting-started/installation.md#netbsd-appliance-baseline), and
+   `--ui-bundle PATH` unpacks a portable UI bundle built on Linux.
+
 ## Start with a working gateway
 
 On an existing EvaOS system, use the appliance profile and jump to [verification](#verify-the-installation). For a new machine, start with the [native NetBSD requirements](../getting-started/installation.md#freebsd-and-netbsd) and a trusted Eva checkout. Install the NetBSD `daemonize` package for the gateway. Prepare these paths before installing the monitor.
