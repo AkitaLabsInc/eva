@@ -21,7 +21,7 @@ Use when home alarms or sensor alerts need triage.
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `security`, `home`, `alarm`, `response` |
-| Related skills | [`office-security`](../../bundled/security/security-office-security.md), [`host-administration`](../../bundled/devops/devops-host-administration.md) |
+| Related skills | [`office-security`](../../optional/security/security-office-security.md), [`host-administration`](../../bundled/devops/devops-host-administration.md) |
 
 ## Reference: full SKILL.md
 

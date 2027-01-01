@@ -57,6 +57,7 @@ eva skills uninstall <skill-name>
 
 | Skill | Description |
 |-------|-------------|
+| [**ai-music-director**](../user-guide/skills/optional/creative/creative-ai-music-director.md) | Direct AI music generation with intent, then iterate. |
 | [**ai-presenter-video**](../user-guide/skills/optional/creative/creative-ai-presenter-video.md) | Make a verified AI presenter video from script + image. |
 | [**anatomy**](../user-guide/skills/optional/creative/creative-anatomy.md) | Explain an idea as an interactive isometric machine figure. |
 | [**archify**](../user-guide/skills/optional/creative/creative-archify.md) | Validated interactive HTML diagrams, upstream-maintained. |
@@ -66,6 +67,7 @@ eva skills uninstall <skill-name>
 | [**baoyu-comic**](../user-guide/skills/optional/creative/creative-baoyu-comic.md) | Knowledge comics (知识漫画): educational, biography, tutorial. |
 | [**brag**](../user-guide/skills/optional/creative/creative-brag.md) | Project launch video via Hyperframes, upstream-maintained. |
 | [**brag-slim**](../user-guide/skills/optional/creative/creative-brag-slim.md) | Launch video from a project or URL, upstream-maintained. |
+| [**calendarsmith**](../user-guide/skills/optional/creative/creative-calendarsmith.md) | Build a content calendar that survives real life. |
 | [**comfyui**](../user-guide/skills/optional/creative/creative-comfyui.md) | Generate images, video, and audio via diffusion workflows. |
 | [**concept-diagrams**](../user-guide/skills/optional/creative/creative-concept-diagrams.md) | Generate flat, minimal educational SVG visuals as HTML. |
 | [**creative-ideation**](../user-guide/skills/optional/creative/creative-creative-ideation.md) | Generate ideas via named methods from creative practice. |
@@ -74,12 +76,15 @@ eva skills uninstall <skill-name>
 | [**dream-loop**](../user-guide/skills/optional/creative/creative-dream-loop.md) | Build stunning 3D scenes via a concept-art fidelity loop. |
 | [**excalidraw**](../user-guide/skills/optional/creative/creative-excalidraw.md) | Hand-drawn Excalidraw JSON diagrams (arch, flow, seq). |
 | [**heartmula**](../user-guide/skills/optional/creative/creative-heartmula.md) | HeartMuLa: Suno-like song generation from lyrics + tags. |
+| [**hook-labs**](../user-guide/skills/optional/creative/creative-hook-labs.md) | Forge titles, hooks and openers that earn the click. |
 | [**hyperframes**](../user-guide/skills/optional/creative/creative-hyperframes.md) | Render MP4/WebM videos from HTML compositions. |
 | [**impeccable**](../user-guide/skills/optional/creative/creative-impeccable.md) | Frontend design guidance, upstream-maintained (impeccable). |
 | [**ip-as-logo**](../user-guide/skills/optional/creative/creative-ip-as-logo.md) | Design minimal cute IP mascot marks readable at 32px. |
 | [**kanban-video-orchestrator**](../user-guide/skills/optional/creative/creative-kanban-video-orchestrator.md) | Plan and run multi-agent video production pipelines. |
+| [**lyric-workshop**](../user-guide/skills/optional/creative/creative-lyric-workshop.md) | Workshop song lyrics: drafts, surgery and singability. |
 | [**meme-generation**](../user-guide/skills/optional/creative/creative-meme-generation.md) | Create meme PNGs from templates with Pillow text overlay. |
 | [**mono-color**](../user-guide/skills/optional/creative/creative-mono-color.md) | Generate one- or two-ink editorial print poster images. |
+| [**music-reviewer**](../user-guide/skills/optional/creative/creative-music-reviewer.md) | Review songs and albums like a critic, with receipts. |
 | [**pixel-art**](../user-guide/skills/optional/creative/creative-pixel-art.md) | Pixel art w/ era palettes (NES, Game Boy, PICO-8). |
 | [**pretext**](../user-guide/skills/optional/creative/creative-pretext.md) | Build creative browser demos with DOM-free text layout. |
 | [**simple-english**](../user-guide/skills/optional/creative/creative-simple-english.md) | Rewrite text to ASD-STE100 Simplified Technical English. |
@@ -88,6 +93,7 @@ eva skills uninstall <skill-name>
 | [**system-atlas**](../user-guide/skills/optional/creative/creative-system-atlas.md) | Build explorable isometric architecture atlases as HTML. |
 | [**tldraw-offline**](../user-guide/skills/optional/creative/creative-tldraw-offline.md) | Drive and script tldraw offline canvases with an agent. |
 | [**unreal-mcp**](../user-guide/skills/optional/creative/creative-unreal-mcp.md) | Automate Unreal Engine editor scenes, actors, and renders. |
+| [**voice-clone-safe**](../user-guide/skills/optional/creative/creative-voice-clone-safe.md) | Guard voice cloning: consent, provenance and labelling. |
 
 ## data-science
 
@@ -104,6 +110,7 @@ eva skills uninstall <skill-name>
 | [**hermes-s6-container-supervision**](../user-guide/skills/optional/devops/devops-hermes-s6-container-supervision.md) | Modify or debug s6 services in the Eva Docker image. |
 | [**inference-sh-cli**](../user-guide/skills/optional/devops/devops-inference-sh-cli.md) | Run 150+ AI apps (image, video, LLM) via inference.sh CLI. |
 | [**pinggy-tunnel**](../user-guide/skills/optional/devops/devops-pinggy-tunnel.md) | Zero-install localhost tunnels over SSH via Pinggy. |
+| [**release-train**](../user-guide/skills/optional/devops/devops-release-train.md) | Cut a release: checks, changelog, tag and announcement. |
 | [**setup-wizard-generator**](../user-guide/skills/optional/devops/devops-setup-wizard-generator.md) | Generate a bash wizard guiding a human through manual setup. |
 | [**watchers**](../user-guide/skills/optional/devops/devops-watchers.md) | Poll RSS, JSON APIs, and GitHub with watermark dedup. |
 
@@ -159,8 +166,16 @@ eva skills uninstall <skill-name>
 
 | Skill | Description |
 |-------|-------------|
+| [**chapter-recorder**](../user-guide/skills/optional/media/media-chapter-recorder.md) | Turn one long recording into a chaptered, useful archive. |
+| [**comment-harvest**](../user-guide/skills/optional/media/media-comment-harvest.md) | Mine audience comments into topics and improvements. |
 | [**gif-search**](../user-guide/skills/optional/media/media-gif-search.md) | Search/download GIFs from Tenor via curl + jq. |
+| [**podcast-cut**](../user-guide/skills/optional/media/media-podcast-cut.md) | Turn a podcast episode into clips, chapters and show notes. |
+| [**podcast-studio**](../user-guide/skills/optional/media/media-podcast-studio.md) | Plan, record-check and package a podcast episode. |
+| [**shorts-factory**](../user-guide/skills/optional/media/media-shorts-factory.md) | Cut vertical shorts from long-form video or audio. |
 | [**songsee**](../user-guide/skills/optional/media/media-songsee.md) | Audio spectrograms/features (mel, chroma, MFCC) via CLI. |
+| [**stream-deck**](../user-guide/skills/optional/media/media-stream-deck.md) | Plan and run a stream: segments, overlays, recovery. |
+| [**thumbnail-chef**](../user-guide/skills/optional/media/media-thumbnail-chef.md) | Design thumbnail concepts that read at postage size. |
+| [**video-forge**](../user-guide/skills/optional/media/media-video-forge.md) | Turn a rough idea into a shootable video plan. |
 
 ## mlops
 
@@ -204,32 +219,55 @@ eva skills uninstall <skill-name>
 | [**box**](../user-guide/skills/optional/productivity/productivity-box.md) | Box manages cloud files, sharing, search, and metadata. |
 | [**canvas**](../user-guide/skills/optional/productivity/productivity-canvas.md) | Fetch Canvas LMS courses and assignments via API token. |
 | [**decision-questionnaire**](../user-guide/skills/optional/productivity/productivity-decision-questionnaire.md) | Turn an unanswerable decision into a questionnaire doc. |
+| [**fantasy-league-manager**](../user-guide/skills/optional/productivity/productivity-fantasy-league-manager.md) | Run a fantasy league: draft, waivers, lineups and trades. |
+| [**founder-desk**](../user-guide/skills/optional/productivity/productivity-founder-desk.md) | Run a startup's week: runway, pipeline, priorities. |
 | [**google-workspace**](../user-guide/skills/optional/productivity/productivity-google-workspace.md) | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python. |
 | [**here-now**](../user-guide/skills/optional/productivity/productivity-here-now.md) | Publish sites to &#123;slug&#125;.here.now and store files in Drives. |
 | [**live-dashboard**](../user-guide/skills/optional/productivity/productivity-live-dashboard.md) | Build self-updating dashboards from live sources. |
 | [**memento-flashcards**](../user-guide/skills/optional/productivity/productivity-memento-flashcards.md) | Spaced-repetition flashcards: create, review, quiz, export. |
+| [**olg-lottery-manager**](../user-guide/skills/optional/productivity/productivity-olg-lottery-manager.md) | Track OLG draws, tickets, budget and results responsibly. |
 | [**property-listings**](../user-guide/skills/optional/productivity/productivity-property-listings.md) | Present property and rental listings as desktop cards. |
 | [**shop**](../user-guide/skills/optional/productivity/productivity-shop.md) | Shop catalog search, checkout, order tracking, returns. |
 | [**siyuan**](../user-guide/skills/optional/productivity/productivity-siyuan.md) | Query and edit a SiYuan knowledge base via its API. |
+| [**smallbiz-ops**](../user-guide/skills/optional/productivity/productivity-smallbiz-ops.md) | Run a small business week: cash, jobs, customers, stock. |
 | [**telephony**](../user-guide/skills/optional/productivity/productivity-telephony.md) | Provision Twilio numbers, SMS/MMS, and AI outbound calls. |
 
 ## research
 
 | Skill | Description |
 |-------|-------------|
+| [**agri-planner**](../user-guide/skills/optional/research/research-agri-planner.md) | Plan a farm week: fields, livestock, weather, markets. |
+| [**arbitrage-scout**](../user-guide/skills/optional/research/research-arbitrage-scout.md) | Spot and sanity-check apparent arbitrage gaps. |
 | [**bioinformatics**](../user-guide/skills/optional/research/research-bioinformatics.md) | Gateway to 400+ genomics and computational biology skills. |
 | [**blogwatcher**](../user-guide/skills/optional/research/research-blogwatcher.md) | Monitor blogs and RSS/Atom feeds via blogwatcher-cli tool. |
+| [**bond-watch**](../user-guide/skills/optional/research/research-bond-watch.md) | Track yields, curve shape and credit spreads. |
+| [**clinic-coach**](../user-guide/skills/optional/research/research-clinic-coach.md) | Prepare for a medical visit: history, questions, follow-up. |
+| [**commodity-watch**](../user-guide/skills/optional/research/research-commodity-watch.md) | Track energy, metals and agriculture drivers and prices. |
+| [**crypto-pulse**](../user-guide/skills/optional/research/research-crypto-pulse.md) | Track crypto markets, flows and on-chain signals. |
 | [**darwinian-evolver**](../user-guide/skills/optional/research/research-darwinian-evolver.md) | Evolve prompts/regex/SQL/code with Imbue's evolution loop. |
 | [**domain-intel**](../user-guide/skills/optional/research/research-domain-intel.md) | Passive recon of subdomains, SSL certs, WHOIS, and DNS. |
 | [**drug-discovery**](../user-guide/skills/optional/research/research-drug-discovery.md) | Drug discovery: ChEMBL search, drug-likeness, interactions. |
+| [**earnings-radar**](../user-guide/skills/optional/research/research-earnings-radar.md) | Track earnings dates, surprises and guidance changes. |
+| [**event-impact**](../user-guide/skills/optional/research/research-event-impact.md) | Trace breaking news into markets: who moved, why, what next. |
+| [**fx-correlations**](../user-guide/skills/optional/research/research-fx-correlations.md) | Map currency pairs, drivers and correlation breaks. |
 | [**gitnexus-explorer**](../user-guide/skills/optional/research/research-gitnexus-explorer.md) | Serve an interactive codebase knowledge graph web UI. |
+| [**legal-brief**](../user-guide/skills/optional/research/research-legal-brief.md) | Prepare legal research briefs, not legal advice. |
 | [**llm-wiki**](../user-guide/skills/optional/research/research-llm-wiki.md) | Karpathy's LLM Wiki: build/query interlinked markdown KB. |
+| [**macro-calendar**](../user-guide/skills/optional/research/research-macro-calendar.md) | Build the macro week: prints, meetings and what they move. |
+| [**options-lab**](../user-guide/skills/optional/research/research-options-lab.md) | Explain options structures, Greeks and payoff math. |
 | [**osint-investigation**](../user-guide/skills/optional/research/research-osint-investigation.md) | Follow the money via public records and sanctions data. |
 | [**parallel-cli**](../user-guide/skills/optional/research/research-parallel-cli.md) | Agent-native web search, deep research, and enrichment. |
+| [**patrol-advisor**](../user-guide/skills/optional/research/research-patrol-advisor.md) | Explain laws, rights and procedures in plain language. |
+| [**position-diary**](../user-guide/skills/optional/research/research-position-diary.md) | Keep a trade journal: thesis, entry, exit, lesson. |
 | [**qmd**](../user-guide/skills/optional/research/research-qmd.md) | Hybrid local search over notes, docs, and transcripts. |
 | [**research-paper-writing**](../user-guide/skills/optional/research/research-research-paper-writing.md) | Write ML papers for NeurIPS/ICML/ICLR: design→submit. |
 | [**rss-feeds**](../user-guide/skills/optional/research/research-rss-feeds.md) | Read RSS, Atom, JSON feeds; discover feeds behind a page. |
 | [**scrapling**](../user-guide/skills/optional/research/research-scrapling.md) | Scrape sites with stealth browsing and Cloudflare bypass. |
+| [**sector-rotation**](../user-guide/skills/optional/research/research-sector-rotation.md) | Read sector leadership, rotation and breadth shifts. |
+| [**sports-betting-lab**](../user-guide/skills/optional/research/research-sports-betting-lab.md) | Evaluate sports bets: odds, EV, vig and bankroll risk. |
+| [**tutor-ca**](../user-guide/skills/optional/research/research-tutor-ca.md) | Tutor Canadian K–12 students by grade and province. |
+| [**tutor-us**](../user-guide/skills/optional/research/research-tutor-us.md) | Tutor US K–12 students by grade and state standards. |
+| [**vet-triage**](../user-guide/skills/optional/research/research-vet-triage.md) | Describe pet symptoms clearly for the vet, safely. |
 
 ## security
 
@@ -237,6 +275,7 @@ eva skills uninstall <skill-name>
 |-------|-------------|
 | [**1password**](../user-guide/skills/optional/security/security-1password.md) | Set up op CLI, sign in, and read or inject secrets. |
 | [**godmode**](../user-guide/skills/optional/security/security-godmode.md) | Jailbreak LLMs: Parseltongue, GODMODE, ULTRAPLINIAN. |
+| [**office-security**](../user-guide/skills/optional/security/security-office-security.md) | Use when handling office access, visitors, or incidents. |
 | [**oss-forensics**](../user-guide/skills/optional/security/security-oss-forensics.md) | GitHub supply-chain forensics: recovery, IOCs, reporting. |
 | [**sherlock**](../user-guide/skills/optional/security/security-sherlock.md) | Find accounts for a username across 400+ platforms. |
 | [**unbroker**](../user-guide/skills/optional/security/security-unbroker.md) | Remove your info from data-broker sites, by name or phone. |
@@ -252,7 +291,10 @@ eva skills uninstall <skill-name>
 
 | Skill | Description |
 |-------|-------------|
+| [**caption-studio**](../user-guide/skills/optional/social-media/social-media-caption-studio.md) | Write platform-fit captions from the content itself. |
+| [**community-herd**](../user-guide/skills/optional/social-media/social-media-community-herd.md) | Tend a community: welcome, steer, and close loops. |
 | [**reddit-reading**](../user-guide/skills/optional/social-media/social-media-reddit-reading.md) | Read Reddit: subreddits, search, threads, users. No browser. |
+| [**threadsmith**](../user-guide/skills/optional/social-media/social-media-threadsmith.md) | Forge social threads from one idea, post by post. |
 
 ## software-development
 

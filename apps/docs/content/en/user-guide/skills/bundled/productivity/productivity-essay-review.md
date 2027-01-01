@@ -21,7 +21,7 @@ Review essays: argument, structure, style, next draft.
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `Essays`, `Writing`, `Review`, `Editing`, `Education` |
-| Related skills | [`homework-review`](../../bundled/productivity/productivity-homework-review.md), [`tutor-ca`](../../bundled/research/research-tutor-ca.md), [`tutor-us`](../../bundled/research/research-tutor-us.md) |
+| Related skills | [`homework-review`](../../bundled/productivity/productivity-homework-review.md), [`tutor-ca`](../../optional/research/research-tutor-ca.md), [`tutor-us`](../../optional/research/research-tutor-us.md) |
 
 ## Reference: full SKILL.md
 

@@ -1,21 +1,15 @@
 {
   "title": "creative",
   "pages": [
-    "creative-ai-music-director",
     "creative-architecture-diagram",
     "creative-ascii-video",
     "creative-baoyu-infographic",
     "creative-brainstormer",
-    "creative-calendarsmith",
     "creative-claude-design",
-    "creative-hook-labs",
     "creative-humanizer",
-    "creative-lyric-workshop",
     "creative-manim-video",
-    "creative-music-reviewer",
     "creative-p5js",
     "creative-popular-web-designs",
-    "creative-songwriting-and-ai-music",
-    "creative-voice-clone-safe"
+    "creative-songwriting-and-ai-music"
   ]
 }

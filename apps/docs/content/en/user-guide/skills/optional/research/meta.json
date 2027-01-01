@@ -1,18 +1,37 @@
 {
   "title": "research",
   "pages": [
+    "research-agri-planner",
+    "research-arbitrage-scout",
     "research-bioinformatics",
     "research-blogwatcher",
+    "research-bond-watch",
+    "research-clinic-coach",
+    "research-commodity-watch",
+    "research-crypto-pulse",
     "research-darwinian-evolver",
     "research-domain-intel",
     "research-drug-discovery",
+    "research-earnings-radar",
+    "research-event-impact",
+    "research-fx-correlations",
     "research-gitnexus-explorer",
+    "research-legal-brief",
     "research-llm-wiki",
+    "research-macro-calendar",
+    "research-options-lab",
     "research-osint-investigation",
     "research-parallel-cli",
+    "research-patrol-advisor",
+    "research-position-diary",
     "research-qmd",
     "research-research-paper-writing",
     "research-rss-feeds",
-    "research-scrapling"
+    "research-scrapling",
+    "research-sector-rotation",
+    "research-sports-betting-lab",
+    "research-tutor-ca",
+    "research-tutor-us",
+    "research-vet-triage"
   ]
 }

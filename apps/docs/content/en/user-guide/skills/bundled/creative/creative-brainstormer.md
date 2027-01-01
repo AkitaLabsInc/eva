@@ -21,7 +21,7 @@ Generate and stress-test ideas without killing them early.
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `Ideas`, `Brainstorming`, `Creativity`, `Strategy`, `Naming` |
-| Related skills | [`calendarsmith`](../../bundled/creative/creative-calendarsmith.md), [`video-forge`](../../bundled/media/media-video-forge.md), [`founder-desk`](../../bundled/productivity/productivity-founder-desk.md) |
+| Related skills | [`calendarsmith`](../../optional/creative/creative-calendarsmith.md), [`video-forge`](../../optional/media/media-video-forge.md), [`founder-desk`](../../optional/productivity/productivity-founder-desk.md) |
 
 ## Reference: full SKILL.md
 

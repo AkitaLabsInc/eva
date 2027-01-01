@@ -1,7 +1,15 @@
 {
   "title": "media",
   "pages": [
+    "media-chapter-recorder",
+    "media-comment-harvest",
     "media-gif-search",
-    "media-songsee"
+    "media-podcast-cut",
+    "media-podcast-studio",
+    "media-shorts-factory",
+    "media-songsee",
+    "media-stream-deck",
+    "media-thumbnail-chef",
+    "media-video-forge"
   ]
 }

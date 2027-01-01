@@ -34,22 +34,16 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 
 | Skill | Description | Path |
 |-------|-------------|------|
-| [`ai-music-director`](../user-guide/skills/bundled/creative/creative-ai-music-director.md) | Direct AI music generation with intent, then iterate. | `creative/ai-music-director` |
 | [`architecture-diagram`](../user-guide/skills/bundled/creative/creative-architecture-diagram.md) | Dark-themed SVG architecture/cloud/infra diagrams as HTML. | `creative/architecture-diagram` |
 | [`ascii-video`](../user-guide/skills/bundled/creative/creative-ascii-video.md) | ASCII video: convert video/audio to colored ASCII MP4/GIF. | `creative/ascii-video` |
 | [`baoyu-infographic`](../user-guide/skills/bundled/creative/creative-baoyu-infographic.md) | Infographics: 21 layouts x 21 styles (信息图, 可视化). | `creative/baoyu-infographic` |
 | [`brainstormer`](../user-guide/skills/bundled/creative/creative-brainstormer.md) | Generate and stress-test ideas without killing them early. | `creative/brainstormer` |
-| [`calendarsmith`](../user-guide/skills/bundled/creative/creative-calendarsmith.md) | Build a content calendar that survives real life. | `creative/calendarsmith` |
 | [`claude-design`](../user-guide/skills/bundled/creative/creative-claude-design.md) | Design one-off HTML artifacts (landing, deck, prototype). | `creative/claude-design` |
-| [`hook-labs`](../user-guide/skills/bundled/creative/creative-hook-labs.md) | Forge titles, hooks and openers that earn the click. | `creative/hook-labs` |
 | [`humanizer`](../user-guide/skills/bundled/creative/creative-humanizer.md) | Humanize text: strip AI-isms and add real voice. | `creative/humanizer` |
-| [`lyric-workshop`](../user-guide/skills/bundled/creative/creative-lyric-workshop.md) | Workshop song lyrics: drafts, surgery and singability. | `creative/lyric-workshop` |
 | [`manim-video`](../user-guide/skills/bundled/creative/creative-manim-video.md) | Manim CE animations: 3Blue1Brown math/algo videos. | `creative/manim-video` |
-| [`music-reviewer`](../user-guide/skills/bundled/creative/creative-music-reviewer.md) | Review songs and albums like a critic, with receipts. | `creative/music-reviewer` |
 | [`p5js`](../user-guide/skills/bundled/creative/creative-p5js.md) | p5.js sketches: gen art, shaders, interactive, 3D. | `creative/p5js` |
 | [`popular-web-designs`](../user-guide/skills/bundled/creative/creative-popular-web-designs.md) | 54 real design systems (Stripe, Linear, Vercel) as HTML/CSS. | `creative/popular-web-designs` |
 | [`songwriting-and-ai-music`](../user-guide/skills/bundled/creative/creative-songwriting-and-ai-music.md) | Songwriting craft and Suno AI music prompts. | `creative/songwriting-and-ai-music` |
-| [`voice-clone-safe`](../user-guide/skills/bundled/creative/creative-voice-clone-safe.md) | Guard voice cloning: consent, provenance and labelling. | `creative/voice-clone-safe` |
 
 ## devops
 
@@ -59,7 +53,6 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`host-awareness`](../user-guide/skills/bundled/devops/devops-host-awareness.md) | Sense this machine's health as Eva's own body. | `devops/host-awareness` |
 | [`host-tour`](../user-guide/skills/bundled/devops/devops-host-tour.md) | Give a guided tour of what Eva's host can do, live. | `devops/host-tour` |
 | [`jailed-build`](../user-guide/skills/bundled/devops/devops-jailed-build.md) | Run untrusted commands in a throwaway FreeBSD jail sandbox. | `devops/jailed-build` |
-| [`release-train`](../user-guide/skills/bundled/devops/devops-release-train.md) | Cut a release: checks, changelog, tag and announcement. | `devops/release-train` |
 | [`sdlc-review`](../user-guide/skills/bundled/devops/devops-sdlc-review.md) | Review Kanban handoffs and route verified outcomes. | `devops/sdlc-review` |
 | [`self-care`](../user-guide/skills/bundled/devops/devops-self-care.md) | Nightly quiet host maintenance, reporting exceptions only. | `devops/self-care` |
 | [`self-healing`](../user-guide/skills/bundled/devops/devops-self-healing.md) | Triage host logs and security signals, then heal safely. | `devops/self-healing` |
@@ -77,14 +70,6 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 
 | Skill | Description | Path |
 |-------|-------------|------|
-| [`chapter-recorder`](../user-guide/skills/bundled/media/media-chapter-recorder.md) | Turn one long recording into a chaptered, useful archive. | `media/chapter-recorder` |
-| [`comment-harvest`](../user-guide/skills/bundled/media/media-comment-harvest.md) | Mine audience comments into topics and improvements. | `media/comment-harvest` |
-| [`podcast-cut`](../user-guide/skills/bundled/media/media-podcast-cut.md) | Turn a podcast episode into clips, chapters and show notes. | `media/podcast-cut` |
-| [`podcast-studio`](../user-guide/skills/bundled/media/media-podcast-studio.md) | Plan, record-check and package a podcast episode. | `media/podcast-studio` |
-| [`shorts-factory`](../user-guide/skills/bundled/media/media-shorts-factory.md) | Cut vertical shorts from long-form video or audio. | `media/shorts-factory` |
-| [`stream-deck`](../user-guide/skills/bundled/media/media-stream-deck.md) | Plan and run a stream: segments, overlays, recovery. | `media/stream-deck` |
-| [`thumbnail-chef`](../user-guide/skills/bundled/media/media-thumbnail-chef.md) | Design thumbnail concepts that read at postage size. | `media/thumbnail-chef` |
-| [`video-forge`](../user-guide/skills/bundled/media/media-video-forge.md) | Turn a rough idea into a shootable video plan. | `media/video-forge` |
 | [`youtube-content`](../user-guide/skills/bundled/media/media-youtube-content.md) | YouTube transcripts to summaries, threads, blogs. | `media/youtube-content` |
 
 ## note-taking
@@ -102,21 +87,17 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`desk-reset`](../user-guide/skills/bundled/productivity/productivity-desk-reset.md) | Reset a messy workspace: surface, stacks and next session. | `productivity/desk-reset` |
 | [`document-to-action-items`](../user-guide/skills/bundled/productivity/productivity-document-to-action-items.md) | Extract cited obligations, deadlines, tasks from documents. | `productivity/document-to-action-items` |
 | [`essay-review`](../user-guide/skills/bundled/productivity/productivity-essay-review.md) | Review essays: argument, structure, style, next draft. | `productivity/essay-review` |
-| [`fantasy-league-manager`](../user-guide/skills/bundled/productivity/productivity-fantasy-league-manager.md) | Run a fantasy league: draft, waivers, lineups and trades. | `productivity/fantasy-league-manager` |
 | [`file-curator`](../user-guide/skills/bundled/productivity/productivity-file-curator.md) | Tidy a downloads or documents folder safely, by proposal. | `productivity/file-curator` |
-| [`founder-desk`](../user-guide/skills/bundled/productivity/productivity-founder-desk.md) | Run a startup's week: runway, pipeline, priorities. | `productivity/founder-desk` |
 | [`homework-review`](../user-guide/skills/bundled/productivity/productivity-homework-review.md) | Check homework for understanding, teach the fixes. | `productivity/homework-review` |
 | [`maps`](../user-guide/skills/bundled/productivity/productivity-maps.md) | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM. | `productivity/maps` |
 | [`meeting-action-items`](../user-guide/skills/bundled/productivity/productivity-meeting-action-items.md) | Turn meeting notes into cited decisions, owners, tickets. | `productivity/meeting-action-items` |
 | [`microsoft-office`](../user-guide/skills/bundled/productivity/productivity-microsoft-office.md) | Create, read, and edit Word, PowerPoint, and Excel files. | `productivity/microsoft-office` |
 | [`morning-brief`](../user-guide/skills/bundled/productivity/productivity-morning-brief.md) | Assemble the day's brief: calendar, inbox, host and watches. | `productivity/morning-brief` |
 | [`nightly-summarizer`](../user-guide/skills/bundled/productivity/productivity-nightly-summarizer.md) | Roll the day into a dated journal entry and next moves. | `productivity/nightly-summarizer` |
-| [`olg-lottery-manager`](../user-guide/skills/bundled/productivity/productivity-olg-lottery-manager.md) | Track OLG draws, tickets, budget and results responsibly. | `productivity/olg-lottery-manager` |
 | [`pdf`](../user-guide/skills/bundled/productivity/productivity-pdf.md) | PDF files: create, read, merge, fill, OCR, edit text. | `productivity/pdf` |
 | [`price-watch`](../user-guide/skills/bundled/productivity/productivity-price-watch.md) | Track a price and alert only on a real drop. | `productivity/price-watch` |
 | [`product-price-monitor`](../user-guide/skills/bundled/productivity/productivity-product-price-monitor.md) | Watch product, flight, or listing prices; alert on target. | `productivity/product-price-monitor` |
 | [`receipt-runner`](../user-guide/skills/bundled/productivity/productivity-receipt-runner.md) | Extract, file and total household receipts by month. | `productivity/receipt-runner` |
-| [`smallbiz-ops`](../user-guide/skills/bundled/productivity/productivity-smallbiz-ops.md) | Run a small business week: cash, jobs, customers, stock. | `productivity/smallbiz-ops` |
 | [`teams-meeting-pipeline`](../user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md) | Teams meeting summaries, job replay, Graph subscriptions. | `productivity/teams-meeting-pipeline` |
 | [`trip-planner`](../user-guide/skills/bundled/productivity/productivity-trip-planner.md) | Plan a trip: route, stays, calendar holds and budget. | `productivity/trip-planner` |
 | [`voice-note`](../user-guide/skills/bundled/productivity/productivity-voice-note.md) | Dictate a thought and have it filed with a read-back. | `productivity/voice-note` |
@@ -127,47 +108,24 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 
 | Skill | Description | Path |
 |-------|-------------|------|
-| [`agri-planner`](../user-guide/skills/bundled/research/research-agri-planner.md) | Plan a farm week: fields, livestock, weather, markets. | `research/agri-planner` |
-| [`arbitrage-scout`](../user-guide/skills/bundled/research/research-arbitrage-scout.md) | Spot and sanity-check apparent arbitrage gaps. | `research/arbitrage-scout` |
 | [`arxiv`](../user-guide/skills/bundled/research/research-arxiv.md) | Search arXiv papers by keyword, author, category, or ID. | `research/arxiv` |
-| [`bond-watch`](../user-guide/skills/bundled/research/research-bond-watch.md) | Track yields, curve shape and credit spreads. | `research/bond-watch` |
-| [`clinic-coach`](../user-guide/skills/bundled/research/research-clinic-coach.md) | Prepare for a medical visit: history, questions, follow-up. | `research/clinic-coach` |
-| [`commodity-watch`](../user-guide/skills/bundled/research/research-commodity-watch.md) | Track energy, metals and agriculture drivers and prices. | `research/commodity-watch` |
 | [`competitor-news-monitor`](../user-guide/skills/bundled/research/research-competitor-news-monitor.md) | Watch named companies for material news; cited digests. | `research/competitor-news-monitor` |
-| [`crypto-pulse`](../user-guide/skills/bundled/research/research-crypto-pulse.md) | Track crypto markets, flows and on-chain signals. | `research/crypto-pulse` |
 | [`deep-read`](../user-guide/skills/bundled/research/research-deep-read.md) | Read a link, PDF or repo fully and brief it with sources. | `research/deep-read` |
-| [`earnings-radar`](../user-guide/skills/bundled/research/research-earnings-radar.md) | Track earnings dates, surprises and guidance changes. | `research/earnings-radar` |
-| [`event-impact`](../user-guide/skills/bundled/research/research-event-impact.md) | Trace breaking news into markets: who moved, why, what next. | `research/event-impact` |
 | [`fact-check`](../user-guide/skills/bundled/research/research-fact-check.md) | Check a claim against sources and return a verdict. | `research/fact-check` |
-| [`fx-correlations`](../user-guide/skills/bundled/research/research-fx-correlations.md) | Map currency pairs, drivers and correlation breaks. | `research/fx-correlations` |
 | [`grounded-citations`](../user-guide/skills/bundled/research/research-grounded-citations.md) | Ground answers and documents in cited, verifiable sources. | `research/grounded-citations` |
-| [`legal-brief`](../user-guide/skills/bundled/research/research-legal-brief.md) | Prepare legal research briefs, not legal advice. | `research/legal-brief` |
-| [`macro-calendar`](../user-guide/skills/bundled/research/research-macro-calendar.md) | Build the macro week: prints, meetings and what they move. | `research/macro-calendar` |
 | [`market-desk`](../user-guide/skills/bundled/research/research-market-desk.md) | Daily market brief: indices, movers and what moved them. | `research/market-desk` |
 | [`news-radar`](../user-guide/skills/bundled/research/research-news-radar.md) | Watch the web for topics and digest only what is new. | `research/news-radar` |
-| [`options-lab`](../user-guide/skills/bundled/research/research-options-lab.md) | Explain options structures, Greeks and payoff math. | `research/options-lab` |
-| [`patrol-advisor`](../user-guide/skills/bundled/research/research-patrol-advisor.md) | Explain laws, rights and procedures in plain language. | `research/patrol-advisor` |
-| [`position-diary`](../user-guide/skills/bundled/research/research-position-diary.md) | Keep a trade journal: thesis, entry, exit, lesson. | `research/position-diary` |
-| [`sector-rotation`](../user-guide/skills/bundled/research/research-sector-rotation.md) | Read sector leadership, rotation and breadth shifts. | `research/sector-rotation` |
-| [`sports-betting-lab`](../user-guide/skills/bundled/research/research-sports-betting-lab.md) | Evaluate sports bets: odds, EV, vig and bankroll risk. | `research/sports-betting-lab` |
-| [`tutor-ca`](../user-guide/skills/bundled/research/research-tutor-ca.md) | Tutor Canadian K–12 students by grade and province. | `research/tutor-ca` |
-| [`tutor-us`](../user-guide/skills/bundled/research/research-tutor-us.md) | Tutor US K–12 students by grade and state standards. | `research/tutor-us` |
-| [`vet-triage`](../user-guide/skills/bundled/research/research-vet-triage.md) | Describe pet symptoms clearly for the vet, safely. | `research/vet-triage` |
 
 ## security
 
 | Skill | Description | Path |
 |-------|-------------|------|
 | [`home-security`](../user-guide/skills/bundled/security/security-home-security.md) | Use when home alarms or sensor alerts need triage. | `security/home-security` |
-| [`office-security`](../user-guide/skills/bundled/security/security-office-security.md) | Use when handling office access, visitors, or incidents. | `security/office-security` |
 
 ## social-media
 
 | Skill | Description | Path |
 |-------|-------------|------|
-| [`caption-studio`](../user-guide/skills/bundled/social-media/social-media-caption-studio.md) | Write platform-fit captions from the content itself. | `social-media/caption-studio` |
-| [`community-herd`](../user-guide/skills/bundled/social-media/social-media-community-herd.md) | Tend a community: welcome, steer, and close loops. | `social-media/community-herd` |
-| [`threadsmith`](../user-guide/skills/bundled/social-media/social-media-threadsmith.md) | Forge social threads from one idea, post by post. | `social-media/threadsmith` |
 | [`xurl`](../user-guide/skills/bundled/social-media/social-media-xurl.md) | X/Twitter via xurl CLI: raw post search, posting, DM, media. | `social-media/xurl` |
 
 ## software-development

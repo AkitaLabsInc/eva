@@ -8,15 +8,21 @@ description: "On-demand knowledge documents — progressive disclosure, agent-ma
 
 Skills are on-demand knowledge documents the agent can load when needed. They follow a **progressive disclosure** pattern to minimize token usage and are compatible with the [agentskills.io](https://agentskills.io/specification) open standard.
 
-All skills live in **`~/.eva/skills/`** — the primary directory and source of truth. On fresh install, bundled skills are copied from the repo. Hub-installed and agent-created skills also go here. The agent can modify or delete any skill.
+Each profile has its own skills directory, normally **`~/.eva/skills/`**. The author credit on a skill tells you who made it. Its catalog determines whether a new profile starts with it.
+
+- **[Built-in skills](../../reference/skills-catalog.md)** are copied to a new profile by default. Eva can already turn meeting notes into tasks or prepare a daily market brief. Platform and configuration requirements still apply.
+- **[Official optional skills](../../reference/optional-skills-catalog.md)** ship with Eva. Install the ones you want in the current profile. They stay out of the model’s skill list until installed.
+
+For example, to add podcast production and options analysis, run
+
+```sh
+eva skills install official/media/podcast-studio
+eva skills install official/research/options-lab
+```
+
+**Upgrading an existing profile** keeps previously installed skills, including local edits. If a built-in moves to the optional catalog, you can keep using your copy without reinstalling it. A skill you removed stays removed.
 
 You can also point Eva at **external skill directories** — additional folders scanned alongside the local one. See [External Skill Directories](#external-skill-directories) below.
-
-See also:
-
-- [Bundled Skills Catalog](../../reference/skills-catalog.md)
-- [Official Optional Skills Catalog](../../reference/optional-skills-catalog.md)
-
 
 `skills.index_desc_limit` limits the description shown for each skill in the model’s index (default 60 characters, range 60–1024). It does not truncate the instructions loaded when the skill is used.
 

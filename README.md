@@ -93,6 +93,14 @@ Eva ranks matching peers by availability, health and latency. You can [save and 
 
 ## Eva Market
 
+Eva starts with [built-in skills](apps/docs/content/en/reference/skills-catalog.md) for everyday work, including meeting notes, market briefs and code review. Browse the [optional catalog](apps/docs/content/en/reference/optional-skills-catalog.md) for specialist workflows. To add podcast production to the current profile, run
+
+```sh
+eva skills install official/media/podcast-studio
+```
+
+If you already use a skill that moved to the optional catalog, `eva update` keeps your copy and any edits.
+
 In the web workspace or Desktop, open **Eva Market → Plugins**. Search by title or by the original package key. Check the publisher, source, requested access and version before installing. For example, inspect **Comms Digest** to see which chat exports and meeting notes it can combine into a local briefing.
 
 ```sh

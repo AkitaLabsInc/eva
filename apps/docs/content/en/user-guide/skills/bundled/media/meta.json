@@ -1,14 +1,6 @@
 {
   "title": "media",
   "pages": [
-    "media-chapter-recorder",
-    "media-comment-harvest",
-    "media-podcast-cut",
-    "media-podcast-studio",
-    "media-shorts-factory",
-    "media-stream-deck",
-    "media-thumbnail-chef",
-    "media-video-forge",
     "media-youtube-content"
   ]
 }

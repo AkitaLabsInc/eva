@@ -21,7 +21,7 @@ Daily market brief: indices, movers and what moved them.
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `Markets`, `Stocks`, `Briefing`, `Research`, `Daily` |
-| Related skills | [`earnings-radar`](../../bundled/research/research-earnings-radar.md), [`event-impact`](../../bundled/research/research-event-impact.md), [`morning-brief`](../../bundled/productivity/productivity-morning-brief.md) |
+| Related skills | [`earnings-radar`](../../optional/research/research-earnings-radar.md), [`event-impact`](../../optional/research/research-event-impact.md), [`morning-brief`](../../bundled/productivity/productivity-morning-brief.md) |
 
 ## Reference: full SKILL.md
 

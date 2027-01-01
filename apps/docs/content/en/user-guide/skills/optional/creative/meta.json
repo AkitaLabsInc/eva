@@ -1,6 +1,7 @@
 {
   "title": "creative",
   "pages": [
+    "creative-ai-music-director",
     "creative-ai-presenter-video",
     "creative-anatomy",
     "creative-archify",
@@ -10,6 +11,7 @@
     "creative-baoyu-comic",
     "creative-brag",
     "creative-brag-slim",
+    "creative-calendarsmith",
     "creative-comfyui",
     "creative-concept-diagrams",
     "creative-creative-ideation",
@@ -18,12 +20,15 @@
     "creative-dream-loop",
     "creative-excalidraw",
     "creative-heartmula",
+    "creative-hook-labs",
     "creative-hyperframes",
     "creative-impeccable",
     "creative-ip-as-logo",
     "creative-kanban-video-orchestrator",
+    "creative-lyric-workshop",
     "creative-meme-generation",
     "creative-mono-color",
+    "creative-music-reviewer",
     "creative-pixel-art",
     "creative-pretext",
     "creative-simple-english",
@@ -31,6 +36,7 @@
     "creative-social-media-content-calendar",
     "creative-system-atlas",
     "creative-tldraw-offline",
-    "creative-unreal-mcp"
+    "creative-unreal-mcp",
+    "creative-voice-clone-safe"
   ]
 }

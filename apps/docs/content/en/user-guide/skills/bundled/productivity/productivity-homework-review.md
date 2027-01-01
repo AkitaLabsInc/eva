@@ -21,7 +21,7 @@ Check homework for understanding, teach the fixes.
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `Homework`, `Checking`, `Tutoring`, `Integrity`, `Education` |
-| Related skills | [`tutor-ca`](../../bundled/research/research-tutor-ca.md), [`tutor-us`](../../bundled/research/research-tutor-us.md), [`essay-review`](../../bundled/productivity/productivity-essay-review.md) |
+| Related skills | [`tutor-ca`](../../optional/research/research-tutor-ca.md), [`tutor-us`](../../optional/research/research-tutor-us.md), [`essay-review`](../../bundled/productivity/productivity-essay-review.md) |
 
 ## Reference: full SKILL.md
 

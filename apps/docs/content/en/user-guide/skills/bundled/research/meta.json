@@ -1,31 +1,12 @@
 {
   "title": "research",
   "pages": [
-    "research-agri-planner",
-    "research-arbitrage-scout",
     "research-arxiv",
-    "research-bond-watch",
-    "research-clinic-coach",
-    "research-commodity-watch",
     "research-competitor-news-monitor",
-    "research-crypto-pulse",
     "research-deep-read",
-    "research-earnings-radar",
-    "research-event-impact",
     "research-fact-check",
-    "research-fx-correlations",
     "research-grounded-citations",
-    "research-legal-brief",
-    "research-macro-calendar",
     "research-market-desk",
-    "research-news-radar",
-    "research-options-lab",
-    "research-patrol-advisor",
-    "research-position-diary",
-    "research-sector-rotation",
-    "research-sports-betting-lab",
-    "research-tutor-ca",
-    "research-tutor-us",
-    "research-vet-triage"
+    "research-news-radar"
   ]
 }
