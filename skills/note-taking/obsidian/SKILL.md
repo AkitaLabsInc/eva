@@ -2,9 +2,9 @@
 name: obsidian
 description: Read, search, create, and edit notes in the Obsidian vault.
 version: 1.0.0
-author: Teknium (teknium1), Hermes Agent
+author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Obsidian, Notes, Markdown, Vault]
@@ -13,13 +13,15 @@ metadata:
 
 # Obsidian Vault
 
+_Adapted from Teknium (teknium1) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
+
 Use this skill for filesystem-first Obsidian vault work: reading notes, listing notes, searching note files, creating notes, appending content, and adding wikilinks.
 
 ## Vault path
 
 Use a known or resolved vault path before calling file tools.
 
-The documented vault-path convention is the `OBSIDIAN_VAULT_PATH` environment variable, for example from `${HERMES_HOME:-~/.hermes}/.env`. If it is unset, use `~/Documents/Obsidian Vault`.
+The documented vault-path convention is the `OBSIDIAN_VAULT_PATH` environment variable, for example from `$EVA_HOME/.env`. If it is unset, use `~/Documents/Obsidian Vault`.
 
 File tools do not expand shell variables. Do not pass paths containing `$OBSIDIAN_VAULT_PATH` to `read_file`, `write_file`, `patch`, or `search_files`; resolve the vault path first and pass a concrete absolute path. Vault paths may contain spaces, which is another reason to prefer file tools over shell commands.
 

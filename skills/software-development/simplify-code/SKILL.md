@@ -2,9 +2,9 @@
 name: simplify-code
 description: "Parallel 4-agent cleanup of recent code changes."
 version: 1.1.0
-author: Hermes Agent (inspired by Claude Code /simplify)
+author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [code-review, cleanup, refactor, delegation, subagent, parallel, simplify]
@@ -12,6 +12,8 @@ metadata:
 ---
 
 # Simplify Code — Parallel Review & Cleanup
+
+_Adapted from inspired by Claude Code /simplify (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Review your recent code changes with four focused reviewers running in
 parallel, aggregate their findings, and apply the fixes worth applying.
@@ -241,7 +243,7 @@ Wait for all four to return (batch mode returns them together).
   note, not folded into cleanup fixes. Correctness review is a different
   pass with different verification standards.
 - **Respect project conventions.** If the repo has AGENTS.md / CLAUDE.md /
-  HERMES.md or a linter config, fold those rules into the reviewer prompts so
+  EVA.md or a linter config, fold those rules into the reviewer prompts so
   suggestions match house style instead of fighting it.
 - **Large diffs blow context.** If the diff is huge, scope it down before
   delegating — four subagents each carrying a 5000-line diff is expensive and

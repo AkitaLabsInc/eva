@@ -2,9 +2,9 @@
 name: blocked-page-recovery
 description: "Use when a fetch fails: 403/429, paywall, WAF, bot wall."
 version: 1.0.0
-author: Hermes Agent
+author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Research, Archives, Wayback, Paywall, WAF, Fallback]
@@ -12,6 +12,8 @@ metadata:
 ---
 
 # Blocked-Page Recovery
+
+_Adapted from the original Hermes Agent skill set (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 When a page won't fetch — 403/429, Cloudflare "Just a moment...", a paywall,
 or a bot-detection interstitial — don't give up and don't loop on the same
@@ -79,7 +81,7 @@ Rate-limits aggressively (429) and rotates domains, so iterate:
 
 ```bash
 for d in archive.ph archive.md archive.li archive.is; do
-  curl -sL --max-time 20 "https://$d/newest/{URL}" -o ~/.hermes/cache/scratch/page.html \
+  curl -sL --max-time 20 "https://$d/newest/{URL}" -o $EVA_HOME/cache/scratch/page.html \
     -w "%{http_code}" && break
 done
 ```

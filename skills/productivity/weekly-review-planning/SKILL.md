@@ -2,9 +2,9 @@
 name: weekly-review-planning
 description: "Weekly reset: commitments, stalled work, next-week plan."
 version: 0.1.0
-author: Ben Barclay (benbarclay), Hermes Agent
+author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Weekly-Review, Planning, Tasks, Calendar, Productivity]
@@ -12,6 +12,8 @@ metadata:
 ---
 
 # Weekly Review and Planning
+
+_Adapted from Ben Barclay (benbarclay) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Run a bounded weekly reset across the user's chosen systems. This is a concrete recurring task, not a generic productivity methodology — the `weekly-review` Automation Blueprint schedules it as a cron job.
 

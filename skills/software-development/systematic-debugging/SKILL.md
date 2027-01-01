@@ -2,9 +2,9 @@
 name: systematic-debugging
 description: "4-phase root cause debugging: understand bugs before fixing."
 version: 1.1.0
-author: Hermes Agent (adapted from obra/superpowers)
+author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [debugging, troubleshooting, problem-solving, root-cause, investigation]
@@ -12,6 +12,8 @@ metadata:
 ---
 
 # Systematic Debugging
+
+_Adapted from adapted from obra/superpowers (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 ## Overview
 

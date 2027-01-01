@@ -2,9 +2,9 @@
 name: test-driven-development
 description: "TDD: enforce RED-GREEN-REFACTOR, tests before code."
 version: 1.1.0
-author: Hermes Agent (adapted from obra/superpowers)
+author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [testing, tdd, development, quality, red-green-refactor]
@@ -12,6 +12,8 @@ metadata:
 ---
 
 # Test-Driven Development (TDD)
+
+_Adapted from adapted from obra/superpowers (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 ## Overview
 

@@ -2,9 +2,9 @@
 name: arxiv
 description: "Search arXiv papers by keyword, author, category, or ID."
 version: 1.0.0
-author: Hermes Agent
+author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Research, Arxiv, Papers, Academic, Science, API]
@@ -12,6 +12,8 @@ metadata:
 ---
 
 # arXiv Research
+
+_Adapted from the original Hermes Agent skill set (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Search and retrieve academic papers from arXiv via their free REST API. No API key, no dependencies — just curl.
 

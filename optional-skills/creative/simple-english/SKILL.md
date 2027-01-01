@@ -2,9 +2,9 @@
 name: simple-english
 description: "Rewrite text to ASD-STE100 Simplified Technical English."
 version: 1.2.0
-author: AminBlg (https://github.com/AminBlg/SimpleEnglish), ported by Hermes Agent
+author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [writing, documentation, ste, asd-ste100, technical-writing, editing, anti-ai-slop]
@@ -15,6 +15,8 @@ metadata:
 ---
 
 # Simple English: Write Like an Aerospace Manual
+
+_Adapted from AminBlg (https://github.com/AminBlg/SimpleEnglish), ported by (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Write technical text with the rules of ASD-STE100 Simplified Technical English. STE is the controlled language that aerospace and defense manufacturers use for maintenance documentation. The rules exist so that a tired reader who is not a native English speaker cannot misread an instruction. They remove the usual signs of AI-generated text as a side effect: long sentences, synonym rotation, hedges, filler, and decorative clauses.
 
