@@ -7,7 +7,7 @@ from pathlib import Path
 
 from gateway.webapp_listener import webapp_settings
 from hermes_cli import rcd
-from hermes_cli.body import alerts, live, monitor, readiness, review, store
+from hermes_cli.body import alerts, live, monitor, readiness, review, selfcheck, store
 from hermes_cli.config import load_config_readonly
 from hermes_cli.runtime_provider_backends import _openrouter_endpoint
 from hermes_constants import OPENROUTER_BASE_URL, get_hermes_home
@@ -281,6 +281,13 @@ def run(action: str, *, heal: bool = False, inbox: bool = False) -> dict:
             store.sample(folder, point)
         store.journal(folder, now, events)
         store.save(folder, state)
+    if action == "sample":
+        # The boot itself can race the listeners, so the first scheduled sample refreshes a note
+        # that still describes the previous boot.
+        try:
+            selfcheck.refresh_if_stale(folder, (state.get("last") or {}).get("boot"))
+        except (OSError, ValueError):
+            pass
     return {**store.sample_freshness(state), "events": events, "active": state.get("active", {}),
             "trends": state.get("trends", {}), "learning": state.get("learning", {}),
             "last_sample": state.get("last"), "autopsies": state.get("autopsies", {})}

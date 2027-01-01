@@ -117,6 +117,7 @@ eva host review
 | Startup and scheduling | [rcorder](https://man.netbsd.org/rcorder.8) places Eva after LOGIN, savecore and installed workers, ahead of cron. Cron runs and the managed entry occurs once. |
 | Runtime | Current profile’s gateway, enabled workers, applicable local HTTP endpoints, active NPF filtering, a live blocklistd hook, agreement with the validated policy and Pulse when enabled |
 | Continuity | A sample from this boot less than six minutes old, a live watchdog heartbeat within 75 seconds, readable CPU and memory, no active pressure or body incidents and no observed hardware threshold crossings |
+| Filesystem journaling | `mount` options for `/` and `/srv`. An ffs mount without `log` ([WAPBL](https://man.netbsd.org/wapbl.4)) opens an attention entry; other filesystem types are not applicable. An unreadable `mount` is unavailable. |
 | Crash preservation | [Dump device](https://man.netbsd.org/swapctl.8), panic setting, [savecore](https://man.netbsd.org/savecore.8) policy and a private archive with free space above its reserve |
 
 Repeat the history check after two scheduled samples. Confirm timestamps advance. The normal two-minute freshness indicator is stricter than the six-minute commissioning grace period. A passing archive check does not guarantee a complete dump will fit. Review available space against the expected dump size before relying on it.
@@ -137,6 +138,7 @@ The same hardware report appears under `hardware` in the check, `body.hardware` 
 | `links` | [ifconfig](https://man.netbsd.org/ifconfig.8) carrier changes for enabled broadcast interfaces. The report omits addresses. An active link alone cannot verify Internet access. |
 | `files` | [pstat](https://man.netbsd.org/pstat.8) reports the system-wide open file count and limit. |
 | `inodes_pct` | Free and total filesystem inodes on `/` and `/srv`, converted to percent used. A filesystem can run out of inodes with free space left. |
+| `mounts` | Filesystem type and whether [WAPBL](https://man.netbsd.org/wapbl.4) journaling (`log`) is active, for the monitored mounts `/` and `/srv` only. `null` when `mount` could not be read. |
 | `environment` | [envstat](https://man.netbsd.org/envstat.8) supplies valid temperatures in Celsius and fan speeds in RPM by driver and sensor index. The value stays null without usable readings. |
 | `environment_status` | `ok` means Eva read valid sensors. `no_drivers` means NetBSD explicitly reported no registered drivers. Other failures or empty readings appear as `unavailable`. |
 

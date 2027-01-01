@@ -26,6 +26,7 @@ _CHECKS = {
     "firewall_policy": "Compare npfctl validate /etc/npf.conf with the loaded rules.",
     "pulse": "Check the enabled Pulse service and its local vitals endpoint.",
     "pressure": "Inspect temperatures, inode use and the open file table with eva host.",
+    "journaling": "Enable FFS metadata journaling on / and /srv: add log to the fstab options and run mount -u -o rw,log PATH.",
     "incidents": "Review outstanding alerts with eva host history.",
 }
 
@@ -38,6 +39,11 @@ def report(body: dict, gateway: str, probes: dict, installation: dict) -> dict:
     current = boot is not None and (body.get("last_sample") or {}).get("boot") == boot
     readings = monitor.hardware_readings(body["hardware"])
     pressure = [value < threshold for value, threshold, _ in readings.values() if value is not None]
+    mounted = body["hardware"].get("mounts")
+    journaling = None
+    if isinstance(mounted, dict) and mounted:
+        journaling = all(isinstance(entry, dict) and (entry.get("type") != "ffs" or entry.get("log") is True)
+                         for entry in mounted.values())
     results = {
         **installation,
         "freshness": current and age is not None and 0 <= age < 360,
@@ -47,6 +53,7 @@ def report(body: dict, gateway: str, probes: dict, installation: dict) -> dict:
                        for row in services.values()),
         "filtering": body["npf"]["state"] == "active",
         "pressure": all(pressure) if pressure else None,
+        "journaling": journaling,
         "incidents": not body["active"],
     }
     if guard := body["npf"].get("guard"):

@@ -57,3 +57,39 @@ def test_journal_lines_counts_only_the_window(tmp_path):
 
 def test_journal_lines_without_a_journal(tmp_path):
     assert selfcheck._journal_lines(tmp_path, 1) == (-1, [])
+
+
+def test_refresh_if_stale_rewrites_a_note_left_from_a_previous_boot(tmp_path, monkeypatch):
+    import os
+
+    monkeypatch.setattr(selfcheck, "gather", lambda folder, now=None: _note())
+    assert not selfcheck.refresh_if_stale(tmp_path, None)
+    assert selfcheck.refresh_if_stale(tmp_path, 1_000)  # no note yet
+    note = tmp_path / selfcheck.NOTE
+    assert "# EvaOS self-check" in note.read_text(encoding="utf-8")
+    assert not selfcheck.refresh_if_stale(tmp_path, 1_000)  # written after that boot
+    os.utime(note, (500, 500))
+    assert not selfcheck.refresh_if_stale(tmp_path, 500)  # same second is not stale
+    assert selfcheck.refresh_if_stale(tmp_path, 1_000)
+
+
+def test_a_scheduled_sample_refreshes_the_selfcheck_note_after_a_reboot(tmp_path, monkeypatch):
+    from hermes_cli.body import runner
+
+    def point(when, boot=700):
+        return {"at": when, "boot": boot, "blocks": 500, "load_per_cpu": 0.1, "memory_pct": 50,
+                "disks": {"/srv": 45}, "services": {}, "auth_failures": 0, "kernel_errors": 0}
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setattr(runner, "collect", lambda state, now: point(120))
+    monkeypatch.setattr(runner.sensors, "packages", lambda: None)
+    monkeypatch.setattr(runner.logs, "boot_check", lambda: {
+        "reason": "unknown", "fsck": {}, "savecore": "no dump", "dump_on_panic": "1", "sparse_dump": "1"})
+    monkeypatch.setattr(runner.crashes, "past_panics", lambda directory: [])
+    monkeypatch.setattr(runner.crashes, "examine", lambda state, retry: [])
+    calls = []
+    monkeypatch.setattr(selfcheck, "refresh_if_stale", lambda folder, boot: calls.append((folder, boot)) or True)
+    runner.run("boot")
+    assert calls == []
+    runner.run("sample")
+    assert calls == [(tmp_path / "body", 700)]

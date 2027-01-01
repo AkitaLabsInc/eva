@@ -355,12 +355,25 @@ def test_evaos_check_tolerates_a_vm_but_requires_this_boot_and_the_profiles_gate
     body = {"boot": 100, "last_sample": {"boot": 100}, "sample_age_seconds": 121, "active": {},
             "services": {gateway: {"enabled": True, "status": "running"},
                          "eva_model": {"enabled": False, "status": "down"}},
-            "hardware": {"environment": None, "files": {"percent": 10}}, "pulse": None, "npf": {"state": "active"}}
+            "hardware": {"environment": None, "files": {"percent": 10},
+                         "mounts": {"/": {"type": "ffs", "log": True},
+                                    "/srv": {"type": "ffs", "log": True}}},
+            "pulse": None, "npf": {"state": "active"}}
 
     def check():
         return readiness.report(body, gateway, {"webapp": True}, {"archive": True})
 
     assert check()["ready"]
+    assert check()["checks"]["journaling"]["status"] == "ok"
+    # An unjournaled ffs loses consistency on every unclean shutdown; a non-ffs mount does not apply.
+    body["hardware"]["mounts"]["/"]["log"] = False
+    assert check()["checks"]["journaling"]["status"] == "attention" and not check()["ready"]
+    body["hardware"]["mounts"] = {"/": {"type": "zfs", "log": False}}
+    assert check()["checks"]["journaling"]["status"] == "ok"
+    body["hardware"]["mounts"] = {"/": {"type": "ffs", "log": True}}
+    mounts = body["hardware"].pop("mounts")
+    assert check()["checks"]["journaling"]["status"] == "unavailable" and not check()["ready"]
+    body["hardware"]["mounts"] = mounts
     body["last_sample"]["boot"] = 99
     assert not check()["ready"]
     body["last_sample"]["boot"] = 100

@@ -132,17 +132,35 @@ def render(note: dict) -> list[str]:
     return lines
 
 
-def run(as_json: bool = False) -> dict:
-    from hermes_constants import get_hermes_home
-
-    folder = get_hermes_home() / "body"
-    note = gather(folder)
+def write(folder: Path, now: int | None = None) -> dict:
+    """Gather and atomically rewrite the note. Returns the note it wrote."""
+    note = gather(folder, now)
     text = "\n".join(render(note)) + "\n"
     folder.mkdir(parents=True, exist_ok=True)
     tmp = folder / f".{NOTE}.tmp"
     tmp.write_text(text, encoding="utf-8")
     tmp.chmod(0o600)
     tmp.replace(folder / NOTE)
+    return note
+
+
+def refresh_if_stale(folder: Path, boot: int | None) -> bool:
+    """Rewrite a note left over from a previous boot so a new session never reads stale news."""
+    if boot is None:
+        return False
+    try:
+        if (folder / NOTE).stat().st_mtime >= boot:
+            return False
+    except OSError:
+        pass
+    write(folder)
+    return True
+
+
+def run(as_json: bool = False) -> dict:
+    from hermes_constants import get_hermes_home
+
+    note = write(get_hermes_home() / "body")
     if as_json:
         print(json.dumps(note, indent=2, sort_keys=True))
     else:

@@ -45,6 +45,23 @@ wm2: flags=0x8802<BROADCAST,SIMPLEX,MULTICAST>
     assert file_table("0/0 files") is None
 
 
+def test_mounts_report_only_monitored_filesystems_with_their_journal_state():
+    from hermes_platform.host.netbsd.hardware import mounts
+
+    raw = """/dev/dk1 on / type ffs (log, local)
+tmpfs on /tmp type tmpfs (local)
+/dev/dk0 on /srv type ffs (log, local)
+/dev/dk9 on /old type ffs (local)
+procfs on /proc type procfs (local)
+"""
+    assert mounts(raw, ("/", "/srv")) == {"/": {"type": "ffs", "log": True},
+                                          "/srv": {"type": "ffs", "log": True}}
+    unlogged = raw.replace("/srv type ffs (log, local)", "/srv type ffs (local)")
+    assert mounts(unlogged, ("/", "/srv"))["/srv"] == {"type": "ffs", "log": False}
+    assert mounts(None, ("/",)) is None
+    assert mounts("not a mount line\n", ("/",)) == {}
+
+
 def test_boot_order_requires_all_registered_workers_between_savecore_and_cron():
     from hermes_platform.host.netbsd.appliance import boot_order
 

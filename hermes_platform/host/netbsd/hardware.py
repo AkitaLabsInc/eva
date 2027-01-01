@@ -8,6 +8,7 @@ from collections.abc import Callable
 
 _DEVICE = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,30}[0-9]")
 _HEADER = re.compile(r"^([a-zA-Z][a-zA-Z0-9_]{0,30}[0-9]): flags=[^<]*<([^>]+)>")
+_MOUNT = re.compile(r"^\S+ on (.+) type (\S+) \(([^)]*)\)$")
 _UNITS = {"degC": ("temperature_c", -273.15, 500), "RPM": ("fans_rpm", 0, 1_000_000)}
 
 
@@ -75,6 +76,19 @@ def _inodes(path: str) -> float | None:
     return round((stats.f_files - stats.f_ffree) * 100 / stats.f_files, 2)
 
 
+def mounts(raw: str | None, paths: tuple[str, ...]) -> dict[str, dict] | None:
+    """Filesystem type and whether WAPBL journaling (log) is active, for the monitored mount points only."""
+    if raw is None:
+        return None
+    result = {}
+    for line in raw.splitlines():
+        match = _MOUNT.match(line.strip())
+        if match and match[1] in paths:
+            options = [option.strip() for option in match[3].split(",") if option.strip()]
+            result[match[1]] = {"type": match[2], "log": "log" in options}
+    return result
+
+
 def read(command: Callable[..., str | None], paths: tuple[str, ...]) -> dict:
     disks = (command("/sbin/sysctl", "-n", "hw.disknames") or "").split()
     # With no envsys drivers, envstat exits successfully and writes only to stderr.
@@ -90,6 +104,7 @@ def read(command: Callable[..., str | None], paths: tuple[str, ...]) -> dict:
         "links": links(command("/sbin/ifconfig", "-a")),
         "files": file_table(command("/usr/sbin/pstat", "-T")),
         "inodes_pct": {path: _inodes(path) for path in paths},
+        "mounts": mounts(command("/sbin/mount"), paths),
         "environment": readings,
         "environment_status": status,
     }
