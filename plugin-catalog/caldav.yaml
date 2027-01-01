@@ -1,6 +1,6 @@
 name: caldav
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 2800d6b271fe9f3ccdb52942be5dca3298b5e7da
+sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
 subdir: plugins/caldav
 title: CalDAV Connector
 description: "CalDAV Connector for Eva: calendars (VEVENT), tasks (VTODO) and CardDAV address books behind one connector, with calendar / tasks / contacts switchable per module. Auto-discovers the server from DNS SRV records (_caldavs._tcp / _caldav._tcp) or an explicit URL and speaks WebDAV over HTTPS with standard-library Python only (NetBSD, Linux, FreeBSD). Eight tools (caldav_status, caldav_list_events, caldav_add_event, caldav_list_tasks, caldav_add_task, caldav_complete_task, caldav_search_contacts, caldav_sync) and an `eva caldav` CLI (status, calendars, events, add-event, tasks, add-task, complete-task, contacts, sync, discover, delete). Disclosure — connects to the CalDAV/CardDAV server configured in the plugin settings (username setting plus the CALDAV_PASSWORD secret in the profile .env); reads collections and creates, completes or deletes items only when a command or tool asks; `eva caldav sync` writes a local JSON snapshot of the enabled modules to the plugin data directory and falls back to it when the server is unreachable; no subprocesses, no telemetry, no background work."
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: ">=1.0.6"
 version: "0.1.0"
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/caldav/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/caldav/assets/banner.png
 readme: true
 capabilities:
   provides_tools:

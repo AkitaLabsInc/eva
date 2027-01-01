@@ -1,6 +1,6 @@
 name: sec-edgar
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 623f2431c755d69b1971868fc45e5e006010486e
+sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
 subdir: plugins/sec-edgar
 title: SEC EDGAR
 description: "SEC EDGAR for Eva: keyless official US Securities and Exchange Commission data for the finance suite. Eight tools (toolset sec_edgar: edgar_company, edgar_filings, edgar_search, edgar_financials, edgar_concept, edgar_document, edgar_insider_trades, edgar_filing_changes) and the `eva edgar company|filings|search|financials|insider|document|changes` CLI cover company profiles, recent filings by form type, EDGAR full-text search (EFTS), XBRL statement metrics and raw concepts, filing document text and indexes, Form 4 insider trades and new-filing watches. No API key is needed. Disclosure: requests go only to data.sec.gov, www.sec.gov and efts.sec.gov, always with a descriptive User-Agent (EVA_SEC_USER_AGENT or the user_agent setting; the SEC requires one) and the ticker/name/accession you supply in the URL; requests are serialised to stay well under the SEC's 10 requests/second fair-access limit and retried on 403/408/425/429/5xx with Retry-After or exponential backoff. Responses are cached as JSON under the plugin data directory (submissions 10 min, company facts/concepts 12 h, ticker index 24 h, search 5 min, documents 1 h; TTLs configurable, 0 disables caching). No credentials are stored, no telemetry, no subprocesses, nothing is written outside the cache and no financial advice is given - SEC data is public record and may be amended or delayed."
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/sec-edgar/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/sec-edgar/assets/banner.png
 readme: true
 platforms: []
 capabilities:

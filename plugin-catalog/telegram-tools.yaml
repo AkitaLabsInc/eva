@@ -1,6 +1,6 @@
 name: telegram-tools
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 409f66cf2530863cfdde819a108bf67f808f3729
+sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
 subdir: plugins/telegram-tools
 title: Telegram Tools
 description: "Telegram Bot API tools for Eva (wave 4 of the meetings & comms studio; complements Eva's native Telegram platform adapter). Seven tools (toolset telegram: telegram_chat_info, telegram_members, telegram_send, telegram_poll, telegram_manage, telegram_digest, telegram_export) and the `eva telegram` CLI cover chat and member lookup, sending messages (split under Telegram's 4096-character limit), polls, invite links/pins/title/description/ ban-unban admin actions, draining bot updates (getUpdates) into a local SQLite digest and exporting a chat slice as day-grouped Markdown + JSON for the minutes plugin. Disclosure: requests go only to https://api.telegram.org with the bot token in the URL path (Bot API requirement; never logged or echoed) and the chat/text you supply; the digest database is one SQLite file under the plugin data directory. No telemetry, no subprocesses, no background polling (the digest only runs when you call it or schedule it), no message deletion. Not legal advice; respect Telegram's terms and chat privacy."
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/telegram-tools/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/telegram-tools/assets/banner.png
 readme: true
 platforms: []
 capabilities:
