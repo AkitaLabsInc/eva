@@ -23,10 +23,10 @@ from hermes_cli.plugin_catalog import entry_from_mapping
 def _entry_dict(name: str, *, tier: str = "official", sha: str = "a" * 40, default: bool = True) -> dict:
     return {
         "name": name,
-        "repo": "https://github.com/NousResearch/hermes-official-plugins",
+        "repo": "https://github.com/example/catalog-fixtures",
         "sha": sha,
         "description": f"{name} desc",
-        "maintainer": "NousResearch",
+        "maintainer": "example",
         "tier": tier,
         "default": default,
     }
@@ -82,6 +82,7 @@ def _inline_installer_child(monkeypatch) -> None:
 
 @pytest.fixture(autouse=True)
 def inline_installer_child(monkeypatch):
+    monkeypatch.setattr(pc, "LIVE_CATALOG_URLS", ("https://catalog.invalid/plugins.json",))
     _inline_installer_child(monkeypatch)
 
 
@@ -345,7 +346,7 @@ def test_profile_provision_runs_foreground_ensure_for_new_home(tmp_path, monkeyp
     assert result.warnings == []
 
 
-def test_cli_subprocess_ensure_json_with_cached_catalog_and_fast_path(tmp_path):
+def test_cli_subprocess_ensure_settles_shipped_catalog_and_ignores_legacy_pins(tmp_path):
     """Real subprocess check: `python -m hermes_cli.default_plugins ensure --json` end to end."""
     home = tmp_path / "hermes_home"
     cache = home / "cache"
@@ -363,7 +364,7 @@ def test_cli_subprocess_ensure_json_with_cached_catalog_and_fast_path(tmp_path):
     # The ensure must run (and settle), not skip under the suite's no-fetch rule.
     env.update(HERMES_HOME=str(home), HOME=str(tmp_path), PYTHONPATH=str(repo), HERMES_DISABLE_LAZY_INSTALLS="0")
 
-    # First run reads fresh local cache and writes settled marker.
+    # The release has no live feed. Old cache pins must never become pending installs.
     p1 = subprocess.run(
         [sys.executable, "-m", "hermes_cli.default_plugins", "ensure", "--json", "--timeout", "30"],
         cwd=repo, env=env, capture_output=True, text=True, timeout=30, check=False,
@@ -371,7 +372,10 @@ def test_cli_subprocess_ensure_json_with_cached_catalog_and_fast_path(tmp_path):
     assert p1.returncode == 0, p1.stderr
     d1 = _parse_single_json_line(p1.stdout)
     assert d1["state"] == "nothing-pending"
-    assert (home / "cache" / "default-plugins.settled").is_file()
+    marker = home / "cache" / "default-plugins.settled"
+    assert marker.is_file()
+    settled = marker.stat().st_mtime_ns
+    (cache / "plugin-catalog.json").unlink()
 
     # Second run takes the fast path.
     p2 = subprocess.run(
@@ -384,6 +388,7 @@ def test_cli_subprocess_ensure_json_with_cached_catalog_and_fast_path(tmp_path):
     assert d2["pending_before"] == []
     assert d2["installed"] == []
     assert d2["owed"] == []
+    assert marker.stat().st_mtime_ns == settled
 
     # Policy opt-out returns exit 4.
     env_denied = {**env, "HERMES_DISABLE_LAZY_INSTALLS": "1"}
@@ -425,21 +430,12 @@ def test_fast_settled_hit_invalidates_when_live_cache_file_changes(tmp_path, mon
     assert default_plugins._fast_settled_hit(home, [home]) is True
 
     # Pass 2 hits the zero-parse fast path without touching load_catalog_live or lock.
-    monkeypatch.setattr(default_plugins, "installer_lock", lambda _w: (_ for _ in ()).throw(AssertionError("lock")))
-    assert default_plugins.main(["ensure", "--json"]) == 0
-    assert _parse_single_json_line(capsys.readouterr().out)["state"] == "nothing-pending"
+    with monkeypatch.context() as scoped:
+        scoped.setattr(default_plugins, "installer_lock", lambda _w: pytest.fail("unexpected installer lock"))
+        assert default_plugins.main(["ensure", "--json"]) == 0
+        assert _parse_single_json_line(capsys.readouterr().out)["state"] == "nothing-pending"
 
     # Live cache file changes to add a second default -> _fast_settled_hit returns False -> installs it.
-    monkeypatch.undo()
-    monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
-    monkeypatch.setenv("HERMES_HOME", str(home))
-    monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-fast-1")
-    monkeypatch.setattr(pm.plugins_state, "dependency_homes", lambda: [home])
-    monkeypatch.setattr(pc, "get_catalog_dir", lambda: tmp_path / "empty-in-tree")
-    monkeypatch.setattr(pc, "_in_tree_catalog_time", None)
-    monkeypatch.setattr(lcm_migrate, "_install_into", _fake_install_into(calls))
-    _inline_installer_child(monkeypatch)  # undone with the rest above
-
     cache_file.write_text(
         json.dumps({
             "generated_at": "2099-01-01T00:00:00+00:00",

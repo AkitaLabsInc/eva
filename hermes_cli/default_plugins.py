@@ -61,7 +61,9 @@ def _is_remote_config_backend(home: Optional[Path] = None) -> bool:
 
 def _live_catalog_unreachable() -> bool:
     """True when the live catalog fetch failed (empty/None OR fell back to an expired stale cache)."""
-    from hermes_cli.plugin_catalog import fetch_live_catalog, live_fetch_recently_failed
+    from hermes_cli.plugin_catalog import LIVE_CATALOG_URLS, fetch_live_catalog, live_fetch_recently_failed
+    if not LIVE_CATALOG_URLS:
+        return False
     return not (fetch_live_catalog() or {}).get("entries") or live_fetch_recently_failed()
 
 
@@ -588,7 +590,11 @@ def _defaults_hash(entries: list) -> str:
 def _live_cache_signature(max_age: Optional[float] = None) -> Optional[str]:
     """Fast freshness + file-stat signature of ``cache/plugin-catalog.json`` when present and younger than
     *max_age* (default: the catalog TTL)."""
-    from hermes_cli.plugin_catalog import live_cache_signature
+    from hermes_cli.plugin_catalog import LIVE_CATALOG_URLS, live_cache_signature
+    if not LIVE_CATALOG_URLS:
+        # The install identity already covers the shipped snapshot. A legacy
+        # feed's file must neither validate nor invalidate this decision.
+        return "shipped" if _identity() else None
     return live_cache_signature() if max_age is None else live_cache_signature(max_age)
 
 

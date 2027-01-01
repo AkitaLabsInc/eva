@@ -473,6 +473,7 @@ def warm_catalog(tmp_path, monkeypatch):
     cache.parent.mkdir(exist_ok=True)
     cache.write_bytes(payload(old))
     download = Mock(return_value=payload("b" * 40))
+    monkeypatch.setattr(catalog, "LIVE_CATALOG_URLS", ("https://catalog.invalid/plugins.json",))
     monkeypatch.setattr(catalog, "_download_live_catalog", download)
     return plugins, download
 

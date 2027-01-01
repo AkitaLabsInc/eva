@@ -18,8 +18,8 @@ from hermes_cli.plugin_catalog import entry_from_mapping
 
 
 def _entry(name: str, tier: str = "official"):
-    return entry_from_mapping({"name": name, "repo": "https://github.com/NousResearch/hermes-official-plugins",
-                               "sha": "a" * 40, "description": "d", "maintainer": "NousResearch", "tier": tier,
+    return entry_from_mapping({"name": name, "repo": "https://github.com/example/catalog-fixtures",
+                               "sha": "a" * 40, "description": "d", "maintainer": "example", "tier": tier,
                                "default": True}, name)
 
 
@@ -266,6 +266,7 @@ def test_a_new_home_or_a_failed_pass_unsettles_the_revision(tmp_path, monkeypatc
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     monkeypatch.setattr(default_plugins, "_identity", lambda: "rev-1")
     live: list = [None]  # the live catalog is unreadable until the first pass
+    monkeypatch.setattr(hermes_cli.plugin_catalog, "LIVE_CATALOG_URLS", ("https://catalog.invalid/plugins.json",))
     monkeypatch.setattr(hermes_cli.plugin_catalog, "fetch_live_catalog", lambda **kwargs: live[0])
     entries = [_entry("accent-picker")]
     monkeypatch.setattr(default_plugins, "default_entries", lambda: list(entries))
@@ -416,8 +417,8 @@ def test_a_version_spec_default_is_a_default_only_on_the_hermes_it_names(monkeyp
     key those cores would ignore). The verdict is requires_hermes's: an unknown version (a local build) passes."""
     from hermes_cli import plugins_manifest
     monkeypatch.setattr(plugins_manifest, "running_hermes_version", lambda: running)
-    entry = entry_from_mapping({"name": "weixin", "repo": "https://github.com/NousResearch/hermes-official-plugins",
-                                "sha": "a" * 40, "description": "d", "maintainer": "NousResearch",
+    entry = entry_from_mapping({"name": "weixin", "repo": "https://github.com/example/catalog-fixtures",
+                                "sha": "a" * 40, "description": "d", "maintainer": "example",
                                 "tier": "official", "default": ">=0.23.6"}, "weixin")
     assert entry.default is is_default
     assert default_plugins._filter_defaults([entry]) == ([entry] if is_default else [])

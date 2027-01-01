@@ -29,8 +29,8 @@ REPO = Path(__file__).resolve().parents[2]
 
 def _entry_dict(name: str) -> dict:
     return {
-        "name": name, "repo": "https://github.com/NousResearch/hermes-official-plugins", "sha": "a" * 40,
-        "description": f"{name} desc", "maintainer": "NousResearch", "tier": "official", "default": True,
+        "name": name, "repo": "https://github.com/example/catalog-fixtures", "sha": "a" * 40,
+        "description": f"{name} desc", "maintainer": "example", "tier": "official", "default": True,
     }
 
 
