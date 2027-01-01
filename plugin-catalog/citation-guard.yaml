@@ -1,6 +1,6 @@
 name: citation-guard
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: a07cfeeba37a8da453367dfd72e0226aee2ccaeb
+sha: bf31451fbd282a4edc4c201d5150eab493b06e31
 subdir: plugins/citation-guard
 title: Citation Guard
 description: Catches fabricated, mismatched and retracted references before you rely on them. Checks every DOI / PMID / arXiv id and every full reference entry against doi.org, Crossref, PubMed and arXiv; flags ids that do not exist, ids that point to a different paper, wrong year or first author, works not found in any registry, and retractions (Crossref notices incl. Retraction Watch). Adds a verify_citations tool (toolset citation_guard), a /citecheck command for manuscripts (.md .txt .bib .docx), and a reply guard that appends a warning footer when the agent's own answer cites something that does not check out. Deterministic, no LLM calls, no API keys, stdlib only. Network calls go through Eva's HTTP service (services.http.request, host policy checked) to doi.org, api.crossref.org, eutils.ncbi.nlm.nih.gov and export.arxiv.org, sending the citation strings being checked (DOI / PMID / arXiv id, title, first author, year) and nothing else; optional contact_email (Crossref/NCBI polite pool) and ncbi_api_key (NCBI only) settings are sent only to those services; no keys are required. The reply text is never rewritten, only a footer is appended. Writes registry_cache.json under the plugin data directory. Adapted from ChienNguyen23/hermes-citation-guard (MIT).

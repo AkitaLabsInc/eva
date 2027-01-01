@@ -1,6 +1,6 @@
 name: s3
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: a07cfeeba37a8da453367dfd72e0226aee2ccaeb
+sha: bf31451fbd282a4edc4c201d5150eab493b06e31
 subdir: plugins/s3
 title: S3 Backup
 description: "Back up files and directory trees to any S3-compatible object store (AWS S3, Cloudflare R2, MinIO, ...) and restore, list or safely remove remote objects. Four tools — s3_push, s3_pull, s3_ls and s3_rm (the originals were hyphenated s3-push/s3-pull/s3-ls/s3-rm; Eva SDK tool names come from Python function names, so they are snake_case here) — an `eva s3 push|pull|ls|rm` CLI, named YAML backup rules with date placeholders, and a bundled s3 skill. Adapted from lagoon-labs/hermes-s3-plugin by Tane Piper (MIT). Disclosure: talks to the S3 endpoint you configure via boto3 using the S3_BACKUP_* credentials; reads local files you name on push and writes local files on pull only after Eva's read/write policy checks; creates and deletes the remote objects or prefixes you name (rm requires confirm=true, and recursive=true for a prefix). No telemetry, no other network targets, no subprocesses."

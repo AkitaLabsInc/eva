@@ -1,6 +1,6 @@
 name: offline-mail
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: a07cfeeba37a8da453367dfd72e0226aee2ccaeb
+sha: bf31451fbd282a4edc4c201d5150eab493b06e31
 subdir: plugins/offline-mail
 title: Offline Mail
 description: "Offline Mail for Eva: list, search and read local mail archives (mbox files and Maildir folders, such as Thunderbird folders, a Google Takeout export or mutt/mbsync mail) on this machine, with three tools (mail_folders, mail_search, mail_read) offered only while at least one archive path is configured. Pure standard-library Python, so it runs the same on NetBSD, Linux and FreeBSD. Disclosure: offline and read-only; reads only the mbox files and Maildir folders listed in the plugin settings (scanned up to 8 levels deep, symlinks not followed) after Eva's read policy check allows each configured path; never writes, moves, deletes, renames, locks or marks mail as read; no network, no subprocesses, no credentials, no environment variables, no telemetry and no background work; message text is returned to the model as content (HTML reduced to text, scripts and styles removed), and mail is personal data that goes to the model provider you use like anything else in a conversation."

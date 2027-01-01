@@ -1,6 +1,6 @@
 name: cooklang-recipes
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 6deb015224cb037be5924287e7ea925aa0810ff3
+sha: 091568897f9d136987c7cb141e2cbc9b9dca2b0b
 subdir: plugins/cooklang-recipes
 title: Cooklang Recipes
 description: "Cooklang Recipes for Eva: your Cooklang recipes (.cook) and meal plans (.menu), offline and read-only — search, \"what can I cook\" against your pantry, recipes scaled by the Cooklang rules, and shopping lists by aisle. Three tools (cook_search, cook_recipe, cook_shopping_list; toolset cooklang_recipes) work on the folders configured in plugins.entries.cooklang-recipes.settings.collections and are offered only while at least one is configured. Pure standard-library Python, so it runs the same on NetBSD, Linux and FreeBSD. Disclosure: reads only the configured recipe folders and the .cook, .menu, aisle.conf and pantry.conf files inside them, after Eva's read policy check allows each configured path; never writes, never modifies recipes, no network, no subprocesses, no credentials, no environment variables, no telemetry and no background work; each call reads the configured folders afresh and keeps nothing between calls. Recipe text is returned to the model as content, and recipe folders are personal data that goes to the model provider you use like anything else in a conversation."
