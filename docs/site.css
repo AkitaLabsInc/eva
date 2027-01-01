@@ -110,6 +110,7 @@ nav,
 .actions a,
 .systems,
 .systems > div,
+.market-heading,
 .back,
 .next,
 .dialog-bar,
@@ -145,6 +146,7 @@ nav a {
 }
 nav a[aria-current],
 nav a:hover,
+.market-heading a:hover,
 .back:hover,
 footer a:hover {
   color: #fff;
@@ -331,6 +333,9 @@ h2 {
   line-height: 1.1;
   font-weight: 530;
   letter-spacing: -0.065em;
+}
+h2,
+.market-heading {
   margin-bottom: 25px;
 }
 h3,
@@ -425,6 +430,17 @@ address {
 #market {
   border-block: 1px solid var(--line);
   background: radial-gradient(ellipse at 15% 5%, #12254b66, transparent 58%), #070c17;
+}
+.market-heading h2 {
+  margin: 0;
+}
+.market-heading a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--blue);
+  font-size: 22px;
 }
 .lede {
   font-size: 19px;
