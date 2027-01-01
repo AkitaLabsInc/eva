@@ -1,6 +1,7 @@
 """A2A client tools (``a2a`` toolset): a2a_discover/call/list/history/orchestrate and the swarm
-tools (swarm_nodes/discover/dispatch/vote, see ``swarm``) talk to *other* agents. Peers come from
-config.yaml ``a2a_agents: {name: {url, auth: {type: bearer, token}, timeout, capabilities}}``.
+tools (``swarm``: nodes/discover/dispatch/vote; ``swarm_plan``: plan/run/board) talk to *other*
+agents. Peers come from config.yaml
+``a2a_agents: {name: {url, auth: {type: bearer, token}, timeout, capabilities}}``.
 Stdlib urllib; wire format is A2A v1.0 ``SendMessage`` (v0.3 replies still parse)."""
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from gateway.platforms._shared import coerce_port as _coerce_int, get_scoped_sec
 
 from . import protocol, security
 from .swarm import SWARM_TOOLS
+from .swarm_plan import PLAN_TOOLS
 from hermes_cli.urllib_security import open_credentialed_url
 
 logger = logging.getLogger(__name__)
@@ -364,6 +366,7 @@ _TOOLS: dict[str, tuple[Any, str, dict, list[str]]] = {
                         ["capability", "message"]),
 }
 _TOOLS.update(SWARM_TOOLS)
+_TOOLS.update(PLAN_TOOLS)
 
 
 def _a2a_tools_available() -> bool:

@@ -55,6 +55,9 @@ With the `a2a` toolset enabled, the agent gets:
 | `swarm_discover(urls?, timeout?)` | Probe configured peers (plus optional extra URLs) now and list their advertised skills |
 | `swarm_dispatch(capability, message, mode?, quorum?, limit?)` | Capability-matched fan-out ranked online-first then by latency; `quorum` requires N successful replies |
 | `swarm_vote(question, options, capability?, quorum?)` | Ask peers to pick one option and tally the vote (majority/plurality winner, ties reported) |
+| `swarm_plan(goal, tasks?, capability?, plan_id?, replace?)` | Validate a task DAG (ids, dependencies, cycles), store it in the swarm ledger and show which peers each capability reaches |
+| `swarm_run(plan_id, retries?, force?)` | Execute or resume the plan in dependency waves with retries/failover; completed tasks are skipped on re-run |
+| `swarm_board(plan_id?, task_id?, full?)` | Read the blackboard: saved plans, a plan's task statuses/results, or one task's full output |
 
 Configure known peers in `config.yaml`:
 
@@ -77,13 +80,25 @@ Configure several peers — other Eva instances on your tailnet, LAN or other ho
 - **Capability matching** — a peer matches a capability when it is listed in that peer's `capabilities` config **or** appears as a skill id, name or tag on its Agent Card, so a peer advertising the `research` toolset can be dispatched to without duplicating its config.
 - **Health-aware dispatch** — `swarm_dispatch` uses the same `all` / `first` / `best` modes as `a2a_orchestrate` and adds `limit` (call only the best-ranked N peers) and `quorum` (require N successful replies; the reply states whether the quorum was reached). If every matched peer probes offline they are still attempted, so a transient probe failure cannot strand a configured swarm — except a peer whose card failed trust verification, which is never called and is reported by name.
 - **Peer voting** — `swarm_vote` puts a question with a list of options to the matching peers, parses each reply, and reports the tally plus a majority/plurality winner — or the tie, or the quorum shortfall. Nothing is invented when the vote is inconclusive.
+- **Planning a DAG** — `swarm_plan` stores a task plan in the swarm ledger (`a2a_swarm/plans/<plan_id>.json` under Eva's home): each task names a capability and a message, may `depends_on` other tasks, and may set `mode` (`first` default, `all`, `best`) or `quorum`. It validates ids, dependencies and cycles, returns the topological order, and flags any capability no peer can currently reach (`NO PEER MATCHES`). The plan id is derived from the goal and tasks, so planning the same DAG twice returns the existing plan (pass `replace: true` to reset it). Omit `tasks` for a one-task plan on the goal.
+- **Running and resuming** — `swarm_run` executes the plan in dependency waves: ready tasks are dispatched in parallel to their capability-matched peers (the same online-first, latency-ranked selection as `swarm_dispatch`) and results are written back to the ledger after every task. Reference another task's output in a message with `{{task_id}}`; dependency results not referenced that way are appended automatically. `retries` (default 2) re-attempts failed dispatches; in `all` mode the successful replies are combined, in `best` the longest success wins, and with `quorum` > 1 every match is queried and the task fails unless quorum is reached. Re-running `swarm_run` skips tasks already done (idempotent), retries failed tasks, marks dependents of a failure `blocked`, and keeps each task's A2A `context_id` stable (`swarm-<plan>-<task>`) so retries reopen the same conversation. `force: true` re-runs done tasks.
+- **Reading the blackboard** — `swarm_board` lists saved plans, shows a plan's task statuses (peer, attempts, snippets), or returns one task's full output with `plan_id` + `task_id`; add `full: true` for every task's result. Plans survive restarts and context compaction.
 
 ```text
 swarm_dispatch(capability="research", message="Summarize today's arXiv postings", mode="best")
 swarm_vote(question="Deploy the new sensor daemon now?", options=["deploy", "wait"], quorum=2)
+
+swarm_plan(goal="Today's brief", tasks=[
+  {id: "research", capability: "research", message: "Summarize today's arXiv postings"},
+  {id: "markets", capability: "finance", message: "Any market moves over 2%?"},
+  {id: "brief", capability: "writing", depends_on: ["research", "markets"],
+   message: "Write the morning brief from {{research}} and {{markets}}."},
+])
+swarm_run(plan_id="plan-...")
+swarm_board(plan_id="plan-...", task_id="brief")
 ```
 
-Swarm calls use the same transport and security as `a2a_call`: peer cards are verified against `A2A_TRUSTED_SIGNERS` when configured (a rejected card marks that node offline instead of using it), outbound text is redacted, and exchanges are audited and persisted per peer.
+Swarm calls use the same transport and security as `a2a_call`: peer cards are verified against `A2A_TRUSTED_SIGNERS` when configured (a rejected card marks that node offline instead of using it), outbound text is redacted, and exchanges are audited and persisted per peer. Plans live under Eva's home in `a2a_swarm/plans/`.
 
 ## Inbound: being callable
 

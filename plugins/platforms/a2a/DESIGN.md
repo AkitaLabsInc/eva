@@ -50,6 +50,29 @@ must not touch core files.** A2A now lives entirely under
   and a tally with majority/plurality winner, tie or quorum-shortfall report.
   Nothing is fabricated when inconclusive.
 
+### Swarm planning (`swarm_plan.py`, same `a2a` toolset)
+- Ledger: one JSON document per plan at `get_hermes_home()/a2a_swarm/plans/
+  <plan_id>.json` (atomic tmp+replace write, `mkdir_under_hermes_home` so a
+  deleted named profile is never materialized; read with `utf-8-sig`).
+- `swarm_plan(goal, tasks?, capability?, plan_id?, replace?)` — normalizes and
+  validates tasks (id `[A-Za-z0-9_-]{1,64}`, required message, optional
+  capability/depends_on/mode/quorum), rejects unknown deps, self-deps and
+  cycles, topologically orders them, and derives a deterministic `plan-<hash>`
+  id from goal+tasks so re-planning the same DAG returns the existing plan.
+  Renders per-task capability reachability (`_targets` without calling).
+- `swarm_run(plan_id, retries?, force?)` — executes in dependency waves
+  (ThreadPool per wave, shared `_MAX_WORKERS`), dispatching each task through
+  `swarm._targets` + `swarm._run_dispatch` (same ranking, trust and transport
+  as Phase 1). `{{task_id}}` placeholders are substituted from completed task
+  results and un-referenced dependency results are appended. Task options:
+  `mode` (default `first`), `quorum` (>1 queries every match, requires N
+  successes, returns the longest success; `all` combines replies), `retries`
+  (attempts per task). State is saved after every task; re-running skips done
+  tasks, retries failed ones, marks dependents of failures `blocked`, and
+  reuses the deterministic context `swarm-<plan>-<task>`. `force` resets first.
+- `swarm_board(plan_id?, task_id?, full?)` — plans list, plan task statuses,
+  or one task's full detail/result.
+
 Peers resolved from `config.yaml` → `a2a_agents`, or a direct URL.
 
 ### Inbound — platform adapter
@@ -160,6 +183,7 @@ them (#11025 requirement). The `a2a_history` tool recalls them by context id.
 | #25176, #689 | Agent↔agent messaging across machines | client tools + inbound adapter |
 | #7517 et al. | Multi-peer orchestration | `a2a_orchestrate` |
 | Swarm intelligence | Multi-node Evas: membership, health-aware dispatch, voting | `swarm.py` (`swarm_*` tools) |
+| Swarm planning | Task DAG, durable blackboard, resumable idempotent execution | `swarm_plan.py` (`swarm_plan`/`swarm_run`/`swarm_board`) |
 
 ## Deliberately out of scope (future, not this pass)
 - **a2a-sdk / gRPC + HTTP+JSON bindings.** Only the JSONRPC binding is
@@ -178,6 +202,7 @@ plugins/platforms/a2a/
 ├── adapter.py       # inbound A2A v1.0 server (stdlib http.server)
 ├── tools.py         # outbound client tools
 ├── swarm.py         # swarm layer: membership, health-ranked dispatch, voting
+├── swarm_plan.py    # swarm planner DAG, ledger/blackboard, resumable execution
 ├── protocol.py      # Agent Card, JSON-RPC framing, task store, persistence
 ├── security.py      # auth/identity, injection filters, redaction, audit
 ├── DESIGN.md

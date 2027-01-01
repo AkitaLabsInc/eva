@@ -31,7 +31,7 @@ a2a_agents:
 
 ## Outbound — call other agents
 
-The agent gets nine tools — five direct A2A client tools and four swarm tools:
+The agent gets twelve tools — five direct A2A client tools and seven swarm tools:
 
 - `a2a_discover(url)` — what can this agent do?
 - `a2a_call(agent, message, context_id?)` — send it a task, get the reply.
@@ -47,10 +47,21 @@ The agent gets nine tools — five direct A2A client tools and four swarm tools:
   online capability-matched peers ranked by latency; optional quorum/limit.
 - `swarm_vote(question, options, capability?, quorum?)` — ask peers to pick an
   option and tally the vote (majority/plurality, ties reported).
+- `swarm_plan(goal, tasks?, capability?, plan_id?, replace?)` — validate a task
+  DAG and store it in the swarm ledger (`a2a_swarm/plans/<plan_id>.json` under
+  Eva's home); shows which peers each capability reaches.
+- `swarm_run(plan_id, retries?, force?)` — execute or resume the plan in
+  dependency waves: `{{task_id}}` placeholders pass results downstream,
+  retries/failover re-attempt failures, done tasks are skipped on re-run, and
+  dependents of a failed task become blocked.
+- `swarm_board(plan_id?, task_id?, full?)` — read the blackboard: saved plans,
+  task statuses (peer, attempts, snippets), or one task's full output.
 
 Swarm tools treat the configured `a2a_agents` as one multi-node Eva: Agent Card
 skills extend capability matching, offline peers are ranked last (and skipped
 when an online match exists), and replies report whether a quorum was reached.
+`swarm_plan` / `swarm_run` / `swarm_board` add durable multi-step orchestration
+on top: plans survive restarts and context compaction.
 
 ## Inbound — be callable
 
