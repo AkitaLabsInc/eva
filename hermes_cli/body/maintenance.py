@@ -5,8 +5,8 @@ import json
 import time
 from pathlib import Path
 
+from eva import constants, get_eva_home
 from hermes_cli.body import runtime, source, store
-from hermes_constants import get_hermes_home, scratch_dir_usage_bytes
 from hermes_platform.host import facts
 from hermes_platform.host.netbsd import operations, policy, sensors
 
@@ -15,14 +15,14 @@ def clean(home: Path, apply: bool) -> dict:
     cache = home / "cache" / "uv"
     if cache.resolve() != cache or cache.exists() and not cache.is_dir():
         raise ValueError("Refusing a redirected or invalid cache path.")
-    before = scratch_dir_usage_bytes(cache)
+    before = constants.scratch_dir_usage_bytes(cache)
     result = {"before_bytes": before}
     if apply:
         if before:
             import pm
 
             pm.prune_cache(cache)
-        after = scratch_dir_usage_bytes(cache)
+        after = constants.scratch_dir_usage_bytes(cache)
         result.update(after_bytes=after, reclaimed_bytes=max(0, before - after))
     return result
 
@@ -104,7 +104,7 @@ def run(home: Path, task: str | None, apply: bool, sensitivity: str | None, *, w
 
 def dispatch(args) -> None:
     try:
-        result = run(get_hermes_home(), args.task, args.apply, args.sensitivity,
+        result = run(get_eva_home(), args.task, args.apply, args.sensitivity,
                      when_idle=bool(getattr(args, "when_idle", False)))
     except (OSError, ValueError, RuntimeError) as exc:
         error = str(exc) if isinstance(exc, ValueError) else type(exc).__name__

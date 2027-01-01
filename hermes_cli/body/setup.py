@@ -7,10 +7,10 @@ from pathlib import Path
 
 from ruamel.yaml.error import YAMLError
 
+from eva import get_eva_home
 from hermes_cli import gateway_setup_service, rcd
 from hermes_cli._startup_fast import project_root_str
 from hermes_cli.body import store
-from hermes_constants import get_hermes_home
 from hermes_platform.host import facts
 from hermes_platform.host.netbsd import appliance, operations
 
@@ -38,7 +38,7 @@ def _installer(stage: str | None) -> appliance.Installer:
 
     if facts.os_family() != "netbsd":
         raise ValueError("Live setup requires NetBSD. Use --stage DIR for a local preview.")
-    home = get_hermes_home()
+    home = get_eva_home()
     if home != Path("/srv/eva-home") or not facts.is_root() or not operations.trusted_directory(home):
         raise ValueError("Run as root with HERMES_HOME=/srv/eva-home on the prepared NetBSD appliance.")
     scripts = Path("/srv/eva-agent/scripts")
@@ -50,7 +50,7 @@ def _installer(stage: str | None) -> appliance.Installer:
 
 
 def _gateway_status() -> str:
-    service = rcd.installed_service(get_hermes_home())
+    service = rcd.installed_service(get_eva_home())
     if service.installed():
         return "enabled" if service.enabled() else "disabled"
     try:
@@ -64,7 +64,7 @@ def _apply(installer: appliance.Installer, policy: str, previous: str | None) ->
     if installer.stage is not None:
         installer.install(policy)
         return
-    folder = get_hermes_home() / "body"
+    folder = get_eva_home() / "body"
     with store.exclusive(folder, maintenance=True):
         if installer.policy() != previous:
             raise ValueError("The monitoring policy changed during preview. Run eva host setup again.")

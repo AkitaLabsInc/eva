@@ -48,10 +48,43 @@ This page is the top-level map of Eva internals. Use it to orient yourself in th
                                    └──────────────────────┘
 ```
 
+## Eva runtime imports
+
+Use `eva.py` in new Eva application code. It gives the runtime one import path and
+loads heavier modules on demand. Resolve the active profile inside each operation
+so a service can switch between profiles safely.
+
+```python
+from eva import get_eva_home
+
+def watch_path():
+    return get_eva_home() / "host" / "watch.json"
+```
+
+| When you need | Import from `eva` |
+| --- | --- |
+| Current profile paths and display text | `get_eva_home`, `mkdir_under_eva_home`, `display_eva_home` |
+| Profile identity and installation paths | `eva_home_key`, `get_default_eva_root`, `get_process_eva_home` |
+| Runtime configuration and context | `constants`, `scope`, `yaml` |
+| Startup and diagnostics | `bootstrap`, `startup_watchdog`, `logging`, `time` |
+| Directory permissions and scratch cleanup | `dir_acl`, `constants_scratch`, `constants_scratch_detach`, `constants_scratch_stuck` |
+| Session storage and diagnostics | `state`, `state_common`, `state_loop_guard` |
+
+For example, `from eva import yaml` uses the same YAML reader as `import hermes_yaml as yaml`.
+Both names refer to one module, so a mixed process shares its caches, handlers and
+profile context. Keep the original files in the checkout root. Older launchers,
+updaters and plugins can need them before the rest of Eva has loaded.
+
+`state` is the [storage interface](./session-storage.md) in `persistence_assembly`.
+Use `with state.open_persistence(state.profile_scope()) as store:` to work with the
+active profile. The deprecated `hermes_state` and `hermes_state_registry` imports
+remain available to older plugins. New plugins should use the [plugin API](./plugins/index.md).
+
 ## Directory Structure
 
 ```text
 hermes-agent/
+├── eva.py                    # Shared runtime imports and python -m eva
 ├── run_agent.py              # AIAgent facade — loop lives in agent/conversation_loop.py + agent/turn_*.py
 ├── cli.py                    # HermesCLI facade — mixins in hermes_cli/cli_*_mixin.py
 ├── persistence/              # Storage contracts; persistence/sqlite/ is the SQLite session/state backend

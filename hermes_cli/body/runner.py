@@ -5,19 +5,19 @@ import json
 import time
 from pathlib import Path
 
+from eva import constants, get_eva_home
 from gateway.webapp_listener import webapp_settings
 from hermes_cli import rcd
 from hermes_cli.body import alerts, live, monitor, readiness, review, selfcheck, store
 from hermes_cli.config import load_config_readonly
 from hermes_cli.runtime_provider_backends import _openrouter_endpoint
-from hermes_constants import OPENROUTER_BASE_URL, get_hermes_home
 from hermes_platform.host import facts, vitals
 from hermes_platform.host.netbsd import appliance, crashes, logs, sensors, services
 from utils.urls import same_base_url_origin
 
 
 def _folder() -> Path:
-    return get_hermes_home() / "body"
+    return get_eva_home() / "body"
 
 
 def snapshot() -> dict:
@@ -124,7 +124,7 @@ def _probes(rows: dict, *, external: bool = False) -> dict:
     if dashboard.get("enabled") is True and dashboard.get("status") == "running":
         ports["dashboard"] = 9119
 
-    home = get_hermes_home()
+    home = get_eva_home()
     gateway = rows.get(rcd.service(home).name) or {}
     required = False
     if gateway.get("enabled") is True:
@@ -146,10 +146,10 @@ def _direct_openrouter() -> bool:
     providers = config.get("providers")
     override = providers.get("openrouter") if isinstance(providers, dict) else None
     if isinstance(override, dict) and override.get("base_url"):
-        if not same_base_url_origin(str(override["base_url"]), OPENROUTER_BASE_URL):
+        if not same_base_url_origin(str(override["base_url"]), constants.OPENROUTER_BASE_URL):
             return False
     endpoint, *_ = _openrouter_endpoint("openrouter", model, None)
-    return same_base_url_origin(endpoint, OPENROUTER_BASE_URL)
+    return same_base_url_origin(endpoint, constants.OPENROUTER_BASE_URL)
 
 
 def _blind(point: dict) -> list[str]:
@@ -185,7 +185,7 @@ def collect(state: dict, now: int) -> dict:
         "blocks": native["npf"]["blocks"], "npf_state": native["npf"]["state"],
         "hardware": native.get("hardware", {}), "npf_guard": native["npf"].get("guard", {}),
         "services": rows, **_probes(rows, external=_direct_openrouter()), **logs.signals(state.setdefault("cursor", {})),
-        "configs": sensors.configs(get_hermes_home() / "config.yaml"),
+        "configs": sensors.configs(get_eva_home() / "config.yaml"),
         **{key: native[key] for key in ("process_count", "top_cpu", "top_rss", "pulse",
                                          "entropy_needed_bits", "sockets")},
     }
@@ -295,7 +295,7 @@ def run(action: str, *, heal: bool = False, inbox: bool = False) -> dict:
 
 def _check(as_json: bool) -> None:
     body = snapshot()
-    home = get_hermes_home()
+    home = get_eva_home()
     rows = body["services"]
     measurements = _probes(rows)
     result = readiness.report(body, rcd.service(home).name, measurements["probes"], appliance.inspect(home, rows))

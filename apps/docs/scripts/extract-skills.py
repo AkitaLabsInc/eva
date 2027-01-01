@@ -29,7 +29,7 @@ from pathlib import Path
 # Repo root = four levels up from apps/docs/scripts/.
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path.insert(0, REPO_ROOT)
-import hermes_yaml as yaml
+from eva import yaml
 from scripts.ci.validate_deploy_index import is_retired
 
 LOCAL_SKILL_DIRS = [

@@ -21,6 +21,8 @@ from scripts.code_health.py_rules_sqlite import untracked_state_connect
 from scripts.code_health.py_rules_utils_imports import product_reach
 
 _CAPTURE_CALLS = {
+    "get_eva_home",
+    "display_eva_home",
     "get_hermes_home",
     "display_hermes_home",
     "load_config",

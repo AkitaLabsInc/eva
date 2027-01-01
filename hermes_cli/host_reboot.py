@@ -16,14 +16,14 @@ import subprocess
 import time
 from pathlib import Path
 
+from eva import get_eva_home
 from hermes_cli.body import store
-from hermes_constants import get_hermes_home
 
 PERMISSION = "reboot.allow"
 
 
 def permission_path(home: Path | None = None) -> Path:
-    return (home or get_hermes_home()) / "body" / PERMISSION
+    return (home or get_eva_home()) / "body" / PERMISSION
 
 
 def permitted(home: Path | None = None) -> bool:
@@ -73,7 +73,7 @@ def shutdown_command() -> list[str]:
 
 def request(reason: str = "", *, home: Path | None = None, run=subprocess.run) -> dict:
     """Record and start a host reboot. Refuses without the permission or with live work."""
-    home = home or get_hermes_home()
+    home = home or get_eva_home()
     if not permitted(home):
         raise PermissionError("Self-reboot is not permitted for this profile. "
                               "An operator can allow it with: eva host reboot --allow")

@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from hermes_constants import mkdir_under_hermes_home
+from eva import mkdir_under_eva_home
 from utils.files import atomic_json_write
 
 
@@ -27,7 +27,7 @@ def exclusive(folder: Path, *, maintenance: bool = False):
 def writer_lock(folder: Path, name: str):
     import fcntl
 
-    mkdir_under_hermes_home(folder)
+    mkdir_under_eva_home(folder)
     if folder.is_symlink() or (hasattr(os, "geteuid") and folder.stat().st_uid != os.geteuid()):
         raise PermissionError("Body directory must be owned by the service account")
     folder.chmod(0o700)

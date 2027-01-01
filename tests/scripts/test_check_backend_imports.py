@@ -101,6 +101,8 @@ def test_each_offending_line_is_named(tmp_path):
 
 @pytest.mark.parametrize("source", [
     "from hermes_constants import get_hermes_home\n",
+    "from eva import get_eva_home\n",
+    "import eva\n\ndef root():\n    return eva.get_default_eva_root()\n",
     "import hermes_constants\n\ndef root():\n    return hermes_constants.get_default_hermes_root()\n",
     "def config():\n    from hermes_cli.config import load_config_readonly\n    return load_config_readonly()\n",
     "from hermes_state import SessionDB\n",

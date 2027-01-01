@@ -175,6 +175,11 @@ names keep older scripts, updaters and plugins working. Eva accepts `EVA_HOME`
 and honors an existing `HERMES_HOME` first. Keep using the same profile directory
 when switching commands.
 
+For Python code in this checkout, start with `from eva import get_eva_home`.
+The [Eva runtime imports](apps/docs/content/en/developer-guide/architecture.md#eva-runtime-imports)
+share the same profile, logging and storage as existing callers. Run the CLI
+from the activated checkout with `python -m eva`.
+
 ## Quick Install
 
 | Where will Eva run? | Start here |

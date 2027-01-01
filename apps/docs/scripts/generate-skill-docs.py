@@ -25,7 +25,7 @@ REPO = Path(__file__).resolve().parent.parent.parent.parent
 sys.path.insert(0, str(REPO))
 # The sibling converter module (hyphenated script names are not importable).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import hermes_yaml as yaml
+from eva import yaml
 from normalize_content_syntax import iter_fence_aware_lines, normalize_fumadocs_syntax
 
 DOCS = REPO / "apps" / "docs" / "content" / "en"

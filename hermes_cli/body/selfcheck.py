@@ -15,9 +15,9 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from eva import get_eva_home
 from hermes_cli import rcd
 from hermes_cli.body import readiness, review, store
-from hermes_constants import get_hermes_home
 from hermes_platform.host.netbsd import appliance
 from utils.files import atomic_write_text
 
@@ -55,7 +55,7 @@ def gather(folder: Path, now: int | None = None) -> dict:
     now = int(time.time()) if now is None else now
     state = store.load(folder)
     body = runner.snapshot()
-    home = get_hermes_home()
+    home = get_eva_home()
     rows = body["services"]
     measurements = runner._probes(rows)
     ready = readiness.report(body, rcd.service(home).name, measurements["probes"],
@@ -166,7 +166,7 @@ def refresh_if_stale(folder: Path, boot: int | None) -> bool:
 
 
 def run(as_json: bool = False) -> dict:
-    note = write(get_hermes_home() / "body")
+    note = write(get_eva_home() / "body")
     if as_json:
         print(json.dumps(note, indent=2, sort_keys=True))
     else:

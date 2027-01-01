@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 
+from eva import get_eva_home
 from hermes_cli import host_watch
 from hermes_cli.colors import Colors, color
 from hermes_cli.security_audit_startup import posture_config, root_access_acknowledged
@@ -532,9 +533,8 @@ def _with_hardware(reading: vitals.HostVitals, hardware: dict) -> vitals.HostVit
 
 def _run_reboot(args) -> None:
     from hermes_cli import host_reboot
-    from hermes_constants import get_hermes_home
 
-    home = get_hermes_home()
+    home = get_eva_home()
     if getattr(args, "allow", False):
         host_reboot.allow(home)
         print("Self-reboot permitted for this profile. Eva can restart this host with: eva host reboot")

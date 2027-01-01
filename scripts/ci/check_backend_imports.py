@@ -55,6 +55,7 @@ _ALLOWED: dict[str, str] = {
 }
 _BACKEND_DIR = "persistence/sqlite"
 _HOME_READERS = frozenset({
+    "get_eva_home", "get_process_eva_home", "display_eva_home", "get_default_eva_root",
     "get_hermes_home", "get_hermes_home_override", "get_process_hermes_home", "profile_cli_selector",
     "display_hermes_home", "get_default_hermes_root", "load_config_readonly",
 })

@@ -101,6 +101,15 @@ def test_capture_lines_reports_each_independent_capture_once():
     assert _hits("HX005", nested) == [3]
 
 
+def test_eva_profile_reads_are_deferred_until_use():
+    src = (
+        "import eva\nfrom eva import get_eva_home as home\n"
+        "PATH = home()\nLABEL = eva.display_eva_home()\n"
+        "def current():\n    return home()\n"
+    )
+    assert _hits("HX005", src) == [3, 4]
+
+
 # --- HX006: process handles are tracked per lexical scope ---
 
 _SYNC_ASYNC = (

@@ -7,7 +7,7 @@ or clearing, a reboot, a memory or disk or temperature jump, a battery drop or p
 interface going down or coming up — and, when the live log evidence is refreshed, a newly failed
 service or a growing error log window.
 
-State lives per profile at ``get_hermes_home()/host/watch.json`` (private, atomic replace, a file
+State lives per profile at ``get_eva_home()/host/watch.json`` (private, atomic replace, a file
 lock for read-modify-write). The gateway housekeeping thread records a sample each minute (the
 watcher is due-gated by ``DEFAULT_MIN_INTERVAL`` so a fast test loop samples once); ``eva host
 monitor`` records one on demand (for cron on hosts without the gateway). ``turn_note`` turns the
@@ -26,7 +26,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
-from hermes_constants import get_hermes_home, mkdir_under_hermes_home
+from eva import get_eva_home, mkdir_under_eva_home
 from hermes_platform.host import facts, telemetry, vitals
 from utils.files import atomic_json_write
 
@@ -49,7 +49,7 @@ _NO_ENTRIES = "-- No entries --"
 
 
 def watch_path() -> Path:
-    return get_hermes_home() / "host" / "watch.json"
+    return get_eva_home() / "host" / "watch.json"
 
 
 def default_disk_paths() -> tuple[str, ...]:
@@ -66,7 +66,7 @@ def default_disk_paths() -> tuple[str, ...]:
 def _exclusive() -> Iterator[None]:
     """Serialize state read-modify-write across threads and processes."""
     path = watch_path()
-    mkdir_under_hermes_home(path.parent)
+    mkdir_under_eva_home(path.parent)
     fd = os.open(path.with_name(path.name + ".lock"), os.O_RDWR | os.O_CREAT, 0o600)
     try:
         if os.name == "nt":
@@ -104,7 +104,7 @@ def load_state() -> dict[str, Any]:
 
 def _save_state(state: dict[str, Any]) -> None:
     path = watch_path()
-    mkdir_under_hermes_home(path.parent)
+    mkdir_under_eva_home(path.parent)
     atomic_json_write(path, state, indent=None, mode=0o600, fsync_dir=True, allow_nan=False)
 
 
