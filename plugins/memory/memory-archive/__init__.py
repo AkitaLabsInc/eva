@@ -1,4 +1,4 @@
-"""Archive memory: durable notes and slot-backed facts stored outside the prompt.
+"""Eva Echo stores durable notes and slot-backed facts outside the prompt.
 
 Built-in memory (MEMORY.md / USER.md) is a fixed size every request pays for. This
 provider adds a third tier — a local SQLite FTS5 table under the profile's ``memories/``
@@ -6,9 +6,6 @@ directory. ``archive_write`` saves long-tail notes (decisions, lessons, referenc
 optionally slot-keyed facts with a version history (valid_from/valid_to, trust, origin);
 ``archive_search`` reads them back; ``prefetch`` surfaces the best few lines for the
 current user message so recall happens without the note living in the system prompt.
-
-v2 adds: per-note keywords (synonym recall without embeddings), fact history on slots,
-and opt-in embeddings / rerank (off by default, no numpy, no network unless switched on).
 
 Everything is local by default: no network, no external service, no credentials.
 """
@@ -32,23 +29,18 @@ from hermes_sdk import Plugin
 from hermes_sdk.memory import RecallStatus
 from hermes_sdk.providers import MemoryProvider
 
+from .archive_recall import (
+    DEFAULT_SEARCH_LIMIT, DEFAULT_TRUST, MAX_SEARCH_LIMIT, PREFETCH_HITS,
+    fts_query, keyword_terms, pack_cards, ranked, similarity, terms_for, tokens_for,
+)
+
 MAX_ENTRY_CHARS = 8000
 MAX_TITLE_CHARS = 120
 MAX_TAGS_CHARS = 200
 MAX_GET_CHARS = 4000
-PREFETCH_HITS = 3
-PREFETCH_CHARS = 900
-DEFAULT_SEARCH_LIMIT = 5
-MAX_SEARCH_LIMIT = 20
 NEAR_DUPE = 0.75
-RECENT_USED_BOOST = 0.4
-USE_BOOST = 0.05
-RECENT_DAYS = 7
 USAGE_FLUSH_NOTES = 100
 USAGE_FLUSH_SECONDS = 60
-KEYWORD_BOOST = 0.5
-TRUST_BOOST = 0.2
-DEFAULT_TRUST = 0.5
 MAX_KEYWORDS = 12
 MAX_KEYWORD_CHARS = 40
 ORIGINS = ("said", "confirmed", "inferred", "unknown")
@@ -66,58 +58,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "rerank_timeout": 3.0,
 }
 
-_STOP = frozenset("""
-a about above after again against all am an and any are aren't as at be because been before
-being below between both but by can cannot could didn't do does doesn't doing don't down during
-each few for from further had hadn't has hasn't have haven't having he her here hers herself
-him himself his how i if in into is isn't it its itself let's me more most mustn't my myself
-no nor not of off on once only or other ought our ours ourselves out over own same shan't she
-should shouldn't so some such than that the their theirs them themselves then there these they
-this those through to too under until up very was wasn't we were weren't what when where which
-while who whom why with won't would wouldn't you your yours yourself yourselves ok okay yes no
-hey hello hi thanks thank please sure yeah yep nope right now just like get got make want
-need see look using use used within when what which who how why will shall may might should would could want please tell say ask help thing things something anything maybe really actually
-""".split())
-
-_WORD = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]{1,}")
-_KEYWORD_WORD = re.compile(r"[a-z0-9]{2,}")
-
-
-def _terms(text: str, limit: int = 12) -> list[str]:
-    words: list[str] = []
-    for word in _WORD.findall((text or "").lower()):
-        word = word.strip("._+-")
-        if len(word) < 3 or word in _STOP or word in words:
-            continue
-        words.append(word[:64])
-        if len(words) >= limit:
-            break
-    return words
-
-
-def _fts_query(text: str) -> str:
-    terms = _terms(text)
-    return " OR ".join(f'"{term}"' for term in terms)
-
 
 def _digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
-
-
-def _tokens(text: str) -> frozenset[str]:
-    words = (word.strip("._+-") for word in _WORD.findall((text or "").lower()))
-    return frozenset(word for word in words if len(word) > 2 and word not in _STOP)
-
-
-def _similarity(left: frozenset[str], right: frozenset[str]) -> float:
-    if not left or not right:
-        return 0.0
-    return len(left & right) / len(left | right)
-
-
-def _keyword_terms(keyword: str) -> list[str]:
-    terms = [w for w in _KEYWORD_WORD.findall(keyword.lower()) if w not in _STOP]
-    return terms or [keyword.lower().strip()[:40]]
 
 
 def _parse_keywords(value: Any) -> list[str] | None:
@@ -149,16 +92,21 @@ def _parse_date(value: Any) -> int | None:
         return None
     if isinstance(value, bool):
         raise ValueError("valid_from must be a date or epoch seconds")
-    if isinstance(value, (int, float)):
-        return int(value)
     text = str(value).strip()
-    if text.isdigit():
-        return int(text)
+    if isinstance(value, (int, float)) or text.isdecimal():
+        try:
+            seconds = int(value)
+        except (ValueError, OverflowError) as exc:
+            raise ValueError("valid_from must be a date or epoch seconds") from exc
+        if not -(2**63) <= seconds < 2**63:
+            raise ValueError("valid_from is out of range")
+        return seconds
     try:
-        day = datetime.strptime(text[:10], "%Y-%m-%d").replace(tzinfo=UTC)
+        # Also accept existing ISO timestamps. Their date has always meant midnight UTC.
+        day = datetime.fromisoformat(text).date()
     except ValueError as exc:
         raise ValueError("valid_from must be YYYY-MM-DD or epoch seconds") from exc
-    return int(day.timestamp())
+    return int(datetime(day.year, day.month, day.day, tzinfo=UTC).timestamp())
 
 
 def _is_on(value: Any) -> bool:
@@ -218,16 +166,42 @@ def _cosine(left: list[float], right: list[float]) -> float:
     return dot / (norm_l * norm_r)
 
 
-def _excerpt(body: str, terms: list[str]) -> str:
-    text = body or ""
-    lowered = text.lower()
-    for term in terms:
-        pos = lowered.find(term)
-        if pos >= 0:
-            start = max(0, pos - 40)
-            end = min(len(text), pos + len(term) + 100)
-            return ("…" if start else "") + text[start:end].replace("\n", " ") + ("…" if end < len(text) else "")
-    return text[:140].replace("\n", " ")
+def _past_fact(con: sqlite3.Connection, slot: str, as_of: Any) -> dict[str, Any]:
+    """Read the effective version at the end of a UTC day, or all versions."""
+    if not slot:
+        return {"error": "note has no slot history"}
+    sql = ("SELECT version, valid_from, valid_to, trust, origin, title, body, sha, note, created_at "
+           "FROM facts WHERE slot = ?")
+    params: tuple = (slot,)
+    if as_of is None:
+        sql += " ORDER BY version DESC"
+    else:
+        if not isinstance(as_of, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", as_of):
+            return {"error": "as_of must be YYYY-MM-DD"}
+        try:
+            day = datetime.strptime(as_of, "%Y-%m-%d").replace(tzinfo=UTC)
+        except ValueError:
+            return {"error": "as_of must be YYYY-MM-DD"}
+        at = int(day.timestamp()) + 86400 - 1
+        sql += (" AND valid_from <= ? AND (valid_to IS NULL OR valid_to > ?) "
+                "ORDER BY version DESC LIMIT 1")
+        params = (slot, at, at)
+    cursor = con.execute(sql, params)
+    cursor.row_factory = sqlite3.Row
+    versions = []
+    for row in cursor:
+        fact = dict(row)
+        body = fact["body"] or ""
+        fact["body"] = body[:MAX_GET_CHARS]
+        fact["truncated"] = len(body) > MAX_GET_CHARS
+        versions.append(fact)
+    if as_of is not None:
+        if not versions:
+            return {"error": "no recorded fact for that date"}
+        return {"slot": slot, "as_of": as_of, **versions[0]}
+    if not versions:
+        return {"error": "no such slot"}
+    return {"slot": slot, "versions": versions}
 
 
 def _write_args(args: dict[str, Any]) -> dict[str, Any]:
@@ -263,12 +237,53 @@ def _write_args(args: dict[str, Any]) -> dict[str, Any]:
         valid_from = _parse_date(args.get("valid_from"))
     except ValueError as exc:
         return {"error": str(exc)}
-    end = bool(args.get("end"))
+    end = _is_on(args.get("end"))
     if end and not slot:
         return {"error": "end needs a slot"}
     return {"text": text, "title": title, "tags": tags, "slot": slot, "keywords": keywords,
             "trust": trust, "origin": origin, "valid_from": valid_from, "end": end,
-            "sha": _digest(text), "new_tokens": _tokens(text)}
+            "sha": _digest(text)}
+
+
+def _insert_note(con: sqlite3.Connection, title: str, text: str, tags: str, sha: str, created: int) -> int:
+    # FTS5 can reuse a deleted rowid. Never assign the id of a closed fact to a new note.
+    note = con.execute(
+        "SELECT 1 + max(coalesce((SELECT rowid FROM entries ORDER BY rowid DESC LIMIT 1), 0), "
+        "coalesce((SELECT max(note) FROM facts), 0))").fetchone()[0]
+    con.execute(
+        "INSERT INTO entries (rowid, title, body, tags, sha, created_at, last_used, uses) "
+        "VALUES (?, ?, ?, ?, ?, ?, 0, 0)", (note, title, text, tags, sha, created))
+    return note
+
+
+def _repair_slots(con: sqlite3.Connection) -> None:
+    """Split shared v1/v2 notes and restore active snapshots lost in a merge or close."""
+    # After backfill, an unversioned pointer has no surviving note. Leaving it
+    # would attach the next allocation of that id to an unrelated slot.
+    con.execute("DELETE FROM slots WHERE NOT EXISTS "
+                "(SELECT 1 FROM facts WHERE facts.slot = slots.slot AND valid_to IS NULL)")
+    # Give the existing id to the slot matching the live text. Never infer missing
+    # history from a different slot or discard an unmatched standalone note.
+    rows = con.execute(
+        "SELECT s.slot, s.note, f.title, f.body, f.tags, f.sha, f.created_at, e.body = f.body "
+        "FROM slots s JOIN facts f ON f.slot = s.slot AND f.valid_to IS NULL "
+        "LEFT JOIN entries e ON e.rowid = s.note "
+        "WHERE s.note IN (SELECT note FROM slots GROUP BY note HAVING count(*) > 1) "
+        "OR e.rowid IS NULL OR e.body IS NOT f.body "
+        "ORDER BY s.note, (e.body = f.body) DESC, (e.title = f.title) DESC, s.slot"
+    ).fetchall()
+    retained: set[int] = set()
+    for slot, old, title, body, tags, sha, created, matches in rows:
+        if matches and old not in retained:
+            retained.add(old)
+            continue
+        note = _insert_note(con, title, body, tags, sha, created)
+        con.execute("UPDATE slots SET note = ? WHERE slot = ?", (note, slot))
+        con.execute("UPDATE facts SET note = ? WHERE slot = ? AND valid_to IS NULL", (note, slot))
+        if matches:
+            con.execute("INSERT OR IGNORE INTO keywords SELECT ?, keyword, term FROM keywords WHERE note = ?",
+                        (note, old))
+    con.execute("CREATE UNIQUE INDEX slots_note ON slots(note)")
 
 
 class ArchiveMemory(MemoryProvider):
@@ -296,6 +311,9 @@ class ArchiveMemory(MemoryProvider):
         home = kwargs.get("hermes_home")
         if not home:
             raise ValueError("archive memory needs hermes_home")
+        if self._db is not None:
+            self.shutdown()
+            self._pending_uses.clear()
         self._home = Path(home)
         self._db = self._home / "memories" / "archive.db"
         self._db.parent.mkdir(parents=True, exist_ok=True)
@@ -303,6 +321,7 @@ class ArchiveMemory(MemoryProvider):
         self._embeddings_on = _is_on(self._settings.get("embeddings"))
         self._rerank_on = _is_on(self._settings.get("rerank"))
         with self._lock, self._open() as con:
+            con.execute("BEGIN IMMEDIATE")
             con.execute(
                 "CREATE VIRTUAL TABLE IF NOT EXISTS entries USING fts5("
                 "title, body, tags, sha UNINDEXED, created_at UNINDEXED, last_used UNINDEXED, "
@@ -323,7 +342,17 @@ class ArchiveMemory(MemoryProvider):
                 "CREATE TABLE IF NOT EXISTS vectors ("
                 "note INTEGER PRIMARY KEY, model TEXT NOT NULL, dim INTEGER NOT NULL, "
                 "vec TEXT NOT NULL, updated INTEGER NOT NULL)")
-            self._backfill_facts(con)
+            con.execute("CREATE INDEX IF NOT EXISTS facts_note ON facts(note)")
+            con.execute("CREATE INDEX IF NOT EXISTS facts_current ON facts(slot) WHERE valid_to IS NULL")
+            if not con.execute("SELECT 1 FROM sqlite_master WHERE name = 'slots_note'").fetchone():
+                self._backfill_facts(con)
+                _repair_slots(con)
+                # v2 tokenized accented keywords as fragments of ASCII.
+                for note, word in con.execute("SELECT DISTINCT note, keyword FROM keywords").fetchall():
+                    if not word.isascii():
+                        con.execute("DELETE FROM keywords WHERE note = ? AND keyword = ?", (note, word))
+                        con.executemany("INSERT OR IGNORE INTO keywords VALUES (?, ?, ?)",
+                                        [(note, word, term) for term in keyword_terms(word)])
 
     @staticmethod
     def _backfill_facts(con: sqlite3.Connection) -> None:
@@ -357,32 +386,32 @@ class ArchiveMemory(MemoryProvider):
                 "Use archive_write for durable facts that do not fit the pinned memory, and "
                 "archive_search to look them up.")
 
-    def _flush_usage(self) -> None:
-        """Flush buffered uses/last_used bumps in one small transaction (keeps search <5 ms)."""
+    @contextlib.contextmanager
+    def _writing(self):
+        # Different sessions may open the same profile. Serialize the lookup and
+        # write together, and keep buffered counters until the commit succeeds.
         with self._lock:
-            if not self._pending_uses:
-                return
-            pending = dict(self._pending_uses)
-            self._pending_uses.clear()
-            try:
-                with self._open() as con:
+            with self._open() as con:
+                con.execute("BEGIN IMMEDIATE")
+                now = int(time.time())
+                if self._pending_uses:
                     con.executemany(
                         "UPDATE entries SET last_used = ?, uses = uses + ? WHERE rowid = ?",
-                        [(int(time.time()), count, note) for note, count in pending.items()])
-            except sqlite3.Error:
-                for note, count in pending.items():
-                    self._pending_uses[note] = self._pending_uses.get(note, 0) + count
+                        [(now, count, note) for note, count in self._pending_uses.items()])
+                yield con, now
+            self._pending_uses.clear()
             self._last_flush = time.time()
 
-    def _apply_pending(self, con: sqlite3.Connection, now: int) -> None:
-        """Apply buffered uses/last_used bumps inside an existing write transaction."""
-        if not self._pending_uses:
-            return
-        pending = self._pending_uses
-        self._pending_uses = {}
-        con.executemany("UPDATE entries SET last_used = ?, uses = uses + ? WHERE rowid = ?",
-                        [(now, count, note) for note, count in pending.items()])
-        self._last_flush = time.time()
+    def _flush_if_due(self) -> None:
+        if (len(self._pending_uses) >= USAGE_FLUSH_NOTES
+                or time.time() - self._last_flush >= USAGE_FLUSH_SECONDS):
+            self._flush_usage()
+
+    def _flush_usage(self) -> None:
+        if self._pending_uses:
+            # Read-only or temporarily busy archives can retry at the next flush.
+            with contextlib.suppress(sqlite3.Error), self._writing():
+                pass
 
     def shutdown(self) -> None:
         self._flush_usage()
@@ -423,21 +452,19 @@ class ArchiveMemory(MemoryProvider):
         try:
             with self._lock, self._open() as con:
                 con.execute(
-                    "INSERT OR REPLACE INTO vectors (note, model, dim, vec, updated) VALUES (?, ?, ?, ?, ?)",
-                    (note, str(self._settings.get("embedding_model") or "text-embedding-3-small"),
-                     len(vector), json.dumps(vector), int(time.time())))
+                    "INSERT OR REPLACE INTO vectors (note, model, dim, vec, updated) "
+                    "SELECT rowid, ?, ?, ?, ? FROM entries WHERE rowid = ? AND title = ? AND body = ?",
+                    (str(self._settings.get("embedding_model") or "text-embedding-3-small"),
+                     len(vector), json.dumps(vector), int(time.time()), note, title, text))
         except sqlite3.Error:
             pass
 
-    def _semantic_scores(self, con: sqlite3.Connection, query: str) -> dict[int, float]:
-        if not self._embeddings_on:
-            return {}
-        query_vector = self._embed(query)
-        if not query_vector:
-            return {}
+    def _semantic_scores(self, con: sqlite3.Connection, query_vector: list[float]) -> dict[int, float]:
         out: dict[int, float] = {}
-        threshold = float(self._settings.get("embedding_min_score") or 0.75)
-        for note, raw in con.execute("SELECT note, vec FROM vectors").fetchall():
+        threshold = float(self._settings["embedding_min_score"])
+        model = str(self._settings.get("embedding_model") or "text-embedding-3-small")
+        for note, raw in con.execute("SELECT note, vec FROM vectors WHERE model = ? AND dim = ?",
+                                     (model, len(query_vector))):
             try:
                 score = _cosine(query_vector, json.loads(raw))
             except (ValueError, TypeError):
@@ -474,26 +501,9 @@ class ArchiveMemory(MemoryProvider):
 
     def prefetch(self, query: str, *, session_id: str = "") -> str:
         hits = self._search(query, limit=PREFETCH_HITS)
-        if not isinstance(hits, list) or not hits:
-            self._last = None
-            return ""
-        header = "Archive memory (local notes recalled for this turn):"
-        tail = "Call archive_search for more."
-        budget = PREFETCH_CHARS - len(header) - 1 - len(tail) - 1
-        lines = [header]
-        used = 0
-        for hit in hits:
-            line = f"- [{hit['id']}] {hit['title'] or 'note'}: {hit['snippet']}"
-            if used + len(line) + 1 > budget:
-                break
-            lines.append(line)
-            used += len(line) + 1
-        if len(lines) == 1:
-            self._last = None
-            return ""
-        lines.append(tail)
-        self._last = RecallStatus(provider_label="Archive", count=len(lines) - 2)
-        return "\n".join(lines)
+        block, count = pack_cards(hits) if isinstance(hits, list) else ("", 0)
+        self._last = RecallStatus(provider_label="Eva Echo", count=count) if count else None
+        return block
 
     def recall_status(self) -> RecallStatus | None:
         return self._last
@@ -540,12 +550,13 @@ class ArchiveMemory(MemoryProvider):
             },
             {
                 "name": "archive_get",
-                "description": "Read one archive memory note in full by id or slot; history=true returns every version of a slotted fact.",
+                "description": "Read an archive note by id or slot. For a saved fact, use as_of for a past date or history=true for every version.",
                 "parameters": {
                     "type": "object",
                     "properties": {
                         "id": {"type": "integer", "description": "Note id (from prefetch or search)."},
                         "slot": {"type": "string", "description": "Slot key instead of an id (optional)."},
+                        "as_of": {"type": "string", "description": "Version in effect at the end of a UTC day (YYYY-MM-DD). Use the slot key for closed facts."},
                         "history": {"type": "boolean", "description": "Return all versions of the slot (valid_from, valid_to, trust, origin)."},
                     },
                 },
@@ -562,9 +573,7 @@ class ArchiveMemory(MemoryProvider):
         return json.dumps({"error": f"unknown tool {tool_name}"})
 
     def _get(self, args: dict[str, Any]) -> dict[str, Any]:
-        history = bool(args.get("history"))
-        raw_slot = args.get("slot")
-        slot = str(raw_slot).strip().lower()[:120] if raw_slot else ""
+        slot = str(args.get("slot") or "").strip().lower()[:120]
         if slot and not re.fullmatch(r"[a-z0-9_.:\-]+", slot):
             return {"error": "slot must be lowercase letters, digits, dots, dashes or underscores"}
         raw_id = args.get("id")
@@ -576,29 +585,23 @@ class ArchiveMemory(MemoryProvider):
                 note_id = int(raw_id)
             except ValueError:
                 return {"error": "id must be an integer"}
+            if not 0 < note_id < 2**63:
+                return {"error": "no such note"}
         if note_id is None and not slot:
             return {"error": "id must be an integer"}
+        as_of = args.get("as_of")
+        history = _is_on(args.get("history"))
+        if as_of is not None and history:
+            return {"error": "choose either as_of or history"}
         with self._lock, self._open() as con:
-            if not slot and note_id is not None:
-                held = con.execute("SELECT slot FROM slots WHERE note = ? ORDER BY slot LIMIT 1", (note_id,)).fetchone()
+            con.execute("BEGIN")
+            if note_id is not None:
+                held = con.execute("SELECT slot FROM slots WHERE note = ?", (note_id,)).fetchone()
+                if slot and (not held or held[0] != slot):
+                    return {"error": "id does not match slot"}
                 slot = held[0] if held else ""
-            if history:
-                if not slot:
-                    return {"error": "note has no slot history"}
-                facts = con.execute(
-                    "SELECT version, valid_from, valid_to, trust, origin, title, body, sha, note, created_at "
-                    "FROM facts WHERE slot = ? ORDER BY version DESC", (slot,)).fetchall()
-                if not facts:
-                    return {"error": "no such slot"}
-                versions = []
-                for version, valid_from, valid_to, trust, origin, title, body, sha, note, created_at in facts:
-                    versions.append({
-                        "version": version, "valid_from": valid_from, "valid_to": valid_to,
-                        "trust": trust, "origin": origin, "title": title,
-                        "body": (body or "")[:MAX_GET_CHARS], "sha": sha, "note": note,
-                        "created_at": created_at,
-                    })
-                return {"slot": slot, "versions": versions}
+            if history or as_of is not None:
+                return _past_fact(con, slot, as_of)
             if note_id is None:
                 held = con.execute("SELECT note FROM slots WHERE slot = ?", (slot,)).fetchone()
                 if not held:
@@ -610,6 +613,7 @@ class ArchiveMemory(MemoryProvider):
             if row is None:
                 return {"error": "no such note"}
             self._pending_uses[note_id] = self._pending_uses.get(note_id, 0) + 1
+            uses = row[6] + self._pending_uses[note_id]
             keywords = [r[0] for r in con.execute(
                 "SELECT DISTINCT keyword FROM keywords WHERE note = ? ORDER BY keyword", (note_id,))]
             fact = None
@@ -617,9 +621,10 @@ class ArchiveMemory(MemoryProvider):
                 fact = con.execute(
                     "SELECT trust, origin, valid_from FROM facts WHERE slot = ? AND valid_to IS NULL "
                     "ORDER BY version DESC LIMIT 1", (slot,)).fetchone()
+        self._flush_if_due()
         body = row[2]
         out: dict[str, Any] = {"id": row[0], "title": row[1], "tags": row[3], "created_at": row[4],
-                               "uses": row[6] + self._pending_uses.get(row[0], 0),
+                               "uses": uses,
                                "body": body[:MAX_GET_CHARS],
                                "truncated": len(body) > MAX_GET_CHARS}
         if slot:
@@ -633,7 +638,7 @@ class ArchiveMemory(MemoryProvider):
     def _store_keywords(self, con: sqlite3.Connection, note: int, keywords: list[str]) -> None:
         con.execute("DELETE FROM keywords WHERE note = ?", (note,))
         for keyword in keywords:
-            for term in _keyword_terms(keyword):
+            for term in keyword_terms(keyword):
                 con.execute("INSERT OR IGNORE INTO keywords (note, keyword, term) VALUES (?, ?, ?)",
                             (note, keyword, term))
 
@@ -644,15 +649,18 @@ class ArchiveMemory(MemoryProvider):
             "SELECT version, trust, origin FROM facts WHERE slot = ? ORDER BY version DESC LIMIT 1",
             (slot,)).fetchone()
         version = (previous[0] if previous else 0) + 1
-        con.execute("UPDATE facts SET valid_to = ? WHERE slot = ? AND valid_to IS NULL", (now, slot))
+        effective = valid_from if valid_from is not None else now
+        con.execute("UPDATE facts SET valid_to = max(valid_from, ?) WHERE slot = ? AND valid_to IS NULL",
+                    (effective, slot))
         con.execute(
             "INSERT INTO facts (slot, version, note, title, body, tags, sha, trust, origin, "
             "valid_from, valid_to, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)",
             (slot, version, note, title, body, tags, sha,
              trust if trust is not None else (previous[1] if previous else DEFAULT_TRUST),
              origin if origin is not None else (previous[2] if previous else "unknown"),
-             valid_from if valid_from is not None else now, now))
-        con.execute("INSERT OR REPLACE INTO slots (slot, note) VALUES (?, ?)", (slot, note))
+             effective, now))
+        con.execute("INSERT INTO slots (slot, note) VALUES (?, ?) "
+                    "ON CONFLICT(slot) DO UPDATE SET note = excluded.note", (slot, note))
         return version
 
     def _write(self, args: dict[str, Any]) -> dict[str, Any]:
@@ -662,103 +670,74 @@ class ArchiveMemory(MemoryProvider):
         text, title = parsed["text"], parsed["title"]
         tags, slot, keywords = parsed["tags"], parsed["slot"], parsed["keywords"]
         trust, origin, valid_from = parsed["trust"], parsed["origin"], parsed["valid_from"]
-        end, sha, new_tokens = parsed["end"], parsed["sha"], parsed["new_tokens"]
-        now = int(time.time())
-        result: dict[str, Any]
-        with self._lock, self._open() as con:
-            self._apply_pending(con, now)
+        end, sha = parsed["end"], parsed["sha"]
+        with self._writing() as (con, now):
+            held = con.execute("SELECT note FROM slots WHERE slot = ?", (slot,)).fetchone() if slot else None
+            if end:
+                if not held:
+                    return {"error": "no active fact for that slot"}
+                note = held[0]
+                con.execute("UPDATE facts SET valid_to = max(valid_from, ?) WHERE slot = ? AND valid_to IS NULL",
+                            (now, slot))
+                con.execute("DELETE FROM slots WHERE slot = ?", (slot,))
+                con.execute("DELETE FROM entries WHERE rowid = ?", (note,))
+                con.execute("DELETE FROM keywords WHERE note = ?", (note,))
+                con.execute("DELETE FROM vectors WHERE note = ?", (note,))
+                return {"ok": True, "slot": slot, "id": note, "ended": True}
+
             if slot:
-                held = con.execute("SELECT note FROM slots WHERE slot = ?", (slot,)).fetchone()
-                if end:
-                    if not held:
-                        return {"error": "no active fact for that slot"}
-                    note = held[0]
-                    con.execute("UPDATE facts SET valid_to = ? WHERE slot = ? AND valid_to IS NULL", (now, slot))
-                    con.execute("DELETE FROM slots WHERE slot = ?", (slot,))
-                    con.execute("DELETE FROM entries WHERE rowid = ?", (note,))
-                    con.execute("DELETE FROM keywords WHERE note = ?", (note,))
-                    con.execute("DELETE FROM vectors WHERE note = ?", (note,))
-                    return {"ok": True, "slot": slot, "id": note, "ended": True}
                 if held:
                     note = held[0]
                     con.execute(
                         "UPDATE entries SET title = ?, body = ?, tags = ?, sha = ?, last_used = ?, "
-                        "uses = uses + 1 WHERE rowid = ?",
-                        (title, text, tags, sha, now, note))
-                    version = self._start_fact(con, slot, note, title, text, tags, sha,
-                                               trust, origin, valid_from, now)
-                    if keywords is not None:
-                        self._store_keywords(con, note, keywords)
-                    result = {"ok": True, "id": note, "replaced": True, "slot": slot, "version": version}
+                        "uses = uses + 1 WHERE rowid = ?", (title, text, tags, sha, now, note))
+                    con.execute("DELETE FROM vectors WHERE note = ?", (note,))
                 else:
-                    existing = con.execute("SELECT rowid, title FROM entries WHERE sha = ? LIMIT 1", (sha,)).fetchone()
-                    if existing:
-                        note = existing[0]
-                        version = self._start_fact(con, slot, note, title or existing[1] or "",
-                                                   text, tags, sha, trust, origin, valid_from, now)
-                        if keywords is not None:
-                            self._store_keywords(con, note, keywords)
-                        result = {"ok": True, "id": note, "duplicate": True, "slot": slot, "version": version}
-                    else:
-                        result = self._write_new(con, text, title, tags, keywords, sha, new_tokens,
-                                                 slot, trust, origin, valid_from, now)
+                    note = _insert_note(con, title, text, tags, sha, now)
+                version = self._start_fact(con, slot, note, title, text, tags, sha, trust, origin, valid_from, now)
+                result: dict[str, Any] = {"ok": True, "id": note, "slot": slot, "version": version}
+                if held:
+                    result["replaced"] = True
+                else:
+                    result["chars"] = len(text)
             else:
-                existing = con.execute("SELECT rowid FROM entries WHERE sha = ? LIMIT 1", (sha,)).fetchone()
-                if existing:
-                    note = existing[0]
-                    if keywords is not None:
-                        self._store_keywords(con, note, keywords)
-                    result = {"ok": True, "id": note, "duplicate": True}
-                else:
-                    result = self._write_new(con, text, title, tags, keywords, sha, new_tokens,
-                                             "", trust, origin, valid_from, now)
-        if result.get("ok") and result.get("id") is not None:
-            self._maybe_embed(int(result["id"]), title, text)
+                result = self._write_note(con, text, title, tags, sha, now)
+                note = result["id"]
+                if self._embeddings_on:
+                    title, text = con.execute("SELECT title, body FROM entries WHERE rowid = ?", (note,)).fetchone()
+            if keywords is not None:
+                self._store_keywords(con, note, keywords)
+        self._maybe_embed(note, title, text)
         return result
 
-    def _write_new(self, con: sqlite3.Connection, text: str, title: str, tags: str,
-                   keywords: list[str] | None, sha: str, new_tokens: frozenset[str],
-                   slot: str, trust: float | None, origin: str | None,
-                   valid_from: int | None, now: int) -> dict[str, Any]:
-        fts = _fts_query(text)
-        if fts and new_tokens:
-            try:
-                rows = con.execute(
-                    "SELECT rowid, title, body, tags FROM entries WHERE entries MATCH ? "
-                    "ORDER BY rank LIMIT 8", (fts,)).fetchall()
-            except sqlite3.Error:
-                rows = []
+    @staticmethod
+    def _write_note(con: sqlite3.Connection, text: str, title: str, tags: str, sha: str,
+                    now: int) -> dict[str, Any]:
+        # Only standalone notes may coalesce. Slot identity survives identical text.
+        existing = con.execute(
+            "SELECT rowid FROM entries WHERE sha = ? AND rowid NOT IN (SELECT note FROM slots) LIMIT 1",
+            (sha,)).fetchone()
+        if existing:
+            return {"ok": True, "id": existing[0], "duplicate": True}
+        fts = fts_query(terms_for(text))
+        if fts:
+            new_tokens = tokens_for(text)
+            rows = con.execute(
+                "SELECT rowid, title, body, tags FROM entries WHERE entries MATCH ? "
+                "AND rowid NOT IN (SELECT note FROM slots) ORDER BY rank LIMIT 8", (fts,)).fetchall()
             for rowid, old_title, old_body, old_tags in rows:
-                if _similarity(_tokens(old_body), new_tokens) >= NEAR_DUPE:
+                if similarity(tokens_for(old_body), new_tokens) >= NEAR_DUPE:
                     merged_tags = " ".join(dict.fromkeys(f"{old_tags} {tags}".split()))[:MAX_TAGS_CHARS]
                     merged_body = text if len(text) > len(old_body) else old_body
                     con.execute(
                         "UPDATE entries SET title = ?, body = ?, tags = ?, sha = ?, uses = uses + 1 "
                         "WHERE rowid = ?",
                         (old_title or title, merged_body, merged_tags, _digest(merged_body), rowid))
-                    out: dict[str, Any] = {"ok": True, "id": rowid, "merged": True}
-                    if slot:
-                        out["version"] = self._start_fact(
-                            con, slot, rowid, old_title or title, merged_body, merged_tags,
-                            _digest(merged_body), trust, origin, valid_from, now)
-                        out["slot"] = slot
-                    if keywords is not None:
-                        self._store_keywords(con, rowid, keywords)
-                    return out
-        cursor = con.execute(
-            "INSERT INTO entries (title, body, tags, sha, created_at, last_used, uses) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)", (title, text, tags, sha, now, 0, 0))
-        note = cursor.lastrowid
-        if note is None:
-            return {"error": "archive write failed"}
-        result: dict[str, Any] = {"ok": True, "id": note, "chars": len(text)}
-        if slot:
-            result["version"] = self._start_fact(
-                con, slot, note, title, text, tags, sha, trust, origin, valid_from, now)
-            result["slot"] = slot
-        if keywords is not None:
-            self._store_keywords(con, note, keywords)
-        return result
+                    if merged_body != old_body or (not old_title and title):
+                        con.execute("DELETE FROM vectors WHERE note = ?", (rowid,))
+                    return {"ok": True, "id": rowid, "merged": True}
+        note = _insert_note(con, title, text, tags, sha, now)
+        return {"ok": True, "id": note, "chars": len(text)}
 
     def _search(self, query: str, *, limit: int = DEFAULT_SEARCH_LIMIT,
                 raw: bool = False) -> list[dict[str, Any]] | dict[str, Any]:
@@ -770,81 +749,23 @@ class ArchiveMemory(MemoryProvider):
             except (TypeError, ValueError):
                 limit = DEFAULT_SEARCH_LIMIT
         limit = max(1, min(limit, MAX_SEARCH_LIMIT))
-        terms = _terms(query)
-        fts = _fts_query(query)
+        terms = terms_for(query)
         if not terms or self._db is None or not self._db.exists():
             return {"hits": []} if raw else []
-        now = int(time.time())
+        # A slow optional embedding request must not block the profile's local reads or writes.
+        vector = self._embed(query) if self._embeddings_on else None
         try:
             with self._lock, self._open() as con:
-                rows = con.execute(
-                    "SELECT rowid, title, snippet(entries, 1, '[', ']', '…', 12), tags, created_at, uses, "
-                    "last_used, bm25(entries, 2.5, 1.0, 1.5, 0, 0, 0, 0) FROM entries "
-                    "WHERE entries MATCH ? ORDER BY rank LIMIT ?",
-                    (fts, max(limit * 4, 20))).fetchall()
-                candidates: dict[int, list[Any]] = {row[0]: list(row) for row in rows}
-                best_base = min((row[7] for row in rows), default=-1.0)
-                marks = ",".join("?" for _ in terms)
-                keyword_rows = con.execute(
-                    f"SELECT note, COUNT(*) FROM keywords WHERE term IN ({marks}) "
-                    "GROUP BY note ORDER BY 2 DESC LIMIT 50", terms).fetchall()
-                added: set[int] = set()
-                for note, matches in keyword_rows:
-                    if note in candidates:
-                        candidates[note][7] -= KEYWORD_BOOST + 0.05 * (int(matches) - 1)
-                        continue
-                    base = con.execute(
-                        "SELECT rowid, title, body, tags, created_at, uses, last_used FROM entries WHERE rowid = ?",
-                        (note,)).fetchone()
-                    if not base:
-                        continue
-                    snippet = _excerpt(base[2], terms)
-                    candidates[note] = [base[0], base[1], snippet, base[3], base[4], base[5], base[6],
-                                        best_base - KEYWORD_BOOST - 0.05 * (int(matches) - 1)]
-                    added.add(note)
-                for note, score in self._semantic_scores(con, query).items():
-                    if note in candidates:
-                        continue
-                    base = con.execute(
-                        "SELECT rowid, title, body, tags, created_at, uses, last_used FROM entries WHERE rowid = ?",
-                        (note,)).fetchone()
-                    if not base:
-                        continue
-                    snippet = _excerpt(base[2], terms)
-                    candidates[note] = [base[0], base[1], snippet, base[3], base[4], base[5], base[6],
-                                        best_base - 0.25 - score]
-                trust_map = dict(con.execute(
-                    "SELECT s.note, f.trust FROM slots s JOIN facts f ON f.slot = s.slot AND f.valid_to IS NULL"
-                ).fetchall())
-
-                def rank(row: list[Any]) -> float:
-                    # BM25 is the base; a note that keeps being useful gets a small lift so
-                    # repeatedly recalled knowledge outranks one-off mentions.
-                    recency = RECENT_USED_BOOST if row[6] and now - row[6] <= RECENT_DAYS * 86400 else 0.0
-                    trust = trust_map.get(row[0], DEFAULT_TRUST)
-                    trust_boost = TRUST_BOOST * (trust - DEFAULT_TRUST) if trust > DEFAULT_TRUST else 0.0
-                    return row[7] - min(row[5], 10) * USE_BOOST - recency - trust_boost
-
-                rows = sorted(candidates.values(), key=rank)[:limit]
-                for row in rows:
-                    self._pending_uses[row[0]] = self._pending_uses.get(row[0], 0) + 1
-                slot_map = dict(con.execute("SELECT note, slot FROM slots").fetchall())
-                fact_map = {note: (trust, origin) for (slot, trust, origin), note in (
-                    (r[:3], r[3]) for r in con.execute(
-                        "SELECT f.slot, f.trust, f.origin, s.note FROM facts f JOIN slots s ON s.slot = f.slot "
-                        "AND f.valid_to IS NULL").fetchall())}
+                con.execute("BEGIN")
+                scores = self._semantic_scores(con, vector) if vector else {}
+                hits = ranked(con, terms, limit, semantic=scores)
+                for hit in hits:
+                    note = hit["id"]
+                    self._pending_uses[note] = self._pending_uses.get(note, 0) + 1
+                    hit["uses"] += self._pending_uses[note]
         except sqlite3.Error:
             return {"hits": []} if raw else []
-        hits: list[dict[str, Any]] = []
-        for row in rows:
-            hit: dict[str, Any] = {"id": row[0], "title": row[1], "snippet": row[2], "tags": row[3],
-                                   "created_at": row[4],
-                                   "uses": row[5] + self._pending_uses.get(row[0], 0)}
-            if row[0] in slot_map:
-                hit["slot"] = slot_map[row[0]]
-            if row[0] in fact_map:
-                hit["trust"], hit["origin"] = fact_map[row[0]]
-            hits.append(hit)
+        self._flush_if_due()
         hits = self._rerank(query, hits)
         return {"hits": hits} if raw else hits
 

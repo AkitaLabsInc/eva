@@ -7,77 +7,70 @@ pinned memory plus stale notes. Writes memories/archive-curator.md and prints a 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
-import re
 import sqlite3
 import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-_STOP = frozenset("""
-a about above after again against all am an and any are as at be because been before being below
-between both but by can could did do does doing down during each few for from further had has
-have having he her here hers him his how i if in into is it its itself me more most my no nor
-not of off on once only or other our out over own same she should so some such than that the
-their them then there these they this those through to too under until up very was we were what
-when where which while who whom why with would you your yours should know want please tell say
-ask need help thing things something anything maybe really actually just like get got make
-""".split())
-_WORD = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]{1,}")
+if __package__:
+    from .archive_recall import similarity, tokens_for
+else:
+    from archive_recall import similarity, tokens_for
+
+
 _NEAR = 0.90
 PROMOTE_USES = 3
 PROMOTE_DAYS = 30
 STALE_DAYS = 30
 
 
-def _tokens(text: str) -> frozenset[str]:
-    words = (w.strip("._+-") for w in _WORD.findall((text or "").lower()))
-    return frozenset(w for w in words if len(w) > 2 and w not in _STOP)
-
-
-def _sim(a: frozenset[str], b: frozenset[str]) -> float:
-    if not a or not b:
-        return 0.0
-    return len(a & b) / len(a | b)
-
-
 def _stamp(at: int) -> str:
     return datetime.fromtimestamp(at, UTC).strftime("%Y-%m-%d")
 
 
-def _merge(con: sqlite3.Connection, target: tuple, source: tuple) -> None:
+def _merge(con: sqlite3.Connection, target: tuple, source: tuple, tables: set[str]) -> tuple:
     # target/source: (rowid, title, body, tags, sha, created_at, last_used, uses)
     body = source[2] if len(source[2]) > len(target[2]) else target[2]
-    import hashlib
-
     sha = hashlib.sha256(body.encode("utf-8")).hexdigest()[:16]
     tags = " ".join(dict.fromkeys(f"{target[3]} {source[3]}".split()))[:200]
+    merged = (target[0], target[1] or source[1], body, tags, sha, min(target[5], source[5]),
+              max(target[6], source[6]), min(10000, target[7] + source[7]))
     con.execute(
         "UPDATE entries SET title = ?, body = ?, tags = ?, sha = ?, created_at = ?, last_used = ?, uses = ? "
-        "WHERE rowid = ?",
-        (target[1] or source[1], body, tags, sha, min(target[5], source[5]),
-         max(target[6], source[6]), min(10000, target[7] + source[7]), target[0]))
+        "WHERE rowid = ?", (*merged[1:], target[0]))
+    if "keywords" in tables:
+        con.execute("INSERT OR IGNORE INTO keywords SELECT ?, keyword, term FROM keywords WHERE note = ?",
+                    (target[0], source[0]))
+        con.execute("DELETE FROM keywords WHERE note = ?", (source[0],))
+    if "vectors" in tables:
+        if merged[1:3] != target[1:3]:
+            con.execute("DELETE FROM vectors WHERE note = ?", (target[0],))
+        if merged[1:3] == source[1:3]:
+            con.execute("UPDATE OR IGNORE vectors SET note = ? WHERE note = ?", (target[0], source[0]))
+        con.execute("DELETE FROM vectors WHERE note = ?", (source[0],))
     con.execute("DELETE FROM entries WHERE rowid = ?", (source[0],))
+    return merged
 
 
-def _cluster_near_duplicates(con: sqlite3.Connection, report: dict, cols: str) -> None:
+def _cluster_near_duplicates(con: sqlite3.Connection, report: dict, notes: str, tables: set[str]) -> None:
     """Merge notes whose token sets are near-identical (token Jaccard >= _NEAR)."""
-    rows = con.execute(f"SELECT {cols} FROM entries ORDER BY rowid").fetchall()
+    rows = con.execute(f"{notes} ORDER BY rowid LIMIT 2001").fetchall()
     if len(rows) > 2000:
         return
-    tokens = {row[0]: _tokens(row[2]) for row in rows}
+    tokens = {row[0]: tokens_for(row[2]) for row in rows}
     consumed: set[int] = set()
-    rows_by_id = {row[0]: row for row in rows}
     for i, left in enumerate(rows):
         if left[0] in consumed:
             continue
         for right in rows[i + 1:]:
             if right[0] in consumed:
                 continue
-            if _sim(tokens[left[0]], tokens[right[0]]) >= _NEAR:
-                _merge(con, rows_by_id[left[0]], right)
+            if similarity(tokens[left[0]], tokens[right[0]]) >= _NEAR:
+                left = _merge(con, left, right, tables)
                 consumed.add(right[0])
                 report["merges"].append({"kept": left[0], "merged": right[0],
                                          "title": left[1] or right[1]})
@@ -120,31 +113,32 @@ def run(home: Path) -> dict:
     report = {"at": int(time.time()), "db": str(db), "notes": 0, "chars": 0, "merges": [],
               "duplicates": [], "promote": [], "top": [], "stale": 0, "vacuumed": False,
               "inbox": []}
+    _collect_inbox(home, report)
     if not db.exists():
         return report
     con = sqlite3.connect(str(db), timeout=10)
     try:
         cols = "rowid, title, body, tags, sha, created_at, last_used, uses"
-        rows = con.execute(f"SELECT {cols} FROM entries").fetchall()
-        if not rows:
+        con.execute("BEGIN IMMEDIATE")
+        tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        report["notes"], report["chars"] = con.execute(
+            "SELECT count(*), coalesce(sum(length(body)), 0) FROM entries").fetchone()
+        if not report["notes"]:
             return report
-        report["notes"] = len(rows)
-        report["chars"] = sum(len(r[2] or "") for r in rows)
 
-        # 1. exact content duplicates (same sha) — keep the lowest id
-        by_sha: dict[str, list] = {}
-        for row in rows:
-            by_sha.setdefault(row[4], []).append(row)
-        for group in by_sha.values():
-            if len(group) < 2:
-                continue
-            group.sort(key=lambda r: r[0])
-            for source in group[1:]:
-                _merge(con, group[0], source)
-                report["duplicates"].append(source[0])
+        # The same text can belong to different facts. Only free notes may merge.
+        notes = f"SELECT {cols} FROM entries"
+        if "slots" in tables:
+            notes += " WHERE rowid NOT IN (SELECT note FROM slots)"
+        by_sha: dict[str, tuple] = {}
+        for row in con.execute(f"{notes} ORDER BY rowid").fetchall():
+            if row[4] in by_sha:
+                by_sha[row[4]] = _merge(con, by_sha[row[4]], row, tables)
+                report["duplicates"].append(row[0])
+            else:
+                by_sha[row[4]] = row
 
-        # 2. near-duplicate clusters (token Jaccard >= 0.90)
-        _cluster_near_duplicates(con, report, cols)
+        _cluster_near_duplicates(con, report, notes, tables)
 
         # 3. index maintenance
         con.execute("INSERT INTO entries(entries) VALUES('optimize')")
@@ -156,15 +150,13 @@ def run(home: Path) -> dict:
 
         # 4. promote / report
         _report_promotions(con, report, cols, home, int(time.time()))
-        # 5. pending distillation proposals (never auto-applied: review, then archive_write)
-        _collect_inbox(home, report)
     finally:
         con.close()
     return report
 
 
 def render(report: dict) -> str:
-    if not report["notes"]:
+    if not report["notes"] and not report["inbox"]:
         return "# Archive memory curator\n\nNo archive notes yet.\n"
     lines = [f"# Archive memory curator · {datetime.fromtimestamp(report['at'], UTC).isoformat(timespec='seconds')}", "",
              f"- notes: {report['notes']} · chars: {report['chars']:,}",
@@ -209,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     if "--json" in argv:
         print(json.dumps(report, indent=2, sort_keys=True))
         return 0
-    if not report["notes"]:
+    if not report["notes"] and not report["inbox"]:
         print("Archive memory: empty — nothing to curate.")
         return 0
     summary = (f"Archive memory: {report['notes']} notes · {report['chars']:,} chars · "

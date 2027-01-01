@@ -1,7 +1,7 @@
 #!/bin/sh
 # Provision Eva's memory tiers on an EvaOS host: select the bundled memory-archive provider,
-# install the curator and recall-eval scripts under $HERMES_HOME/scripts and create their
-# weekly no-agent cron jobs. Idempotent; --check verifies without changing anything.
+# install maintenance scripts in the profile and schedule daily and weekly
+# no-agent jobs. Idempotent; --check verifies without changing anything.
 set -eu
 umask 077
 
@@ -24,6 +24,7 @@ while [ "$#" -gt 0 ]; do
     esac
 done
 
+export HERMES_HOME="$home"
 eva_bin=${EVA_BIN:-/root/.local/bin/eva}
 [ -x "$eva_bin" ] || eva_bin=$(command -v eva 2>/dev/null || true)
 [ -n "$eva_bin" ] && [ -x "$eva_bin" ] || { echo "Eva launcher not found." >&2; exit 1; }
@@ -44,8 +45,14 @@ say() { printf '==> %s\n' "$*"; }
 
 # 1. scripts (copied under the names the running cron jobs use on this appliance)
 check_file() { [ -f "$2" ] && cmp -s "$1" "$2"; }
-for pair in "curator.py:archive_curator.py" "eval.py:memory_eval.py" "eval_set.json:memory_eval_set.json" "distill.py:memory_distill.py"; do
+for pair in "archive_recall.py:archive_recall.py" "curator.py:archive_curator.py" \
+            "eval.py:memory_eval.py" "eval_set.json:memory_eval_set.json" \
+            "distill.py:memory_distill.py"; do
     src="$plugin/${pair%%:*}"; dst="$scripts/${pair##*:}"
+    # Expected answers belong to this host. Only seed the sample questions once.
+    if [ "${pair%%:*}" = eval_set.json ] && [ -s "$dst" ]; then
+        continue
+    fi
     if [ "$mode" = check ]; then
         check_file "$src" "$dst" || { echo "missing or stale: $dst"; missing=1; }
     else
@@ -66,7 +73,7 @@ else
     run "$eva_bin" config set memory.provider memory-archive
 fi
 
-# 3. weekly curator and eval jobs
+# 3. weekly curator and eval, daily distillation
 job_ok() { "$eva_bin" cron list 2>/dev/null | grep -q "Name: *$1"; }
 for job in "Archive memory curator:archive_curator.py:30 5 * * 0" \
            "Memory recall eval:memory_eval.py:45 5 * * 0" \

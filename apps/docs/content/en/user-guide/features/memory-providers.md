@@ -1,12 +1,12 @@
 ---
 sidebar_position: 4
 title: "Memory Providers"
-description: "External memory provider plugins — Honcho, OpenViking, Mem0, Hindsight, Holographic, Supermemory, ByteRover, RetainDB"
+description: "Eva Echo and external memory providers including Holographic, Honcho, OpenViking, Mem0, Hindsight and Supermemory"
 ---
 
 # Memory Providers
 
-External memory provider plugins give the agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. They install from the [plugin catalog](./plugins.md) (Honcho, Hindsight, Supermemory, Mem0, OpenViking, Holographic, and the legacy ByteRover and RetainDB plugins). Only **one** external provider can be active at a time — the built-in memory is always active alongside it.
+Choose **one** memory provider per profile to work alongside `MEMORY.md` and `USER.md`. Eva includes [Eva Echo](#eva-echo) for local recall and dated decisions. Install other providers from the [plugin catalog](./plugins.md).
 
 ## Quick Start
 
@@ -28,7 +28,7 @@ memory:
 
 ## How It Works
 
-When a memory provider is active, Eva automatically:
+Depending on the provider, Eva can perform these tasks automatically.
 
 1. **Injects provider context** into the system prompt (what the provider knows)
 2. **Prefetches relevant memories** before each turn (background, non-blocking)
@@ -42,6 +42,22 @@ The built-in memory (MEMORY.md / USER.md) continues to work exactly as before. T
 Everything Eva hands a provider (turns, the transcript including tool output, recall queries, session-end and pre-compression transcripts, mirrored memory writes, delegation results and the arguments of the provider's own tools) passes through the same secret scrub as chat-platform and cron delivery first, so a key echoed into tool output is masked before the provider can store it. Like that delivery scrub it applies even with `security.redact_secrets: false`. Unlike chat delivery, credential-named URL query parameters (`?api_key=…`, `?accessToken=…`) and URL userinfo are masked too in what a provider stores; the arguments of the provider's own tools keep their URLs intact, because a tool may fetch the URL it is given (a pre-signed or share link). A remote image in a synced turn is stored too, so a signed image URL (`?X-Amz-Signature=…`) reaches the provider masked; inline (`data:`) images pass through unchanged. Credentials with no recognisable shape (an arbitrary password, an opaque token outside a `key=value` or `Bearer` context) are not detected; your local transcript keeps the original text.
 
 ## Available Providers
+
+### Eva Echo
+
+**“What launch date had we agreed on by March 3?”** Echo keeps a history of facts you save under a stable key, called a slot. If you saved May 20 on March 2 and changed it to June 4 on March 10, Eva can still look up the March 3 plan. Normal recall shows June 4.
+
+```bash
+eva config set memory.provider memory-archive
+```
+
+Start a new session or restart the gateway. Run `eva memory status` to check that `memory-archive` is active. Selecting Echo leaves any other provider’s data in place. It does not import that data.
+
+- Ask Eva to save a changing fact under a key such as `atlas.launch`. Use that key again for updates. Two projects can share the same launch date and change independently.
+- `archive_search` looks up current notes and facts by text or keywords. `archive_get` with a slot and `as_of` (YYYY-MM-DD) returns the version in effect at the end of that UTC day. `history=true` lists all versions, including closed ones.
+- The archive uses SQLite in the active profile. Automatic recall adds up to three short excerpts per turn, at most 900 characters in total. Embeddings and reranking are optional and off by default. Your chat model still receives the recalled excerpts.
+
+On [EvaOS](../../guides/evaos.md#memory-on-the-appliance), the daily job queues potential memories for review. For questions about relationships between people and projects, [Holographic](#holographic) also offers entity aliases and optional graph expansion.
 
 ### Honcho
 
@@ -772,6 +788,7 @@ package command. Restart Eva after successful dependency preparation.
 
 | Provider | Storage | Cost | Tools | Dependencies | Unique Feature |
 |----------|---------|------|-------|-------------|----------------|
+| **Eva Echo** (bundled) | Local | Free | 3 | `eva config set memory.provider memory-archive` | Dated decisions, compact recall and the EvaOS review inbox |
 | **Honcho** (plugin catalog) | Cloud/Self-hosted | Paid/Free | 5 | `eva plugins install honcho` | Dialectic user modeling + session-scoped context |
 | **OpenViking** (plugin catalog) | Self-hosted | Free | 6 | `eva plugins install openviking` + server | Filesystem hierarchy + tiered loading |
 | **Mem0** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4 | `eva plugins install mem0` | Server-side LLM extraction + self-hosted/OSS modes |
@@ -786,7 +803,7 @@ package command. Restart Eva after successful dependency preparation.
 
 Each provider's data is isolated per [agent](../profiles.md):
 
-- **Local storage providers** (Holographic, ByteRover) use `$HERMES_HOME/` paths which differ per agent
+- **Local storage providers** (Eva Echo, Holographic, ByteRover) use `$HERMES_HOME/` paths which differ per agent
 - **Config file providers** (Honcho, Mem0, Hindsight, Supermemory) store config in `$HERMES_HOME/` so each agent has its own credentials
 - **Cloud providers** (RetainDB) auto-derive agent-scoped project names
 - **Env var providers** (OpenViking) are configured via each agent's `.env` file

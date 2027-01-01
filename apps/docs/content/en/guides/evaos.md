@@ -309,11 +309,26 @@ Schedule `eva host maintain --task gateway --apply` from a separate administrato
 
 ## Memory on the appliance
 
-Eva's pinned memory is two files injected into every request: `USER.md` (`memory.user_char_limit`, default 3300 here) and `MEMORY.md` (`memory.memory_char_limit`, default 6600 here). Long-tail facts, decisions and lessons live in the bundled `memory-archive` provider — a local SQLite FTS5 database at `memories/archive.db` — so the per-turn prompt cost stays constant while the archive grows with the disk.
+**Eva Echo** keeps a local history of saved decisions. Ask which launch date was in effect last Friday or when a filesystem setting changed. Eva can look up earlier versions without bringing them into normal recall.
 
-Select it per profile with `eva config set memory.provider memory-archive` and a gateway restart — the provider is bundled, so no plugin enable entry is needed. Fresh appliances get this from `scripts/evaos_memory.sh` (which also installs the three scripts below and their cron jobs; `--check` verifies). Tools: `archive_write` (sha256 dedupe, near-duplicate merge at token-set Jaccard ≥ 0.75, optional `slot` key that turns the note into a **versioned fact** — rewriting the slot closes the old version and writes a new one with `valid_from`/`valid_to`, `trust` and `origin`; `end=true` closes it; optional `keywords` up to 12 give synonym recall), `archive_search` (weighted BM25 plus usage/recency, keyword and trust boosts) and `archive_get` (by id or slot; `history=true` returns every version). Each non-trivial turn prefetches up to three recall cards within 900 characters.
+The profile’s pinned `USER.md` and `MEMORY.md` still travel with each request. Echo stores additional notes in `memories/archive.db` using SQLite FTS5. It brings back up to three relevant excerpts per turn within 900 characters. Embeddings and reranking are off by default. Enabling either can send text to the endpoint you configure.
 
-The provider's directory carries three maintenance scripts. `curator.py` merges duplicates, optimises the index, lists promotion candidates and pending inbox proposals, and writes `memories/archive-curator.md`. `eval.py` with `eval_set.json` scores recall (search@1/5, prefetch@3, MRR, controls, latency) into `memories/memory-eval.md` and `memories/memory-eval-history.jsonl`. `distill.py` runs daily: it reads the day's sessions and new journal lines and queues candidate notes in `memories/archive-inbox.jsonl` (secret-screened, deduplicated); nothing enters the archive until reviewed and stored with `archive_write`. Optional `embeddings` and `rerank` stay off by default under `plugins.entries.memory-archive.settings` and are only considered when the eval history shows synonym misses. Copy the scripts into `$HERMES_HOME/scripts` and schedule them with `eva cron create --script … --no-agent`.
+### Set up or refresh Echo
+
+Fresh appliances use `scripts/evaos_memory.sh` to select `memory-archive`, install the maintenance scripts and schedule three local jobs. On an existing Echo appliance, run these commands from the updated checkout to refresh the copied scripts. Substitute your profile path if it differs. The installer keeps your existing evaluation questions and reuses the three scheduled jobs.
+
+```sh
+sh scripts/evaos_memory.sh --eva-home /srv/eva-home
+sh scripts/evaos_memory.sh --eva-home /srv/eva-home --check
+```
+
+Restart the gateway when idle. For the provider alone, run `eva config set memory.provider memory-archive` in the desired profile and restart the gateway. See [Eva Echo](../user-guide/features/memory-providers.md#eva-echo) for dated lookups and how to switch providers.
+
+### Review proposed memories
+
+- **Daily**, `memory_distill.py` checks recent sessions and new host journal entries. It screens for likely secrets and duplicates, then queues up to five suggestions in `memories/archive-inbox.jsonl`. Unprocessed suggestions carry over. Review the text before saving a proposal with `archive_write`.
+- **Weekly**, `archive_curator.py` merges duplicate standalone notes, optimises the index and lists frequently recalled notes and open proposals in `memories/archive-curator.md`. Separate versioned facts stay independent even when they have identical text.
+- **Weekly**, `memory_eval.py` tests local recall against `scripts/memory_eval_set.json`. Tailor the questions and expected titles to this host. The reports in `memories/memory-eval.md` and `memories/memory-eval-history.jsonl` track search results, how many expected notes fit into the prompt, and latency.
 
 ## Recover or roll back
 

@@ -1,20 +1,16 @@
 """Distillation proposes notes to the inbox only; secrets, duplicates and archive edits never land."""
 from __future__ import annotations
 
-import importlib.util
 import json
 import sqlite3
 import time
 from pathlib import Path
 
-DISTILL = Path(__file__).resolve().parents[3] / "plugins" / "memory" / "memory-archive" / "distill.py"
+from plugins.memory import import_provider_module
 
 
 def _module():
-    spec = importlib.util.spec_from_file_location("memory_archive_distill_test", DISTILL)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return import_provider_module("memory-archive", "distill")
 
 
 def _home_with_sources(tmp_path: Path, now: int) -> Path:
@@ -50,7 +46,7 @@ def _home_with_sources(tmp_path: Path, now: int) -> Path:
 
 def test_distill_proposes_to_inbox_only(tmp_path: Path):
     now = int(time.time())
-    home = _home_with_sources(tmp_path, now)
+    home = _home_with_sources(tmp_path / "profile #1", now)
     module = _module()
     archive_before = sqlite3.connect(str(home / "memories" / "archive.db")).execute(
         "SELECT COUNT(*) FROM entries").fetchone()[0]
@@ -69,3 +65,28 @@ def test_distill_proposes_to_inbox_only(tmp_path: Path):
     assert archive_after == archive_before
     again = module.run(home, hours=24, now=now)
     assert again["proposed"] == []
+
+
+def test_empty_profile_can_distill_before_first_memory(tmp_path: Path):
+    module = _module()
+    assert module.run(tmp_path)["proposed"] == []
+    assert not (tmp_path / "memories" / "archive.db").exists()
+
+
+def test_distill_resumes_after_daily_limit_including_journal(tmp_path: Path):
+    from persistence.conversation.messages import NewMessage
+    from persistence_assembly import open_persistence, profile_scope
+
+    now = int(time.time())
+    home = _home_with_sources(tmp_path, now)
+    module = _module()
+    with open_persistence(profile_scope(home=home)) as store:
+        for topic in ("build reports", "delivery manifests", "trip expenses", "client invoices", "design reviews"):
+            store.messages.append("s1", NewMessage(
+                role="user", content=f"Remember to file {topic} every Friday.", timestamp=now - 10))
+    first = module.run(home, now=now)["proposed"]
+    second = module.run(home, now=now + 86400)["proposed"]
+    assert len(first) == module.MAX_PROPOSALS
+    assert any("design reviews" in item["text"] for item in second)
+    assert any("Host events" in item["title"] for item in second)
+    assert not module.run(home, now=now + 86401)["proposed"]

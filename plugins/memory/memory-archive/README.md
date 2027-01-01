@@ -1,84 +1,79 @@
-# memory-archive
+# Eva Echo
 
-A third memory tier for Eva: durable notes and slot-backed facts that live **outside** the
-prompt budget in a local SQLite FTS5 database (`$HERMES_HOME/memories/archive.db`), recalled
-on demand.
+**“What launch date had we agreed on by March 3?”** Eva Echo can look up the plan in effect that day, show the current one and tell you when it changed. It keeps saved decisions and long-term notes in a local SQLite archive, separate from the pinned `USER.md` and `MEMORY.md` files.
 
-- **Pinned tiers (unchanged):** `USER.md` (who the operator is) and `MEMORY.md` (durable
-  facts) are injected into every request.
-- **Archive (this plugin):** long-tail facts, decisions, references and lessons.
-  `archive_write` saves a note (sha256 dedupe plus near-duplicate merge at token-set
-  Jaccard ≥ 0.75). An optional `slot` key (e.g. `host.root_fs.journaled`) turns the note
-  into a **versioned fact**: writing the slot again closes the old version and writes a new
-  one with `valid_from` / `valid_to`, `trust` (0..1) and `origin` (`said`, `confirmed`,
-  `inferred`, `unknown`); `archive_write(end=true)` closes the slot without a new version.
-  `archive_get(history=true)` returns every version.
-- **Keywords / synonyms:** `archive_write` accepts up to 12 `keywords` (≤ 40 chars each)
-  stored beside the note and used as an extra recall signal — a question using a keyword
-  (e.g. "liveness") finds a note whose text says "sampled" without embeddings.
-- **Retrieval:** `archive_search` queries FTS5 with weighted BM25 (title ×2.5, tags ×1.5)
-  plus usage/recency, keyword and trust boosts; `archive_get` expands one note by id or slot.
-  On every non-trivial turn `prefetch` puts the best 3 short cards into context — the whole
-  recall block stays within **900 characters**.
-- **Distillation:** `distill.py` (daily, no-agent) reads the day's session messages and new
-  host-journal lines, extracts preference/decision sentences and notable host events, and
-  queues candidates in `memories/archive-inbox.jsonl` (secret-screened, de-duplicated against
-  the archive and inbox). Nothing enters the archive until reviewed and stored with
-  `archive_write`; the weekly curator lists pending inbox items.
-- **Optional semantics, off by default:** `embeddings` and `rerank` can be enabled under
-  `plugins.entries.memory-archive.settings` in the profile `config.yaml` with an
-  OpenAI-compatible embeddings endpoint and/or a Cohere-shaped rerank endpoint. Both are
-  marked on only when the eval history shows synonym misses; no numpy is needed (pure
-  standard library), and with them off there is no network access at all.
-- **Skills / sessions (unchanged):** procedures stay in skills; episodes stay in
-  `state.db` and are searched with `session_search`.
+## Turn it on
 
-Everything is local — no network, no external service, no credentials unless the optional
-online features are switched on.
-
-## Activation
-
-Bundled provider: select it in the profile once.
+Echo ships with Eva under the provider name `memory-archive`.
 
 ```sh
 eva config set memory.provider memory-archive
-# restart the gateway (or use: eva host maintain --task gateway --apply --when-idle)
 ```
 
-The provider is bundled, so no `plugins.enabled` entry is needed; `scripts/evaos_memory.sh`
-on a fresh appliance selects it, installs these scripts and creates the weekly cron jobs.
-`eva memory status` confirms the active provider.
+Start a new session or restart the gateway when idle. Run `eva memory status` to confirm that `memory-archive` is active. Each profile keeps its own `memories/archive.db`. Selecting Echo leaves other providers’ data in place.
 
-## Optional settings
+**Upgrading an archive** keeps the existing provider name, file and tools. On first open, Eva separates older slots that shared a note and restores missing current text where an active snapshot survived. It cannot reconstruct facts that were never recorded. On EvaOS, [refresh the scheduled scripts](../../../apps/docs/content/en/guides/evaos.md#set-up-or-refresh-echo) as well.
 
-Under `plugins.entries.memory-archive.settings`:
+## Follow a decision through time
 
-| key | default | meaning |
+Tell Eva to save the Atlas launch date under `atlas.launch` and to use that same key for changes. A key like this is called a **slot**. Other projects can use the same date and change independently.
+
+Here are the corresponding tool calls.
+
+```text
+archive_write(slot="atlas.launch", title="Atlas launch date", text="Atlas launches May 20.", valid_from="2026-03-02", keywords=["rollout"], origin="said")
+archive_write(slot="atlas.launch", title="Atlas launch date", text="Atlas launches June 4.", valid_from="2026-03-10", origin="confirmed")
+```
+
+| Ask Eva | Tool call | Result |
 | --- | --- | --- |
-| `embeddings` | `off` | `on` sends note/query text to the configured OpenAI-compatible `/embeddings` endpoint and stores vectors in the same SQLite file |
-| `embedding_url`, `embedding_model`, `embedding_key_env` | empty / empty / `OPENAI_API_KEY` | endpoint, model and the *name* of the env var (or profile `.env` entry) holding its key |
-| `embedding_min_score`, `embedding_timeout` | `0.75`, `5.0` | cosine floor and request timeout |
-| `rerank` | `off` | `on` rescoring of top hits through a Cohere-shaped `/v1/rerank` endpoint (default local `http://127.0.0.1:8080/v1/rerank`) |
-| `rerank_url`, `rerank_model`, `rerank_timeout` | local default, empty, `3.0` | rerank endpoint, model and timeout |
+| When is the rollout? | `archive_search(query="rollout")` | June 4 |
+| Which date was in the plan on March 3? | `archive_get(slot="atlas.launch", as_of="2026-03-03")` | May 20 |
+| What changed? | `archive_get(slot="atlas.launch", history=true)` | Both versions, newest first, with their dates and origins |
 
-URLs must be HTTPS or localhost/127.0.0.1; failures fall back to keyword ranking silently.
+- `archive_write` updates a slot immediately. `valid_from` records when the fact took effect and defaults to the write time. Each version keeps its creation time, effective interval, trust (0 to 1) and origin (`said`, `confirmed`, `inferred` or `unknown`). Trust and origin carry forward unless supplied.
+- `as_of` reads the version in effect at the end of the specified UTC day. A change takes effect on that date. A gap or a day before the first known version returns an error. A past lookup describes what was in effect, even if it was recorded later.
+- `archive_write(slot="atlas.launch", text="closed", end=true)` removes the fact from ordinary recall. Use the slot key to read its history after closure. `archive_get` returns up to 4,000 characters per version and marks truncated text.
+- Omit `slot` to write a standalone note. Echo merges exact duplicates and similar notes with token-set Jaccard similarity of at least 0.75. It checks for changed numbers and common English negations first. Use separate slots whenever two similar facts need independent histories.
 
-## Curator, eval and distill
+## What reaches the model
 
-This directory also carries the three maintenance tools:
+`archive_search` uses SQLite FTS5 with weighted BM25, recent use, keywords and trust. It searches current entries. Add up to 12 keywords of up to 40 characters each to match alternative wording. Omit `keywords` on an update to keep existing terms, or pass `[]` to clear them.
 
-- `curator.py` — merges exact and near-duplicate notes (Jaccard ≥ 0.90), optimises the FTS
-  index, reports promotion candidates for the pinned memory and lists inbox proposals;
-  writes `memories/archive-curator.md`. Never deletes unused knowledge.
-- `eval.py` + `eval_set.json` — a fixed question set (28 positive questions across facts,
-  keywords, host, incident, runbook, evaos, tooling, constraint, convention, memory + 2
-  controls) scored with the same query, ranking and top-3 prefetch budget the provider uses.
-  Baseline: 28/28 search@1, 28/28 prefetch@3, MRR 1.0, controls 2/2, ~0.4 ms. Writes
-  `memories/memory-eval.md` and one line per run in `memories/memory-eval-history.jsonl`.
-- `distill.py` — the daily self-learning loop described above; writes only the inbox.
+Automatic recall includes up to **three excerpts within 900 characters** per turn. The full database stays on disk. The selected chat model receives the excerpts. Use `archive_get` by id or slot for details and `session_search` for the original conversation.
 
-For scheduled runs, copy the scripts (and question set) into `$HERMES_HOME/scripts/` and
-create no-agent cron jobs, as the appliance does:
+## Optional search services
+
+Both features are off by default. Configure them under `plugins.entries.memory-archive.settings` in the profile’s `config.yaml`.
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `embeddings` | `off` | Send note and query text to an OpenAI-compatible embeddings service. Store vectors in the archive. |
+| `embedding_url`, `embedding_model`, `embedding_key_env` | empty, `text-embedding-3-small`, `OPENAI_API_KEY` | Base URL, model and name of the environment variable holding the key. |
+| `embedding_min_score`, `embedding_timeout` | `0.75`, `5.0` | Minimum cosine similarity and request timeout in seconds. |
+| `rerank` | `off` | Send the query and top excerpts to a Cohere-compatible reranking endpoint. |
+| `rerank_url`, `rerank_model`, `rerank_timeout` | `http://127.0.0.1:8080/v1/rerank`, `rerank`, `3.0` | Endpoint, model and timeout in seconds. |
+
+Use HTTPS or a loopback address. If a service is unavailable, Eva falls back to local search. Changing the embedding model excludes vectors from the previous model. Writing a note with embeddings enabled computes its vector.
+
+## Review and measure recall
+
+EvaOS installs three no-agent jobs. Each uses the profile selected by `HERMES_HOME`.
+
+- `distill.py` reads recent session messages and new host journal lines daily. It screens for likely secrets and duplicates, then queues up to five suggestions in `memories/archive-inbox.jsonl`. Review them before saving with `archive_write`. Remaining candidates carry over to the next run.
+- `curator.py` runs weekly. It merges duplicate standalone notes (near-duplicate threshold 0.90), optimises the search index and writes `memories/archive-curator.md` with pending suggestions and frequently used notes to consider pinning.
+- `eval.py` runs weekly. It shares the local ranker and excerpt budget with the provider. It opens the archive read-only and skips optional network services. It reports first- and top-five matches, visible top-three matches, mean reciprocal rank (misses score zero), control questions and latency. See `memories/memory-eval.md` and `memories/memory-eval-history.jsonl`.
+
+The supplied `eval_set.json` contains 28 questions and two controls for a particular host. Adapt the questions and expected titles to your own archive before interpreting the scores. For example, the launch example above supports this question set.
+
+```json
+{"questions": [
+  {"q": "When is the rollout?", "expect_title": "Atlas launch date"},
+  {"q": "penguin habitat", "control": true}
+]}
+```
+
+For manual scheduling, copy `archive_recall.py` alongside the scripts in `$HERMES_HOME/scripts/`. Name the other files `archive_curator.py`, `memory_eval.py`, `memory_eval_set.json` and `memory_distill.py` to match the appliance.
 
 ```sh
 eva cron create '30 5 * * 0' --name 'Archive memory curator' \
@@ -88,5 +83,3 @@ eva cron create '45 5 * * 0' --name 'Memory recall eval' \
 eva cron create '15 4 * * *' --name 'Memory distill' \
     --script memory_distill.py --no-agent --deliver local
 ```
-
-All four scripts read `$HERMES_HOME` (default `~/.hermes`).

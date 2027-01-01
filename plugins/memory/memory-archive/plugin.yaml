@@ -1,4 +1,5 @@
 name: memory-archive
-version: 2.0.0
-description: Local FTS5 archive memory — notes, slot-backed facts with history, keywords, distill inbox; optional embeddings/rerank off by default.
+label: Eva Echo
+version: 2.1.0
+description: Eva Echo stores notes and versioned facts locally. Recall a saved decision by date, search by keyword or review proposed memories on EvaOS.
 provides_tools: [archive_write, archive_search, archive_get]

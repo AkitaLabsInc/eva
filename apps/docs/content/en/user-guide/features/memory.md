@@ -579,6 +579,12 @@ On a messaging platform, approve a skill from its gist + metadata, or open
 Full details in [Gating agent skill writes](./skills.md#gating-agent-skill-writes-skillswrite_approval).
 
 
+## Eva Echo
+
+Use [Eva Echo](./memory-providers.md#eva-echo) to track decisions that change over time. Save the launch date under a key such as `atlas.launch` and update the same key when the team reschedules. In a later chat you can ask what the plan was on a particular day. Eva keeps the history in the profile’s local archive and recalls up to three relevant excerpts per turn.
+
+Select the bundled provider with `eva config set memory.provider memory-archive`, then start a new session or restart the gateway.
+
 ## External Memory Providers
 
 For deeper, persistent memory that goes beyond MEMORY.md and USER.md, external memory provider plugins such as Honcho, Hindsight, Supermemory, Mem0, OpenViking and Holographic (plus the unsupported legacy ByteRover and RetainDB plugins) are available from the [plugin catalog](plugins.md) via `eva plugins install <name>`.

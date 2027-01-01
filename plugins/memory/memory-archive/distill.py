@@ -18,26 +18,22 @@ import re
 import sqlite3
 import sys
 import time
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
 from hermes_constants import get_hermes_home
+
+if __package__:
+    from .archive_recall import NoteTokens, similarity, tokens_for
+else:
+    from archive_recall import NoteTokens, similarity, tokens_for
 
 MAX_PROPOSALS = 5
 MAX_TEXT = 1200
 MIN_TEXT = 36
 NEAR_DUPE = 0.75
 
-_STOP = frozenset("""
-a about above after again against all am an and any are as at be because been before being below
-between both but by can could did do does doing down during each few for from further had has
-have having he her here hers him his how i if in into is it its itself me more most my no nor
-not of off on once only or other our out over own same she should so some such than that the
-their them then there these they this those through to too under until up very was we were what
-when where which while who whom why with would you your yours should know want please tell say
-ask need help thing things something anything maybe really actually just like get got make
-""".split())
-_WORD = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]{1,}")
 _SIGNAL = re.compile(
     r"\b(remember|note that|from now on|always|never|prefer|prefs?|we decided|decided to|"
     r"decision:|lesson:|don'?t forget|keep in mind|make sure|i want you to|use .* instead)\b", re.IGNORECASE)
@@ -60,17 +56,6 @@ def _digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
-def _tokens(text: str) -> frozenset[str]:
-    words = (w.strip("._+-") for w in _WORD.findall((text or "").lower()))
-    return frozenset(w for w in words if len(w) > 2 and w not in _STOP)
-
-
-def _similarity(left: frozenset[str], right: frozenset[str]) -> float:
-    if not left or not right:
-        return 0.0
-    return len(left & right) / len(left | right)
-
-
 def _looks_secret(text: str) -> bool:
     return bool(_SECRET.search(text or ""))
 
@@ -82,17 +67,14 @@ def _title_from(text: str) -> str:
     return (words[:57].rsplit(" ", 1)[0] + "…") if " " in words[:57] else words[:60]
 
 
-def _load_archive_texts(home: Path) -> list[tuple[str, frozenset[str]]]:
+def _load_archive_texts(home: Path) -> list[tuple[str, NoteTokens]]:
     db = home / "memories" / "archive.db"
     if not db.exists():
         return []
     try:
-        from hermes_cli.sqlite_safe_read import connect_tracked
-
-        con = connect_tracked(f"file:{db}?mode=ro", tracking_path=db, uri=True, timeout=5)
-        rows = con.execute("SELECT body FROM entries").fetchall()
-        con.close()
-        return [(str(body or ""), _tokens(str(body or ""))) for (body,) in rows]
+        with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=5)) as con:
+            rows = con.execute("SELECT body FROM entries").fetchall()
+        return [(str(body or ""), tokens_for(str(body or ""))) for (body,) in rows]
     except sqlite3.Error:
         return []
 
@@ -195,20 +177,23 @@ def run(home: Path, hours: float = 24.0, now: int | None = None, dry_run: bool =
     memories = home / "memories"
     state_path = memories / ".distill-state.json"
     state = _read_state(state_path)
+    since = min(since, int(state.get("resume_since", since)))
     proposals, highest_message = _session_candidates(home, since, state, now)
     journal_props, journal_lines = _journal_candidates(home, state, now)
     proposals.extend(journal_props)
 
-    archive_texts = _load_archive_texts(home)
-    inbox_texts = _existing_inbox(home)
+    archive_texts = _load_archive_texts(home) if proposals else []
+    inbox_texts = _existing_inbox(home) if proposals else []
     known_sha = {_digest(text) for text in inbox_texts}
+    known_sha.update(_digest(text) for text, _ in archive_texts)
     seen_sha: set[str] = set()
-    seen_tokens: list[frozenset[str]] = []
-    inbox_tokens = [_tokens(text) for text in inbox_texts]
+    seen_tokens: list[NoteTokens] = []
+    inbox_tokens = [tokens_for(text) for text in inbox_texts]
 
     accepted: list[dict] = []
     skipped = 0
-    for item in proposals:
+    resume = False
+    for index, item in enumerate(proposals):
         text = item["text"].strip()
         if len(text) < MIN_TEXT or len(text) > MAX_TEXT:
             skipped += 1
@@ -217,13 +202,13 @@ def run(home: Path, hours: float = 24.0, now: int | None = None, dry_run: bool =
             skipped += 1
             continue
         sha = _digest(text)
-        tokens = _tokens(text)
+        tokens = tokens_for(text)
         if sha in known_sha or sha in seen_sha:
             skipped += 1
             continue
-        if any(_similarity(tokens, other) >= NEAR_DUPE for _, other in archive_texts) or \
-                any(_similarity(tokens, other) >= NEAR_DUPE for other in inbox_tokens) or \
-                any(_similarity(tokens, other) >= NEAR_DUPE for other in seen_tokens):
+        if any(similarity(tokens, other) >= NEAR_DUPE for _, other in archive_texts) or \
+                any(similarity(tokens, other) >= NEAR_DUPE for other in inbox_tokens) or \
+                any(similarity(tokens, other) >= NEAR_DUPE for other in seen_tokens):
             skipped += 1
             continue
         seen_sha.add(sha)
@@ -232,10 +217,16 @@ def run(home: Path, hours: float = 24.0, now: int | None = None, dry_run: bool =
         item["status"] = "pending"
         accepted.append(item)
         if len(accepted) >= MAX_PROPOSALS:
+            # Preserve the unread tail across the next day's rolling time window.
+            if index + 1 < len(proposals):
+                highest_message = item["source"]["message_id"]
+                journal_lines = int(state.get("journal_lines") or 0)
+                resume = True
             break
 
-    if accepted and not dry_run:
+    if not dry_run:
         memories.mkdir(parents=True, exist_ok=True)
+    if accepted and not dry_run:
         inbox = memories / "archive-inbox.jsonl"
         is_new = not inbox.exists()
         with inbox.open("a", encoding="utf-8") as handle:
@@ -244,8 +235,10 @@ def run(home: Path, hours: float = 24.0, now: int | None = None, dry_run: bool =
         if is_new:
             os.chmod(inbox, 0o600)
     if not dry_run:
-        _write_state(state_path, {"last_message_id": max(highest_message, int(state.get("last_message_id") or 0)),
-                                  "journal_lines": journal_lines})
+        checkpoint = {"last_message_id": highest_message, "journal_lines": journal_lines}
+        if resume:
+            checkpoint["resume_since"] = since
+        _write_state(state_path, checkpoint)
     return {"at": now, "proposed": accepted, "skipped": skipped,
             "inbox": str(memories / "archive-inbox.jsonl"), "dry_run": dry_run}
 
