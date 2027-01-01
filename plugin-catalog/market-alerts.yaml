@@ -1,0 +1,23 @@
+name: market-alerts
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: f4752fc2186472e6756d9e85d5f4d97d754e11f8
+subdir: plugins/market-alerts
+title: Market Alerts
+description: "Market Alerts for Eva: watchlists plus a persistent rule engine over quotes and indicators, with dedupe/cooldown, optional quiet hours and cron-ready alert text. Four tools (toolset alerts: alerts_watch, alerts_rule, alerts_check, alerts_history) and the `eva alerts watch|rule|check|history|schedule` CLI. Watches cover crypto pairs (keyless Coinbase Exchange, Kraken fallback), FX pairs (keyless Frankfurter, ECB fallback) and US equities/ETFs with the user's optional EVA_FINANCE_* keys (Finnhub, Twelve Data, FMP, Alpha Vantage). Rules: price_above, price_below, pct_change_above/below (day change), rsi_above/below (Wilder RSI, period and interval), sma_cross (fast/slow golden or death cross), volume_spike (multiplier vs average daily volume), high_52w/low_52w and spread_above (crypto bid/ask). Each rule binds to one watch symbol with its own cooldown and quiet-hours setting; alerts_check evaluates enabled rules against fresh or freshly cached data, records state in SQLite and returns triggered rules, dedupe state, per-symbol errors and ready-to-send text (empty when nothing is due). Nothing is pushed by the plugin: the text is delivered only where the caller routes it (for example the Eva cron job `eva alerts schedule` prints, whose prompt tells the agent to reply [SILENT] when the text is empty). Disclosure: network requests are sent only through Eva's HostPolicy-checked services.http.request over HTTPS GET to api.exchange.coinbase.com, api.kraken.com, api.frankfurter.dev, api.frankfurter.app, www.ecb.europa.eu and — only when a corresponding EVA_FINANCE_* key is configured — finnhub.io, api.twelvedata.com, financialmodelingprep.com and www.alphavantage.co. Requests carry only the requested symbols, intervals, dates and (where a key is configured) that key as a query parameter; keys are read from Eva secrets and never logged or returned. One SQLite file, market-alerts.sqlite3, is created and read under the plugin data directory (services.data_dir) holding the quote/history cache, watches, rules and alert log; no other files, no subprocesses, no telemetry, no self-updating. Crypto and FX data are keyless and may be delayed, rate-limited or unavailable; equity free tiers may be delayed or end-of-day; FX quotes are daily reference rates (no day change, volume, bid/ask or history), and indicator rules need enough history bars (insufficient history or missing provider fields are reported as skipped, never fabricated). Alert text is not a trade order and nothing here is investment advice."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/market-alerts/README.md
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - alerts_check
+  - alerts_history
+  - alerts_rule
+  - alerts_watch
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
