@@ -1,0 +1,27 @@
+name: tailscale
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: b935acd1297af1f9e1265b06e76ce52d696be6a3
+subdir: plugins/tailscale
+title: Tailscale
+description: 'Tailscale for Eva: tailnet control through the official tailscale CLI — connection status, device list, Tailscale-layer ping with route and latency, Serve handlers (status, background tailnet-only serve, reset), connect/disconnect (up/down with hostname, routes, tags and exit node), exit-node list/use/clear, and Taildrop file send. Tools (toolset tailscale): tailscale_status, tailscale_devices, tailscale_ping, tailscale_serve, tailscale_up, tailscale_down, tailscale_exit_node, tailscale_send. CLI: eva tailscale status|devices|ping|serve|up|down (plus exit-node and send). Works on Linux, FreeBSD and NetBSD including Akita Labs Adamantium. Disclosure: runs the tailscale CLI as root (or through passwordless sudo -n when Eva is not root) and reads the local tailscaled socket (or the configured socket_path); up starts tailscaled via systemctl/service when the daemon is unreachable; serve exposes a local target to the tailnet and send transmits a local file to a peer through tailscaled; EVA_TAILSCALE_AUTHKEY (or legacy TAILSCALE_AUTHKEY/TS_AUTHKEY from the process environment) is written to a 0600 temporary file, passed to `tailscale up` as --auth-key=file:<path>, and deleted as soon as the command returns — never printed, never stored by the plugin; the plugin makes no network calls of its own, writes no state files and sends no telemetry.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/tailscale/README.md
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+    - tailscale_devices
+    - tailscale_down
+    - tailscale_exit_node
+    - tailscale_ping
+    - tailscale_send
+    - tailscale_serve
+    - tailscale_status
+    - tailscale_up
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

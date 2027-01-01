@@ -54,10 +54,13 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`host-awareness`](../user-guide/skills/bundled/devops/devops-host-awareness.md) | Sense this machine's health as Eva's own body. | `devops/host-awareness` |
 | [`host-tour`](../user-guide/skills/bundled/devops/devops-host-tour.md) | Give a guided tour of what Eva's host can do, live. | `devops/host-tour` |
 | [`jailed-build`](../user-guide/skills/bundled/devops/devops-jailed-build.md) | Run untrusted commands in a throwaway FreeBSD jail sandbox. | `devops/jailed-build` |
+| [`printers`](../user-guide/skills/bundled/devops/devops-printers.md) | Control 3D printers via OctoPrint and Moonraker. | `devops/printers` |
 | [`sdlc-review`](../user-guide/skills/bundled/devops/devops-sdlc-review.md) | Review Kanban handoffs and route verified outcomes. | `devops/sdlc-review` |
 | [`self-care`](../user-guide/skills/bundled/devops/devops-self-care.md) | Nightly quiet host maintenance, reporting exceptions only. | `devops/self-care` |
 | [`self-healing`](../user-guide/skills/bundled/devops/devops-self-healing.md) | Triage host logs and security signals, then heal safely. | `devops/self-healing` |
 | [`soul-check`](../user-guide/skills/bundled/devops/devops-soul-check.md) | Verify the sealed soul archive still restores cleanly. | `devops/soul-check` |
+| [`tailscale`](../user-guide/skills/bundled/devops/devops-tailscale.md) | Operate this host's Tailscale tailnet link. | `devops/tailscale` |
+| [`unifi-network`](../user-guide/skills/bundled/devops/devops-unifi-network.md) | Use when checking a UniFi Network console, read-only. | `devops/unifi-network` |
 | [`vpn`](../user-guide/skills/bundled/devops/devops-vpn.md) | Own WireGuard and Tailscale links on this host. | `devops/vpn` |
 
 ## email
@@ -84,11 +87,13 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | Skill | Description | Path |
 |-------|-------------|------|
 | [`amazon-price-watch`](../user-guide/skills/bundled/productivity/productivity-amazon-price-watch.md) | Watch Amazon prices with history, variants and alerts. | `productivity/amazon-price-watch` |
+| [`border-waits`](../user-guide/skills/bundled/productivity/productivity-border-waits.md) | Check US-Canada and US-Mexico border wait times. | `productivity/border-waits` |
 | [`daily-chef`](../user-guide/skills/bundled/productivity/productivity-daily-chef.md) | Recipe ideas from what's on hand, tonight and this week. | `productivity/daily-chef` |
 | [`desk-reset`](../user-guide/skills/bundled/productivity/productivity-desk-reset.md) | Reset a messy workspace: surface, stacks and next session. | `productivity/desk-reset` |
 | [`document-to-action-items`](../user-guide/skills/bundled/productivity/productivity-document-to-action-items.md) | Extract cited obligations, deadlines, tasks from documents. | `productivity/document-to-action-items` |
 | [`essay-review`](../user-guide/skills/bundled/productivity/productivity-essay-review.md) | Review essays: argument, structure, style, next draft. | `productivity/essay-review` |
 | [`file-curator`](../user-guide/skills/bundled/productivity/productivity-file-curator.md) | Tidy a downloads or documents folder safely, by proposal. | `productivity/file-curator` |
+| [`highway-cameras`](../user-guide/skills/bundled/productivity/productivity-highway-cameras.md) | Find Ontario 511 highway cameras and snapshots. | `productivity/highway-cameras` |
 | [`homework-review`](../user-guide/skills/bundled/productivity/productivity-homework-review.md) | Check homework for understanding, teach the fixes. | `productivity/homework-review` |
 | [`maps`](../user-guide/skills/bundled/productivity/productivity-maps.md) | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM. | `productivity/maps` |
 | [`meeting-action-items`](../user-guide/skills/bundled/productivity/productivity-meeting-action-items.md) | Turn meeting notes into cited decisions, owners, tickets. | `productivity/meeting-action-items` |
@@ -99,6 +104,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`price-watch`](../user-guide/skills/bundled/productivity/productivity-price-watch.md) | Track a price and alert only on a real drop. | `productivity/price-watch` |
 | [`product-price-monitor`](../user-guide/skills/bundled/productivity/productivity-product-price-monitor.md) | Watch product, flight, or listing prices; alert on target. | `productivity/product-price-monitor` |
 | [`receipt-runner`](../user-guide/skills/bundled/productivity/productivity-receipt-runner.md) | Extract, file and total household receipts by month. | `productivity/receipt-runner` |
+| [`seaway-bridges`](../user-guide/skills/bundled/productivity/productivity-seaway-bridges.md) | Check St. Lawrence Seaway bridge status, closures and next arrivals. | `productivity/seaway-bridges` |
 | [`teams-meeting-pipeline`](../user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md) | Teams meeting summaries, job replay, Graph subscriptions. | `productivity/teams-meeting-pipeline` |
 | [`trip-planner`](../user-guide/skills/bundled/productivity/productivity-trip-planner.md) | Plan a trip: route, stays, calendar holds and budget. | `productivity/trip-planner` |
 | [`voice-note`](../user-guide/skills/bundled/productivity/productivity-voice-note.md) | Dictate a thought and have it filed with a read-back. | `productivity/voice-note` |
@@ -113,9 +119,12 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`competitor-news-monitor`](../user-guide/skills/bundled/research/research-competitor-news-monitor.md) | Watch named companies for material news; cited digests. | `research/competitor-news-monitor` |
 | [`deep-read`](../user-guide/skills/bundled/research/research-deep-read.md) | Read a link, PDF or repo fully and brief it with sources. | `research/deep-read` |
 | [`fact-check`](../user-guide/skills/bundled/research/research-fact-check.md) | Check a claim against sources and return a verdict. | `research/fact-check` |
+| [`flightradar`](../user-guide/skills/bundled/research/research-flightradar.md) | Track live aircraft with community ADS-B data. | `research/flightradar` |
 | [`grounded-citations`](../user-guide/skills/bundled/research/research-grounded-citations.md) | Ground answers and documents in cited, verifiable sources. | `research/grounded-citations` |
+| [`liveuamap`](../user-guide/skills/bundled/research/research-liveuamap.md) | Read LiveUAMap maps: dated events, sources, caveats. | `research/liveuamap` |
 | [`market-desk`](../user-guide/skills/bundled/research/research-market-desk.md) | Daily market brief: indices, movers and what moved them. | `research/market-desk` |
 | [`news-radar`](../user-guide/skills/bundled/research/research-news-radar.md) | Watch the web for topics and digest only what is new. | `research/news-radar` |
+| [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |
 
 ## security
 

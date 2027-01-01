@@ -5,8 +5,11 @@
     "research-competitor-news-monitor",
     "research-deep-read",
     "research-fact-check",
+    "research-flightradar",
     "research-grounded-citations",
+    "research-liveuamap",
     "research-market-desk",
-    "research-news-radar"
+    "research-news-radar",
+    "research-weather-alerts"
   ]
 }

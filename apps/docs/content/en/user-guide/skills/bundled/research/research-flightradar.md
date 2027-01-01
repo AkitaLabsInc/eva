@@ -1,0 +1,131 @@
+---
+title: "Flightradar — Track live aircraft with community ADS-B data"
+sidebar_label: "Flightradar"
+description: "Track live aircraft with community ADS-B data"
+---
+
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
+
+# Flightradar
+
+Track live aircraft with community ADS-B data.
+
+## Skill metadata
+
+| | |
+|---|---|
+| Source | Bundled (installed by default) |
+| Path | `skills/research/flightradar` |
+| Version | `1.0.0` |
+| Author | Akita Labs + Eva |
+| License | MIT |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
+| Tags | `Flights`, `Aircraft`, `ADS-B`, `Tracking`, `Opensky` |
+| Related skills | [`maps`](../../bundled/productivity/productivity-maps.md), [`trip-planner`](../../bundled/productivity/productivity-trip-planner.md), [`news-radar`](../../bundled/research/research-news-radar.md) |
+
+## Reference: full SKILL.md
+
+:::info
+The following is the complete skill definition that Eva loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+:::
+
+# Flightradar Skill
+
+Answer "what's flying near here?" with live aircraft positions from free community ADS-B
+feeds. The `flightradar` plugin exposes five tools in the `flights` toolset and an
+`eva flightradar` CLI; this skill covers choosing the right lookup, reading the fields
+honestly, and saying plainly what the data cannot prove.
+
+## When to Use
+
+- "What planes are near me / over &lt;place>?" or "what's flying into &lt;airport>?"
+- Tracking a specific flight by callsign (`BAW15`), registration (`G-STBG`) or ICAO hex
+  (`406947`).
+- "Any military aircraft around?" or a bounding-box watch for a region.
+- Following up a news event or trip plan with live traffic (`trip-planner`, `news-radar`).
+
+## Prerequisites
+
+- The `flightradar` plugin enabled (`eva plugins list | grep flightradar`; install with
+  `eva plugins install flightradar` if missing). No API key is required. Optional keys
+  (`EVA_ADSB_LOL_API_KEY`, `EVA_OPENSKY_CLIENT_ID` + `EVA_OPENSKY_CLIENT_SECRET`) only
+  raise rate limits.
+- For place names, `maps` resolves a name to latitude/longitude; `flights_near` needs
+  coordinates, `flight_airport` takes an IATA/ICAO code directly.
+
+## Quick Reference
+
+| Want | Tool | Notes |
+|---|---|---|
+| Aircraft around a point | `flights_near` | `lat`, `lon`, `radius_km` (default 50, max 463); nearest first |
+| Aircraft in a region | `flights_box` | `lamin`, `lomin`, `lamax`, `lomax`; no antimeridian crossing |
+| One aircraft | `flight_lookup` | exactly one of `hex`, `callsign`, `registration`; empty `found:false` is normal |
+| Military traffic | `flights_military` | worldwide, or `lat`+`lon`+`radius_km` filter |
+| Airport traffic | `flight_airport` | 3-letter IATA (`LHR`) or 4-letter ICAO (`EGLL`) |
+
+CLI equivalents: `eva flightradar near LAT LON`, `box LAMIN LOMIN LAMAX LOMAX`,
+`lookup VALUE [--kind hex|callsign|registration]`, `military [--lat --lon --radius-km]`,
+`airport CODE`.
+
+## How to Run
+
+Place → tool → read the envelope → check freshness and coverage → report tail and
+uncertainty together.
+
+## Procedure
+
+1. **Resolve the place.** Use `maps` for a place name; use an airport code directly with
+   `flight_airport` (codes resolve from a bundled OurAirports-derived table of ~3,264
+   commercial airports). If the airport is not in the table, fall back to `flights_near`
+   with coordinates.
+2. **Pick the tool and radius.** 15–50 km suits "near me / around the airport"; 100–250 km
+   for a metro region; boxes for rectangles. `source` defaults to `auto` (adsb.lol first
+   for points, OpenSky first for boxes). Force a source only when comparing feeds.
+3. **Read `source` and `source_time` first.** Quote the snapshot time in your answer. If
+   `cached` is true, the rows are up to the cache TTL old (default 15 s). `notes` flags
+   fallbacks (for example adsb.lol down → OpenSky) and half-configured credentials.
+4. **Check counts and truncation.** `count` is what you got; `matched` is what met the
+   query before `limit`; `total_reported` is the feed's own raw count. If `truncated` is
+   true, say "the nearest N of M" rather than implying that is all traffic.
+5. **Read each aircraft.** `callsign` is the flight identifier, `registration` the tail
+   number (adsb.lol only), `aircraft_type` the ICAO type code. `alt_baro_ft` is barometric
+   altitude (`alt_geom_ft` geometric), `on_ground` covers taxi/ground rows,
+   `ground_speed_kt` is knots, `track_deg` is clockwise from true north,
+   `vertical_rate_fpm` is ft/min (positive climbing). `seen_pos_seconds` says how stale the
+   position is — anything above a few seconds deserves a qualifier. `distance_km` and
+   `bearing_deg` are relative to your point / box centre.
+6. **Answer with the frame.** Give the location and radius, the snapshot time, the source,
+   the list (callsign / type / altitude / distance / heading), and the gaps. A lookup with
+   `found:false` means "not currently broadcasting in this feed", not "does not exist".
+
+## Pitfalls
+
+- **Community feeds, not radar.** adsb.lol and OpenSky are volunteer receiver networks.
+  Low-altitude, remote, oceanic and some national airspace is thinly covered; absent does
+  not mean not there.
+- **Not FlightRadar24.** No FlightRadar24 API or data is used (its API is not free); do not
+  present these results as FlightRadar24.
+- **OpenSky rows are thinner.** They have no registration, aircraft type, category or
+  emergency field, and their altitude/speed/vertical rate are converted from metric.
+  Don't claim a registration for an OpenSky-sourced row.
+- **Callsigns are reused and sometimes wrong.** A callsign or hex identifies what is
+  broadcasting, not a verified airframe; cross-check callsign with registration when the
+  answer matters.
+- **Military flag is a database bit.** `military:true` comes from adsb.lol's `dbFlags`
+  bit 1; some state/military operators are unflagged and some flagged aircraft are not
+  military. OpenSky has no military flag, so `flights_military` is adsb.lol-only.
+- **Rate limits are real.** adsb.lol anonymous is 500 requests/day per IP; OpenSky
+  anonymous is 400 credits/day. Repeated polling burns quota — rely on the cache, widen
+  the interval, or configure the optional keys. `rate_limited` errors include
+  `retry_after_seconds`; don't loop.
+- **Geographic limits.** `radius_km` maxes at 463 km (250 nm, adsb.lol's point limit);
+  `flights_box` does not wrap across the antimeridian — use `flights_near` there.
+- **Never operational or safety use.** This is hobbyist crowdsourced data: not for
+  navigation, dispatch, emergency response, search-and-rescue, or any safety decision.
+
+## Verification
+
+- Every claim names the snapshot (`source_time`), the feed (`source`) and the radius/box.
+- Counts match the envelope: "N shown" equals `count`; if `truncated`, "N of `matched`".
+- No registration/type attributed to OpenSky rows; no "aircraft is not there" claim from
+  an empty result; no operational or safety framing.
