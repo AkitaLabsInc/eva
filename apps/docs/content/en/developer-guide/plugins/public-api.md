@@ -68,6 +68,7 @@ with a name allows that one name only.
 | `hermes_platform` | whole module | developer-guide / plugins docs |
 | `hermes_platform.host.facts` | whole module | developer-guide / plugins docs |
 | `hermes_platform.host.summary` | whole module | developer-guide / plugins docs |
+| `hermes_platform.host.vitals` | whole module | developer-guide / plugins docs |
 | `hermes_sdk` | whole module | developer-guide / plugins docs |
 | `hermes_sdk.commands` | whole module | developer-guide / plugins docs |
 | `hermes_sdk.context` | whole module | developer-guide / plugins docs |

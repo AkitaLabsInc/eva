@@ -32,6 +32,11 @@ description: >
   claiming a pinned peer is refused; swarm_discover can also probe online
   tailnet peers (tailscale status).
 
+  LIVE HEALTH: Agent Cards carry a `swarm` block of live body readings (health
+  tier, CPU load, memory, uptime, temperature, active tasks, role) from
+  hermes_platform.host.vitals, and swarm_health shows this node's; swarm_nodes
+  displays peers' health and dispatch/vote/planning rank healthier peers first.
+
   INBOUND (platform adapter): exposes Eva as an A2A-discoverable agent. An
   Agent Card is served at /.well-known/agent-card.json (v1.0 canonical path;
   legacy agent.json also answers) and incoming tasks are routed
@@ -67,6 +72,7 @@ provides_tools:
   - swarm_consensus
   - swarm_identity
   - swarm_trust
+  - swarm_health
 # requires_env / optional_env are surfaced in the `eva config` UI via the
 # platform-plugin env var injector in hermes_cli/config.py.
 requires_env: []
@@ -98,6 +104,14 @@ optional_env:
   - name: A2A_ADVERTISE_HOST
     description: "Advertise machine facts (OS, arch, CPU, RAM, GPU, machine kind from hermes_platform) on this node's Agent Card for swarm routing. Set false to keep them off the public card."
     prompt: "Advertise host facts on the Agent Card? (true/false, default true)"
+    password: false
+  - name: A2A_ADVERTISE_HEALTH
+    description: "Advertise live swarm health (health tier, CPU load, memory, uptime, temperature, active tasks, role from hermes_platform.host.vitals) on this node's Agent Card for health-aware routing. Set false to keep it off the public card."
+    prompt: "Advertise swarm health on the Agent Card? (true/false, default true)"
+    password: false
+  - name: A2A_SWARM_ROLE
+    description: "This node's swarm role (coordinator, worker or leaf), advertised in the Agent Card's swarm block and matched as a capability token."
+    prompt: "Swarm role (coordinator/worker/leaf, or empty)"
     password: false
   - name: A2A_ALLOW_ALL_USERS
     description: "Allow any authenticated A2A peer to reach the agent (dev only)."

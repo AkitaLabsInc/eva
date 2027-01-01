@@ -11,7 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import node_identity, swarm, swarm_plan, swarm_trust
+from . import node_identity, swarm, swarm_health, swarm_plan, swarm_trust
 
 
 def _emit(text: str) -> int:
@@ -40,6 +40,10 @@ def _cmd_discover(args: argparse.Namespace) -> int:
     return _emit(
         swarm.swarm_discover({k: v for k, v in payload.items() if v not in (None, "", False)})
     )
+
+
+def _cmd_health(args: argparse.Namespace) -> int:
+    return _emit(swarm_health.swarm_health({}))
 
 
 def _cmd_identity(args: argparse.Namespace) -> int:
@@ -128,6 +132,7 @@ _COMMANDS = {
     "status": _cmd_status,
     "nodes": _cmd_nodes,
     "discover": _cmd_discover,
+    "health": _cmd_health,
     "identity": _cmd_identity,
     "trust": _cmd_trust,
     "dispatch": _cmd_dispatch,
@@ -153,6 +158,8 @@ def register_cli(parser: argparse.ArgumentParser) -> None:
         "--tailnet", action="store_true", help="Also probe online tailnet peers (tailscale status)"
     )
     p_discover.add_argument("--port", type=int, default=None, help="Port for tailnet peer candidates")
+
+    subs.add_parser("health", help="Show this node's live swarm health and advertised block")
 
     p_identity = subs.add_parser("identity", help="Show this node's swarm identity and public JWKS")
     p_identity.add_argument(

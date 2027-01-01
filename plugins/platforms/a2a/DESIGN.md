@@ -44,7 +44,8 @@ must not touch core files.** A2A now lives entirely under
   `A2A_PORT`/`port`).
 - `swarm_dispatch(capability, message, mode?, quorum?, limit?)` — capability
   match (config `capabilities` or card skill id/name/tags), peers ranked
-  online-first then by latency then name, reusing `_call_peer_sync`/`_send_task`
+  online-first then by advertised health tier then by latency then name,
+  reusing `_call_peer_sync`/`_send_task`
   for transport, card trust, redaction, audit and persistence. `quorum` requires
   N successful replies and the reply says whether it was reached; `limit` caps
   the peer count. If every match probes offline the matched peers are still
@@ -58,6 +59,19 @@ must not touch core files.** A2A now lives entirely under
   a veto; otherwise APPROVED only at `quorum` approvals (default strict majority
   of valid votes). Errors, invalid replies and silence never count as approval
   (fail closed when no peer can be asked).
+- Live health (`swarm_health.py`): the Agent Card carries a `swarm` block of
+  live readings from `hermes_platform.host.vitals` (cheap readers only —
+  `load_average`, `memory`, `uptime_seconds`, `temperature_celsius`;
+  `read_host_vitals()` samples CPU so it is off the request path): `health`
+  tier (`ok`/`busy`/`degraded`/`critical` from `load_pct` = 1-min load as a
+  percent of CPU capacity, and `mem_pct`; thresholds mirror the vitals
+  warnings), `load_pct`, `mem_pct`, `uptime_s`, `temp_c`, `active_tasks`
+  (the adapter's in-flight A2A tasks) and `role` (`A2A_SWARM_ROLE`).
+  Ints/strings only (JCS); no hostname/path; `A2A_ADVERTISE_HEALTH=false`
+  disables. `swarm._probe` stores the block, `_format_node` shows it,
+  `_ranked` puts `health_rank` before latency (unknown ranks as `ok`, so
+  existing peers keep latency order), and `_node_terms` adds the role token
+  for capability matching. `swarm_health()` reports this node's readings.
 - Host facts (`host_info.py`): the Agent Card carries a `host` block built from
   `hermes_platform.host.summary.machine_facts()` + `facts.cpu_count()` — flat
   strings/ints/bools (JCS card signatures refuse floats), no hostname/user;
@@ -86,7 +100,7 @@ must not touch core files.** A2A now lives entirely under
   are unaffected.
 - CLI (`swarm_cli.py`): `ctx.register_cli_command(name="a2a", ...)` exposes
   `eva a2a status|nodes|discover|dispatch|vote|consensus|plan|run|board|`
-  `identity|trust` mapping to the same tool handlers. The command name equals
+  `identity|trust|health` mapping to the same tool handlers. The command name equals
   the platform name because a deferred platform's CLI is resolved by matching
   the invoked command against the platform registry (`hermes_cli/main.py`).
 
@@ -226,6 +240,7 @@ them (#11025 requirement). The `a2a_history` tool recalls them by context id.
 | Swarm planning | Task DAG, durable blackboard, resumable idempotent execution | `swarm_plan.py` (`swarm_plan`/`swarm_run`/`swarm_board`) |
 | EvaOS integration | Host facts on the card, body-consensus healing gate, `eva a2a` CLI | `host_info.py`, `swarm_consensus`, `swarm_cli.py` |
 | Identity & trust | Node ES256 identity, signed Agent Cards, pinned peers, tailnet discovery | `node_identity.py`, `swarm_trust.py`, `swarm_discovery.py` |
+| Live health | Card `swarm` block (load/mem/uptime/temp/tasks/role), `swarm_health`, health-aware ranking | `swarm_health.py`, `swarm._ranked` |
 
 ## Deliberately out of scope (future, not this pass)
 - **a2a-sdk / gRPC + HTTP+JSON bindings.** Only the JSONRPC binding is
@@ -250,6 +265,7 @@ plugins/platforms/a2a/
 ├── node_identity.py # per-profile ES256 key, card signing, node id
 ├── swarm_trust.py   # pinned peer node identities (trust store) + checks
 ├── swarm_discovery.py # tailnet peer candidates for swarm_discover
+├── swarm_health.py  # live body health block on the card + health-aware ranking
 ├── protocol.py      # Agent Card, JSON-RPC framing, task store, persistence
 ├── security.py      # auth/identity, injection filters, redaction, audit
 ├── DESIGN.md

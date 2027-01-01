@@ -17,7 +17,7 @@ import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
-from . import host_info, node_identity, security, swarm_discovery, swarm_trust
+from . import host_info, node_identity, security, swarm_discovery, swarm_health, swarm_trust
 
 _PROBE_TIMEOUT = 5
 _MEMBERSHIP_TTL = 30.0
@@ -77,6 +77,7 @@ def _probe(name: str, entry: dict, timeout: float = _PROBE_TIMEOUT) -> dict:
         "description": "",
         "skills": [],
         "host": {},
+        "swarm": {},
         "node_id": "",
         "pinned": False,
         "error": "",
@@ -105,6 +106,8 @@ def _probe(name: str, entry: dict, timeout: float = _PROBE_TIMEOUT) -> dict:
         node["skills"] = _skill_entries(card)
         host = card.get("host")
         node["host"] = host if isinstance(host, dict) else {}
+        swarm = card.get("swarm")
+        node["swarm"] = swarm if isinstance(swarm, dict) else {}
         block = card.get("node")
         if isinstance(block, dict):
             node_id = str(block.get("id") or "")
@@ -163,13 +166,14 @@ def _membership(
 
 
 def _ranked(nodes: dict[str, dict]) -> list[tuple[str, dict]]:
-    """Online peers first, then lowest latency, then name (deterministic)."""
+    """Online peers first, then advertised health tier, then lowest latency, then name."""
 
-    def key(item: tuple[str, dict]) -> tuple[int, int, str]:
+    def key(item: tuple[str, dict]) -> tuple[int, int, int, str]:
         name, node = item
         latency = node.get("latency_ms")
         return (
             0 if node.get("online") else 1,
+            swarm_health.health_rank(node.get("swarm")),
             latency if isinstance(latency, int) else _OFFLINE_LATENCY,
             name,
         )
@@ -189,6 +193,11 @@ def _node_terms(node: dict) -> set[str]:
             value = str(host.get(key) or "").strip().lower()
             if value and value not in ("none", "unknown"):
                 terms.add(value)
+    swarm = node.get("swarm")
+    if isinstance(swarm, dict):
+        role = str(swarm.get("role") or "").strip().lower()
+        if role:
+            terms.add(role)
     terms.discard("")
     return terms
 
@@ -290,6 +299,9 @@ def _format_node(node: dict) -> str:
         extras.append(
             f"node {node['node_id']}" + (" (pinned)" if node.get("pinned") else "")
         )
+    health_text = swarm_health.health_summary(node.get("swarm"))
+    if health_text:
+        extras.append(health_text)
     if node.get("description") and node.get("online"):
         extras.append(str(node["description"]))
     suffix = f" — {'; '.join(extras)}" if extras else ""
@@ -711,6 +723,15 @@ SWARM_TOOLS: dict[str, tuple[Any, str, dict, list[str]]] = {
             "url": _str("For pin: agent base URL, or a configured a2a_agents peer name."),
             "node": _str("For unpin: the node id (swarm-...) to remove from the trust store."),
         },
+        [],
+    ),
+    "swarm_health": (
+        swarm_health.swarm_health,
+        "Show this node's live swarm health (health tier, CPU load, memory, uptime, temperature, "
+        "role) and the 'swarm' block its Agent Card advertises (A2A_ADVERTISE_HEALTH=false hides "
+        "it). Peers' health shows in swarm_nodes; dispatch, vote and planning rank healthier "
+        "peers first.",
+        {},
         [],
     ),
     "swarm_consensus": (

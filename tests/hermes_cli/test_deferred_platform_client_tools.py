@@ -35,6 +35,7 @@ A2A_CLIENT_TOOLS = {
     "swarm_consensus",
     "swarm_discover",
     "swarm_dispatch",
+    "swarm_health",
     "swarm_identity",
     "swarm_nodes",
     "swarm_plan",

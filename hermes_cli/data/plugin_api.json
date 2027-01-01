@@ -53,6 +53,7 @@
         "hermes_platform",
         "hermes_platform.host.facts",
         "hermes_platform.host.summary",
+        "hermes_platform.host.vitals",
         "hermes_sdk",
         "hermes_sdk.commands",
         "hermes_sdk.context",

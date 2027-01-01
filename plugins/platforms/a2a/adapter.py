@@ -28,7 +28,7 @@ from gateway.platforms.event import MessageEvent, MessageType, ProcessingOutcome
 from gateway.config import Platform
 from gateway.platforms._shared import coerce_port as _to_int, get_scoped_secret as _get_scoped_secret
 
-from . import host_info, node_identity, protocol, security
+from . import host_info, node_identity, protocol, security, swarm_health
 
 logger = logging.getLogger(__name__)
 
@@ -497,12 +497,15 @@ class A2AAdapter(BasePlatformAdapter):
     def _build_card(self, public_url: Optional[str] = None, agent: Optional[dict] = None) -> dict:
         # Per-request public URL beats the bind host so peers behind a reverse proxy can call back.
         agent = agent or self._agents[""]
+        with self._pending_lock:
+            active_tasks = len(self._active_tasks)
         card = protocol.build_agent_card(
             name=agent.get("name") or self.agent_name, url=_join_url(self._base_url(public_url), agent.get("path", "")),
             description=agent.get("description") or _DEFAULT_DESCRIPTION, skills=self._advertised_skills(agent),
             streaming=bool(agent.get("local", True)), push_notifications=True,
             auth_required=not self._security_context.localhost_only(), tenant=str(agent.get("tenant") or ""),
             host=host_info.host_facts(),
+            swarm=swarm_health.health_block(active_tasks=active_tasks),
         )
         return node_identity.sign_card(card)
 

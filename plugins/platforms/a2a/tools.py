@@ -1,5 +1,5 @@
 """A2A client tools (``a2a`` toolset): a2a_discover/call/list/history/orchestrate and the swarm
-tools (``swarm``: nodes/discover/dispatch/vote/consensus/identity/trust; ``swarm_plan``:
+tools (``swarm``: nodes/discover/dispatch/vote/consensus/identity/trust/health; ``swarm_plan``:
 plan/run/board) talk to *other*
 agents. Peers come from config.yaml
 ``a2a_agents: {name: {url, auth: {type: bearer, token}, timeout, capabilities}}``.
@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 
 from gateway.platforms._shared import coerce_port as _coerce_int, get_scoped_secret as _get_scoped_secret
 
-from . import host_info, protocol, security, swarm_trust
+from . import host_info, protocol, security, swarm_health, swarm_trust
 from .swarm import SWARM_TOOLS
 from .swarm_plan import PLAN_TOOLS
 from hermes_cli.urllib_security import open_credentialed_url
@@ -209,11 +209,14 @@ def a2a_discover(args: dict, **_: Any) -> str:
     ) or f"v{card.get('protocolVersion', '?')} (pre-1.0 card)"
     lines = [f"Agent: {card.get('name', '?')}", f"Description: {card.get('description', '')}", f"URL: {_rpc_url(url, card)}",
              f"Protocol: {proto}",
-             f"Streaming: {bool(caps.get('streaming'))}  Push: {bool(caps.get('pushNotifications'))}  Auth required: {auth}",
-             f"Skills ({len(skills)}):"]
+             f"Streaming: {bool(caps.get('streaming'))}  Push: {bool(caps.get('pushNotifications'))}  Auth required: {auth}"]
     host_line = host_info.host_summary(card.get("host"))
     if host_line:
-        lines.insert(4, f"Host: {host_line}")
+        lines.append(f"Host: {host_line}")
+    swarm_line = swarm_health.health_summary(card.get("swarm"))
+    if swarm_line:
+        lines.append(f"Swarm: {swarm_line}")
+    lines.append(f"Skills ({len(skills)}):")
     lines.extend(f"  - {s.get('name', s.get('id', '?'))}: {s.get('description', '')}" for s in skills[:20])
     return "\n".join(lines)
 

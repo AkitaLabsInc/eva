@@ -51,10 +51,11 @@ With the `a2a` toolset enabled, the agent gets:
 | `a2a_list()` | Configured peers, saved conversations, metrics |
 | `a2a_history(context_id)` | Recall a persisted A2A conversation |
 | `a2a_orchestrate(capability, message, mode?)` | Fan a task out to every peer advertising a capability (`all` / `first` / `best`) |
-| `swarm_nodes()` | Swarm membership: each peer's liveness, latency, capabilities and advertised skills (cached ~30s) |
+| `swarm_nodes()` | Swarm membership: each peer's liveness, latency, advertised health, capabilities and skills (cached ~30s) |
 | `swarm_discover(urls?, timeout?, tailnet?, port?)` | Probe configured peers (plus optional extra URLs or online tailnet peers) now and list their advertised skills |
 | `swarm_identity(rotate?)` | Show (minting on first use) this node's swarm identity: ES256 key, node id and public JWKS for peers to pin |
 | `swarm_trust(action?, url?, node?)` | List, pin or unpin peer node identities; a pinned node's card must verify against its pinned key |
+| `swarm_health()` | Show this node's live swarm health (health tier, load, memory, uptime, temperature, role) and the `swarm` block its Agent Card advertises |
 | `swarm_dispatch(capability, message, mode?, quorum?, limit?)` | Capability-matched fan-out ranked online-first then by latency; `quorum` requires N successful replies |
 | `swarm_vote(question, options, capability?, quorum?)` | Ask peers to pick one option and tally the vote (majority/plurality winner, ties reported) |
 | `swarm_consensus(action, evidence?, capability?, quorum?)` | Ask peers to APPROVE/REJECT a proposed host action (any REJECT vetoes; no reply is never approval) |
@@ -79,12 +80,13 @@ Then just ask: *"Ask the researcher agent to summarize today's arXiv postings."*
 
 Configure several peers — other Eva instances on your tailnet, LAN or other hosts — and the `swarm_*` tools treat them as one multi-node agent:
 
-- **Membership** — `swarm_discover` probes each peer's Agent Card and records liveness, latency, configured capabilities and advertised skills; `swarm_nodes` reads the cached table (~30 s). Online peers always outrank offline ones, then lower latency wins (name breaks ties).
+- **Membership** — `swarm_discover` probes each peer's Agent Card and records liveness, latency, configured capabilities and advertised skills; `swarm_nodes` reads the cached table (~30 s). Online peers always outrank offline ones; among online peers a healthier node outranks a more loaded one (advertised health tier `ok` → `busy` → `degraded` → `critical`, and a peer advertising no health ranks as `ok`), then lower latency wins (name breaks ties). Health only changes the order, never the set: an overloaded peer is still tried when it is the only match.
 - **Capability matching** — a peer matches a capability when it is listed in that peer's `capabilities` config **or** appears as a skill id, name or tag on its Agent Card, so a peer advertising the `research` toolset can be dispatched to without duplicating its config.
 - **Health-aware dispatch** — `swarm_dispatch` uses the same `all` / `first` / `best` modes as `a2a_orchestrate` and adds `limit` (call only the best-ranked N peers) and `quorum` (require N successful replies; the reply states whether the quorum was reached). If every matched peer probes offline they are still attempted, so a transient probe failure cannot strand a configured swarm — except a peer whose card failed trust verification, which is never called and is reported by name.
 - **Peer voting** — `swarm_vote` puts a question with a list of options to the matching peers, parses each reply, and reports the tally plus a majority/plurality winner — or the tie, or the quorum shortfall. Nothing is invented when the vote is inconclusive.
 - **Body-consensus healing** — `swarm_consensus` asks capability-matched peers to `APPROVE` or `REJECT` a proposed host action (restart a service, reload a firewall or package change, reboot) with a one-line reason. Any `REJECT` vetoes; otherwise the action is `APPROVED` only when approvals reach `quorum` (default: strict majority of valid votes). Silence, an unrecognised reply or a failed peer never counts as approval, so a gate with no reachable peer fails closed. On EvaOS, call it before disruptive repairs when a swarm is configured.
 - **Tailnet discovery** — `swarm_discover(tailnet=true)` asks `tailscale status --json` for online peers' MagicDNS names and probes them at `A2A_PORT` (or an explicit `port`) alongside configured peers; candidates are probed but never cached or written to config. A note says how many candidates were found — add the useful ones to `a2a_agents`.
+- **Live health** — each Agent Card carries a `swarm` block of live body readings from `hermes_platform.host.vitals`: `health` tier (`ok`, `busy`, `degraded`, `critical`), `load_pct` (1-minute load as a percentage of CPU capacity), `mem_pct`, `uptime_s`, `temp_c` when a sensor reports one, `active_tasks` (inbound A2A tasks in flight) and `role` (`A2A_SWARM_ROLE`: `coordinator`, `worker` or `leaf`). Values are ints and short strings only (Agent Card signatures refuse floats) and include no hostname or path; `A2A_ADVERTISE_HEALTH=false` keeps the block off the public card. `swarm_nodes` shows each peer's health, capability matching accepts the role token (e.g. `capability="worker"`), and `swarm_health` shows this node's own readings and advertised block.
 - **Node identity** — `swarm_identity` mints (on first use) a per-profile ES256 key at `a2a_swarm/identity.json` (mode `0600`) with node id `swarm-<sha256(public JWK)[:16]>`. When an identity exists, the A2A adapter signs its Agent Card: the card gains a `node` block (`id`, `alg`, public `jwk`) and JWS `signatures` over the JCS-canonical card (A2A v1.0 §8.4). `rotate: true` mints a new key; peers that pinned the old one must re-pin.
 - **Pinned peers** — `swarm_trust(action="pin", url=...)` fetches a peer's Agent Card (URL or configured peer name), checks that the `node` block's id matches its key and that its signature verifies, then stores the public key in `a2a_swarm/trust.json`. From then on any card claiming that node id must carry a signature that verifies against the pinned key, or it is refused by `a2a_discover`, `a2a_call`, `a2a_orchestrate` and the `swarm_*` tools — the pin is a per-node trust anchor of its own (it holds with or without `A2A_TRUSTED_SIGNERS`). The pin also binds the URL it was fetched from: a card served at a pinned peer's URL must present that pinned node id, so dropping the `node` block does not evade the pin. Unpinned peers are unaffected; `unpin` removes the anchor, and re-pinning a URL replaces the old pin (after a key rotation).
 - **Host facts** — each node's Agent Card carries a `host` block (OS and release, architecture, CPU model and count, RAM, GPU class, machine kind) from `hermes_platform`; `a2a_discover` and `swarm_nodes` show it, and capability matching accepts those tokens too (e.g. `capability="netbsd"` or `"x86_64"` reaches matching nodes). No hostname or username is included; `A2A_ADVERTISE_HOST=false` keeps the block off the public card.
@@ -116,6 +118,7 @@ The `a2a` command mirrors the swarm tools from a shell (it is named after the pl
 eva a2a status
 eva a2a nodes
 eva a2a discover --urls http://sim.invalid --timeout 3 --tailnet
+eva a2a health
 eva a2a identity
 eva a2a identity --rotate
 eva a2a trust
@@ -198,6 +201,8 @@ Secure by default; every widening step is explicit:
 | `A2A_PORT` | `9900` | Inbound port |
 | `A2A_AGENT_NAME` | hostname-derived | Name on the Agent Card |
 | `A2A_ADVERTISE_HOST` | `true` | Advertise machine facts (`host` block: OS, arch, CPU, RAM, GPU, machine kind) on the Agent Card for swarm routing; set `false` to keep them off the public card |
+| `A2A_ADVERTISE_HEALTH` | `true` | Advertise live swarm health (`swarm` block: health tier, load, memory, uptime, temperature, active tasks, role) on the Agent Card for health-aware routing; set `false` to keep it off the public card |
+| `A2A_SWARM_ROLE` | _(unset)_ | This node's swarm role (`coordinator`, `worker` or `leaf`): advertised in the `swarm` block and matched as a capability token |
 | `A2A_PUBLIC_URL` | _(unset)_ | Routable URL advertised on the card (reverse proxies / k8s) |
 | `A2A_TRUSTED_PEERS` | _(unset)_ | Allow-list of authenticated identities |
 | `A2A_ALLOW_ALL_USERS` | `false` | Allow any authenticated peer (dev only) |

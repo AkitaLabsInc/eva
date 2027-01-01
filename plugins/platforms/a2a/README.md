@@ -31,7 +31,7 @@ a2a_agents:
 
 ## Outbound — call other agents
 
-The agent gets fifteen tools — five direct A2A client tools and ten swarm tools:
+The agent gets sixteen tools — five direct A2A client tools and eleven swarm tools:
 
 - `a2a_discover(url)` — what can this agent do?
 - `a2a_call(agent, message, context_id?)` — send it a task, get the reply.
@@ -39,13 +39,14 @@ The agent gets fifteen tools — five direct A2A client tools and ten swarm tool
 - `a2a_history(context_id)` — recall a saved A2A conversation.
 - `a2a_orchestrate(capability, message, mode?)` — fan-out a task to every
   peer advertising a capability (`all` / `first` / `best`).
-- `swarm_nodes()` — swarm membership: liveness, latency, capabilities, skills
-  probed from Agent Cards (cached ~30s).
+- `swarm_nodes()` — swarm membership: liveness, latency, health, capabilities,
+  skills probed from Agent Cards (cached ~30s).
 - `swarm_discover(urls?, timeout?, tailnet?, port?)` — refresh membership now
   (optional extra URLs, or online tailnet peers via `tailscale status`) and
   list advertised skills.
 - `swarm_dispatch(capability, message, mode?, quorum?, limit?)` — dispatch to
-  online capability-matched peers ranked by latency; optional quorum/limit.
+  online capability-matched peers ranked by health then latency; optional
+  quorum/limit.
 - `swarm_vote(question, options, capability?, quorum?)` — ask peers to pick an
   option and tally the vote (majority/plurality, ties reported).
 - `swarm_plan(goal, tasks?, capability?, plan_id?, replace?)` — validate a task
@@ -64,6 +65,8 @@ The agent gets fifteen tools — five direct A2A client tools and ten swarm tool
   swarm identity (node id + public JWKS); the Agent Card is signed with it.
 - `swarm_trust(action?, url?, node?)` — list, pin or unpin peer node
   identities; a pinned node's card must verify against its pinned key.
+- `swarm_health()` — this node's live swarm health (health tier, load, memory,
+  uptime, temperature, role) and the `swarm` block its Agent Card advertises.
 
 Swarm tools treat the configured `a2a_agents` as one multi-node Eva: Agent Card
 skills extend capability matching, offline peers are ranked last (and skipped
@@ -80,8 +83,13 @@ Agent Card (`node` block + JWS signatures); `swarm_trust` pins peer node ids in
 `a2a_swarm/trust.json`, and a pinned node's card must verify against the pinned
 key wherever a card is checked. `swarm_discover(tailnet=true)` adds online
 tailnet peers (`tailscale status --json`) as probe candidates, never saved to
-config. The `eva a2a ...` CLI (`status|nodes|discover|dispatch|vote|consensus|`
-`plan|run|board|identity|trust`) mirrors the tools from a shell.
+config. Live health: Agent Cards carry a `swarm` block of live readings from
+`hermes_platform.host.vitals` (health tier `ok|busy|degraded|critical`,
+`load_pct`, `mem_pct`, `uptime_s`, `temp_c`, `active_tasks`, `role` from
+`A2A_SWARM_ROLE`) unless `A2A_ADVERTISE_HEALTH=false`; `swarm_nodes` shows it
+and dispatch/vote/planning rank healthier peers first. The `eva a2a ...` CLI
+(`status|nodes|discover|dispatch|vote|consensus|plan|run|board|identity|trust|`
+`health`) mirrors the tools from a shell.
 
 ## Inbound — be callable
 
@@ -144,6 +152,9 @@ via `tasks/get`.
 | `A2A_HOST` | `127.0.0.1` | Bind host. Only widens with a token set. |
 | `A2A_PORT` | `9900` | Inbound port. |
 | `A2A_AGENT_NAME` | hostname-derived | Name on the Agent Card. |
+| `A2A_ADVERTISE_HOST` | `true` | Advertise machine facts (`host` block) on the Agent Card; `false` hides them. |
+| `A2A_ADVERTISE_HEALTH` | `true` | Advertise live swarm health (`swarm` block) on the Agent Card; `false` hides it. |
+| `A2A_SWARM_ROLE` | _(unset)_ | Swarm role (`coordinator`/`worker`/`leaf`), advertised and matched as a capability token. |
 | `A2A_PUBLIC_URL` | _(unset)_ | Routable URL advertised on the card (reverse proxies). |
 | `A2A_TRUSTED_PEERS` | _(unset)_ | Allow-list of authenticated identities. Required for a non-loopback bind (with a token set) unless `A2A_ALLOW_ALL_USERS=true`; otherwise dispatch is refused. |
 | `A2A_ALLOW_ALL_USERS` | `false` | Allow any authed peer (dev only). |
