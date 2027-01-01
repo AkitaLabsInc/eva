@@ -1179,7 +1179,7 @@ def do_list(source_filter: str = "all", enabled_only: bool = False,
     profile's config — ``-p`` swaps HERMES_HOME at process start, so no profile flag here."""
     from tools.skills_hub import HubLockFile, ensure_hub_dirs
     from tools.skills_sync import _read_manifest
-    from tools.skills_tool import _skill_catalog
+    from tools.skills_tool import _skill_catalog, sort_skills
     from agent.skill_utils import TIER_CREATE_DIR, TIER_EXTERNAL, TIER_PROJECT, get_disabled_skill_names
     from agent.skill_commands import skill_command_collision_note
     c = console or _console
@@ -1197,7 +1197,7 @@ def do_list(source_filter: str = "all", enabled_only: bool = False,
 
     counts = {"hub": 0, "builtin": 0, "local": 0}
     enabled_count = disabled_count = 0
-    for skill in sorted(all_skills, key=lambda s: (s.get("category") or "", s["name"])):
+    for skill in sort_skills(all_skills):
         name = skill["name"]
         hub_entry = hub_installed.get(name)
         if hub_entry:

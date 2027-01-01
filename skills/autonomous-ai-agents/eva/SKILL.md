@@ -2,7 +2,7 @@
 name: eva
 description: "Use, configure, theme, extend, and orchestrate Eva."
 version: 3.4.0
-author: Hermes Agent + Teknium
+author: Akita Labs + Eva
 license: MIT
 platforms: [linux, freebsd, netbsd, adamantium, macos, windows]
 metadata:

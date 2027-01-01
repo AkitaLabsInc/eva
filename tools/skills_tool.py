@@ -572,6 +572,7 @@ def _skill_catalog(
             scanned.append({
                 "name": name,
                 "description": description,
+                "author": str(frontmatter.get("author") or ""),
                 "category": _get_category_from_path(skill_md, roots=category_roots), "tier": tier, "root": scan_dir,
                 "path": skill_md, "visible": bool(skill_matches_platform(frontmatter)
                                                   and skill_matches_environment(frontmatter, environment)
@@ -595,13 +596,18 @@ def find_all_skills(*, skip_disabled: bool = False) -> list[dict[str, Any]]:
     unloadable copies are left out. ``skip_disabled=True`` ignores disabled state (config UI) and marks
     an install on the revoked list with ``revoked``, the reason."""
     return [{"name": s["load_name"], "description": s["description"], "category": s["category"],
+             "author": s.get("author", ""),
              **({"revoked": s["revoked"]} if s["revoked"] else {})}
             for s in _skill_catalog(skip_disabled=skip_disabled) if s["load_name"]]
 
 
 def sort_skills(skills: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Keep every skill listing path ordered the same way."""
-    return sorted(skills, key=lambda s: (s.get("category") or "", s["name"]))
+    """Keep every skill listing path ordered the same way: Akita Labs / Eva-authored skills
+    first (stable within each group), then category and name."""
+    from hermes_cli.skill_priority import is_eva_author
+
+    return sorted(skills, key=lambda s: (0 if is_eva_author(s.get("author")) else 1,
+                                         s.get("category") or "", s["name"]))
 
 
 def _host_skills(fn):

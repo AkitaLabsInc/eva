@@ -239,8 +239,10 @@ async def search_skills_hub(
                 seen[r.identifier] = r
         deduped = list(seen.values())[:capped]
 
+        from hermes_cli.skill_priority import eva_first
+        results = eva_first([_skill_meta_to_payload(m) for m in deduped], lambda row: row.get("author"))
         return {
-            "results": [_skill_meta_to_payload(m) for m in deduped], "source_counts": source_counts,
+            "results": results, "source_counts": source_counts,
             "timed_out": timed_out, "installed": _installed_hub_identifiers(profile)}
 
     with http_failure("skills hub search failed", 502, "Hub search failed"):
@@ -420,6 +422,7 @@ async def get_skills(profile: Optional[str] = None):
             row = {
                 "name": name,
                 "description": revoked or entry["description"],
+                "author": entry.get("author", ""),
                 "category": entry["category"],
                 "path": str(skill_dir),
                 "locked": skill_dir.name in locked_dirs,
@@ -439,7 +442,9 @@ async def get_skills(profile: Optional[str] = None):
         # Provider work never holds the process-wide skills/profile lock. A managed row first runs
         # the hub routes' scoped plugin lookup, so a cold process loads its consented providers.
         with _config_profile_scope(profile):
-            return extend_installed_rows(skills, discover=lambda: _lookup(profile))
+            rows = extend_installed_rows(skills, discover=lambda: _lookup(profile))
+        from hermes_cli.skill_priority import eva_first
+        return eva_first(rows, lambda row: row.get("author"))
 
     return await run_in_threadpool(_run)
 
