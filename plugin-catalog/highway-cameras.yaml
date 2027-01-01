@@ -1,6 +1,6 @@
 name: highway-cameras
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: b935acd1297af1f9e1265b06e76ce52d696be6a3
+sha: bc6232c4c9fc198c55a174c1fd9972a12088dfce
 subdir: plugins/highway-cameras
 title: Highway Cameras
 description: 'Highway Cameras for Eva: search and view Ontario 511 public highway camera locations. Four tools (toolset cameras: camera_snapshot, camera_info, cameras_near, cameras_search) and the `eva highway-cameras search|near|info|snapshot` CLI cover roadway/location/ free-text search of the Ontario 511 camera catalogue, proximity search around a place name (OpenStreetMap Nominatim geocode) or a latitude/longitude radius, full details and the view list for one camera, and downloading one camera view as a JPEG. Data comes from Ontario 511 (https://511on.ca): the keyless paged public camera list (POST https://511on.ca/List/GetData/Cameras, 100 records per page, about 10 requests for the full catalogue) or, when the optional ONTARIO_511_API_KEY secret is set, the documented GET https://511on.ca/api/v2/get/cameras?key=... endpoint; a failed keyed request falls back to the public list. Place geocoding sends the place text to nominatim.openstreetmap.org (Canada-biased first, worldwide fallback). Disclosure: read-only HTTPS requests to 511on.ca and, for place lookup only, nominatim.openstreetmap.org; no other hosts. The ONTARIO_511_API_KEY secret lives in the profile .env through Eva secrets and is never logged or echoed. The normalised camera catalogue is cached in profile plugin state for catalog_cache_ttl_seconds (default 6 h); geocodes are cached in plugin state for geocode_cache_ttl_seconds (default 30 days). Snapshots are written only under services.data_dir/snapshots/ as camera-<camera_id>-view-<image_id>-<UTC timestamp>.jpg. No subprocesses, no telemetry, no background jobs, no self-updating. Camera data is as published by Ontario 511 under the Open Government Licence - Ontario; attribution is "Ontario 511 (https://511on.ca) — Open Government Licence - Ontario" and no Ontario 511 logo is used or bundled. Camera listings and images may lag, omit updates or be unavailable and are not for safety-critical, operational or legal use.'
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/highway-cameras/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/bc6232c4c9fc198c55a174c1fd9972a12088dfce/plugins/highway-cameras/assets/banner.png
 readme: true
 platforms: []
 capabilities:

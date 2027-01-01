@@ -1,6 +1,6 @@
 name: unifi-network
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: b935acd1297af1f9e1265b06e76ce52d696be6a3
+sha: bc6232c4c9fc198c55a174c1fd9972a12088dfce
 subdir: plugins/unifi-network
 title: UniFi Network
 description: "UniFi Network for Eva: read-only insights from a local UniFi Network console through the official local Integration API (https://<console>/proxy/network/integration/v1, X-API-KEY header). Five tools (toolset unifi: unifi_sites, unifi_devices, unifi_clients, unifi_networks, unifi_client_lookup) and the `eva unifi` CLI list sites, adopted devices (gateways, switches, access points), currently connected clients and networks, and look up one connected client by name, IP, MAC address or client id. Reads the unifi_host setting and the UNIFI_API_KEY secret (declared optional_env, stored in the profile's .env through Eva secrets), plus verify_tls (default true). Paginated list responses are followed to the last page with bounded page/row caps. All requests are HTTPS GETs to the configured console host only; the API key travels in the X-API-KEY header and is never logged, echoed or stored in results. With verify_tls true (default) requests go through Eva's services.http.request under the profile's network policy (a LAN console needs security.allow_private_urls true); a self-signed or otherwise untrusted console certificate is reported as a TLS error with instructions, never silently ignored. Setting verify_tls false skips certificate and hostname checks via a direct stdlib HTTPS request (after the same policy check) and adds a warning to every result; use only for a console on your own network that you trust. The classic cookie/CSRF API (/api/login, /proxy/network/api/s/...) and every write, restart or client-action endpoint are out of scope: this plugin is strictly read-only. No subprocesses, no telemetry, no background work, no cache or state files written. UniFi is a trademark of Ubiquiti Inc.; this plugin is unofficial and not affiliated with Ubiquiti."
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/unifi-network/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/bc6232c4c9fc198c55a174c1fd9972a12088dfce/plugins/unifi-network/assets/banner.png
 readme: true
 platforms: []
 capabilities:

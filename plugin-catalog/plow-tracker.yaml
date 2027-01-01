@@ -1,6 +1,6 @@
 name: plow-tracker
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 4fc74673f388e766b6907cc1b440197f0a297332
+sha: bc6232c4c9fc198c55a174c1fd9972a12088dfce
 subdir: plugins/plow-tracker
 title: Plow Tracker
 description: 'Plow Tracker for Eva: the Town of Niagara-on-the-Lake (Ontario) Snow Plow Tracker, a public Telus FOCUS portal at notl.focus511.com. Three tools on toolset plows (plows_status, plows_roads, plows_summary): plow positions with the portal generation time, street/sidewalk service records translated from the portal layer/operation/state codes with a derived state_category, and an overview summary. Keyless; snapshot cached 120 s; pilot service with delayed data, inform-only.'
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/plow-tracker/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/bc6232c4c9fc198c55a174c1fd9972a12088dfce/plugins/plow-tracker/assets/banner.png
 readme: true
 platforms: []
 capabilities:

@@ -1,6 +1,6 @@
 name: package-tracker
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 54806486d58f64f5b30cdf1b410579bf7742a914
+sha: bc6232c4c9fc198c55a174c1fd9972a12088dfce
 subdir: plugins/package-tracker
 title: Package Tracker
 description: "Parcel tracking for Eva across Canada Post, USPS, UPS, FedEx, DHL and Dragonfly Shipping Canada (Intelcom), with an optional Shipment Tracking API aggregator. Three tools on toolset parcels (track_parcel, track_list, carrier_list) plus the `eva package-tracker track|list|carriers` CLI. `track_parcel` normalizes one tracking number with optional carrier and format auto-detection; `track_list` does 1-10 numbers with per-number results; `carrier_list` reports credential readiness without making a request. Direct APIs: Canada Post OAuth 2.0 client credentials (CANADAPOST_CLIENT_ID / CANADAPOST_CLIENT_SECRET) at api.canadapost-postescanada.ca .../tracking/v1/pins/{pin}/ details; USPS OAuth client credentials (USPS_CLIENT_ID / USPS_CLIENT_SECRET) at apis.usps.com OAuth2 v3 + Tracking v3 JSON (the retired Web Tools XML API is not used); UPS OAuth client credentials (UPS_CLIENT_ID / UPS_CLIENT_SECRET) at onlinetools.ups.com Track v1; FedEx OAuth client credentials (FEDEX_CLIENT_ID / FEDEX_CLIENT_SECRET) at apis.fedex.com Track v1; DHL API key (DHL_API_KEY) at api-eu.dhl.com Shipment Tracking - Unified. Dragonfly Shipping Canada / Intelcom is keyless through the public JSON endpoint behind dragonflyshipping.ca (intelcom.ca fallback; undocumented, may change). Optional aggregator TRACKING_API_KEY (shipmenttrackingapi.com, free 1,000 lookups/month, USPS/UPS/FedEx/DHL only, carrier + trackingNumbers POST request) is tried first for those four carriers with direct credentials as fallback. Disclosure: read-only HTTPS requests only to the selected carrier API or aggregator, through Eva's HTTP service; OAuth tokens are cached in process memory only; credentials are read from the profile .env via Eva secrets and never logged, echoed, or written to disk; successful results are cached in profile plugin state for cache_ttl_seconds (default 300 s, 0 disables); no files are written, no subprocesses, no telemetry, no background jobs, no self-updating. Carrier tracking data can lag or be incomplete, and Dragonfly's endpoint is unofficial."
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/package-tracker/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/bc6232c4c9fc198c55a174c1fd9972a12088dfce/plugins/package-tracker/assets/banner.png
 readme: true
 platforms: []
 capabilities:

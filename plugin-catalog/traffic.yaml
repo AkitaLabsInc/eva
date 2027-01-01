@@ -1,6 +1,6 @@
 name: traffic
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: fb45cc9c1c1b1d01b5a7527f47956b427a9dbbc5
+sha: bc6232c4c9fc198c55a174c1fd9972a12088dfce
 subdir: plugins/traffic
 title: Traffic
 description: 'Traffic for Eva: Ontario 511 incidents, closures, roadwork, construction projects, road conditions and site-wide alerts. Four tools (toolset traffic: traffic_events, traffic_construction, traffic_conditions, traffic_alerts) and the `eva traffic events|construction|conditions|alerts` CLI cover active incidents and incident closures, current/future roadwork notices and construction projects, winter road and visibility conditions by highway, and Ontario 511 ticker alerts plus emergency banner. Keyless public list feeds and alert endpoints; optional ONTARIO_511_API_KEY switches to the developer API first. Read-only HTTPS to 511on.ca only; cached 120 s; Ontario 511 attribution, not for safety-critical use.'
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/traffic/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/bc6232c4c9fc198c55a174c1fd9972a12088dfce/plugins/traffic/assets/banner.png
 readme: true
 platforms: []
 capabilities:
