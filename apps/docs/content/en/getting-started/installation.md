@@ -61,6 +61,16 @@ ssh -N -L 9120:127.0.0.1:9120 root@203.0.113.10
 
 Store the provider key in the remote Eva home `.env` before the first turn.
 
+On a NetBSD host, `--evaos` selects the EvaOS appliance layout: `/srv/eva-agent`,
+`/srv/eva-home` and the native packages from the
+[FreeBSD and NetBSD](#freebsd-and-netbsd) section, then
+`eva config set security.root_access_acknowledged true`, `eva host setup --apply`
+and the `eva host check` commissioning check. Add `--appliance` to also apply
+`scripts/netbsd_appliance.sh` (firewall, SSH and sysctl baseline). BSD hosts
+cannot build the TUI, web UI or webapp: pass `--ui-bundle PATH` with a portable
+bundle built on Linux at the same revision (`node scripts/portable-ui.mjs
+../eva-bsd-ui.tar.gz`), or `--build-ui` to build it on this machine first.
+
 ### Windows (native)
 
 Open PowerShell in the root of this checkout and run `.\scripts\install.ps1`.

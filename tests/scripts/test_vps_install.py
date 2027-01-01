@@ -32,6 +32,11 @@ NETBSD_BARE = (
     "git=\ncurl=/usr/pkg/bin/curl\nbash=\nsudo=\n"
     "pkgmgr=pkg_add\n"
 )
+NETBSD_ROOT = (
+    "os=NetBSD\nuid=0\nuser=root\nhome=/root\n"
+    "git=/usr/pkg/bin/git\ncurl=/usr/pkg/bin/curl\nbash=/usr/pkg/bin/bash\nsudo=\n"
+    "pkgmgr=pkg_add\n"
+)
 DEBIAN_USER = (
     "os=Linux\nuid=1000\nuser=deploy\nhome=/home/deploy\n"
     "git=/usr/bin/git\ncurl=/usr/bin/curl\nbash=/usr/bin/bash\nsudo=/usr/bin/sudo\n"
@@ -39,8 +44,8 @@ DEBIAN_USER = (
 )
 
 
-def stub_ssh(tmp_path: Path, probe: str) -> tuple[Path, Path]:
-    """A stub ssh that records each argv and answers the probe with ``probe``."""
+def stub_ssh(tmp_path: Path, probe: str, packages: str = "") -> tuple[Path, Path]:
+    """A stub ssh that records each argv and answers the probes with ``probe``/``packages``."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
     log = tmp_path / "ssh.log"
@@ -50,6 +55,7 @@ def stub_ssh(tmp_path: Path, probe: str) -> tuple[Path, Path]:
         f"printf '%s\\n' \"$*\" | tr '\\n' ' ' >> {shlex.quote(str(log))}\n"
         'case "$*" in\n'
         f"  *uname*) cat <<'PROBE'\n{probe}PROBE\n ;;\n"
+        f"  *pkgdb*) cat <<'PKGS'\n{packages}PKGS\n ;;\n"
         "  *) exit 0 ;;\n"
         "esac\n",
         encoding="utf-8",
@@ -58,8 +64,10 @@ def stub_ssh(tmp_path: Path, probe: str) -> tuple[Path, Path]:
     return bin_dir, log
 
 
-def run(tmp_path: Path, probe: str, *args: str) -> tuple[subprocess.CompletedProcess[str], Path]:
-    bin_dir, log = stub_ssh(tmp_path, probe)
+def run(
+    tmp_path: Path, probe: str, *args: str, packages: str = ""
+) -> tuple[subprocess.CompletedProcess[str], Path]:
+    bin_dir, log = stub_ssh(tmp_path, probe, packages)
     env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
     proc = subprocess.run(
         [str(SCRIPT), *args],
@@ -124,3 +132,28 @@ def test_invalid_options_are_refused(tmp_path: Path):
     assert proc.returncode == 2
     proc, _ = run(tmp_path, DEBIAN, "--branch", "main", "--commit", "abc", "root@vps")
     assert proc.returncode == 2
+
+
+def test_evaos_uses_the_appliance_layout_and_commissioning_steps(tmp_path: Path):
+    proc, _ = run(tmp_path, NETBSD_ROOT, "--evaos", "--dry-run", "root@vps", packages="python314\nrust-bin\n")
+    assert proc.returncode == 0, proc.stderr
+    assert "pkg_add python314 rust-bin" in proc.stdout
+    assert "--eva-home /srv/eva-home --dir /srv/eva-agent" in proc.stdout
+    assert "security.root_access_acknowledged true" in proc.stdout
+    assert "host setup --apply" in proc.stdout
+    assert "host check" in proc.stdout
+
+
+def test_evaos_refuses_a_non_netbsd_host(tmp_path: Path):
+    proc, _ = run(tmp_path, DEBIAN, "--evaos", "--dry-run", "root@vps")
+    assert proc.returncode == 2
+    assert "NetBSD" in proc.stderr
+
+
+def test_ui_bundle_is_streamed_and_unpacked_over_the_checkout(tmp_path: Path):
+    bundle = tmp_path / "ui.tar.gz"
+    bundle.write_bytes(b"x")
+    proc, _ = run(tmp_path, DEBIAN, "--ui-bundle", str(bundle), "--dry-run", "root@vps")
+    assert proc.returncode == 0, proc.stderr
+    assert "cat > /root/.eva/hermes-agent/.eva-portable-ui.tar.gz" in proc.stdout
+    assert "tar -xzf /root/.eva/hermes-agent/.eva-portable-ui.tar.gz" in proc.stdout
