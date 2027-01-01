@@ -1,15 +1,15 @@
 """Signed-in provider requests that core makes FOR plugins, without handing them the credential.
 
-A plugin that needs the user's subscription sign-in (Codex / ChatGPT, or Nous Portal) must not read,
+A plugin that needs the user's subscription sign-in (Codex / ChatGPT) must not read,
 refresh or rewrite Eva's auth store or ``~/.codex/auth.json``. Refresh tokens are single-use, so a
 second refresher races Eva's locked refresh and can sign the user out. Instead the plugin declares
-``requires_auth: [openai-codex]`` (or ``[nous]``) in its ``plugin.yaml`` and calls
+``requires_auth: [openai-codex]`` in its ``plugin.yaml`` and calls
 :func:`credentialed_provider_request`.
 Eva resolves the credential through its own locked-refresh path, attaches ``Authorization``
 itself, sends only to that provider's origins, never follows a redirect, and hands back
 status, headers and body. A plaintext ``http`` request (loopback only) ignores environment proxies, so
-the bearer cannot reach a proxy in clear text; the Nous resolver's own token refresh and guest mint dial a
-plaintext loopback Portal directly too (``auth_nous._nous_http_client``).
+the bearer cannot reach a proxy in clear text. Legacy ``nous`` requests direct the user to select a
+supported provider without sending anything to the retired service.
 Eva never hands the plugin its auth objects, and replaces the exact credential it attached with
 ``[REDACTED]`` wherever the response or a request error echoes it; encoded or derived forms of the
 credential are not detected.
@@ -33,7 +33,7 @@ from hermes_cli.urllib_security import url_origin
 
 
 class ProviderNotSignedIn(RuntimeError):
-    """The user has no usable sign-in for the provider in this Hermes profile."""
+    """The user has no usable sign-in for the provider in this Eva profile."""
 
 
 @dataclass(frozen=True)
@@ -51,7 +51,7 @@ class ProviderResponse:
 
 
 def _codex_auth(url: str) -> tuple[dict[str, str], str]:
-    """``(auth headers, credential base URL)`` from Hermes's own locked-refresh resolver."""
+    """``(auth headers, credential base URL)`` from Eva's own locked-refresh resolver."""
     from agent.codex_headers import codex_account_headers
     from agent.turn_failure_copy import oauth_relogin_command
     from hermes_cli.auth_codex import resolve_codex_runtime_credentials
@@ -96,7 +96,7 @@ def _nous_portal_url() -> str:
 
 
 def _nous_auth(url: str) -> tuple[dict[str, str], str]:
-    """``(auth headers, credential base URL)`` from Hermes's own locked-refresh Nous resolver."""
+    """``(auth headers, credential base URL)`` from Eva's own locked-refresh Nous resolver."""
     from agent.turn_failure_copy import oauth_relogin_command
     from hermes_cli.auth import resolve_nous_access_token
     from hermes_cli.auth_constants import AuthError
@@ -104,6 +104,10 @@ def _nous_auth(url: str) -> tuple[dict[str, str], str]:
     try:
         token = resolve_nous_access_token(expected_portal_origin=url_origin(url))
     except AuthError as exc:
+        if exc.code == "provider_retired":
+            raise ProviderNotSignedIn(
+                f"The Nous sign-in is retired. Run `{oauth_relogin_command('nous')}` to choose a supported provider."
+            ) from None
         if not exc.relogin_required:
             from hermes_cli.anon_auth import ANON_FAILURE_COPY, anon_failure_copy
             from hermes_cli.auth_constants import MODEL_RATE_LIMITED_CODE

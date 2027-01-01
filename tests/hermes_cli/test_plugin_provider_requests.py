@@ -157,9 +157,9 @@ def test_not_signed_in_names_the_sign_in_command(stubs):
 
 # ── Nous Portal: the token goes only to the Portal that issued it ─────────────────────────────────
 
-def _nous_sign_in(portal_url: str = "", *, token: str = TOKEN):
+def _nous_sign_in(portal_url: str = ""):
     expires = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(time.time() + 3600))
-    state = {"access_token": token, "refresh_token": "fake-rt", "client_id": "hermes-cli", "expires_at": expires}
+    state = {"access_token": TOKEN, "refresh_token": "fake-rt", "client_id": "hermes-cli", "expires_at": expires}
     if portal_url:
         state["portal_base_url"] = portal_url
     (_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {"nous": state}}))
@@ -178,7 +178,15 @@ def portal(monkeypatch):
     other.close()
 
 
-def test_nous_token_attached_only_for_the_signed_in_portal(portal):
+@pytest.fixture
+def signed_transport(monkeypatch):
+    """Exercise signing, origin checks and response handling independently of the retired service."""
+    from hermes_cli import auth
+
+    monkeypatch.setattr(auth, "resolve_nous_access_token", lambda **_: TOKEN)
+
+
+def test_nous_token_attached_only_for_the_signed_in_portal(portal, signed_transport):
     issuer, other = portal
     _nous_sign_in()
     plugin = _plugin(declares=True, provider="nous")
@@ -236,7 +244,7 @@ def test_nous_sign_in_from_an_untrusted_portal_is_not_relabelled_as_production(m
     assert recorded_sends == []
 
 
-def test_nous_stored_trusted_portal_works_without_an_override(monkeypatch):
+def test_nous_stored_trusted_portal_works_without_an_override(monkeypatch, signed_transport):
     from hermes_cli import auth
 
     monkeypatch.setattr(auth, "_RESOLVE_TOKEN_CACHE", {})
@@ -252,7 +260,7 @@ def test_nous_stored_trusted_portal_works_without_an_override(monkeypatch):
     assert issuer.seen[0]["headers"]["Authorization"] == f"Bearer {TOKEN}"
 
 
-def test_nous_token_echoed_by_the_portal_is_redacted_from_the_result(monkeypatch):
+def test_nous_token_echoed_by_the_portal_is_redacted_from_the_result(monkeypatch, signed_transport):
     from hermes_cli import auth
 
     monkeypatch.setattr(auth, "_RESOLVE_TOKEN_CACHE", {})
@@ -297,7 +305,7 @@ def test_nous_userinfo_url_is_refused_before_resolving(portal, monkeypatch):
     assert issuer.seen == []
 
 
-def test_nous_https_staging_override_still_carries_the_token(monkeypatch, recorded_sends):
+def test_nous_https_staging_override_still_carries_the_token(monkeypatch, recorded_sends, signed_transport):
     from hermes_cli import auth
 
     monkeypatch.setattr(auth, "_RESOLVE_TOKEN_CACHE", {})
@@ -321,7 +329,7 @@ def test_nous_requires_declaration_and_sign_in(portal):
 
 # ── Nothing the plugin observes carries the bearer: proxies and error text ─────────────────────────
 
-def test_nous_plaintext_loopback_request_ignores_environment_proxies(portal, monkeypatch):
+def test_nous_plaintext_loopback_request_ignores_environment_proxies(portal, monkeypatch, signed_transport):
     """An http:// loopback Portal is reached directly: an environment proxy would carry the bearer in clear text."""
     issuer, proxy = portal
     for name in ("HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"):
@@ -350,89 +358,57 @@ def _expired_nous_sign_in(portal_url: str = ""):
     (_home() / "auth.json").write_text(json.dumps(store))
 
 
-REFRESHED = _jwt() + "-refreshed"
-
-
-@pytest.mark.parametrize("change", ["logout", "replace", "switch", "override"])
-def test_nous_request_rechecks_sign_in_after_memoized_lookup(portal, monkeypatch, change):
-    from hermes_cli import auth
-
-    issuer, other = portal
-    _nous_sign_in(issuer.url)
-    plugin = _plugin(declares=True, provider="nous")
-    assert auth.resolve_nous_access_token() == TOKEN  # a managed tool primed the startup memo
-    current = other if change in {"switch", "override"} else issuer
-    if change == "logout":
-        (_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {}}))
-    elif change == "override":
-        monkeypatch.setenv("HERMES_PORTAL_BASE_URL", other.url)
-    else:
+@pytest.mark.parametrize("mode", ["signed-out", "current", "expired", "anonymous"])
+@pytest.mark.parametrize("override", [True, False])
+def test_retired_sign_in_never_contacts_the_portal_or_proxy(portal, monkeypatch, mode, override):
+    """Old profiles must get an actionable local answer without changing saved sign-ins."""
+    issuer, proxy = portal
+    _proxy_env(monkeypatch, proxy.url)
+    if not override:
         monkeypatch.delenv("HERMES_PORTAL_BASE_URL")
         monkeypatch.delenv("NOUS_PORTAL_BASE_URL", raising=False)
-        _nous_sign_in(current.url, token=REFRESHED)
-        assert plugin.mint(current.url).status == 200
-        assert current.seen[0]["headers"]["Authorization"] == f"Bearer {REFRESHED}"
-        return
-
+    path = _home() / "auth.json"
+    if mode == "current":
+        _nous_sign_in(issuer.url)
+    elif mode == "expired":
+        _expired_nous_sign_in(issuer.url)
+    elif mode == "anonymous":
+        state = {"auth_method": "anonymous", "anon_token": "anon_synthetic", "portal_base_url": issuer.url}
+        path.write_text(json.dumps({"version": 1, "providers": {"nous": state}}))
+    else:
+        path.write_text(json.dumps({"version": 1, "providers": {}}))
+    before = path.read_bytes()
+    url = issuer.url if override or mode != "signed-out" else "https://portal.nousresearch.com"
     with pytest.raises(ppr.ProviderNotSignedIn, match="eva model"):
-        plugin.mint(current.url)
-    assert issuer.seen == other.seen == []
+        _plugin(declares=True, provider="nous").mint(url)
+    assert issuer.seen == proxy.seen == []
+    assert path.read_bytes() == before
 
 
-def test_nous_origin_is_rechecked_before_refresh_under_lock(portal, monkeypatch):
+@pytest.mark.parametrize("code", ["invalid_request", "unknown_with_private_message"])
+def test_resolver_errors_omit_upstream_messages(portal, monkeypatch, code):
     from hermes_cli import auth
-
-    issuer, other = portal
-    _expired_nous_sign_in(issuer.url)
-    resolve = auth.resolve_nous_access_token
-
-    def switch_before_resolution(**kwargs):
-        # A new sign-in lands after the plugin URL check, before the locked state read.
-        monkeypatch.setenv("HERMES_PORTAL_BASE_URL", other.url)
-        _expired_nous_sign_in(other.url)
-        return resolve(**kwargs)
-
-    monkeypatch.setattr(auth, "resolve_nous_access_token", switch_before_resolution)
-    with pytest.raises(ppr.ProviderNotSignedIn, match="eva model"):
-        _plugin(declares=True, provider="nous").mint(issuer.url)
-    assert issuer.seen == other.seen == []
-
-
-@pytest.mark.parametrize("guest", [False, True], ids=["refresh", "guest"])
-def test_nous_token_endpoint_errors_omit_upstream_messages(monkeypatch, guest):
     from hermes_cli.auth_constants import AuthError
 
-    path = "/api/anonymous/token" if guest else "/api/oauth/token"
-    credential = "anon_synthetic" if guest else "fake-rt"
-    error = ({"error": "signin_required", "message": f"Sign in for {credential}"} if guest else
-             {"error": "invalid_request", "error_description": f"Cannot refresh {credential}"})
-    issuer = _Stub(status=403 if guest else 400, routes={path: json.dumps(error).encode()})
-    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", issuer.url)
-    try:
-        if guest:
-            state = {"auth_method": "anonymous", "client_id": "nas-anonymous", "anon_token": credential}
-            (_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {"nous": state}}))
-        else:
-            _expired_nous_sign_in(issuer.url)
-        with pytest.raises(AuthError) as caught:
-            _plugin(declares=True, provider="nous").mint(issuer.url)
-    finally:
-        issuer.close()
-    assert [call["path"] for call in issuer.seen] == [path]
-    assert caught.value.code == ("anon_signin_required" if guest else "invalid_request")
-    assert credential not in repr(caught.value)
+    issuer, _ = portal
+
+    def reject(**_):
+        raise AuthError("private_message", provider="nous", code=code)
+
+    monkeypatch.setattr(auth, "resolve_nous_access_token", reject)
+    with pytest.raises(AuthError) as caught:
+        _plugin(declares=True, provider="nous").mint(issuer.url)
+    assert caught.value.code == ("invalid_request" if code == "invalid_request" else "refresh_failed")
+    assert "private_message" not in repr(caught.value)
     assert caught.value.__context__ is caught.value.__cause__ is None
+    assert issuer.seen == []
 
 
-@pytest.mark.parametrize("refresh", [True, False])
-def test_http_status_error_reaches_plugin_without_request_or_response(portal, monkeypatch, refresh):
+def test_http_status_error_reaches_plugin_without_request_or_response(portal, monkeypatch, signed_transport):
     import httpx
 
     issuer, _ = portal
-    if refresh:
-        _expired_nous_sign_in(issuer.url)
-    else:
-        _nous_sign_in(issuer.url)
+    _nous_sign_in(issuer.url)
 
     def fail(self, request):
         httpx.Response(503, request=request).raise_for_status()
@@ -442,93 +418,6 @@ def test_http_status_error_reaches_plugin_without_request_or_response(portal, mo
         _plugin(declares=True, provider="nous").mint(issuer.url)
     assert not hasattr(caught.value, "response")
     assert caught.value.__context__ is caught.value.__cause__ is None
-
-
-@pytest.mark.parametrize("host", ["127.0.0.1", "127.0.0.2", "[::ffff:127.0.0.1]"])
-def test_nous_refresh_inside_the_call_also_bypasses_environment_proxies(monkeypatch, host):
-    """An expired sign-in is refreshed by the resolver: that POST carries the refresh token, so on a
-    plaintext loopback Portal it must reach the Portal directly too, not the proxy."""
-    from hermes_cli import auth
-
-    monkeypatch.setattr(auth, "_RESOLVE_TOKEN_CACHE", {})
-    token_reply = json.dumps({"access_token": REFRESHED, "refresh_token": "rotated-rt", "expires_in": 3600})
-    issuer, proxy = _Stub(routes={"/api/oauth/token": token_reply.encode()}), _Stub()
-    portal_url = issuer.url.replace("127.0.0.1", host)
-    # Route the literal to the test socket even on hosts without IPv6 or a second loopback alias.
-    resolve = socket.getaddrinfo
-
-    def local(address, *args, **kwargs):
-        return resolve("127.0.0.1" if address == host.strip("[]") else address, *args, **kwargs)
-
-    monkeypatch.setattr(socket, "getaddrinfo", local)
-    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", portal_url)
-    _proxy_env(monkeypatch, proxy.url)
-    try:
-        _expired_nous_sign_in()
-        result = _plugin(declares=True, provider="nous").mint(portal_url + "/api/home-servers")
-    finally:
-        issuer.close()
-        proxy.close()
-
-    assert proxy.seen == []
-    assert [seen["path"] for seen in issuer.seen] == ["/api/oauth/token", "/api/home-servers"]
-    assert issuer.seen[0]["headers"]["x-nous-refresh-token"] == "fake-rt"
-    assert issuer.seen[1]["headers"]["Authorization"] == f"Bearer {REFRESHED}"
-    assert result.status == 200
-
-
-def _connectors_jwt() -> str:
-    seg = _seg
-    return f"{seg({'alg': 'none'})}.{seg({'exp': int(time.time()) + 3600, 'scope': 'connectors:invoke'})}.sig"
-
-
-@pytest.mark.parametrize("held", ["none", "expired"])
-def test_nous_guest_mint_inside_the_call_also_bypasses_environment_proxies(monkeypatch, held):
-    """A guest with no live connectors token is minted one by the resolver: that POST carries the
-    guest's ``anon_`` credential, so on a plaintext loopback Portal it must reach the Portal directly."""
-    from hermes_cli import auth
-
-    monkeypatch.setattr(auth, "_RESOLVE_TOKEN_CACHE", {})
-    minted = _connectors_jwt()
-    token_reply = json.dumps({"access_token": minted, "expires_in": 3600})
-    issuer, proxy = _Stub(routes={"/api/anonymous/token": token_reply.encode()}), _Stub()
-    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", issuer.url)
-    _proxy_env(monkeypatch, proxy.url)
-    guest = {"auth_method": "anonymous", "client_id": "nas-anonymous", "anon_token": "anon_synthetic"}
-    if held == "expired":
-        guest["connectors_token"] = {"access_token": "expired-connectors-token",
-                                     "expires_at": "2000-01-01T00:00:00+00:00"}
-    (_home() / "auth.json").write_text(json.dumps({"version": 1, "providers": {"nous": guest}}))
-    try:
-        result = _plugin(declares=True, provider="nous").mint(issuer.url + "/api/home-servers")
-    finally:
-        issuer.close()
-        proxy.close()
-
-    assert proxy.seen == []
-    assert [seen["path"] for seen in issuer.seen] == ["/api/anonymous/token", "/api/home-servers"]
-    assert json.loads(issuer.seen[0]["body"])["token"] == "anon_synthetic"
-    assert issuer.seen[1]["headers"]["Authorization"] == f"Bearer {minted}"
-    assert result.status == 200
-
-
-def test_nous_refresh_over_https_still_honours_environment_proxies(monkeypatch):
-    """Positive control: an HTTPS Portal's refresh still goes through the configured proxy (as a tunnel)."""
-    import httpx
-    from hermes_cli import auth
-
-    monkeypatch.setattr(auth, "_RESOLVE_TOKEN_CACHE", {})
-    proxy = _Stub()
-    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", "https://portal.staging-nousresearch.com")
-    _proxy_env(monkeypatch, proxy.url)
-    try:
-        _expired_nous_sign_in("https://portal.staging-nousresearch.com")
-        with pytest.raises(httpx.ProxyError, match="nous"):
-            _plugin(declares=True, provider="nous").mint("https://portal.staging-nousresearch.com/api/home-servers")
-    finally:
-        proxy.close()
-    assert [seen["path"] for seen in proxy.seen] == ["portal.staging-nousresearch.com:443"]
-    assert "fake-rt" not in json.dumps(proxy.seen[0]["headers"])
 
 
 class _MalformedPortal:
@@ -555,7 +444,7 @@ class _MalformedPortal:
         self.sock.close()
 
 
-def test_nous_bearer_in_a_malformed_portal_reply_is_redacted_from_the_error(monkeypatch):
+def test_nous_bearer_in_a_malformed_portal_reply_is_redacted_from_the_error(monkeypatch, signed_transport):
     import httpx
     from hermes_cli import auth
 
@@ -572,7 +461,7 @@ def test_nous_bearer_in_a_malformed_portal_reply_is_redacted_from_the_error(monk
     assert "[REDACTED]" in str(caught.value)
 
 
-def test_nous_bearer_in_a_transport_error_is_redacted(portal, monkeypatch):
+def test_nous_bearer_in_a_transport_error_is_redacted(portal, monkeypatch, signed_transport):
     import httpx
 
     issuer, _ = portal
@@ -589,7 +478,7 @@ def test_nous_bearer_in_a_transport_error_is_redacted(portal, monkeypatch):
 
 
 def test_a_failed_refresh_reaches_the_plugin_without_its_upstream_text(portal, monkeypatch):
-    """The resolver's own refresh request fails before Hermes knows the credential to redact."""
+    """The resolver's own refresh request fails before Eva knows the credential to redact."""
     import httpx
     from hermes_cli import auth
 
