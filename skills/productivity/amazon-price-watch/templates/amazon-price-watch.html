@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Price Watch — Eva</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 2rem auto; max-width: 62rem; padding: 0 1rem; line-height: 1.45; }
+  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+  .sub { opacity: .75; margin-top: 0; }
+  form.watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .5rem; margin: 1rem 0; }
+  label { display: flex; flex-direction: column; font-size: .85rem; gap: .2rem; }
+  input, select, button { font: inherit; padding: .4rem .5rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: .45rem .4rem; text-align: left; font-size: .92rem; }
+  .hit { color: #1a7f37; font-weight: 700; }
+  .muted { opacity: .7; font-size: .85rem; }
+  canvas { width: 120px; height: 32px; }
+  .row-actions button { margin-right: .3rem; }
+</style>
+</head>
+<body>
+<h1>Amazon Price Watch</h1>
+<p class="sub">Local watchlist for Eva's <code>amazon-price-watch</code> skill. Nothing leaves this browser:
+watches and history live in local storage. Add a watch, then record prices as the skill checks them
+(or by hand). The sparkline shows the recorded all-in price history.</p>
+
+<form class="watch" id="addForm">
+  <label>Name <input id="fName" required placeholder="e.g. Espresso grinder"></label>
+  <label>ASIN / URL <input id="fAsin" placeholder="Product identifier or link"></label>
+  <label>Variant <input id="fVariant" placeholder="size / colour / config"></label>
+  <label>Currency <input id="fCurrency" value="CAD" size="3"></label>
+  <label>Target price <input id="fTarget" type="number" step="0.01" min="0" required></label>
+  <label>Current price <input id="fCurrent" type="number" step="0.01" min="0" required></label>
+  <label>Alert below (%) <input id="fDrop" type="number" step="0.1" value="5"></label>
+  <button type="submit">Add watch</button>
+</form>
+
+<div>
+  <button id="exportBtn" type="button">Export JSON</button>
+  <label style="display:inline-flex;flex-direction:row;align-items:center;gap:.3rem;margin-left:.6rem">
+    Import <input id="importFile" type="file" accept="application/json">
+  </label>
+  <span class="muted">Export/import keeps the skill's ledger and this app in sync.</span>
+</div>
+
+<table id="table">
+  <thead>
+    <tr><th>Watch</th><th>Current</th><th>Target</th><th>Lowest</th><th>Last check</th><th>History</th><th>Status</th><th></th></tr>
+  </thead>
+  <tbody></tbody>
+</table>
+<p class="muted" id="empty">No watches yet — add one above.</p>
+
+<script>
+const KEY = "eva-amazon-price-watch-v1";
+let watches = [];
+try { watches = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { watches = []; }
+
+const tbody = document.querySelector("#table tbody");
+const empty = document.getElementById("empty");
+const money = (v, c) => new Intl.NumberFormat(undefined, { style: "currency", currency: c || "CAD" }).format(v);
+
+function save() { localStorage.setItem(KEY, JSON.stringify(watches)); }
+
+function drawSparkline(canvas, history) {
+  const ctx = canvas.getContext("2d");
+  const prices = history.map(h => h.price);
+  if (prices.length < 2) return;
+  const min = Math.min(...prices), max = Math.max(...prices), range = (max - min) || 1;
+  const w = canvas.width, h = canvas.height;
+  ctx.beginPath();
+  prices.forEach((p, i) => {
+    const x = (i / (prices.length - 1)) * (w - 4) + 2;
+    const y = h - 3 - ((p - min) / range) * (h - 6);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = getComputedStyle(document.documentElement).colorScheme.includes("dark") ? "#9ecbff" : "#0969da";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+function render() {
+  tbody.innerHTML = "";
+  empty.hidden = watches.length > 0;
+  watches.forEach((w, idx) => {
+    const last = w.history[w.history.length - 1];
+    const lowest = Math.min(...w.history.map(h => h.price));
+    const hit = last.price <= w.target;
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td><strong></strong><br><span class='muted'></span></td>" +
+      "<td></td><td></td><td></td><td></td>" +
+      "<td><canvas width='120' height='32'></canvas></td>" +
+      "<td></td>" +
+      "<td class='row-actions'><button data-act='check' type='button'>Record price</button><button data-act='del' type='button'>Delete</button></td>";
+    tr.children[0].querySelector("strong").textContent = w.name;
+    tr.children[0].querySelector("span").textContent = [w.asin, w.variant].filter(Boolean).join(" · ");
+    tr.children[1].textContent = money(last.price, w.currency);
+    tr.children[2].textContent = money(w.target, w.currency);
+    tr.children[3].textContent = money(lowest, w.currency);
+    tr.children[4].textContent = new Date(last.at).toLocaleString();
+    const status = tr.children[6];
+    if (hit) { status.textContent = "At or below target"; status.className = "hit"; }
+    else {
+      const first = w.history[0].price;
+      const dropPct = first > 0 ? ((first - last.price) / first) * 100 : 0;
+      status.textContent = dropPct >= (w.dropPct || 5) ? "Down " + dropPct.toFixed(1) + "% from first check" : "Watching";
+    }
+    drawSparkline(tr.querySelector("canvas"), w.history);
+    tr.querySelector("[data-act=check]").addEventListener("click", () => {
+      const val = prompt("Current all-in price for " + w.name + " (" + w.currency + "):", String(last.price));
+      if (val === null) return;
+      const price = parseFloat(val);
+      if (!Number.isFinite(price) || price < 0) { alert("Please enter a valid price."); return; }
+      w.history.push({ price, at: new Date().toISOString(), source: "manual" });
+      save(); render();
+    });
+    tr.querySelector("[data-act=del]").addEventListener("click", () => {
+      if (confirm("Delete watch \"" + w.name + "\" and its history?")) {
+        watches.splice(idx, 1); save(); render();
+      }
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById("addForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("fName").value.trim();
+  const target = parseFloat(document.getElementById("fTarget").value);
+  const current = parseFloat(document.getElementById("fCurrent").value);
+  if (!name || !Number.isFinite(target) || !Number.isFinite(current)) return;
+  watches.push({
+    name,
+    asin: document.getElementById("fAsin").value.trim(),
+    variant: document.getElementById("fVariant").value.trim(),
+    currency: (document.getElementById("fCurrency").value.trim() || "CAD").toUpperCase(),
+    target,
+    dropPct: parseFloat(document.getElementById("fDrop").value) || 5,
+    history: [{ price: current, at: new Date().toISOString(), source: "manual" }]
+  });
+  save(); render(); e.target.reset();
+  document.getElementById("fCurrency").value = "CAD";
+  document.getElementById("fDrop").value = "5";
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(watches, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "amazon-price-watch.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("importFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw new Error("not an array");
+    watches = data.filter(w => w && w.name && Array.isArray(w.history) && w.history.length);
+    save(); render();
+  } catch { alert("That file is not a valid price-watch export."); }
+  e.target.value = "";
+});
+
+render();
+</script>
+</body>
+</html>
