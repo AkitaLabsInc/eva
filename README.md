@@ -21,7 +21,7 @@
 
 <p align="center" dir="ltr"><strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ur-pk.md">اردو</a></p>
 
-**Eva is Akita Labs’ independent fork of Hermes Agent.** Run her on Linux, FreeBSD or NetBSD. Start a project in the terminal, review the changes in the browser and ask for a progress report from your phone. Your conversations, skills and scheduled work follow the same profile.
+**Eva is Akita Labs’ independent fork of Hermes Agent.** Run her on Linux, FreeBSD, NetBSD or [Akita Labs Adamantium](https://github.com/AkitaLabsInc/Adamantium). Start a project in the terminal, review the changes in the browser and ask for a progress report from your phone. Your conversations, skills and scheduled work follow the same profile.
 
 ## Why choose Eva?
 
@@ -166,6 +166,7 @@ run `eva vpn status` and `eva vpn install` later. See the [VPN guide](apps/docs/
 Start with the [native BSD installation guide](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd).
 It covers Python 3.14, uv, packages, `rc.d` registration and portable UI builds for both systems.
 On BSD, `eva desktop` opens the browser workspace. Native Electron features such as parallel file downloads require the native app on a supported client. You can connect that client to a BSD gateway.
+On [Adamantium](https://github.com/AkitaLabsInc/Adamantium), use the same guide and install the build tools with `adam apps install`; see the [Adamantium steps](apps/docs/content/en/getting-started/installation.md#adamantium).
 
 For the [EvaOS integration kit](apps/docs/content/en/guides/evaos.md), select the dedicated profile on a prepared NetBSD appliance. Preview the service, schedule and crash archive before applying any changes.
 

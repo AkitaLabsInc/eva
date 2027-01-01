@@ -6,9 +6,10 @@ description: "Which operating systems, distribution methods, and features Eva su
 
 # Platform Support
 
-Eva targets dedicated Linux, FreeBSD and NetBSD hosts. Install from the
-[project checkout](./installation.md). Build the UI from the same revision as the
-host, especially when you transfer it between Linux and BSD machines.
+Eva targets dedicated Linux, FreeBSD, NetBSD and Akita Labs Adamantium hosts.
+Install from the [project checkout](./installation.md). Build the UI from the
+same revision as the host, especially when you transfer it between Linux and
+BSD machines.
 
 ### FreeBSD and NetBSD source installs
 
@@ -16,6 +17,15 @@ On amd64, use the [BSD installation guide](./installation.md#freebsd-and-netbsd)
 for the CLI, foreground gateway and optional `rc.d` boot service. The TUI,
 dashboard and browser-based Desktop run from a portable build with native
 Node.js. Electron installers and native Desktop integrations remain unavailable.
+
+### Adamantium
+
+[Adamantium](https://github.com/AkitaLabsInc/Adamantium) Workstation and Core
+are Akita Labs' FreeBSD-based operating system and use the same FreeBSD source
+install. Adamantium R42 and later ship `python314`, `py314-sqlite3` and `uv`
+beside the system Python 3.12, and the remaining build tools install from its
+signed Ports catalog with `sudo adam apps install NAME`. Follow the
+[Adamantium steps](./installation.md#adamantium) in the installation guide.
 
 ## Other targets
 

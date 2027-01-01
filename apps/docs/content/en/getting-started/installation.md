@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: "Installation"
-seo_title: "Install Eva on Linux, FreeBSD or NetBSD"
+seo_title: "Install Eva on Linux, FreeBSD, NetBSD or Adamantium"
 description: "Install Eva from source, configure a host and set up the gateway, terminal UI, dashboard and Desktop."
 ---
 
@@ -11,7 +11,8 @@ If you already run Hermes, [back up your profiles before installing Eva](./migra
 The guide covers both keeping the current data directory and moving to another machine.
 
 Use the [Eva repository](https://github.com/AkitaLabsInc/eva) as the
-source for all components. On BSD, start with the [native package requirements](#freebsd-and-netbsd).
+source for all components. On FreeBSD, NetBSD and Adamantium, start with the
+[native package requirements](#freebsd-and-netbsd).
 See [dedicated host setup](#dedicated-host-profile) for unattended operation.
 
 ## Quick Install
@@ -101,6 +102,34 @@ eva
 ```
 
 Use `eva gateway run` for a foreground gateway. The following features are optional.
+
+#### Adamantium
+
+[Adamantium](https://github.com/AkitaLabsInc/Adamantium) Workstation and Core
+are FreeBSD-based — the kernel reports FreeBSD — so the installer stages and
+commands above work unchanged. Adamantium R42 and later ship `python314`,
+`py314-sqlite3` and `uv`; `/usr/local/bin/python3` stays the system Python
+3.12 that Adamantium's own tools use. Adamantium disables the general FreeBSD
+package repositories, so install the remaining build tools as managed
+applications from its signed Ports catalog instead of running `pkg install`:
+
+```sh
+sudo adam apps refresh
+sudo adam apps install git
+sudo adam apps install curl
+sudo adam apps install rust
+sudo adam apps install pkgconf
+sudo adam apps install libffi
+sudo adam apps install jpeg-turbo
+sudo adam apps install libheif
+sudo adam apps install ripgrep
+sudo adam apps install gmake
+sudo adam apps install cmake-core
+```
+
+Then run the same six install stages from the checkout as your regular account.
+An existing Adamantium installation can add the bundled runtime from the same
+catalog with `sudo adam apps install python314`, `py314-sqlite3` and `uv`.
 
 #### NetBSD appliance baseline
 
