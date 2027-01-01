@@ -58,14 +58,14 @@ def status(home: Path) -> dict:
             "cached_update": {key: cached.get(key) for key in ("checked_at", "update_available", "behind", "dirty")}}
 
 
-def _perform(home: Path, task: str, apply: bool, sensitivity: str | None) -> dict:
+def _perform(home: Path, task: str, apply: bool, sensitivity: str | None, when_idle: bool = False) -> dict:
     repo = Path("/srv/eva-agent")
     handlers = {
         "alerts": lambda: alerts(home, apply, sensitivity),
         "clean": lambda: clean(home, apply),
         "firewall": lambda: operations.firewall(apply),
         "restrict": lambda: policy.restrict(home / "body", apply),
-        "gateway": lambda: runtime.refresh(repo, home, apply),
+        "gateway": lambda: runtime.refresh(repo, home, apply, when_idle=when_idle),
         "packages": lambda: operations.packages(apply),
         "checkpoint": lambda: source.checkpoint(repo, home, source.clean_head(repo)) if apply
                       else {"head": source.clean_head(repo), "action": "save code reference and profile snapshot"},
@@ -76,22 +76,24 @@ def _perform(home: Path, task: str, apply: bool, sensitivity: str | None) -> dic
     return handlers[task]()
 
 
-def run(home: Path, task: str | None, apply: bool, sensitivity: str | None) -> dict:
+def run(home: Path, task: str | None, apply: bool, sensitivity: str | None, *, when_idle: bool = False) -> dict:
     if sensitivity and task != "alerts":
         raise ValueError("Use --sensitivity with --task alerts.")
+    if when_idle and task != "gateway":
+        raise ValueError("Use --when-idle with --task gateway.")
     if apply and not task:
         raise ValueError("Choose a maintenance task with --task before applying.")
     if not task:
         return status(home)
     if not apply:
-        return {"task": task, "mode": "preview", **_perform(home, task, False, sensitivity)}
+        return {"task": task, "mode": "preview", **_perform(home, task, False, sensitivity, when_idle)}
     if home != Path("/srv/eva-home") or not facts.is_root() or not operations.trusted_directory(home):
         raise ValueError("Apply requires the root-owned EvaOS /srv/eva-home profile.")
     folder = home / "body"
     with store.exclusive(folder, maintenance=True):
         store.journal(folder, int(time.time()), [f"Maintenance {task} requested."])
         try:
-            result = _perform(home, task, True, sensitivity)
+            result = _perform(home, task, True, sensitivity, when_idle)
         except (OSError, RuntimeError, ValueError) as exc:
             store.journal(folder, int(time.time()), [f"Maintenance {task} unverified ({type(exc).__name__})."])
             raise
@@ -102,7 +104,8 @@ def run(home: Path, task: str | None, apply: bool, sensitivity: str | None) -> d
 
 def dispatch(args) -> None:
     try:
-        result = run(get_hermes_home(), args.task, args.apply, args.sensitivity)
+        result = run(get_hermes_home(), args.task, args.apply, args.sensitivity,
+                     when_idle=bool(getattr(args, "when_idle", False)))
     except (OSError, ValueError, RuntimeError) as exc:
         error = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
         if args.json:

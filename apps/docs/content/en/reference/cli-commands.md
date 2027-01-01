@@ -859,7 +859,7 @@ permission to restart the machine. See [Restart the host](../guides/evaos.md#res
 ```bash
 eva host setup [--policy observe|heal|inbox|both] [--stage DIR] [--apply] [--json]
 eva host check [--json]
-eva host maintain [--task TASK] [--sensitivity normal|sensitive] [--apply] [--json]
+eva host maintain [--task TASK] [--sensitivity normal|sensitive] [--when-idle] [--apply] [--json]
 eva host history [--limit 30] [--json]
 eva host watch [--limit 30] [--json]
 eva host review [--json]
@@ -891,8 +891,10 @@ A ready report exits 0. A report needing attention exits 1.
 the cached update check and outstanding gateway restart reminders. Use `--task` with `alerts`,
 `checkpoint`, `clean`, `firewall`, `restrict`, `packages`, `update` or `gateway` for a preview.
 `--sensitivity` belongs to `alerts`. Only `--apply` performs a task. It requires root and the
-dedicated profile. See [EvaOS maintenance](../guides/evaos.md#maintain-the-appliance) for
-preconditions, verification, backups and the distinction between application and package upgrades.
+dedicated profile. `--when-idle` belongs to `gateway`: it schedules the restart for the first
+moment the gateway has no active turn, so a running conversation is not cut off. See
+[EvaOS maintenance](../guides/evaos.md#maintain-the-appliance) for preconditions, verification,
+backups and the distinction between application and package upgrades.
 
 `history` reads the persistent journal and recorded samples. Its report includes
 monitoring gaps, local web response times, learned thresholds and repairs awaiting
