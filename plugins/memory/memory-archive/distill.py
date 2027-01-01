@@ -21,6 +21,8 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from hermes_constants import get_hermes_home
+
 MAX_PROPOSALS = 5
 MAX_TEXT = 1200
 MIN_TEXT = 36
@@ -38,13 +40,13 @@ ask need help thing things something anything maybe really actually just like ge
 _WORD = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]{1,}")
 _SIGNAL = re.compile(
     r"\b(remember|note that|from now on|always|never|prefer|prefs?|we decided|decided to|"
-    r"decision:|lesson:|don'?t forget|keep in mind|make sure|i want you to|use .* instead)\b", re.I)
+    r"decision:|lesson:|don'?t forget|keep in mind|make sure|i want you to|use .* instead)\b", re.IGNORECASE)
 _STRONG_SIGNAL = re.compile(
-    r"\b(we decided|decided to|decision:|lesson:|from now on|note that|remember)\b", re.I)
+    r"\b(we decided|decided to|decision:|lesson:|from now on|note that|remember)\b", re.IGNORECASE)
 _JOURNAL_SIGNAL = re.compile(
     r"\b(panic|fsck|journaling|wapbl|incident|crash|savecore|dump|repaired|recovered|"
-    r"filesystem|root fs|boot .*no shutdown)\b", re.I)
-_JOURNAL_NOISE = re.compile(r"NPF blocked|Accepted logins|Alert |Cleared |Sampling gap|Unavailable sensors", re.I)
+    r"filesystem|root fs|boot .*no shutdown)\b", re.IGNORECASE)
+_JOURNAL_NOISE = re.compile(r"NPF blocked|Accepted logins|Alert |Cleared |Sampling gap|Unavailable sensors", re.IGNORECASE)
 _SECRET = re.compile(
     r"(?i)(?:api[_-]?key|secret|password|passwd|pwd|token|access[_-]?key|authorization)\s*[:=]\s*"
     r"['\"]?[A-Za-z0-9_\-./+]{6,}"
@@ -85,7 +87,9 @@ def _load_archive_texts(home: Path) -> list[tuple[str, frozenset[str]]]:
     if not db.exists():
         return []
     try:
-        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+        from hermes_cli.sqlite_safe_read import connect_tracked
+
+        con = connect_tracked(f"file:{db}?mode=ro", tracking_path=db, uri=True, timeout=5)
         rows = con.execute("SELECT body FROM entries").fetchall()
         con.close()
         return [(str(body or ""), _tokens(str(body or ""))) for (body,) in rows]
@@ -98,7 +102,7 @@ def _existing_inbox(home: Path) -> list[str]:
     if not path.exists():
         return []
     texts: list[str] = []
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
         try:
             item = json.loads(line)
         except ValueError:
@@ -110,7 +114,7 @@ def _existing_inbox(home: Path) -> list[str]:
 
 def _read_state(path: Path) -> dict:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -131,7 +135,9 @@ def _session_candidates(home: Path, since: float, state: dict, now: int) -> tupl
     if not db.exists():
         return proposals, highest_id
     try:
-        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=5)
+        from hermes_cli.sqlite_safe_read import connect_tracked
+
+        con = connect_tracked(f"file:{db}?mode=ro", tracking_path=db, uri=True, timeout=5)
         try:
             highest_id = int(con.execute("SELECT COALESCE(MAX(id), 0) FROM messages").fetchone()[0])
             rows = con.execute(
@@ -169,7 +175,7 @@ def _journal_candidates(home: Path, state: dict, now: int) -> tuple[list[dict], 
     path = home / "body" / "journal.md"
     if not path.exists():
         return [], int(state.get("journal_lines") or 0)
-    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
     start = int(state.get("journal_lines") or 0)
     if start > len(lines):
         start = 0
@@ -252,7 +258,7 @@ def run(home: Path, hours: float = 24.0, now: int | None = None, dry_run: bool =
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Propose memory notes from recent sessions and host events.")
-    parser.add_argument("--hermes-home", default=os.environ.get("HERMES_HOME") or str(Path.home() / ".hermes"))
+    parser.add_argument("--hermes-home", default=os.environ.get("HERMES_HOME") or str(get_hermes_home()))
     parser.add_argument("--hours", type=float, default=24.0)
     parser.add_argument("--now", type=int, default=None)
     parser.add_argument("--dry-run", action="store_true")

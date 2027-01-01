@@ -170,23 +170,23 @@ def _is_on(value: Any) -> bool:
 def _load_settings(home: Path) -> dict[str, Any]:
     settings = dict(DEFAULT_SETTINGS)
     try:
-        import yaml
+        from hermes_cli.config_backend import read_config_doc_readonly
 
-        data = yaml.safe_load((home / "config.yaml").read_text(encoding="utf-8-sig")) or {}
+        data = read_config_doc_readonly(home / "config.yaml") or {}
         node = ((((data.get("plugins") or {}).get("entries") or {})
                  .get("memory-archive") or {}).get("settings") or {})
         if isinstance(node, dict):
             for key in settings:
                 if key in node and node[key] is not None:
                     settings[key] = node[key]
-    except Exception:
+    except Exception:  # health: allow BLE001 -- an unreadable config keeps the defaults
         return settings
     return settings
 
 
 def _dotenv_lookup(home: Path, name: str) -> str:
     try:
-        for line in (home / ".env").read_text(encoding="utf-8", errors="replace").splitlines():
+        for line in (home / ".env").read_text(encoding="utf-8-sig", errors="replace").splitlines():
             line = line.strip()
             if not line or line.startswith("#") or "=" not in line:
                 continue
@@ -228,6 +228,47 @@ def _excerpt(body: str, terms: list[str]) -> str:
             end = min(len(text), pos + len(term) + 100)
             return ("…" if start else "") + text[start:end].replace("\n", " ") + ("…" if end < len(text) else "")
     return text[:140].replace("\n", " ")
+
+
+def _write_args(args: dict[str, Any]) -> dict[str, Any]:
+    """Validate archive_write arguments; returns {"error": ...} or the parsed fields."""
+    text = str(args.get("text") or "").strip()
+    if not text:
+        return {"error": "text is required"}
+    if len(text) > MAX_ENTRY_CHARS:
+        return {"error": f"text is longer than {MAX_ENTRY_CHARS} chars"}
+    title = str(args.get("title") or "").strip()[:MAX_TITLE_CHARS]
+    tags = str(args.get("tags") or "").strip()[:MAX_TAGS_CHARS]
+    slot = str(args.get("slot") or "").strip().lower()[:120]
+    if slot and not re.fullmatch(r"[a-z0-9_.:\-]+", slot):
+        return {"error": "slot must be lowercase letters, digits, dots, dashes or underscores"}
+    try:
+        keywords = _parse_keywords(args.get("keywords")) if "keywords" in args else None
+    except ValueError as exc:
+        return {"error": str(exc)}
+    trust: float | None = None
+    if args.get("trust") is not None:
+        try:
+            trust = float(args["trust"])
+        except (TypeError, ValueError):
+            return {"error": "trust must be a number between 0 and 1"}
+        if not 0.0 <= trust <= 1.0:
+            return {"error": "trust must be between 0 and 1"}
+    origin: str | None = None
+    if args.get("origin") is not None:
+        origin = str(args.get("origin")).strip().lower()
+        if origin not in ORIGINS:
+            return {"error": "origin must be one of said, confirmed, inferred, unknown"}
+    try:
+        valid_from = _parse_date(args.get("valid_from"))
+    except ValueError as exc:
+        return {"error": str(exc)}
+    end = bool(args.get("end"))
+    if end and not slot:
+        return {"error": "end needs a slot"}
+    return {"text": text, "title": title, "tags": tags, "slot": slot, "keywords": keywords,
+            "trust": trust, "origin": origin, "valid_from": valid_from, "end": end,
+            "sha": _digest(text), "new_tokens": _tokens(text)}
 
 
 class ArchiveMemory(MemoryProvider):
@@ -370,7 +411,7 @@ class ArchiveMemory(MemoryProvider):
                 data = json.loads(response.read().decode("utf-8"))
             vector = data["data"][0]["embedding"]
             return [float(x) for x in vector] if isinstance(vector, list) else None
-        except Exception:
+        except Exception:  # health: allow BLE001 -- an embedding failure leaves the note without a vector
             return None
 
     def _maybe_embed(self, note: int | None, title: str, text: str) -> None:
@@ -425,7 +466,7 @@ class ArchiveMemory(MemoryProvider):
                      if isinstance(item, dict) and isinstance(item.get("index"), int)}
             if order:
                 return [hit for _, hit in sorted(enumerate(hits), key=lambda pair: -order.get(pair[0], -1e9))]
-        except Exception:
+        except Exception:  # health: allow BLE001 -- a rerank failure falls back to the FTS order
             return hits
         return hits
 
@@ -615,42 +656,13 @@ class ArchiveMemory(MemoryProvider):
         return version
 
     def _write(self, args: dict[str, Any]) -> dict[str, Any]:
-        text = str(args.get("text") or "").strip()
-        if not text:
-            return {"error": "text is required"}
-        if len(text) > MAX_ENTRY_CHARS:
-            return {"error": f"text is longer than {MAX_ENTRY_CHARS} chars"}
-        title = str(args.get("title") or "").strip()[:MAX_TITLE_CHARS]
-        tags = str(args.get("tags") or "").strip()[:MAX_TAGS_CHARS]
-        slot = str(args.get("slot") or "").strip().lower()[:120]
-        if slot and not re.fullmatch(r"[a-z0-9_.:\-]+", slot):
-            return {"error": "slot must be lowercase letters, digits, dots, dashes or underscores"}
-        try:
-            keywords = _parse_keywords(args.get("keywords")) if "keywords" in args else None
-        except ValueError as exc:
-            return {"error": str(exc)}
-        trust: float | None = None
-        if args.get("trust") is not None:
-            try:
-                trust = float(args["trust"])
-            except (TypeError, ValueError):
-                return {"error": "trust must be a number between 0 and 1"}
-            if not 0.0 <= trust <= 1.0:
-                return {"error": "trust must be between 0 and 1"}
-        origin: str | None = None
-        if args.get("origin") is not None:
-            origin = str(args.get("origin")).strip().lower()
-            if origin not in ORIGINS:
-                return {"error": "origin must be one of said, confirmed, inferred, unknown"}
-        try:
-            valid_from = _parse_date(args.get("valid_from"))
-        except ValueError as exc:
-            return {"error": str(exc)}
-        end = bool(args.get("end"))
-        if end and not slot:
-            return {"error": "end needs a slot"}
-        sha = _digest(text)
-        new_tokens = _tokens(text)
+        parsed = _write_args(args)
+        if "error" in parsed:
+            return {"error": parsed["error"]}
+        text, title = parsed["text"], parsed["title"]
+        tags, slot, keywords = parsed["tags"], parsed["slot"], parsed["keywords"]
+        trust, origin, valid_from = parsed["trust"], parsed["origin"], parsed["valid_from"]
+        end, sha, new_tokens = parsed["end"], parsed["sha"], parsed["new_tokens"]
         now = int(time.time())
         result: dict[str, Any]
         with self._lock, self._open() as con:
@@ -737,6 +749,8 @@ class ArchiveMemory(MemoryProvider):
             "INSERT INTO entries (title, body, tags, sha, created_at, last_used, uses) "
             "VALUES (?, ?, ?, ?, ?, ?, ?)", (title, text, tags, sha, now, 0, 0))
         note = cursor.lastrowid
+        if note is None:
+            return {"error": "archive write failed"}
         result: dict[str, Any] = {"ok": True, "id": note, "chars": len(text)}
         if slot:
             result["version"] = self._start_fact(

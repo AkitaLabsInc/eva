@@ -62,6 +62,59 @@ def _merge(con: sqlite3.Connection, target: tuple, source: tuple) -> None:
     con.execute("DELETE FROM entries WHERE rowid = ?", (source[0],))
 
 
+def _cluster_near_duplicates(con: sqlite3.Connection, report: dict, cols: str) -> None:
+    """Merge notes whose token sets are near-identical (token Jaccard >= _NEAR)."""
+    rows = con.execute(f"SELECT {cols} FROM entries ORDER BY rowid").fetchall()
+    if len(rows) > 2000:
+        return
+    tokens = {row[0]: _tokens(row[2]) for row in rows}
+    consumed: set[int] = set()
+    rows_by_id = {row[0]: row for row in rows}
+    for i, left in enumerate(rows):
+        if left[0] in consumed:
+            continue
+        for right in rows[i + 1:]:
+            if right[0] in consumed:
+                continue
+            if _sim(tokens[left[0]], tokens[right[0]]) >= _NEAR:
+                _merge(con, rows_by_id[left[0]], right)
+                consumed.add(right[0])
+                report["merges"].append({"kept": left[0], "merged": right[0],
+                                         "title": left[1] or right[1]})
+
+
+def _report_promotions(con: sqlite3.Connection, report: dict, cols: str, home: Path, now: int) -> None:
+    rows = con.execute(f"SELECT {cols} FROM entries ORDER BY uses DESC, last_used DESC").fetchall()
+    pinned = ""
+    try:
+        pinned = (home / "memories" / "MEMORY.md").read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        pass
+    for row in rows[:10]:
+        report["top"].append({"id": row[0], "title": row[1], "uses": row[7]})
+    for row in rows:
+        recent = row[6] and now - row[6] <= PROMOTE_DAYS * 86400
+        already = row[1] and row[1][:40] in pinned
+        if row[7] >= PROMOTE_USES and recent and not already:
+            report["promote"].append({"id": row[0], "title": row[1], "uses": row[7]})
+        if row[7] == 0 and now - row[5] > STALE_DAYS * 86400:
+            report["stale"] += 1
+
+
+def _collect_inbox(home: Path, report: dict) -> None:
+    inbox_path = home / "memories" / "archive-inbox.jsonl"
+    if not inbox_path.exists():
+        return
+    for line in inbox_path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(item, dict):
+            report["inbox"].append({k: item.get(k) for k in
+                                    ("id", "title", "kind", "slot", "reason", "proposed_at")})
+
+
 def run(home: Path) -> dict:
     db = home / "memories" / "archive.db"
     report = {"at": int(time.time()), "db": str(db), "notes": 0, "chars": 0, "merges": [],
@@ -91,22 +144,7 @@ def run(home: Path) -> dict:
                 report["duplicates"].append(source[0])
 
         # 2. near-duplicate clusters (token Jaccard >= 0.90)
-        rows = con.execute(f"SELECT {cols} FROM entries ORDER BY rowid").fetchall()
-        tokens = {row[0]: _tokens(row[2]) for row in rows}
-        if len(rows) <= 2000:
-            consumed: set[int] = set()
-            rows_by_id = {row[0]: row for row in rows}
-            for i, left in enumerate(rows):
-                if left[0] in consumed:
-                    continue
-                for right in rows[i + 1:]:
-                    if right[0] in consumed:
-                        continue
-                    if _sim(tokens[left[0]], tokens[right[0]]) >= _NEAR:
-                        _merge(con, rows_by_id[left[0]], right)
-                        consumed.add(right[0])
-                        report["merges"].append({"kept": left[0], "merged": right[0],
-                                                 "title": left[1] or right[1]})
+        _cluster_near_duplicates(con, report, cols)
 
         # 3. index maintenance
         con.execute("INSERT INTO entries(entries) VALUES('optimize')")
@@ -117,33 +155,9 @@ def run(home: Path) -> dict:
         con.commit()
 
         # 4. promote / report
-        now = int(time.time())
-        rows = con.execute(f"SELECT {cols} FROM entries ORDER BY uses DESC, last_used DESC").fetchall()
-        pinned = ""
-        try:
-            pinned = (home / "memories" / "MEMORY.md").read_text(encoding="utf-8-sig", errors="replace")
-        except OSError:
-            pass
-        for row in rows[:10]:
-            report["top"].append({"id": row[0], "title": row[1], "uses": row[7]})
-        for row in rows:
-            recent = row[6] and now - row[6] <= PROMOTE_DAYS * 86400
-            already = row[1] and row[1][:40] in pinned
-            if row[7] >= PROMOTE_USES and recent and not already:
-                report["promote"].append({"id": row[0], "title": row[1], "uses": row[7]})
-            if row[7] == 0 and now - row[5] > STALE_DAYS * 86400:
-                report["stale"] += 1
+        _report_promotions(con, report, cols, home, int(time.time()))
         # 5. pending distillation proposals (never auto-applied: review, then archive_write)
-        inbox_path = home / "memories" / "archive-inbox.jsonl"
-        if inbox_path.exists():
-            for line in inbox_path.read_text(encoding="utf-8", errors="replace").splitlines():
-                try:
-                    item = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(item, dict):
-                    report["inbox"].append({k: item.get(k) for k in
-                                            ("id", "title", "kind", "slot", "reason", "proposed_at")})
+        _collect_inbox(home, report)
     finally:
         con.close()
     return report
