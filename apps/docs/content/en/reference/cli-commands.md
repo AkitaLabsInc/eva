@@ -792,6 +792,7 @@ platforms the gateway would start, and scheduled jobs. No key values are printed
 
 ```bash
 eva host [--json]
+eva host monitor [--json]
 eva host setup [--policy observe|heal|inbox|both] [--stage DIR] [--apply] [--json]
 eva host check [--json]
 eva host maintain [--task TASK] [--sensitivity normal|sensitive] [--apply] [--json]
@@ -803,15 +804,32 @@ eva host autopsy [--json]
 ```
 
 Read-only snapshot of the machine running this process: hardware identity (kind, OS,
-architecture, CPU, RAM, GPU, WSL/container) and live vitals (uptime, load average, CPU
+architecture, CPU, RAM, GPU, WSL/container), live vitals (uptime, load average, CPU
 busy, memory and swap, home and working-directory disks, battery, hottest thermal sensor,
-network interfaces and bytes, process count). It changes nothing; sensors the OS cannot
-report degrade to `unavailable`. Stability and security warnings (root execution, memory or
-disk pressure, low battery, heat, high load) print under `Attention`.
+network interfaces and bytes, process count) and four further sections. `Environment`
+adds deep telemetry: CPU topology, per-core busy %, frequency, cumulative CPU-time split
+and load per core; full memory and swap detail; every thermal sensor with its
+high/critical limits; fan speeds; battery detail; top CPU and top memory processes; each
+physical filesystem with usage; per-disk I/O counters; each network interface with state,
+speed, bytes and errors/drops; GPU class and CUDA driver. `Live logs` carries the bounded,
+sanitized last-hour evidence: sources and status, failed services, system errors, kernel
+lines, auth lines, firewall and update state. `Recent changes` shows the host watcher's
+last sample (freshness, active warnings, recorded change events). It changes nothing;
+sensors the OS cannot report degrade to `unavailable`. Stability and security warnings
+(root execution, memory or disk pressure, low battery, heat, high load) print under
+`Attention`.
 
 | Option | Description |
 |--------|-------------|
-| `--json` | Emit `{"identity": ..., "vitals": ...}` JSON for scripts. |
+| `--json` | Emit `{"identity": ..., "vitals": ..., "telemetry": ..., "logs": ..., "watch": ...}` JSON for scripts (plus `body` on NetBSD). |
+
+`eva host monitor` records one host-watch sample now, including the log evidence, and
+prints the change events since the previous sample (`--json` for scripts). The gateway
+housekeeping thread samples every minute while it runs (due-gated to about 55 s); on hosts
+without the gateway, schedule `eva host monitor` from cron. Changes a chat session has not
+seen yet arrive once as a `[Host notice — N host change(s); ...]` line on its next user
+message, so the cached system prompt is untouched. Watch state lives in `host/watch.json`
+under the active profile; the other `eva host` forms stay read-only.
 
 `eva host setup` previews [EvaOS installation](../guides/evaos.md#preview-and-install).
 `--apply` installs changes and rechecks the managed files and schedule. Omitting `--policy`

@@ -4081,14 +4081,6 @@ def _housekeeping_memory_trim() -> None:
     trim_memory_when_idle(reason="messaging gateway housekeeping")
 
 
-def _housekeeping_checkpoint_prune() -> None:
-    """Checkpoint store retention + size cap on a live timer; ``auto_prune_from_config`` gates on
-    ``checkpoints.auto_prune`` and the 24h ``.last_prune`` marker. Off the startup path because its
-    ``git gc`` can block for tens of seconds on a large store."""
-    from agent.checkpoints.maintenance import auto_prune_from_config
-    auto_prune_from_config()
-
-
 def _drain_restart_safe_cron_deliveries(adapters, loop, runner=None) -> None:
     """Drain each profile's worker queue through its own bots or, on platforms it doesn't own,
     through the primary's routed native bots or the shared Relay."""
@@ -4122,8 +4114,10 @@ def _start_gateway_housekeeping(
     from gateway.run_delivery_queue_watch import DRAIN_LABEL, DeliveryQueueWatch, wait_for_next_tick
     from gateway.run_profile_reconcile import _mcp_config_reconciler, profile_scoped_chore
     from gateway.run_housekeeping_disk import (
-        housekeeping_media_caches, housekeeping_paste_sweep, housekeeping_settled_results,
-        housekeeping_scratch_prune, maybe_post_auto_prune_prompt, tend_reserve)
+        housekeeping_checkpoint_prune, housekeeping_media_caches, housekeeping_paste_sweep,
+        housekeeping_settled_results, housekeeping_scratch_prune, maybe_post_auto_prune_prompt,
+        tend_reserve)
+    from hermes_cli.host_watch import gateway_chore as _host_watch_chore
     from hermes_cli.plugins_idle_tasks import IdleTaskFence
     chores: list[tuple[int, str, Any]] = [
         # First every tick: re-stamp ``updated_at`` in gateway_state.json so it is a real heartbeat.
@@ -4170,7 +4164,10 @@ def _start_gateway_housekeeping(
         # stamp, not the tick count, owns the hourly cadence. Path-based: it needs no profile scope.
         (1, "Scratch prune tick", lambda: housekeeping_scratch_prune(runner)),
         # Last: a real prune can hold this thread; per served profile, as store and marker are (#145267).
-        (1, "Checkpoint prune tick", profile_scoped_chore(runner, _housekeeping_checkpoint_prune))]
+        (1, "Checkpoint prune tick", profile_scoped_chore(runner, housekeeping_checkpoint_prune)),
+        # Live host awareness: sample vitals each minute (due-gated) so changes reach the next turn
+        # as a one-shot note; each served profile keeps its own watch state under its home.
+        (1, "Host watch", profile_scoped_chore(runner, _host_watch_chore))]
 
     # Between ticks the queue file is watched so a worker's send goes out when it is queued,
     # not up to ``interval`` later (#117307); the tick's drain above remains the fallback.

@@ -18,6 +18,7 @@ import hermes_platform.host.filesystems
 import hermes_platform.host.runtime
 import hermes_platform.host.products
 import hermes_platform.host.summary
+import hermes_platform.host.telemetry
 import hermes_platform.host.vitals
 import hermes_platform.declaration
 import hermes_platform.resolver

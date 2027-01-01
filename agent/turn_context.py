@@ -184,6 +184,23 @@ def consume_gateway_turn_context_notes(agent: Any) -> str:
     return _pop_turn_note(agent, "_gateway_turn_context_notes")
 
 
+def consume_host_watch_note(agent: Any) -> str:
+    """One-shot note of host changes recorded by the host watcher since this session's last turn.
+
+    Reads the per-profile host watch state and advances this session's watermark (a change is
+    announced once); "" when the watcher never recorded a sample for this home."""
+    session_key = _str_attr(agent, "session_id")
+    if not session_key:
+        return ""
+    try:
+        from hermes_cli import host_watch
+
+        return host_watch.turn_note(session_key)
+    except (OSError, ValueError):
+        logger.debug("Host watch note unavailable", exc_info=True)
+        return ""
+
+
 def _turn_session_db(agent: Any) -> Any:
     """The optional session store shared by turn preparation, notes and persistence."""
     return getattr(agent, "_session_db", None)
@@ -1178,7 +1195,8 @@ def _merge_gateway_notes(
     _turn_notes = "\n\n".join(
         part for part in (spoken_note, consume_gateway_turn_context_notes(agent), pop_plugin_notices(agent),
                           consume_surface_switch_note(agent), consume_skills_index_note(agent),
-                          consume_cron_session_notes(agent, turn_start_session_id)) if part
+                          consume_cron_session_notes(agent, turn_start_session_id),
+                          consume_host_watch_note(agent)) if part
     )
     if not _turn_notes:
         return plugin_user_context

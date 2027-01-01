@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import host_cmd
+from hermes_cli import host_cmd, host_watch
 from hermes_platform.host import vitals as host_vitals
 
 _GIB = 2**30
@@ -43,6 +43,93 @@ def _sample_vitals(warnings=()) -> host_vitals.HostVitals:
     )
 
 
+def _sample_telemetry() -> dict:
+    return {
+        "boot_time": 1_700_000_000.0,
+        "cpu": {
+            "logical_count": 8,
+            "physical_count": 4,
+            "percent": 12.3,
+            "per_core_percent": [5.0, 20.0],
+            "frequency_mhz": {"current": 2400, "min": 800, "max": 3600},
+            "load_per_core": 0.25,
+        },
+        "memory": {
+            "percent_used": 50.0,
+            "used_bytes": 16 * _GIB,
+            "cached_bytes": 4 * _GIB,
+            "swap_total_bytes": 8 * _GIB,
+            "swap_percent_used": 25.0,
+        },
+        "disks": [
+            {
+                "device": "/dev/sda1",
+                "mountpoint": "/home",
+                "fstype": "ext4",
+                "total_bytes": 100 * _GIB,
+                "free_bytes": 40 * _GIB,
+                "percent_used": 60.0,
+            }
+        ],
+        "disk_io": {"sda": {"read_bytes": 1 * _GIB, "write_bytes": 2 * _GIB}},
+        "network": {
+            "interfaces": {
+                "eth0": {
+                    "isup": True,
+                    "speed_mbps": 1000,
+                    "bytes_recv": 1 * _GIB,
+                    "bytes_sent": 1 * 2**20,
+                    "errors_in": 0,
+                    "errors_out": 0,
+                    "drops_in": 0,
+                    "drops_out": 0,
+                }
+            },
+            "totals": {"bytes_recv": 1 * _GIB, "bytes_sent": 1 * 2**20},
+        },
+        "sensors": {
+            "temperatures": [
+                {"group": "cpu", "label": "cpu0", "current_c": 45.6, "high_c": 90.0, "critical_c": 100.0}
+            ],
+            "fans": [{"group": "fan", "label": "fan0", "rpm": 1200}],
+            "battery": {"available": True, "percent": 80, "plugged": False, "seconds_left": 3600},
+        },
+        "processes": {
+            "count": 123,
+            "top_cpu": [{"pid": 42, "name": "python", "cpu_percent": 5.5, "rss_bytes": 100 * 2**20}],
+            "top_rss": [{"pid": 43, "name": "chrome", "cpu_percent": 1.0, "rss_bytes": 500 * 2**20}],
+        },
+        "gpu": {"class": "nvidia", "nvidia_platform": None, "cuda_driver_version": "13.5"},
+    }
+
+
+def _sample_logs() -> dict:
+    return {
+        "window_hours": 1.0,
+        "sources": [{"name": "journalctl", "status": "ok"}],
+        "counts": {"kernel": 1, "errors": 2, "auth": 0, "failed_services": 0},
+        "kernel_lines": ["kernel: eth0 link up"],
+        "error_lines": ["service foo failed", "service bar failed"],
+        "auth_lines": [],
+        "failed_services": [],
+        "firewall": {"tool": "ufw", "state": "active", "detail": ""},
+        "updates": {"detail": "up to date", "reboot_required": False},
+    }
+
+
+def _sample_watch() -> dict:
+    return {
+        "status": "fresh",
+        "at": 1_700_000_000,
+        "age_seconds": 12,
+        "active_warnings": [],
+        "events": [
+            {"at": 1_700_000_000, "kind": "memory", "text": "Memory use 40% -> 60% (+20 pp)."}
+        ],
+        "logs": None,
+    }
+
+
 def _pin_readers(monkeypatch, reading: host_vitals.HostVitals) -> list[tuple[str, ...]]:
     calls: list[tuple[str, ...]] = []
 
@@ -51,6 +138,9 @@ def _pin_readers(monkeypatch, reading: host_vitals.HostVitals) -> list[tuple[str
         return reading
 
     monkeypatch.setattr(host_cmd.vitals, "read_host_vitals", _fake_read)
+    monkeypatch.setattr(host_cmd.telemetry, "read_telemetry", _sample_telemetry)
+    monkeypatch.setattr(host_cmd.host_watch, "collect_logs", lambda *args, **kwargs: _sample_logs())
+    monkeypatch.setattr(host_cmd.host_watch, "watch_report", _sample_watch)
     monkeypatch.setattr(
         host_cmd.summary,
         "machine_facts",
@@ -127,6 +217,16 @@ def test_cmd_host_json_emits_identity_and_vitals(capsys, monkeypatch):
     assert payload["vitals"]["disks"][0]["path"] == "/home"
     assert payload["vitals"]["battery"] == {"available": True, "percent": 80, "plugged": False}
     assert payload["vitals"]["warnings"] == []
+    assert set(payload["telemetry"]) == {
+        "boot_time", "cpu", "memory", "disks", "disk_io", "network", "sensors", "processes", "gpu",
+    }
+    assert payload["telemetry"]["cpu"]["logical_count"] == 8
+    assert payload["telemetry"]["processes"]["top_cpu"][0]["name"] == "python"
+    assert payload["telemetry"]["gpu"]["cuda_driver_version"] == "13.5"
+    assert payload["logs"]["failed_services"] == []
+    assert payload["logs"]["error_lines"] == ["service foo failed", "service bar failed"]
+    assert payload["watch"]["status"] == "fresh"
+    assert payload["watch"]["events"][0]["kind"] == "memory"
 
 
 def test_cmd_host_human_report_shows_body_vitals_and_warnings(capsys, monkeypatch):
@@ -150,6 +250,24 @@ def test_cmd_host_human_report_shows_body_vitals_and_warnings(capsys, monkeypatc
     assert "45.6 C" in out
     assert "2 interfaces up, 1.0 GiB received, 1.0 MiB sent" in out
     assert "Processes" in out and "123" in out
+    assert "◆ Environment" in out
+    assert "8 logical / 4 physical" in out and "2400 MHz (800-3600 MHz)" in out
+    assert "Memory detail" in out and "cached 4.0 GiB" in out
+    assert "Thermal sensors" in out and "cpu/cpu0 45.6 C (high 90, crit 100)" in out
+    assert "Fans" in out and "fan/fan0 1200 rpm" in out
+    assert "Top CPU" in out and "python 5.5% (pid 42)" in out
+    assert "Top memory" in out and "chrome 500.0 MiB (pid 43)" in out
+    assert "Filesystems" in out and "/home (ext4) 60% used, 40.0 GiB free of 100.0 GiB" in out
+    assert "Disk I/O" in out and "sda: read 1.0 GiB, write 2.0 GiB" in out
+    assert "Network ifaces" in out and "eth0 up 1000 Mbps 1.0 GiB in 1.0 MiB out" in out
+    assert "GPU" in out and "nvidia" in out and "CUDA driver 13.5" in out
+    assert "◆ Live logs (last 1.0h)" in out and "journalctl ok" in out
+    assert "System errors" in out and "2 line(s)" in out
+    assert "Firewall" in out and "active (ufw)" in out
+    assert "Updates" in out and "up to date" in out
+    assert "◆ Recent changes" in out
+    assert "fresh, sampled 12s ago, 0 warning(s) active" in out
+    assert "Memory use 40% -> 60% (+20 pp)." in out
     assert "◆ Attention" in out and warning in out
 
 
@@ -235,21 +353,21 @@ def test_format_duration(seconds, expected):
 
 
 def test_disk_paths_deduplicate_home_and_cwd(monkeypatch):
-    monkeypatch.setattr(host_cmd.os.path, "expanduser", lambda _path: "/home/tester")
-    monkeypatch.setattr(host_cmd.os, "getcwd", lambda: "/home/tester")
+    monkeypatch.setattr(host_watch.os.path, "expanduser", lambda _path: "/home/tester")
+    monkeypatch.setattr(host_watch.os, "getcwd", lambda: "/home/tester")
     assert host_cmd._disk_paths() == ("/home/tester",)
 
-    monkeypatch.setattr(host_cmd.os, "getcwd", lambda: "/work")
+    monkeypatch.setattr(host_watch.os, "getcwd", lambda: "/work")
     assert host_cmd._disk_paths() == ("/home/tester", "/work")
 
 
 def test_disk_paths_survive_deleted_cwd(monkeypatch):
-    monkeypatch.setattr(host_cmd.os.path, "expanduser", lambda _path: "/home/tester")
+    monkeypatch.setattr(host_watch.os.path, "expanduser", lambda _path: "/home/tester")
 
     def _deleted():
         raise FileNotFoundError("cwd no longer exists")
 
-    monkeypatch.setattr(host_cmd.os, "getcwd", _deleted)
+    monkeypatch.setattr(host_watch.os, "getcwd", _deleted)
     assert host_cmd._disk_paths() == ("/home/tester",)
 
 
@@ -258,7 +376,7 @@ def test_cmd_host_reads_real_host_under_isolated_home(capsys, monkeypatch, tmp_p
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     host_cmd.cmd_host(SimpleNamespace(json=True))
     payload = json.loads(capsys.readouterr().out)
-    expected = {"identity", "vitals"}
+    expected = {"identity", "vitals", "telemetry", "logs", "watch"}
     if host_cmd.facts.os_family() == "netbsd":
         expected.add("body")
         assert "services" in payload["body"] and "pulse" in payload["body"]
@@ -269,6 +387,69 @@ def test_cmd_host_reads_real_host_under_isolated_home(capsys, monkeypatch, tmp_p
         "disks", "battery", "temperature_c", "network", "processes", "is_root", "warnings",
     }
     assert isinstance(payload["vitals"]["warnings"], list)
+    assert set(payload["telemetry"]) == {
+        "boot_time", "cpu", "memory", "disks", "disk_io", "network", "sensors", "processes", "gpu",
+    }
+    assert set(payload["logs"]) >= {"window_hours", "sources", "counts", "failed_services", "firewall"}
+    assert set(payload["watch"]) == {
+        "status", "at", "age_seconds", "active_warnings", "events", "logs",
+    }
+    assert payload["watch"]["status"] == "unavailable"
+
+
+def test_cmd_host_monitor_records_sample_and_renders(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    recorded: list[bool] = []
+
+    def _fake_record(*, include_logs=False, **_kwargs):
+        recorded.append(include_logs)
+        return {
+            "at": 1_700_000_000,
+            "skipped": False,
+            "baseline": True,
+            "events": [],
+            "warnings": ["Disk / is 95% full."],
+            "sample": {},
+            "logs": None,
+        }
+
+    monkeypatch.setattr(host_cmd.host_watch, "record_sample", _fake_record)
+    host_cmd.cmd_host(SimpleNamespace(body_action="monitor", json=False))
+    out = capsys.readouterr().out
+    assert recorded == [True]
+    assert "◆ Host watch" in out and "0 change(s) recorded" in out
+    assert "Baseline sample recorded" in out
+    assert "Disk / is 95% full." in out
+
+
+def test_cmd_host_monitor_json_and_event_render(capsys, monkeypatch, tmp_path):
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setattr(
+        host_cmd.host_watch,
+        "record_sample",
+        lambda *, include_logs=False, **_kwargs: {
+            "at": 1_700_000_000,
+            "skipped": False,
+            "baseline": False,
+            "events": [{"at": 1_700_000_000, "kind": "memory", "text": "Memory use 40% -> 60%."}],
+            "warnings": [],
+            "sample": {},
+            "logs": None,
+        },
+    )
+    host_cmd.cmd_host(SimpleNamespace(body_action="monitor", json=True))
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["events"][0]["text"] == "Memory use 40% -> 60%."
+
+    host_cmd.cmd_host(SimpleNamespace(body_action="monitor", json=False))
+    out = capsys.readouterr().out
+    assert "1 change(s) recorded" in out and "Memory use 40% -> 60%." in out
+    assert "Baseline sample recorded" not in out
+
+
+def test_cmd_host_monitor_rejects_body_only_flags():
+    with pytest.raises(SystemExit, match="host sample or boot"):
+        host_cmd.cmd_host(SimpleNamespace(body_action="monitor", json=False, heal=True, inbox=False))
 
 
 def test_native_temperature_and_health_warning_agree_without_hiding_a_hotter_reading():

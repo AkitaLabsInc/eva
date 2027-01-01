@@ -1,6 +1,6 @@
 """Gateway housekeeping chores that keep the data disk healthy: stale media-cache, expired-paste
-and idle-scratch cleanup, settled-result compaction, the emergency reserve and the home-channel prompt
-for the low-disk auto-prune decision (see ``hermes_cli/prune_advisor.py``).
+and idle-scratch cleanup, settled-result compaction, checkpoint-store retention, the emergency reserve
+and the home-channel prompt for the low-disk auto-prune decision (see ``hermes_cli/prune_advisor.py``).
 
 A headless gateway on a small VPS is where a disk fills up, and its owner may never open the CLI,
 so the question goes to each served profile's home channel; Desktop and Ink TUI viewers of local
@@ -208,3 +208,11 @@ async def _post(runner, profile, home, advice) -> bool:
             await present_notification(_send, platform=platform)
             delivered = delivered or any(sent)
     return delivered
+
+
+def housekeeping_checkpoint_prune() -> None:
+    """Checkpoint store retention + size cap on a live timer; ``auto_prune_from_config`` gates on
+    ``checkpoints.auto_prune`` and the 24h ``.last_prune`` marker. Off the startup path because its
+    ``git gc`` can block for tens of seconds on a large store."""
+    from agent.checkpoints.maintenance import auto_prune_from_config
+    auto_prune_from_config()
