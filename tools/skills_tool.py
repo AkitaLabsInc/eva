@@ -21,6 +21,7 @@ from hermes_constants import get_hermes_home
 from hermes_platform.host.filesystems import MountTableWatch, filesystem_type
 from tools.registry import registry, tool_error
 from hermes_cli.config import cfg_get
+from hermes_cli.skill_priority import is_eva_author
 from agent.skill_utils import (
     EXCLUDED_SKILL_DIRS as _EXCLUDED_SKILL_DIRS,
     SKILL_SUPPORT_DIRS as _SKILL_SUPPORT_DIRS,
@@ -604,8 +605,6 @@ def find_all_skills(*, skip_disabled: bool = False) -> list[dict[str, Any]]:
 def sort_skills(skills: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Keep every skill listing path ordered the same way: Akita Labs / Eva-authored skills
     first (stable within each group), then category and name."""
-    from hermes_cli.skill_priority import is_eva_author
-
     return sorted(skills, key=lambda s: (0 if is_eva_author(s.get("author")) else 1,
                                          s.get("category") or "", s["name"]))
 
