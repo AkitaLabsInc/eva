@@ -172,11 +172,14 @@ if [ "$dir" = /srv/eva-agent ] && [ "$eva_home" = /srv/eva-home ]; then
         printf '  env HERMES_HOME=%s %s config set security.root_access_acknowledged true\n' "$eva_home" "$eva_bin"
         printf '  env HERMES_HOME=%s %s host setup --apply\n' "$eva_home" "$eva_bin"
         if $appliance; then printf '  sh %s/scripts/netbsd_appliance.sh\n' "$dir"; fi
+        printf '  sh %s/scripts/evaos_memory.sh --eva-home %s\n' "$dir" "$eva_home"
         printf '  env HERMES_HOME=%s %s host check\n' "$eva_home" "$eva_bin"
     else
         HERMES_HOME="$eva_home" "$eva_bin" config set security.root_access_acknowledged true
         HERMES_HOME="$eva_home" "$eva_bin" host setup --apply
         if $appliance; then sh "$dir/scripts/netbsd_appliance.sh"; fi
+        say "Provisioning the memory archive tier"
+        EVA_BIN="$eva_bin" sh "$dir/scripts/evaos_memory.sh" --eva-home "$eva_home"
         if ! HERMES_HOME="$eva_home" "$eva_bin" host check; then
             say "eva host check reported attention needed; rerun it on this host for the details"
         fi

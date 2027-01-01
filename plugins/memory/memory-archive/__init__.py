@@ -110,6 +110,7 @@ class ArchiveMemory(MemoryProvider):
                 "CREATE VIRTUAL TABLE IF NOT EXISTS entries USING fts5("
                 "title, body, tags, sha UNINDEXED, created_at UNINDEXED, last_used UNINDEXED, "
                 "uses UNINDEXED, tokenize='porter unicode61')")
+            con.execute("CREATE TABLE IF NOT EXISTS slots (slot TEXT PRIMARY KEY, note INTEGER NOT NULL)")
 
     def _connect(self) -> sqlite3.Connection:
         if self._db is None:
@@ -162,6 +163,7 @@ class ArchiveMemory(MemoryProvider):
                         "text": {"type": "string", "description": "The note body."},
                         "title": {"type": "string", "description": "Short title (optional)."},
                         "tags": {"type": "string", "description": "Space-separated tags (optional)."},
+                        "slot": {"type": "string", "description": "Stable slot key (e.g. host.root_fs.journaled). Writing the same slot replaces that note in place."},
                     },
                     "required": ["text"],
                 },
@@ -212,9 +214,14 @@ class ArchiveMemory(MemoryProvider):
             con.execute("UPDATE entries SET last_used = ?, uses = uses + 1 WHERE rowid = ?",
                         (int(time.time()), note_id))
         body = row[2]
-        return {"id": row[0], "title": row[1], "tags": row[3], "created_at": row[4],
-                "uses": row[6] + 1, "body": body[:MAX_GET_CHARS],
-                "truncated": len(body) > MAX_GET_CHARS}
+        with self._lock, self._connect() as con:
+            slot_row = con.execute("SELECT slot FROM slots WHERE note = ? ORDER BY slot LIMIT 1", (note_id,)).fetchone()
+        out = {"id": row[0], "title": row[1], "tags": row[3], "created_at": row[4],
+               "uses": row[6] + 1, "body": body[:MAX_GET_CHARS],
+               "truncated": len(body) > MAX_GET_CHARS}
+        if slot_row:
+            out["slot"] = slot_row[0]
+        return out
 
     def _write(self, args: dict[str, Any]) -> dict[str, Any]:
         text = str(args.get("text") or "").strip()
@@ -224,11 +231,24 @@ class ArchiveMemory(MemoryProvider):
             return {"error": f"text is longer than {MAX_ENTRY_CHARS} chars"}
         title = str(args.get("title") or "").strip()[:MAX_TITLE_CHARS]
         tags = str(args.get("tags") or "").strip()[:MAX_TAGS_CHARS]
+        slot = str(args.get("slot") or "").strip().lower()[:120]
+        if slot and not re.fullmatch(r"[a-z0-9_.:\-]+", slot):
+            return {"error": "slot must be lowercase letters, digits, dots, dashes or underscores"}
         sha = _digest(text)
         new_tokens = _tokens(text)
         with self._lock, self._connect() as con:
+            if slot:
+                held = con.execute("SELECT note FROM slots WHERE slot = ?", (slot,)).fetchone()
+                if held:
+                    con.execute(
+                        "UPDATE entries SET title = ?, body = ?, tags = ?, sha = ?, last_used = ?, "
+                        "uses = uses + 1 WHERE rowid = ?",
+                        (title, text, tags, sha, int(time.time()), held[0]))
+                    return {"ok": True, "id": held[0], "replaced": True}
             existing = con.execute("SELECT rowid FROM entries WHERE sha = ? LIMIT 1", (sha,)).fetchone()
             if existing:
+                if slot:
+                    con.execute("INSERT OR REPLACE INTO slots (slot, note) VALUES (?, ?)", (slot, existing[0]))
                 return {"ok": True, "id": existing[0], "duplicate": True}
             # Near-duplicate collapse: look at FTS candidates for the new text and merge when the
             # token sets mostly agree, so repeated lessons do not pile up as separate notes.
@@ -248,11 +268,15 @@ class ArchiveMemory(MemoryProvider):
                             "UPDATE entries SET title = ?, body = ?, tags = ?, sha = ?, uses = uses + 1 "
                             "WHERE rowid = ?",
                             (old_title or title, merged_body, merged_tags, _digest(merged_body), rowid))
+                        if slot:
+                            con.execute("INSERT OR REPLACE INTO slots (slot, note) VALUES (?, ?)", (slot, rowid))
                         return {"ok": True, "id": rowid, "merged": True}
             now = int(time.time())
             cursor = con.execute(
                 "INSERT INTO entries (title, body, tags, sha, created_at, last_used, uses) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?)", (title, text, tags, sha, now, 0, 0))
+            if slot:
+                con.execute("INSERT OR REPLACE INTO slots (slot, note) VALUES (?, ?)", (slot, cursor.lastrowid))
             return {"ok": True, "id": cursor.lastrowid, "chars": len(text)}
 
     def _search(self, query: str, *, limit: int = DEFAULT_SEARCH_LIMIT,

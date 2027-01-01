@@ -7,7 +7,8 @@ local SQLite FTS5 database (`$HERMES_HOME/memories/archive.db`), recalled on dem
   facts) are injected into every request.
 - **Archive (this plugin):** long-tail facts, decisions, references and lessons.
   `archive_write` saves a note (sha256 dedupe plus near-duplicate merge at token-set
-  Jaccard ≥ 0.75). `archive_search` queries the FTS5 index with weighted BM25
+  Jaccard ≥ 0.75); an optional `slot` key (e.g. `host.root_fs.journaled`) replaces that
+  note in place instead of adding another copy. `archive_search` queries the FTS5 index with weighted BM25
   (title ×2.5, tags ×1.5) and a small usage/recency boost; `archive_get` expands one
   note by id. On every non-trivial turn `prefetch` puts the best 3 short cards
   (≤ 700 chars) into context and reports the recall count.

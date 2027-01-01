@@ -39,3 +39,19 @@ def test_archive_write_search_get_and_dedupe(tmp_path):
     recall = provider.prefetch("what happened to the root filesystem?")
     assert "Archive memory" in recall and "[1]" in recall
     assert provider.prefetch("zzqq") == ""
+
+
+def test_slot_key_replaces_instead_of_adding(tmp_path):
+    provider = _provider(tmp_path)
+    first = json.loads(provider.handle_tool_call(
+        "archive_write", {"slot": "host.root_fs.journaled", "title": "Root fs",
+                          "text": "Root filesystem journaled on Jan 1."}))
+    assert first["ok"] and not first.get("replaced")
+    second = json.loads(provider.handle_tool_call(
+        "archive_write", {"slot": "host.root_fs.journaled", "title": "Root fs",
+                          "text": "Root filesystem journaled with WAPBL (log) on Jan 1 after fsck."}))
+    assert second["ok"] and second.get("replaced") and second["id"] == first["id"]
+    got = json.loads(provider.handle_tool_call("archive_get", {"id": first["id"]}))
+    assert "WAPBL" in got["body"] and got.get("slot") == "host.root_fs.journaled"
+    bad = json.loads(provider.handle_tool_call("archive_write", {"slot": "Not A Slot", "text": "x"}))
+    assert "error" in bad
