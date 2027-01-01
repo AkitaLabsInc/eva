@@ -1,0 +1,26 @@
+name: zoom
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 7e5254b4ff12d2456f0aee4170c501df786509a4
+subdir: plugins/zoom
+title: Zoom
+description: "Zoom for Eva: schedule and manage Zoom meetings and work with cloud recordings, transcripts and past-meeting participant reports. Seven tools (toolset zoom: zoom_meetings, zoom_meeting_create, zoom_meeting_update, zoom_meeting_delete, zoom_recordings, zoom_transcript, zoom_participants) and the `eva zoom meetings|recordings|transcript|status` CLI. zoom_meetings lists upcoming, scheduled, live or previous meetings with timezone-aware start times; zoom_meeting_create, zoom_meeting_update and zoom_meeting_delete manage scheduled meetings by meeting ID (topic, ISO-8601 start time, duration, IANA timezone, agenda, waiting_room, join_before_host and related settings); zoom_recordings lists cloud recordings for a date range with topic, start, duration, files (type, size, download URL) and transcript status; zoom_transcript downloads a recording's WebVTT transcript, parses it into speaker turns and plain text, and can optionally save the cleaned text to a path allowed by services.policy.check_write; zoom_participants fetches the past-meeting participants report where Zoom makes it available. Authentication uses a Zoom Server-to-Server OAuth app (optional_env EVA_ZOOM_ACCOUNT_ID, EVA_ZOOM_CLIENT_ID, EVA_ZOOM_CLIENT_SECRET): the plugin exchanges them at https://zoom.us/oauth/token for a short-lived access token, caches it in memory until shortly before expiry, refreshes it on expiry or a 401, and never logs, returns or persists tokens. Disclosure: this plugin makes HTTPS requests only, through Eva's services.http.request (redirect hops re-checked against policy): zoom.us (OAuth token), api.zoom.us (meetings, cloud recordings, participant reports) and Zoom recording download hosts under *.zoom.us. Responses (meeting pages, recording lists/details, participant reports, transcript text) are cached as JSON in cache.json under the plugin data directory (services.data_dir); the only other file it writes is a transcript you explicitly ask it to save, after services.policy.check_write allows the path. Secrets are read from the profile's declared secrets (services.secrets) and sent only to Zoom's OAuth token endpoint; no telemetry, no subprocesses, no background work, no self-updating. Meetings are created, updated or deleted only on explicit tool or CLI calls; cloud recordings are never downloaded except transcript text, and host start_url values are deliberately not returned because they embed a host launch token. Meeting, recording and participant data comes from Zoom and may be incomplete, delayed or subject to your account's retention settings and external-guest privacy rules; this plugin is not a backup service and gives no investment, legal, privacy or compliance advice — check consent and recording/transcription laws before recording."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/zoom/README.md
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - zoom_meeting_create
+  - zoom_meeting_delete
+  - zoom_meeting_update
+  - zoom_meetings
+  - zoom_participants
+  - zoom_recordings
+  - zoom_transcript
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

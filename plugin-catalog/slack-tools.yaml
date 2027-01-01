@@ -1,0 +1,26 @@
+name: slack-tools
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 7e5254b4ff12d2456f0aee4170c501df786509a4
+subdir: plugins/slack-tools
+title: Slack Tools
+description: "Slack Tools for Eva: a Slack workspace app for meetings and comms. Seven tools (toolset slack): slack_channels lists conversations the token can see (id, name, is_private, topic, purpose, member_count; cursor pagination), slack_users lists the member directory (id, name, real_name, email where visible), slack_history reads a channel's messages by channel name or id over an oldest/latest window (ts, user name, text, thread info; cursor pagination), slack_thread reads a thread's parent and replies, slack_search calls search.messages through the optional user token, slack_post posts a message with chat.postMessage (channel + text, optional thread_ts; returns ts/channel), and slack_export exports a channel's messages over a window as clean day-grouped Markdown + JSON with user names and converted mrkdwn, ready to hand to the minutes plugin for summaries and action items (inline or written to a path checked with services.policy.check_write). CLI: eva slack channels|users|history|thread|search|post|export. Channel names resolve to ids through a cached conversations.list directory and user ids resolve through a cached users.list directory. Disclosure: this plugin talks only to Slack's Web API at https://slack.com/api/<method> through Eva's services.http.request, with the token in the Authorization request header (tokens are never placed in URLs or results). Bot token EVA_SLACK_BOT_TOKEN (xoxb-...) with scopes channels:read and groups:read (list and resolve channels), channels:history and groups:history (read messages), chat:write (post), users:read plus users:read.email (names and email where visible); optional user token EVA_SLACK_USER_TOKEN (xoxp-...) with search:read for slack_search. Both tokens live in the profile's .env through Eva secrets. Caches the channel and user directories in one SQLite file (slack-cache.sqlite3) under services.data_dir; slack_export with a path and CLI --out write the Markdown and JSON files you name only after services.policy.check_write allows them. No subprocesses, no telemetry, no background work, no self-updating. Slack messages are shown as posted (mrkdwn converted for readability in exports); reviewing the source thread remains the user's responsibility."
+maintainer: AkitaLabsInc
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/slack-tools/README.md
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - slack_channels
+  - slack_export
+  - slack_history
+  - slack_post
+  - slack_search
+  - slack_thread
+  - slack_users
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
