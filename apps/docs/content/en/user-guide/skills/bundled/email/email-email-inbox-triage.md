@@ -17,9 +17,9 @@ Triage an inbox: prioritize threads, draft replies safely.
 | Source | Bundled (installed by default) |
 | Path | `skills/email/email-inbox-triage` |
 | Version | `0.2.0` |
-| Author | Ben Barclay (benbarclay), Hermes Agent |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `Email`, `Inbox`, `Triage`, `Replies`, `Productivity` |
 | Related skills | [`himalaya`](../../bundled/email/email-himalaya.md) |
 
@@ -30,6 +30,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # Email Inbox Triage
+
+_Adapted from Ben Barclay (benbarclay) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Turn a mailbox into a bounded queue of decisions. This skill owns thread-aware prioritization and reply policy; the mail connector (hosted Gmail/Outlook, `himalaya`, or the optional `google-workspace` skill) owns provider commands.
 

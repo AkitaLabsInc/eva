@@ -17,9 +17,9 @@ Parallel 4-agent cleanup of recent code changes.
 | Source | Bundled (installed by default) |
 | Path | `skills/software-development/simplify-code` |
 | Version | `1.1.0` |
-| Author | Hermes Agent (inspired by Claude Code /simplify) |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `code-review`, `cleanup`, `refactor`, `delegation`, `subagent`, `parallel`, `simplify` |
 | Related skills | [`requesting-code-review`](../../bundled/software-development/software-development-requesting-code-review.md), [`test-driven-development`](../../bundled/software-development/software-development-test-driven-development.md) |
 
@@ -30,6 +30,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # Simplify Code — Parallel Review & Cleanup
+
+_Adapted from inspired by Claude Code /simplify (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Review your recent code changes with four focused reviewers running in
 parallel, aggregate their findings, and apply the fixes worth applying.
@@ -259,7 +261,7 @@ Wait for all four to return (batch mode returns them together).
   note, not folded into cleanup fixes. Correctness review is a different
   pass with different verification standards.
 - **Respect project conventions.** If the repo has AGENTS.md / CLAUDE.md /
-  HERMES.md or a linter config, fold those rules into the reviewer prompts so
+  EVA.md or a linter config, fold those rules into the reviewer prompts so
   suggestions match house style instead of fighting it.
 - **Large diffs blow context.** If the diff is huge, scope it down before
   delegating — four subagents each carrying a 5000-line diff is expensive and

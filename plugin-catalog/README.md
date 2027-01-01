@@ -7,7 +7,7 @@ Curated Eva plugins. Each YAML file in this directory
 
 ## Platform focus
 
-Eva supports NetBSD (EvaOS), FreeBSD, and Linux equally. NetBSD/EvaOS offers our
+Eva supports NetBSD (EvaOS), FreeBSD, Adamantium Workstation and Core, and Linux. NetBSD/EvaOS offers our
 tightest integration for autonomy, so NetBSD-first or NetBSD-compatible plugins
 are especially valuable. Eva's focus differs from Hermes: deep host integration,
 stability and speed matter more than matching upstream breadth.

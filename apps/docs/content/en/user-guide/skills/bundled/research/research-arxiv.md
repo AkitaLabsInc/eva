@@ -17,9 +17,9 @@ Search arXiv papers by keyword, author, category, or ID.
 | Source | Bundled (installed by default) |
 | Path | `skills/research/arxiv` |
 | Version | `1.0.0` |
-| Author | Hermes Agent |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `Research`, `Arxiv`, `Papers`, `Academic`, `Science`, `API` |
 | Related skills | [`pdf`](../../bundled/productivity/productivity-pdf.md) |
 
@@ -30,6 +30,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # arXiv Research
+
+_Adapted from the original Hermes Agent skill set (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Search and retrieve academic papers from arXiv via their free REST API. No API key, no dependencies — just curl.
 

@@ -1,13 +1,30 @@
 {
   "title": "productivity",
   "pages": [
+    "productivity-amazon-price-watch",
+    "productivity-daily-chef",
+    "productivity-desk-reset",
     "productivity-document-to-action-items",
+    "productivity-essay-review",
+    "productivity-fantasy-league-manager",
+    "productivity-file-curator",
+    "productivity-founder-desk",
+    "productivity-homework-review",
     "productivity-maps",
     "productivity-meeting-action-items",
     "productivity-microsoft-office",
+    "productivity-morning-brief",
+    "productivity-nightly-summarizer",
+    "productivity-olg-lottery-manager",
     "productivity-pdf",
+    "productivity-price-watch",
     "productivity-product-price-monitor",
+    "productivity-receipt-runner",
+    "productivity-smallbiz-ops",
     "productivity-teams-meeting-pipeline",
+    "productivity-trip-planner",
+    "productivity-voice-note",
+    "productivity-weekly-brief",
     "productivity-weekly-review-planning"
   ]
 }

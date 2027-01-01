@@ -43,6 +43,22 @@ def test_linux_reads_the_real_mount_table(tmp_path):
     assert isinstance(filesystem_type(str(tmp_path), os.stat(tmp_path).st_dev), str)
 
 
+@pytest.mark.platforms("linux")
+def test_nested_btrfs_requires_the_same_mount_and_device(tmp_path, monkeypatch):
+    # A nested subvolume gets its own st_dev, but shares the enclosing mount ID.
+    table = tmp_path / "mountinfo"
+    with table.open("w") as stream:
+        with open(f"/proc/self/fdinfo/{stream.fileno()}") as info:
+            mount_id = next(line.split()[1] for line in info if line.startswith("mnt_id:"))
+        stream.write(f"{mount_id} 1 0:999999 / / rw - btrfs /dev/test rw\n")
+    monkeypatch.setattr(filesystems, "_MOUNTINFO", str(table))
+    dev = os.stat(tmp_path).st_dev
+    assert filesystem_type(str(tmp_path), dev) == "btrfs"
+    assert filesystem_type(str(tmp_path), dev + 1) is None
+    table.write_text(f"0 1 0:999999 / / rw - btrfs /dev/test rw\n{mount_id} 1 0:999998 / / rw - overlay overlay rw\n")
+    assert filesystem_type(str(tmp_path), dev) is None
+
+
 @pytest.mark.platforms("macos")
 def test_macos_reads_statfs(tmp_path):
     assert filesystem_type("/", os.stat("/").st_dev) in {"apfs", "hfs"}

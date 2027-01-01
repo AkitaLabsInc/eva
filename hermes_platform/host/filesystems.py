@@ -101,15 +101,42 @@ class _DarwinStatfs(ctypes.Structure):
 def filesystem_type(path: str, st_dev: int) -> str | None:
     """Kernel name of the filesystem holding *path* (whose ``os.stat`` reported *st_dev*), lowercase:
     ``ext4``, ``vfat``, ``nfs4``, ``fuse.sshfs``, ``apfs`` and so on. ``None`` when this host cannot
-    tell: an unsupported OS or a device the table does not list (a nested btrfs subvolume, a
-    non-directory on an overlay spanning filesystems). Raises ``OSError`` when the mount table
+    tell: an unsupported OS or a device the table cannot identify (such as a non-directory
+    on an overlay spanning filesystems). Raises ``OSError`` when the mount table
     cannot be read: unreadable is not "unknown", and a caller must not keep it as an answer."""
     if sys.platform.startswith("linux"):
         with open(_MOUNTINFO, encoding="utf-8", errors="replace") as fh:
             table = fh.read()
-        return fs_type_from_mountinfo(table, os.major(st_dev), os.minor(st_dev))
+        direct = fs_type_from_mountinfo(table, os.major(st_dev), os.minor(st_dev))
+        if direct is None and " - btrfs " in table:
+            return _btrfs_subvolume_type(path, st_dev, table)
+        return direct
     if sys.platform == "darwin":
         return _darwin_fs_type(path)
+    return None
+
+
+def _btrfs_subvolume_type(path: str, st_dev: int, table: str) -> str | None:
+    """Btrfs assigns distinct device numbers to nested subvolumes on one mount.
+
+    Ask the kernel for this object's mount ID. A path prefix alone cannot rule out
+    a bind mount or a different filesystem hidden under the same directory.
+    """
+    try:
+        fd = os.open(path, os.O_PATH | os.O_CLOEXEC)
+        try:
+            if os.fstat(fd).st_dev != st_dev:
+                return None
+            with open(f"/proc/self/fdinfo/{fd}", encoding="ascii") as info:
+                mount_id = next((row.partition(":")[2].strip() for row in info if row.startswith("mnt_id:")), "")
+        finally:
+            os.close(fd)
+    except OSError:
+        return None
+    if mount_id.isdecimal():
+        for line in table.splitlines():
+            if line.startswith(mount_id + " ") and line.partition(" - ")[2].startswith("btrfs "):
+                return "btrfs"
     return None
 
 

@@ -42,6 +42,19 @@ def _online(monkeypatch, names=("alpha",), capabilities=("research",), host=None
 
 
 class TestHostFacts:
+    def test_adamantium_peer_can_be_selected_by_distribution_or_abi(self, monkeypatch):
+        from hermes_platform.host import summary
+
+        machine = {"os_family": "freebsd", "os_release": "15.2-RELEASE",
+                   "os_distribution": "adamantium", "os_edition": "Core"}
+        monkeypatch.setattr(summary, "machine_facts", lambda: {"machine": machine})
+        host = host_info.host_facts()
+        assert "Adamantium Core" in host_info.host_summary(host)
+        _online(monkeypatch, names=["workhorse"], host=host)
+        for capability in ("adamantium", "freebsd"):
+            targets, _ = swarm._targets(capability)
+            assert [name for name, _ in targets] == ["workhorse"]
+
     def test_host_facts_are_flat_scalars_and_signable(self):
         host = host_info.host_facts()
         assert host.get("os_family")

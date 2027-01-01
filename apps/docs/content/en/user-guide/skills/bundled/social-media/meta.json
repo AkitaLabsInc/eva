@@ -1,6 +1,9 @@
 {
   "title": "social-media",
   "pages": [
+    "social-media-caption-studio",
+    "social-media-community-herd",
+    "social-media-threadsmith",
     "social-media-xurl"
   ]
 }

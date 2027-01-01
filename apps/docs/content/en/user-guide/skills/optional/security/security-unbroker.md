@@ -42,7 +42,7 @@ The Python CLI (`scripts/pdd.py`) owns the deterministic state - config, dossier
 broker database, tier planning, the ledger, drafts, reports, **email sending (SMTP), verification-link
 polling (IMAP), and the autonomous action queue (`next`)**. You (the agent) do the scanning and
 form-driving with native tools: `web_extract` and `browser_exec` for searching and web forms, and
-`cronjob` for recurring re-scans. Runs can be entered from a phone number alone (spam-call
+`cronjob_manage` for recurring re-scans. Runs can be entered from a phone number alone (spam-call
 scrubbing), with the FTC Do Not Call registry one-shot (`dnc`) alongside the opt-outs.
 
 ## Autonomy contract
@@ -286,7 +286,7 @@ recording `found` and before any deletion.
    consolidated human digest) if non-empty, then `$PDD status <subject>`; if the Sheets tracker is
    on, append `$PDD report <subject> --sheets` rows via the `google-workspace` skill.
 8. **Schedule the next wake-up.** `next` returns `next_wake_at` (earliest due re-check). Create ONE
-   `cronjob` that re-runs this skill's loop for the subject (a prompt like: *"run the
+   `cronjob_manage` that re-runs this skill's loop for the subject (a prompt like: *"run the
    unbroker loop for &lt;subject_id>: `$PDD next` and execute all actions"*). Processing
    windows, verification polls, and reappearance sweeps all flow through the same queue, so the case
    keeps advancing with zero human attention.

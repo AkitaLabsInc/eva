@@ -17,9 +17,9 @@ Weekly reset: commitments, stalled work, next-week plan.
 | Source | Bundled (installed by default) |
 | Path | `skills/productivity/weekly-review-planning` |
 | Version | `0.1.0` |
-| Author | Ben Barclay (benbarclay), Hermes Agent |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `Weekly-Review`, `Planning`, `Tasks`, `Calendar`, `Productivity` |
 | Related skills | [`obsidian`](../../bundled/note-taking/note-taking-obsidian.md), [`email-inbox-triage`](../../bundled/email/email-email-inbox-triage.md) |
 
@@ -30,6 +30,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # Weekly Review and Planning
+
+_Adapted from Ben Barclay (benbarclay) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Run a bounded weekly reset across the user's chosen systems. This is a concrete recurring task, not a generic productivity methodology — the `weekly-review` Automation Blueprint schedules it as a cron job.
 

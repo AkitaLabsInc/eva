@@ -17,6 +17,7 @@ platforms:
 - windows
 - netbsd
 - freebsd
+- adamantium
 capabilities:
   provides_tools:
   - meet_join

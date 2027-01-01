@@ -1,7 +1,7 @@
 ---
 name: competitor-news-monitor
 description: "Watch named companies for material news; cited digests."
-version: 0.1.0
+version: 0.1.1
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -15,7 +15,7 @@ metadata:
 
 _Adapted from Ben Barclay (benbarclay) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
-Track a declared company set and report only material, new developments with primary-source evidence. This is not a generic page-diff watcher: it applies company-news categories, source hierarchy, event deduplication, and business significance. Setup runs once in the foreground; the recurring check runs as a `cronjob` tick (the `competitor-watch` automation blueprint scaffolds this).
+Track a declared company set and report only material, new developments with primary-source evidence. This is not a generic page-diff watcher: it applies company-news categories, source hierarchy, event deduplication, and business significance. Setup runs once in the foreground; the recurring check runs as a `cronjob_manage` tick (the `competitor-watch` automation blueprint scaffolds this).
 
 ## When to Use
 
@@ -44,13 +44,15 @@ For each company include, where available:
 5. reputable trade and financial press
 6. job postings as weak supporting evidence
 
-Use `rss-feeds` (optional) or `blogwatcher` (optional, stateful) for feeds, `reddit-reading` for community discussion, and `web_search`/`web_extract` for pages. Write the watch contract (watchlist, categories, materiality threshold, last cutoff) to a state file under `$EVA_HOME/competitor-watches/<watch-slug>.json`, then create the job:
+Use `rss-feeds` (optional) or `blogwatcher` (optional, stateful) for feeds, `reddit-reading` for community discussion, and `web_search`/`web_extract` for pages. Write the watch contract (watchlist, categories, materiality threshold, last cutoff) to a file in the active profile at `competitor-watches/<watch-slug>.json`, then create the job.
+
+Replace `<absolute path>` with the saved file in the active profile. Set `deliver` to the user’s agreed destination. The example saves results locally.
 
 ```
-cronjob(action="create",
-        schedule="every monday 9am",
-        prompt="Load the competitor-news-monitor skill and run the tick for the watch contract at $EVA_HOME/competitor-watches/<watch-slug>.json.",
-        deliver=<user's destination>)
+cronjob_manage(action="create", schedule="every monday 9am",
+               skills=["competitor-news-monitor"],
+               prompt="Run the news check for the watch contract at <absolute path>.",
+               deliver="local")
 ```
 
 Done when each requested event category has at least one intended primary source or a documented gap, and the job exists.

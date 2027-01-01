@@ -17,9 +17,9 @@ TDD: enforce RED-GREEN-REFACTOR, tests before code.
 | Source | Bundled (installed by default) |
 | Path | `skills/software-development/test-driven-development` |
 | Version | `1.1.0` |
-| Author | Hermes Agent (adapted from obra/superpowers) |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `testing`, `tdd`, `development`, `quality`, `red-green-refactor` |
 | Related skills | [`systematic-debugging`](../../bundled/software-development/software-development-systematic-debugging.md), [`subagent-driven-development`](../../optional/software-development/software-development-subagent-driven-development.md) |
 
@@ -30,6 +30,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # Test-Driven Development (TDD)
+
+_Adapted from adapted from obra/superpowers (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 ## Overview
 

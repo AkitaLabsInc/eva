@@ -57,6 +57,37 @@ def _run(capsys, monkeypatch, *argv: str) -> str:
     return capsys.readouterr().out.strip()
 
 
+@pytest.mark.parametrize("group", ["whatsapp", "slack"])
+def test_messaging_groups_accept_sdk_children_without_replacing_setup(activate, monkeypatch, capsys, group):
+    activate(bridge=f"""
+from hermes_sdk import CliArgument, Plugin
+plugin = Plugin()
+@plugin.cli_command('{group}')
+def root(ctx, args): return 'wrong root'
+@plugin.cli_command('{group} export', arguments=(CliArgument('path'),))
+def export(ctx, args): return 'exported ' + args['path']
+@plugin.cli_command('slack manifest')
+def manifest(ctx, args): return 'wrong manifest'
+""")
+    monkeypatch.setattr(sys, "argv", ["eva", group, "export", "chat.txt"])
+    parser, _ = main._build_cli_parser(only_command=group)
+    parsed = parser.parse_args(sys.argv[1:])
+    capsys.readouterr()
+    assert parsed.func(parsed) == 0
+    assert capsys.readouterr().out.strip() == "exported chat.txt"
+    if group == "whatsapp":
+        setup = parser.parse_args([group, "--passkey-browser", "browser"])
+        assert setup.func is main.cmd_whatsapp and setup.passkey_browser == "browser"
+    else:
+        manifest = parser.parse_args([group, "manifest", "--name", "Team"])
+        assert manifest.func is main.cmd_slack and manifest.name == "Team"
+
+
+def test_builtin_name_conflicts_do_not_hide_other_plugins(activate, monkeypatch, capsys):
+    activate(aa=_commands(slack=(), logs=()), zz=_commands(digest=()))
+    assert _run(capsys, monkeypatch, "digest") == "zz digest"
+
+
 # ``logs`` registers after plugin commands and ``status`` before them; ``pm`` never reaches the parser.
 @pytest.mark.parametrize("taken", ["logs", "status", "chat", "help", "gui", "pm"])
 def test_an_alias_never_takes_a_hermes_command(activate, monkeypatch, capsys, caplog, taken):

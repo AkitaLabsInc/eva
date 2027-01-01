@@ -1,7 +1,7 @@
 ---
 name: eva
 description: "Use, configure, theme, extend, and orchestrate Eva."
-version: 3.4.0
+version: 3.4.1
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, freebsd, netbsd, adamantium, macos, windows]
@@ -14,7 +14,7 @@ metadata:
 
 # Eva
 
-Eva is a self-hosted agent for Linux, FreeBSD and NetBSD. Use the terminal, dashboard, Desktop or messaging gateway to work with a profile. Setup offers OpenRouter first and local Ollama second.
+Eva is a self-hosted agent for Linux, FreeBSD, Adamantium and NetBSD. Use the terminal, dashboard, Desktop or messaging gateway to work with a profile. Setup offers OpenRouter first and local Ollama second.
 
 ## Capabilities
 
@@ -214,7 +214,7 @@ terminal(command="tmux new-session -d -s resumed 'eva --resume 20260225_143052_a
 - **Set timeouts** for one-shot mode — complex tasks can take 5-10 minutes
 - **Use `eva chat -q` for fire-and-forget** — no PTY needed
 - **Prefer tmux for interactive sessions when it is installed** — `capture-pane` reads the rendered screen; the PTY-background fallback only has the raw output log
-- **For scheduled tasks**, use the `cronjob` tool instead of spawning — handles delivery and retry
+- **For scheduled tasks**, use the `cronjob_manage` tool instead of spawning — handles delivery and retry
 - **"delegate_task is capped at N" reports** — see `references/delegate-task-concurrency-diagnosis.md`. Three real cap paths in Eva; if none fired, the model is self-limiting and rationalising it as "the runtime caps."
 
 ## Surfaces (quick orientation)

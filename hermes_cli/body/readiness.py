@@ -66,6 +66,8 @@ def report(body: dict, gateway: str, probes: dict, installation: dict) -> dict:
     checks = {key: {"status": {True: "ok", False: "attention", None: "unavailable"}[value],
                     "advice": None if value else _CHECKS[key]} for key, value in results.items()}
     return {"ready": all(results.values()), "checks": checks, "hardware": body["hardware"],
+            "attention": [key for key, value in results.items() if value is False],
+            "unavailable": [key for key, value in results.items() if value is None],
             "sample_age_seconds": age, "active": sorted(body["active"])}
 
 

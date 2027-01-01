@@ -17,9 +17,9 @@ Humanize text: strip AI-isms and add real voice.
 | Source | Bundled (installed by default) |
 | Path | `skills/creative/humanizer` |
 | Version | `2.5.1` |
-| Author | Siqi Chen (@blader, https://github.com/blader/humanizer), ported by Hermes Agent |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `writing`, `editing`, `humanize`, `anti-ai-slop`, `voice`, `prose`, `text` |
 | Related skills | [`songwriting-and-ai-music`](../../bundled/creative/creative-songwriting-and-ai-music.md) |
 
@@ -30,6 +30,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # Humanizer: Remove AI Writing Patterns
+
+_Adapted from Siqi Chen (@blader, https://github.com/blader/humanizer), ported by (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Identify and remove signs of AI-generated text to make writing sound natural and human. Based on Wikipedia's "Signs of AI writing" guide (maintained by WikiProject AI Cleanup), derived from observations of thousands of AI-generated text instances.
 

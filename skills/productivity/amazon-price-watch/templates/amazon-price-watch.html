@@ -18,6 +18,11 @@
   .muted { opacity: .7; font-size: .85rem; }
   canvas { width: 120px; height: 32px; }
   .row-actions button { margin-right: .3rem; }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+  .controls label { flex-direction: row; align-items: center; gap: .3rem; min-width: 0; }
+  .controls input { min-width: 0; }
+  .watchlist { overflow-x: auto; }
+  td:first-child { min-width: 10rem; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -30,50 +35,100 @@ watches and history live in local storage. Add a watch, then record prices as th
   <label>Name <input id="fName" required placeholder="e.g. Espresso grinder"></label>
   <label>ASIN / URL <input id="fAsin" placeholder="Product identifier or link"></label>
   <label>Variant <input id="fVariant" placeholder="size / colour / config"></label>
-  <label>Currency <input id="fCurrency" value="CAD" size="3"></label>
+  <label>Marketplace <input id="fMarketplace" placeholder="e.g. Amazon.ca"></label>
+  <label>Seller <input id="fSeller"></label>
+  <label>Condition <input id="fCondition" placeholder="e.g. New"></label>
+  <label>Currency <input id="fCurrency" value="CAD" size="3" pattern="[a-zA-Z]{3}" maxlength="3"></label>
   <label>Target price <input id="fTarget" type="number" step="0.01" min="0" required></label>
   <label>Current price <input id="fCurrent" type="number" step="0.01" min="0" required></label>
-  <label>Alert below (%) <input id="fDrop" type="number" step="0.1" value="5"></label>
+  <label>Drop from first price (%) <input id="fDrop" type="number" step="0.1" min="0" max="100" value="5"></label>
   <button type="submit">Add watch</button>
 </form>
 
-<div>
+<div class="controls">
   <button id="exportBtn" type="button">Export JSON</button>
-  <label style="display:inline-flex;flex-direction:row;align-items:center;gap:.3rem;margin-left:.6rem">
+  <label>
     Import <input id="importFile" type="file" accept="application/json">
   </label>
-  <span class="muted">Export/import keeps the skill's ledger and this app in sync.</span>
+  <span class="muted">Export a backup before replacing the watchlist with an import.</span>
 </div>
 
+<p id="notice" role="alert" hidden></p>
+<div class="watchlist">
 <table id="table">
   <thead>
     <tr><th>Watch</th><th>Current</th><th>Target</th><th>Lowest</th><th>Last check</th><th>History</th><th>Status</th><th></th></tr>
   </thead>
   <tbody></tbody>
 </table>
+</div>
 <p class="muted" id="empty">No watches yet — add one above.</p>
 
 <script>
 const KEY = "eva-amazon-price-watch-v1";
 let watches = [];
-try { watches = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { watches = []; }
+let saved;
+const notice = document.getElementById("notice");
 
 const tbody = document.querySelector("#table tbody");
 const empty = document.getElementById("empty");
 const money = (v, c) => new Intl.NumberFormat(undefined, { style: "currency", currency: c || "CAD" }).format(v);
 
-function save() { localStorage.setItem(KEY, JSON.stringify(watches)); }
+const amount = value => Number.isFinite(value) && value >= 0;
+function validWatch(w) {
+  return w && typeof w.name === "string" && w.name.trim() && amount(w.target)
+    && ["asin", "variant", "marketplace", "seller", "condition"].every(k => w[k] == null || typeof w[k] === "string")
+    && (w.currency == null || (typeof w.currency === "string" && /^[a-z]{3}$/i.test(w.currency)))
+    && (w.dropPct == null || (amount(w.dropPct) && w.dropPct <= 100))
+    && Array.isArray(w.history) && w.history.length > 0
+    && w.history.every(h => h && amount(h.price) && typeof h.at === "string" && Number.isFinite(Date.parse(h.at)));
+}
+
+function parseLedger(text) {
+  const data = JSON.parse(text);
+  if (!Array.isArray(data) || !data.every(validWatch)) throw new Error("Invalid watchlist");
+  return data;
+}
+
+try {
+  saved = localStorage.getItem(KEY);
+  watches = parseLedger(saved ?? "[]");
+} catch {
+  notice.textContent = "Unable to read this watchlist. Saved data has been left untouched. Export a backup before importing a replacement.";
+  notice.hidden = false;
+}
+
+function commit(next, replacing = false) {
+  if (!notice.hidden && !replacing) return false;
+  try {
+    if (localStorage.getItem(KEY) !== saved) {
+      alert("The saved watchlist changed in another tab. Reload before making changes.");
+      return false;
+    }
+    const text = JSON.stringify(next);
+    localStorage.setItem(KEY, text);
+    saved = text;
+  } catch {
+    alert("Unable to save. Check browser storage and free space. Your previous watchlist is unchanged.");
+    return false;
+  }
+  notice.hidden = true;
+  watches = next;
+  render();
+  return true;
+}
 
 function drawSparkline(canvas, history) {
   const ctx = canvas.getContext("2d");
-  const prices = history.map(h => h.price);
-  if (prices.length < 2) return;
-  const min = Math.min(...prices), max = Math.max(...prices), range = (max - min) || 1;
+  if (!ctx || history.length < 2) return;
+  const min = history.reduce((v, h) => Math.min(v, h.price), Infinity);
+  const max = history.reduce((v, h) => Math.max(v, h.price), 0);
+  const range = (max - min) || 1;
   const w = canvas.width, h = canvas.height;
   ctx.beginPath();
-  prices.forEach((p, i) => {
-    const x = (i / (prices.length - 1)) * (w - 4) + 2;
-    const y = h - 3 - ((p - min) / range) * (h - 6);
+  history.forEach(({price}, i) => {
+    const x = (i / (history.length - 1)) * (w - 4) + 2;
+    const y = h - 3 - ((price - min) / range) * (h - 6);
     i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   });
   ctx.strokeStyle = getComputedStyle(document.documentElement).colorScheme.includes("dark") ? "#9ecbff" : "#0969da";
@@ -83,10 +138,10 @@ function drawSparkline(canvas, history) {
 
 function render() {
   tbody.innerHTML = "";
-  empty.hidden = watches.length > 0;
+  empty.hidden = watches.length > 0 || !notice.hidden;
   watches.forEach((w, idx) => {
     const last = w.history[w.history.length - 1];
-    const lowest = Math.min(...w.history.map(h => h.price));
+    const lowest = w.history.reduce((v, h) => Math.min(v, h.price), Infinity);
     const hit = last.price <= w.target;
     const tr = document.createElement("tr");
     tr.innerHTML =
@@ -96,7 +151,7 @@ function render() {
       "<td></td>" +
       "<td class='row-actions'><button data-act='check' type='button'>Record price</button><button data-act='del' type='button'>Delete</button></td>";
     tr.children[0].querySelector("strong").textContent = w.name;
-    tr.children[0].querySelector("span").textContent = [w.asin, w.variant].filter(Boolean).join(" · ");
+    tr.children[0].querySelector("span").textContent = [w.marketplace, w.asin, w.variant, w.seller, w.condition].filter(Boolean).join(" · ");
     tr.children[1].textContent = money(last.price, w.currency);
     tr.children[2].textContent = money(w.target, w.currency);
     tr.children[3].textContent = money(lowest, w.currency);
@@ -106,20 +161,20 @@ function render() {
     else {
       const first = w.history[0].price;
       const dropPct = first > 0 ? ((first - last.price) / first) * 100 : 0;
-      status.textContent = dropPct >= (w.dropPct || 5) ? "Down " + dropPct.toFixed(1) + "% from first check" : "Watching";
+      status.textContent = dropPct > 0 && dropPct >= (w.dropPct ?? 5) ? "Down " + dropPct.toFixed(1) + "% from first check" : "Watching";
     }
     drawSparkline(tr.querySelector("canvas"), w.history);
     tr.querySelector("[data-act=check]").addEventListener("click", () => {
-      const val = prompt("Current all-in price for " + w.name + " (" + w.currency + "):", String(last.price));
+      const val = prompt("Current all-in price for " + w.name + " (" + (w.currency || "CAD") + "):", String(last.price));
       if (val === null) return;
-      const price = parseFloat(val);
-      if (!Number.isFinite(price) || price < 0) { alert("Please enter a valid price."); return; }
-      w.history.push({ price, at: new Date().toISOString(), source: "manual" });
-      save(); render();
+      const price = Number(val);
+      if (!/^(?:\d+\.?\d*|\.\d+)$/.test(val.trim()) || !amount(price)) { alert("Please enter a valid price."); return; }
+      const history = [...w.history, { price, at: new Date().toISOString(), source: "manual" }];
+      commit(watches.map(row => row === w ? { ...row, history } : row));
     });
     tr.querySelector("[data-act=del]").addEventListener("click", () => {
       if (confirm("Delete watch \"" + w.name + "\" and its history?")) {
-        watches.splice(idx, 1); save(); render();
+        commit(watches.filter((_, i) => i !== idx));
       }
     });
     tbody.appendChild(tr);
@@ -132,22 +187,23 @@ document.getElementById("addForm").addEventListener("submit", (e) => {
   const target = parseFloat(document.getElementById("fTarget").value);
   const current = parseFloat(document.getElementById("fCurrent").value);
   if (!name || !Number.isFinite(target) || !Number.isFinite(current)) return;
-  watches.push({
+  const watch = {
     name,
     asin: document.getElementById("fAsin").value.trim(),
     variant: document.getElementById("fVariant").value.trim(),
+    marketplace: document.getElementById("fMarketplace").value.trim(),
+    seller: document.getElementById("fSeller").value.trim(),
+    condition: document.getElementById("fCondition").value.trim(),
     currency: (document.getElementById("fCurrency").value.trim() || "CAD").toUpperCase(),
     target,
-    dropPct: parseFloat(document.getElementById("fDrop").value) || 5,
+    dropPct: Number(document.getElementById("fDrop").value || "5"),
     history: [{ price: current, at: new Date().toISOString(), source: "manual" }]
-  });
-  save(); render(); e.target.reset();
-  document.getElementById("fCurrency").value = "CAD";
-  document.getElementById("fDrop").value = "5";
+  };
+  if (validWatch(watch) && commit([...watches, watch])) e.target.reset();
 });
 
 document.getElementById("exportBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(watches, null, 2)], { type: "application/json" });
+  const blob = new Blob([saved ?? JSON.stringify(watches, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "amazon-price-watch.json";
@@ -159,10 +215,10 @@ document.getElementById("importFile").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   try {
-    const data = JSON.parse(await file.text());
-    if (!Array.isArray(data)) throw new Error("not an array");
-    watches = data.filter(w => w && w.name && Array.isArray(w.history) && w.history.length);
-    save(); render();
+    const data = parseLedger(await file.text());
+    if ((!watches.length && notice.hidden) || confirm("Replace the entire saved watchlist and history with " + data.length + " imported watches?")) {
+      commit(data, true);
+    }
   } catch { alert("That file is not a valid price-watch export."); }
   e.target.value = "";
 });

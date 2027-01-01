@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from hermes_cli.subcommands._shared import home_for_help
+from hermes_cli._parser import home_for_help
 from hermes_constants import display_hermes_home
 from utils.text import sanitize_display_text
 

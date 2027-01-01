@@ -1,14 +1,14 @@
 ---
-title: "Host Administration — Maintain Linux, FreeBSD and NetBSD hosts safely"
+title: "Host Administration — Maintain Linux, FreeBSD, Adamantium and NetBSD hosts"
 sidebar_label: "Host Administration"
-description: "Maintain Linux, FreeBSD and NetBSD hosts safely"
+description: "Maintain Linux, FreeBSD, Adamantium and NetBSD hosts"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Host Administration
 
-Maintain Linux, FreeBSD and NetBSD hosts safely.
+Maintain Linux, FreeBSD, Adamantium and NetBSD hosts.
 
 ## Skill metadata
 
@@ -16,7 +16,7 @@ Maintain Linux, FreeBSD and NetBSD hosts safely.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/devops/host-administration` |
-| Version | `1.5.1` |
+| Version | `1.6.0` |
 | Author | Akita Labs + Eva |
 | License | MIT |
 | Platforms | linux, freebsd, netbsd, adamantium |
@@ -45,6 +45,8 @@ Use `terminal` on the intended system. Verify the effective account, OS and rele
 ## How to Run
 
 Start with `uname -srm`, `hostname`, `id`, `uptime`, `df -h` and `mount` as needed. Compare the target with the operator's request. On FreeBSD check `sysctl -n security.jail.jailed`. For Linux use `read_file` on the OS release file and identify the running service manager.
+
+Adamantium Workstation and Core report FreeBSD. Check `adam version` or read `/usr/local/etc/adamantium/edition`. Use `adam apps list` for available packages and `adam update` for the system channel. For an approved install, use `sudo adam apps install NAME` from the signed catalog. Skip the generic FreeBSD package changes below and leave the upstream repositories disabled.
 
 For an incident, collect the exact failing operation, its last known good state and the next relevant log entries. Use `read_file` and `search_files` for configuration. Remove secrets and device or user identifiers from reports.
 

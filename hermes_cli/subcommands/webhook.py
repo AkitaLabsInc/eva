@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from hermes_cli.subcommands._shared import home_for_help
+from hermes_cli._parser import home_for_help
 
 
 def build_webhook_parser(subparsers, *, cmd_webhook: Callable) -> None:

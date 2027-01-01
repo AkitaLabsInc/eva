@@ -17,9 +17,9 @@ Extract cited obligations, deadlines, tasks from documents.
 | Source | Bundled (installed by default) |
 | Path | `skills/productivity/document-to-action-items` |
 | Version | `0.1.0` |
-| Author | Ben Barclay (benbarclay), Hermes Agent |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `Documents`, `OCR`, `Action-Items`, `Deadlines`, `Extraction` |
 | Related skills | [`pdf`](../../bundled/productivity/productivity-pdf.md), [`microsoft-office`](../../bundled/productivity/productivity-microsoft-office.md) |
 
@@ -30,6 +30,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # Document to Action Items
+
+_Adapted from Ben Barclay (benbarclay) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Turn documents into cited facts and proposed actions. Extraction is not legal advice, and low-confidence OCR or ambiguous language must remain visible. The `pdf` and `microsoft-office` skills own extraction mechanics; this skill owns what happens to the extracted content.
 

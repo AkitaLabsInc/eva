@@ -17,13 +17,15 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 TOOLS = ("bash", "mkdir", "mktemp", "readlink", "ln", "rm", "chmod", "cat")
-BLOCKS = [  # (document, the venv name its sandbox branch publishes under $HOME/.cache)
-    ("skills/productivity/microsoft-office/SKILL.md", "hermes-docs-venv"),
-    ("skills/productivity/pdf/SKILL.md", "hermes-docs-venv"),
-    ("optional-skills/finance/excel-author/SKILL.md", "hermes-docs-venv"),
-    ("optional-skills/finance/pptx-author/SKILL.md", "hermes-docs-venv"),
-    ("skills/productivity/pdf/references/ocr-extraction.md", "hermes-pdf-pymupdf-venv"),
-    ("skills/productivity/pdf/references/ocr-extraction.md", "hermes-pdf-marker-venv"),
+DOCUMENT_BLOCKS = [  # (document, the venv name its sandbox branch publishes under $HOME/.cache)
+    ("skills/productivity/microsoft-office/SKILL.md", "eva-docs-venv"),
+    ("skills/productivity/pdf/SKILL.md", "eva-docs-venv"),
+    ("optional-skills/finance/excel-author/SKILL.md", "eva-docs-venv"),
+    ("optional-skills/finance/pptx-author/SKILL.md", "eva-docs-venv"),
+]
+BLOCKS = DOCUMENT_BLOCKS + [
+    ("skills/productivity/pdf/references/ocr-extraction.md", "eva-pdf-pymupdf-venv"),
+    ("skills/productivity/pdf/references/ocr-extraction.md", "eva-pdf-marker-venv"),
 ]
 
 pytestmark = [
@@ -97,6 +99,16 @@ def test_block_exports_py_for_the_next_terminal_call(tmp_path, document, venv):
     home, env = _sandbox(tmp_path, eva="/side-env/bin/python")
     exported = _run(_setup_block(document, venv) + "export -p\n", env, home)
     assert "PY=" in exported and "/side-env/bin/python" in exported, exported
+
+
+@pytest.mark.parametrize("document,venv", DOCUMENT_BLOCKS)
+def test_document_sandbox_can_reuse_the_previous_offline_install(tmp_path, document, venv):
+    home, env = _sandbox(tmp_path)
+    legacy = home / ".cache" / "hermes-docs-venv"
+    _venv(legacy, healthy=True)
+    selected = _run(_setup_block(document, venv) + 'echo "$PY"\n', env, home)
+    assert selected.strip() == str(legacy / "bin" / "python")
+    assert not (home / ".cache" / venv).exists()
 
 
 @pytest.mark.parametrize("document,venv", BLOCKS)

@@ -16,10 +16,10 @@ Triage host logs and security signals, then heal safely.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/devops/self-healing` |
-| Version | `1.5.0` |
-| Author | sh4un (@sh4un-dot-com) + Eva |
+| Version | `1.6.0` |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows, freebsd, netbsd |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `host`, `diagnostics`, `logs`, `security`, `stability`, `self-healing` |
 | Related skills | [`host-awareness`](../../bundled/devops/devops-host-awareness.md), [`host-administration`](../../bundled/devops/devops-host-administration.md) |
 
@@ -55,6 +55,8 @@ Respect an operator's standing authorization for host maintenance. On an applian
 Use `eva feedback review` when the feedback plugin is enabled. Compare the last seven days with the previous Inbox review. Test a specific improvement against later verdicts before recording a durable lesson. No ratings means there is no evidence of user preference.
 
 For a NetBSD body alert, first distinguish an Inbox summary from an interactive repair. The automated summary is tool-free. Report the observation, any verified response and what still needs checking. Never treat an attempted start as recovery.
+
+On EvaOS, start an interactive maintenance session with `eva host review --json`. Check the date, daily coverage, service observations and new or continuing proposals. Use `eva host watch --limit 20 --json` for a live CPU and memory check. Compare live crossings with `eva host history --json` before attributing them to a process. A clock adjustment with the same init start time preserves continuity. A gap in evidence cannot confirm recovery. Treat trend proposals as read-only next checks.
 
 In a maintenance session read `eva host history --json`, `eva host --json` and `eva diagnose --history --json`. The `body:` incident keys close only on a fresh reading. Check the worker, its start time and the next scheduled sample before acting again. The appliance monitor can start a missing enabled Pulse, dashboard, gateway, `blocklistd` or `npfd` worker after two observations if the operator installed it with `--heal`. Respect disabled services and maintenance stops.
 

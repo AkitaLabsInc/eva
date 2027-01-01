@@ -3,8 +3,13 @@
   "pages": [
     "devops-host-administration",
     "devops-host-awareness",
+    "devops-host-tour",
+    "devops-jailed-build",
+    "devops-release-train",
     "devops-sdlc-review",
+    "devops-self-care",
     "devops-self-healing",
+    "devops-soul-check",
     "devops-vpn"
   ]
 }

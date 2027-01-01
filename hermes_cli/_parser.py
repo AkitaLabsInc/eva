@@ -10,9 +10,9 @@ import difflib
 import re
 import sys
 from functools import lru_cache
+from pathlib import Path
 
-from hermes_cli.subcommands._shared import home_for_help
-from hermes_constants import get_process_hermes_home
+from hermes_constants import display_hermes_home, get_process_hermes_home
 
 # `--profile` / `-p` is consumed by ``main._apply_profile_override`` before argparse runs
 # (it sets ``HERMES_HOME`` and strips itself from ``sys.argv``), so it isn't on the parser.
@@ -28,6 +28,11 @@ _VALUE_FLAGS_FALLBACK: frozenset[str] = frozenset({
     "-r", "--resume", "-s", "--skills", "--usage-file", "--in", "--cpu-profile",
 })
 _OPTIONAL_VALUE_FLAGS_FALLBACK: frozenset[str] = frozenset({"-c", "--continue"})
+
+
+def home_for_help(home: Path | None = None) -> str:
+    """Escape literal percent signs in profile paths for argparse's help= templates."""
+    return display_hermes_home(home).replace("%", "%%")
 
 
 def _cfg_path() -> str:

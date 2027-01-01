@@ -18,7 +18,7 @@ when_to_use:
 when_not_to_use:
   - Small bounded task (under ~10 units) - do it inline or call the tool directly
   - Tight serial dependency (B needs A's output) - orchestration overhead is wasted
-  - Work that must outlive this process (days, restarts) - use `cronjob` or the kanban swarm instead
+  - Work that must outlive this process (days, restarts) - use `cronjob_manage` or the kanban swarm instead
 ---
 
 # Dynamic Workflow Skill
@@ -175,7 +175,7 @@ The one-shot recipe does not scale to a whole-codebase pass. What did:
 - Calling `delegate_task` inside an `execute_code` script: not in the sandbox.
 - Synthesizing on the same turn as the fan-out call: the files do not exist yet.
 - Promising background-durable-for-days from `delegate_task`: it is turn-scoped
-  and dies with the process. Durable graph = kanban swarm; one-off = `cronjob`.
+  and dies with the process. Durable graph = kanban swarm; one-off = `cronjob_manage`.
 - Trusting `summary` for content, or `status=completed` for completion.
 - Same framing in every "independent" attempt: they collapse to one answer.
 - Splitting sequential work: multi-agent setups lose to one agent when each step

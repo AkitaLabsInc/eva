@@ -17,9 +17,9 @@ Own WireGuard and Tailscale links on this host.
 | Source | Bundled (installed by default) |
 | Path | `skills/devops/vpn` |
 | Version | `1.0.0` |
-| Author | sh4un (@sh4un-dot-com) + Eva |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows, freebsd, netbsd |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `host`, `vpn`, `wireguard`, `tailscale`, `networking`, `security` |
 | Related skills | [`host-awareness`](../../bundled/devops/devops-host-awareness.md), [`host-administration`](../../bundled/devops/devops-host-administration.md), [`self-healing`](../../bundled/devops/devops-self-healing.md) |
 

@@ -278,6 +278,8 @@ List the direct child directory under `provides_model_providers: [route]` in the
 
 ## Add a CLI subcommand
 
+Choose a distinct top-level command. Built-ins keep their names even if a plugin declares a matching command. Two groups accept additional SDK subcommands, `whatsapp` and `slack`. For example, WhatsApp Tools declares `whatsapp export`. The built-in keeps pairing and its flags. The SDK child declares its own arguments. A shared group cannot require plugin root options or replace an existing subcommand such as `slack manifest`.
+
 A space in the command name starts a subcommand. `eva notes watch --seconds 2` runs this handler. A group with no handler requires a subcommand. A group with its own handler can also declare options, which go before the subcommand.
 
 ```python

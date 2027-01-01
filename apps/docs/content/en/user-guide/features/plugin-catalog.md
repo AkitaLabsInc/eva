@@ -15,12 +15,7 @@ eva plugins info git-review
 eva plugins info comms-digest
 ```
 
-These commands inspect the catalog without installing anything. For example,
-**WhatsApp Tools** (`whatsapp-tools`) reads an exported chat file. You can
-pass its JSON export to **Comms Digest** (`comms-digest`) to combine the
-conversation with meeting notes in a local briefing. The briefing covers
-only the files you supply. For a live connection, see the
-[WhatsApp messaging guide](../messaging/whatsapp.md).
+These commands inspect the catalog without installing anything.
 
 The catalog ships with this checkout. To refresh it, check your source with
 `git remote get-url origin` in the Eva checkout. It should point to
@@ -33,6 +28,24 @@ A connection to the author's repository is needed to fetch a package.
 ![Eva Market in dark mode — Eva Native Apps, first-party plugins and the developer card](/img/webapp/market-dark.png)
 
 ![Eva Market in light mode — the same catalog in the light palette](/img/webapp/market-light.png)
+
+## Combine chat exports
+
+Enable **WhatsApp Tools** and **Comms Digest** 0.1.1 or later. Export a chat from your phone as a text file. For a live connection, see the [WhatsApp messaging guide](../messaging/whatsapp.md).
+
+```sh
+eva whatsapp stats "Launch chat.txt"
+eva whatsapp export "Launch chat.txt" --out launch
+```
+
+Copy the path printed after `Wrote JSON` into the following commands. Choose the dates that cover your chat. The digest can include meeting notes through an additional `--input` argument.
+
+```sh
+eva digest sources --input "/path/to/launch.json"
+eva digest build "/path/to/launch.json" --since 2026-12-31 --until 2026-12-31
+```
+
+Look for `whatsapp-export-json` under **Sources**. The briefing uses each message once and keeps the sender’s name. Supply just the JSON file for each export to avoid counting a second copy in Markdown.
 
 ## Existing plugins and new Eva editions
 
@@ -267,7 +280,7 @@ To start with a conversation, use the
 [Submit a Mod](https://github.com/AkitaLabsInc/eva-market/issues/new?template=submit-mod.yml)
 issue form in `AkitaLabsInc/eva-market`. Listings themselves are pull requests
 that add one `plugin-catalog/<name>.yaml` file.
-Eva supports NetBSD (EvaOS), FreeBSD, and Linux equally; NetBSD/EvaOS offers
+Eva supports NetBSD (EvaOS), FreeBSD, Adamantium and Linux; NetBSD/EvaOS offers
 our tightest integration for autonomy, so NetBSD-first or NetBSD-compatible
 plugins are especially valuable. Integration, stability, and speed are the
 focus, and Hermes-compatible plugins remain welcome when they meet those

@@ -198,7 +198,7 @@ def _node_terms(node: dict) -> set[str]:
         terms.update(str(t).strip().lower() for t in skill.get("tags") or [])
     host = node.get("host")
     if isinstance(host, dict):
-        for key in ("os_family", "arch", "machine_kind", "gpu_class"):
+        for key in ("os_family", "os_distribution", "arch", "machine_kind", "gpu_class"):
             value = str(host.get(key) or "").strip().lower()
             if value and value not in ("none", "unknown"):
                 terms.add(value)

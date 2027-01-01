@@ -2,8 +2,10 @@
   "title": "software-development",
   "pages": [
     "software-development-codebase-inspection",
+    "software-development-dev-loop",
     "software-development-dogfood",
     "software-development-github",
+    "software-development-issue-triage",
     "software-development-requesting-code-review",
     "software-development-simplify-code",
     "software-development-spike",

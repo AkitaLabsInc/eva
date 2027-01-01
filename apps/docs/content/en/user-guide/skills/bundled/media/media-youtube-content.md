@@ -17,9 +17,9 @@ YouTube transcripts to summaries, threads, blogs.
 | Source | Bundled (installed by default) |
 | Path | `skills/media/youtube-content` |
 | Version | `1.0.0` |
-| Author | Teknium (teknium1), Hermes Agent |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `YouTube`, `Video`, `Transcripts`, `Media` |
 
 ## Reference: full SKILL.md
@@ -29,6 +29,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # YouTube Content Tool
+
+_Adapted from Teknium (teknium1) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 ## When to use
 

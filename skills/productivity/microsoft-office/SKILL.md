@@ -1,7 +1,7 @@
 ---
 name: microsoft-office
 description: Create, read, and edit Word, PowerPoint, and Excel files.
-version: 2.1.0
+version: 2.1.1
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -58,6 +58,9 @@ Deeper notes: `references/revisions-and-comments.md` (Word review markup),
     PY="$(eva pm environment documents --extra documents --extra documents-pdf)"
   else
     PY="$HOME/.cache/eva-docs-venv/bin/python"
+    if [ ! -x "$PY" ] && "$HOME/.cache/hermes-docs-venv/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null; then
+      PY="$HOME/.cache/hermes-docs-venv/bin/python"
+    fi
     "$PY" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null || (
       # Safe to run from several agents at once: each caller builds a private venv,
       # a symlink publishes the first finished one atomically, the others delete theirs;

@@ -183,7 +183,7 @@ The one-shot recipe does not scale to a whole-codebase pass. What did:
 - Calling `delegate_task` inside an `execute_code` script: not in the sandbox.
 - Synthesizing on the same turn as the fan-out call: the files do not exist yet.
 - Promising background-durable-for-days from `delegate_task`: it is turn-scoped
-  and dies with the process. Durable graph = kanban swarm; one-off = `cronjob`.
+  and dies with the process. Durable graph = kanban swarm; one-off = `cronjob_manage`.
 - Trusting `summary` for content, or `status=completed` for completion.
 - Same framing in every "independent" attempt: they collapse to one answer.
 - Splitting sequential work: multi-agent setups lose to one agent when each step

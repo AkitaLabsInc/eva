@@ -45,6 +45,10 @@ def _collect() -> dict[str, Any]:
     if release:
         host["os_release"] = release
     label = " ".join(part for part in (_OS_NAMES.get(os_family, ""), release) if part)
+    if machine.get("os_distribution") == "adamantium" and machine.get("os_edition"):
+        host["os_distribution"] = "adamantium"
+        host["os_edition"] = machine["os_edition"]
+        label = f"Adamantium {host['os_edition']} ({label})"
     if label:
         host["os"] = label
     for key, source in (

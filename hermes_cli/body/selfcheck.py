@@ -15,7 +15,11 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from hermes_cli import rcd
 from hermes_cli.body import readiness, review, store
+from hermes_constants import get_hermes_home
+from hermes_platform.host.netbsd import appliance
+from utils.files import atomic_write_text
 
 WINDOW = 86400
 NOTE = "selfcheck.md"
@@ -46,10 +50,7 @@ def _journal_lines(folder: Path, now: int) -> tuple[int, list[str]]:
 
 def gather(folder: Path, now: int | None = None) -> dict:
     """Everything the note is made of (also the ``--json`` output)."""
-    from hermes_cli import rcd
     from hermes_cli.body import runner
-    from hermes_constants import get_hermes_home
-    from hermes_platform.host.netbsd import appliance
 
     now = int(time.time()) if now is None else now
     state = store.load(folder)
@@ -67,10 +68,14 @@ def gather(folder: Path, now: int | None = None) -> dict:
     active = {key: entry for key, entry in state.get("active", {}).items()}
     return {
         "at": now,
-        "ready": bool(ready.get("ready")),
-        "attention": ready.get("attention", []),
+        "ready": ready["ready"],
+        "checks": ready["checks"],
+        "attention": ready["attention"],
+        "unavailable": ready["unavailable"],
+        "sample_age_seconds": ready["sample_age_seconds"],
         "active": active,
         "down": down,
+        "disabled": sorted(name for name, row in rows.items() if row.get("enabled") is False),
         "services": {name: row.get("status") for name, row in sorted(rows.items())},
         "last": state.get("last") or {},
         "watch": body.get("watch") or {},
@@ -101,13 +106,21 @@ def render(note: dict) -> list[str]:
         lines.append(f"- live watch: {watch.get('status', 'unknown')}"
                      + (f", last reading {watch.get('age_seconds')}s ago" if watch.get("age_seconds") is not None else ""))
     running = sum(1 for status in note["services"].values() if status == "running")
-    stopped = [name for name, status in note["services"].items() if status == "down"]
-    lines.append(f"- services: {running} running · stopped: {', '.join(stopped) or 'none'}")
+    lines.append(f"- services: {running} running · stopped: {', '.join(note['down']) or 'none'}"
+                 f" · disabled: {', '.join(note.get('disabled', [])) or 'none'}")
     if note["active"]:
         lines.append("- active alerts: " + "; ".join(
             f"{key} since {store.timestamp(entry.get('since', 0))}" for key, entry in note["active"].items()))
     else:
         lines.append("- active alerts: none")
+
+    if note["attention"] or note.get("unavailable"):
+        lines += ["", "## Readiness"]
+        if note.get("sample_age_seconds") is not None:
+            lines.append(f"- last sample: {note['sample_age_seconds']}s ago")
+        for key, check in note["checks"].items():
+            if check["status"] != "ok":
+                lines.append(f"- {key} ({check['status']}) · {check['advice']}")
 
     lines += ["", "## Last 24h"]
     journal = note["journal"]
@@ -125,8 +138,6 @@ def render(note: dict) -> list[str]:
                      f"attention: {attention}")
     else:
         lines.append("- daily review: not written yet")
-    if note["attention"]:
-        lines.append("- host check attention: " + ", ".join(note["attention"]))
     if journal["recent"]:
         lines += ["", "## Recent journal", *[f"- {line}" for line in journal["recent"]]]
     return lines
@@ -137,10 +148,7 @@ def write(folder: Path, now: int | None = None) -> dict:
     note = gather(folder, now)
     text = "\n".join(render(note)) + "\n"
     folder.mkdir(parents=True, exist_ok=True)
-    tmp = folder / f".{NOTE}.tmp"
-    tmp.write_text(text, encoding="utf-8")
-    tmp.chmod(0o600)
-    tmp.replace(folder / NOTE)
+    atomic_write_text(folder / NOTE, text, mode=0o600)
     return note
 
 
@@ -158,8 +166,6 @@ def refresh_if_stale(folder: Path, boot: int | None) -> bool:
 
 
 def run(as_json: bool = False) -> dict:
-    from hermes_constants import get_hermes_home
-
     note = write(get_hermes_home() / "body")
     if as_json:
         print(json.dumps(note, indent=2, sort_keys=True))

@@ -302,6 +302,8 @@ h1 span {
   gap: 30px;
 }
 .systems > div {
+  flex-wrap: wrap;
+  justify-content: center;
   gap: clamp(25px, 3.5vw, 66px);
 }
 .systems::before {

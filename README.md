@@ -20,8 +20,6 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-<p align="center" dir="ltr"><strong>English</strong> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ur-pk.md">اردو</a></p>
-
 **Eva is Akita Labs’ independent fork of Hermes Agent.** Run her on Linux, FreeBSD, NetBSD or [Akita Labs Adamantium](https://github.com/AkitaLabsInc/Adamantium). Start a project in the terminal, review the changes in the browser and ask for a progress report from your phone. Your conversations, skills and scheduled work follow the same profile.
 
 <p align="center">
@@ -47,7 +45,7 @@ Use `eva model` to review the active provider. External tools, plugins and messa
 
 > **“Did anything break overnight, and how do we know it’s working again?”**
 
-On Linux, FreeBSD and NetBSD, [`eva host`](apps/docs/content/en/reference/cli-commands.md#eva-host) shows busy processes, disk usage, available sensors, recent logs and recorded changes. The gateway samples about once a minute. Run `eva host monitor` to record a sample immediately.
+On Linux, FreeBSD, NetBSD and Adamantium, [`eva host`](apps/docs/content/en/reference/cli-commands.md#eva-host) shows busy processes, disk usage, available sensors, recent logs and recorded changes. The gateway samples about once a minute. Run `eva host monitor` to record a sample immediately.
 
 **EvaOS** integrates Eva with stock NetBSD. Its boot service and scheduler keep a local journal even when the gateway is down. Start with the [USB installation guide](apps/docs/content/en/guides/evaos.md#install-from-a-usb-drive) for a new machine or [provision an existing NetBSD host over SSH](apps/docs/content/en/getting-started/installation.md#remote-vps-over-ssh).
 
@@ -205,7 +203,7 @@ run `eva vpn status` and `eva vpn install` later. See the [VPN guide](apps/docs/
 Start with the [native BSD installation guide](apps/docs/content/en/getting-started/installation.md#freebsd-and-netbsd).
 It covers Python 3.14, uv, packages, `rc.d` registration and portable UI builds for both systems.
 On BSD, `eva desktop` opens the browser workspace. Native Electron features such as parallel file downloads require the native app on a supported client. You can connect that client to a BSD gateway.
-On [Adamantium](https://github.com/AkitaLabsInc/Adamantium), use the same guide and install the build tools with `adam apps install`; see the [Adamantium steps](apps/docs/content/en/getting-started/installation.md#adamantium).
+Eva supports [Adamantium](https://github.com/AkitaLabsInc/Adamantium) Workstation and Core. Follow the [Adamantium installation steps](apps/docs/content/en/getting-started/installation.md#adamantium) to get the build tools through `adam apps install`. Hosts with an [edition marker](https://github.com/AkitaLabsInc/Adamantium/blob/main/tools/adamantium/NAMING.md) identify their edition in `eva host --json`. Swarm tasks can select them with either `adamantium` or `freebsd`.
 
 For the [EvaOS integration kit](apps/docs/content/en/guides/evaos.md), select the dedicated profile on a prepared NetBSD appliance. Preview the service, schedule and crash archive before applying any changes.
 

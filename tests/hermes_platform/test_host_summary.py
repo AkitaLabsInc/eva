@@ -38,6 +38,24 @@ def test_shape(machine):
     assert result["full_name"] == "Ada Lovelace"
 
 
+@pytest.mark.parametrize("marker,expected", [("workstation\n", "Workstation"), ("core\n", "Core")])
+def test_adamantium_keeps_the_freebsd_family_and_reports_the_installed_edition(machine, monkeypatch, marker, expected):
+    def read_marker(path, *args, **kwargs):
+        return marker if path == "/usr/local/etc/adamantium/edition" else ""
+
+    monkeypatch.setattr(facts, "_read_text", read_marker)
+    result = machine(os_family="freebsd")
+    assert result["machine"]["os_family"] == "freebsd"
+    assert result["machine"]["os_distribution"] == "adamantium"
+    assert result["machine"]["os_edition"] == expected
+    assert summary.os_label().startswith(f"Adamantium {expected}")
+
+
+def test_plain_freebsd_does_not_advertise_adamantium(machine, monkeypatch):
+    monkeypatch.setattr(facts, "_read_text", lambda *args, **kwargs: "unexpected")
+    assert "os_distribution" not in machine(os_family="freebsd")["machine"]
+
+
 def test_machine_facts_is_the_prompt_and_cli_identity_block(machine):
     machine()
     facts_block = summary.machine_facts()

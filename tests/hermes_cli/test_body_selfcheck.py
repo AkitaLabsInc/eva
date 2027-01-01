@@ -1,7 +1,11 @@
 """The EvaOS self-check note: what it renders and when it says attention is needed."""
 from __future__ import annotations
 
-from hermes_cli.body import selfcheck
+from types import SimpleNamespace
+
+from hermes_cli import rcd
+from hermes_cli.body import runner, selfcheck
+from hermes_platform.host.netbsd import appliance
 
 
 def _note(**changes):
@@ -25,6 +29,36 @@ def _note(**changes):
 
 def test_verdict_is_all_clear_when_nothing_is_open():
     assert selfcheck.verdict(_note()) == "all clear"
+
+
+def test_saved_selfcheck_explains_failed_and_unavailable_checks(tmp_path, monkeypatch):
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    gateway = "eva_gateway"
+    monkeypatch.setattr(rcd, "service", lambda home: SimpleNamespace(name=gateway))
+    body = {
+        "boot": 100, "last_sample": {"boot": 100}, "sample_age_seconds": 900, "active": {},
+        "services": {gateway: {"enabled": True, "status": "running"},
+                     "eva_model": {"enabled": False, "status": "down"}},
+        "hardware": {"files": {"percent": 10}, "mounts": {"/": {"type": "ffs", "log": True}}},
+        "npf": {"state": "active"},
+    }
+    monkeypatch.setattr(runner, "snapshot", lambda: body)
+    monkeypatch.setattr(runner, "_probes", lambda rows: {"probes": {}})
+    monkeypatch.setattr(appliance, "inspect", lambda home, rows: {"archive": None})
+    folder = tmp_path / "body"
+    note = selfcheck.write(folder, now=1000)
+    text = (folder / selfcheck.NOTE).read_text(encoding="utf-8")
+    assert note["attention"] == ["freshness"]
+    assert note["unavailable"] == ["archive"]
+    assert "freshness" in text and "six minutes" in text
+    assert "archive" in text and "unavailable" in text
+    assert "stopped: eva_model" not in text and "disabled: eva_model" in text
+    body["sample_age_seconds"] = 90
+    monkeypatch.setattr(appliance, "inspect", lambda home, rows: {"archive": True})
+    recovered = selfcheck.write(folder, now=1100)
+    assert selfcheck.verdict(recovered) == "all clear"
+    assert recovered["attention"] == recovered["unavailable"] == []
+    assert "six minutes" not in (folder / selfcheck.NOTE).read_text(encoding="utf-8")
 
 
 def test_verdict_flags_an_active_alert_a_down_service_or_a_failed_check():

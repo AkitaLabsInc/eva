@@ -2878,10 +2878,8 @@ def _advertise_agent_env() -> None:
 def _attach_plugin_cli_command(subparsers, cmd_info) -> None:
     """Register one plugin-provided top-level command from its descriptor."""
     plugin_parser = subparsers.add_parser(
-        cmd_info["name"],
-        help=cmd_info["help"],
-        description=cmd_info.get("description", ""),
-        formatter_class=__import__("argparse").RawDescriptionHelpFormatter,
+        cmd_info["name"], help=cmd_info["help"], description=cmd_info.get("description", ""),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     cmd_info["setup_fn"](plugin_parser)
     if cmd_info.get("handler_fn") is not None:
@@ -2902,10 +2900,12 @@ def _register_plugin_cli_commands(subparsers) -> None:
         from hermes_cli.left_core_migration import recover_for_command
 
         recover_for_command(_first_positional_argv())
-        seen_plugin_commands = set()
+        # Some built-ins register later. A collision must not hide unrelated plugins.
+        seen_plugin_commands = set(_BUILTIN_SUBCOMMANDS)
         for cmd_info in discover_plugin_cli_commands():
-            _attach_plugin_cli_command(subparsers, cmd_info)
-            seen_plugin_commands.add(cmd_info["name"])
+            if cmd_info["name"] not in seen_plugin_commands:
+                _attach_plugin_cli_command(subparsers, cmd_info)
+                seen_plugin_commands.add(cmd_info["name"])
 
         discover_plugins()
         # The invoked platform may still be a deferred entry; import it so its

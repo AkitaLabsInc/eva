@@ -17,9 +17,9 @@ Rewrite text to ASD-STE100 Simplified Technical English.
 | Source | Optional — install with `eva skills install official/creative/simple-english` |
 | Path | `optional-skills/creative/simple-english` |
 | Version | `1.2.0` |
-| Author | AminBlg (https://github.com/AminBlg/SimpleEnglish), ported by Hermes Agent |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `writing`, `documentation`, `ste`, `asd-ste100`, `technical-writing`, `editing`, `anti-ai-slop` |
 | Related skills | [`humanizer`](../../bundled/creative/creative-humanizer.md) |
 
@@ -30,6 +30,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # Simple English: Write Like an Aerospace Manual
+
+_Adapted from AminBlg (https://github.com/AminBlg/SimpleEnglish), ported by (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Write technical text with the rules of ASD-STE100 Simplified Technical English. STE is the controlled language that aerospace and defense manufacturers use for maintenance documentation. The rules exist so that a tired reader who is not a native English speaker cannot misread an instruction. They remove the usual signs of AI-generated text as a side effect: long sentences, synonym rotation, hedges, filler, and decorative clauses.
 

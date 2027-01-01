@@ -1,7 +1,7 @@
 ---
 name: amazon-price-watch
 description: "Watch Amazon prices with history, variants and alerts."
-version: 1.0.0
+version: 1.1.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -25,8 +25,14 @@ not, never invented.
 A local watchlist app ships beside this skill at
 `templates/amazon-price-watch.html`: a single self-contained page (no network calls of its
 own) that stores watches and price history in the browser's local storage, draws a sparkline
-per watch, and imports/exports JSON. It does not scrape Amazon — entries are updated from this
-skill's checks or by hand, which keeps it inside Amazon's rules and the user's control.
+per watch, and imports/exports JSON. Enter observations by hand or import a complete backup.
+The page does not fetch prices or send alerts. Keep the scheduled check and delivery in Eva.
+
+Record the marketplace, ASIN, variant, seller and condition on separate watches for distinct
+offers. Export before importing. Each entry needs `name`, a nonnegative numeric `target` and
+at least one `history` observation with an ISO date string `at` and a nonnegative numeric `price`.
+Use a three-letter `currency` code (default CAD). Keep failed checks in the skill ledger.
+One invalid entry rejects the whole import. Confirming a valid import replaces the list.
 
 ## When to Use
 

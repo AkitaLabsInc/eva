@@ -100,17 +100,18 @@ How the agent confirms it worked.
 
 ### Platform-Specific Skills
 
-Eva supports NetBSD (EvaOS), FreeBSD, and Linux equally, with our tightest
+Eva supports NetBSD (EvaOS), FreeBSD, Adamantium and Linux, with our tightest
 integration for autonomy on NetBSD/EvaOS. Prefer skills that work on NetBSD
-(EvaOS) or explicitly declare the platforms they support; use `netbsd`,
-`freebsd`, and `linux` in the `platforms` list.
+(EvaOS) or explicitly declare the platforms they support. Eva treats
+`adamantium` as a FreeBSD alias for skill availability. Check the edition
+and required tools at runtime for distribution-specific steps.
 
 Skills can restrict themselves to specific operating systems using the `platforms` field:
 
 ```yaml
 platforms: [macos]            # macOS only (e.g., iMessage, Apple Reminders)
 platforms: [macos, linux]     # macOS and Linux
-platforms: [netbsd, freebsd, linux]  # EvaOS/NetBSD, FreeBSD and Linux
+platforms: [netbsd, freebsd, adamantium, linux]
 platforms: [windows]          # Windows only
 ```
 

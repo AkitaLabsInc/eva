@@ -147,6 +147,14 @@ def _read_text(path: str, limit: int = 65536) -> str:
         return ""
 
 
+def adamantium_edition() -> str | None:
+    """Identify Adamantium from its installed edition marker while retaining the FreeBSD ABI."""
+    if os_family() != "freebsd":
+        return None
+    edition = _read_text("/usr/local/etc/adamantium/edition", 64).strip().lower()
+    return {"workstation": "Workstation", "core": "Core"}.get(edition)
+
+
 def _winreg_str(subkey: str, name: str) -> str:
     import winreg
 

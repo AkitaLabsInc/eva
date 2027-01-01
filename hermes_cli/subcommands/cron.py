@@ -5,7 +5,8 @@ from __future__ import annotations
 import argparse
 from typing import Callable
 
-from hermes_cli.subcommands._shared import add_accept_hooks_flag, home_for_help
+from hermes_cli._parser import home_for_help
+from hermes_cli.subcommands._shared import add_accept_hooks_flag
 
 
 def _flag(parser, *names, help, **kw):

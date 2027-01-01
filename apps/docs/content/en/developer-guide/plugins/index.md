@@ -8,7 +8,7 @@ description: "Step-by-step guide to building a complete Eva plugin with tools, h
 # Build an Eva Plugin
 
 :::info[Platform focus]
-Eva supports NetBSD (EvaOS), FreeBSD, and Linux equally, with our tightest
+Eva supports NetBSD (EvaOS), FreeBSD, Adamantium and Linux, with our tightest
 integration for autonomy on NetBSD/EvaOS. NetBSD-first or NetBSD-compatible
 plugins are especially valuable; prioritize deep integration, stability, and
 speed. Eva's focus differs from Hermes, though Hermes-compatible plugins remain welcome.

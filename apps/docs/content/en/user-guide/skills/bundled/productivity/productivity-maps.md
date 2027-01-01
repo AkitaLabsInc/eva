@@ -17,9 +17,9 @@ Geocode, POIs, routes, timezones via OpenStreetMap/OSRM.
 | Source | Bundled (installed by default) |
 | Path | `skills/productivity/maps` |
 | Version | `1.2.0` |
-| Author | Mibayy |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `maps`, `geocoding`, `places`, `routing`, `distance`, `directions`, `nearby`, `location`, `openstreetmap`, `nominatim`, `overpass`, `osrm` |
 
 ## Reference: full SKILL.md
@@ -29,6 +29,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # Maps Skill
+
+_Adapted from Mibayy (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Location intelligence using free, open data sources. 8 commands, 44 POI
 categories, zero dependencies (Python stdlib only), no API key required.
@@ -54,12 +56,12 @@ functionality is covered by the `nearby` command below, with the same
 
 Python 3.8+ (stdlib only — no pip installs needed).
 
-Script path: `~/.hermes/skills/maps/scripts/maps_client.py`
+Script path: `$EVA_HOME/skills/maps/scripts/maps_client.py`
 
 ## Commands
 
 ```bash
-MAPS=~/.hermes/skills/maps/scripts/maps_client.py
+MAPS=$EVA_HOME/skills/maps/scripts/maps_client.py
 ```
 
 ### search — Geocode a place name
@@ -202,9 +204,9 @@ current.
 ## Verification
 
 ```bash
-python ~/.hermes/skills/maps/scripts/maps_client.py search "Statue of Liberty"
+python $EVA_HOME/skills/maps/scripts/maps_client.py search "Statue of Liberty"
 # Should return lat ~40.689, lon ~-74.044
 
-python ~/.hermes/skills/maps/scripts/maps_client.py nearby --near "Times Square" --category restaurant --limit 3
+python $EVA_HOME/skills/maps/scripts/maps_client.py nearby --near "Times Square" --category restaurant --limit 3
 # Should return a list of restaurants within ~500m of Times Square
 ```

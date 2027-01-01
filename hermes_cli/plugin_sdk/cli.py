@@ -76,12 +76,34 @@ def _add_level(parser: argparse.ArgumentParser, by_path: Mapping[tuple[str, ...]
         return
     commands = parser.add_subparsers(required=action is None)
     for word in children:
-        child = by_path.get((*path, word))
-        description = child["description"] if child is not None else ""
-        _add_level(commands.add_parser(word, aliases=child.get("aliases", ()) if child is not None else (),
-                                       help=literal_help(description),
-                                       description=literal_description(description)),
-                   by_path, (*path, word), tuple(destinations))
+        _add_child(commands, by_path, (*path, word), tuple(destinations))
+
+
+def _add_child(commands, by_path, path: tuple[str, ...], inherited: tuple[str, ...]) -> argparse.ArgumentParser:
+    child = by_path.get(path, {})
+    description = child.get("description", "")
+    parser = commands.add_parser(path[-1], aliases=child.get("aliases", ()), help=literal_help(description),
+                                 description=literal_description(description))
+    _add_level(parser, by_path, path, inherited)
+    return parser
+
+
+def extend_group(parser: argparse.ArgumentParser, commands, actions: Sequence[Mapping[str, Any]]) -> None:
+    """Attach independent SDK children to a group that explicitly permits them.
+
+    The built-in owns the root options and handler. An SDK tree that needs its own
+    root arguments cannot run here. A child or alias cannot take a built-in's name.
+    """
+    by_path = {tuple(action["path"]): action for action in actions}
+    if by_path.get((), {}).get("fields"):
+        return
+    for word in dict.fromkeys(path[0] for path in by_path if path):
+        if commands is None:
+            commands = parser.add_subparsers()
+        aliases = by_path.get((word,), {}).get("aliases", ())
+        if word in commands.choices or any(alias in commands.choices for alias in aliases):
+            continue
+        _add_child(commands, by_path, (word,), ()).set_defaults(func=run_action)
 
 
 def _add_field(parser: argparse.ArgumentParser, field: Mapping[str, Any]) -> str:

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Callable
 
-from hermes_cli.subcommands._shared import home_for_help
+from hermes_cli._parser import home_for_help
+from hermes_cli.subcommands._shared import add_plugin_children
 
 
 def build_slack_parser(subparsers, *, cmd_slack: Callable) -> None:
@@ -53,3 +54,4 @@ def build_slack_parser(subparsers, *, cmd_slack: Callable) -> None:
         "experience. This changes Slack's app messaging surface and cannot "
         "be reversed in Slack after applying the manifest.")
     slack_parser.set_defaults(func=cmd_slack)
+    add_plugin_children("slack", slack_parser, slack_sub)

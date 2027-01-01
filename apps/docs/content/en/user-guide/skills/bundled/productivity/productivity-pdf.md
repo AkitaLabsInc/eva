@@ -16,10 +16,10 @@ PDF files: create, read, merge, fill, OCR, edit text.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/productivity/pdf` |
-| Version | `1.1.0` |
-| Author | Nous Research |
+| Version | `1.1.1` |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `pdf`, `documents`, `forms`, `ocr`, `text-extraction`, `reportlab`, `pypdf`, `pdfplumber`, `pymupdf`, `marker` |
 | Related skills | [`microsoft-office`](../../bundled/productivity/productivity-microsoft-office.md) |
 
@@ -30,6 +30,8 @@ The following is the complete skill definition that Eva loads when this skill is
 :::
 
 # PDF Skill
+
+_Adapted from Nous Research (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Create PDFs from structured specs, build and fill AcroForm forms (with layout linting and visual overlays), extract text/tables/metadata, merge/split/rotate/watermark/stamp pages, export page images, manage metadata and attachments, and encrypt/decrypt — using pypdf, reportlab, and pdfplumber. Two absorbed capabilities live in references/ (read the matching file before those tasks):
 
@@ -62,22 +64,25 @@ Create PDFs from structured specs, build and fill AcroForm forms (with layout li
   python -c "import pypdf, reportlab, pdfplumber" 2>/dev/null && PY=python || if command -v eva >/dev/null 2>&1; then
     PY="$(eva pm environment documents --extra documents --extra documents-pdf)"
   else
-    PY="$HOME/.cache/hermes-docs-venv/bin/python"
+    PY="$HOME/.cache/eva-docs-venv/bin/python"
+    if [ ! -x "$PY" ] && "$HOME/.cache/hermes-docs-venv/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null; then
+      PY="$HOME/.cache/hermes-docs-venv/bin/python"
+    fi
     "$PY" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null || (
       # Safe to run from several agents at once: each caller builds a private venv,
       # a symlink publishes the first finished one atomically, the others delete theirs;
       # a published build is replaced and deleted only while it still fails to import.
-      mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d hermes-docs-venv.XXXXXX)" || exit 1
-      old="$(readlink hermes-docs-venv)"  # the published build, if any (another agent may have just published it)
+      mkdir -p "$HOME/.cache" && cd "$HOME/.cache" && stage="$(mktemp -d eva-docs-venv.XXXXXX)" || exit 1
+      old="$(readlink eva-docs-venv)"  # the published build, if any (another agent may have just published it)
       python3 -m venv "$stage" &&
         "$stage/bin/python" -m pip install -q --disable-pip-version-check python-docx==1.2.0 openpyxl==3.1.5 python-pptx==1.0.2 reportlab==5.1.3 pypdf==6.21.4 pdfplumber==0.11.11 pypdfium2==5.15.2 &&
         "$stage/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" &&
-        if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" hermes-docs-venv
-        elif [ "$(readlink hermes-docs-venv)" = "$old" ] && ! "$old/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null; then
-          ln -s "$stage" "$stage.lnk" && python3 -c 'import os, sys; os.replace(*sys.argv[1:])' "$stage.lnk" hermes-docs-venv &&
-            case "$old" in hermes-docs-venv.??????) rm -rf "$old" ;; esac
+        if [ -z "$old" ]; then python3 -c 'import os, sys; os.symlink(*sys.argv[1:])' "$stage" eva-docs-venv
+        elif [ "$(readlink eva-docs-venv)" = "$old" ] && ! "$old/bin/python" -c "import docx, openpyxl, pptx, reportlab, pypdf, pdfplumber, pypdfium2" 2>/dev/null; then
+          ln -s "$stage" "$stage.lnk" && python3 -c 'import os, sys; os.replace(*sys.argv[1:])' "$stage.lnk" eva-docs-venv &&
+            case "$old" in eva-docs-venv.??????) rm -rf "$old" ;; esac
         fi 2>/dev/null
-      [ "$(readlink hermes-docs-venv)" = "$stage" ] || rm -rf "$stage" "$stage.lnk"
+      [ "$(readlink eva-docs-venv)" = "$stage" ] || rm -rf "$stage" "$stage.lnk"
     )
   fi
   export PY

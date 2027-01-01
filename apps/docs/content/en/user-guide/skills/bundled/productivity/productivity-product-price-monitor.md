@@ -16,10 +16,10 @@ Watch product, flight, or listing prices; alert on target.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/productivity/product-price-monitor` |
-| Version | `0.1.0` |
-| Author | Ben Barclay (benbarclay), Hermes Agent |
+| Version | `0.1.1` |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, macos, windows |
+| Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
 | Tags | `Prices`, `Availability`, `Shopping`, `Travel`, `Alerts` |
 | Related skills | [`maps`](../../bundled/productivity/productivity-maps.md) |
 
@@ -31,7 +31,9 @@ The following is the complete skill definition that Eva loads when this skill is
 
 # Product Price Monitor
 
-Monitor a concrete purchasable item and alert on a normalized all-in price or availability condition. Handle variants, taxes, fees, currencies, stock, cancellation terms, and duplicate alerts explicitly. Setup runs once in the foreground; the recurring check runs as a `cronjob` tick (the `price-watch` automation blueprint scaffolds this).
+_Adapted from Ben Barclay (benbarclay) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
+
+Monitor a concrete purchasable item and alert on a normalized all-in price or availability condition. Handle variants, taxes, fees, currencies, stock, cancellation terms, and duplicate alerts explicitly. Setup runs once in the foreground; the recurring check runs as a `cronjob_manage` tick (the `price-watch` automation blueprint scaffolds this).
 
 ## When to Use
 
@@ -55,13 +57,15 @@ Specify currency, all-in vs pre-tax price, maximum price, availability/stock rul
 
 ### 3. Establish a live baseline, then schedule
 
-Fetch a bounded live result with `web_extract` or `browser_exec` and record retrieval time, source price, fees/taxes, availability, and terms. Do not schedule until one foreground fetch works. Write the watch contract (item, condition, baseline observation) to a state file under `~/.hermes/price-watches/<watch-slug>.json`, then create the job:
+Fetch a bounded live result with `web_extract` or `browser_exec` and record retrieval time, source price, fees/taxes, availability, and terms. Do not schedule until one foreground fetch works. Write the watch contract (item, condition, baseline observation) to a file in the active profile at `price-watches/<watch-slug>.json`, then create the job.
+
+Replace `<absolute path>` with the saved file in the active profile. Set `deliver` to the user’s agreed destination. The example saves results locally.
 
 ```
-cronjob(action="create",
-        schedule="every 6h",
-        prompt="Load the product-price-monitor skill and run the tick for the watch contract at ~/.hermes/price-watches/<watch-slug>.json.",
-        deliver=<user's destination>)
+cronjob_manage(action="create", schedule="every 6h",
+               skills=["product-price-monitor"],
+               prompt="Run the price check for the watch contract at <absolute path>.",
+               deliver="local")
 ```
 
 Pick a cadence that respects rate limits and site terms. Done when the baseline matches the exact item contract and the job exists.

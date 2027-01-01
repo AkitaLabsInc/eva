@@ -620,49 +620,120 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - computer-use: Drive desktop apps using screenshots and UI controls.
     - eva: Use, configure, theme, extend, and orchestrate Eva.
   creative:
+    - ai-music-director: Direct AI music generation with intent, then iterate.
     - architecture-diagram: Dark-themed SVG architecture/cloud/infra diagrams as HTML.
     - ascii-video: ASCII video: convert video/audio to colored ASCII MP4/GIF.
     - baoyu-infographic: Infographics: 21 layouts x 21 styles (信息图, 可视化).
+    - brainstormer: Generate and stress-test ideas without killing them early.
+    - calendarsmith: Build a content calendar that survives real life.
     - claude-design: Design one-off HTML artifacts (landing, deck, prototype).
+    - hook-labs: Forge titles, hooks and openers that earn the click.
     - humanizer: Humanize text: strip AI-isms and add real voice.
+    - lyric-workshop: Workshop song lyrics: drafts, surgery and singability.
     - manim-video: Manim CE animations: 3Blue1Brown math/algo videos.
+    - music-reviewer: Review songs and albums like a critic, with receipts.
     - p5js: p5.js sketches: gen art, shaders, interactive, 3D.
     - popular-web-designs: 54 real design systems (Stripe, Linear, Vercel) as HTML/CSS.
     - songwriting-and-ai-music: Songwriting craft and Suno AI music prompts.
+    - voice-clone-safe: Guard voice cloning: consent, provenance and labelling.
   devops:
-    - host-administration: Maintain Linux, FreeBSD and NetBSD hosts safely.
+    - host-administration: Maintain Linux, FreeBSD, Adamantium and NetBSD hosts.
     - host-awareness: Sense this machine's health as Eva's own body.
+    - host-tour: Give a guided tour of what Eva's host can do, live.
+    - release-train: Cut a release: checks, changelog, tag and announcement.
+    - self-care: Nightly quiet host maintenance, reporting exceptions only.
     - self-healing: Triage host logs and security signals, then heal safely.
+    - soul-check: Verify the sealed soul archive still restores cleanly.
     - vpn: Own WireGuard and Tailscale links on this host.
   email:
     - email-inbox-triage: Triage an inbox: prioritize threads, draft replies safely.
     - himalaya: Himalaya CLI: IMAP/SMTP email from terminal.
-  - youtube-content: YouTube transcripts to summaries, threads, blogs.
+  media:
+    - chapter-recorder: Turn one long recording into a chaptered, useful archive.
+    - comment-harvest: Mine audience comments into topics and improvements.
+    - podcast-cut: Turn a podcast episode into clips, chapters and show notes.
+    - podcast-studio: Plan, record-check and package a podcast episode.
+    - shorts-factory: Cut vertical shorts from long-form video or audio.
+    - stream-deck: Plan and run a stream: segments, overlays, recovery.
+    - thumbnail-chef: Design thumbnail concepts that read at postage size.
+    - video-forge: Turn a rough idea into a shootable video plan.
+    - youtube-content: YouTube transcripts to summaries, threads, blogs.
   - obsidian: Read, search, create, and edit notes in the Obsidian vault.
   productivity:
+    - amazon-price-watch: Watch Amazon prices with history, variants and alerts.
+    - daily-chef: Recipe ideas from what's on hand, tonight and this week.
+    - desk-reset: Reset a messy workspace: surface, stacks and next session.
     - document-to-action-items: Extract cited obligations, deadlines, tasks from documents.
+    - essay-review: Review essays: argument, structure, style, next draft.
+    - fantasy-league-manager: Run a fantasy league: draft, waivers, lineups and trades.
+    - file-curator: Tidy a downloads or documents folder safely, by proposal.
+    - founder-desk: Run a startup's week: runway, pipeline, priorities.
+    - homework-review: Check homework for understanding, teach the fixes.
     - maps: Geocode, POIs, routes, timezones via OpenStreetMap/OSRM.
     - meeting-action-items: Turn meeting notes into cited decisions, owners, tickets.
     - microsoft-office: Create, read, and edit Word, PowerPoint, and Excel files.
+    - morning-brief: Assemble the day's brief: calendar, inbox, host and watches.
+    - nightly-summarizer: Roll the day into a dated journal entry and next moves.
+    - olg-lottery-manager: Track OLG draws, tickets, budget and results responsibly.
     - pdf: PDF files: create, read, merge, fill, OCR, edit text.
+    - price-watch: Track a price and alert only on a real drop.
     - product-price-monitor: Watch product, flight, or listing prices; alert on target.
+    - receipt-runner: Extract, file and total household receipts by month.
+    - smallbiz-ops: Run a small business week: cash, jobs, customers, stock.
     - teams-meeting-pipeline: Teams meeting summaries, job replay, Graph subscriptions.
+    - trip-planner: Plan a trip: route, stays, calendar holds and budget.
+    - voice-note: Dictate a thought and have it filed with a read-back.
+    - weekly-brief: Roll the week into one brief: done, slipped, next week.
     - weekly-review-planning: Weekly reset: commitments, stalled work, next-week plan.
   research:
+    - agri-planner: Plan a farm week: fields, livestock, weather, markets.
+    - arbitrage-scout: Spot and sanity-check apparent arbitrage gaps.
     - arxiv: Search arXiv papers by keyword, author, category, or ID.
+    - bond-watch: Track yields, curve shape and credit spreads.
+    - clinic-coach: Prepare for a medical visit: history, questions, follow-up.
+    - commodity-watch: Track energy, metals and agriculture drivers and prices.
     - competitor-news-monitor: Watch named companies for material news; cited digests.
+    - crypto-pulse: Track crypto markets, flows and on-chain signals.
+    - deep-read: Read a link, PDF or repo fully and brief it with sources.
+    - earnings-radar: Track earnings dates, surprises and guidance changes.
+    - event-impact: Trace breaking news into markets: who moved, why, what next.
+    - fact-check: Check a claim against sources and return a verdict.
+    - fx-correlations: Map currency pairs, drivers and correlation breaks.
     - grounded-citations: Ground answers and documents in cited, verifiable sources.
-  - xurl: X/Twitter via xurl CLI: raw post search, posting, DM, media.
+    - legal-brief: Prepare legal research briefs, not legal advice.
+    - macro-calendar: Build the macro week: prints, meetings and what they move.
+    - market-desk: Daily market brief: indices, movers and what moved them.
+    - news-radar: Watch the web for topics and digest only what is new.
+    - options-lab: Explain options structures, Greeks and payoff math.
+    - patrol-advisor: Explain laws, rights and procedures in plain language.
+    - position-diary: Keep a trade journal: thesis, entry, exit, lesson.
+    - sector-rotation: Read sector leadership, rotation and breadth shifts.
+    - sports-betting-lab: Evaluate sports bets: odds, EV, vig and bankroll risk.
+    - tutor-ca: Tutor Canadian K–12 students by grade and province.
+    - tutor-us: Tutor US K–12 students by grade and state standards.
+    - vet-triage: Describe pet symptoms clearly for the vet, safely.
+  security:
+    - home-security: Use when home alarms or sensor alerts need triage.
+    - office-security: Use when handling office access, visitors, or incidents.
+  social-media:
+    - caption-studio: Write platform-fit captions from the content itself.
+    - community-herd: Tend a community: welcome, steer, and close loops.
+    - threadsmith: Forge social threads from one idea, post by post.
+    - xurl: X/Twitter via xurl CLI: raw post search, posting, DM, media.
   software-development:
     - codebase-inspection: Inspect codebases w/ pygount: LOC, languages, ratios.
+    - dev-loop: Watch a repo and report its test results per commit.
     - dogfood: Exploratory QA of web apps: find bugs, evidence, reports.
     - github: GitHub via gh CLI: PRs, issues, reviews, repos, auth.
+    - issue-triage: Triage a GitHub issue queue into a ranked work list.
     - requesting-code-review: Pre-commit review: security scan, quality gates, auto-fix.
     - simplify-code: Parallel 4-agent cleanup of recent code changes.
     - spike: Throwaway experiments to validate an idea before build.
     - systematic-debugging: 4-phase root cause debugging: understand bugs before fixing.
     - test-driven-development: TDD: enforce RED-GREEN-REFACTOR, tests before code.
-  - blocked-page-recovery: Use when a fetch fails: 403/429, paywall, WAF, bot wall.
+  web:
+    - blocked-page-recovery: Use when a fetch fails: 403/429, paywall, WAF, bot wall.
+    - page-archivist: Capture web pages before they change, with provenance.
 </available_skills>
 
 Only proceed without loading a skill if genuinely none are relevant to the task.

@@ -1,7 +1,7 @@
 ---
 name: jailed-build
 description: "Run untrusted commands in a throwaway FreeBSD jail sandbox."
-version: 1.0.0
+version: 1.0.1
 author: Akita Labs + Eva
 license: MIT
 platforms: [freebsd, adamantium]
@@ -28,7 +28,7 @@ not make untrusted code safe to run on the host — it keeps it off the host ent
 
 ## Prerequisites
 
-- FreeBSD with ZFS and root, and the `jailbox` plugin listed by `eva plugins list`.
+- FreeBSD or Adamantium Workstation/Core with ZFS, root and the `jailbox` plugin listed by `eva plugins list`. For Adamantium hosts tracking CURRENT, prepare the template separately with a compatible released FreeBSD userland (`--release`) or a local `--base-txz` archive.
 - `jailbox_status` shows a dataset and at least one ready template (`@base` snapshot). If not,
   stop and say so — building a template is a separate, larger step (`eva jailbox init`).
 - `terminal` for `eva jailbox ...` commands.

@@ -1,7 +1,7 @@
 ---
 name: live-dashboard
 description: "Build self-updating dashboards from live sources."
-version: 0.2.0
+version: 0.2.1
 author: Teknium (teknium1), Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -19,7 +19,7 @@ metadata:
 
 Turn one sentence — "make a dashboard for our visa applications, update it daily from the email threads and the case-status site" — into a persistent, self-refreshing status page. The user describes what they want to see; you define the data contract, build a self-contained HTML dashboard, verify one live refresh, then schedule the recurring tick.
 
-Setup runs once in the foreground; the recurring refresh runs as a `cronjob` tick. Installing this skill offers a daily all-dashboards sweep via `/suggestions` (the frontmatter blueprint).
+Setup runs once in the foreground; the recurring refresh runs as a `cronjob_manage` tick. Installing this skill offers a daily all-dashboards sweep via `/suggestions` (the frontmatter blueprint).
 
 ## When to Use
 
@@ -34,7 +34,7 @@ Don't use for: one-off status questions (answer directly), price/availability th
 ## Prerequisites
 
 - At least one source connector the dashboard will read from: email/calendar via `himalaya` or `google-workspace`, websites via `web_extract` or `browser_exec`, local files via `read_file`. If none is configured, renegotiate the sources in step 1 before writing any artifact.
-- `cronjob` for the recurring tick.
+- `cronjob_manage` for the recurring tick.
 - Optional: the `desktop_preview` tool (Eva desktop app sessions). When it is in the toolset, dashboards render in the in-app preview pane; otherwise the user is given the file path.
 
 ## Procedure — Setup (foreground, once)
@@ -58,13 +58,15 @@ Populate both from the step-2 reads, then show the result (step 8). Done when th
 
 ### 4. Schedule the refresh
 
-Only after step 3 succeeded, schedule the tick. If the daily all-dashboards sweep from `/suggestions` is already scheduled and its cadence suits, it will pick this dashboard up — say so and stop. Otherwise create a per-dashboard job whose prompt names the state file:
+Only after step 3 succeeded, schedule the tick. If the daily all-dashboards sweep from `/suggestions` is already scheduled and its cadence suits, it will pick this dashboard up — say so and stop. Otherwise create a per-dashboard job whose prompt names the state file.
+
+Replace `<absolute path>` with the saved file in the active profile. Set `deliver` to the user’s agreed destination. The example saves results locally.
 
 ```
-cronjob(action="create",
-        schedule=<cadence from the contract, e.g. "0 8 * * *">,
-        prompt="Load the live-dashboard skill and run the refresh tick for the dashboard at <absolute path to dashboards/<slug>/dashboard.json>.",
-        deliver=<user's destination>)
+cronjob_manage(action="create", schedule="0 8 * * *",
+               skills=["live-dashboard"],
+               prompt="Refresh the dashboard from the dashboard.json file at <absolute path>.",
+               deliver="local")
 ```
 
 Pick a cadence that respects source rate limits. Done when a job covering this dashboard exists and its prompt names the state-file path (or the sweep).

@@ -57,9 +57,9 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `eva egress` | Outbound credential-injection firewall for remote terminal sandboxes (iron-proxy). Disabled by default. See [Egress proxy](../user-guide/egress/iron-proxy.md). |
 | `eva lsp` | Manage Language Server Protocol integration (semantic diagnostics for write_file/patch). |
 | `eva setup` | Interactive setup wizard for all or part of the configuration. |
-| `eva whatsapp` | Configure and pair the WhatsApp bridge. |
+| `eva whatsapp` | Pair the WhatsApp bridge. WhatsApp Tools adds local chat export commands. |
 | `eva whatsapp-cloud` | Configure the official Meta WhatsApp Business Cloud API adapter (Business account + public webhook required). Distinct from `eva whatsapp` (Baileys personal-account bridge). |
-| `eva slack` | Slack helpers (currently: generate the app manifest with every command as a native slash). |
+| `eva slack` | Generate the Slack app manifest. Slack Tools adds workspace commands. |
 | `eva auth` | Manage credentials — add, list, remove, reset, status, logout. Handles OAuth flows for Codex/Anthropic. |
 | `eva login` / `logout` | **Deprecated** — use `eva auth` instead. |
 | `eva send` | Send a one-shot message to a configured messaging platform (Telegram, Discord, Slack, Signal, SMS, …). Useful from shell scripts, cron jobs, CI hooks, and monitoring daemons — no agent loop, no LLM. |
@@ -472,7 +472,11 @@ eva whatsapp
 
 Runs the WhatsApp pairing/setup flow, including mode selection and QR-code pairing.
 
+With **WhatsApp Tools** enabled, use `eva whatsapp parse FILE`, `eva whatsapp stats FILE` or `eva whatsapp export FILE --out demo` on a chat you exported from your phone. These commands work without pairing. Use the printed JSON path to [build a briefing with Comms Digest](../user-guide/features/plugin-catalog.md#combine-chat-exports).
+
 ## `eva slack`
+
+With **Slack Tools** enabled, `eva slack --help` also lists the workspace commands. For example, `eva slack export --help` shows the channel and date options. The built-in `manifest` command remains available without the plugin.
 
 ```bash
 eva slack manifest              # print manifest to stdout

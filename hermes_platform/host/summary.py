@@ -148,14 +148,16 @@ def _os_release(os_family: str) -> str:
     return (platform.mac_ver()[0] if os_family == "darwin" else "") or platform.release()
 
 
-_OS_NAMES = {"darwin": "macOS", "win32": "Windows", "linux": "Linux"}
+_OS_NAMES = {"darwin": "macOS", "win32": "Windows", "linux": "Linux", "freebsd": "FreeBSD"}
 
 
 def os_label() -> str:
     """This host's OS as a person names it, with its release (``macOS 26.1``, ``Windows 11``,
     ``Linux 6.8.0-44-generic``): the light part of :func:`summary`, nothing else measured."""
     os_family = host.os_family()
-    return f"{_OS_NAMES.get(os_family, platform.system() or os_family)} {_os_release(os_family)}".strip()
+    label = f"{_OS_NAMES.get(os_family, platform.system() or os_family)} {_os_release(os_family)}".strip()
+    edition = host.adamantium_edition()
+    return f"Adamantium {edition} ({label})" if edition else label
 
 
 _GPU_LABELS = {
@@ -199,6 +201,8 @@ def machine_facts() -> dict:
         "wsl": runtime.is_wsl(),
         "container": runtime.is_container(),
     }
+    if edition := host.adamantium_edition():
+        machine.update(os_distribution="adamantium", os_edition=edition)
     return {
         "machine": {key: value for key, value in machine.items() if value not in (None, "")},
         "machine_kind": _machine_kind(os_family, nvidia),

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from hermes_cli.subcommands._shared import home_for_help
+from hermes_cli._parser import home_for_help
 
 
 def build_checkpoints_parser(subparsers) -> None:

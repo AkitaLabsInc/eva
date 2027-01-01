@@ -7,7 +7,7 @@ description: "Install NetBSD from USB, provision EvaOS locally or over SSH, and 
 
 EvaOS is Akita Labs’ integrated edition of Eva on stock NetBSD. Install it on a dedicated host or a virtual machine. NetBSD supplies the kernel, drivers, base system and operating system updates. Eva supplies the gateway, monitoring, incident history and optional recovery. There is no separate OS image to flash.
 
-On Linux, FreeBSD and NetBSD, [`eva host`](../reference/cli-commands.md#eva-host) shows live vitals, recent logs and changes recorded by the gateway. EvaOS adds a boot service, a two-minute sampling schedule and a local journal. If a service disappears while nobody is chatting, Eva can show when it stopped and whether a later check confirmed recovery.
+On Linux, FreeBSD, Adamantium and NetBSD, [`eva host`](../reference/cli-commands.md#eva-host) shows live vitals, recent logs and changes recorded by the gateway. EvaOS adds a boot service, a two-minute sampling schedule and a local journal. If a service disappears while nobody is chatting, Eva can show when it stopped and whether a later check confirmed recovery.
 
 - **Empty machine** — [install NetBSD from USB](#install-from-a-usb-drive) first.
 - **NetBSD already installed** — provision EvaOS [at the console](#provision-an-installed-netbsd-host) or [over SSH](../getting-started/installation.md#evaos-over-ssh).
@@ -220,6 +220,13 @@ Repeat the history check after two scheduled samples. Confirm timestamps advance
 current readiness, open alerts and the last 24 hours of events, run
 `eva host selfcheck`. It writes `body/selfcheck.md` in the appliance profile.
 The first scheduled sample after a reboot refreshes a missing or pre-boot note.
+
+If the verdict is `attention needed`, read **Readiness** for the affected checks,
+sample age and next steps. The note separates disabled services from enabled
+services that stopped. `eva host selfcheck --json` also returns the full `checks`
+map and separate `attention` and `unavailable` lists. A missing measurement
+means the check could not complete. The self-check never starts a service or
+applies a repair.
 
 ## Upgrade an existing monitor
 

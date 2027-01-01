@@ -801,8 +801,15 @@ class PluginContext(PluginCapabilityCtxMixin, PluginIdleTaskCtxMixin):
         setup(argparse.ArgumentParser(prog=f"hermes {name}"))  # refuse a malformed tree at registration
         root = next((action for action in actions if not action["path"]), None)
         description = root["description"] if root is not None else self.manifest.description
-        return register_with_aliases(self, name, root, lambda word: self.register_cli_command(
-            word, literal_help(description), setup, run_action, literal_description(description)))
+
+        def register(word: str) -> PluginRegistration:
+            registration = self.register_cli_command(
+                word, literal_help(description), setup, run_action, literal_description(description))
+            # Built-in groups may accept SDK children, never a plugin's root parser or handler.
+            self._manager._cli_commands[word]["actions"] = actions
+            return registration
+
+        return register_with_aliases(self, name, root, register)
 
     @_serialized_replacement
     def register_cli_command(

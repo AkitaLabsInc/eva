@@ -33,6 +33,13 @@ beside the system Python 3.12, and the remaining build tools install from its
 signed Ports catalog with `sudo adam apps install NAME`. Follow the
 [Adamantium steps](./installation.md#adamantium) in the installation guide.
 
+Run `eva host --json` and look under `machine`. Both editions keep
+`os_family=freebsd` for compatibility. If the [installed edition marker](https://github.com/AkitaLabsInc/Adamantium/blob/main/tools/adamantium/NAMING.md)
+is present and recognized, Eva also reports `os_distribution=adamantium`
+and `os_edition` as `Workstation` or `Core`. Older images may only report
+FreeBSD. [Swarm dispatch](../user-guide/messaging/a2a.md#how-eva-selects-peers)
+can use the distribution when the host advertises it.
+
 ## Other targets
 
 The inherited build system includes additional targets. The tiers below describe

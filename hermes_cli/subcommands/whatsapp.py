@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Callable
 
+from hermes_cli.subcommands._shared import add_plugin_children
+
 
 def build_whatsapp_parser(subparsers, *, cmd_whatsapp: Callable) -> None:
     """Attach the ``whatsapp`` subcommand to ``subparsers``."""
@@ -13,6 +15,7 @@ def build_whatsapp_parser(subparsers, *, cmd_whatsapp: Callable) -> None:
     whatsapp_parser.add_argument("--passkey-browser", metavar="EXECUTABLE",
                                  help="Local Chrome/Edge executable for interactive passkey verification")
     whatsapp_parser.set_defaults(func=cmd_whatsapp)
+    add_plugin_children("whatsapp", whatsapp_parser)
 
 
 def build_whatsapp_cloud_parser(subparsers, *, cmd_whatsapp_cloud: Callable) -> None:
