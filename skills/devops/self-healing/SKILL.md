@@ -2,7 +2,7 @@
 name: self-healing
 description: Triage host logs and security signals, then heal safely.
 version: 1.6.0
-author: sh4un (@sh4un-dot-com) + Eva
+author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:

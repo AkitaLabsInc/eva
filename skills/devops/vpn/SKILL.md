@@ -2,7 +2,7 @@
 name: vpn
 description: Own WireGuard and Tailscale links on this host.
 version: 1.0.0
-author: sh4un (@sh4un-dot-com) + Eva
+author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:

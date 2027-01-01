@@ -2,7 +2,7 @@
 name: host-administration
 description: Maintain Linux, FreeBSD and NetBSD hosts safely.
 version: 1.4.0
-author: sh4un (@sh4un-dot-com) + Eva
+author: Akita Labs + Eva
 license: MIT
 platforms: [linux, freebsd, netbsd, adamantium]
 metadata:
