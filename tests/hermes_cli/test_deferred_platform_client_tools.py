@@ -35,9 +35,11 @@ A2A_CLIENT_TOOLS = {
     "swarm_consensus",
     "swarm_discover",
     "swarm_dispatch",
+    "swarm_identity",
     "swarm_nodes",
     "swarm_plan",
     "swarm_run",
+    "swarm_trust",
     "swarm_vote",
 }
 

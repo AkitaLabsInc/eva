@@ -17,7 +17,7 @@ import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
-from . import host_info, security
+from . import host_info, node_identity, security, swarm_discovery, swarm_trust
 
 _PROBE_TIMEOUT = 5
 _MEMBERSHIP_TTL = 30.0
@@ -77,6 +77,8 @@ def _probe(name: str, entry: dict, timeout: float = _PROBE_TIMEOUT) -> dict:
         "description": "",
         "skills": [],
         "host": {},
+        "node_id": "",
+        "pinned": False,
         "error": "",
         "rejected": False,
     }
@@ -91,6 +93,8 @@ def _probe(name: str, entry: dict, timeout: float = _PROBE_TIMEOUT) -> dict:
         return node
     node["latency_ms"] = round((time.monotonic() - started) * 1000)
     trusted, reason = security.verify_peer_card(card)
+    if trusted:
+        trusted, reason = swarm_trust.check_for_url(card, url)
     if not trusted:
         node["rejected"] = True
         node["error"] = f"card rejected: {reason}"
@@ -101,6 +105,11 @@ def _probe(name: str, entry: dict, timeout: float = _PROBE_TIMEOUT) -> dict:
         node["skills"] = _skill_entries(card)
         host = card.get("host")
         node["host"] = host if isinstance(host, dict) else {}
+        block = card.get("node")
+        if isinstance(block, dict):
+            node_id = str(block.get("id") or "")
+            node["node_id"] = node_id
+            node["pinned"] = bool(node_id) and node_id in swarm_trust.load_pins()
     return node
 
 
@@ -199,6 +208,12 @@ def _int_arg(value: Any, default: int, low: int, high: int) -> int:
     return max(low, min(high, num))
 
 
+def _flag_arg(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _targets(
     capability: str, limit: int = 0
 ) -> tuple[list[tuple[str, dict]], list[tuple[str, dict]]]:
@@ -271,6 +286,10 @@ def _format_node(node: dict) -> str:
     host_text = host_info.host_summary(node.get("host"))
     if host_text:
         extras.append(host_text)
+    if node.get("node_id"):
+        extras.append(
+            f"node {node['node_id']}" + (" (pinned)" if node.get("pinned") else "")
+        )
     if node.get("description") and node.get("online"):
         extras.append(str(node["description"]))
     suffix = f" — {'; '.join(extras)}" if extras else ""
@@ -304,6 +323,16 @@ def swarm_discover(args: dict | None = None, **_: Any) -> str:
         extra = [str(url).strip() for url in raw_urls if str(url).strip()]
     else:
         extra = []
+    notes = []
+    if _flag_arg(args.get("tailnet")):
+        port = _int_arg(args.get("port"), swarm_discovery.default_port(), 1, 65535)
+        tailnet_urls, note = swarm_discovery.tailnet_urls(port)
+        notes.append(note)
+        seen = set(extra)
+        for url in tailnet_urls:
+            if url not in seen:
+                extra.append(url)
+                seen.add(url)
     timeout = _int_arg(args.get("timeout"), _PROBE_TIMEOUT, 1, 60)
     nodes = _membership(refresh=True, timeout=timeout, extra_urls=extra)
     lines = [_membership_report(nodes, "Swarm discovery")]
@@ -316,6 +345,7 @@ def swarm_discover(args: dict | None = None, **_: Any) -> str:
     if skills_lines:
         lines.append("Advertised skills:")
         lines.extend(skills_lines)
+    lines.extend(notes)
     return "\n".join(lines)
 
 
@@ -590,6 +620,17 @@ SWARM_TOOLS: dict[str, tuple[Any, str, dict, list[str]]] = {
                 "type": "integer",
                 "description": "Per-peer probe timeout in seconds (default 5, max 60).",
             },
+            "tailnet": {
+                "type": "boolean",
+                "description": (
+                    "Also probe online peers on the local tailnet (tailscale status --json) "
+                    "at this host's A2A port; they are probed but never cached or saved."
+                ),
+            },
+            "port": {
+                "type": "integer",
+                "description": "Port for tailnet peer candidates (default: A2A_PORT, else 9900).",
+            },
         },
         [],
     ),
@@ -641,6 +682,36 @@ SWARM_TOOLS: dict[str, tuple[Any, str, dict, list[str]]] = {
             "context_id": _str("Optional: shared context id for all peers."),
         },
         ["question", "options"],
+    ),
+    "swarm_identity": (
+        node_identity.swarm_identity,
+        "Show this Eva node's swarm identity (node id + public key fingerprint; the Agent Card "
+        "is signed with its private key). rotate=true replaces the key, which invalidates "
+        "every peer's pin of this node; output ends with the public JWKS.",
+        {
+            "rotate": {
+                "type": "boolean",
+                "description": "Generate a new key pair (peers must re-pin this node).",
+            },
+        },
+        [],
+    ),
+    "swarm_trust": (
+        swarm_trust.swarm_trust,
+        "Manage pinned peer node identities: list pins, pin a peer from its Agent Card "
+        "(fetched from a URL or a configured peer name, after verifying its signature), or "
+        "unpin a node. A pinned node id must sign its future cards with the pinned key, and a "
+        "card served at the pinned peer's URL must present that identity, or it is refused.",
+        {
+            "action": {
+                "type": "string",
+                "enum": ["list", "pin", "unpin"],
+                "description": "Trust store operation. Default: 'list'.",
+            },
+            "url": _str("For pin: agent base URL, or a configured a2a_agents peer name."),
+            "node": _str("For unpin: the node id (swarm-...) to remove from the trust store."),
+        },
+        [],
     ),
     "swarm_consensus": (
         swarm_consensus,

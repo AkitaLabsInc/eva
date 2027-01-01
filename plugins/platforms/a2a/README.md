@@ -31,7 +31,7 @@ a2a_agents:
 
 ## Outbound — call other agents
 
-The agent gets thirteen tools — five direct A2A client tools and eight swarm tools:
+The agent gets fifteen tools — five direct A2A client tools and ten swarm tools:
 
 - `a2a_discover(url)` — what can this agent do?
 - `a2a_call(agent, message, context_id?)` — send it a task, get the reply.
@@ -41,8 +41,9 @@ The agent gets thirteen tools — five direct A2A client tools and eight swarm t
   peer advertising a capability (`all` / `first` / `best`).
 - `swarm_nodes()` — swarm membership: liveness, latency, capabilities, skills
   probed from Agent Cards (cached ~30s).
-- `swarm_discover(urls?, timeout?)` — refresh membership now (optional extra
-  URLs) and list advertised skills.
+- `swarm_discover(urls?, timeout?, tailnet?, port?)` — refresh membership now
+  (optional extra URLs, or online tailnet peers via `tailscale status`) and
+  list advertised skills.
 - `swarm_dispatch(capability, message, mode?, quorum?, limit?)` — dispatch to
   online capability-matched peers ranked by latency; optional quorum/limit.
 - `swarm_vote(question, options, capability?, quorum?)` — ask peers to pick an
@@ -59,6 +60,10 @@ The agent gets thirteen tools — five direct A2A client tools and eight swarm t
 - `swarm_consensus(action, evidence?, capability?, quorum?)` — body-consensus
   gate before a disruptive host action: peers APPROVE/REJECT; any REJECT
   vetoes, silence never counts as approval.
+- `swarm_identity(rotate?)` — show (minting on first use) this node's ES256
+  swarm identity (node id + public JWKS); the Agent Card is signed with it.
+- `swarm_trust(action?, url?, node?)` — list, pin or unpin peer node
+  identities; a pinned node's card must verify against its pinned key.
 
 Swarm tools treat the configured `a2a_agents` as one multi-node Eva: Agent Card
 skills extend capability matching, offline peers are ranked last (and skipped
@@ -69,8 +74,14 @@ on top: plans survive restarts and context compaction.
 EvaOS integration: Agent Cards carry a `host` block (OS, arch, CPU, RAM, GPU,
 machine kind from `hermes_platform`) unless `A2A_ADVERTISE_HOST=false`, so
 `swarm_nodes` shows peer hardware and capabilities like `netbsd` or `x86_64`
-route by host. The `eva a2a ...` CLI (`status|nodes|discover|dispatch|vote|`
-`consensus|plan|run|board`) mirrors the tools from a shell.
+route by host. Node identity and trust: `swarm_identity` mints a per-profile
+ES256 key (`a2a_swarm/identity.json`, mode 0600) and the adapter signs its
+Agent Card (`node` block + JWS signatures); `swarm_trust` pins peer node ids in
+`a2a_swarm/trust.json`, and a pinned node's card must verify against the pinned
+key wherever a card is checked. `swarm_discover(tailnet=true)` adds online
+tailnet peers (`tailscale status --json`) as probe candidates, never saved to
+config. The `eva a2a ...` CLI (`status|nodes|discover|dispatch|vote|consensus|`
+`plan|run|board|identity|trust`) mirrors the tools from a shell.
 
 ## Inbound — be callable
 
@@ -115,7 +126,10 @@ via `tasks/get`.
   `a2a_discover` / `a2a_call`, so a card forged under a legitimate `kid` can no
   longer steer a call. Inert until configured. An attacker who controls the
   card can instead drop its signature, so set `A2A_REQUIRE_CARD_SIGNATURE` to
-  also reject unsigned or unfetchable peer cards.
+  also reject unsigned or unfetchable peer cards. Pinning a node with
+  `swarm_trust` adds a lasting anchor for that node id: its future cards must
+  verify against the pinned key even when `A2A_TRUSTED_SIGNERS` is unset, and
+  a card served at the pinned peer's URL must present that node identity.
 - Push callbacks are SSRF-guarded and HMAC-SHA256 signed (`X-A2A-Signature`).
 - Every exchange is logged to `~/.hermes/a2a_audit.jsonl`.
 - Conversations persist to `~/.hermes/a2a_conversations/` — they survive context

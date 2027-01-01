@@ -36,8 +36,12 @@ must not touch core files.** A2A now lives entirely under
 - `swarm_nodes()` — membership table from Agent-Card probes: online state,
   latency, configured capabilities and advertised skills. Cached ~30 s keyed
   by the configured peer signature.
-- `swarm_discover(urls?, timeout?)` — force a refresh, optionally probing
-  extra URLs (never cached, never added to config).
+- `swarm_discover(urls?, timeout?, tailnet?, port?)` — force a refresh,
+  optionally probing extra URLs or online tailnet peers (never cached, never
+  added to config). Tailnet candidates come from `tailscale status --json`
+  via `swarm_discovery.py` (binary resolved through `hermes_platform`
+  resolver; `Peer` dict/list, online only, self excluded, MagicDNS name on
+  `A2A_PORT`/`port`).
 - `swarm_dispatch(capability, message, mode?, quorum?, limit?)` — capability
   match (config `capabilities` or card skill id/name/tags), peers ranked
   online-first then by latency then name, reusing `_call_peer_sync`/`_send_task`
@@ -60,11 +64,31 @@ must not touch core files.** A2A now lives entirely under
   `A2A_ADVERTISE_HOST=false` disables it. `swarm._probe` stores the peer's
   block and `_node_terms` adds os_family/arch/machine_kind/gpu_class tokens so
   capability routing can target hosts (e.g. `netbsd`).
+- Node identity (`node_identity.py`): per-profile ES256 key at
+  `get_hermes_home()/a2a_swarm/identity.json` (0600, atomic write); node id is
+  `swarm-<sha256(public JWK)[:16]>`. `swarm_identity(rotate?)` mints/loads it
+  and prints the public JWKS. When an identity exists, the adapter signs the
+  Agent Card — `node` block (`id`, `alg`, public `jwk`) + JWS over the
+  JCS-canonical card (`card_signature.canonicalize`, `kid` = node id) — so
+  verified cards can be bound to a stable node identity.
+- Trust store (`swarm_trust.py`): pins at `a2a_swarm/trust.json`
+  (`{node_id: {node_id, alg, jwk, name, url, pinned_at}}`). `swarm_trust`
+  actions `list`/`pin`/`unpin`; `pin` fetches the card (URL or configured peer
+  name), checks node id == `node_id_for(jwk)` and that the card signature
+  verifies against that key, then stores the public JWK. A pin also binds the
+  URL it was taken from (`check_for_url`, called by `swarm._probe`,
+  `tools._send_task` and `a2a_discover` after `verify_peer_card`): a card
+  fetched from a pinned URL must present that node id and signature, closing
+  the drop-the-`node`-block bypass; re-pinning a URL replaces the old pin
+  (rotation). `security.verify_peer_card` treats a claimed pinned node id as
+  its own trust anchor: trusted iff `check_pinned(card)` verifies against the
+  pinned key, whatever the env anchors say, refused otherwise. Unpinned peers
+  are unaffected.
 - CLI (`swarm_cli.py`): `ctx.register_cli_command(name="a2a", ...)` exposes
-  `eva a2a status|nodes|discover|dispatch|vote|consensus|plan|run|board`
-  mapping to the same tool handlers. The command name equals the platform name
-  because a deferred platform's CLI is resolved by matching the invoked command
-  against the platform registry (`hermes_cli/main.py`).
+  `eva a2a status|nodes|discover|dispatch|vote|consensus|plan|run|board|`
+  `identity|trust` mapping to the same tool handlers. The command name equals
+  the platform name because a deferred platform's CLI is resolved by matching
+  the invoked command against the platform registry (`hermes_cli/main.py`).
 
 ### Swarm planning (`swarm_plan.py`, same `a2a` toolset)
 - Ledger: one JSON document per plan at `get_hermes_home()/a2a_swarm/plans/
@@ -201,6 +225,7 @@ them (#11025 requirement). The `a2a_history` tool recalls them by context id.
 | Swarm intelligence | Multi-node Evas: membership, health-aware dispatch, voting | `swarm.py` (`swarm_*` tools) |
 | Swarm planning | Task DAG, durable blackboard, resumable idempotent execution | `swarm_plan.py` (`swarm_plan`/`swarm_run`/`swarm_board`) |
 | EvaOS integration | Host facts on the card, body-consensus healing gate, `eva a2a` CLI | `host_info.py`, `swarm_consensus`, `swarm_cli.py` |
+| Identity & trust | Node ES256 identity, signed Agent Cards, pinned peers, tailnet discovery | `node_identity.py`, `swarm_trust.py`, `swarm_discovery.py` |
 
 ## Deliberately out of scope (future, not this pass)
 - **a2a-sdk / gRPC + HTTP+JSON bindings.** Only the JSONRPC binding is
@@ -222,6 +247,9 @@ plugins/platforms/a2a/
 ├── swarm_plan.py    # swarm planner DAG, ledger/blackboard, resumable execution
 ├── swarm_cli.py     # `eva a2a ...` CLI over the client + swarm tools
 ├── host_info.py     # host facts for the Agent Card and node records
+├── node_identity.py # per-profile ES256 key, card signing, node id
+├── swarm_trust.py   # pinned peer node identities (trust store) + checks
+├── swarm_discovery.py # tailnet peer candidates for swarm_discover
 ├── protocol.py      # Agent Card, JSON-RPC framing, task store, persistence
 ├── security.py      # auth/identity, injection filters, redaction, audit
 ├── DESIGN.md

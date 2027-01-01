@@ -27,6 +27,11 @@ description: >
   swarm_consensus asks peers to APPROVE/REJECT a proposed host action before a
   disruptive repair (veto + quorum). The `eva a2a ...` CLI mirrors the tools.
 
+  IDENTITY & TRUST: swarm_identity mints this node's ES256 key and signs its
+  Agent Card (node id + JWS); swarm_trust pins peer node ids so a forged card
+  claiming a pinned peer is refused; swarm_discover can also probe online
+  tailnet peers (tailscale status).
+
   INBOUND (platform adapter): exposes Eva as an A2A-discoverable agent. An
   Agent Card is served at /.well-known/agent-card.json (v1.0 canonical path;
   legacy agent.json also answers) and incoming tasks are routed
@@ -60,6 +65,8 @@ provides_tools:
   - swarm_run
   - swarm_board
   - swarm_consensus
+  - swarm_identity
+  - swarm_trust
 # requires_env / optional_env are surfaced in the `eva config` UI via the
 # platform-plugin env var injector in hermes_cli/config.py.
 requires_env: []

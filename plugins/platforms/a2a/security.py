@@ -46,9 +46,17 @@ def verify_peer_card(card: dict | None) -> tuple[bool, str]:
     used (a forged or unverifiable card). Inert until ``A2A_TRUSTED_SIGNERS`` (an inline JWKS or a
     path to one) is configured; ``A2A_REQUIRE_CARD_SIGNATURE`` additionally refuses any card that
     is not signed by a trusted signer. Read from the active profile's scope at call time, the same
-    way the other A2A settings are."""
-    from plugins.platforms.a2a import card_signature
+    way the other A2A settings are.
 
+    A node id pinned with ``swarm_trust`` is a trust anchor of its own: a card that claims a
+    pinned node id is trusted exactly when it verifies against the pinned key, whatever the env
+    anchors say, and refused otherwise."""
+    from plugins.platforms.a2a import card_signature, swarm_trust
+
+    block = card.get("node") if isinstance(card, dict) else None
+    claimed = str(block.get("id") or "") if isinstance(block, dict) else ""
+    if claimed and claimed in swarm_trust.load_pins():
+        return swarm_trust.check_pinned(card)
     trusted = card_signature.load_trusted_signers(_startup_env("A2A_TRUSTED_SIGNERS"))
     require = _startup_env("A2A_REQUIRE_CARD_SIGNATURE").lower() in {"1", "true", "yes"}
     return card_signature.verify_card_signatures(card, trusted, require=require)

@@ -11,7 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import swarm, swarm_plan
+from . import node_identity, swarm, swarm_plan, swarm_trust
 
 
 def _emit(text: str) -> int:
@@ -31,8 +31,28 @@ def _cmd_nodes(args: argparse.Namespace) -> int:
 
 
 def _cmd_discover(args: argparse.Namespace) -> int:
-    payload = {"urls": args.urls, "timeout": args.timeout}
-    return _emit(swarm.swarm_discover({k: v for k, v in payload.items() if v}))
+    payload = {
+        "urls": args.urls,
+        "timeout": args.timeout,
+        "tailnet": args.tailnet,
+        "port": args.port,
+    }
+    return _emit(
+        swarm.swarm_discover({k: v for k, v in payload.items() if v not in (None, "", False)})
+    )
+
+
+def _cmd_identity(args: argparse.Namespace) -> int:
+    return _emit(node_identity.swarm_identity({"rotate": args.rotate}))
+
+
+def _cmd_trust(args: argparse.Namespace) -> int:
+    payload = {"action": args.action, "url": args.url, "node": args.node}
+    if args.action == "pin" and not payload["url"] and args.target:
+        payload["url"] = args.target
+    if args.action == "unpin" and not payload["node"] and args.target:
+        payload["node"] = args.target
+    return _emit(swarm_trust.swarm_trust(payload))
 
 
 def _cmd_dispatch(args: argparse.Namespace) -> int:
@@ -108,6 +128,8 @@ _COMMANDS = {
     "status": _cmd_status,
     "nodes": _cmd_nodes,
     "discover": _cmd_discover,
+    "identity": _cmd_identity,
+    "trust": _cmd_trust,
     "dispatch": _cmd_dispatch,
     "vote": _cmd_vote,
     "consensus": _cmd_consensus,
@@ -127,6 +149,27 @@ def register_cli(parser: argparse.ArgumentParser) -> None:
     p_discover = subs.add_parser("discover", help="Probe peers' Agent Cards now and list their skills")
     p_discover.add_argument("--urls", default=None, help="Extra agent base URLs (comma-separated)")
     p_discover.add_argument("--timeout", type=int, default=None, help="Per-peer probe timeout in seconds")
+    p_discover.add_argument(
+        "--tailnet", action="store_true", help="Also probe online tailnet peers (tailscale status)"
+    )
+    p_discover.add_argument("--port", type=int, default=None, help="Port for tailnet peer candidates")
+
+    p_identity = subs.add_parser("identity", help="Show this node's swarm identity and public JWKS")
+    p_identity.add_argument(
+        "--rotate", action="store_true", help="Mint a new key (peers must re-pin this node)"
+    )
+
+    p_trust = subs.add_parser("trust", help="List, pin or unpin peer node identities")
+    p_trust.add_argument(
+        "action", nargs="?", choices=("list", "pin", "unpin"), default="list",
+        help="Trust store operation (default: list)",
+    )
+    p_trust.add_argument(
+        "target", nargs="?", default=None,
+        help="For pin: URL or configured peer name; for unpin: node id",
+    )
+    p_trust.add_argument("--url", default=None, help="Agent base URL or configured peer name to pin")
+    p_trust.add_argument("--node", default=None, help="Node id to unpin")
 
     p_dispatch = subs.add_parser("dispatch", help="Fan a task out to capability-matched peers")
     p_dispatch.add_argument("capability", help="Capability to match (e.g. research) or '*' for all peers")

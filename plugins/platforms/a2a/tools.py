@@ -1,5 +1,6 @@
 """A2A client tools (``a2a`` toolset): a2a_discover/call/list/history/orchestrate and the swarm
-tools (``swarm``: nodes/discover/dispatch/vote; ``swarm_plan``: plan/run/board) talk to *other*
+tools (``swarm``: nodes/discover/dispatch/vote/consensus/identity/trust; ``swarm_plan``:
+plan/run/board) talk to *other*
 agents. Peers come from config.yaml
 ``a2a_agents: {name: {url, auth: {type: bearer, token}, timeout, capabilities}}``.
 Stdlib urllib; wire format is A2A v1.0 ``SendMessage`` (v0.3 replies still parse)."""
@@ -17,7 +18,7 @@ from urllib.parse import urlsplit
 
 from gateway.platforms._shared import coerce_port as _coerce_int, get_scoped_secret as _get_scoped_secret
 
-from . import host_info, protocol, security
+from . import host_info, protocol, security, swarm_trust
 from .swarm import SWARM_TOOLS
 from .swarm_plan import PLAN_TOOLS
 from hermes_cli.urllib_security import open_credentialed_url
@@ -138,6 +139,8 @@ def _send_task(agent_label: str, peer: dict, message: str, context_id: str) -> t
     # A required signature must also block calls when fetching the Agent Card fails:
     # the configured base URL is not an authenticated fallback.
     trusted, reason = security.verify_peer_card(card)
+    if trusted:
+        trusted, reason = swarm_trust.check_for_url(card, base_url)
     if not trusted:
         raise ValueError(f"Peer '{agent_label}' Agent Card rejected: {reason}")
     ctx = context_id or protocol.new_context_id()
@@ -193,6 +196,8 @@ def a2a_discover(args: dict, **_: Any) -> str:
     except Exception as e:
         return f"Error: could not reach {url} — {e}."
     trusted, reason = security.verify_peer_card(card)
+    if trusted:
+        trusted, reason = swarm_trust.check_for_url(card, url)
     if not trusted:
         return f"Error: refusing the Agent Card at {url} — {reason}. Its endpoints and skills are not shown."
     caps = card.get("capabilities", {}) or {}
