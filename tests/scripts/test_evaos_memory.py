@@ -21,9 +21,10 @@ def test_dry_run_plans_memory_tier_provisioning(tmp_path: Path):
     assert proc.returncode == 0, proc.stderr
     out = proc.stdout
     assert "archive_curator.py" in out and "memory_eval.py" in out
-    assert "memory_eval_set.json" in out
+    assert "memory_eval_set.json" in out and "memory_distill.py" in out
     assert "config set memory.provider memory-archive" in out
     assert "cron create" in out and "Archive memory curator" in out and "Memory recall eval" in out
+    assert "Memory distill" in out
     assert not (tmp_path / "home" / "scripts").exists()
 
 

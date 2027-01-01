@@ -33,6 +33,9 @@ ask need help thing things something anything maybe really actually just like ge
 _WORD = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]{1,}")
 RECENT_USED_BOOST = 0.4
 USE_BOOST = 0.05
+KEYWORD_BOOST = 0.5
+TRUST_BOOST = 0.2
+DEFAULT_TRUST = 0.5
 RECENT_DAYS = 7
 SEARCH_LIMIT = 5
 PREFETCH_HITS = 3
@@ -55,19 +58,46 @@ def _fts_query(text: str) -> str:
 
 
 def _ranked(con: sqlite3.Connection, question: str, limit: int) -> list[tuple]:
+    terms = _terms(question)
     fts = _fts_query(question)
     if not fts:
         return []
     now = int(time.time())
     rows = con.execute(
-        "SELECT rowid, title, body, uses, last_used, bm25(entries, 2.5, 1.0, 1.5, 0, 0, 0, 0) FROM entries "
-        "WHERE entries MATCH ? ORDER BY rank LIMIT ?", (fts, max(limit * 3, limit))).fetchall()
+        "SELECT rowid, title, uses, last_used, bm25(entries, 2.5, 1.0, 1.5, 0, 0, 0, 0) FROM entries "
+        "WHERE entries MATCH ? ORDER BY rank LIMIT ?", (fts, max(limit * 4, 20))).fetchall()
+    candidates: dict[int, list] = {row[0]: list(row) for row in rows}
+    best_base = min((row[4] for row in rows), default=-1.0)
+    try:
+        marks = ",".join("?" for _ in terms)
+        keyword_rows = con.execute(
+            f"SELECT note, COUNT(*) FROM keywords WHERE term IN ({marks}) "
+            "GROUP BY note ORDER BY 2 DESC LIMIT 50", terms).fetchall()
+    except sqlite3.Error:
+        keyword_rows = []
+    for note, matches in keyword_rows:
+        if note in candidates:
+            candidates[note][4] -= KEYWORD_BOOST + 0.05 * (int(matches) - 1)
+            continue
+        base = con.execute("SELECT rowid, title, uses, last_used FROM entries WHERE rowid = ?", (note,)).fetchone()
+        if not base:
+            continue
+        candidates[note] = [base[0], base[1], base[2], base[3],
+                            best_base - KEYWORD_BOOST - 0.05 * (int(matches) - 1)]
+    try:
+        trust_map = dict(con.execute(
+            "SELECT s.note, f.trust FROM slots s JOIN facts f ON f.slot = s.slot AND f.valid_to IS NULL"
+        ).fetchall())
+    except sqlite3.Error:
+        trust_map = {}
 
-    def rank(row: tuple) -> float:
-        recency = RECENT_USED_BOOST if row[4] and now - row[4] <= RECENT_DAYS * 86400 else 0.0
-        return row[5] - min(row[3], 10) * USE_BOOST - recency
+    def rank(row: list) -> float:
+        recency = RECENT_USED_BOOST if row[3] and now - row[3] <= RECENT_DAYS * 86400 else 0.0
+        trust = trust_map.get(row[0], DEFAULT_TRUST)
+        trust_boost = TRUST_BOOST * (trust - DEFAULT_TRUST) if trust > DEFAULT_TRUST else 0.0
+        return row[4] - min(row[2], 10) * USE_BOOST - recency - trust_boost
 
-    return sorted(rows, key=rank)[:limit]
+    return [tuple(row) for row in sorted(candidates.values(), key=rank)[:limit]]
 
 
 def main(argv: list[str] | None = None) -> int:

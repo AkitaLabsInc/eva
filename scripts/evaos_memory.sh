@@ -44,7 +44,7 @@ say() { printf '==> %s\n' "$*"; }
 
 # 1. scripts (copied under the names the running cron jobs use on this appliance)
 check_file() { [ -f "$2" ] && cmp -s "$1" "$2"; }
-for pair in "curator.py:archive_curator.py" "eval.py:memory_eval.py" "eval_set.json:memory_eval_set.json"; do
+for pair in "curator.py:archive_curator.py" "eval.py:memory_eval.py" "eval_set.json:memory_eval_set.json" "distill.py:memory_distill.py"; do
     src="$plugin/${pair%%:*}"; dst="$scripts/${pair##*:}"
     if [ "$mode" = check ]; then
         check_file "$src" "$dst" || { echo "missing or stale: $dst"; missing=1; }
@@ -68,17 +68,15 @@ fi
 
 # 3. weekly curator and eval jobs
 job_ok() { "$eva_bin" cron list 2>/dev/null | grep -q "Name: *$1"; }
-for job in "Archive memory curator:archive_curator.py" "Memory recall eval:memory_eval.py"; do
-    name=${job%%:*}; script=${job##*:}
+for job in "Archive memory curator:archive_curator.py:30 5 * * 0" \
+           "Memory recall eval:memory_eval.py:45 5 * * 0" \
+           "Memory distill:memory_distill.py:15 4 * * *"; do
+    name=${job%%:*}; rest=${job#*:}; script=${rest%%:*}; when=${rest#*:}
     if [ "$mode" = check ]; then
         job_ok "$name" || { echo "missing cron job: $name"; missing=1; }
     elif job_ok "$name"; then
         say "Cron job already present: $name"
     else
-        case "$name" in
-            "Archive memory curator") when='30 5 * * 0' ;;
-            *) when='45 5 * * 0' ;;
-        esac
         say "Creating cron job: $name"
         run "$eva_bin" cron create "$when" --name "$name" --script "$script" --no-agent --deliver local
     fi
