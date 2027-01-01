@@ -35,27 +35,33 @@ must not touch core files.** A2A now lives entirely under
 ### Swarm layer (`swarm.py`, same `a2a` toolset)
 - `swarm_nodes()` — membership table from Agent-Card probes: online state,
   latency, configured capabilities and advertised skills. Cached ~30 s keyed
-  by the configured peer signature.
+  by the active profile and configured peer signature.
 - `swarm_discover(urls?, timeout?, tailnet?, port?)` — force a refresh,
   optionally probing extra URLs or online tailnet peers (never cached, never
   added to config). Tailnet candidates come from `tailscale status --json`
   via `swarm_discovery.py` (binary resolved through `hermes_platform`
   resolver; `Peer` dict/list, online only, self excluded, MagicDNS name on
   `A2A_PORT`/`port`).
-- `swarm_dispatch(capability, message, mode?, quorum?, limit?)` — capability
-  match (config `capabilities` or card skill id/name/tags), peers ranked
-  online-first then by advertised health tier then by latency then name,
-  reusing `_call_peer_sync`/`_send_task`
-  for transport, card trust, redaction, audit and persistence. `quorum` requires
-  N successful replies and the reply says whether it was reached; `limit` caps
-  the peer count. If every match probes offline the matched peers are still
-  attempted (a probe failure must not strand a configured swarm).
+- `swarm_dispatch` filters by capability, configured peer names and all
+  `requires` terms, then ranks matches by availability, health, latency and
+  name. If no peer is online, configured matches can still be attempted.
+  A rejected card always excludes its peer. Probes and dispatch workers
+  inherit the calling profile via `copy_context`. `_call_peer_sync` uses
+  the existing `_send_task` trust, redaction, audit and history path.
+- `dispatch.DispatchPolicy` and `dispatch.decide` apply the same checks to
+  direct requests and planned tasks. `failover` tries one peer at a time.
+  `agree` deduplicates known node IDs and endpoints before applying `limit`.
+  It requires a strict majority of all selected peers, at least two and
+  at least `quorum`. Errors and incomplete tasks never lower that threshold.
+  `json_keys` validates and normalizes complete objects before comparison.
+
+
 - `swarm_vote(question, options, capability?, quorum?)` — same fan-out, then
   per-peer reply parsing (exact first/second line, then token-boundary search)
   and a tally with majority/plurality winner, tie or quorum-shortfall report.
   Nothing is fabricated when inconclusive.
 - `swarm_consensus(action, evidence?, capability?, quorum?)` — EvaOS body
-  consensus: ask peers to APPROVE/REJECT a proposed host action. Any REJECT is
+  consensus asks peers to begin each reply with APPROVE or REJECT. Any REJECT is
   a veto; otherwise APPROVED only at `quorum` approvals (default strict majority
   of valid votes). Errors, invalid replies and silence never count as approval
   (fail closed when no peer can be asked).
@@ -105,29 +111,30 @@ must not touch core files.** A2A now lives entirely under
   the invoked command against the platform registry (`hermes_cli/main.py`).
 
 ### Swarm planning (`swarm_plan.py`, same `a2a` toolset)
-- Ledger: one JSON document per plan at `get_hermes_home()/a2a_swarm/plans/
-  <plan_id>.json` (atomic tmp+replace write, `mkdir_under_hermes_home` so a
-  deleted named profile is never materialized; read with `utf-8-sig`).
-- `swarm_plan(goal, tasks?, capability?, plan_id?, replace?)` — normalizes and
-  validates tasks (id `[A-Za-z0-9_-]{1,64}`, required message, optional
-  capability/depends_on/mode/quorum), rejects unknown deps, self-deps and
-  cycles, topologically orders them, and derives a deterministic `plan-<hash>`
-  id from goal+tasks so re-planning the same DAG returns the existing plan.
-  Renders per-task capability reachability (`_targets` without calling).
-- `swarm_run(plan_id, retries?, force?)` — executes in dependency waves
-  (ThreadPool per wave, shared `_MAX_WORKERS`), dispatching each task through
-  `swarm._targets` + `swarm._run_dispatch` (same ranking, trust and transport
-  as Phase 1). `{{task_id}}` placeholders are substituted from completed task
-  results and un-referenced dependency results are appended. Task options:
-  `mode` (default `first`), `quorum` (>1 queries every match, requires N
-  successes, returns the longest success; `all` combines replies), `retries`
-  (attempts per task). State is saved after every task; re-running skips done
-  tasks, retries failed ones, marks dependents of failures `blocked`, and
-  reuses the deterministic context `swarm-<plan>-<task>`. `force` resets first.
-- `swarm_board(plan_id?, task_id?, full?)` — plans list, plan task statuses,
-  or one task's full detail/result.
 
-Peers resolved from `config.yaml` → `a2a_agents`, or a direct URL.
+- `swarm_plan` checks IDs, dependencies, fields and cycles. A default plan ID
+  derives from the goal and task definitions. Omitted routing controls leave
+  previously derived IDs unchanged.
+- The profile ledger keeps one JSON file per plan under `a2a_swarm/plans/`.
+  Writers hold an OS lock on a stable sibling file across read, execution
+  and replacement. Closing the handle releases the lock. Atomic replacement
+  lets `swarm_board` read progress during a run.
+- `swarm_run` schedules ready tasks up to `parallel`. Workers receive just the
+  declared prerequisites. `{{task_id}}` passes a whole result and
+  `{{task_id.key}}` passes a checked field. Unreferenced prerequisites are
+  appended. Only the coordinator updates the ledger.
+- `until` selects a task and all its prerequisites. `rerun` invalidates a task
+  and all its consumers, including any beyond the checkpoint. `dry_run`
+  previews inputs, recipients and the maximum number of task requests with
+  current membership. It neither posts work nor updates the plan.
+- Resuming skips completed tasks and recomputes blockers. Each attempt
+  reuses `swarm-<plan>-<task>` as its context ID. A crash after sending work
+  can cause repeated external effects on retry. `swarm_board` reports peer
+  outcomes and the selected output from the latest execution of each task.
+
+Swarm peers come from `a2a_agents` in the active profile. Direct A2A calls
+can also take a URL.
+
 
 ### Inbound — platform adapter
 - Stdlib `http.server` on a daemon thread (no asyncio loop needed at
@@ -236,8 +243,8 @@ them (#11025 requirement). The `a2a_history` tool recalls them by context id.
 | #56435 | Task completion notifications | push notifications (`_send_push_notification`) |
 | #25176, #689 | Agent↔agent messaging across machines | client tools + inbound adapter |
 | #7517 et al. | Multi-peer orchestration | `a2a_orchestrate` |
-| Swarm intelligence | Multi-node Evas: membership, health-aware dispatch, voting | `swarm.py` (`swarm_*` tools) |
-| Swarm planning | Task DAG, durable blackboard, resumable idempotent execution | `swarm_plan.py` (`swarm_plan`/`swarm_run`/`swarm_board`) |
+| Swarm intelligence | Membership, health-aware dispatch, answer validation, agreement and voting | `swarm.py` and `dispatch.py` |
+| Swarm planning | Task dependencies, checkpointed runs, selective retries and a single writer per plan | `swarm_plan.py` (`swarm_plan`/`swarm_run`/`swarm_board`) |
 | EvaOS integration | Host facts on the card, body-consensus healing gate, `eva a2a` CLI | `host_info.py`, `swarm_consensus`, `swarm_cli.py` |
 | Identity & trust | Node ES256 identity, signed Agent Cards, pinned peers, tailnet discovery | `node_identity.py`, `swarm_trust.py`, `swarm_discovery.py` |
 | Live health | Card `swarm` block (load/mem/uptime/temp/tasks/role), `swarm_health`, health-aware ranking | `swarm_health.py`, `swarm._ranked` |
@@ -259,6 +266,7 @@ plugins/platforms/a2a/
 ├── adapter.py       # inbound A2A v1.0 server (stdlib http.server)
 ├── tools.py         # outbound client tools
 ├── swarm.py         # swarm layer: membership, health-ranked dispatch, voting
+├── dispatch.py      # shared routing options, JSON checks and answer selection
 ├── swarm_plan.py    # swarm planner DAG, ledger/blackboard, resumable execution
 ├── swarm_cli.py     # `eva a2a ...` CLI over the client + swarm tools
 ├── host_info.py     # host facts for the Agent Card and node records

@@ -88,12 +88,12 @@ With the `a2a` toolset enabled, the agent gets:
 | `swarm_identity(rotate?)` | Show (minting on first use) this node's swarm identity: ES256 key, node id and public JWKS for peers to pin |
 | `swarm_trust(action?, url?, node?)` | List, pin or unpin peer node identities; a pinned node's card must verify against its pinned key |
 | `swarm_health()` | Show this node's live swarm health (health tier, load, memory, uptime, temperature, role) and the `swarm` block its Agent Card advertises |
-| `swarm_dispatch(capability, message, mode?, quorum?, limit?)` | Select peers by capability, availability, health and latency. `quorum` sets the required number of successful replies. |
+| `swarm_dispatch(capability, message, …)` | Preview recipients with `dry_run`, narrow them with `peers`, `requires` and `limit`, then check replies with `mode`, `quorum` and `json_keys`. |
 | `swarm_vote(question, options, capability?, quorum?)` | Ask peers to pick one option and tally the vote (majority/plurality winner, ties reported) |
 | `swarm_consensus(action, evidence?, capability?, quorum?)` | Ask peers to APPROVE/REJECT a proposed host action (any REJECT vetoes; no reply is never approval) |
 | `swarm_plan(goal, tasks?, capability?, plan_id?, replace?)` | Validate a task DAG (ids, dependencies, cycles), store it in the swarm ledger and show which peers each capability reaches |
-| `swarm_run(plan_id, retries?, force?)` | Execute or resume the plan in dependency waves with retries/failover; completed tasks are skipped on re-run |
-| `swarm_board(plan_id?, task_id?, full?)` | Read the blackboard: saved plans, a plan's task statuses/results, or one task's full output |
+| `swarm_run(plan_id, …)` | Preview, execute or resume a plan. Use `until` for a checkpoint, `rerun` to refresh a branch and `parallel` to cap concurrent tasks. |
+| `swarm_board(plan_id?, task_id?, full?, json?)` | List saved plans, inspect progress or read a task’s result and the replies that led to it. |
 
 With the [example peers](#enable), try asking Eva to have the researcher
 summarize today’s arXiv postings. `a2a_call` also accepts a direct A2A URL.
@@ -107,7 +107,7 @@ The same operations are available in chat through the `swarm_*` tools.
 
 - **Membership** — `swarm_discover` probes each peer's Agent Card and records liveness, latency, configured capabilities and advertised skills; `swarm_nodes` reads the cached table (~30 s). Online peers always outrank offline ones; among online peers a healthier node outranks a more loaded one (advertised health tier `ok` → `busy` → `degraded` → `critical`, and a peer advertising no health ranks as `ok`), then lower latency wins (name breaks ties). Health only changes the order, never the set: an overloaded peer is still tried when it is the only match.
 - **Capability matching** — a peer matches a capability when it is listed in that peer's `capabilities` config **or** appears as a skill id, name or tag on its Agent Card, so a peer advertising the `research` toolset can be dispatched to without duplicating its config.
-- **Health-aware dispatch** — `swarm_dispatch` uses the same `all` / `first` / `best` modes as `a2a_orchestrate` and adds `limit` (call only the best-ranked N peers) and `quorum` (require N successful replies; the reply states whether the quorum was reached). If every matched peer probes offline they are still attempted, so a transient probe failure cannot strand a configured swarm — except a peer whose card failed trust verification, which is never called and is reported by name.
+- **Health-aware dispatch** — Eva chooses online matches first. If all matching peers appear offline, it can still try their configured endpoints. A peer that fails card verification stays excluded. [Choose a dispatch mode](#choose-how-peers-answer) to collect answers, try peers in order or check agreement.
 - **Peer voting** — `swarm_vote` puts a question with a list of options to the matching peers, parses each reply, and reports the tally plus a majority/plurality winner — or the tie, or the quorum shortfall. Nothing is invented when the vote is inconclusive.
 - **Proposed repairs** — `swarm_consensus` asks peers to `APPROVE` or `REJECT` an action and give a reason. A single rejection vetoes it. By default, a majority of valid votes is enough, so a single approval can decide the result if nobody else replies. Set `quorum` to require a minimum number of approvals. A failed or missing reply never counts as approval. The [verdict](#ask-for-a-vote) leaves the action to the operator.
 - **Tailnet discovery** — `swarm_discover(tailnet=true)` asks `tailscale status --json` for online peers' MagicDNS names and probes them at `A2A_PORT` (or an explicit `port`) alongside configured peers; candidates are probed but never cached or written to config. A note says how many candidates were found — add the useful ones to `a2a_agents`.
@@ -115,6 +115,45 @@ The same operations are available in chat through the `swarm_*` tools.
 - **Node identity** — `swarm_identity` mints (on first use) a per-profile ES256 key at `a2a_swarm/identity.json` (mode `0600`) with node id `swarm-<sha256(public JWK)[:16]>`. When an identity exists, the A2A adapter signs its Agent Card: the card gains a `node` block (`id`, `alg`, public `jwk`) and JWS `signatures` over the JCS-canonical card (A2A v1.0 §8.4). `rotate: true` mints a new key; peers that pinned the old one must re-pin.
 - **Pinned peers** — `swarm_trust(action="pin", url=...)` fetches a peer's Agent Card (URL or configured peer name), checks that the `node` block's id matches its key and that its signature verifies, then stores the public key in `a2a_swarm/trust.json`. From then on any card claiming that node id must carry a signature that verifies against the pinned key, or it is refused by `a2a_discover`, `a2a_call`, `a2a_orchestrate` and the `swarm_*` tools — the pin is a per-node trust anchor of its own (it holds with or without `A2A_TRUSTED_SIGNERS`). The pin also binds the URL it was fetched from: a card served at a pinned peer's URL must present that pinned node id, so dropping the `node` block does not evade the pin. Unpinned peers are unaffected; `unpin` removes the anchor, and re-pinning a URL replaces the old pin (after a key rotation).
 - **Host facts** — each node's Agent Card carries a `host` block (OS and release, architecture, CPU model and count, RAM, GPU class, machine kind) from `hermes_platform`; `a2a_discover` and `swarm_nodes` show it, and capability matching accepts those tokens too (e.g. `capability="netbsd"` or `"x86_64"` reaches matching nodes). No hostname or username is included; `A2A_ADVERTISE_HOST=false` keeps the block off the public card.
+
+### Choose how peers answer
+
+Use the same settings for `swarm_dispatch` and individual plan tasks. Direct
+dispatch defaults to `all`. Each plan task defaults to `first`.
+
+| Mode | When to use it | How Eva selects the answer |
+| --- | --- | --- |
+| `first` | Several peers can answer the same question. | Race peers and take the first valid answer. Calls already running can still finish and incur charges. |
+| `failover` | You want one answer with a backup. | Try one peer at a time in rank order. Stop at the first valid answer. |
+| `all` | You want alternative approaches or independent reviews. | Collect replies. A plan passes the successful answers downstream with peer labels when there are several. |
+| `best` | You want the longest response. | Pick by character count. Length says nothing about accuracy. |
+| `agree` | Peers should return the same classification, number or record. | Require matching answers from a strict majority of selected peers, with at least two matches. |
+
+`peers` restricts recipients to configured names. `requires` adds terms that
+must **all** match, including skill tags, roles and host attributes. Eva ranks
+the matches and applies `limit`. A preview may fetch Agent Cards. It sends no
+task messages. Availability and ranking can change before the real call.
+Add `--json` to `dispatch` for the selected names, decision and individual
+replies. This form exits nonzero if the request fails or misses quorum.
+
+```sh
+eva a2a dispatch research "Check the release notes" --mode failover --limit 2 --dry-run
+```
+
+Only completed tasks and direct A2A messages with nonempty answers count.
+`quorum` sets a minimum number of valid replies. Above one, `first` and `best`
+collect from all selected peers and pick the longest valid answer. `failover`
+accepts at most one. In `agree`, `quorum` can raise the majority threshold.
+For example, four selected peers require three matches even if one times out.
+Aliases sharing a configured URL or advertised node ID count once in `agree`.
+Different endpoints can still use the same underlying model. Agreement alone
+cannot establish correctness.
+
+`agree` compares text after trimming surrounding whitespace. Set `json_keys`
+to request a JSON object and check required fields. Eva rejects missing,
+null or blank fields, duplicate keys and nonfinite numbers. Zero and `false`
+are valid. It compares **the whole object**, ignoring key order and formatting.
+Keep variable explanations out of answers that must match.
 
 ### Saving and resuming tasks
 
@@ -129,21 +168,22 @@ same work again returns the saved plan. Use `replace: true` to reset it.
 
 `swarm_run` runs independent tasks in parallel and saves each result as
 it finishes. Insert `{{task_id}}` in a message to place a prerequisite’s
-output at a specific point. Eva appends any other prerequisite results to
-the message. Check which peers will receive those results before running.
-
-| Task option | How Eva chooses the result |
-| --- | --- |
-| `mode: first` (default) | Take the first successful reply. |
-| `mode: all` | Combine all successful replies. |
-| `mode: best` | Take the longest successful reply. |
-| `quorum` greater than one | Query every match and require at least that many successes. Combine replies in `all` mode or take the longest success otherwise. |
+output at a specific point. Only tasks in `depends_on` supply results.
+Eva appends any other prerequisite results to
+the message. For a [single-field handoff](#check-a-result-before-sharing-it),
+use `{{task_id.key}}`. The producer must declare the field in `json_keys` and
+use a mode other than `all`. The consumer must list the producer in `depends_on`.
+Eva sends just the referenced fields from that prerequisite. Check who
+receives each result before running.
 
 Eva makes up to two attempts per task by default (`retries`) and keeps the
 same A2A `context_id` (`swarm-<plan>-<task>`) for each task across attempts.
 If a task fails, its dependents become `blocked`. Running the plan again
-retries failed tasks and skips completed ones. Use `force: true` to repeat
-completed work.
+retries failed tasks, releases dependents as their prerequisites recover
+and skips completed work. Each profile allows one writer per plan. You can
+read the board during a run. A timeout or interruption after a peer acted
+can leave the result unrecorded. Use repeatable tasks or verify external
+effects before retrying.
 
 `swarm_board` lists saved plans. Pass `plan_id` for progress and snippets,
 add `task_id` for one full result or set `full: true` for every result.
@@ -225,10 +265,9 @@ eva a2a board robotics brief
 ```
 
 After an interruption, inspect `eva a2a board robotics --full` and repeat
-`eva a2a run robotics` to skip completed work. A failed task can leave
-dependent tasks marked `blocked`. For a fresh run, choose a new plan ID or
-use `--force` to reset all tasks, including completed ones. This can repeat
-work and incur additional model charges.
+`eva a2a run robotics` to skip completed work. Use `--rerun brief` to rewrite
+the brief from the saved research, or `--rerun papers` to refresh both
+steps. `--force` resets the entire plan and can incur additional charges.
 
 ### Ask for a vote
 
@@ -243,6 +282,73 @@ eva a2a consensus "Restart the gateway" --evidence "Update pending, no active jo
 Read the verdict in the output. A successful command can report a tie,
 rejection or insufficient votes. Consensus neither performs the action nor
 grants [host reboot permission](../../guides/evaos.md#restart-the-host).
+
+### Check a result before sharing it
+
+Suppose three agents can review a build report and a fourth writes the
+release update. Configure `east`, `west` and `north` with the capabilities
+`review` and `ci`, and `editor` with `writing`. Substitute your own peer
+names if needed. First preview a single request.
+
+```sh
+eva a2a dispatch review "Count failures in build=pass, smoke=fail" --peers east,west,north --requires ci --mode agree --json-keys count --dry-run
+```
+
+Save this as `release.json`. Only the reviewers see the input report.
+The editor receives the list of failed checks from the agreed answer.
+
+```json title="release.json"
+[
+  {
+    "id": "check",
+    "capability": "review",
+    "peers": ["east", "west", "north"],
+    "requires": ["ci"],
+    "mode": "agree",
+    "json_keys": ["failed", "total"],
+    "message": "For build=pass, smoke=fail, docs=pass return exactly two fields. failed is an array of failed check names. total is the number of checks."
+  },
+  {
+    "id": "brief",
+    "capability": "writing",
+    "peers": ["editor"],
+    "mode": "failover",
+    "depends_on": ["check"],
+    "message": "Write a one-line release update. Failed checks were {{check.failed}}."
+  }
+]
+```
+
+```sh
+eva a2a plan --goal "Release update" --plan-id release --tasks-file release.json
+eva a2a run release --dry-run
+eva a2a run release --until check --retries 1
+eva a2a board release check
+```
+
+The preview lists the fields passed between tasks. It also estimates at
+most eight task requests with these four peers and the default two attempts
+per step. Agent Card probes are separate. The checkpoint command uses one
+attempt and contacts just the three reviewers.
+
+With two matching replies, `check` finishes and the plan pauses. Inspect
+the selected peers and any dissent on the board before continuing. With
+too few matches, `brief` stays blocked. Inspect the errors and retry the
+checkpoint. To repeat a successful review before proceeding, use
+`eva a2a run release --rerun check --until check`. This clears any older
+brief based on that review.
+
+```sh
+eva a2a run release --parallel 1 --json
+eva a2a board release brief --json
+```
+
+`--parallel` caps simultaneous tasks. Each task can still call several peers.
+`run --json` exits nonzero on a partial or failed run. `board --json` returns
+plan summaries, the full saved plan or one task. Each task records outcomes
+per attempt, including a short preview of unselected answers and errors.
+These records can contain sensitive content. Keep them within the intended
+audience.
 
 ## Inbound: being callable
 

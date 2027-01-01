@@ -18,6 +18,10 @@ description: "Eva 内置工具权威参考，按工具集分组"
 
 `a2a_discover` 读取对端的智能体名片，`a2a_list` 列出已知对端及会话，`a2a_history` 根据上下文 ID 读取已保存的会话。`a2a_call` 向单个对端发送消息，`a2a_orchestrate` 根据声明的能力分发请求。`swarm_nodes` 与 `swarm_discover` 探测已配置对端的智能体名片以获取存活状态、延迟与技能；`swarm_dispatch` 向最健康的匹配节点分发任务（可选法定人数），`swarm_vote` 统计跨节点投票。`swarm_plan` 保存任务 DAG，`swarm_run` 在各节点间执行或续跑，`swarm_board` 读取计划状态与各任务结果。`swarm_consensus` 在破坏性修复前请各节点对拟执行的主机操作 APPROVE 或 REJECT（任一 REJECT 即否决；无回复绝不视为批准）。`swarm_identity` 显示本节点的集群身份（ES256 密钥与节点 ID），`swarm_trust` 固定或解除固定对端节点身份，声称已固定节点但签名不符的名片会被拒绝；`swarm_discover` 也可探测在线的 tailnet 对端。`swarm_health` 显示本节点在智能体名片上广播的实时健康状态（负载、内存、运行时长、角色），用于按健康度进行集群路由。只发送愿意与接收方共享的内容。
 
+`swarm_dispatch` 和计划中的单个任务都支持 `peers`、`requires` 和 `limit`。使用 `failover` 逐个尝试节点，或使用 `agree` 要求至少两个节点且过半数节点给出相同答案。`json_keys` 可校验回复中的字段。下游任务可用 `{{task_id.key}}` 只引用前置任务的指定字段。
+
+`swarm_run` 支持用 `dry_run` 预览、`until` 设置检查点、`rerun` 刷新一个分支、`parallel` 限制并行任务数。`swarm_board` 可查看每次尝试中各节点的回复状态。
+
 ## `browser` 工具集
 
 `browser_exec` 和 `browser_vault` 驱动浏览器会话——Eva 启动的 Chromium、云端浏览器，或通过 `/browser connect` 连接的浏览器。`browser_cdp` 和 `browser_dialog` 仅在配置了 CDP 端点（`/browser connect`、`BROWSER_CDP_URL` 或 `browser.cdp_url`）时提供，并作用于该浏览器；Eva 启动的会话和云端会话中没有这两个工具。参见[浏览器自动化](../user-guide/features/browser.md)。

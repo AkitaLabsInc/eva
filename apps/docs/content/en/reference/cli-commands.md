@@ -609,17 +609,26 @@ gateways for direct messages. Run `eva a2a` without arguments for `status`.
 | `discover [--urls URL,URL] [--timeout SECONDS] [--tailnet] [--port PORT]` | Refresh Agent Cards. Extra URLs and online Tailscale peers are candidates for this check only. |
 | `identity [--rotate]` | Show the node ID and public keys, creating the identity on first use. Rotating the key requires peers to pin the new identity. |
 | `trust [list]`, `trust pin NAME_OR_URL`, `trust unpin NODE_ID` | Inspect or change the profile’s pinned peer identities. |
-| `dispatch CAPABILITY MESSAGE` | Send a task to matching peers. `--limit N` caps recipients. `--mode all` returns all replies, `first` the first success and `best` the longest success. |
+| `dispatch CAPABILITY MESSAGE` | `--mode` accepts `all` (default), `first`, `best` (longest), `failover` (try in order) or `agree` (matching majority, at least two). Use `--dry-run` to preview the recipients. |
 | `vote QUESTION --options A,B` | Ask peers to choose an option and report the tally. |
 | `consensus ACTION [--evidence TEXT]` | Ask peers to approve or reject a proposal. Any rejection vetoes it. The command reports a decision without performing the action. |
 | `plan --goal TEXT [--plan-id ID]` | Save a single task with `--capability NAME` or supply a JSON task array with `--tasks` or `--tasks-file PATH`. `--replace` resets an existing plan. |
-| `run ID [--retries N] [--force]` | Run tasks in dependency order. `--retries` limits total attempts per task (default 2). Completed tasks are skipped unless `--force` resets the plan and runs them again. |
-| `board [ID [TASK_ID]] [--full]` | List plans, check a plan’s progress or read one task’s result. Use `--full` with a plan ID for all results. |
+| `run ID [--dry-run] [--json]` | Resume a plan, skipping completed tasks. Preview recipients, inputs and maximum task requests with `--dry-run`. `--parallel N` limits simultaneous tasks (1–6). `--retries N` sets total attempts per task (1–10, default 2). |
+| `run ID --until TASK` | Run through one checkpoint, including its prerequisites. Other branches wait. |
+| `run ID --rerun TASK` | Refresh this task and downstream work. Pair with `--until` to stop early. Later results that depend on the refreshed task are cleared. Use `--force` alone for a full reset. |
+| `board [ID [TASK_ID]] [--full] [--json]` | List plans, inspect progress or read a task’s result and peer outcomes. Use `--full` with a plan ID for all results. |
+
+For `dispatch`, `--peers A,B` restricts recipients by name, `--requires X,Y`
+requires every listed term and `--limit N` caps recipients. `--json-keys K,L`
+requires both fields in each JSON reply. The [review example](../user-guide/messaging/a2a.md#check-a-result-before-sharing-it)
+uses these same controls in a saved plan.
 
 `dispatch`, `vote` and `consensus` accept `--quorum N` and `--context-id ID`.
 Use `--capability NAME` with `vote` or `consensus` to narrow the group.
 Check the reported quorum, decision or plan status before acting. A command
-can finish successfully with too few replies or a failed task.
+can finish successfully with too few replies or a failed task. Use
+`dispatch --json` or `run ID --json` for scripts that need a nonzero exit on
+a failed dispatch or a partial or failed run.
 See [Run a plan from the terminal](../user-guide/messaging/a2a.md#run-a-plan-from-the-terminal)
 for a complete example.
 

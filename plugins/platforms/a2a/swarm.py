@@ -10,14 +10,20 @@ peers ahead of offline ones. Stdlib only; transport, card trust, redaction and a
 from __future__ import annotations
 
 import http.client
+import json
 import re
 import threading
 import time
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextvars import copy_context
 from typing import Any
+from urllib.parse import urlsplit
+
+from hermes_constants import get_hermes_home
 
 from . import host_info, node_identity, security, swarm_discovery, swarm_health, swarm_trust
+from .dispatch import POLICY_PROPERTIES, Decision, DispatchPolicy, Reply, decide
 
 _PROBE_TIMEOUT = 5
 _MEMBERSHIP_TTL = 30.0
@@ -134,7 +140,7 @@ def _membership(
 
     Extra URLs are probed alongside configured peers but never cached or added to config."""
     peers = dict(_tools()._configured_peers() or {})
-    signature = _signature(peers)
+    signature = (get_hermes_home(), _signature(peers))
     with _lock:
         fresh = (
             not refresh
@@ -155,7 +161,10 @@ def _membership(
     ordered: dict[str, dict] = {}
     if items:
         with ThreadPoolExecutor(max_workers=min(len(items), _MAX_WORKERS)) as pool:
-            futures = [(name, pool.submit(_probe, name, entry, timeout)) for name, entry in items]
+            futures = [
+                (name, pool.submit(copy_context().run, _probe, name, entry, timeout))
+                for name, entry in items
+            ]
         ordered = {name: future.result() for name, future in futures}
     if not extra_urls:
         with _lock:
@@ -223,8 +232,29 @@ def _flag_arg(value: Any) -> bool:
     return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _distinct(nodes: list[tuple[str, dict]]) -> list[tuple[str, dict]]:
+    """Aliases for a configured URL or an advertised node get a single vote."""
+    urls: set[tuple] = set()
+    identities: set[str] = set()
+    unique = []
+    for name, node in nodes:
+        url = node["url"]
+        try:
+            endpoint = (*_tools()._http_origin(url), urlsplit(url).path.rstrip("/"))
+        except ValueError:
+            continue
+        identity = node.get("node_id")
+        if endpoint in urls or (identity and identity in identities):
+            continue
+        urls.add(endpoint)
+        if identity:
+            identities.add(identity)
+        unique.append((name, node))
+    return unique
+
+
 def _targets(
-    capability: str, limit: int = 0
+    capability: str, limit: int = 0, *, policy: DispatchPolicy | None = None
 ) -> tuple[list[tuple[str, dict]], list[tuple[str, dict]]]:
     """(targets to call with raw peer entries, all matched nodes) in health-ranked order.
 
@@ -232,19 +262,27 @@ def _targets(
     transient probe failure cannot make an otherwise configured swarm unreachable. A peer whose
     Agent Card failed trust verification is never a target — trust is not retried as reachability."""
     peers = dict(_tools()._configured_peers() or {})
+    policy = policy or DispatchPolicy(limit=limit)
     matched = [
-        (name, node) for name, node in _ranked(_membership()) if _node_matches(node, capability)
+        (name, node) for name, node in _ranked(_membership())
+        if (not policy.peers or name in policy.peers)
+        and _node_matches(node, capability)
+        and (not policy.requires or _node_terms(node).issuperset(policy.requires))
     ]
-    online = [(name, node) for name, node in matched if node.get("online")]
     reachable = [(name, node) for name, node in matched if not node.get("rejected")]
+    online = [(name, node) for name, node in reachable if node.get("online")]
     selected = online or reachable
-    if limit > 0:
-        selected = selected[:limit]
+    if policy.mode == "agree":
+        selected = _distinct(selected)
+    if policy.limit:
+        selected = selected[:policy.limit]
     targets = [(name, peers.get(name) or {"url": node.get("url", "")}) for name, node in selected]
     return targets, matched
 
 
-def _no_targets_error(capability: str, matched: list[tuple[str, dict]]) -> str:
+def _no_targets_error(
+    capability: str, matched: list[tuple[str, dict]], policy: DispatchPolicy | None = None
+) -> str:
     if matched:
         detail = "; ".join(
             f"{name}: {node.get('error') or 'unavailable'}" for name, node in matched
@@ -252,30 +290,69 @@ def _no_targets_error(capability: str, matched: list[tuple[str, dict]]) -> str:
         return (
             f"Error: {len(matched)} peer(s) match '{capability}' but none are callable — {detail}."
         )
+    if policy and (policy.peers or policy.requires):
+        return f"Error: no peers match '{capability}' and the requested filters. Check peers and requires."
     return f"Error: no configured peers advertise capability '{capability}'."
 
 
-def _run_dispatch(
-    targets: list[tuple[str, dict]], message: str, context_id: str, mode: str
-) -> list[tuple[str, str]]:
-    results: list[tuple[str, str]] = []
+def _collect_replies(
+    targets: list[tuple[str, dict]], message: str, context_id: str, policy: DispatchPolicy
+) -> tuple[Reply, ...]:
     call_peer = _tools()._call_peer_sync
+    prompt = policy.prompt(message)
+    replies = []
+    if policy.mode == "failover":
+        for name, entry in targets:
+            reply = Reply.check(*call_peer(name, entry, prompt, context_id), policy)
+            replies.append(reply)
+            if not reply.error:
+                break
+        return tuple(replies)
+
+    race = policy.mode == "first" and policy.quorum <= 1
     with ThreadPoolExecutor(max_workers=min(len(targets), _MAX_WORKERS)) as pool:
-        futures = {
-            pool.submit(call_peer, name, entry, message, context_id): name
+        futures = [
+            pool.submit(copy_context().run, call_peer, name, entry, prompt, context_id)
             for name, entry in targets
-        }
+        ]
         for future in as_completed(futures):
             if future.cancelled():
                 continue
-            results.append(future.result())
-            if mode == "first" and not results[-1][1].startswith("Error:"):
+            reply = Reply.check(*future.result(), policy)
+            replies.append(reply)
+            if race and not reply.error:
                 for pending in futures:
                     pending.cancel()
-                break
-    order = {name: index for index, (name, _) in enumerate(targets)}
-    results.sort(key=lambda item: order.get(item[0], len(order)))
-    return results
+                # Already running calls still count as work and appear on the board.
+                race = False
+    if policy.mode != "first" or policy.quorum > 1:
+        order = {name: index for index, (name, _) in enumerate(targets)}
+        replies.sort(key=lambda item: order[item.peer])
+    return tuple(replies)
+
+
+def _ballots(targets: list[tuple[str, dict]], prompt: str, context_id: str) -> list[tuple[str, str]]:
+    replies = _collect_replies(targets, prompt, context_id, DispatchPolicy())
+    return [(reply.peer, reply.error or reply.text) for reply in replies]
+
+
+def _route_note(targets: list[tuple[str, dict]], policy: DispatchPolicy) -> str:
+    count = len(targets)
+    names = ", ".join(name for name, _ in targets)
+    suffix = " matching" if policy.mode == "agree" else " valid"
+    need = policy.required(count)
+    warning = " (insufficient peers)" if count < need else ""
+    noun = "reply" if need == 1 else "replies"
+    return f"{count} peer(s): {names} — need {need}{suffix} {noun}{warning}"
+
+
+def _dispatch_result(
+    targets: list[tuple[str, dict]], message: str, context_id: str, policy: DispatchPolicy
+) -> Decision:
+    required = policy.required(len(targets))
+    if len(targets) < required:
+        return Decision((), error=f"insufficient peers: {len(targets)} available, {required} required")
+    return decide(policy, _collect_replies(targets, message, context_id, policy))
 
 
 def _format_node(node: dict) -> str:
@@ -361,45 +438,78 @@ def swarm_discover(args: dict | None = None, **_: Any) -> str:
     return "\n".join(lines)
 
 
-def swarm_dispatch(args: dict, **_: Any) -> str:
-    """Fan-out a task to capability-matched peers ranked online-first then by latency.
+def _format_decision(
+    capability: str, policy: DispatchPolicy, matched: int, decision: Decision
+) -> str:
+    replies = decision.replies
+    if not replies:
+        return f"Error: {decision.error}."
+    header = f"Dispatched '{capability}' to {len(replies)} of {matched} matched peer(s)"
+    if policy.mode == "agree":
+        if decision.error:
+            header = f"Error: {decision.error}. {header}"
+        else:
+            header += f" — agreement: {len(decision.selected)}/{len(replies)} matching replies"
+    elif policy.quorum:
+        count = sum(not item.error for item in replies)
+        verdict = "quorum NOT reached" if decision.error else "quorum reached"
+        header += f" — {verdict}: {count}/{policy.quorum} successful reply(ies)"
+    if policy.mode == "all" or decision.error:
+        lines = [header]
+        if not policy.quorum and all(item.error for item in replies):
+            lines.append("All peers failed:")
+        for item in replies:
+            lines += [f"\n--- {item.peer} ---", item.error or item.text]
+        return "\n".join(lines)
+    lines = [header, f"[{policy.mode}: {', '.join(decision.selected)}]", decision.result]
+    if policy.mode in ("agree", "failover"):
+        for item in replies:
+            if item.peer not in decision.selected:
+                lines.append(f"--- {item.peer} ---\n{item.error or item.text}")
+    return "\n".join(lines)
 
-    Modes: ``all``, ``first`` (first successful), ``best`` (longest successful). ``quorum``
-    requires N successful replies and the reply says whether the quorum was reached."""
+
+def _dispatch_json(
+    policy: DispatchPolicy, targets: list[tuple[str, dict]], decision: Decision | None
+) -> str:
+    data = {
+        "mode": policy.mode,
+        "peers": [name for name, _ in targets],
+        "required": policy.required(len(targets)),
+        "dry_run": decision is None,
+    }
+    if decision is not None:
+        data.update(
+            status="failed" if decision.error else "done",
+            selected=decision.selected,
+            result=decision.result,
+            error=decision.error,
+            replies=[{"peer": r.peer, "reply": r.text, "error": r.error} for r in decision.replies],
+        )
+    return json.dumps(data)
+
+
+def swarm_dispatch(args: dict, **_: Any) -> str:
+    """Route a single task with the same selection and answer checks as a saved plan."""
     capability = str(args.get("capability") or "*").strip() or "*"
     message = str(args.get("message") or args.get("task") or "").strip()
     if not message:
         return "Error: 'message' is required."
-    mode = str(args.get("mode") or "all").strip().lower()
-    mode = mode if mode in ("all", "first", "best") else "all"
-    quorum = _int_arg(args.get("quorum"), 0, 0, 100)
-    limit = _int_arg(args.get("limit"), 0, 0, 100)
+    try:
+        policy = DispatchPolicy.parse(args)
+    except ValueError as exc:
+        return f"Error: {exc}."
     context_id = str(args.get("context_id") or "").strip()
-    targets, matched = _targets(capability, limit)
+    targets, matched = _targets(capability, policy=policy)
     if not targets:
-        return _no_targets_error(capability, matched)
-    results = _run_dispatch(targets, message, context_id, mode)
-    successes = [(name, reply) for name, reply in results if not reply.startswith("Error:")]
-    header = f"Dispatched '{capability}' to {len(results)} of {len(matched)} matched peer(s)"
-    if quorum:
-        verdict = "quorum reached" if len(successes) >= quorum else "quorum NOT reached"
-        header += f" — {verdict}: {len(successes)}/{quorum} successful reply(ies)"
-        if len(successes) < quorum:
-            return "\n".join(
-                [header]
-                + [line for name, reply in results for line in (f"\n--- {name} ---", reply)]
-            )
-    if mode in ("best", "first"):
-        if not successes:
-            return "\n".join(
-                [header, "All peers failed:"]
-                + [f"  {name}: {reply}" for name, reply in results]
-            )
-        pick = max(successes, key=lambda item: len(item[1])) if mode == "best" else successes[0]
-        return f"{header}\n[{mode}: {pick[0]}]\n{pick[1]}"
-    return "\n".join(
-        [header] + [line for name, reply in results for line in (f"\n--- {name} ---", reply)]
-    )
+        return _no_targets_error(capability, matched, policy)
+    dry_run = _flag_arg(args.get("dry_run"))
+    decision = None if dry_run else _dispatch_result(targets, message, context_id, policy)
+    if _flag_arg(args.get("json")):
+        return _dispatch_json(policy, targets, decision)
+    if decision is None:
+        return f"Dry run ({policy.mode}) — {_route_note(targets, policy)}"
+    return _format_decision(capability, policy, len(matched), decision)
 
 
 def _options_arg(raw: Any) -> list[str]:
@@ -474,7 +584,7 @@ def swarm_vote(args: dict, **_: Any) -> str:
     targets, matched = _targets(capability, limit)
     if not targets:
         return _no_targets_error(capability, matched)
-    results = _run_dispatch(targets, _vote_prompt(question, options), context_id, "all")
+    results = _ballots(targets, _vote_prompt(question, options), context_id)
     tally, invalid = _tally_votes(results, options)
     votes_by_peer = {name: option for option, names in tally.items() for name in names}
     detail = []
@@ -514,9 +624,7 @@ def swarm_vote(args: dict, **_: Any) -> str:
     return "\n".join(lines)
 
 
-_CONSENSUS_RE = re.compile(
-    r"(?<![a-z])(approve|approved|approval|reject|rejected|rejection)(?![a-z])", re.IGNORECASE
-)
+_CONSENSUS_RE = re.compile(r"(approved?|rejected|reject)\b", re.IGNORECASE)
 
 
 def _brief(text: Any, limit: int = 160) -> str:
@@ -529,14 +637,16 @@ def _parse_consensus(reply: str) -> tuple[str, str]:
     text = (reply or "").strip()
     if not text:
         return "", ""
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    head = "\n".join(lines[:2])
-    match = _CONSENSUS_RE.search(head) or _CONSENSUS_RE.search(text)
+    # Only an explicit leading verdict counts. Mentioning the choices or
+    # negating a word in the explanation must never authorize an action.
+    match = _CONSENSUS_RE.match(text)
     if match is None:
         return "", ""
     word = match.group(1).lower()
     verdict = "approve" if word.startswith("approv") else "reject"
-    rest = (text[: match.start()] + " " + text[match.end():]).strip(" \n\t:—-–.,")
+    rest = text[match.end():].strip(" \n\t:—-–.,")
+    if verdict == "approve" and _CONSENSUS_RE.search(rest):
+        return "", ""
     return verdict, _brief(rest)
 
 
@@ -569,7 +679,7 @@ def swarm_consensus(args: dict, **_: Any) -> str:
     targets, matched = _targets(capability, 0)
     if not targets:
         return f"{_no_targets_error(capability, matched)} No peer corroboration — treat as NOT approved."
-    results = _run_dispatch(targets, _consensus_prompt(action, evidence), context_id, "all")
+    results = _ballots(targets, _consensus_prompt(action, evidence), context_id)
     approvals: list[tuple[str, str]] = []
     rejections: list[tuple[str, str]] = []
     invalid: list[str] = []
@@ -648,25 +758,14 @@ SWARM_TOOLS: dict[str, tuple[Any, str, dict, list[str]]] = {
     ),
     "swarm_dispatch": (
         swarm_dispatch,
-        "Fan-out a task to swarm peers that advertise a capability (config a2a_agents.*.capabilities "
-        "or their Agent Card skills), ranked online-first then by lowest latency. Modes: 'all', "
-        "'first', 'best'; optional 'quorum' requires N successful replies and reports whether reached.",
+        "Dispatch a task to peers matching a capability or skill. Default mode 'all'. "
+        "Use dry_run to preview recipients and required replies without sending a task.",
         {
-            "capability": _str("Capability to match (e.g. 'research', 'code') or '*' for all peers."),
+            "capability": _str("Capability to match or '*' for all peers."),
             "message": _str("The task to send to the selected peers."),
-            "mode": {
-                "type": "string",
-                "enum": ["all", "first", "best"],
-                "description": "How to aggregate results. Default: 'all'.",
-            },
-            "quorum": {
-                "type": "integer",
-                "description": "Optional: require this many successful replies.",
-            },
-            "limit": {
-                "type": "integer",
-                "description": "Optional: call at most this many peers (best-ranked first).",
-            },
+            **POLICY_PROPERTIES,
+            "dry_run": {"type": "boolean"},
+            "json": {"type": "boolean", "description": "Return the decision and each reply as JSON."},
             "context_id": _str("Optional: shared context id for all peers."),
         },
         ["capability", "message"],

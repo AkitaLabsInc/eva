@@ -372,6 +372,10 @@ eva status [--all] [--deep]
 
 在当前配置的 `config.yaml` 中用 `a2a_agents` 指定节点。`eva a2a status` 列出节点和计划，`eva a2a health` 查看本机状态，`eva a2a nodes` 查看各节点的能力、可用性和延迟。
 
+`eva a2a dispatch CAPABILITY MESSAGE --dry-run` 可在发送任务前预览接收方。`--peers A,B` 限定节点名称，`--requires X,Y` 要求节点同时满足所有条件，`--limit N` 限制节点数。`--mode failover` 依次尝试节点，收到有效回复后停止。`--mode agree` 要求过半数节点给出相同答案，且至少有两个一致。`--json-keys K,L` 要求每条回复都是包含指定字段的 JSON 对象。
+
+`run ID --dry-run` 预览接收方、传递的字段以及预计的最大请求数。`run ID --until TASK` 执行指定任务及其前置任务。`--rerun TASK` 重新执行该任务并刷新依赖它的结果，`--parallel N` 限制并行任务数（1–6）。`dispatch`、`run` 和 `board` 都支持 `--json`。分发失败或计划仅部分完成时，使用 `--json` 的 `dispatch` 和 `run` 会返回非零退出码。
+
 `eva a2a plan` 保存任务和依赖关系。用 `eva a2a run ID` 执行或继续计划，`eva a2a board ID` 查看进度。默认跳过已完成的任务，`--force` 会重置整个计划。参阅[两台机器协作生成简报的示例](https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/messaging/a2a.md#run-a-plan-from-the-terminal)。
 
 ## `eva cron`

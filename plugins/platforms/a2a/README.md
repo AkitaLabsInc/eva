@@ -52,6 +52,7 @@ eva a2a board      # Progress across plans
 With the researcher configured, `eva a2a dispatch research "Find two recent robotics papers" --limit 1`
 sends one request to the highest-ranked match. For a multi-step job, follow
 the [two-agent briefing example](../../../apps/docs/content/en/user-guide/messaging/a2a.md#run-a-plan-from-the-terminal).
+For independent checks, [compare replies and hand off one JSON field](../../../apps/docs/content/en/user-guide/messaging/a2a.md#check-a-result-before-sharing-it).
 The [CLI reference](../../../apps/docs/content/en/reference/cli-commands.md#eva-a2a)
 covers discovery, voting, identity, trust and plan commands.
 
@@ -70,20 +71,21 @@ The agent gets sixteen tools — five direct A2A client tools and eleven swarm t
 - `swarm_discover(urls?, timeout?, tailnet?, port?)` — refresh membership now
   (optional extra URLs, or online tailnet peers via `tailscale status`) and
   list advertised skills.
-- `swarm_dispatch(capability, message, mode?, quorum?, limit?)` — dispatch to
-  matching peers ranked by availability, health and latency. Set a quorum or
-  limit the number of recipients.
+- `swarm_dispatch` ranks peers by availability, health and latency. Use
+  `peers`, `requires` and `limit` to narrow the recipients, then preview with
+  `dry_run`. Pick `all`, `first`, `best`, sequential `failover` or majority
+  `agree`. Use `json_keys` to require fields in each answer.
 - `swarm_vote(question, options, capability?, quorum?)` — ask peers to pick an
   option and tally the vote (majority/plurality, ties reported).
 - `swarm_plan(goal, tasks?, capability?, plan_id?, replace?)` — validate a task
   DAG and store it in the swarm ledger (`a2a_swarm/plans/<plan_id>.json` under
   Eva's home); shows which peers each capability reaches.
-- `swarm_run(plan_id, retries?, force?)` — execute or resume the plan in
-  dependency waves: `{{task_id}}` placeholders pass results downstream,
-  retries/failover re-attempt failures, done tasks are skipped on re-run, and
-  dependents of a failed task become blocked.
-- `swarm_board(plan_id?, task_id?, full?)` — read the blackboard: saved plans,
-  task statuses (peer, attempts, snippets), or one task's full output.
+- `swarm_run` runs ready tasks up to `parallel` at once. Pass a prerequisite’s
+  result with `{{task_id}}` or one field with `{{task_id.key}}`. Use `until`
+  to pause at a checkpoint or `rerun` to refresh a branch. Resuming skips
+  completed tasks and unblocks dependents when a retry succeeds.
+- `swarm_board` lists plans, shows progress or explains one task’s outcome,
+  including selected peers and errors. `json: true` gives structured output.
 - `swarm_consensus(action, evidence?, capability?, quorum?)` — ask peers to
   assess a host action. Any rejection vetoes the proposal. Silence never counts
   as approval. The command reports the decision without acting on it.

@@ -133,6 +133,87 @@ class TestSwarmNodesAndDiscover:
 
 
 class TestSwarmDispatch:
+    def test_agreement_counts_failed_peers_and_cannot_be_lowered_by_quorum(self, monkeypatch):
+        _online_swarm(monkeypatch, ["a", "b", "c", "d"])
+        replies = {"a": "7", "b": "7", "c": "6", "d": "Error: timeout"}
+        _stub_calls(monkeypatch, replies)
+        args = {"message": "count", "mode": "agree", "quorum": 1}
+        assert "no agreement: 2/3" in swarm.swarm_dispatch(args)
+        replies["c"] = " 7\n"
+        assert "agreement: 3/4" in swarm.swarm_dispatch(args)
+        assert "no agreement: 3/4" in swarm.swarm_dispatch({**args, "quorum": 4})
+
+    def test_aliases_never_supply_a_second_vote_or_use_up_the_limit(self, monkeypatch):
+        _peers(monkeypatch, {
+            "a": {"url": "http://a.invalid"},
+            "alias": {"url": "http://a.invalid/"},
+            "mirror": {"url": "http://mirror.invalid"},
+            "z": {"url": "http://z.invalid"},
+        })
+        monkeypatch.setattr(tools, "_fetch_card", lambda url, *_: {
+            "node": {"id": "other" if "z.invalid" in url else "same"}
+        })
+        calls = _stub_calls(monkeypatch, dict.fromkeys(("a", "alias", "mirror", "z"), "yes"))
+        args = {"message": "check", "mode": "agree", "limit": 2}
+        assert "insufficient peers" in swarm.swarm_dispatch({**args, "peers": ["a", "alias", "mirror"]})
+        assert not calls
+        assert "agreement: 2/2" in swarm.swarm_dispatch(args)
+        assert len(calls) == 2 and ("z", "check") in calls
+
+    def test_repeat_endpoint_cannot_vote_twice_without_a_node_id(self, monkeypatch):
+        _peers(monkeypatch, {
+            "one": {"url": "http://a.invalid"},
+            "two": {"url": "http://A.invalid:80/"},
+        })
+        monkeypatch.setattr(tools, "_fetch_card", lambda *args: _card())
+        calls = _stub_calls(monkeypatch)
+        result = swarm.swarm_dispatch({"mode": "agree", "message": "review"})
+        assert "insufficient peers" in result
+        assert not calls
+
+    def test_dry_run_and_execution_use_the_same_intersection_of_filters(self, monkeypatch):
+        _online_swarm(monkeypatch, ["allowed", "excluded", "wrong-role"])
+        monkeypatch.setattr(tools, "_fetch_card", lambda url, *_: {
+            "skills": [_skill("analysis", tags=["en"])],
+            "swarm": {"role": "writer" if "wrong" in url else "reviewer"},
+        })
+        calls = _stub_calls(monkeypatch)
+        args = {"message": "review", "capability": "research", "requires": ["EN", "reviewer"],
+                "peers": ["allowed", "wrong-role"]}
+        assert "1 peer(s): allowed" in swarm.swarm_dispatch({**args, "dry_run": True})
+        assert not calls
+        swarm.swarm_dispatch(args)
+        assert calls == [("allowed", "review")]
+
+    @pytest.mark.parametrize("invalid", [
+        {"peers": []}, {"peers": ""}, {"requires": [None]}, {"mode": "mystery"},
+        {"mode": "failover", "quorum": 2}, {"limit": -1}, {"quorum": 1.2},
+        {"mode": "agree", "limit": 1}, {"json_keys": [""]},
+    ])
+    def test_invalid_policy_never_broadens_dispatch(self, monkeypatch, invalid):
+        _online_swarm(monkeypatch, ["one"])
+        calls = _stub_calls(monkeypatch)
+        assert swarm.swarm_dispatch({"message": "work", **invalid}).startswith("Error:")
+        assert not calls
+
+    @pytest.mark.parametrize("invalid", [
+        "not json", '{"id":null}', '{"id":" "}', '{"missing":0}', '{"id":1,"id":2}',
+        '{"id":NaN}', '{"id":1e999}', '["id"]',
+    ])
+    def test_failover_stops_after_first_valid_object(self, monkeypatch, invalid):
+        _online_swarm(monkeypatch, ["a", "b", "c"])
+        calls = []
+
+        def answer(name, entry, message, context):
+            calls.append(name)
+            return name, invalid if len(calls) == 1 else '{"id":0}'
+
+        monkeypatch.setattr(tools, "_call_peer_sync", answer)
+        result = swarm.swarm_dispatch({"message": "get id", "mode": "failover", "json_keys": ["id"]})
+        assert len(set(calls)) == len(calls) == 2
+        assert f'[failover: {calls[1]}]\n{{"id":0}}' in result
+        assert f"--- {calls[0]} ---\nError:" in result
+
     def test_requires_message(self):
         assert "message" in swarm.swarm_dispatch({"capability": "research"})
 

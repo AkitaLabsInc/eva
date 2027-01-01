@@ -88,7 +88,7 @@ eva a2a nodes     # Configured peers, advertised skills and availability
 eva a2a board     # Saved plans and progress
 ```
 
-Eva ranks matching peers by availability, health and latency. You can [save and resume a plan](apps/docs/content/en/user-guide/messaging/a2a.md#run-a-plan-from-the-terminal) or ask peers to vote on a proposed repair. A vote leaves the decision to act with the operator.
+Eva ranks matching peers by availability, health and latency. You can [save and resume a plan](apps/docs/content/en/user-guide/messaging/a2a.md#run-a-plan-from-the-terminal), try peers one at a time with `failover` or [require agreement before sharing a result](apps/docs/content/en/user-guide/messaging/a2a.md#check-a-result-before-sharing-it). Preview recipients with `--dry-run` and use `--until` to pause for review. If a step needs another pass, `--rerun` refreshes it and its downstream tasks.
 
 ## Eva Market
 

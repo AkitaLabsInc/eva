@@ -16,7 +16,18 @@ In addition to built-in tools, Eva can load tools dynamically from MCP servers. 
 
 ## Agent-to-agent tools
 
-Use [A2A](../user-guide/messaging/a2a.md) to work with a peer agent. `a2a_discover` reads its Agent Card, `a2a_list` shows known peers and conversations, and `a2a_history` recalls a saved conversation by context ID. `a2a_call` sends a message to one peer; `a2a_orchestrate` routes a request by advertised capability. `swarm_nodes` and `swarm_discover` probe configured peers' Agent Cards for liveness, latency and skills; `swarm_dispatch` fans a task out to the healthiest matching peers (with an optional quorum) and `swarm_vote` tallies a vote across peers. `swarm_plan` stores a task DAG, `swarm_run` executes or resumes it across peers, and `swarm_board` reads the plan's status and per-task results. `swarm_consensus` asks peers to APPROVE or REJECT a proposed host action before a disruptive repair (any REJECT vetoes; no reply is never approval). `swarm_identity` shows this node's swarm identity (ES256 key + node id) and `swarm_trust` pins or unpins peer node identities so a forged card claiming a pinned peer is refused; `swarm_discover` can also probe online tailnet peers. `swarm_health` shows this node's live health (load, memory, uptime, role) that its Agent Card advertises for health-aware swarm routing. Only send content you intend to share with the receiving agents.
+Use [A2A](../user-guide/messaging/a2a.md) to work with other agents. `a2a_discover` reads a peer’s Agent Card, `a2a_list` shows peers and conversations, and `a2a_history` recalls a conversation by context ID. `a2a_call` sends a message to one peer. `a2a_orchestrate` routes a request by advertised capability.
+
+| Swarm tools | What you can do |
+| --- | --- |
+| `swarm_nodes`, `swarm_discover`, `swarm_health` | Inspect skills, availability, latency and local health. Discovery can also probe online tailnet peers. |
+| `swarm_dispatch` | Preview with `dry_run`, filter with `peers` and `requires`, or cap recipients with `limit`. Use `mode="failover"` for one answer with backups or `mode="agree"` to require matching answers. `json_keys` checks the fields in each reply. |
+| `swarm_plan`, `swarm_run`, `swarm_board` | [Save a plan, review a checkpoint and share selected fields](../user-guide/messaging/a2a.md#check-a-result-before-sharing-it). Use `until`, `rerun` and `parallel` to control execution. The board records each attempt’s peer outcomes. |
+| `swarm_vote`, `swarm_consensus` | Tally a choice or request explicit approval for a host action. A rejection vetoes it. A missing reply never counts as approval. |
+| `swarm_identity`, `swarm_trust` | Inspect this node’s identity and pin or unpin a peer’s identity for card verification. |
+
+Only send content you intend to share with the receiving agents.
+
 
 ## `browser` toolset
 

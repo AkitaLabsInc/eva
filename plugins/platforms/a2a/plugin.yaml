@@ -11,16 +11,15 @@ description: >
   tasks over JSON-RPC — works with any A2A-compliant peer (Eva, LangChain,
   CrewAI, Google ADK, OpenClaw, ...).
 
-  SWARM (multi-node layer): swarm_nodes, swarm_discover, swarm_dispatch and
-  swarm_vote turn the configured a2a_agents into a swarm — Agent-Card-probed
-  membership with liveness and latency, capability matching that includes
-  advertised skills, health-ranked dispatch with optional quorum, and
-  cross-node voting for consensus.
+  swarm_nodes and swarm_discover check peer availability and skills.
+  swarm_dispatch previews recipients, routes by capability and health,
+  tries backups in order or checks for matching replies. swarm_vote
+  tallies choices across peers.
 
-  SWARM PLANNING (orchestration): swarm_plan validates a task DAG and stores it
-  in the swarm ledger, swarm_run executes/resumes it in dependency waves with
-  retries/failover (idempotent: completed tasks are skipped, {{task_id}}
-  placeholders pass results downstream), and swarm_board reads the blackboard.
+  swarm_plan saves tasks and dependencies. swarm_run can preview requests,
+  pause at a checkpoint, resume unfinished work or refresh a branch. Pass
+  results downstream with {{task_id}} or a checked field with {{task_id.key}}.
+  swarm_board shows progress, peer outcomes and saved results.
 
   EVAOS INTEGRATION: Agent Cards carry machine facts (OS, arch, CPU, RAM, GPU,
   machine kind from hermes_platform) so peers can route by host, and

@@ -8,10 +8,12 @@ runs ``register_cli_command`` in a CLI process (``hermes_cli/main.py``).
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
 from . import node_identity, swarm, swarm_health, swarm_plan, swarm_trust
+from .dispatch import MODES
 
 
 def _emit(text: str) -> int:
@@ -67,8 +69,14 @@ def _cmd_dispatch(args: argparse.Namespace) -> int:
         "quorum": args.quorum,
         "limit": args.limit,
         "context_id": args.context_id,
+        "requires": args.requires,
+        "peers": args.peers,
+        "json_keys": args.json_keys,
+        "dry_run": args.dry_run or None,
+        "json": args.json or None,
     }
-    return _emit(swarm.swarm_dispatch({k: v for k, v in payload.items() if v not in (None, "")}))
+    result = swarm.swarm_dispatch({k: v for k, v in payload.items() if v is not None})
+    return _emit_result(result, args.json, check_status=True)
 
 
 def _cmd_vote(args: argparse.Namespace) -> int:
@@ -114,18 +122,29 @@ def _cmd_plan(args: argparse.Namespace) -> int:
     )
 
 
+def _emit_result(text: str, as_json: bool, *, check_status: bool = False) -> int:
+    if not as_json:
+        return _emit(text)
+    if text.startswith("Error:"):
+        print(json.dumps({"error": text}))
+        return 1
+    print(text)
+    if check_status and json.loads(text).get("status") in ("failed", "partial"):
+        return 1
+    return 0
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
-    payload = {"plan_id": args.plan_id, "retries": args.retries, "force": args.force}
-    return _emit(
-        swarm_plan.swarm_run({k: v for k, v in payload.items() if v not in (None, "", False)})
-    )
+    keys = ("plan_id", "retries", "parallel", "until", "rerun", "force", "dry_run", "json")
+    payload = {key: getattr(args, key) for key in keys}
+    result = swarm_plan.swarm_run({k: v for k, v in payload.items() if v is not None and v is not False})
+    return _emit_result(result, args.json, check_status=True)
 
 
 def _cmd_board(args: argparse.Namespace) -> int:
-    payload = {"plan_id": args.plan_id, "task_id": args.task_id, "full": args.full}
-    return _emit(
-        swarm_plan.swarm_board({k: v for k, v in payload.items() if v not in (None, "", False)})
-    )
+    payload = {"plan_id": args.plan_id, "task_id": args.task_id, "full": args.full, "json": args.json}
+    result = swarm_plan.swarm_board({k: v for k, v in payload.items() if v not in (None, "", False)})
+    return _emit_result(result, args.json)
 
 
 _COMMANDS = {
@@ -181,7 +200,13 @@ def register_cli(parser: argparse.ArgumentParser) -> None:
     p_dispatch = subs.add_parser("dispatch", help="Fan a task out to capability-matched peers")
     p_dispatch.add_argument("capability", help="Capability to match (e.g. research) or '*' for all peers")
     p_dispatch.add_argument("message", nargs="+", help="Task/message to send")
-    p_dispatch.add_argument("--mode", choices=("all", "first", "best"), default=None)
+    p_dispatch.add_argument("--mode", choices=MODES, default=None,
+                            help="Collect all (default), race, pick longest, try in order or require agreement")
+    p_dispatch.add_argument("--peers", help="Only send to these configured peer names (comma-separated)")
+    p_dispatch.add_argument("--requires", help="Require all these extra capability or host terms (comma-separated)")
+    p_dispatch.add_argument("--json-keys", help="Require these fields in each JSON answer (comma-separated)")
+    p_dispatch.add_argument("--dry-run", action="store_true", help="Preview recipients without sending a task")
+    p_dispatch.add_argument("--json", action="store_true", help="Print JSON and exit nonzero on failed dispatch")
     p_dispatch.add_argument("--quorum", type=int, default=None)
     p_dispatch.add_argument("--limit", type=int, default=None)
     p_dispatch.add_argument("--context-id", default=None)
@@ -213,13 +238,19 @@ def register_cli(parser: argparse.ArgumentParser) -> None:
 
     p_run = subs.add_parser("run", help="Execute or resume a swarm plan")
     p_run.add_argument("plan_id")
-    p_run.add_argument("--retries", type=int, default=None)
-    p_run.add_argument("--force", action="store_true")
+    p_run.add_argument("--retries", type=int, help="Total attempts per task (1–10, default 2)")
+    p_run.add_argument("--parallel", type=int, help=f"Max concurrent tasks (1–{swarm._MAX_WORKERS})")
+    p_run.add_argument("--until", metavar="TASK", help="Run only through this task and its prerequisites")
+    p_run.add_argument("--rerun", metavar="TASK", help="Refresh this task and downstream results")
+    p_run.add_argument("--force", action="store_true", help="Reset and rerun the entire plan")
+    p_run.add_argument("--dry-run", action="store_true", help="Preview changes and recipients without sending tasks")
+    p_run.add_argument("--json", action="store_true", help="Print JSON and exit nonzero on partial or failed runs")
 
     p_board = subs.add_parser("board", help="Read the swarm blackboard")
     p_board.add_argument("plan_id", nargs="?", default=None)
     p_board.add_argument("task_id", nargs="?", default=None)
     p_board.add_argument("--full", action="store_true")
+    p_board.add_argument("--json", action="store_true", help="Print plan summaries, a full plan or a task as JSON")
 
     parser.set_defaults(func=dispatch)
 

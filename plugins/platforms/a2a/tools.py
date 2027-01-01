@@ -13,6 +13,7 @@ import logging
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextvars import copy_context
 from typing import Any, Optional
 from urllib.parse import urlsplit
 
@@ -158,12 +159,16 @@ def _send_task(agent_label: str, peer: dict, message: str, context_id: str) -> t
     resp = _http_post_json(rpc_url, rpc_body, headers, timeout)
     if "error" in resp:
         raise ValueError(f"Peer '{agent_label}' returned an error: {resp['error'].get('message', resp['error'])}")
-    payload = protocol.unwrap_send_message_response(resp.get("result", {}))
+    result = resp.get("result", {})
+    payload = protocol.unwrap_send_message_response(result)
     reply = _reply_text_from_result(payload)
     reply_ctx, state = ctx, ""
     if isinstance(payload, dict):
         reply_ctx = payload.get("contextId", ctx)
-        state = (payload.get("status") or {}).get("state", "")
+        # Only a direct Message may omit state. Some peers expose partial
+        # artifacts even before reporting a task's first status.
+        if "task" in result or "status" in payload or "artifacts" in payload:
+            state = (payload.get("status") or {}).get("state") or "TASK_STATE_UNSPECIFIED"
     protocol.persist_message(reply_ctx, "agent", reply, rpc_body["id"])
     protocol.metrics.inbound_total += 1
     return reply, reply_ctx, state
@@ -297,8 +302,14 @@ def _match_peers_by_capability(capability: str) -> list[tuple[str, dict]]:
 def _call_peer_sync(agent_name: str, peer_entry: dict, message: str, context_id: str = "") -> tuple[str, str]:
     """Call a single peer synchronously -> (agent_name, reply_text)."""
     try:
-        reply, _ctx, _state = _send_task(agent_name, _peer_from_entry(peer_entry), message, context_id)
-        return (agent_name, reply or "(no reply)")
+        reply, _ctx, state = _send_task(agent_name, _peer_from_entry(peer_entry), message, context_id)
+        # A bare Message is a final answer. A Task can contain progress or a
+        # request for input in the same field as its eventual answer.
+        if state and state not in (protocol.STATE_COMPLETED, "completed"):
+            return agent_name, f"Error: task state {state} — {reply}"
+        if not reply.strip():
+            return agent_name, "Error: empty reply"
+        return agent_name, reply
     except Exception as e:
         return (agent_name, f"Error: {e}")
 
@@ -319,7 +330,10 @@ def a2a_orchestrate(args: dict, **_: Any) -> str:
         return f"Error: no configured peers advertise capability '{capability}'."
     results: list[tuple[str, str]] = []
     with ThreadPoolExecutor(max_workers=min(len(matches), _ORCHESTRATE_MAX_WORKERS)) as pool:
-        futures = {pool.submit(_call_peer_sync, name, entry, message, context_id): name for name, entry in matches}
+        futures = {
+            pool.submit(copy_context().run, _call_peer_sync, name, entry, message, context_id): name
+            for name, entry in matches
+        }
         for fut in as_completed(futures):
             name = futures[fut]
             try:
