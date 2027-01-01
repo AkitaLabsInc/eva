@@ -1,8 +1,8 @@
 """An installer rerun keeps a checkout on the update channel it chose (#137714).
 
-Hermes-Setup reruns install.sh with its baked ``--branch main``. A checkout whose
-config.yaml record (written by Hermes itself) names ``stable`` must stay where
-``hermes update`` put it; a ``main`` record still follows the branch.
+The installer reruns install.sh with its baked ``--branch main``. A checkout whose
+config.yaml record names ``stable`` must stay where ``eva update`` put it.
+A ``main`` record still follows the branch.
 """
 from pathlib import Path
 import os
@@ -40,11 +40,15 @@ def test_rerun_keeps_a_chosen_channel_checkout(tmp_path, monkeypatch, channel, m
     monkeypatch.setenv("HERMES_HOME", str(home))
     set_install_channel(channel, install)
 
+    stage = """
+        source "$1" --manifest --branch main --dir "$2" --eva-home "$3" --non-interactive
+        is_official_repo() { [ "$1" = "$HERMES_REPO_URL" ]; }
+        stage_repository
+    """
     result = subprocess.run(
-        ["bash", str(ROOT / "scripts" / "install.sh"), "--stage", "repository",
-         "--branch", "main", "--dir", str(install), "--hermes-home", str(home), "--non-interactive"],
+        ["bash", "-c", stage, "installer", str(ROOT / "scripts" / "install.sh"), str(install), str(home)],
         check=False, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
-        env={"PATH": os.environ["PATH"], "HOME": str(tmp_path), "NO_COLOR": "1"},
+        env={"PATH": os.environ["PATH"], "HOME": str(tmp_path), "NO_COLOR": "1", "HERMES_REPO_URL": str(origin)},
     )
 
     assert result.returncode == 0, result.stdout + result.stderr

@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""
-Eva CLI launcher.
-
-This wrapper should behave like the installed `hermes` command, including
-subcommands such as `gateway`, `cron`, and `doctor`.
-"""
+"""Compatibility launcher for scripts that invoke Eva under the former ``hermes`` name."""
 
 if __name__ == "__main__":
     from hermes_cli.main import main

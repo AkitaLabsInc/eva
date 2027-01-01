@@ -67,7 +67,7 @@ def get_hermes_home_override() -> str | None:
 
 
 def _expand_hermes_home(path: str) -> Path:
-    """Expand environment and user-home syntax in a Hermes home path."""
+    """Expand environment and user-home syntax in an Eva home path."""
     return Path(os.path.expanduser(os.path.expandvars(path)))
 
 
@@ -914,8 +914,8 @@ def display_hermes_home(home: Path | None = None) -> str:
 
 
 def profile_cli_selector() -> str:
-    """``-p <name> `` (trailing space) pinning copy-pasteable ``hermes ...`` guidance to the
-    active profile: a bare ``hermes`` follows the sticky ``active_profile`` file, which can name a
+    """``-p <name> `` (trailing space) pinning copy-pasteable ``eva ...`` guidance to the
+    active profile: a bare ``eva`` follows the sticky ``active_profile`` file, which can name a
     different database than the one that failed (#105887). A named profile gets ``-p <name> ``;
     the root home (``default``, including a custom HERMES_HOME root) gets ``-p default `` only
     while another profile is sticky, else ``""``. A home outside any root's profile tree gets
@@ -942,9 +942,8 @@ def secure_parent_dir(path: Path) -> None:
         import logging
 
         logging.getLogger(__name__).warning(
-            "Not restricting permissions on %s: it is inside the "
-            "hermes-agent install directory (%s). Credential files are "
-            "normally stored under the hermes home directory instead.", parent, _INSTALL_ROOT,
+            "Leaving permissions unchanged on %s inside the Eva "
+            "install directory (%s). Store credential files in the Eva home directory.", parent, _INSTALL_ROOT,
         )
         return
     with contextlib.suppress(OSError):
@@ -1310,7 +1309,7 @@ def get_scratch_dir(home: str | Path | None = None, *, prune: bool = True) -> Pa
     The pass itself runs in a detached child process (``hermes_constants_scratch_detach``): the
     directory is created and permissioned before this returns, no caller (the boot hook
     included) waits on the idle scan or the ``rmtree`` of a multi-GB entry, and the pass still
-    finishes when the caller is a ``hermes`` command that exits a moment later.
+    finishes when the caller is an ``eva`` command that exits a moment later.
 
     Permissions follow :func:`apply_secure_dir_policy`, so an explicit ``HERMES_HOME_MODE`` or
     a managed/shared home is honored instead of a blanket ``0700`` (#117347).
@@ -1816,7 +1815,7 @@ FIRST_PARTY_MODULE_ROOTS = frozenset({
 
 
 def is_first_party_module(name: str | None) -> bool:
-    """True when *name* ships with Hermes (exact first segment; ``startswith`` would claim ``agentops``)."""
+    """True when *name* ships with Eva (exact first segment; ``startswith`` would claim ``agentops``)."""
     root = str(name).split(".")[0] if name else ""
     return bool(root) and (root in FIRST_PARTY_MODULE_ROOTS or root.startswith("hermes_"))
 

@@ -610,8 +610,8 @@ class _ManagedRotatingFileHandler(RotatingFileHandler):
             if not self._unavailable_reported:
                 self._unavailable_reported = True
                 _quietly(lambda: print(
-                    f"hermes_logging: {self.baseFilename} unavailable ({exc}); "
-                    "file logging paused until it recovers", file=_safe_stderr()))
+                    f"Eva could not open {self.baseFilename} ({exc}). "
+                    "File logging paused until it recovers", file=_safe_stderr()))
             if self.stream is not None:
                 _quietly(self.stream.close)
             self.stream = None  # type: ignore[assignment]
