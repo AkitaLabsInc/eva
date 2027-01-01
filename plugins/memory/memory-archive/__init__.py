@@ -55,7 +55,8 @@ _WORD = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]{1,}")
 def _terms(text: str, limit: int = 12) -> list[str]:
     words: list[str] = []
     for word in _WORD.findall((text or "").lower()):
-        if word in _STOP or len(word) < 3 or word in words:
+        word = word.strip("._+-")
+        if len(word) < 3 or word in _STOP or word in words:
             continue
         words.append(word[:64])
         if len(words) >= limit:
@@ -73,7 +74,8 @@ def _digest(text: str) -> str:
 
 
 def _tokens(text: str) -> frozenset[str]:
-    return frozenset(word for word in _WORD.findall((text or "").lower()) if len(word) > 2 and word not in _STOP)
+    words = (word.strip("._+-") for word in _WORD.findall((text or "").lower()))
+    return frozenset(word for word in words if len(word) > 2 and word not in _STOP)
 
 
 def _similarity(left: frozenset[str], right: frozenset[str]) -> float:

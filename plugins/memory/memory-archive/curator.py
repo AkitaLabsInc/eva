@@ -33,7 +33,8 @@ STALE_DAYS = 30
 
 
 def _tokens(text: str) -> frozenset[str]:
-    return frozenset(w for w in _WORD.findall((text or "").lower()) if len(w) > 2 and w not in _STOP)
+    words = (w.strip("._+-") for w in _WORD.findall((text or "").lower()))
+    return frozenset(w for w in words if len(w) > 2 and w not in _STOP)
 
 
 def _sim(a: frozenset[str], b: frozenset[str]) -> float:

@@ -41,7 +41,8 @@ PREFETCH_HITS = 3
 def _terms(text: str, limit: int = 12) -> list[str]:
     words: list[str] = []
     for word in _WORD.findall((text or "").lower()):
-        if word in _STOP or len(word) < 3 or word in words:
+        word = word.strip("._+-")
+        if len(word) < 3 or word in _STOP or word in words:
             continue
         words.append(word[:64])
         if len(words) >= limit:
