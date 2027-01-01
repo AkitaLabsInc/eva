@@ -59,9 +59,10 @@ def now_iso() -> str:
 
 def build_agent_card(*, name: str, url: str, description: str, skills: Optional[list[dict]] = None,
                      streaming: bool = False, push_notifications: bool = False, auth_required: bool = False,
-                     tenant: str = "") -> dict:
+                     tenant: str = "", host: Optional[dict[str, Any]] = None) -> dict:
     """A2A v1.0 Agent Card. ``tenant`` is the optional multi-tenancy routing key on
-    AgentInterface; when present, clients MUST echo it in request params."""
+    AgentInterface; when present, clients MUST echo it in request params. ``host`` is the Eva
+    extension: machine facts (strings/ints/bools only) that let swarm peers route by host."""
     iface: dict[str, Any] = {"url": url, "protocolBinding": "JSONRPC", "protocolVersion": PROTOCOL_VERSION, **({"tenant": tenant} if tenant else {})}
     card: dict[str, Any] = {
         "name": name,
@@ -77,6 +78,8 @@ def build_agent_card(*, name: str, url: str, description: str, skills: Optional[
     if auth_required:
         card["securitySchemes"] = {"bearer": {"type": "http", "scheme": "bearer"}}
         card["security"] = [{"bearer": []}]
+    if host:
+        card["host"] = host
     return card
 
 

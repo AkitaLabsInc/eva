@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from gateway.platforms._shared import coerce_port as _coerce_int, get_scoped_secret as _get_scoped_secret
 
-from . import protocol, security
+from . import host_info, protocol, security
 from .swarm import SWARM_TOOLS
 from .swarm_plan import PLAN_TOOLS
 from hermes_cli.urllib_security import open_credentialed_url
@@ -206,6 +206,9 @@ def a2a_discover(args: dict, **_: Any) -> str:
              f"Protocol: {proto}",
              f"Streaming: {bool(caps.get('streaming'))}  Push: {bool(caps.get('pushNotifications'))}  Auth required: {auth}",
              f"Skills ({len(skills)}):"]
+    host_line = host_info.host_summary(card.get("host"))
+    if host_line:
+        lines.insert(4, f"Host: {host_line}")
     lines.extend(f"  - {s.get('name', s.get('id', '?'))}: {s.get('description', '')}" for s in skills[:20])
     return "\n".join(lines)
 

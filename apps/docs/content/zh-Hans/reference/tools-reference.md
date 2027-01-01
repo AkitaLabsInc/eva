@@ -16,7 +16,7 @@ description: "Eva 内置工具权威参考，按工具集分组"
 
 ## 智能体间通信工具
 
-`a2a_discover` 读取对端的智能体名片，`a2a_list` 列出已知对端及会话，`a2a_history` 根据上下文 ID 读取已保存的会话。`a2a_call` 向单个对端发送消息，`a2a_orchestrate` 根据声明的能力分发请求。`swarm_nodes` 与 `swarm_discover` 探测已配置对端的智能体名片以获取存活状态、延迟与技能；`swarm_dispatch` 向最健康的匹配节点分发任务（可选法定人数），`swarm_vote` 统计跨节点投票。`swarm_plan` 保存任务 DAG，`swarm_run` 在各节点间执行或续跑，`swarm_board` 读取计划状态与各任务结果。只发送愿意与接收方共享的内容。
+`a2a_discover` 读取对端的智能体名片，`a2a_list` 列出已知对端及会话，`a2a_history` 根据上下文 ID 读取已保存的会话。`a2a_call` 向单个对端发送消息，`a2a_orchestrate` 根据声明的能力分发请求。`swarm_nodes` 与 `swarm_discover` 探测已配置对端的智能体名片以获取存活状态、延迟与技能；`swarm_dispatch` 向最健康的匹配节点分发任务（可选法定人数），`swarm_vote` 统计跨节点投票。`swarm_plan` 保存任务 DAG，`swarm_run` 在各节点间执行或续跑，`swarm_board` 读取计划状态与各任务结果。`swarm_consensus` 在破坏性修复前请各节点对拟执行的主机操作 APPROVE 或 REJECT（任一 REJECT 即否决；无回复绝不视为批准）。只发送愿意与接收方共享的内容。
 
 ## `browser` 工具集
 

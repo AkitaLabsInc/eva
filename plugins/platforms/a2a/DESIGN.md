@@ -49,6 +49,22 @@ must not touch core files.** A2A now lives entirely under
   per-peer reply parsing (exact first/second line, then token-boundary search)
   and a tally with majority/plurality winner, tie or quorum-shortfall report.
   Nothing is fabricated when inconclusive.
+- `swarm_consensus(action, evidence?, capability?, quorum?)` — EvaOS body
+  consensus: ask peers to APPROVE/REJECT a proposed host action. Any REJECT is
+  a veto; otherwise APPROVED only at `quorum` approvals (default strict majority
+  of valid votes). Errors, invalid replies and silence never count as approval
+  (fail closed when no peer can be asked).
+- Host facts (`host_info.py`): the Agent Card carries a `host` block built from
+  `hermes_platform.host.summary.machine_facts()` + `facts.cpu_count()` — flat
+  strings/ints/bools (JCS card signatures refuse floats), no hostname/user;
+  `A2A_ADVERTISE_HOST=false` disables it. `swarm._probe` stores the peer's
+  block and `_node_terms` adds os_family/arch/machine_kind/gpu_class tokens so
+  capability routing can target hosts (e.g. `netbsd`).
+- CLI (`swarm_cli.py`): `ctx.register_cli_command(name="a2a", ...)` exposes
+  `eva a2a status|nodes|discover|dispatch|vote|consensus|plan|run|board`
+  mapping to the same tool handlers. The command name equals the platform name
+  because a deferred platform's CLI is resolved by matching the invoked command
+  against the platform registry (`hermes_cli/main.py`).
 
 ### Swarm planning (`swarm_plan.py`, same `a2a` toolset)
 - Ledger: one JSON document per plan at `get_hermes_home()/a2a_swarm/plans/
@@ -184,6 +200,7 @@ them (#11025 requirement). The `a2a_history` tool recalls them by context id.
 | #7517 et al. | Multi-peer orchestration | `a2a_orchestrate` |
 | Swarm intelligence | Multi-node Evas: membership, health-aware dispatch, voting | `swarm.py` (`swarm_*` tools) |
 | Swarm planning | Task DAG, durable blackboard, resumable idempotent execution | `swarm_plan.py` (`swarm_plan`/`swarm_run`/`swarm_board`) |
+| EvaOS integration | Host facts on the card, body-consensus healing gate, `eva a2a` CLI | `host_info.py`, `swarm_consensus`, `swarm_cli.py` |
 
 ## Deliberately out of scope (future, not this pass)
 - **a2a-sdk / gRPC + HTTP+JSON bindings.** Only the JSONRPC binding is
@@ -203,6 +220,8 @@ plugins/platforms/a2a/
 ├── tools.py         # outbound client tools
 ├── swarm.py         # swarm layer: membership, health-ranked dispatch, voting
 ├── swarm_plan.py    # swarm planner DAG, ledger/blackboard, resumable execution
+├── swarm_cli.py     # `eva a2a ...` CLI over the client + swarm tools
+├── host_info.py     # host facts for the Agent Card and node records
 ├── protocol.py      # Agent Card, JSON-RPC framing, task store, persistence
 ├── security.py      # auth/identity, injection filters, redaction, audit
 ├── DESIGN.md

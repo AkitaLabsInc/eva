@@ -22,6 +22,11 @@ description: >
   retries/failover (idempotent: completed tasks are skipped, {{task_id}}
   placeholders pass results downstream), and swarm_board reads the blackboard.
 
+  EVAOS INTEGRATION: Agent Cards carry machine facts (OS, arch, CPU, RAM, GPU,
+  machine kind from hermes_platform) so peers can route by host, and
+  swarm_consensus asks peers to APPROVE/REJECT a proposed host action before a
+  disruptive repair (veto + quorum). The `eva a2a ...` CLI mirrors the tools.
+
   INBOUND (platform adapter): exposes Eva as an A2A-discoverable agent. An
   Agent Card is served at /.well-known/agent-card.json (v1.0 canonical path;
   legacy agent.json also answers) and incoming tasks are routed
@@ -54,6 +59,7 @@ provides_tools:
   - swarm_plan
   - swarm_run
   - swarm_board
+  - swarm_consensus
 # requires_env / optional_env are surfaced in the `eva config` UI via the
 # platform-plugin env var injector in hermes_cli/config.py.
 requires_env: []
@@ -81,6 +87,10 @@ optional_env:
   - name: A2A_AGENT_NAME
     description: "Name advertised on this agent's Agent Card (default: hostname-derived)."
     prompt: "A2A agent name"
+    password: false
+  - name: A2A_ADVERTISE_HOST
+    description: "Advertise machine facts (OS, arch, CPU, RAM, GPU, machine kind from hermes_platform) on this node's Agent Card for swarm routing. Set false to keep them off the public card."
+    prompt: "Advertise host facts on the Agent Card? (true/false, default true)"
     password: false
   - name: A2A_ALLOW_ALL_USERS
     description: "Allow any authenticated A2A peer to reach the agent (dev only)."

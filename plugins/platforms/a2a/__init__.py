@@ -1,5 +1,6 @@
-"""A2A (Agent-to-Agent) plugin: registers the inbound ``a2a`` platform adapter and the
-five outbound client tools of the ``a2a`` toolset through the public PluginContext."""
+"""A2A (Agent-to-Agent) plugin: registers the inbound ``a2a`` platform adapter, the ``a2a``
+toolset (client tools + the Eva swarm layer) and the ``eva a2a ...`` CLI through the public
+PluginContext."""
 
 from __future__ import annotations
 
@@ -102,6 +103,20 @@ def register(ctx) -> None:
         register_tools(ctx)
     except Exception:
         logger.warning("A2A: failed to register client tools", exc_info=True)
+    try:
+        from . import swarm_cli
+        ctx.register_cli_command(
+            name="a2a",
+            help="A2A and Eva swarm: nodes, discover, dispatch, vote, consensus, plan, run, board",
+            setup_fn=swarm_cli.register_cli,
+            handler_fn=swarm_cli.dispatch,
+            description=(
+                "Agent-to-agent and swarm commands: membership (nodes/discover), dispatch, vote and "
+                "health consensus across peers, and the swarm plan ledger (plan/run/board)."
+            ),
+        )
+    except Exception:
+        logger.warning("A2A: failed to register CLI command", exc_info=True)
     try:
         from .adapter import A2AAdapter
         ctx.register_platform(

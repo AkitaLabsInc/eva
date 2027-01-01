@@ -505,6 +505,10 @@ An import inside a `try` whose fallback still resolves is not a break. To keep t
 
 Run it locally with `python3 scripts/ci/catalog_core_imports.py check --base "$(git merge-base origin/main HEAD)"` (the merge base, so a branch is not blamed for what `main` added since it was cut), and re-index one entry with `python3 scripts/ci/catalog_core_imports.py build <name>`. The check only asks whether an imported name still exists. A name that stays but changes behaviour or signature passes, and so does a name read as an attribute after `import module` (`hermes_constants.get_hermes_home()`), where only the module is imported.
 
+## Host facts
+
+Read this machine's facts (OS family and release, native architecture, CPU model and count, RAM, GPU class, machine kind) from `hermes_platform.host.summary` (`machine_facts()`) or `hermes_platform.host.facts` (`cpu_count()`, `gpu_class()`). Both are cached per process and take no environment input — do not shell out or parse `/proc` yourself. The bundled A2A plugin uses them for the `host` block on its Agent Card (`A2A_ADVERTISE_HOST=false` keeps it off the public card).
+
 ## What you're building
 
 A **calculator** plugin with two tools:

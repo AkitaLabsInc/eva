@@ -17,7 +17,7 @@ import urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
-from . import security
+from . import host_info, security
 
 _PROBE_TIMEOUT = 5
 _MEMBERSHIP_TTL = 30.0
@@ -76,6 +76,7 @@ def _probe(name: str, entry: dict, timeout: float = _PROBE_TIMEOUT) -> dict:
         "latency_ms": None,
         "description": "",
         "skills": [],
+        "host": {},
         "error": "",
         "rejected": False,
     }
@@ -98,6 +99,8 @@ def _probe(name: str, entry: dict, timeout: float = _PROBE_TIMEOUT) -> dict:
     if isinstance(card, dict):
         node["description"] = str(card.get("description") or "")
         node["skills"] = _skill_entries(card)
+        host = card.get("host")
+        node["host"] = host if isinstance(host, dict) else {}
     return node
 
 
@@ -171,6 +174,12 @@ def _node_terms(node: dict) -> set[str]:
         terms.add(str(skill.get("id") or "").lower())
         terms.add(str(skill.get("name") or "").lower())
         terms.update(str(t).strip().lower() for t in skill.get("tags") or [])
+    host = node.get("host")
+    if isinstance(host, dict):
+        for key in ("os_family", "arch", "machine_kind", "gpu_class"):
+            value = str(host.get(key) or "").strip().lower()
+            if value and value not in ("none", "unknown"):
+                terms.add(value)
     terms.discard("")
     return terms
 
@@ -259,6 +268,9 @@ def _format_node(node: dict) -> str:
     skills = [s for s in skills if s]
     if skills:
         extras.append(f"skills: {', '.join(skills)}")
+    host_text = host_info.host_summary(node.get("host"))
+    if host_text:
+        extras.append(host_text)
     if node.get("description") and node.get("online"):
         extras.append(str(node["description"]))
     suffix = f" — {'; '.join(extras)}" if extras else ""
@@ -460,6 +472,101 @@ def swarm_vote(args: dict, **_: Any) -> str:
     return "\n".join(lines)
 
 
+_CONSENSUS_RE = re.compile(
+    r"(?<![a-z])(approve|approved|approval|reject|rejected|rejection)(?![a-z])", re.IGNORECASE
+)
+
+
+def _brief(text: Any, limit: int = 160) -> str:
+    clean = " ".join(str(text or "").split())
+    return clean if len(clean) <= limit else clean[: limit - 1] + "…"
+
+
+def _parse_consensus(reply: str) -> tuple[str, str]:
+    """'approve' | 'reject' | '' from a peer reply, plus its one-line reason."""
+    text = (reply or "").strip()
+    if not text:
+        return "", ""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    head = "\n".join(lines[:2])
+    match = _CONSENSUS_RE.search(head) or _CONSENSUS_RE.search(text)
+    if match is None:
+        return "", ""
+    word = match.group(1).lower()
+    verdict = "approve" if word.startswith("approv") else "reject"
+    rest = (text[: match.start()] + " " + text[match.end():]).strip(" \n\t:—-–.,")
+    return verdict, _brief(rest)
+
+
+def _consensus_prompt(action: str, evidence: str) -> str:
+    lines = [
+        "Swarm health-correction consensus check from a peer Eva node.",
+        f"Proposed host action: {action}",
+    ]
+    if evidence:
+        lines.append(f"Evidence reported: {evidence}")
+    lines.append(
+        "Should the node proceed? Reply with APPROVE or REJECT on the first line, then one short reason."
+    )
+    return "\n".join(lines)
+
+
+def swarm_consensus(args: dict, **_: Any) -> str:
+    """Body-consensus gate before a disruptive host action: peers APPROVE or REJECT.
+
+    Any REJECT is a veto; otherwise the action is APPROVED only when the approval count reaches
+    ``quorum`` (default: strict majority of valid votes). No reply, an unrecognised reply or a
+    failed peer never counts as approval."""
+    action = str(args.get("action") or "").strip()
+    if not action:
+        return "Error: 'action' is required."
+    evidence = str(args.get("evidence") or args.get("symptom") or "").strip()
+    capability = str(args.get("capability") or "*").strip() or "*"
+    quorum = _int_arg(args.get("quorum"), 0, 0, 100)
+    context_id = str(args.get("context_id") or "").strip()
+    targets, matched = _targets(capability, 0)
+    if not targets:
+        return f"{_no_targets_error(capability, matched)} No peer corroboration — treat as NOT approved."
+    results = _run_dispatch(targets, _consensus_prompt(action, evidence), context_id, "all")
+    approvals: list[tuple[str, str]] = []
+    rejections: list[tuple[str, str]] = []
+    invalid: list[str] = []
+    failures: list[str] = []
+    for name, reply in results:
+        if reply.startswith("Error:"):
+            failures.append(f"{name}: {_brief(reply)}")
+            continue
+        verdict, reason = _parse_consensus(reply)
+        if verdict == "approve":
+            approvals.append((name, reason))
+        elif verdict == "reject":
+            rejections.append((name, reason))
+        else:
+            invalid.append(name)
+    valid = len(approvals) + len(rejections)
+    required = quorum if quorum else (valid // 2 + 1 if valid else 1)
+    if rejections:
+        decision = "REJECTED"
+        detail = f"vetoed by {rejections[0][0]} ({len(approvals)} approve, {len(rejections)} reject)"
+    elif valid and len(approvals) >= required:
+        decision = "APPROVED"
+        detail = f"{len(approvals)}/{required} approval(s) of {valid} valid vote(s)"
+    else:
+        decision = "NO CONSENSUS"
+        detail = f"{len(approvals)} approve, {len(rejections)} reject, {required} required"
+    lines = [
+        f"Consensus on '{_brief(action)}': {decision} — {detail} ({len(results)} peer(s) asked)"
+    ]
+    for name, reason in approvals:
+        lines.append(f"  - {name}: APPROVE" + (f" — {reason}" if reason else ""))
+    for name, reason in rejections:
+        lines.append(f"  - {name}: REJECT" + (f" — {reason}" if reason else ""))
+    for name in invalid:
+        lines.append(f"  - {name}: unrecognised reply (not counted as approval)")
+    lines.extend(f"  - {line}" for line in failures)
+    return "\n".join(lines)
+
+
 # name -> (handler, description, properties, required)
 SWARM_TOOLS: dict[str, tuple[Any, str, dict, list[str]]] = {
     "swarm_nodes": (
@@ -534,5 +641,24 @@ SWARM_TOOLS: dict[str, tuple[Any, str, dict, list[str]]] = {
             "context_id": _str("Optional: shared context id for all peers."),
         },
         ["question", "options"],
+    ),
+    "swarm_consensus": (
+        swarm_consensus,
+        "Body-consensus gate before a disruptive host action (restarting a service, firewall or "
+        "package changes, reboot): asks capability-matched peers to APPROVE or REJECT the action "
+        "with a reason. Any REJECT vetoes; otherwise it is APPROVED only when approvals reach "
+        "'quorum' (default: strict majority of valid votes). Silence or an unrecognised reply "
+        "never counts as approval.",
+        {
+            "action": _str("The proposed host action to corroborate, e.g. 'restart npfd and reload npf.conf'."),
+            "evidence": _str("Optional: the observed evidence/symptom the peers should judge."),
+            "capability": _str("Optional: only ask peers advertising this capability (default '*')."),
+            "quorum": {
+                "type": "integer",
+                "description": "Optional: approvals required (default: strict majority of valid votes).",
+            },
+            "context_id": _str("Optional: shared context id for all peers."),
+        },
+        ["action"],
     ),
 }

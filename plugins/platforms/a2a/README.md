@@ -31,7 +31,7 @@ a2a_agents:
 
 ## Outbound — call other agents
 
-The agent gets twelve tools — five direct A2A client tools and seven swarm tools:
+The agent gets thirteen tools — five direct A2A client tools and eight swarm tools:
 
 - `a2a_discover(url)` — what can this agent do?
 - `a2a_call(agent, message, context_id?)` — send it a task, get the reply.
@@ -56,12 +56,21 @@ The agent gets twelve tools — five direct A2A client tools and seven swarm too
   dependents of a failed task become blocked.
 - `swarm_board(plan_id?, task_id?, full?)` — read the blackboard: saved plans,
   task statuses (peer, attempts, snippets), or one task's full output.
+- `swarm_consensus(action, evidence?, capability?, quorum?)` — body-consensus
+  gate before a disruptive host action: peers APPROVE/REJECT; any REJECT
+  vetoes, silence never counts as approval.
 
 Swarm tools treat the configured `a2a_agents` as one multi-node Eva: Agent Card
 skills extend capability matching, offline peers are ranked last (and skipped
 when an online match exists), and replies report whether a quorum was reached.
 `swarm_plan` / `swarm_run` / `swarm_board` add durable multi-step orchestration
 on top: plans survive restarts and context compaction.
+
+EvaOS integration: Agent Cards carry a `host` block (OS, arch, CPU, RAM, GPU,
+machine kind from `hermes_platform`) unless `A2A_ADVERTISE_HOST=false`, so
+`swarm_nodes` shows peer hardware and capabilities like `netbsd` or `x86_64`
+route by host. The `eva a2a ...` CLI (`status|nodes|discover|dispatch|vote|`
+`consensus|plan|run|board`) mirrors the tools from a shell.
 
 ## Inbound — be callable
 

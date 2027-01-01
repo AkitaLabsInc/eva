@@ -32,6 +32,7 @@ A2A_CLIENT_TOOLS = {
     "a2a_list",
     "a2a_orchestrate",
     "swarm_board",
+    "swarm_consensus",
     "swarm_discover",
     "swarm_dispatch",
     "swarm_nodes",

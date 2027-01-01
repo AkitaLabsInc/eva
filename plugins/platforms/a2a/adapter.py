@@ -28,7 +28,7 @@ from gateway.platforms.event import MessageEvent, MessageType, ProcessingOutcome
 from gateway.config import Platform
 from gateway.platforms._shared import coerce_port as _to_int, get_scoped_secret as _get_scoped_secret
 
-from . import protocol, security
+from . import host_info, protocol, security
 
 logger = logging.getLogger(__name__)
 
@@ -502,6 +502,7 @@ class A2AAdapter(BasePlatformAdapter):
             description=agent.get("description") or _DEFAULT_DESCRIPTION, skills=self._advertised_skills(agent),
             streaming=bool(agent.get("local", True)), push_notifications=True,
             auth_required=not self._security_context.localhost_only(), tenant=str(agent.get("tenant") or ""),
+            host=host_info.host_facts(),
         )
 
     def _advertised_skills(self, agent: Optional[dict] = None) -> list[dict]:
