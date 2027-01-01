@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#040710" />
     <meta
       name="description"
-      content="Meet Eva, a self-hosted AI agent from Akita Labs. Remember projects, schedule work and monitor your host on Linux, FreeBSD, Adamantium and NetBSD."
+      content="Eva is a self-hosted AI agent with long-term memory, host monitoring and multi-agent coordination. Run her on Linux, FreeBSD, NetBSD or Adamantium."
     />
     <meta property="og:title" content="Meet Eva · Akita Labs" />
     <meta
       property="og:description"
-      content="A self-hosted AI agent that remembers your work and watches over your machine."
+      content="Eva remembers past decisions, checks her own services and coordinates a swarm of agents across machines you control."
     />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="./assets/eva.png" />
@@ -64,8 +64,8 @@
           <div class="intro">
             <h1 id="title">Meet <span>Eva.</span></h1>
             <p>
-              She remembers your work, automates everyday tasks, and watches over your system. All from a machine you
-              control.
+              She remembers why you made a decision, checks her own health and leads a swarm of agents on machines
+              you control.
             </p>
             <div class="actions">
               <a class="primary" href="#capabilities"
@@ -95,26 +95,26 @@
         <div class="features">
           <article>
             <svg class="icon" aria-hidden="true"><use href="#memory" /></svg>
-            <h3>Remember your projects</h3>
-            <p>Search past conversations, pick up a task in another session, and save a useful procedure as a skill.</p>
+            <h3>Explore a memory lattice</h3>
+            <p>With the Holographic plugin, Eva can trace a project back to the people who made key decisions.</p>
           </article>
           <article>
             <svg class="icon" aria-hidden="true"><use href="#clock" /></svg>
-            <h3>Keep a routine</h3>
-            <p>Schedule a morning brief, collect changes from a project, and have the results sent to your chat.</p>
+            <h3>Coordinate agents</h3>
+            <p>Eva Swarm runs tasks in parallel across machines. Pause to check the results and resume later.</p>
           </article>
           <article>
             <svg class="icon" aria-hidden="true"><use href="#pulse" /></svg>
-            <h3>Watch your host with EvaOS</h3>
-            <p>On NetBSD, Eva tracks boots, hardware and services. She can spot a stopped worker and verify its recovery.</p>
+            <h3>Watch her system on EvaOS</h3>
+            <p>On NetBSD, Eva learns her host’s normal workload, spots a failed service and checks whether a restart worked.</p>
           </article>
         </div>
         <div class="example" id="example">
           <div>
             <h3>While you were away</h3>
             <p>
-              Eva’s optional host monitor keeps a journal even when chat is closed. Open it in the morning to see what
-              happened overnight.
+              EvaOS keeps a local journal while chat is closed. With recovery enabled, Eva can show you what
+              failed and how she fixed it.
             </p>
           </div>
           <div class="conversation">
@@ -133,7 +133,7 @@
         <div class="wrap block">
           <h2 id="market-title">Eva Market</h2>
           <p class="lede">
-            Choose the tools that fit your work. Here are a few community plugins you can explore inside Eva.
+            Give Eva tools to review code, plan your day or manage Tor. Explore a few plugins from Akita Labs.
           </p>
           <div class="filters" role="group" aria-label="Filter plugin examples" hidden>
             <button aria-pressed="true" data-category="all">All</button>
@@ -200,8 +200,8 @@
           <details>
             <summary>Where does Eva run?</summary>
             <p>
-              Eva runs on your own host. Use the terminal, a web workspace, the desktop app, or a connected messaging
-              service to work with her. You can
+              Run Eva on Linux, FreeBSD, NetBSD or Adamantium (Workstation and Core). Talk to her in the terminal,
+              web workspace, desktop app or a messaging service. You can
               <a href="https://github.com/AkitaLabsInc/eva#quick-install">install Eva locally</a> or
               <a href="https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/getting-started/installation.md#remote-vps-over-ssh">set up a server over SSH</a>.
             </p>
@@ -209,18 +209,21 @@
           <details>
             <summary>What is EvaOS?</summary>
             <p>
-              EvaOS pairs Eva with stock NetBSD. The host keeps a local journal even when chat is closed. Ask Eva what
-              changed overnight, which process was busy and whether a service came back online. The
+              EvaOS pairs Eva with stock NetBSD. Her self-awareness comes from live readings and a journal that
+              starts at boot. She learns her host’s usual CPU and memory use. Ask her which processes were busy
+              overnight or schedule a morning report. The
               <a href="https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/guides/evaos.md">EvaOS guide</a>
-              covers USB installation, setup on an existing NetBSD host and checks after a reboot.
+              covers installation, service recovery and opt-in Tor browsing. If the Tor proxy fails, Chromium may
+              connect directly.
             </p>
           </details>
           <details>
             <summary>Can Eva share work across machines?</summary>
             <p>
               Yes. With <a href="https://github.com/AkitaLabsInc/eva/blob/main/apps/docs/content/en/user-guide/messaging/a2a.md#run-a-plan-from-the-terminal">Eva Swarm</a>,
-              one agent can find research papers and another can write a brief from the results. Each agent keeps
-              its own tools and credentials. You can check progress and resume a saved plan after an interruption.
+              Eva chooses available agents with the right skills. Two can independently review a test report.
+              You can require them to agree on which tests failed before a third drafts the release update.
+              Each agent keeps its own tools and credentials.
             </p>
           </details>
           <details>
@@ -233,8 +236,10 @@
           <details>
             <summary>Can I keep my conversations local?</summary>
             <p>
-              Yes. Choose a local model with Ollama and local tools. OpenRouter sends model requests to your chosen
-              provider. Connected services and plugins can also send data outside your machine.
+              Yes. Choose a local model with Ollama and local tools. For long-term memory, Eva’s local archive can
+              recall relevant notes in a new chat. Or choose Holographic and enable graph expansion so Eva can follow
+              links between related facts. OpenRouter sends requests to your chosen provider. Connected services
+              and plugins can also send data outside your machine.
             </p>
           </details>
           <details>
@@ -245,10 +250,11 @@
             </p>
           </details>
           <details>
-            <summary>How do community plugins work?</summary>
+            <summary>Where do I find apps and plugins?</summary>
             <p>
-              Inside Eva Market, check the author, source, permissions, and compatibility before choosing an extension.
-              Catalog entries point to specific revisions. Some plugins need extra software or a service account.
+              Open Eva Market in the web workspace or desktop app. Check the publisher, source, permissions and
+              compatibility before installing. Each catalog entry points to a specific revision. Some plugins
+              need extra software or a service account.
             </p>
           </details>
           <details>

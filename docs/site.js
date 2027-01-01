@@ -50,14 +50,14 @@ const examples = [
     conversation.querySelector('.trace').textContent
   ],
   [
-    'Where did we leave the website?',
-    'You chose the blue portrait and asked for a mobile preview. The next step was to check the navigation on a small screen.',
-    'Found in the project history'
+    'Was it the backup again?',
+    'In April, you moved the backup to 03:00 because it slowed the dashboard. Last night the dashboard was back up by then.',
+    'Recalled from the April maintenance notes'
   ],
   [
-    'Send me a summary every Friday at noon.',
-    'I scheduled a weekly summary of the project changes. I’ll send it to this chat at noon, Toronto time.',
-    'Fridays · 12 pm · America/Toronto'
+    'Did our other hosts see the same thing?',
+    'Two agents checked their local journals in parallel. The lab stayed online. The office dashboard also stopped at 02:14.',
+    'Eva Swarm · 2 of 2 hosts reported'
   ]
 ]
 let example = 0
