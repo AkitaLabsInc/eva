@@ -180,7 +180,9 @@ The reference appliance uses NetBSD 11.1 GENERIC with the
 `base`, `comp`, `etc`, `modules` and `man` sets and no `xbase`, `xcomp`, `xetc`,
 `xfont`, `xserver` or `gpufw`; 16 GB of RAM; a 16 GB `/` and a 60 GB `/srv`;
 `/tmp` as a tmpfs of about 1 GB and `/var/shm` of 256 MB; roughly 30–35 <!-- no-tmp: ok — the image's own /etc/fstab mount point -->
-packages with no `rust-bin`, `go` or `cmake` left behind. The image uses
+packages with no `rust-bin`, `go` or `cmake` left behind. Both filesystems carry
+the `log` mount option (WAPBL metadata journaling), so an unclean shutdown
+replays the journal instead of risking corruption of the root filesystem. The image uses
 `kern.securelevel=1`, an npf default-deny ruleset and no `wscons` console.
 Services run under the accounts configured in rc.d. A dedicated appliance may
 deliberately run Eva as root. See [acknowledging root access](../guides/netbsd-body.md)

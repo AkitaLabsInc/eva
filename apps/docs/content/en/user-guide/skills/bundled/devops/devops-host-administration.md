@@ -16,10 +16,10 @@ Maintain Linux, FreeBSD and NetBSD hosts safely.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/devops/host-administration` |
-| Version | `1.4.0` |
-| Author | sh4un (@sh4un-dot-com) + Eva |
+| Version | `1.5.0` |
+| Author | Akita Labs + Eva |
 | License | MIT |
-| Platforms | linux, freebsd, netbsd |
+| Platforms | linux, freebsd, netbsd, adamantium |
 | Tags | `system-administration`, `freebsd`, `netbsd`, `linux`, `maintenance` |
 
 ## Reference: full SKILL.md
@@ -79,6 +79,13 @@ On a NetBSD Eva appliance, `sh scripts/netbsd_appliance.sh --check` in the Eva c
 On NetBSD with pkgin, verify the configured pkgsrc branch against available quarterly releases. Refresh metadata with `pkgin -f update` before reporting the result of `pkgin -n upgrade`. State the branch and time checked. Preview disk impact on the filesystem holding `/usr/pkg`. A branch change needs a reviewed plan and rollback packages or a snapshot. Restoring a repository URL alone cannot undo package replacements.
 
 After approved changes, check package warnings and the new preview. A package manager update can expose another batch. Verify Python imports, service logs, listeners and a fresh connection after runtime changes. Keep the original session open. Schedule disruptive restarts separately. Inspect process names and PIDs without dumping command arguments.
+
+### NetBSD filesystem integrity
+
+- Panics in the unlink path — `ffs_blkfree: bad size ... fs = /` or `ufs_inactive: dirty filesystem?` with a stack through `ffs_truncate`, `ufs_remove` and `VOP_REMOVE` — point to a corrupt ffs, often an unlogged root. Check `mount` (`/dev/dkN on / type ffs (local)` without `log`) and `dumpfs /dev/rdkN` (`wapbl version 0x0`). A boot-journal line of `clean reported` does not prove the filesystem is consistent.
+- Repair at the next boot with a forced check. Back up `/etc/rc.conf` first, then set `fsck_flags="-f -y"` (the default `-p` preen skips filesystems marked clean). `/etc/rc.d/fsck_root` runs it on `/` before the root remount and `/etc/rc.d/fsck` (`fsck -x /`) checks the remaining fstab pass-1/2 entries in the same boot. rc-script output is saved to `/var/run/rc.log`, not `/var/log/messages` — read the fsck report there. Remove the flag after a clean boot and verify read-only with `fsck_ffs -n /dev/rdkN` (safe while mounted; must reach Phase 5 with no `FIXED` lines) plus a `dumpfs` free-count comparison.
+- If the terminal refuses `shutdown`/`reboot`, hand the operator the exact command and verify the check results on the next boot. Postpone package transactions and other unlink-heavy writes until the filesystem is repaired — those operations are what trigger the panic.
+- Journal the root filesystem so an unclean shutdown replays instead of corrupting: add `log` to the `/` fstab options (back it up first) and apply it with `mount -u -o rw,log /` — `wapbl(4)` creates the in-filesystem journal on that remount (`tunefs -l` is only for pre-sizing). Confirm `mount` shows `(log, local)` and `dumpfs` shows `wapbl version 0x1`. Do this on a consistently clean filesystem.
 
 ## Procedure
 
