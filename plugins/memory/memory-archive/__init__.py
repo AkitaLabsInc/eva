@@ -502,8 +502,23 @@ class ArchiveMemory(MemoryProvider):
     def prefetch(self, query: str, *, session_id: str = "") -> str:
         hits = self._search(query, limit=PREFETCH_HITS)
         block, count = pack_cards(hits) if isinstance(hits, list) else ("", 0)
+        extra, extra_count = self._atlas_prefetch(query)
+        if extra_count:
+            header = "Atlas library recall (files + graph):"
+            block = (block + "\n" if block else "") + header + "\n" + extra
+            count += extra_count
         self._last = RecallStatus(provider_label="Eva Echo", count=count) if count else None
         return block
+
+    def _atlas_prefetch(self, query: str) -> tuple[str, int]:
+        """Optional Memory Atlas lines (library files + graph neighbours); empty without Atlas."""
+        try:
+            from .atlas_bridge import atlas_block
+            if self._db is None:
+                return "", 0
+            return atlas_block(query, archive_db=Path(self._db))
+        except Exception:
+            return "", 0
 
     def recall_status(self) -> RecallStatus | None:
         return self._last
