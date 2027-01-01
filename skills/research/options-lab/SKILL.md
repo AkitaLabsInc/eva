@@ -4,7 +4,7 @@ description: "Explain options structures, Greeks and payoff math."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Options, Derivatives, Greeks, Education]

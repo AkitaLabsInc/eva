@@ -4,7 +4,7 @@ description: "Track yields, curve shape and credit spreads."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Bonds, Yields, Rates, Credit, Macro]

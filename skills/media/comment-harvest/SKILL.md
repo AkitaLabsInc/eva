@@ -4,7 +4,7 @@ description: "Mine audience comments into topics and improvements."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Comments, Audience, YouTube, Social, Feedback]

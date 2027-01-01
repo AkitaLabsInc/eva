@@ -4,7 +4,7 @@ description: "Tend a community: welcome, steer, and close loops."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Community, Social, Moderation, Discord, Forum]

@@ -4,7 +4,7 @@ description: "Daily market brief: indices, movers and what moved them."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Markets, Stocks, Briefing, Research, Daily]

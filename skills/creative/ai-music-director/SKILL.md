@@ -4,7 +4,7 @@ description: "Direct AI music generation with intent, then iterate."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Music, AI, Generation, Production, Creative]

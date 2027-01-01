@@ -4,7 +4,7 @@ description: "Use, configure, theme, extend, and orchestrate Eva."
 version: 3.4.0
 author: Hermes Agent + Teknium
 license: MIT
-platforms: [linux, freebsd, netbsd, macos, windows]
+platforms: [linux, freebsd, netbsd, adamantium, macos, windows]
 metadata:
   hermes:
     tags: [eva, hermes, setup, configuration, multi-agent, spawning, cli, gateway, bots, bot-mode, features, themes, skins, desktop-plugins, tui-widgets, petdex, development]

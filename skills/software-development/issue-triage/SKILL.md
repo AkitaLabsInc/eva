@@ -4,7 +4,7 @@ description: "Triage a GitHub issue queue into a ranked work list."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [GitHub, Issues, Triage, Prioritisation]

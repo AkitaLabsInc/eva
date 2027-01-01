@@ -4,7 +4,7 @@ description: "Design thumbnail concepts that read at postage size."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Thumbnail, YouTube, Design, CTR, Video]

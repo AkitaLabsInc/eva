@@ -4,7 +4,7 @@ description: "Cut vertical shorts from long-form video or audio."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Shorts, YouTube, Vertical, Clips, Social]

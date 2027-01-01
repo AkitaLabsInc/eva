@@ -4,7 +4,7 @@ description: "Forge social threads from one idea, post by post."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Threads, Social, Writing, X, Posting]

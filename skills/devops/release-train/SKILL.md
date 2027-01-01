@@ -4,7 +4,7 @@ description: "Cut a release: checks, changelog, tag and announcement."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [freebsd, linux, macos, netbsd]
+platforms: [freebsd, linux, macos, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Releases, Git, Changelog, CI, Publishing]

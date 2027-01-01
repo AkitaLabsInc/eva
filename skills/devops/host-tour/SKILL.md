@@ -4,7 +4,7 @@ description: "Give a guided tour of what Eva's host can do, live."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Demo, Tour, Host, Onboarding, Showcase]

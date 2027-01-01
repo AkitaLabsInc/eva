@@ -4,7 +4,7 @@ description: "Map currency pairs, drivers and correlation breaks."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Forex, FX, Currencies, Correlations, Macro]

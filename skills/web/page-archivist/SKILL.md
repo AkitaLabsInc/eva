@@ -4,7 +4,7 @@ description: "Capture web pages before they change, with provenance."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Archive, Web, Wayback, Preservation, Research]

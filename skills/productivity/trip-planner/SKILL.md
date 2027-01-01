@@ -4,7 +4,7 @@ description: "Plan a trip: route, stays, calendar holds and budget."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Travel, Planning, Maps, Calendar, Budget]

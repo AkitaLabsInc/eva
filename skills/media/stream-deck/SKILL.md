@@ -4,7 +4,7 @@ description: "Plan and run a stream: segments, overlays, recovery."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Streaming, Twitch, YouTube Live, Broadcast, Production]

@@ -4,7 +4,7 @@ description: "Build a content calendar that survives real life."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Content, Calendar, Planning, Social, Publishing]

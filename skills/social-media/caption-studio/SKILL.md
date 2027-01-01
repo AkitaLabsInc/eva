@@ -4,7 +4,7 @@ description: "Write platform-fit captions from the content itself."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Captions, Social, Writing, Instagram, TikTok]

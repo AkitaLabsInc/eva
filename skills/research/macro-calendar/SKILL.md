@@ -4,7 +4,7 @@ description: "Build the macro week: prints, meetings and what they move."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
-platforms: [linux, macos, windows, freebsd, netbsd]
+platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
 metadata:
   hermes:
     tags: [Macro, Calendar, Central Banks, Data, Planning]
