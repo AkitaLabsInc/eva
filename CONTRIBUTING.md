@@ -165,7 +165,14 @@ To run one command in the environment without activating a shell, use
 
 `just` with no arguments lists every developer command. Each recipe calls one
 script or tool in this repository, so the commands below also work without
-`just`. The lefthook pre-commit hook calls the same recipes.
+`just`. The Lefthook pre-commit and pre-push hooks call the same recipes.
+
+When you commit or push from an editor or a fresh terminal, the hooks can
+reuse this checkout’s prepared development environment. If Git asks you to
+run `source ./activate`, do so at the checkout root with your usual development
+paths, then retry the Git operation. This can happen after a dependency change
+or when the test environment has been removed. A hook only runs setup on
+its own when both `HERMES_HOME` and `HERMES_RUNTIME_DIR` are explicitly set.
 
 | Recipe | Runs |
 |---|---|

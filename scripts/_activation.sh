@@ -146,9 +146,17 @@ hermes_activation_current() {
 hermes_ensure_env() {
     local repo="$1" script
     hermes_activation_current "$repo" && return 0
-    # An ordinary git command must not bootstrap into the implicit user home.
+    # Editors and fresh shells can reuse a prepared checkout. A hook may read
+    # its existing PM selection, but must never bootstrap into an implicit home.
     if [[ ${__HERMES_GIT_HOOK:-} == 1 ]] &&
        [[ ${HERMES_HOME:-} != *[![:space:]]* || ${HERMES_RUNTIME_DIR:-} != *[![:space:]]* ]]; then
+        # PM omits the test interpreter when its generation has been reclaimed.
+        # Don't mistake an inherited interpreter from another checkout for it.
+        unset __HERMES_TEST_PYTHON
+        if script="$(hermes_compose_env "$repo" sh)" &&
+           hermes_apply_env "$script" && hermes_activation_current "$repo"; then
+            return 0
+        fi
         echo "git hook needs the Eva dev environment: run 'source ./activate' at the checkout root, then retry" >&2
         return 1
     fi

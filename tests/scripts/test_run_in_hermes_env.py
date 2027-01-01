@@ -81,8 +81,11 @@ def checkout(tmp_path: Path) -> Path:
     (root / "pm" / "__init__.py").touch()
     (root / "pm" / "environments.py").write_text(
         "import sys\n"
+        "from pathlib import Path\n"
         "assert sys.argv[1:] == ['--format', 'sh'], sys.argv\n"
         f"print(\"export __HERMES_ACTIVATED='{posix(root)}/state/facts.json'\")\n"
+        "if Path('shim/python3').is_file():\n"
+        f"    print(\"export __HERMES_TEST_PYTHON='{posix(root)}/shim/python3'\")\n"
         f"print('export PATH=\"{posix(root)}/shim:$PATH\"')\n",
         encoding="utf-8",
     )
@@ -132,6 +135,36 @@ def test_recorded_inputs_are_left_alone(checkout: Path):
         _set_mtime(checkout / name, JUST_AFTER)
     _record(checkout)
     assert not _synced(checkout)
+
+
+def test_git_hook_from_a_fresh_shell_reuses_only_current_setup(checkout: Path, monkeypatch):
+    """An editor can use a prepared checkout but must never provision a stale one."""
+    _record(checkout)
+    monkeypatch.setenv("__HERMES_GIT_HOOK", "1")
+    monkeypatch.delenv("HERMES_HOME", raising=False)
+    monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
+    command = ("bash", "-c", 'echo "$__HERMES_TEST_PYTHON"')
+    run = _run_in(checkout, *command, sentinel=None)
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.strip() == posix(checkout / "shim" / "python3")
+    assert "SYNCED" not in run.stderr
+
+    _set_mtime(checkout / "uv.lock", JUST_AFTER)
+    stale = _run_in(checkout, *command, sentinel=None)
+    assert stale.returncode != 0 and not stale.stdout
+    assert "source ./activate" in stale.stderr
+    assert "SYNCED" not in stale.stderr
+
+
+def test_git_hook_cannot_borrow_a_stale_shells_test_python(checkout: Path, monkeypatch):
+    _record(checkout)
+    (checkout / "shim" / "python3").unlink()
+    monkeypatch.setenv("__HERMES_GIT_HOOK", "1")
+    monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
+    run = _run_in(checkout, "true", sentinel="{root}/gone")
+    assert run.returncode != 0
+    assert "source ./activate" in run.stderr
+    assert "SYNCED" not in run.stderr
 
 
 def test_install_that_skipped_the_test_environment_is_stale(checkout: Path):
