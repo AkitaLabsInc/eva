@@ -22,10 +22,12 @@ Everything is local — no network, no external service, no credentials.
 Bundled provider: select it in the profile and enable the package once.
 
 ```sh
-eva plugins enable memory-archive
 eva config set memory.provider memory-archive
 # restart the gateway (or use: eva host maintain --task gateway --apply --when-idle)
 ```
+
+The provider is bundled, so no `plugins.enabled` entry is needed; `scripts/evaos_memory.sh`
+on a fresh appliance selects it, installs these scripts and creates the weekly cron jobs.
 
 Or interactively: `eva memory setup`. Selecting it starts a new memory tier alongside the
 built-in store (the built-in store is always active). Confirm with `eva memory status`.
