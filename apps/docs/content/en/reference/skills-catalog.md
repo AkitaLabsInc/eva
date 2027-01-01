@@ -109,6 +109,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`seaway-bridges`](../user-guide/skills/bundled/productivity/productivity-seaway-bridges.md) | Check St. Lawrence Seaway bridge status, closures and next arrivals. | `productivity/seaway-bridges` |
 | [`teams-meeting-pipeline`](../user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md) | Teams meeting summaries, job replay, Graph subscriptions. | `productivity/teams-meeting-pipeline` |
 | [`traffic`](../user-guide/skills/bundled/productivity/productivity-traffic.md) | Ontario 511 traffic, roadwork, conditions and alerts. | `productivity/traffic` |
+| [`transit`](../user-guide/skills/bundled/productivity/productivity-transit.md) | Worldwide transit feeds, stop departures, TTC realtime and alerts. | `productivity/transit` |
 | [`trip-planner`](../user-guide/skills/bundled/productivity/productivity-trip-planner.md) | Plan a trip: route, stays, calendar holds and budget. | `productivity/trip-planner` |
 | [`voice-note`](../user-guide/skills/bundled/productivity/productivity-voice-note.md) | Dictate a thought and have it filed with a read-back. | `productivity/voice-note` |
 | [`weekly-brief`](../user-guide/skills/bundled/productivity/productivity-weekly-brief.md) | Roll the week into one brief: done, slipped, next week. | `productivity/weekly-brief` |
