@@ -128,26 +128,20 @@ def _write_state(path: Path, state: dict) -> None:
 
 
 def _session_candidates(home: Path, since: float, state: dict, now: int) -> tuple[list[dict], int]:
-    db = home / "state.db"
     proposals: list[dict] = []
     last_id = int(state.get("last_message_id") or 0)
     highest_id = last_id
-    if not db.exists():
+    if not (home / "state.db").exists():
         return proposals, highest_id
-    try:
-        from hermes_cli.sqlite_safe_read import connect_tracked
+    from persistence_assembly import open_persistence_reader
 
-        con = connect_tracked(f"file:{db}?mode=ro", tracking_path=db, uri=True, timeout=5)
-        try:
-            highest_id = int(con.execute("SELECT COALESCE(MAX(id), 0) FROM messages").fetchone()[0])
-            rows = con.execute(
-                "SELECT id, session_id, role, content FROM messages WHERE id > ? AND timestamp >= ? "
-                "AND role IN ('user', 'assistant') ORDER BY id", (last_id, since)).fetchall()
-        finally:
-            con.close()
-    except sqlite3.Error:
+    try:
+        with open_persistence_reader(home) as store:
+            rows = list(store.messages.recent_message_rows(since_ts=since, after_id=last_id))
+    except Exception:  # health: allow BLE001 -- an unreadable store proposes no session notes
         return proposals, highest_id
     for msg_id, session_id, role, content in rows:
+        highest_id = max(highest_id, msg_id)
         text = str(content or "").strip()
         if not text or text.startswith("{") or text.startswith("[tool"):
             continue

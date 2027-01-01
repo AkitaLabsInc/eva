@@ -959,6 +959,20 @@ def test_read_transcript_after_id_pages_active_rows_forward(backend, scope_a):
     assert [r.content for r in read(W, TranscriptRead(after_id=ids[4]))] == []
 
 
+def test_recent_message_rows_filters_by_role_time_and_cursor(backend, scope_a):
+    """CONTRACT: ``recent_message_rows`` yields ``(row_id, session_id, role, content)`` for the roles at or after ``since_ts`` above ``after_id`` in row-id order; empty ``roles`` yields nothing."""
+    ids = _seed_dialogue(backend, scope_a)
+    store = backend.open(scope_a)
+    rows = list(store.messages.recent_message_rows(since_ts=ts(0), after_id=ids[0]))
+    assert [row[0] for row in rows] == ids[1:]
+    assert [row[1] for row in rows] == [W] * 5
+    assert [row[2] for row in rows] == ["assistant", "user", "assistant", "user", "assistant"]
+    assert [row[3] for row in rows] == ["a1", "u2", "a2", "u3", "a3"]
+    assert [row[3] for row in store.messages.recent_message_rows(since_ts=ts(0), roles=("user",))] == ["u1", "u2", "u3"]
+    assert [row[3] for row in store.messages.recent_message_rows(since_ts=ts(2))] == ["u2", "a2", "u3", "a3"]
+    assert list(store.messages.recent_message_rows(since_ts=ts(0), roles=())) == []
+
+
 
 
 # ── replay key order: the dict is serialised into provider requests ─────────────

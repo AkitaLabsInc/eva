@@ -34,7 +34,7 @@ from persistence.conversation.messages import (
     TranscriptView,
     Watermark,
 )
-from persistence.core.identity import MessageId, SessionId
+from persistence.core.identity import JsonValue, MessageId, SessionId
 
 from .._authority import authority_state
 from . import _turn_policy as policy
@@ -496,6 +496,17 @@ class MessageReadsMixin(MessageBase):
                 and isinstance(row.message.content, str)
                 and ("blocked" in row.message.content.lower() or "approval" in row.message.content.lower())]
         return iter(hits)
+
+    def recent_message_rows(
+        self, *, since_ts: float, after_id: int = 0, roles: Sequence[str] = ("user", "assistant"),
+    ) -> Iterator[tuple[int, str, str, JsonValue]]:
+        scope = self._backend.scope
+        wanted = set(roles)
+        rows = sorted(((row, session_id) for session_id, transcript in self._ns(scope)["transcripts"].items()
+                       for row in transcript.rows
+                       if row.message.role in wanted and row.epoch >= since_ts and row.id > after_id),
+                      key=lambda pair: pair[0].id)
+        return iter((row.id, session_id, row.message.role, row.message.content) for row, session_id in rows)
 
     def has_any_message(self) -> bool:
         scope = self._backend.scope

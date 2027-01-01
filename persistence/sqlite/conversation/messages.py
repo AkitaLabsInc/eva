@@ -35,7 +35,7 @@ from ._store.detached_results import append_completion_note, append_delegation_d
 from ._store.display_writes import merge_message_display_metadata
 from ._store.identity import _restore_row_identity, _uid_map
 from ._store.messages import (
-    _append_messages_in_transaction, _check_transcript_write_guards, _ensure_display_order, _execute_transcript_write,
+    _append_messages_in_transaction, _check_transcript_write_guards, _decode_content, _ensure_display_order, _execute_transcript_write,
     _needs_tail_seed, _row_to_message_dict, append_message, append_messages_batch, archive_and_compact, assert_resume_safe,
     clear_messages, conversation_revision, deactivate_message, deactivate_messages_by_display_kind, display_message_count,
     find_pr_url_messages, get_active_message_ids, get_active_message_watermark, get_message_role, get_messages,
@@ -864,6 +864,24 @@ class SQLiteMessageRepository:
                 )
                 while rows := cur.fetchmany(2000):
                     yield from (tuple(row) for row in rows)
+
+    def recent_message_rows(
+        self, *, since_ts: float, after_id: int = 0, roles: Sequence[str] = ("user", "assistant"),
+    ) -> Iterator[tuple[int, str, str, JsonValue]]:
+        if not roles:
+            return
+        holder = self._store.holder()
+        marks = ", ".join("?" for _ in roles)
+        with _refusals(holder):
+            with holder._read_ctx() as conn:
+                cur = conn.execute(
+                    f"SELECT id, session_id, role, content FROM messages WHERE id > ? AND timestamp >= ? "
+                    f"AND role IN ({marks}) ORDER BY id",
+                    (after_id, since_ts, *roles),
+                )
+                while rows := cur.fetchmany(2000):
+                    yield from ((int(row_id), session_id, role, _decode_content(content))
+                                for row_id, session_id, role, content in rows)
 
     def has_any_message(self) -> bool:
         holder = self._store.holder()

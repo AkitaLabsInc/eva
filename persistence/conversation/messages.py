@@ -1448,6 +1448,12 @@ class MessageRepository(Protocol):
         """``(session_id, tool_call_id, tool_name, content)`` of the tool rows with a call id since ``since_ts`` whose stored text content holds ``BLOCKED`` or ``approval`` in any ASCII case, in no defined order, streamed in batches inside one read that ends when the iterator is exhausted or closed."""
         ...
 
+    def recent_message_rows(
+        self, *, since_ts: float, after_id: int = 0, roles: Sequence[str] = ("user", "assistant"),
+    ) -> Iterator[tuple[int, str, str, JsonValue]]:
+        """``(row_id, session_id, role, content)`` of the rows whose role is in ``roles`` and whose stored timestamp is at or after ``since_ts``, with a row id above ``after_id``, in row-id order, streamed in batches inside one read that ends when the iterator is exhausted or closed. An empty ``roles`` yields nothing."""
+        ...
+
     def has_any_message(self) -> bool:
         """Whether the scope holds any transcript row (False when the store has no transcript table yet)."""
         ...

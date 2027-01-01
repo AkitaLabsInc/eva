@@ -27,17 +27,20 @@ def _home_with_sources(tmp_path: Path, now: int) -> Path:
                 ("Always keep the root filesystem journaled with WAPBL.",))
     con.commit()
     con.close()
-    state = sqlite3.connect(str(home / "state.db"))
-    state.execute("CREATE TABLE messages (id INTEGER PRIMARY KEY, session_id TEXT, role TEXT, content TEXT, timestamp REAL)")
-    rows = [
-        (1, "s1", "user", "Remember: always back up the archive before upgrading.", now - 120),
-        (2, "s1", "user", "Remember: my api_key = sk-abcdefghijklmnop123456 do not leak it", now - 110),
-        (3, "s1", "user", "Remember: always keep the root filesystem journaled with WAPBL.", now - 100),
-        (4, "s1", "assistant", "Checked the clock and rotated logs.", now - 90),
+    from persistence.conversation.messages import NewMessage
+    from persistence.conversation.sessions import NewSession
+    from persistence_assembly import open_persistence, profile_scope
+
+    messages = [
+        ("user", "Remember: always back up the archive before upgrading.", now - 120),
+        ("user", "Remember: my api_key = sk-abcdefghijklmnop123456 do not leak it", now - 110),
+        ("user", "Remember: always keep the root filesystem journaled with WAPBL.", now - 100),
+        ("assistant", "Checked the clock and rotated logs.", now - 90),
     ]
-    state.executemany("INSERT INTO messages VALUES (?, ?, ?, ?, ?)", rows)
-    state.commit()
-    state.close()
+    with open_persistence(profile_scope(home=home)) as store:
+        store.sessions.create(NewSession(session_id="s1", source="cli"))
+        for role, content, at in messages:
+            store.messages.append("s1", NewMessage(role=role, content=content, timestamp=at))
     (home / "body" / "journal.md").write_text(
         "# Eva body journal (UTC)\n\n"
         "- 2027-01-01T15:43:00+00:00  NPF blocked 2 packet(s).\n"
