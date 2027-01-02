@@ -14,7 +14,8 @@ from pathlib import Path
 from .archive_recall import PREFETCH_CHARS, PREFETCH_HITS, fts_query, terms_for
 
 _HEADER = "Atlas library recall (files + graph):"
-_REPORTS = {".distill-state.json", "archive-curator.md", "archive-inbox.jsonl", "memory-eval.md", "memory-eval-history.jsonl"}
+_REPORTS = {".distill-state.json", "archive-curator.md", "archive-inbox.jsonl",
+            "memory-eval.md", "memory-eval-history.jsonl", "atlas-eval.md"}
 
 
 def _matches(con: sqlite3.Connection, query: str, terms: list[str]):
