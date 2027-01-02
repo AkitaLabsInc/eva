@@ -50,11 +50,13 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 
 | Skill | Description | Path |
 |-------|-------------|------|
+| [`cups-ops`](../user-guide/skills/bundled/devops/devops-cups-ops.md) | Use when printing to paper printers via CUPS queues. | `devops/cups-ops` |
 | [`host-administration`](../user-guide/skills/bundled/devops/devops-host-administration.md) | Maintain Linux, FreeBSD, Adamantium and NetBSD hosts. | `devops/host-administration` |
 | [`host-awareness`](../user-guide/skills/bundled/devops/devops-host-awareness.md) | Sense this machine's health as Eva's own body. | `devops/host-awareness` |
 | [`host-tour`](../user-guide/skills/bundled/devops/devops-host-tour.md) | Give a guided tour of what Eva's host can do, live. | `devops/host-tour` |
 | [`jailed-build`](../user-guide/skills/bundled/devops/devops-jailed-build.md) | Run untrusted commands in a throwaway FreeBSD jail sandbox. | `devops/jailed-build` |
 | [`printers`](../user-guide/skills/bundled/devops/devops-printers.md) | Control 3D printers via OctoPrint and Moonraker. | `devops/printers` |
+| [`removable-media-ops`](../user-guide/skills/bundled/devops/devops-removable-media-ops.md) | Use when handling USB, SD or removable media safely. | `devops/removable-media-ops` |
 | [`sdlc-review`](../user-guide/skills/bundled/devops/devops-sdlc-review.md) | Review Kanban handoffs and route verified outcomes. | `devops/sdlc-review` |
 | [`self-care`](../user-guide/skills/bundled/devops/devops-self-care.md) | Nightly quiet host maintenance, reporting exceptions only. | `devops/self-care` |
 | [`self-healing`](../user-guide/skills/bundled/devops/devops-self-healing.md) | Triage host logs and security signals, then heal safely. | `devops/self-healing` |
@@ -146,7 +148,9 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`sentinel-ops`](../user-guide/skills/bundled/security/security-sentinel-ops.md) | Use when events, zones, rules or incidents need triage. | `security/sentinel-ops` |
 | [`tracker-ops`](../user-guide/skills/bundled/security/security-tracker-ops.md) | Use when objects need persistent track ids, paths or dwell. | `security/tracker-ops` |
 | [`uav-vision-ops`](../user-guide/skills/bundled/security/security-uav-vision-ops.md) | Use when drone or rover vision drives inspection decisions. | `security/uav-vision-ops` |
+| [`usb-phone-ops`](../user-guide/skills/bundled/security/security-usb-phone-ops.md) | Use when handling a phone connected over USB (adb/iOS). | `security/usb-phone-ops` |
 | [`vision-pipeline-ops`](../user-guide/skills/bundled/security/security-vision-pipeline-ops.md) | Connect cameras, object tracks and Sentinel events. | `security/vision-pipeline-ops` |
+| [`webcam-ops`](../user-guide/skills/bundled/security/security-webcam-ops.md) | Use when a USB/UVC webcam must be found, probed or captured. | `security/webcam-ops` |
 
 ## social-media
 
