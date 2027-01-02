@@ -40,6 +40,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`ascii-video`](../user-guide/skills/bundled/creative/creative-ascii-video.md) | ASCII video: convert video/audio to colored ASCII MP4/GIF. | `creative/ascii-video` |
 | [`baoyu-infographic`](../user-guide/skills/bundled/creative/creative-baoyu-infographic.md) | Infographics: 21 layouts x 21 styles (信息图, 可视化). | `creative/baoyu-infographic` |
 | [`brainstormer`](../user-guide/skills/bundled/creative/creative-brainstormer.md) | Generate and stress-test ideas without killing them early. | `creative/brainstormer` |
+| [`chess-desk-ops`](../user-guide/skills/bundled/creative/creative-chess-desk-ops.md) | Lichess profiles, ratings, leaderboards and daily puzzles via chess-desk. | `creative/chess-desk-ops` |
 | [`claude-design`](../user-guide/skills/bundled/creative/creative-claude-design.md) | Design one-off HTML artifacts (landing, deck, prototype). | `creative/claude-design` |
 | [`comics-desk-ops`](../user-guide/skills/bundled/creative/creative-comics-desk-ops.md) | xkcd latest, lookup and random comics; CC BY-NC attribution. | `creative/comics-desk-ops` |
 | [`humanizer`](../user-guide/skills/bundled/creative/creative-humanizer.md) | Humanize text: strip AI-isms and add real voice. | `creative/humanizer` |
@@ -107,6 +108,8 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 |-------|-------------|------|
 | [`amazon-price-watch`](../user-guide/skills/bundled/productivity/productivity-amazon-price-watch.md) | Watch Amazon prices with history, variants and alerts. | `productivity/amazon-price-watch` |
 | [`border-waits`](../user-guide/skills/bundled/productivity/productivity-border-waits.md) | Check US-Canada and US-Mexico border wait times. | `productivity/border-waits` |
+| [`canada-cities-desk-ops`](../user-guide/skills/bundled/productivity/productivity-canada-cities-desk-ops.md) | 19 Canadian cities in one assistant: status, city hall info, news, recreation, permits and open data (Toronto to Yellowknife). | `productivity/canada-cities-desk-ops` |
+| [`canada-transit-desk-ops`](../user-guide/skills/bundled/productivity/productivity-canada-transit-desk-ops.md) | Canadian transit GTFS schedules and live vehicles for 17 agencies: TTC, STM, MiWay, TransLink, Calgary, Edmonton and more. | `productivity/canada-transit-desk-ops` |
 | [`daily-chef`](../user-guide/skills/bundled/productivity/productivity-daily-chef.md) | Recipe ideas from what's on hand, tonight and this week. | `productivity/daily-chef` |
 | [`desk-reset`](../user-guide/skills/bundled/productivity/productivity-desk-reset.md) | Reset a messy workspace: surface, stacks and next session. | `productivity/desk-reset` |
 | [`document-to-action-items`](../user-guide/skills/bundled/productivity/productivity-document-to-action-items.md) | Pull cited obligations, deadlines, tasks from documents. | `productivity/document-to-action-items` |
@@ -149,18 +152,22 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 |-------|-------------|------|
 | [`air-watch-ops`](../user-guide/skills/bundled/research/research-air-watch-ops.md) | Check air quality, forecasts and nearby sensors. | `research/air-watch-ops` |
 | [`arxiv`](../user-guide/skills/bundled/research/research-arxiv.md) | Search arXiv papers by keyword, author, category, or ID. | `research/arxiv` |
+| [`auto-parts-desk-ops`](../user-guide/skills/bundled/research/research-auto-parts-desk-ops.md) | Look up car parts and build retailer search links. | `research/auto-parts-desk-ops` |
 | [`avalanche-watch-ops`](../user-guide/skills/bundled/research/research-avalanche-watch-ops.md) | Check Avalanche Canada forecasts and mountain weather. | `research/avalanche-watch-ops` |
 | [`bikeshare-desk-ops`](../user-guide/skills/bundled/research/research-bikeshare-desk-ops.md) | Check bike-share station availability via GBFS and TfL. | `research/bikeshare-desk-ops` |
 | [`book-scout-ops`](../user-guide/skills/bundled/research/research-book-scout-ops.md) | Find books on Open Library and Project Gutenberg. | `research/book-scout-ops` |
 | [`boxing-desk-ops`](../user-guide/skills/bundled/research/research-boxing-desk-ops.md) | Boxing schedule, results and boxer cards via Boxerbook. | `research/boxing-desk-ops` |
+| [`brewery-desk-ops`](../user-guide/skills/bundled/research/research-brewery-desk-ops.md) | Find breweries, cideries and brewpubs via Open Brewery DB (brewery-desk). | `research/brewery-desk-ops` |
 | [`bundes-desk-ops`](../user-guide/skills/bundled/research/research-bundes-desk-ops.md) | German holidays, Autobahn data and DWD warnings. | `research/bundes-desk-ops` |
 | [`campaign-desk-ops`](../user-guide/skills/bundled/research/research-campaign-desk-ops.md) | US campaign finance via the OpenFEC API: candidates, committees, totals and itemized contributions, with FEC caveats. | `research/campaign-desk-ops` |
+| [`car-owner-desk-ops`](../user-guide/skills/bundled/research/research-car-owner-desk-ops.md) | Car ownership: history, insurance, rentals, roadside. | `research/car-owner-desk-ops` |
 | [`carib-open-data-ops`](../user-guide/skills/bundled/research/research-carib-open-data-ops.md) | Search Caribbean open-data portals with provenance. | `research/carib-open-data-ops` |
 | [`census-desk-ops`](../user-guide/skills/bundled/research/research-census-desk-ops.md) | US Census ACS demographics for states/counties. | `research/census-desk-ops` |
 | [`charge-map-ops`](../user-guide/skills/bundled/research/research-charge-map-ops.md) | Find EV charging stations with OpenChargeMap. | `research/charge-map-ops` |
 | [`charity-desk-ops`](../user-guide/skills/bundled/research/research-charity-desk-ops.md) | Look up US nonprofits and their Form 990 filings. | `research/charity-desk-ops` |
 | [`city-services-ops`](../user-guide/skills/bundled/research/research-city-services-ops.md) | Multi-city 311 requests and waste schedules. | `research/city-services-ops` |
 | [`civic-311-ops`](../user-guide/skills/bundled/research/research-civic-311-ops.md) | Open511 road events and Open311 city service requests. | `research/civic-311-ops` |
+| [`climate-desk-ops`](../user-guide/skills/bundled/research/research-climate-desk-ops.md) | Pull NASA POWER history, monthly data and normals. | `research/climate-desk-ops` |
 | [`college-desk-ops`](../user-guide/skills/bundled/research/research-college-desk-ops.md) | US college data via the College Scorecard API: search, detail, costs, admissions, earnings and debt, with caveats. | `research/college-desk-ops` |
 | [`competitor-news-monitor`](../user-guide/skills/bundled/research/research-competitor-news-monitor.md) | Watch named companies for material news; cited digests. | `research/competitor-news-monitor` |
 | [`country-desk-ops`](../user-guide/skills/bundled/research/research-country-desk-ops.md) | Country profiles and postal lookups via country-desk. | `research/country-desk-ops` |
@@ -199,9 +206,11 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`lobby-desk-ops`](../user-guide/skills/bundled/research/research-lobby-desk-ops.md) | Look up US federal lobbying disclosures (Senate LDA). | `research/lobby-desk-ops` |
 | [`local-iot-ops`](../user-guide/skills/bundled/research/research-local-iot-ops.md) | Control local Tasmota, Shelly and WLED devices safely. | `research/local-iot-ops` |
 | [`market-desk`](../user-guide/skills/bundled/research/research-market-desk.md) | Daily market brief: indices, movers and what moved them. | `research/market-desk` |
+| [`mechanic-desk-ops`](../user-guide/skills/bundled/research/research-mechanic-desk-ops.md) | Decode VINs, recalls, complaints, safety, OBD triage. | `research/mechanic-desk-ops` |
 | [`motogp-desk-ops`](../user-guide/skills/bundled/research/research-motogp-desk-ops.md) | MotoGP schedule, results, standings and riders via motogp-desk. | `research/motogp-desk-ops` |
 | [`nasa-sky-ops`](../user-guide/skills/bundled/research/research-nasa-sky-ops.md) | Fetch NASA APOD, near-Earth objects and Mars photos. | `research/nasa-sky-ops` |
 | [`nascar-desk-ops`](../user-guide/skills/bundled/research/research-nascar-desk-ops.md) | NASCAR Cup/Xfinity/Trucks schedules, race results and driver standings from cf.nascar.com cacher JSON. | `research/nascar-desk-ops` |
+| [`nature-desk-ops`](../user-guide/skills/bundled/research/research-nature-desk-ops.md) | Identify biodiversity nearby with iNaturalist. | `research/nature-desk-ops` |
 | [`nearby-essentials-ops`](../user-guide/skills/bundled/research/research-nearby-essentials-ops.md) | Find nearby hospitals, pharmacies, AEDs and essentials via OpenStreetMap Overpass. | `research/nearby-essentials-ops` |
 | [`news-radar`](../user-guide/skills/bundled/research/research-news-radar.md) | Watch the web for topics and digest only what is new. | `research/news-radar` |
 | [`open-data-explorer-ops`](../user-guide/skills/bundled/research/research-open-data-explorer-ops.md) | Search public open-data portals for datasets. | `research/open-data-explorer-ops` |
