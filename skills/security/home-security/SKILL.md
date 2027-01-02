@@ -1,7 +1,7 @@
 ---
 name: home-security
 description: "Use when home alarms or sensor alerts need triage."
-version: 1.0.0
+version: 1.1.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -47,6 +47,14 @@ substitutes for working smoke/CO alarms or a monitored service.
    results only. If a webhook failed or is unconfigured, say so.
 6. **Verify before treating as safe.** A closed door or an `armed` state is not proof there is no
    intruder; an offline sensor is a blind spot, not a clear one.
+
+## Verify a test installation
+
+Record the device driver and whether a voice gateway is configured before reporting readiness. A simulated state change proves only the local workflow. A webhook acknowledgment proves receipt. Separately verify any physical result through an authorized operator.
+
+For an offline drill, use a disposable profile, fictional site data and a local test receiver with no forwarding or dialing capability. Keep live contacts, credentials and controllers out of the fixture. Use a test light or a simulated siren-off command to check the device request. A plan alone must send no voice request. Test confirmation only inside that isolated fixture. An invalid confirmation must send nothing. One valid confirmation should produce one receipt, and a repeated confirmation must produce no second request.
+
+Report the driver, receipt count and remaining unverified steps. Never infer a connected call, a responder on the way or a hardware change from a successful test.
 
 ## First 60 seconds: triage playbook
 

@@ -16,7 +16,7 @@ Inspect codebases w/ pygount: LOC, languages, ratios.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/software-development/codebase-inspection` |
-| Version | `1.0.0` |
+| Version | `1.1.0` |
 | Author | Akita Labs + Eva |
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
@@ -45,9 +45,14 @@ Analyze repositories for lines of code, language breakdown, file counts, and cod
 
 ## Prerequisites
 
-```bash
-pip install --break-system-packages pygount 2>/dev/null || pip install pygount
-```
+Check `pygount --version` with `terminal`. Use an existing project tool environment or a separate disposable environment when the utility is missing. Keep the system Python and Eva's managed environment unchanged. Without the counter, offer a file inventory and state that a line count is unavailable.
+
+## Procedure
+
+1. Confirm the repository root, revision and whether uncommitted work belongs in the count. Use `terminal` for `git status --short` and `git rev-parse HEAD` in a Git checkout. Use `search_files` for the language roots and generated directories.
+2. Record the exclusion list before collecting totals. For a comparison, apply the same counter version, options and directory scope to both snapshots. Separate maintained source, tests and generated code when they answer different questions.
+3. Start with the summary below. If a language dominates unexpectedly, inspect the per-file report and open representative paths with `read_file`. An exported notebook or bundled dependency can dwarf a small application.
+4. Give the revision, scope, counts, exclusion list and largest contributing directories. Explain any unclassified files. When asked where to begin work, trace one entry point to a test. Line count alone cannot establish complexity.
 
 ## 1. Basic Summary (Most Common)
 

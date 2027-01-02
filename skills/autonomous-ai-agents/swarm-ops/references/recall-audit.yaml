@@ -1,0 +1,31 @@
+id: recall-audit
+title: Review the Eva memory benchmark
+description: Check support for the proposed memory release notes.
+budget:
+  max_llm_calls: 0
+  max_minutes: 20
+  max_attempts: 2
+roles:
+  - name: analyst
+    kind: worker
+  - name: reviewer
+    kind: verifier
+tasks:
+  - id: atlas
+    title: Calculate change in Atlas ranking
+    description: Atlas ranked the correct source first on 10 of 28 questions before a refresh, 17 of 28 afterward. State the absolute difference in number of first matches and one limitation of this benchmark.
+    role: analyst
+    depends_on: []
+    acceptance: ["contains: Atlas", "contains: 10/28", "contains: 17/28", "requires-evidence"]
+  - id: echo
+    title: Check the proposed perfect recall claim
+    description: Echo ranked the expected fact first 27 times in 28 questions. It included the target in all 28 prefetches. Is the claim of perfect first place accuracy supported? Explain and give both results.
+    role: analyst
+    depends_on: []
+    acceptance: ["contains: Echo", "contains: 27/28", "contains: 28/28", "requires-evidence"]
+  - id: review
+    title: Draft a checked release note
+    description: Use both reviewers' findings. Write one release note for users with all counts and a limitation. No claim of perfect accuracy.
+    role: reviewer
+    depends_on: [atlas, echo]
+    acceptance: ["contains: Atlas", "contains: Echo", "contains: 10/28", "contains: 17/28", "contains: 27/28", "contains: 28/28", "requires-evidence"]

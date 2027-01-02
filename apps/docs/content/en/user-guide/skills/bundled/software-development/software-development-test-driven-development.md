@@ -16,7 +16,7 @@ TDD: enforce RED-GREEN-REFACTOR, tests before code.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/software-development/test-driven-development` |
-| Version | `1.1.0` |
+| Version | `1.2.0` |
 | Author | Akita Labs + Eva |
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
@@ -31,15 +31,15 @@ The following is the complete skill definition that Eva loads when this skill is
 
 # Test-Driven Development (TDD)
 
-_Adapted from adapted from obra/superpowers (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
+_Adapted from obra/superpowers (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
-## Overview
+## Procedure
 
-Write the test first. Watch it fail. Write minimal code to pass.
-
-**Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
-
-**Violating the letter of the rules is violating the spirit of the rules.**
+1. Write down one user-visible promise and the smallest input that can disprove it. Locate a neighboring test using `search_files`. Read its fixture and the repository's runner instructions before editing.
+2. Use `patch` to add a test that calls the public behavior. Run it via `terminal`. Record the precise difference between expected and observed results. An import error or missing fixture is a setup failure.
+3. Make the smallest production change that addresses the demonstrated cause. Run the identical test, then a sibling case where the behavior should remain unchanged. Refactor only while both stay green.
+4. For a retry, distinguish “the write never started” from “the write succeeded but the receipt was lost.” Verify one durable record and one external action in both cases. Add a persistent-failure case to prove the retry stops.
+5. In the Eva repository, use `scripts/run_tests.sh` with the target file and `-k` for the individual case. Run the file again without filtering before reporting success. Report what still needs an integration check.
 
 ## When to Use
 
@@ -118,7 +118,7 @@ Vague name, tests mock not real code.
 
 ```bash
 # Use terminal tool to run the specific test
-pytest tests/test_feature.py::test_specific_behavior -v
+scripts/run_tests.sh tests/test_feature.py -k test_specific_behavior -v
 ```
 
 Confirm:
@@ -164,10 +164,10 @@ We'll fix it in REFACTOR.
 
 ```bash
 # Run the specific test
-pytest tests/test_feature.py::test_specific_behavior -v
+scripts/run_tests.sh tests/test_feature.py -k test_specific_behavior -v
 
 # Then run ALL tests to check for regressions
-pytest tests/ -q
+scripts/run_tests.sh tests/agent/ -q
 ```
 
 Confirm:
@@ -323,41 +323,16 @@ Can't check all boxes? You skipped TDD. Start over.
 
 ### Running Tests
 
-Use the `terminal` tool to run tests at each step:
+Use the runner named by the repository. In Eva, the following sequence proves a single regression and then exercises the surrounding persistence behavior.
 
-```python
-# RED — verify failure
-terminal("pytest tests/test_feature.py::test_name -v")
-
-# GREEN — verify pass
-terminal("pytest tests/test_feature.py::test_name -v")
-
-# Full suite — verify no regressions
-terminal("pytest tests/ -q")
+```sh
+scripts/run_tests.sh tests/agent/test_tool_call_incremental_persistence.py -k child_recovers_a_busy
+scripts/run_tests.sh tests/agent/test_tool_call_incremental_persistence.py
 ```
 
-### With delegate_task
+### With delegated work
 
-When dispatching subagents for implementation, enforce TDD in the goal:
-
-```python
-delegate_task(
-    goal="Implement [feature] using strict TDD",
-    context="""
-    Follow test-driven-development skill:
-    1. Write failing test FIRST
-    2. Run test to verify it fails
-    3. Write minimal code to pass
-    4. Run test to verify it passes
-    5. Refactor if needed
-    6. Commit
-
-    Project test command: pytest tests/ -q
-    Project structure: [describe relevant files]
-    """,
-    toolsets=['terminal', 'file']
-)
-```
+If a parallel review was requested, give `delegate_task` the behavioral contract, an isolated test fixture and the relevant test command. Ask for a failing example and the observed outcome. Keep one owner for the implementation. Read the returned evidence and reproduce the result before accepting it.
 
 ### With systematic-debugging
 

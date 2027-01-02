@@ -1,7 +1,7 @@
 ---
 name: humanizer
 description: "Humanize text: strip AI-isms and add real voice."
-version: 2.5.1
+version: 2.6.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -15,7 +15,7 @@ metadata:
 
 # Humanizer: Remove AI Writing Patterns
 
-_Adapted from Siqi Chen (@blader, https://github.com/blader/humanizer), ported by (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
+_Adapted from Siqi Chen (@blader, https://github.com/blader/humanizer) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Identify and remove signs of AI-generated text to make writing sound natural and human. Based on Wikipedia's "Signs of AI writing" guide (maintained by WikiProject AI Cleanup), derived from observations of thousands of AI-generated text instances.
 
@@ -41,17 +41,13 @@ The text usually arrives one of three ways:
 
 Always show the rewrite to the user. For file edits, show a diff or the changed section instead of silently overwriting.
 
-## Your task
+## Procedure
 
-When given text to humanize:
-
-1. **Identify AI patterns.** Scan for the 34 patterns listed below.
-2. **Rewrite problematic sections.** Replace AI-isms with natural alternatives.
-3. **Preserve meaning.** Keep the core message intact.
-4. **Maintain voice.** Match the intended tone (formal, casual, technical, and so on). If a voice sample was provided, match it specifically.
-5. **Add soul.** Removing bad patterns is only half the job; the rewrite also needs real personality. See PERSONALITY AND SOUL below.
-6. **Do a final anti-AI pass.** Ask yourself: "What makes the below so obviously AI generated?" Answer briefly with any remaining tells, then revise one more time.
-
+1. Identify the writer, reader and purpose. Protect names, attribution, numbers, quotations, uncertainty and commitments. A request to polish wording gives no license to add a personal anecdote or an opinion.
+2. Read one paragraph aloud in your head. Locate the sentence that gives the reader a reason to care. Move it first when the surrounding text merely announces the topic.
+3. Replace a vague claim with a detail already in the source. If the draft says “processing improved significantly” and the attached results show 42 seconds dropping to 19, write “Processing took 19 seconds, down from 42.” Without the results, keep the claim appropriately qualified or flag the missing evidence.
+4. Compare against an authorized voice sample when supplied. Keep deliberate repetition, dialect and technical terms. Use the catalog below as a diagnostic aid. Avoid mechanical word substitutions or claims about authorship.
+5. For files, apply a focused `patch`, then reopen with `read_file`. Check every changed fact, link and quotation. Return the revised passage or a concise diff. Keep the diagnosis out of a requested clean draft.
 
 ## Voice Calibration (optional)
 

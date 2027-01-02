@@ -106,10 +106,10 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`price-watch`](../user-guide/skills/bundled/productivity/productivity-price-watch.md) | Track a price and alert only on a real drop. | `productivity/price-watch` |
 | [`product-price-monitor`](../user-guide/skills/bundled/productivity/productivity-product-price-monitor.md) | Watch product, flight, or listing prices; alert on target. | `productivity/product-price-monitor` |
 | [`receipt-runner`](../user-guide/skills/bundled/productivity/productivity-receipt-runner.md) | Extract, file and total household receipts by month. | `productivity/receipt-runner` |
-| [`seaway-bridges`](../user-guide/skills/bundled/productivity/productivity-seaway-bridges.md) | Check St. Lawrence Seaway bridge status, closures and next arrivals. | `productivity/seaway-bridges` |
+| [`seaway-bridges`](../user-guide/skills/bundled/productivity/productivity-seaway-bridges.md) | Check Seaway bridge status, closures and vessel arrivals. | `productivity/seaway-bridges` |
 | [`teams-meeting-pipeline`](../user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md) | Teams meeting summaries, job replay, Graph subscriptions. | `productivity/teams-meeting-pipeline` |
 | [`traffic`](../user-guide/skills/bundled/productivity/productivity-traffic.md) | Ontario 511 traffic, roadwork, conditions and alerts. | `productivity/traffic` |
-| [`transit`](../user-guide/skills/bundled/productivity/productivity-transit.md) | Worldwide transit feeds, stop departures, TTC realtime and alerts. | `productivity/transit` |
+| [`transit`](../user-guide/skills/bundled/productivity/productivity-transit.md) | Find transit feeds, departures, TTC updates and alerts. | `productivity/transit` |
 | [`trip-planner`](../user-guide/skills/bundled/productivity/productivity-trip-planner.md) | Plan a trip: route, stays, calendar holds and budget. | `productivity/trip-planner` |
 | [`voice-note`](../user-guide/skills/bundled/productivity/productivity-voice-note.md) | Dictate a thought and have it filed with a read-back. | `productivity/voice-note` |
 | [`weekly-brief`](../user-guide/skills/bundled/productivity/productivity-weekly-brief.md) | Roll the week into one brief: done, slipped, next week. | `productivity/weekly-brief` |

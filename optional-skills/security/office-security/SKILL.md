@@ -1,7 +1,7 @@
 ---
 name: office-security
 description: Use when handling office access, visitors, or incidents.
-version: 1.0.0
+version: 1.1.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -35,6 +35,14 @@ legal counsel. **The plugin never dials emergency services — a human places ev
 - Operator authority: only import configs, change modes/statuses, lock doors or send device commands when the site operator asked. Lockdown can trap people; confirm before using it.
 - Use `terminal` for the `eva officesec …` CLI. Tool calls use the `office_*` tools in the `officesec` toolset.
 - Badge holders, visitors, phone numbers and reports are personal data. Keep them out of untrusted channels.
+
+## Verify a test installation
+
+Record the device driver and whether a voice gateway is configured before reporting readiness. A simulated state change proves only the local workflow. A webhook acknowledgment proves receipt. Separately verify any physical result through an authorized operator.
+
+For an offline drill, use a disposable profile, fictional site data and a local test receiver with no forwarding or dialing capability. Keep live contacts, credentials and controllers out of the fixture. Use a test door controller ping to check the device request. A plan alone must send no voice request. Test confirmation only inside that isolated fixture. An invalid confirmation must send nothing. One valid confirmation should produce one receipt, and a repeated confirmation must produce no second request.
+
+Report the driver, receipt count and remaining unverified steps. Never infer a connected call, a responder on the way or a hardware change from a successful test.
 
 ## How to Run
 

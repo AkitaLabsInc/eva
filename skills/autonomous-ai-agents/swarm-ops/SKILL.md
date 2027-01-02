@@ -1,7 +1,7 @@
 ---
 name: swarm-ops
 description: Use when running a multi-agent swarm or task graph.
-version: 1.0.0
+version: 1.1.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -17,7 +17,7 @@ metadata:
 The `swarm` toolset (plugin `swarm-ops`, CLI `eva swarm`) runs a blueprint-driven task graph:
 you are the **orchestrator** — you choose the blueprint, hand out task briefs to subagents (or
 do the work yourself), collect submissions with evidence, apply acceptance checks, and report.
-State is local SQLite; nothing here needs a network.
+The board lives in local SQLite. A hosted model or a worker with network tools can send data outside this machine.
 
 Tools: `swarm_blueprints`, `swarm_create`, `swarm_status`, `swarm_tasks`, `swarm_tick`,
 `swarm_next`, `swarm_claim`, `swarm_submit`, `swarm_verify`, `swarm_note`, `swarm_notes`,
@@ -25,7 +25,7 @@ Tools: `swarm_blueprints`, `swarm_create`, `swarm_status`, `swarm_tasks`, `swarm
 
 ## When to Use
 
-- A job splits into 4+ interdependent pieces of work that benefit from separate briefs,
+- A job splits into interdependent pieces of work that benefit from separate briefs,
   progress tracking, and clear acceptance checks (research, review, incident follow-up,
   content launch, recurring briefings).
 - You want auditable hand-offs to subagents: who took what, until when, with what evidence.
@@ -85,6 +85,19 @@ Do not use it for a single-step task, for casual chat, or when a plain todo list
 CLI equivalents: `eva swarm blueprints | create | status | tasks | tick | next | claim |
 submit | verify | note | notes | report | dashboard | autopilot | factory | pause | resume
 | archive`, all with `--json`.
+
+## Run a live review with two workers and a reviewer
+
+Use an isolated profile with a working model. Install and enable `swarm-ops` from Eva Market if the user wants it installed. Start a fresh session and check both the swarm tools and `delegate_task`. A successful tick says that the board advanced. Only a completed child with an actual model response proves delegation.
+
+1. Read `references/recall-audit.yaml` with `skill_view` and copy it with `write_file` to a fresh working path. It contains a fixed public example. To evaluate other measurements, update the inputs and acceptance criteria together.
+2. Give `swarm_create` the absolute blueprint path. Save the returned swarm ID. Use `swarm_tick` and `swarm_next`. Expect the Atlas and Echo tasks together. Qualify every claim and submission as `<swarm_id>:<task_id>` so reruns with the same task names stay separate.
+3. Claim each task under a distinct worker name. Pass both briefs in one `delegate_task(tasks=[...], background=false)` batch. Put each unabridged brief in its own `context`. In `goal`, request the product name, numerator, denominator and metric in plain text. Give workers the actual evidence and ask them to calculate the change. Keep this review read-only.
+4. Match each result to its task index and child ID. Require completed status and a model response. Read the summary and check the meaning of each fraction. Submit with the child ID as evidence. Do not paste the requested phrases into the evidence just to pass the check.
+5. Tick again. Release the reviewer only when both independent results are done. Pass the review brief with both dependency results to a third child. Check the four fractions and sample limitation before accepting its wording. In this example Atlas first-place hits rise from 10/28 to 17/28, a gain of seven. Echo ranks first on 27/28 and includes the target in 28/28 prefetches.
+6. Inspect `swarm_report` for three completed tasks and no outstanding leases or dead letters. Record model calls separately. The plugin budget covers its own triage and judging. It does not cap delegated worker calls.
+
+If a child stops mid-task, inspect its transcript, claim and artifacts before reassigning work. Keep accepted results. For incorrect arithmetic, request rework with the conflicting evidence. A keyword match can pass even when two values are reversed. Record any manual correction explicitly with the reviewer and reason.
 
 ## Acceptance criteria that work
 

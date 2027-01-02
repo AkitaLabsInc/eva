@@ -1,7 +1,7 @@
 ---
 name: maps
 description: "Geocode, POIs, routes, timezones via OpenStreetMap/OSRM."
-version: 1.2.0
+version: 1.3.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -159,22 +159,13 @@ now?" questions, check the `hours` field; if missing or unclear, verify
 with `web_search` since OSM hours are community-maintained and not always
 current.
 
-## Workflow Examples
+## Procedure
 
-**"Find Italian restaurants near the Colosseum":**
-1. `nearby --near "Colosseum Rome" --category restaurant --radius 500`
-   — one command, auto-geocoded
-
-**"What's near this location pin they sent?":**
-1. Extract lat/lon from the Telegram message
-2. `nearby LAT LON cafe --radius 1500`
-
-**"How do I walk from hotel to conference center?":**
-1. `directions "Hotel Name" --to "Conference Center" --mode walking`
-
-**"What restaurants are in downtown Seattle?":**
-1. `area "Downtown Seattle"` → get bounding box
-2. `bbox S W N E restaurant --limit 30`
+1. Choose the question first. A name needs `search`, a pin needs `reverse`, and a trip needs a confirmed start, destination and mode. Use the helper through `terminal`. Avoid including unrelated address history in a lookup.
+2. Check country, locality and coordinates before routing. If two places share a name, present the smallest useful choice. Preserve the sign of longitude. Never guess a departure address from an earlier conversation.
+3. For “a café within a short walk,” run `nearby LAT LON cafe --radius 1500`. This gives a shortlist. Check the walking route to each finalist with `directions` before ranking. A river or fenced site can make the nearest point a long walk.
+4. For district searches, use `area` and pass the returned bounding box to `bbox S W N E restaurant --limit 30`. Mark results outside the requested neighborhood when a rectangular boundary overlaps another district.
+5. Return the chosen endpoints, mode, route distance, estimated time and any missing data. If directions fail, label a straight-line estimate explicitly. Verify opening hours separately when they affect the choice.
 
 ## Pitfalls
 
