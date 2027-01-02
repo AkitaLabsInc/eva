@@ -79,6 +79,9 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | Skill | Description | Path |
 |-------|-------------|------|
 | [`audio-pro-ops`](../user-guide/skills/bundled/media/media-audio-pro-ops.md) | Transcribe audio and speak with Deepgram and ElevenLabs. | `media/audio-pro-ops` |
+| [`iptv-guide-ops`](../user-guide/skills/bundled/media/media-iptv-guide-ops.md) | Find free public live TV channels via IPTV-org directory. | `media/iptv-guide-ops` |
+| [`radio-dial-ops`](../user-guide/skills/bundled/media/media-radio-dial-ops.md) | Search internet radio and top stations via Radio Browser. | `media/radio-dial-ops` |
+| [`tv-guide-ops`](../user-guide/skills/bundled/media/media-tv-guide-ops.md) | TV listings via TVmaze: schedules, search, show details. | `media/tv-guide-ops` |
 | [`youtube-content`](../user-guide/skills/bundled/media/media-youtube-content.md) | YouTube transcripts to summaries, threads, blogs. | `media/youtube-content` |
 
 ## note-taking
@@ -142,6 +145,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`grounded-citations`](../user-guide/skills/bundled/research/research-grounded-citations.md) | Ground answers and documents in cited, verifiable sources. | `research/grounded-citations` |
 | [`hazard-watch-ops`](../user-guide/skills/bundled/research/research-hazard-watch-ops.md) | Check public hazard alerts, floods and quakes. | `research/hazard-watch-ops` |
 | [`liveuamap`](../user-guide/skills/bundled/research/research-liveuamap.md) | Read LiveUAMap maps: dated events, sources, caveats. | `research/liveuamap` |
+| [`local-iot-ops`](../user-guide/skills/bundled/research/research-local-iot-ops.md) | Control local Tasmota, Shelly and WLED devices safely. | `research/local-iot-ops` |
 | [`market-desk`](../user-guide/skills/bundled/research/research-market-desk.md) | Daily market brief: indices, movers and what moved them. | `research/market-desk` |
 | [`nasa-sky-ops`](../user-guide/skills/bundled/research/research-nasa-sky-ops.md) | Fetch NASA APOD, near-Earth objects and Mars photos. | `research/nasa-sky-ops` |
 | [`news-radar`](../user-guide/skills/bundled/research/research-news-radar.md) | Watch the web for topics and digest only what is new. | `research/news-radar` |
@@ -149,6 +153,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`policy-watch-ops`](../user-guide/skills/bundled/research/research-policy-watch-ops.md) | Use when tracking US and UK policy or bills. | `research/policy-watch-ops` |
 | [`recall-watch-ops`](../user-guide/skills/bundled/research/research-recall-watch-ops.md) | Use when checking food, drug or vehicle recalls. | `research/recall-watch-ops` |
 | [`search-scout-ops`](../user-guide/skills/bundled/research/research-search-scout-ops.md) | Federated search: Tavily, Brave, Perplexity. | `research/search-scout-ops` |
+| [`sports-desk-ops`](../user-guide/skills/bundled/research/research-sports-desk-ops.md) | Keyless sports scores, standings and teams. | `research/sports-desk-ops` |
 | [`statcan-desk-ops`](../user-guide/skills/bundled/research/research-statcan-desk-ops.md) | Statistics Canada WDS and Bank of Canada Valet data. | `research/statcan-desk-ops` |
 | [`storm-belt-ops`](../user-guide/skills/bundled/research/research-storm-belt-ops.md) | Track NHC tropical cyclones, tracks and outlooks. | `research/storm-belt-ops` |
 | [`tender-watch-ops`](../user-guide/skills/bundled/research/research-tender-watch-ops.md) | Use when searching EU tenders and US contract awards. | `research/tender-watch-ops` |

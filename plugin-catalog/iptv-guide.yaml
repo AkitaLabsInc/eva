@@ -1,0 +1,55 @@
+name: iptv-guide
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 101e4f05550a87c4f645b91fdcff71082b105703
+subdir: plugins/iptv-guide
+title: IPTV Guide
+description: 'IPTV Guide for Eva: searchable directory of free publicly-listed live
+  internet TV channels using IPTV-org public data (https://iptv-org.github.io/). Five
+  tools (toolset iptv-guide: iptv_status, iptv_search, iptv_countries, iptv_channel,
+  iptv_streams) and `eva iptv status|search|countries|channel|streams`. Sources: IPTV-org
+  API metadata (countries.json ~19 KB, 250 countries; categories.json ~2.9 KB, 31
+  categories; the multi-megabyte channels.json ~7.9 MB and streams.json ~3.8 MB API
+  dumps are deliberately not downloaded) plus M3U playlists: the global index.m3u
+  (~2.5 MB, 11,137 M3U entries on 2027-01-02: 11,123 http/https entries kept and 14
+  non-http skipped) for country-less searches and per-country playlists https://iptv-org.github.io/iptv/countries/<cc>.m3u
+  (e.g. us.m3u ~347 KB, ca.m3u ~63 KB, uk.m3u ~76 KB; IPTV-org uses country code UK,
+  so ISO GB is accepted as an alias). M3U entries are parsed robustly (quoted attributes
+  in any order, #EXTVLCOPT http-user-agent/http-referrer lines, trailing (720p) quality
+  and [Geo-blocked]/[Not 24/7] labels, semicolon group titles, BOM/CRLF); only http/https
+  stream and logo URLs are kept, other schemes (rtmp, srt) and malformed entries are
+  skipped and counted. Parsed metadata and playlists are cached as JSON under the
+  plugin data directory (meta.json, global.json, playlists/<CC>.json, manifest.json)
+  with cache_ttl_hours (default 24); expired entries are refreshed on the next call
+  and a stale cached copy is served with a warning if a refresh fails. iptv_status
+  makes no network request. Search results are grouped per channel with stream_count;
+  iptv_channel and iptv_streams return every listed feed (quality, feed, labels, optional
+  custom headers). Language is null because M3U playlists carry no per-channel language.
+  Adult (xxx) entries are filtered unless include_adult is true or category=xxx is
+  requested. The plugin never fetches, proxies, validates or plays video streams:
+  stream URLs are returned as links only and no request is ever made to a stream URL.
+  Keyless public data, stdlib urllib only with timeouts, fixed HTTPS URLs, bounded
+  response size and a descriptive User-Agent; no telemetry, no subprocesses, no extra
+  dependencies. IPTV-org only indexes publicly available streams; many are unofficial,
+  geo-restricted, offline or low quality. Respect broadcaster rights, terms of service
+  and local law; do not redistribute content.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/iptv-guide/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/101e4f05550a87c4f645b91fdcff71082b105703/plugins/iptv-guide/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - iptv_channel
+  - iptv_countries
+  - iptv_search
+  - iptv_status
+  - iptv_streams
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

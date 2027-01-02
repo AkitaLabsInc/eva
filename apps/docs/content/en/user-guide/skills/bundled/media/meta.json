@@ -2,6 +2,9 @@
   "title": "media",
   "pages": [
     "media-audio-pro-ops",
+    "media-iptv-guide-ops",
+    "media-radio-dial-ops",
+    "media-tv-guide-ops",
     "media-youtube-content"
   ]
 }

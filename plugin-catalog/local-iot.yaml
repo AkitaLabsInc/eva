@@ -1,0 +1,48 @@
+name: local-iot
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 101e4f05550a87c4f645b91fdcff71082b105703
+subdir: plugins/local-iot
+title: Local IoT
+description: 'Local IoT for Eva: direct LAN control of Tasmota, Shelly (Gen2+ RPC
+  with Gen1 fallback) and WLED devices using the Python standard library only (urllib,
+  no cloud keys, no telemetry, no subprocesses). Six tools (toolset local-iot: iot_status,
+  iot_devices, iot_state, iot_power, iot_brightness, iot_color) and `eva iot status|devices|state|power|brightness|color`.
+  Safety: no host, URL or path is accepted from tool arguments — only device ids from
+  the configured `devices` registry — and every registered host must be a private/local
+  IPv4 literal (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16)
+  or a .local/.localhost hostname; public IPs, arbitrary hostnames, IPv6 and URL-shaped
+  hosts are rejected. Redirects are refused, responses are capped at 256 KiB, timeouts
+  are fixed per call (1-30 s, default 5). Optional credentials (Tasmota user/password
+  query parameters, Shelly HTTP Basic/Digest) come from the registry only and are
+  never echoed in results or errors. Normalized device state: device_id, kind, name,
+  reachable, power, brightness (0-100), color ([r,g,b]), effect ({id,name}, WLED),
+  raw_summary, error. Endpoint check (2027-01-02, public docs): Tasmota HTTP API /cm?cmnd=Power|Status
+  0|State| Dimmer (docs define Status 10 as sensor data, so Status 0 + State/Power
+  fallbacks are used; a same-host Referer is sent because Tasmota v15.5.0+ checks
+  it via SetOption128); Shelly Gen2 /rpc/Shelly.GetStatus|GetDeviceInfo, Switch.Set,
+  Light.Set (no color parameter; color is WLED-only, Shelly RGBW components are not
+  exposed); WLED JSON API GET /json, POST /json/state with on/bri/seg col/fx. State-changing
+  tools: iot_power, iot_brightness, iot_color (dry_run setting previews without sending).
+  Matter/Zigbee/Hue/Tuya stay with the Home Assistant/MQTT plugins.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/local-iot/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/101e4f05550a87c4f645b91fdcff71082b105703/plugins/local-iot/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - iot_brightness
+  - iot_color
+  - iot_devices
+  - iot_power
+  - iot_state
+  - iot_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
