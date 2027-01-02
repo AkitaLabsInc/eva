@@ -27,5 +27,3 @@ capabilities:
   - api_request_error
   provides_middleware: []
   requires_env: []
-  optional_env:
-  - OPENROUTER_API_KEY

@@ -6,7 +6,7 @@ title: CCTV Desk
 description: "CCTV viewer with vision AI for Eva (toolset cctv: cctv_status, cctv_cameras, cctv_add, cctv_remove, cctv_snapshot, cctv_gallery, cctv_describe, cctv_analyze, cctv_compare) plus the `eva cctv status|cameras|add|remove|snap|gallery|describe|analyze|compare` CLI, every subcommand accepting --json. Cameras are label=source entries (settings.cameras or added with `eva cctv add`): local image or video files, http(s) streams (MJPEG/HLS), rtsp:// URLs or devices like /dev/video0. Frames are grabbed with ffmpeg (still images copied as-is) into a rolling per-camera gallery under the plugin data dir, each with a JSON sidecar. cctv_describe sends a fresh frame (or an image file) to an OpenRouter vision model (default openai/gpt-4o-mini) and returns strict JSON with observation, people, vehicles, objects, activity, hazards, confidence and a low_confidence flag; cctv_analyze samples up to N frames across a video and asks what happens across the sequence; cctv_compare captures two frames N seconds apart (or two image paths) and reports what changed. Key resolution: openrouter_api_key setting, then OPENROUTER_API_KEY env, then profile secrets — keys are never echoed and a missing key is a labelled missing_api_key error, never an invented description. Frames leave the machine only when describe/analyze/compare is called: authorized footage only, avoid faces and plates unless permitted, never auto-act on low-confidence output. No telemetry, no background jobs."
 maintainer: Akita Labs
 tier: official
-category: security
+category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/cctv-desk/README.md
