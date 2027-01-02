@@ -145,6 +145,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`sentinel-ops`](../user-guide/skills/bundled/security/security-sentinel-ops.md) | Use when events, zones, rules or incidents need triage. | `security/sentinel-ops` |
 | [`tracker-ops`](../user-guide/skills/bundled/security/security-tracker-ops.md) | Use when objects need persistent track ids, paths or dwell. | `security/tracker-ops` |
 | [`uav-vision-ops`](../user-guide/skills/bundled/security/security-uav-vision-ops.md) | Use when drone or rover vision drives inspection decisions. | `security/uav-vision-ops` |
+| [`vision-pipeline-ops`](../user-guide/skills/bundled/security/security-vision-pipeline-ops.md) | Use when wiring cameras into objects, tracks and sentinel events. | `security/vision-pipeline-ops` |
 
 ## social-media
 

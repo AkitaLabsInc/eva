@@ -11,6 +11,7 @@
     "security-reticulum-ops",
     "security-sentinel-ops",
     "security-tracker-ops",
-    "security-uav-vision-ops"
+    "security-uav-vision-ops",
+    "security-vision-pipeline-ops"
   ]
 }
