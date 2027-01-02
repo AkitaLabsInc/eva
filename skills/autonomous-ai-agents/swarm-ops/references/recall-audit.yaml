@@ -13,19 +13,19 @@ roles:
 tasks:
   - id: atlas
     title: Calculate change in Atlas ranking
-    description: Atlas ranked the correct source first on 10 of 28 questions before a refresh, 17 of 28 afterward. State the absolute difference in number of first matches and one limitation of this benchmark.
+    description: Atlas ranked the correct source first on 10 of 28 questions before a refresh, 17 of 28 afterward. Report the change as a gain of N first matches and mention the small sample.
     role: analyst
     depends_on: []
-    acceptance: ["contains: Atlas", "contains: 10/28", "contains: 17/28", "requires-evidence"]
+    acceptance: ["contains: Atlas", "contains: 10/28", "contains: 17/28", "contains: gain of 7", "contains: sample", "requires-evidence"]
   - id: echo
     title: Check the proposed perfect recall claim
-    description: Echo ranked the expected fact first 27 times in 28 questions. It included the target in all 28 prefetches. Is the claim of perfect first place accuracy supported? Explain and give both results.
+    description: Echo ranked the expected fact first 27 times in 28 questions. It included the target in all 28 prefetches. Is the claim of perfect first place accuracy supported? Label the fractions as ranked first on X/Y and prefetched on X/Y.
     role: analyst
     depends_on: []
-    acceptance: ["contains: Echo", "contains: 27/28", "contains: 28/28", "requires-evidence"]
+    acceptance: ["contains: Echo", "contains: first on 27/28", "contains: prefetched on 28/28", "requires-evidence"]
   - id: review
     title: Draft a checked release note
-    description: Use both reviewers' findings. Write one release note for users with all counts and a limitation. No claim of perfect accuracy.
+    description: Use both analysts' findings to write a short release note. Preserve the gain, both labeled Echo results and the sample limitation. Avoid claims of perfect accuracy.
     role: reviewer
     depends_on: [atlas, echo]
-    acceptance: ["contains: Atlas", "contains: Echo", "contains: 10/28", "contains: 17/28", "contains: 27/28", "contains: 28/28", "requires-evidence"]
+    acceptance: ["contains: Atlas", "contains: Echo", "contains: 10/28", "contains: 17/28", "contains: gain of 7", "contains: sample", "contains: first on 27/28", "contains: prefetched on 28/28", "requires-evidence"]
