@@ -1,0 +1,27 @@
+name: canada-cities-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c0454932c955ce2f4ff307bbcc6ef4a5d652ae1a
+subdir: plugins/canada-cities-desk
+title: Canada Cities
+description: "Nineteen Canadian municipalities in one Eva plugin (toolset canada-cities: canada_status, city_info, city_news, city_recreation, city_permits, city_opendata, canada_digest) plus the `eva canada-cities status|info|news|recreation|permits|opendata|digest` CLI, every subcommand accepting --json. Covers Toronto, Montréal, Mississauga, Calgary, Edmonton, Québec City, Yellowknife, Whitehorse, Brampton, Caledon, Milton, Regina, Vancouver, Victoria, Kamloops, Halton Hills (Georgetown), London, Sarnia and Barrie with live city-hall contact parsing (unknown fields stay null), dated news, recreation-registration deep links (account portals are linked, never logged into), permit-search deep links plus live open permit datasets (Socrata for Calgary/Edmonton incl. bounded address queries, CKAN for Toronto/Vancouver, ArcGIS Hub items elsewhere), and a unified open-data search across CKAN, Socrata, Huwise ODS, ArcGIS Hub, directory and BC Transit sources with an all-cities news digest that labels per-city failures. Optional socrata_app_token setting is sent only as a header, never echoed. Read-only; no personal data is hardcoded or leaves the machine."
+maintainer: Akita Labs
+tier: official
+category: productivity
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/canada-cities-desk/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c0454932c955ce2f4ff307bbcc6ef4a5d652ae1a/plugins/canada-cities-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+    - canada_digest
+    - canada_status
+    - city_info
+    - city_news
+    - city_opendata
+    - city_permits
+    - city_recreation
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
