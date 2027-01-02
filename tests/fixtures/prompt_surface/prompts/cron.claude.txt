@@ -696,6 +696,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - deep-read: Read a link, PDF or repo fully and brief it with sources.
     - dining-inspections-ops: NYC and Chicago restaurant health inspections.
     - disaster-desk-ops: US and global disaster declarations, alerts, shelters.
+    - drought-desk-ops: US Drought Monitor state, history and county stats.
     - drug-desk-ops: Look up drugs, shortages, labels and interaction text.
     - entity-desk-ops: GLEIF LEI entity search, detail and relationships.
     - er-wait-ops: Check Canadian ER wait times and closures.
@@ -750,6 +751,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - uscg-notice-ops: Check USCG marine notices, recalls and NWS marine alerts.
     - vessel-watch-ops: AIS vessel lookup and area traffic via MarineTraffic.
     - volcano-watch-ops: Check USGS volcano alert levels and notices.
+    - water-quality-desk-ops: EPA Water Quality Portal stations and results.
     - water-watch-ops: Check USGS, ECCC and NDBC water levels and marine obs.
     - weather-alerts: Check official US and Canadian weather warnings.
     - wiki-desk-ops: Wikipedia summaries, search and on-this-day via wiki-desk.
