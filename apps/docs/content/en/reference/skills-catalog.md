@@ -81,6 +81,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 |-------|-------------|------|
 | [`audio-pro-ops`](../user-guide/skills/bundled/media/media-audio-pro-ops.md) | Transcribe audio and speak with Deepgram and ElevenLabs. | `media/audio-pro-ops` |
 | [`event-scout-ops`](../user-guide/skills/bundled/media/media-event-scout-ops.md) | Find live events, concerts, sports and venues. | `media/event-scout-ops` |
+| [`game-desk-ops`](../user-guide/skills/bundled/media/media-game-desk-ops.md) | Steam store data, prices, news, player counts and Epic freebies. | `media/game-desk-ops` |
 | [`iptv-guide-ops`](../user-guide/skills/bundled/media/media-iptv-guide-ops.md) | Find free public live TV channels via IPTV-org directory. | `media/iptv-guide-ops` |
 | [`kodi-desk-ops`](../user-guide/skills/bundled/media/media-kodi-desk-ops.md) | Control local Kodi media centers via JSON-RPC safely. | `media/kodi-desk-ops` |
 | [`movie-desk-ops`](../user-guide/skills/bundled/media/media-movie-desk-ops.md) | Movie/TV metadata, trending and ratings via TMDB + OMDb. | `media/movie-desk-ops` |
@@ -140,6 +141,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 |-------|-------------|------|
 | [`air-watch-ops`](../user-guide/skills/bundled/research/research-air-watch-ops.md) | Check air quality, forecasts and nearby sensors. | `research/air-watch-ops` |
 | [`arxiv`](../user-guide/skills/bundled/research/research-arxiv.md) | Search arXiv papers by keyword, author, category, or ID. | `research/arxiv` |
+| [`avalanche-watch-ops`](../user-guide/skills/bundled/research/research-avalanche-watch-ops.md) | Check Avalanche Canada forecasts and mountain weather. | `research/avalanche-watch-ops` |
 | [`book-scout-ops`](../user-guide/skills/bundled/research/research-book-scout-ops.md) | Find books on Open Library and Project Gutenberg. | `research/book-scout-ops` |
 | [`bundes-desk-ops`](../user-guide/skills/bundled/research/research-bundes-desk-ops.md) | German holidays, Autobahn data and DWD warnings. | `research/bundes-desk-ops` |
 | [`carib-open-data-ops`](../user-guide/skills/bundled/research/research-carib-open-data-ops.md) | Search Caribbean open-data portals with provenance. | `research/carib-open-data-ops` |
@@ -149,6 +151,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`competitor-news-monitor`](../user-guide/skills/bundled/research/research-competitor-news-monitor.md) | Watch named companies for material news; cited digests. | `research/competitor-news-monitor` |
 | [`deep-read`](../user-guide/skills/bundled/research/research-deep-read.md) | Read a link, PDF or repo fully and brief it with sources. | `research/deep-read` |
 | [`disaster-desk-ops`](../user-guide/skills/bundled/research/research-disaster-desk-ops.md) | US and global disaster declarations, alerts, shelters. | `research/disaster-desk-ops` |
+| [`drug-desk-ops`](../user-guide/skills/bundled/research/research-drug-desk-ops.md) | Look up drugs, shortages, labels and interaction text. | `research/drug-desk-ops` |
 | [`er-wait-ops`](../user-guide/skills/bundled/research/research-er-wait-ops.md) | Check Canadian ER wait times and closures. | `research/er-wait-ops` |
 | [`eu-macro-desk-ops`](../user-guide/skills/bundled/research/research-eu-macro-desk-ops.md) | Eurostat and ECB euro-area macro data briefs. | `research/eu-macro-desk-ops` |
 | [`fact-check`](../user-guide/skills/bundled/research/research-fact-check.md) | Check a claim against sources and return a verdict. | `research/fact-check` |
@@ -156,18 +159,23 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`fire-watch-ops`](../user-guide/skills/bundled/research/research-fire-watch-ops.md) | Track active wildfires, satellite hotspots and smoke. | `research/fire-watch-ops` |
 | [`flightradar`](../user-guide/skills/bundled/research/research-flightradar.md) | Track live aircraft with community ADS-B data. | `research/flightradar` |
 | [`food-facts-ops`](../user-guide/skills/bundled/research/research-food-facts-ops.md) | Look up foods by barcode or search Open Food Facts. | `research/food-facts-ops` |
+| [`global-stats-ops`](../user-guide/skills/bundled/research/research-global-stats-ops.md) | Compare World Bank and WHO GHO indicators by country. | `research/global-stats-ops` |
 | [`grid-pulse-ops`](../user-guide/skills/bundled/research/research-grid-pulse-ops.md) | Check grid carbon intensity, mix, price and US demand. | `research/grid-pulse-ops` |
 | [`grounded-citations`](../user-guide/skills/bundled/research/research-grounded-citations.md) | Ground answers and documents in cited, verifiable sources. | `research/grounded-citations` |
 | [`hazard-watch-ops`](../user-guide/skills/bundled/research/research-hazard-watch-ops.md) | Check public hazard alerts, floods and quakes. | `research/hazard-watch-ops` |
 | [`hospital-compare-ops`](../user-guide/skills/bundled/research/research-hospital-compare-ops.md) | Compare US hospital quality and NHS waits. | `research/hospital-compare-ops` |
+| [`launch-desk-ops`](../user-guide/skills/bundled/research/research-launch-desk-ops.md) | Rocket launch schedules, details and recent launches via Launch Library 2. | `research/launch-desk-ops` |
 | [`liveuamap`](../user-guide/skills/bundled/research/research-liveuamap.md) | Read LiveUAMap maps: dated events, sources, caveats. | `research/liveuamap` |
 | [`local-iot-ops`](../user-guide/skills/bundled/research/research-local-iot-ops.md) | Control local Tasmota, Shelly and WLED devices safely. | `research/local-iot-ops` |
 | [`market-desk`](../user-guide/skills/bundled/research/research-market-desk.md) | Daily market brief: indices, movers and what moved them. | `research/market-desk` |
 | [`nasa-sky-ops`](../user-guide/skills/bundled/research/research-nasa-sky-ops.md) | Fetch NASA APOD, near-Earth objects and Mars photos. | `research/nasa-sky-ops` |
+| [`nearby-essentials-ops`](../user-guide/skills/bundled/research/research-nearby-essentials-ops.md) | Find nearby hospitals, pharmacies, AEDs and essentials via OpenStreetMap Overpass. | `research/nearby-essentials-ops` |
 | [`news-radar`](../user-guide/skills/bundled/research/research-news-radar.md) | Watch the web for topics and digest only what is new. | `research/news-radar` |
 | [`open-data-explorer-ops`](../user-guide/skills/bundled/research/research-open-data-explorer-ops.md) | Search public open-data portals for datasets. | `research/open-data-explorer-ops` |
+| [`parks-desk-ops`](../user-guide/skills/bundled/research/research-parks-desk-ops.md) | US and Canadian public-lands planner: NPS, RIDB, Parks Canada links. | `research/parks-desk-ops` |
 | [`parliament-desk-ops`](../user-guide/skills/bundled/research/research-parliament-desk-ops.md) | Canadian, UK and US state parliament data lookups. | `research/parliament-desk-ops` |
 | [`policy-watch-ops`](../user-guide/skills/bundled/research/research-policy-watch-ops.md) | Use when tracking US and UK policy or bills. | `research/policy-watch-ops` |
+| [`rail-desk-ops`](../user-guide/skills/bundled/research/research-rail-desk-ops.md) | Rail and transit alerts, TfL arrivals, MTA alerts and Amtraker trains. | `research/rail-desk-ops` |
 | [`recall-watch-ops`](../user-guide/skills/bundled/research/research-recall-watch-ops.md) | Use when checking food, drug or vehicle recalls. | `research/recall-watch-ops` |
 | [`search-scout-ops`](../user-guide/skills/bundled/research/research-search-scout-ops.md) | Federated search: Tavily, Brave, Perplexity. | `research/search-scout-ops` |
 | [`space-weather-ops`](../user-guide/skills/bundled/research/research-space-weather-ops.md) | Monitor NOAA space weather, aurora and alerts. | `research/space-weather-ops` |

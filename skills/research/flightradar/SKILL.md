@@ -32,7 +32,10 @@ honestly, and saying plainly what the data cannot prove.
 - The `flightradar` plugin enabled (`eva plugins list | grep flightradar`; install with
   `eva plugins install flightradar` if missing). No API key is required. Optional keys
   (`EVA_ADSB_LOL_API_KEY`, `EVA_OPENSKY_CLIENT_ID` + `EVA_OPENSKY_CLIENT_SECRET`) only
-  raise rate limits.
+  raise rate limits. Optional settings: `flight_provider` (`adsb` default, `opensky` or
+  `auto`) sets the default `flight_lookup` provider; `opensky_username` +
+  `opensky_password` send legacy HTTP Basic auth when no OAuth token is available
+  (OpenSky now deprecates Basic auth — prefer OAuth2 client credentials).
 - For place names, `maps` resolves a name to latitude/longitude; `flights_near` needs
   coordinates, `flight_airport` takes an IATA/ICAO code directly.
 
@@ -42,13 +45,13 @@ honestly, and saying plainly what the data cannot prove.
 |---|---|---|
 | Aircraft around a point | `flights_near` | `lat`, `lon`, `radius_km` (default 50, max 463); nearest first |
 | Aircraft in a region | `flights_box` | `lamin`, `lomin`, `lamax`, `lomax`; no antimeridian crossing |
-| One aircraft | `flight_lookup` | exactly one of `hex`, `callsign`, `registration`; empty `found:false` is normal |
+| One aircraft | `flight_lookup` | exactly one of `hex`, `callsign`, `registration`; optional `provider` (`adsb`/`opensky`/`auto`); empty `found:false` is normal |
 | Military traffic | `flights_military` | worldwide, or `lat`+`lon`+`radius_km` filter |
 | Airport traffic | `flight_airport` | 3-letter IATA (`LHR`) or 4-letter ICAO (`EGLL`) |
 
 CLI equivalents: `eva flightradar near LAT LON`, `box LAMIN LOMIN LAMAX LOMAX`,
-`lookup VALUE [--kind hex|callsign|registration]`, `military [--lat --lon --radius-km]`,
-`airport CODE`.
+`lookup VALUE [--kind hex|callsign|registration] [--provider adsb|opensky|auto]`,
+`military [--lat --lon --radius-km]`, `airport CODE`.
 
 ## How to Run
 
@@ -63,7 +66,13 @@ uncertainty together.
    with coordinates.
 2. **Pick the tool and radius.** 15–50 km suits "near me / around the airport"; 100–250 km
    for a metro region; boxes for rectangles. `source` defaults to `auto` (adsb.lol first
-   for points, OpenSky first for boxes). Force a source only when comparing feeds.
+   for points, OpenSky first for boxes). Force a source only when comparing feeds. For
+   `flight_lookup`, `provider` defaults to `adsb` (adsb.lol only, original behaviour) or the
+   `flight_provider` setting: use `opensky` to query OpenSky state vectors, `auto` to try
+   adsb.lol first and fall back to OpenSky on failure. OpenSky hex lookups use `icao24`;
+   OpenSky callsign lookups fetch all current state vectors and filter locally (heavier and
+   costs more credits); OpenSky has no registration, so `provider='opensky'` with
+   `registration` returns `unsupported_lookup`, and `auto` cannot fall back for it.
 3. **Read `source` and `source_time` first.** Quote the snapshot time in your answer. If
    `cached` is true, the rows are up to the cache TTL old (default 15 s). `notes` flags
    fallbacks (for example adsb.lol down → OpenSky) and half-configured credentials.
@@ -90,7 +99,15 @@ uncertainty together.
   present these results as FlightRadar24.
 - **OpenSky rows are thinner.** They have no registration, aircraft type, category or
   emergency field, and their altitude/speed/vertical rate are converted from metric.
-  Don't claim a registration for an OpenSky-sourced row.
+  Don't claim a registration for an OpenSky-sourced row. OpenSky lookups by callsign scan
+  all state vectors (no server-side callsign filter); prefer `hex` where possible.
+- **OpenSky is community ADS-B, not radar.** Anonymous OpenSky access gets 400 credits per
+  day (per IP), costs 1–4 credits per box query, and can return HTTP 429 with
+  `X-Rate-Limit-Retry-After-Seconds`; the plugin surfaces `rate_limited` with
+  `retry_after_seconds` and does not loop. Optional `opensky_username`/`opensky_password`
+  settings send HTTP Basic auth only when no OAuth token is available, but OpenSky's
+  current docs deprecate Basic auth (legacy accounts only) — prefer the OAuth2 client
+  credentials secrets. Never echo the password.
 - **Callsigns are reused and sometimes wrong.** A callsign or hex identifies what is
   broadcasting, not a verified airframe; cross-check callsign with registration when the
   answer matters.
@@ -110,5 +127,8 @@ uncertainty together.
 
 - Every claim names the snapshot (`source_time`), the feed (`source`) and the radius/box.
 - Counts match the envelope: "N shown" equals `count`; if `truncated`, "N of `matched`".
+- Lookup claims name the `provider` used and `source` returned; never imply OpenSky covers
+  registrations or callsign searches server-side; quote `rate_limit_remaining` when 429
+  risk is relevant.
 - No registration/type attributed to OpenSky rows; no "aircraft is not there" claim from
   an empty result; no operational or safety framing.
