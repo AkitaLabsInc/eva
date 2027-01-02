@@ -20,6 +20,8 @@ from tools.connectors.gateway.errors import (
     ToolGatewayError,
 )
 from tools.connectors.gateway.names import vendor_slug_candidates
+from tools.managed_gateway_auth import managed_gateway_auth_headers
+from tools.managed_tool_gateway import _live
 
 
 class FakeResponse:
@@ -210,9 +212,14 @@ UNAUTHORIZED = FakeResponse(401, {"error": {"code": "UNAUTHORIZED", "message": "
 
 def test_a_401_resends_once_with_a_new_bearer_and_never_resends_a_refused_one(monkeypatch):
     monkeypatch.setenv("CONNECTOR_GATEWAY_URL", "https://connector-gateway.test")
-    monkeypatch.setenv("TOOL_GATEWAY_USER_TOKEN", "override-token")
+    # Eva disabled the retired portal reader. Supply only the test account, keeping
+    # the real origin check and the process-wide refusal of a rejected bearer.
+    def headers(url):
+        return managed_gateway_auth_headers(url, token_reader=lambda: _live("override-token"))
+
     refused = FakeTransport(FakeResponse(200, {"items": []}), UNAUTHORIZED, UNAUTHORIZED)
-    client = ConnectorClient(transport=refused, endpoint_resolver=lambda: "https://connector-gateway.test")
+    client = ConnectorClient(transport=refused, endpoint_resolver=lambda: "https://connector-gateway.test",
+                             header_provider=headers)
     assert client.list_connectors() == []
     with pytest.raises(GatewayAuthError):
         client.list_connectors()
