@@ -1,0 +1,35 @@
+name: sky-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 76229d86b8c304d0f1d1b639e20dcbb831b06666
+subdir: plugins/sky-desk
+title: Sky Desk
+description: "Sun, Moon and ISS sky data for everyday planning: sunrise/sunset, solar
+  noon, civil twilight and day length from the USNO Astronomical Applications API
+  (fallback sunrise-sunset.org), moon phase with next new/full moon times from USNO
+  primary phases (phase name, age and illumination computed locally; local mean-lunation
+  fallback), and the current ISS position from Open Notify's keyless iss-now endpoint
+  (explicitly allowlisted plain HTTP because its HTTPS endpoint was unreachable; fallback
+  wheretheiss.at over HTTPS). Tools: sky_status, sky_sun, sky_moon, sky_iss; CLI `eva
+  sky status|sun|moon|iss`. Keyless, stdlib urllib only, no telemetry, no subprocesses
+  or extra dependencies. Polar day/night, fixed-offset time zones and approximate
+  rise/set caveats are reported honestly."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/sky-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/76229d86b8c304d0f1d1b639e20dcbb831b06666/plugins/sky-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - sky_iss
+  - sky_moon
+  - sky_status
+  - sky_sun
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

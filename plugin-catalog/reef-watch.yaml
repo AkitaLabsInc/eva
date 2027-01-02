@@ -1,0 +1,40 @@
+name: reef-watch
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 76229d86b8c304d0f1d1b639e20dcbb831b06666
+subdir: plugins/reef-watch
+title: Reef Watch
+description: "Reef Watch for Eva: NOAA Coral Reef Watch satellite coral bleaching
+  heat stress via keyless NOAA CoastWatch ERDDAP. Four tools (toolset reef-watch:
+  reef_status, reef_point, reef_sst, reef_legend) and `eva reef status|point|sst|legend`.
+  Verified live 2027-01-02: noaacrwbaa7dDaily (Bleaching Alert Area 7-day Maximum
+  Composite; variable bleaching_alert_area, Byte 0-4, mask 0/1/2/4, latest 2026-12-31T12:00:00Z)
+  and noaacrwsstanomalyDaily (SST anomaly; variable sea_surface_temperature_anomaly,
+  degree_C, latest 2026-12-31T12:00:00Z), both on a 0.05-degree (~5 km) global grid
+  (lat -89.975..89.975, lon -179.975..179.975, cell centers) queried with [last] and
+  exact grid centers. reef_point maps the dataset's published BAA values 0-4 to No
+  Stress, Bleaching Watch, Bleaching Warning, Bleaching Alert Level 1 and Bleaching
+  Alert Level 2; unknown values and land/ice/missing pixels are reported honestly.
+  Production uses only Python standard library urllib (HTTPS, timeout 25s, urlencode,
+  descriptive User-Agent); no cache, files, telemetry, subprocesses or extra dependencies.
+  Satellite-derived heat stress, not a field survey; local reef conditions may differ;
+  unofficial for navigation. Informational only."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/reef-watch/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/76229d86b8c304d0f1d1b639e20dcbb831b06666/plugins/reef-watch/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - reef_legend
+  - reef_point
+  - reef_sst
+  - reef_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

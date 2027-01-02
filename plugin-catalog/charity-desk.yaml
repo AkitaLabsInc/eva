@@ -1,0 +1,39 @@
+name: charity-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 76229d86b8c304d0f1d1b639e20dcbb831b06666
+subdir: plugins/charity-desk
+title: Charity Desk
+description: "US nonprofit lookup for Eva via the keyless ProPublica Nonprofit Explorer
+  API v2 (toolset charity-desk: charity_status, charity_search, charity_detail; CLI
+  `eva charity status|search|detail`). charity_search GETs /nonprofits/api/v2/search.json?q=&page=&state[id]=
+  (zero-indexed pages, 25 rows per page; optional 2-letter state validated locally)
+  and returns {ein, name, city, state, ntee_code, url} rows plus total_results and
+  num_pages; out-of-range pages (HTTP 404 with a JSON body) are reported as an empty
+  page with a note. charity_detail GETs /nonprofits/api/v2/organizations/{ein}.json
+  and normalizes the profile plus filings_with_data and filings_without_data into
+  {year, tax_period, form, pdf_url, revenue, expenses, assets, liabilities}; unknown
+  EINs (ProPublica's 'Unknown Organization' placeholder) return not_found, and missing
+  figures stay null. Caveats: data comes from IRS filings via ProPublica; financials
+  are self-reported and unaudited; not legal or tax advice — verify the EIN and official
+  filings. Disclosure: keyless read-only HTTPS GET requests from stdlib urllib only,
+  descriptive User-Agent, per-request timeout, response size cap; no telemetry, no
+  subprocesses, nothing written to disk."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/charity-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/76229d86b8c304d0f1d1b639e20dcbb831b06666/plugins/charity-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - charity_detail
+  - charity_search
+  - charity_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
