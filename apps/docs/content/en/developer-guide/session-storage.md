@@ -436,7 +436,19 @@ _WRITE_RETRY_SLOW_MIN_S, _WRITE_RETRY_SLOW_MAX_S = 0.250, 1.000
 _CHECKPOINT_EVERY_N_WRITES = 50
 ```
 
-When a writer exhausts its budget the turn ends with
+The agent gives a delegated child one extra transcript flush on `StoreContention`
+when every row has a pending message ID reserved by that child. The second attempt
+uses the original IDs and checks the lease again. If a receipt was lost after
+commit, the existing row is recognized. The child does not repeat a model request
+or a tool action. This shares the one retry allowed for transcript recovery and
+can add one transcript wait under sustained contention. Interruptions, lease loss,
+unidentified rows, disk failures and foreground turns get no extra attempt.
+
+A refused activity update has a much shorter wait and can occur while the
+transcript is healthy. Look for an actual failed append and check whether the
+reported holder is a thread in this process or a different process.
+
+If a required transcript write still cannot complete, the turn ends with
 `session_persistence_failed:locked` and, on Linux, `persistence/sqlite/_state/lockowners.py`
 logs a WARNING naming the process that held the lock at that moment
 (`PID 594094 (eva --worktree --yolo) holds WAL write lock on state.db-shm`),

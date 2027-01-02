@@ -20,7 +20,7 @@ from agent.compression_marker import (
     elide,
     elide_middle,
 )
-from agent.anchors import _LEAN_ANCHOR_HEADING, build_anchor_index
+from agent.anchors import build_anchor_index
 from agent.auxiliary_client import (
     CODEX_STREAM_STALL_MARKER,
     AuxiliaryExplicitCancellation,
@@ -3252,16 +3252,16 @@ Summary generation was unavailable, so this is a best-effort deterministic fallb
         return result
 
     def _augment_summary_lean(self, summary: str, turns_to_summarize: list[dict[str, Any]]) -> str:
-        """Append deterministic lean-mode sections to a summary; no-op in legacy mode."""
+        """Deduplicate complete blocks only. A previous summary can repeat a heading without the new evidence."""
         if getattr(self, "tail_mode", "lean") != "lean":
             return summary
-        for heading, build in (
-            (_LEAN_ANCHOR_HEADING, lambda: _redact_compaction_text(_build_anchor_index(turns_to_summarize))),
-            (_LEAN_USER_MESSAGES_HEADING, lambda: _redact_compaction_text(_build_verbatim_user_section(turns_to_summarize))),
-            (_LEAN_RECOVERY_HEADING, lambda: _build_recovery_footer(getattr(self, "_session_id", "") or "", len(turns_to_summarize))),
+        for section in (
+            _redact_compaction_text(_build_anchor_index(turns_to_summarize)),
+            _redact_compaction_text(_build_verbatim_user_section(turns_to_summarize)),
+            _build_recovery_footer(getattr(self, "_session_id", "") or "", len(turns_to_summarize)),
         ):
-            if heading not in summary:
-                summary += build()
+            if section and section not in summary:
+                summary += section
         return summary
 
     def _record_summary_input_coverage(self, coverage: dict[str, int]) -> None:

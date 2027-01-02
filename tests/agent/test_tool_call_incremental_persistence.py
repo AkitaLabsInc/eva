@@ -1847,3 +1847,46 @@ def test_flush_concurrent_nonblank_winner_adopts_canonical_content(tmp_path):
     assert messages[-1]["_db_persisted"] is True
     assert messages[-1]["_row_id"] == row_id
 
+
+
+@pytest.mark.parametrize("committed", [False, True])
+def test_child_recovers_a_busy_transcript_without_duplicating_tool_results(tmp_path, monkeypatch, committed):
+    from persistence import StoreContention
+
+    agent = _make_agent()
+    agent._delegate_depth = 1
+    db = _attach_real_session_db(agent, tmp_path / "state.db", "worker")
+    append = type(db.messages).append_batch
+    attempts = []
+
+    def blocked_once(repo, sid, rows, **guards):
+        attempts.append([row.message_uid for row in rows])
+        if len(attempts) == 1:
+            if committed:
+                append(repo, sid, rows, **guards)
+            raise StoreContention("writer occupied")
+        return append(repo, sid, rows, **guards)
+
+    monkeypatch.setattr(type(db.messages), "append_batch", blocked_once)
+    messages = [make_tool_result_message("read_file", "evidence", "call")]
+    assert agent._flush_messages_to_session_db(messages)
+    assert len(attempts) == 2 and attempts[0] == attempts[1] and all(attempts[0])
+    assert [row["content"] for row in transcript_rows(db, "worker")] == ["evidence"]
+
+
+@pytest.mark.parametrize("depth,interrupted,cause,expected", [
+    (1, False, "busy", 2), (1, True, "busy", 1), (0, False, "busy", 1), (1, False, "disk", 1),
+])
+def test_busy_child_flush_is_bounded_and_only_retries_contention(tmp_path, monkeypatch, depth, interrupted, cause, expected):
+    from persistence import DiskFull, StoreContention
+
+    agent = _make_agent()
+    agent._delegate_depth = depth
+    agent._interrupt_requested = interrupted
+    db = _attach_real_session_db(agent, tmp_path / "state.db", "busy")
+    append = MagicMock(side_effect=StoreContention("busy") if cause == "busy" else DiskFull("disk full"))
+    monkeypatch.setattr(type(db.messages), "append_batch", append)
+    assert agent._flush_messages_to_session_db([{"role": "assistant", "content": "draft"}]) is False
+    assert append.call_count == expected
+    assert agent._last_persistence_error_cause == ("locked" if cause == "busy" else "disk")
+    assert not transcript_rows(db, "busy")
