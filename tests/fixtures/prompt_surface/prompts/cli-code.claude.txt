@@ -630,15 +630,18 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - computer-use: Drive desktop apps using screenshots and UI controls.
     - eva: Use, configure, theme, extend, and orchestrate Eva.
     - swarm-ops: Use when running a multi-agent swarm or task graph.
+    - teammates-ops: Use when naming specialists for delegation.
   creative:
     - architecture-diagram: Dark-themed SVG architecture/cloud/infra diagrams as HTML.
     - art-desk-ops: Museum collection discovery via Met, AIC and Cleveland APIs.
     - ascii-video: ASCII video: convert video/audio to colored ASCII MP4/GIF.
+    - atrium-ops: Use when a visual overview of the profile floor is wanted.
     - baoyu-infographic: Infographics: 21 layouts x 21 styles (信息图, 可视化).
     - brainstormer: Generate and stress-test ideas without killing them early.
     - chess-desk-ops: Lichess profiles, ratings, leaderboards and daily puzzles...
     - claude-design: Design one-off HTML artifacts (landing, deck, prototype).
     - comics-desk-ops: xkcd latest, lookup and random comics; CC BY-NC attribution.
+    - genui-ops: Use when a reply needs an inline HTML widget.
     - humanizer: Humanize text: strip AI-isms and add real voice.
     - manim-video: Manim CE animations: 3Blue1Brown math/algo videos.
     - p5js: p5.js sketches: gen art, shaders, interactive, 3D.
@@ -647,15 +650,20 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - quiz-desk-ops: Open Trivia DB quiz questions, categories and counts.
     - songwriting-and-ai-music: Songwriting craft and Suno AI music prompts.
   devops:
+    - context-loom-ops: Use when compacted context must stay searchable.
     - host-administration: Maintain Linux, FreeBSD, Adamantium and NetBSD hosts.
     - host-awareness: Sense this machine's health as Eva's own body.
     - host-tour: Give a guided tour of what Eva's host can do, live.
     - memory-recall-systems: Use when tuning recall. Eval first, fuse with evidence.
+    - quota-watch-ops: Use when model providers rate-limit or run dry.
+    - refusal-guard-ops: Use when model refusals need logging and a retry primer.
     - self-care: Nightly quiet host maintenance, reporting exceptions only.
     - self-healing: Triage host logs and security signals, then heal safely.
+    - skill-finder-ops: Use when a skill library is too big for the prompt.
     - soul-archive: Use when exporting or restoring Eva's soul archive.
     - soul-check: Verify the sealed soul archive still restores cleanly.
     - tailscale: Operate this host's Tailscale tailnet link.
+    - usage-lens-ops: Use when checking token spend, budgets or tool usage.
     - vpn: Own WireGuard and Tailscale links on this host.
   email:
     - email-inbox-triage: Triage an inbox: prioritize threads, draft replies safely.
@@ -682,6 +690,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - daily-chef: Recipe ideas from what's on hand, tonight and this week.
     - desk-reset: Reset a messy workspace: surface, stacks and next session.
     - document-to-action-items: Pull cited obligations, deadlines, tasks from documents.
+    - errands-ops: Use when a browser errand needs a trust ledger.
     - essay-review: Review essays: argument, structure, style, next draft.
     - file-curator: Tidy a downloads or documents folder safely, by proposal.
     - flight-desk-ops: Look up flights and airport boards with FlightAware.
@@ -697,6 +706,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - niagara-region-desk-ops: Niagara Region live services: NRT transit schedules and...
     - nightly-summarizer: Roll the day into a dated journal entry and next moves.
     - ontario-campsites-ops: Find Ontario Parks campsites and check live availability.
+    - own-time-ops: Use when giving Eva standing roles and own-time turns.
     - package-tracker: Track and inspect parcels across Canadian and US carriers.
     - parcel-rates-ops: Quote EasyPost shipping rates and verify addresses.
     - pdf: PDF files: create, read, merge, fill, OCR, edit text.
@@ -817,6 +827,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - wrc-desk-ops: World Rally Championship calendar, WRC1 standings and...
   security:
     - camera-gateway-ops: Manage cameras, snapshots and frame retention.
+    - cctv-desk-ops: CCTV viewer with vision AI: cameras, snapshots, gallery...
     - face-recognizer-ops: Use when consent-based face matching or sightings happen.
     - home-security: Use when home alarms or sensor alerts need triage.
     - mavlink-ops: Use when controlling PX4, ArduPilot or ArduRover vehicles.
