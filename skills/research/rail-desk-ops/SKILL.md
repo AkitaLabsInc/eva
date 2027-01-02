@@ -27,6 +27,7 @@ notes for VIA Rail and 511 SF Bay. Toolset `rail-desk`, CLI
 - "When is the next train at Victoria Underground Station (stop 940GZZLUVIC)?"
 - "What MTA service alerts affect the F train / subways / LIRR / Metro-North?"
 - "Where is Amtrak train 8 right now / what trains are active?"
+- "What trains are travelling through / near <place> right now?"
 - "Is the TfL app key configured, and which rail sources work keyless?"
 
 Do **not** use for live booking, fares, or official operator guarantees; this plugin
@@ -133,6 +134,21 @@ MTA and Amtraker need no keys.
 5. **Trains**: `rail_trains(train_num="8")` matches `trainNum`, `trainID` (e.g.
    `"1-2"`) or the feed's top-level key. Rows are sorted numerically by train number.
    Include the Amtraker attribution when reporting positions.
+   **"Trains near <place>" needs the full feed:** `rail_trains` returns only the
+   first `limit` (≤25) rows by train number, so locally relevant trains (e.g. VIA/Amtrak
+   Niagara services numbered 63–79) usually never appear. Fetch the whole keyless feed
+   (`GET https://api.amtraker.com/v3/trains`, ~1.1 MB) and geo-filter `lat`/`lon`
+   locally (e.g. within 60–80 km), keeping the Amtraker attribution. Worked
+   2027-01-02 for Welland, ON: Amtrak 64 *Maple Leaf* active 28.5 km away; all VIA
+   trains ≥60 km; no Welland-station service in feed (freight has no public feed).
+   For a place-based question ("trains through/near X"), the capped list cannot
+   answer it: `limit` maxes at 25 and numeric sorting puts regional/VIA trains
+   (e.g. `v72`, `v73`, `64`) past the cap. Fetch the full keyless feed directly
+   (`GET https://api.amtraker.com/v3/trains`), flatten the keyed lists, compute
+   each train's distance from the place's lat/lon, and filter by radius — then
+   report the nearest few with provider, route, orig→dest, state and `updatedAt`.
+   Amtraker's feed includes VIA trains (`provider: "Via"`); present those as
+   Amtraker-tracked positions (third-party), never as official VIA API data.
 6. **Report** network, line/route, time, status/reason and source. For TfL/MTA list
    the fetched time; for trains include `last_updated` and remind that Amtraker is
    third-party.

@@ -101,6 +101,28 @@ plus `all`.
 6. **Don't guess.** If the tool errors or a bridge is absent, say so; do not estimate a
    status, arrival time or closure window.
 
+## Vessels in transit (order of turn)
+
+Bridge status alone does not say whether a ship is in the canal. SLSMC's
+official queue — <https://seaway-greatlakes.com/vessel-transit/order-of-turn> —
+lists vessel, direction, last location + ATA, next location + ETA per lock.
+Use it for "what boats are on the Welland Canal / Seaway right now", and quote
+its timestamps. `next_arrival` null/`----` on a bridge means no arrival is
+scheduled at that bridge; a vessel can still be inside a lock chamber.
+
+**Winter operations matter:** regular transits usually end in late December.
+After that, movements need prior written agreement and every ship must be
+clear by the deadline in the current SLSMC notice (noon on Jan 10 in the
+2025/26 and 2026/27 seasons; reopening targeted ~Mar 22) — always confirm the
+current notice dates rather than quoting last season's. Worked 2027-01-02:
+G3 MARQUIS upbound at Lock 1 and ALGOMA ENDEAVOUR holding nearby (AIS ~16:42Z),
+EVANS SPIRIT downbound and already out of the canal that morning.
+
+When no MarineTraffic API key is configured (see `vessel-watch-ops`), public
+AIS mirrors fill the gap with timestamps: FreighterLog's live Seaway transit
+schedule, BoatNerd's passage log, and independent Welland Canal trackers.
+Attribute the mirror and never present AIS dots as official lock records.
+
 ## Pitfalls
 
 - **HTML scraping, no API.** The pages are official HTML with two layouts (table `#grey_box`

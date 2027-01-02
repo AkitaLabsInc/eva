@@ -168,6 +168,12 @@ What is verified vs not:
 
 - **Don't echo keys.** `vessel_status` output and errors are key-free; keep it that
   way in replies and logs.
+- **No key on a Seaway/Welland Canal question → use the official queue.**
+  SLSMC's order of turn (`seaway-greatlakes.com/vessel-transit/order-of-turn`)
+  lists live transits with ATA/ETA per lock, and the `seaway-bridges` skill
+  covers bridge lifts; public AIS mirrors (FreighterLog live Seaway schedule,
+  BoatNerd passage log) add positions. Attribute mirrors, quote timestamps,
+  and never call AIS dots official lock records (see `seaway-bridges`).
 - **Name searches can return many matches and cost calls.** Exact matches come
   first; inspect `name`/`mmsi`/`imo` before attributing a position. Use IMO/MMSI
   when the user knows it.

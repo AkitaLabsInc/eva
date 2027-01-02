@@ -62,8 +62,10 @@ uncertainty together.
 
 1. **Resolve the place.** Use `maps` for a place name; use an airport code directly with
    `flight_airport` (codes resolve from a bundled OurAirports-derived table of ~3,264
-   commercial airports). If the airport is not in the table, fall back to `flights_near`
-   with coordinates.
+   scheduled-service airports). Small general-aviation fields (e.g. CYCM-class airports)
+   are absent from that table by design and `flight_airport` refuses them with guidance —
+   fall back to `flights_near` at the airport's coordinates with a 10–15 km radius and
+   expect GA/bizjet traffic only, not a scheduled board.
 2. **Pick the tool and radius.** 15–50 km suits "near me / around the airport"; 100–250 km
    for a metro region; boxes for rectangles. `source` defaults to `auto` (adsb.lol first
    for points, OpenSky first for boxes). Force a source only when comparing feeds. For
@@ -118,8 +120,19 @@ uncertainty together.
   anonymous is 400 credits/day. Repeated polling burns quota — rely on the cache, widen
   the interval, or configure the optional keys. `rate_limited` errors include
   `retry_after_seconds`; don't loop.
+- **CLI prints tables, not JSON.** `eva flightradar near|airport|box …` take no `--json`
+   flag (argparse exits 2) — run them bare and report the table rows, or use the tools
+   when you need the JSON envelope (`source_time`, `count`, `matched`).
 - **Geographic limits.** `radius_km` maxes at 463 km (250 nm, adsb.lol's point limit);
   `flights_box` does not wrap across the antimeridian — use `flights_near` there.
+- **Small GA airports are missing from the bundled table.** It holds ~3,264
+  scheduled-service airports; e.g. CYCM (Niagara District Airport,
+  St. Catharines/NOTL, 43.1739, -79.0592) returns "No airport matches" — fall
+  back to `flights_near` on the airport's coordinates with radius 10–15 km
+  (worked 2027-01-02: one Phenom 300 in the pattern, no airline traffic).
+- **CLI prints text tables.** `eva flightradar near|airport` human-readable
+  output (no `--json` on `near` in the current CLI — passing it exits 2);
+  parse the table or use the tools through the gateway.
 - **Never operational or safety use.** This is hobbyist crowdsourced data: not for
   navigation, dispatch, emergency response, search-and-rescue, or any safety decision.
 
