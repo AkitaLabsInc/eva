@@ -4,11 +4,13 @@
     "security-camera-gateway-ops",
     "security-face-recognizer-ops",
     "security-home-security",
+    "security-mavlink-ops",
     "security-meshtastic-ops",
     "security-object-recognizer-ops",
     "security-plate-reader-ops",
     "security-reticulum-ops",
     "security-sentinel-ops",
-    "security-tracker-ops"
+    "security-tracker-ops",
+    "security-uav-vision-ops"
   ]
 }

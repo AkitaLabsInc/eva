@@ -137,12 +137,14 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`camera-gateway-ops`](../user-guide/skills/bundled/security/security-camera-gateway-ops.md) | Use when cameras, snapshots or frame retention need handling. | `security/camera-gateway-ops` |
 | [`face-recognizer-ops`](../user-guide/skills/bundled/security/security-face-recognizer-ops.md) | Use when consent-based face matching or sightings happen. | `security/face-recognizer-ops` |
 | [`home-security`](../user-guide/skills/bundled/security/security-home-security.md) | Use when home alarms or sensor alerts need triage. | `security/home-security` |
+| [`mavlink-ops`](../user-guide/skills/bundled/security/security-mavlink-ops.md) | Use when controlling PX4, ArduPilot or ArduRover vehicles. | `security/mavlink-ops` |
 | [`meshtastic-ops`](../user-guide/skills/bundled/security/security-meshtastic-ops.md) | Use when sending or receiving Meshtastic radio messages. | `security/meshtastic-ops` |
 | [`object-recognizer-ops`](../user-guide/skills/bundled/security/security-object-recognizer-ops.md) | Use when object detections need recording, filtering or review. | `security/object-recognizer-ops` |
 | [`plate-reader-ops`](../user-guide/skills/bundled/security/security-plate-reader-ops.md) | Use when plate reads, watchlists or plate privacy matter. | `security/plate-reader-ops` |
 | [`reticulum-ops`](../user-guide/skills/bundled/security/security-reticulum-ops.md) | Use when sending LXMF or Reticulum messages and identities. | `security/reticulum-ops` |
 | [`sentinel-ops`](../user-guide/skills/bundled/security/security-sentinel-ops.md) | Use when events, zones, rules or incidents need triage. | `security/sentinel-ops` |
 | [`tracker-ops`](../user-guide/skills/bundled/security/security-tracker-ops.md) | Use when objects need persistent track ids, paths or dwell. | `security/tracker-ops` |
+| [`uav-vision-ops`](../user-guide/skills/bundled/security/security-uav-vision-ops.md) | Use when drone or rover vision drives inspection decisions. | `security/uav-vision-ops` |
 
 ## social-media
 
