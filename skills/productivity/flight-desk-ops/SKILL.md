@@ -15,13 +15,13 @@ metadata:
 # Flight Desk Ops
 
 Flight status, airport boards and airport delays through the `flight-desk` plugin
-(toolset `flight-desk`: `flight_desk_status`, `flight_lookup`, `flight_board`,
+(toolset `flight-desk`: `flight_desk_status`, `flightdesk_lookup`, `flight_board`,
 `flight_airport_delays`; CLI `eva flight status|lookup|board|delays`). FlightAware AeroAPI
 is primary; Aviationstack is an optional fallback.
 
 ## When to Use
 
-- "Is flight AC101 on time / what gate and terminal?" → `flight_lookup`.
+- "Is flight AC101 on time / what gate and terminal?" → `flightdesk_lookup`.
 - "What's arriving/departing at Toronto Pearson (YYZ/CYYZ) this afternoon?" →
   `flight_board`.
 - "Are there airport-wide delays at JFK?" → `flight_airport_delays` (FlightAware only).
@@ -33,7 +33,7 @@ is primary; Aviationstack is an optional fallback.
 
 - `flight_desk_status` — configured providers, key presence and source (`settings` /
   `environment`), default provider, endpoints, limits and timeout. No network, no secrets.
-- `flight_lookup` — args: `ident` (flight ident e.g. `AC101`/`ACA101`, registration, or
+- `flightdesk_lookup` — args: `ident` (flight ident e.g. `AC101`/`ACA101`, registration, or
   `fa_flight_id`), optional `provider` (`flightaware` | `aviationstack`).
   - FlightAware: `GET https://aeroapi.flightaware.com/aeroapi/flights/{ident}` with
     `x-apikey`; picks an in-progress flight or the one scheduled nearest to now.
@@ -64,9 +64,9 @@ CLI: `eva flight status [--json]`, `eva flight lookup <ident> [--provider …] [
 `eva flight board <airport> --direction arrivals|departures [--limit N] [--provider …] [--json]`,
 `eva flight delays <airport> [--json]`. CLI failures exit 1 with `✗ …`.
 
-**Tool-name collision:** the separate `flightradar` plugin also registers `flight_lookup`.
+**Tool-name collision:** the separate `flightradar` plugin also registers `flightdesk_lookup`.
 Eva skips a plugin tool whose name is already taken, so enable only one of `flight-desk` or
-`flightradar` in a profile when `flight_lookup` is needed. CLI names do not conflict.
+`flightradar` in a profile when `flightdesk_lookup` is needed. CLI names do not conflict.
 
 ## Settings and Keys (`plugins.entries.flight-desk.settings`)
 
@@ -115,7 +115,7 @@ navigation, emergency or safety decisions.
   `actual_*` is what happened. `delay_minutes` is negative when early.
 - **Airport vs flight delays:** `flight_airport_delays` reports airport-level reasons;
   absence of an airport-level delay does not mean a specific flight is on time.
-- **Respect quotas/costs:** prefer one `flight_lookup` or `flight_board` call over polling;
+- **Respect quotas/costs:** prefer one `flightdesk_lookup` or `flight_board` call over polling;
   AeroAPI charges per result set and Aviationstack's free tier has a small monthly cap.
   Do not retry 401/403 or 429 automatically.
 - **Privacy:** queries send only the ident/airport and time window requested to the chosen

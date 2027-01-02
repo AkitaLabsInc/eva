@@ -1,11 +1,11 @@
 name: flight-desk
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 11da03489bb40af83baa1fa6916e66dd2d3a611d
+sha: b0d84f7d89b2eeca10a57a2a6ad9de3aed2c8813
 subdir: plugins/flight-desk
 title: Flight Desk
 description: 'Flight Desk for Eva: flight lookup and airport boards with FlightAware
   AeroAPI primary and optional Aviationstack fallback. Four tools (toolset flight-desk:
-  flight_desk_status, flight_lookup, flight_board, flight_airport_delays) and `eva
+  flight_desk_status, flightdesk_lookup, flight_board, flight_airport_delays) and `eva
   flight status|lookup|board|delays` CLI. FlightAware AeroAPI v4 (https://aeroapi.flightaware.com/aeroapi,
   x-apikey header) is primary: GET /flights/{ident}, GET /airports/{id}/flights with
   start/end (reading the arrivals/scheduled_arrivals or departures/scheduled_departures
@@ -16,7 +16,7 @@ description: 'Flight Desk for Eva: flight lookup and airport boards with FlightA
   aviationstack_api_key) or FLIGHTAWARE_API_KEY / AVIATIONSTACK_API_KEY via profile
   secrets, are never logged or echoed, and missing keys return ToolError. No telemetry,
   no subprocesses, no background work, stdlib urllib only. Flight data is informational
-  only and not for operational, navigation, emergency or safety use. Note flight_lookup
+  only and not for operational, navigation, emergency or safety use. Note flightdesk_lookup
   shares a tool name with the separate flightradar plugin; enable one of the two lookup
   providers at a time if your profile rejects duplicate tool names.'
 maintainer: Akita Labs
@@ -27,7 +27,7 @@ version: 0.1.0
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/flight-desk/README.md
 image: 
-  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/11da03489bb40af83baa1fa6916e66dd2d3a611d/plugins/flight-desk/assets/banner.png
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/b0d84f7d89b2eeca10a57a2a6ad9de3aed2c8813/plugins/flight-desk/assets/banner.png
 readme: true
 platforms: []
 capabilities:
@@ -35,7 +35,7 @@ capabilities:
   - flight_airport_delays
   - flight_board
   - flight_desk_status
-  - flight_lookup
+  - flightdesk_lookup
   provides_hooks: []
   provides_middleware: []
   requires_env: []
