@@ -40,6 +40,8 @@ If you already use Hermes, you can bring your history with you. Eva adds a works
 | Track changing decisions | [Eva Echo](plugins/memory/memory-archive/README.md) keeps a local history of saved facts. Ask which launch date you agreed on last week, what replaced it and when. |
 | Browse saved memories | Open [Memory](apps/docs/content/en/user-guide/features/memory-providers.md#browse-memory-in-the-webapp) in the Webapp or Desktop. Search Echo’s timeline, revisit a decision by date and follow Atlas backlinks on a 3D map. |
 
+| Turn a chat into a reusable brief | Open the [Library map](apps/docs/content/en/user-guide/features/memory-providers.md#build-a-brief-in-library). Follow a file back to the chats that used it, collect sources and save your decision to Eva Echo. |
+| Check your connections | In the redesigned Connections directory, filter by **Ready**, **Needs attention** or **Paused**. Search across an app’s name, description and server name, then open it to review its tools. |
 | Trace a decision to its source | [Memory Atlas](apps/docs/content/en/user-guide/features/memory-providers.md#memory-atlas) connects project files with Eva Echo. Find the meeting notes behind a changed deadline and open the links in a local 3D map. |
 | Share a task across hosts | [Eva Swarm](#eva-swarm) finds agents with the right skills, checks their health and saves progress so you can resume a plan. |
 | Keep useful extensions | [Eva Market](#eva-market) recognises original plugin identifiers. Inspect a community plugin’s author, source and pinned revision before installing it. |

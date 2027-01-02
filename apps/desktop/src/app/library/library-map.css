@@ -1,0 +1,318 @@
+.libmap {
+  --map-surface: color-mix(in oklch, var(--theme-neutral-chrome) 93%, var(--ui-purple));
+  --map-line: color-mix(in srgb, var(--ui-text-secondary) 17%, transparent);
+  --map-accent: var(--ui-purple);
+  color: var(--ui-text-primary);
+  container: libmap / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  padding: var(--portal-page-top, 1rem) clamp(0.85rem, 3vw, 2.5rem) 1.5rem;
+}
+.libmap-header,
+.libmap-tools,
+.libmap-line,
+.libmap-foot,
+.libmap-foot div,
+.libmap-selected,
+.libmap-choices {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.libmap-tools,
+.libmap-line {
+  justify-content: space-between;
+}
+.libmap-header h1 {
+  font-size: clamp(1.25rem, 3cqi, 1.75rem);
+  font-weight: 600;
+  margin: 0 auto 0 0;
+  letter-spacing: -0.035em;
+}
+.libmap h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.libmap select {
+  color: var(--ui-text-primary);
+  background: var(--theme-neutral-chrome);
+  border: 1px solid var(--map-line);
+  border-radius: 0.5rem;
+  padding: 0.35rem;
+  max-width: 50%;
+}
+.libmap-tools > :first-child {
+  flex: 1;
+  min-width: 10rem;
+  max-width: 26rem;
+}
+.libmap-tools > span,
+.libmap-header > span,
+.libmap-line > span,
+.libmap small,
+.libmap-foot,
+.libmap p {
+  color: var(--ui-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.libmap-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(17.5rem, 31%, 24rem);
+  gap: 1.25rem;
+  flex: 1;
+  min-height: 29rem;
+}
+.libmap-canvas {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 1.125rem;
+  padding: 0.75rem;
+  background:
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--ui-purple) 12%, transparent), transparent 65%),
+    radial-gradient(circle, var(--map-line) 0.65px, transparent 0.85px) 0 0 / 17px 17px,
+    color-mix(in srgb, var(--theme-neutral-chrome) 90%, transparent);
+  box-shadow: inset 0 0 0 1px var(--map-line);
+}
+.libmap-diagram {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 23rem;
+  align-self: center;
+  max-width: 64rem;
+}
+.libmap-diagram > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.libmap [data-kind='link'] {
+  --map-accent: var(--ui-cyan);
+}
+.libmap [data-kind='image'] {
+  --map-accent: var(--ui-orange);
+}
+.libmap [data-kind='file'] {
+  --map-accent: var(--ui-green);
+}
+.libmap-diagram line {
+  stroke: color-mix(in oklch, var(--map-accent) 45%, transparent);
+  stroke-width: 1.6;
+}
+.libmap-hub,
+.libmap-leaf {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 29%;
+  text-align: center;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.libmap-hub {
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+.libmap-hub strong,
+.libmap-leaf > span:nth-child(2) {
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.2;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.2rem 0.4rem;
+  background: var(--theme-neutral-chrome);
+  border-radius: 0.45rem;
+}
+.libmap-hub strong {
+  font-size: 0.92rem;
+  font-weight: 620;
+}
+.libmap-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: color-mix(in oklch, var(--map-accent) 79%, var(--ui-text-primary));
+  background: color-mix(in oklch, var(--map-accent) 15%, var(--theme-neutral-chrome));
+}
+.libmap-diagram .libmap-mark {
+  width: 2.65rem;
+  height: 2.65rem;
+  box-shadow:
+    0 0 0 1px var(--map-accent),
+    0 0 0 0.4rem color-mix(in srgb, var(--map-accent) 10%, transparent);
+}
+.libmap-diagram .libmap-hub .libmap-mark {
+  width: 3.6rem;
+  height: 3.6rem;
+  box-shadow:
+    0 0 0 2px var(--map-accent),
+    0 0 0 0.55rem color-mix(in srgb, var(--map-accent) 10%, transparent),
+    0 0 2rem color-mix(in srgb, var(--map-accent) 30%, transparent);
+}
+.libmap-leaf:is(:hover, :focus-visible) .libmap-mark {
+  background: color-mix(in srgb, var(--map-accent) 32%, var(--theme-neutral-chrome));
+}
+.libmap-leaf small {
+  font-size: 0.7rem;
+  position: absolute;
+  top: 100%;
+}
+.libmap-foot {
+  gap: 0.75rem;
+  min-height: 2rem;
+}
+.libmap-foot div {
+  margin-left: auto;
+}
+.libmap-foot span::before {
+  content: '';
+  display: inline-block;
+  background: var(--map-accent);
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  margin-right: 0.3rem;
+}
+.libmap-inspector {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  overflow: auto;
+  padding: 0.5rem 0.35rem 1rem;
+  scrollbar-width: thin;
+}
+.libmap-selected {
+  flex-wrap: nowrap;
+}
+.libmap-selected div {
+  min-width: 0;
+}
+.libmap-inspector p {
+  margin: 0;
+}
+.libmap-inspector label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 550;
+}
+.libmap-inspector pre {
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--map-surface);
+  border-radius: 0.6rem;
+  padding: 0.85rem;
+  margin: 0.45rem 0;
+  font-size: 0.8rem;
+}
+.libmap-inspector summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  color: var(--ui-text-secondary);
+}
+.libmap-choices button span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 11rem;
+}
+.libmap-directory {
+  border-top: 1px solid var(--map-line);
+  padding-top: 1rem;
+}
+.libmap-directory strong {
+  font-size: 0.84rem;
+  display: block;
+  margin-bottom: 0.55rem;
+}
+.libmap-directory > div,
+.libmap-target {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.libmap-target {
+  flex: 1;
+  text-align: left;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.855rem;
+  border-radius: 0.55rem;
+}
+.libmap-target:hover {
+  background: var(--map-surface);
+}
+.libmap-target span:not(.libmap-mark),
+.libmap-target small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container libmap (max-width: 47rem) {
+  .libmap-body.is-reviewing .libmap-canvas {
+    display: none;
+  }
+  .libmap-body {
+    display: flex;
+    flex-direction: column;
+    min-height: auto;
+    flex: none;
+    gap: 0.7rem;
+  }
+  .libmap-diagram {
+    min-height: 21rem;
+  }
+  .libmap-tools > span {
+    display: none;
+  }
+  .libmap-canvas {
+    padding: 0.5rem;
+  }
+  .libmap-header h1 {
+    font-size: 1rem;
+  }
+  .libmap-header > span {
+    display: none;
+  }
+  .libmap-foot {
+    gap: 0.4rem;
+    font-size: 0.72rem;
+  }
+  .libmap-diagram .libmap-mark {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+  .libmap-diagram .libmap-hub .libmap-mark {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .libmap-hub strong,
+  .libmap-leaf > span:nth-child(2) {
+    font-size: 0.74rem;
+  }
+}

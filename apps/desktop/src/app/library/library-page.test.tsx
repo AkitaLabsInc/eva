@@ -44,11 +44,15 @@ beforeEach(() => {
   vi.stubGlobal('hermesDesktop', {
     readFileText: vi.fn().mockResolvedValue({ path: '/out/brief.md', text: '# Brief\n\nLaunch checklist ready.' }),
     saveGatewayFile: vi.fn().mockResolvedValue({ saved: true }),
-    api: vi.fn().mockImplementation((req: { path?: string }) =>
-      req?.path?.includes('/api/fs/read-text')
-        ? Promise.resolve({ path: '/out/brief.md', text: '# Brief\n\nLaunch checklist ready.' })
-        : Promise.resolve('data:image/png;base64,AA==')
-    )
+    api: vi
+      .fn()
+      .mockImplementation((req: { path?: string }) =>
+        req?.path === '/api/memory/library-note'
+          ? Promise.resolve({ id: 7, duplicate: false })
+          : req?.path?.includes('/api/fs/read-text')
+            ? Promise.resolve({ path: '/out/brief.md', text: '# Brief\n\nLaunch checklist ready.' })
+            : Promise.resolve('data:image/png;base64,AA==')
+      )
   })
 })
 
@@ -254,4 +258,35 @@ it('keeps the item details copy path control on the path row, not in the left pa
   expect(within(pathRow).getByText(/brief\.md/)).toBeTruthy()
   expect(meta.querySelectorAll('.library-preview-actions')).toHaveLength(1)
   expect(copy.closest('.library-preview-meta')).toBe(meta)
+})
+
+it('follows chat backlinks and prepares an explicit, editable brief from selected sources', async () => {
+  mount()
+  fireEvent.click(await screen.findByRole('button', { name: 'Library map' }))
+  const map = await screen.findByRole('region', { name: 'Source map' })
+  const find = within(map).getByRole('textbox', { name: 'Find a chat or source' })
+  fireEvent.change(find, { target: { value: 'brief.md' } })
+  fireEvent.click(await within(map).findByRole('button', { name: 'Focus brief.md' }))
+  expect(within(map).getByRole('button', { name: 'Focus Moodboard' })).toBeTruthy()
+  fireEvent.click(within(map).getByRole('button', { name: 'Add to brief' }))
+  fireEvent.click(within(map).getByRole('button', { name: 'Review brief (1)' }))
+  expect(within(map).getByText(/\/out\/brief.md/)).toBeTruthy()
+  expect(within(map).queryByText(/shot-09.png/)).toBeNull()
+  expect(within(map).getByRole('button', { name: 'Save to memory' })).toHaveProperty('disabled', true)
+  fireEvent.change(within(map).getByRole('textbox', { name: 'What should Eva remember?' }), {
+    target: { value: 'Check the deadline before launch.' }
+  })
+  expect(within(map).getByRole('button', { name: 'Save to memory' })).toHaveProperty('disabled', false)
+  fireEvent.click(within(map).getByRole('button', { name: 'Save to memory' }))
+  expect(await within(map).findByText(/Saved to memory/)).toBeTruthy()
+  expect(window.hermesDesktop.api).toHaveBeenCalledWith(
+    expect.objectContaining({
+      profile: 'design',
+      connectionId: 'studio',
+      method: 'POST',
+      path: '/api/memory/library-note',
+      body: { title: 'Moodboard', text: expect.stringMatching(/Check the deadline before launch.[\s\S]*brief.md/) }
+    })
+  )
+  expect(getSessionMessages).toHaveBeenCalledTimes(1)
 })

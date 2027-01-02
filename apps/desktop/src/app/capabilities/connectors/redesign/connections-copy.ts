@@ -16,6 +16,7 @@ export type ConnectionBadge = ToolFacet | 'off'
  * apps, tools, connections and accounts, never about the old surface's terms.
  */
 export interface ConnectionsCopy {
+  health: { label: string; all: string; ready: string; attention: string; paused: string }
   badges: Record<ConnectionBadge, string>
   bulk: {
     someOn: string
@@ -212,6 +213,13 @@ export interface ConnectionsCopy {
 }
 
 export const en: ConnectionsCopy = {
+  health: {
+    label: 'Connection health',
+    all: 'All apps',
+    ready: 'Ready',
+    attention: 'Needs attention',
+    paused: 'Paused'
+  },
   badges: { destructive: 'Destructive', off: 'Off', read: 'Read', write: 'Write' },
   bulk: {
     someOn: 'Some on',

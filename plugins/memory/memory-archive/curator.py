@@ -127,9 +127,9 @@ def run(home: Path) -> dict:
             return report
 
         # The same text can belong to different facts. Only free notes may merge.
-        notes = f"SELECT {cols} FROM entries"
+        notes = f"SELECT {cols} FROM entries WHERE tags IS NOT 'library'"
         if "slots" in tables:
-            notes += " WHERE rowid NOT IN (SELECT note FROM slots)"
+            notes += " AND rowid NOT IN (SELECT note FROM slots)"
         # Older archives may have blank or stale digests. Compare the text we already loaded.
         by_body: dict[str, tuple] = {}
         for row in con.execute(f"{notes} ORDER BY rowid").fetchall():

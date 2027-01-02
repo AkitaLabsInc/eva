@@ -44,6 +44,12 @@ With Echo selected, open **Memory** in the sidebar of the Webapp or Desktop. Sea
 
 Enabled Memory Atlas indexes add file excerpts, links and backlinks to the current view. Echo also recognises exact Atlas 0.2 note aliases during recall. Setting `atlas_recall: false` hides that layer and stops automatic file recall. See [the browser guide](../../../apps/docs/content/en/user-guide/features/memory-providers.md#browse-memory-in-the-webapp).
 
+## Save a Library brief
+
+Open **Library → Map**, select a chat or file and add up to eight sources. Choose **Review brief**, write what matters, and check the title, paths and chat references before selecting **Save to memory**. Only the reviewed title and text go into Echo. A later conversation can recall the note without opening the original files. **Copy brief** also works when Echo is off.
+
+Echo keeps these notes separate during automatic merging. Repeating the same title and text is safe. An edited brief becomes its own record. See the [Library guide](../../../apps/docs/content/en/user-guide/features/memory-providers.md#build-a-brief-in-library) for privacy and retrieval details.
+
 ## What reaches the model
 
 `archive_search` uses SQLite FTS5 with weighted BM25, recent use, keywords and trust. It searches current entries. Add up to 12 keywords of up to 40 characters each to match alternative wording. Omit `keywords` on an update to keep existing terms, or pass `[]` to clear them.

@@ -2,13 +2,13 @@ import { Button } from '@/components/ui/button'
 import { ConnectorLogo } from '@/components/ui/connector-logo'
 import { Switch } from '@/components/ui/switch'
 import { useI18n } from '@/i18n'
-import type { Translations } from '@/i18n/types'
 import { connectorIconUrl } from '@/lib/connector-tools'
 import { cn } from '@/lib/utils'
 
 import { CatalogMark } from './catalog-mark'
+import { factText } from './connector-fact'
 import { connectorKindWord, showsCatalogMark } from './connector-kind'
-import type { ConnectorCardModel, ConnectorFact, ConnectorState } from './types'
+import type { ConnectorCardModel, ConnectorState } from './types'
 
 const STATE_DOT = {
   available: 'bg-(--ui-text-quaternary)',
@@ -29,22 +29,6 @@ const REASON_TONE = {
   off: '',
   unknown: ''
 } satisfies Record<ConnectorState, string>
-
-function factText(copy: Translations['connectorsPage']['card'], fact: ConnectorFact): string {
-  switch (fact.key) {
-    case 'tools':
-      return copy.fact.tools(fact.count)
-
-    case 'toolsOff':
-      return copy.fact.toolsOff(fact.count)
-
-    case 'toolsOn':
-      return copy.fact.toolsOn(fact.count)
-
-    default:
-      return copy.fact.toolsSomeOn(fact.count, fact.on ?? 0)
-  }
-}
 
 export interface ConnectorRowCardProps {
   busy?: boolean

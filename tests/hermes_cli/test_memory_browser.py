@@ -100,3 +100,33 @@ def test_map_only_uses_files_and_live_links_and_keeps_echo_if_atlas_is_offline(c
     atlas.write_bytes(b"offline")
     data = client.post(route, json={}).json()
     assert data["issues"] == ["atlas"] and data["entries"][0]["title"] == "Terra"
+
+
+def test_library_note_is_explicit_profile_local_and_exactly_deduplicated(client):
+    home = get_hermes_home()
+    other = home / "profiles" / "luna"
+    _save(other, "Luna")
+    path = "/api/memory/library-note?profile=luna"
+    note = {"title": "Orchard research", "text": "Irrigation review. Use the cobalt pump on Monday."}
+    first = client.post(path, json=note)
+    assert first.status_code == 200 and first.json()["duplicate"] is False
+    assert client.post(path, json=note).json() == {**first.json(), "duplicate": True}
+    changed = client.post(path, json={**note, "text": note["text"].replace("Monday", "Friday")})
+    assert changed.json()["id"] != first.json()["id"]
+    saved = client.post("/api/memory/browse?profile=luna", json={"query": "cobalt"}).json()["entries"]
+    assert {r["excerpt"] for r in saved} == {note["text"], note["text"].replace("Monday", "Friday")}
+    assert not (home / "memories" / "archive.db").exists()
+    provider = import_provider_module("memory-archive").ArchiveMemory()
+    provider.initialize("fresh", hermes_home=str(other))
+    assert "cobalt" in provider.prefetch("orchard cobalt irrigation")
+    provider.shutdown()
+
+
+def test_library_rejects_disabled_memory_invalid_inputs_and_fact_overrides(client):
+    home = get_hermes_home()
+    path = "/api/memory/library-note?profile=default"
+    note = {"title": "Read next", "text": "Project plan"}
+    assert client.post(path, json=note).status_code == 409
+    for data in ({"title": " "}, {"text": ""}, {"text": "a" * 8001}, {"slot": "launch"}):
+        assert client.post(path, json={**note, **data}).status_code == 422
+    assert not (home / "memories" / "archive.db").exists()

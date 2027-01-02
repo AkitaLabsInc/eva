@@ -29,7 +29,26 @@ import {
 
 export type ConnectionStatusFilter = 'any' | 'connected' | 'not_connected'
 
+export type ConnectionHealth = 'ready' | 'attention' | 'paused'
+
+// This describes the selected route of an app. A configured account can be expired,
+// and an idle server with no probe result should never be counted as ready.
+export function connectionHealth({ state }: ConnectorCardModel): ConnectionHealth | undefined {
+  switch (state) {
+    case 'connected':
+      return 'ready'
+    case 'expired':
+    case 'broken':
+      return 'attention'
+    case 'off':
+      return 'paused'
+    default:
+      return undefined
+  }
+}
+
 export interface ConnectionsFilterState {
+  health?: ConnectionHealth
   categories: readonly ConnectionCategoryId[]
   query: string
   status: ConnectionStatusFilter
@@ -65,11 +84,20 @@ export const EMPTY_CONNECTION_TOOLS_FILTER: ConnectionToolsFilterState = {
 export const CONNECTION_TOOL_FACETS = ['read', 'write', 'destructive'] as const satisfies readonly ToolFacet[]
 
 function plain(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return value
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
+    .trim()
 }
 
 export function isConnectionsFilterActive(filter: ConnectionsFilterState): boolean {
-  return filter.query.trim().length > 0 || filter.status !== 'any' || filter.categories.length > 0
+  return (
+    filter.health !== undefined ||
+    filter.query.trim().length > 0 ||
+    filter.status !== 'any' ||
+    filter.categories.length > 0
+  )
 }
 
 export function isConnectionToolsFilterActive(filter: ConnectionToolsFilterState): boolean {
@@ -92,7 +120,9 @@ function matchesQuery(parts: readonly (string | undefined)[], query: string): bo
     return true
   }
 
-  return parts.some(part => part !== undefined && plain(part).includes(needle))
+  const text = plain(parts.join(' '))
+
+  return needle.split(' ').every(word => text.includes(word))
 }
 
 function matchesConnectionCategory(
@@ -115,8 +145,12 @@ export function filterConnectionCards(
 ): ConnectorCardModel[] {
   return cards.filter(
     card =>
-      matchesQuery([card.name, card.slug, card.description], filter.query) &&
+      matchesQuery(
+        [card.name, card.slug, card.description, card.residency, card.plugin, card.ways.local?.serverName],
+        filter.query
+      ) &&
       (filter.status === 'any' || (filter.status === 'connected') === isConnectedCard(card)) &&
+      (filter.health === undefined || connectionHealth(card) === filter.health) &&
       matchesConnectionCategory(card, filter.categories)
   )
 }

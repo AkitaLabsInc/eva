@@ -246,6 +246,21 @@ afterEach(() => {
 })
 
 describe('ConnectionsView directory', () => {
+  it('isolates connections that need attention without starting a reconnect', () => {
+    renderDirectory({ cards: [SLACK, { ...NOTION, state: 'expired' }, { ...LINEAR, state: 'off' }] })
+    const overview = within(screen.getByRole('group', { name: 'Connection health' }))
+    const attention = overview.getByRole('button', { name: /Needs attention.*1/ })
+    fireEvent.click(attention)
+    expect(screen.getAllByText(NOTION.name)[0]).toBeTruthy()
+    expect(screen.queryByText(LINEAR.name)).toBeNull()
+    expect(screen.queryByText(SLACK.name)).toBeNull()
+    fireEvent.click(overview.getByRole('button', { name: /Paused.*1/ }))
+    expect(screen.getAllByText(LINEAR.name)[0]).toBeTruthy()
+    expect(screen.queryByText(NOTION.name)).toBeNull()
+    fireEvent.click(overview.getByRole('button', { name: /All apps.*3/ }))
+    expect(screen.getAllByText(SLACK.name)[0]).toBeTruthy()
+  })
+
   it('puts Engineering first in Advanced', () => {
     previewInterfaceMode('advanced')
     renderDirectory()

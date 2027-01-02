@@ -1,6 +1,7 @@
 import type { ConnectionsCopy } from './connections-copy'
 
 export const ja: ConnectionsCopy = {
+  health: { label: '接続状況', all: 'すべてのアプリ', ready: '利用可能', attention: '要確認', paused: '一時停止中' },
   badges: { destructive: '破壊的', off: 'オフ', read: '読み取り', write: '書き込み' },
   bulk: {
     someOn: '一部オン',
@@ -273,6 +274,7 @@ export const ja: ConnectionsCopy = {
 
 
 export const zh: ConnectionsCopy = {
+  health: { label: '连接状态', all: '所有应用', ready: '已就绪', attention: '需要处理', paused: '已暂停' },
   badges: { destructive: '破坏性', off: '已关闭', read: '读取', write: '写入' },
   bulk: {
     someOn: '部分开启',
@@ -543,6 +545,7 @@ export const zh: ConnectionsCopy = {
 
 
 export const zhHant: ConnectionsCopy = {
+  health: { label: '連線狀態', all: '所有應用程式', ready: '已就緒', attention: '需要處理', paused: '已暫停' },
   badges: { destructive: '破壞性', off: '已關閉', read: '讀取', write: '寫入' },
   bulk: {
     someOn: '部分開啟',
@@ -829,6 +832,13 @@ function ruPlural(count: number, one: string, few: string, many: string): string
 
 
 export const ru: ConnectionsCopy = {
+  health: {
+    label: 'Состояние подключений',
+    all: 'Все приложения',
+    ready: 'Готовы',
+    attention: 'Требуют внимания',
+    paused: 'Приостановлены'
+  },
   badges: { destructive: 'Разрушительное', off: 'Выключено', read: 'Чтение', write: 'Запись' },
   bulk: {
     someOn: 'Часть включена',
@@ -1104,6 +1114,13 @@ export const ru: ConnectionsCopy = {
 
 
 export const ar: ConnectionsCopy = {
+  health: {
+    label: 'حالة الاتصالات',
+    all: 'كل التطبيقات',
+    ready: 'جاهزة',
+    attention: 'تحتاج إلى مراجعة',
+    paused: 'متوقفة مؤقتًا'
+  },
   badges: { destructive: 'تدميرية', off: 'متوقفة', read: 'قراءة', write: 'كتابة' },
   bulk: {
     someOn: 'بعضها مفعّل',

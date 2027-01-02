@@ -21,7 +21,7 @@ from hermes_cli.web_server_dashboard import _invalidate_plugins_hub_cache
 from hermes_cli.web_server_memory import (
     _coerce_bool, _field_default, _field_is_set, _field_value, _field_visible, _load_memory_provider, _memory_provider_manifest, _memory_provider_setup_info, _memory_provider_setup_manifest, _normalize_memory_provider_name, _normalize_memory_provider_schema, _read_memory_provider_existing_values, _require_memory_provider_ready, _run_setup_command,
 )
-from hermes_cli.web_models import MemoryBrowseRequest, MemoryProviderConfigUpdate, MemoryProviderSetupRequest
+from hermes_cli.web_models import LibraryNoteRequest, MemoryBrowseRequest, MemoryProviderConfigUpdate, MemoryProviderSetupRequest
 from hermes_cli.config_backend import CONFIG_MUTATION_LOCK
 from hermes_cli.web_routers._common import (
     config_scoped_to_thread, config_write_allowed_or_409, env_write_allowed_or_409, scoped_to_thread,
@@ -511,18 +511,38 @@ def _require_valid_memory_provider_name(name: str) -> None:
         raise _unknown_provider(name)
 
 
+def _selected_memory_provider():
+    memory = load_config().get("memory")
+    active = _normalize_memory_provider_name(memory.get("provider")) if isinstance(memory, dict) else ""
+    if not active:
+        return None
+    _require_valid_memory_provider_name(active)
+    return _load_memory_provider(active, register_skills=False)
+
+
+@router.post("/api/memory/library-note")
+async def save_library_note(body: LibraryNoteRequest, response: Response, profile: str):
+    """Save exactly the reviewed note in the named profile. No paths or URLs are opened."""
+    response.headers["Cache-Control"] = "no-store"
+    if not profile.strip():
+        raise HTTPException(status_code=422, detail="Select an agent for this note")
+
+    def _run():
+        save = getattr(_selected_memory_provider(), "save_library_note", None)
+        if not callable(save):
+            raise HTTPException(status_code=409, detail="The selected memory provider cannot save Library notes")
+        return save(hermes_home=get_hermes_home(), title=body.title, text=body.text)
+
+    return await config_scoped_to_thread(profile, _run)
+
+
 @router.post("/api/memory/browse")
 async def browse_memory(body: MemoryBrowseRequest, response: Response, profile: Optional[str] = None):
     """Keep search text out of URLs. Only the selected provider may expose its local view."""
     response.headers["Cache-Control"] = "no-store"
 
     def _run():
-        memory = load_config().get("memory")
-        active = _normalize_memory_provider_name(memory.get("provider")) if isinstance(memory, dict) else ""
-        if not active:
-            return {"available": False}
-        _require_valid_memory_provider_name(active)
-        provider = _load_memory_provider(active, register_skills=False)
+        provider = _selected_memory_provider()
         browse = getattr(provider, "browse_memory", None)
         if not callable(browse):
             return {"available": False}

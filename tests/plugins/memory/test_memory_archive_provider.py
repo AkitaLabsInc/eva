@@ -327,3 +327,18 @@ def test_curator_checks_text_when_older_notes_lack_a_digest(tmp_path):
     report = import_provider_module("memory-archive", "curator").run(tmp_path)
     assert not report["duplicates"]
     assert [_call(provider, "get", id=note)["body"] for note in ids] == notes
+
+
+def test_library_briefs_keep_their_titles_and_text_after_writes_and_curation(tmp_path):
+    provider = _provider(tmp_path)
+    text = "The root filesystem was journaled with log after the fsck."
+    notes = {
+        name: provider.save_library_note(hermes_home=tmp_path, title=name, text=text)["id"]
+        for name in ("Repair", "Postmortem")
+    }
+    updated = _call(provider, "write", text=text[:-1] + " indeed.")
+    assert updated["id"] not in notes.values()
+    import_provider_module("memory-archive", "curator").run(tmp_path)
+    for name, note in notes.items():
+        stored = _call(provider, "get", id=note)
+        assert (stored["title"], stored["body"]) == (name, text)
