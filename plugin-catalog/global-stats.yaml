@@ -1,0 +1,48 @@
+name: global-stats
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 2b56631c4cb1ab4452222c910c748a8d9dff11c7
+subdir: plugins/global-stats
+title: Global Stats
+description: "Keyless global development and health statistics for Eva from two public
+  sources (toolset global-stats: global_status, global_countries, global_indicators,
+  global_data; plus `eva global status|countries|indicators|data`). World Bank Indicators
+  API v2 (https://api.worldbank.org/v2): global_countries reads /country?format=json&per_page=300
+  and normalizes {iso2, iso3, name, region, income_level} (includes aggregates); global_indicators
+  looks up exact indicator codes via /indicator/{code}?format=json or matches a query
+  against a curated snapshot of common indicators, because the ~29,544-indicator catalog
+  has no server-side text search (q/search parameters ignored); global_data reads
+  /country/{iso3}/indicator/{code}?format=json&per_page=&date= and normalizes {country,
+  iso3, indicator_code, indicator_name, values:[{year, value, unit, status}], meta}
+  with newest-first observations. WHO Global Health Observatory (GHO) OData API (https://ghoapi.azureedge.net/api):
+  global_indicators fetches /Indicator?$select=IndicatorCode,IndicatorName (~3,099
+  indicators) and filters case-insensitively; global_data validates IndicatorCode
+  via /Indicator?$filter=IndicatorCode eq '<code>' then reads /{code}?$filter=SpatialDim
+  eq '<ISO3>'&$orderby=TimeDim desc&$top=, preserving Dim1/Value bounds as dim1/display/low/high.
+  World Bank and WHO codespaces differ (NY.GDP.MKTP.CD vs WHOSIS_000001); cross-source
+  codes return helpful ToolErrors. Live-verified 2027-01-02. Production transport
+  is stdlib urllib only (HTTPS, timeout, urlencode, User-Agent \"Eva Global Stats/0.1\"\
+  , 8 MiB cap); no API key, telemetry, subprocesses or local files. Both sources publish
+  annual/periodic data with publication lag — not real-time. Attribution: World Bank
+  data generally CC BY 4.0 (attribute The World Bank and its data providers); WHO
+  GHO data © WHO, GHO API page states no licence (verify WHO terms; generally non-commercial
+  reuse with attribution)."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/global-stats/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/2b56631c4cb1ab4452222c910c748a8d9dff11c7/plugins/global-stats/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - global_countries
+  - global_data
+  - global_indicators
+  - global_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

@@ -1,0 +1,46 @@
+name: parks-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 2b56631c4cb1ab4452222c910c748a8d9dff11c7
+subdir: plugins/parks-desk
+title: Parks Desk
+description: 'US and Canadian public-lands planner for Eva. Five tools (toolset parks-desk:
+  parks_status, parks_search, parks_detail, parks_alerts, parks_campgrounds) and `eva
+  parks status|search|detail|alerts|campgrounds`. NPS API v1 (base https://developer.nps.gov/api/v1;
+  /parks, /campgrounds, /alerts; parkCode detail via /parks?parkCode=; verified live
+  2027-01-02: no-key calls return HTTP 403 {"error":{"code":"API_KEY_MISSING"}}; DEMO_KEY
+  returned 200 then 429 OVER_RATE_LIMIT) needs a free key in the nps_api_key setting
+  or NPS_API_KEY environment variable. Recreation.gov RIDB API v1 (base https://ridb.recreation.gov/api/v1;
+  /recareas and /facilities; live /recreationareas is 404; verified live 2027-01-02
+  keyless /recareas and /facilities return HTTP 401 {"error":"Unauthorized Access"};
+  apikey header, limit<=50, query/state/full parameters and RECDATA/METADATA fields
+  read from the live Swagger at https://ridb.recreation.gov/shared/swagger/ridb.yaml)
+  needs a free key in ridb_api_key or RIDB_API_KEY. Parks Canada is link-only: Open
+  Government Canada CKAN package_search (2027-01-02) has 600 Parks Canada datasets
+  (attendance, fees, boundaries, monitoring) but no clean national park/campground
+  registry API, so country=ca returns registry entries linking https://www.pc.gc.ca/en/pn-np
+  and https://reservation.pc.gc.ca/ (verified 2027-01-02; pc.gc.ca timed out and reservation.pc.gc.ca
+  returned an Azure WAF 403 from this host) and discloses the gap; Ontario Parks is
+  covered separately by ontario-campsites. HTTPS only, fixed base URLs, urlencode,
+  timeouts, 4 MB body cap, keys sent only in the documented parameter/header and never
+  echoed; no redirects, cache, telemetry, subprocesses or extra dependencies.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/parks-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/2b56631c4cb1ab4452222c910c748a8d9dff11c7/plugins/parks-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - parks_alerts
+  - parks_campgrounds
+  - parks_detail
+  - parks_search
+  - parks_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

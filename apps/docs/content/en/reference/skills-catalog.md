@@ -36,6 +36,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | Skill | Description | Path |
 |-------|-------------|------|
 | [`architecture-diagram`](../user-guide/skills/bundled/creative/creative-architecture-diagram.md) | Dark-themed SVG architecture/cloud/infra diagrams as HTML. | `creative/architecture-diagram` |
+| [`art-desk-ops`](../user-guide/skills/bundled/creative/creative-art-desk-ops.md) | Museum collection discovery via Met, AIC and Cleveland APIs. | `creative/art-desk-ops` |
 | [`ascii-video`](../user-guide/skills/bundled/creative/creative-ascii-video.md) | ASCII video: convert video/audio to colored ASCII MP4/GIF. | `creative/ascii-video` |
 | [`baoyu-infographic`](../user-guide/skills/bundled/creative/creative-baoyu-infographic.md) | Infographics: 21 layouts x 21 styles (信息图, 可视化). | `creative/baoyu-infographic` |
 | [`brainstormer`](../user-guide/skills/bundled/creative/creative-brainstormer.md) | Generate and stress-test ideas without killing them early. | `creative/brainstormer` |
@@ -85,6 +86,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`iptv-guide-ops`](../user-guide/skills/bundled/media/media-iptv-guide-ops.md) | Find free public live TV channels via IPTV-org directory. | `media/iptv-guide-ops` |
 | [`kodi-desk-ops`](../user-guide/skills/bundled/media/media-kodi-desk-ops.md) | Control local Kodi media centers via JSON-RPC safely. | `media/kodi-desk-ops` |
 | [`movie-desk-ops`](../user-guide/skills/bundled/media/media-movie-desk-ops.md) | Movie/TV metadata, trending and ratings via TMDB + OMDb. | `media/movie-desk-ops` |
+| [`music-desk-ops`](../user-guide/skills/bundled/media/media-music-desk-ops.md) | MusicBrainz metadata and release-group discovery with cover URLs. | `media/music-desk-ops` |
 | [`podcast-scout-ops`](../user-guide/skills/bundled/media/media-podcast-scout-ops.md) | Discover podcasts and recent episodes via Apple and RSS. | `media/podcast-scout-ops` |
 | [`radio-dial-ops`](../user-guide/skills/bundled/media/media-radio-dial-ops.md) | Search internet radio and top stations via Radio Browser. | `media/radio-dial-ops` |
 | [`roku-remote-ops`](../user-guide/skills/bundled/media/media-roku-remote-ops.md) | Control local Roku devices over ECP safely. | `media/roku-remote-ops` |
@@ -159,11 +161,13 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`fire-watch-ops`](../user-guide/skills/bundled/research/research-fire-watch-ops.md) | Track active wildfires, satellite hotspots and smoke. | `research/fire-watch-ops` |
 | [`flightradar`](../user-guide/skills/bundled/research/research-flightradar.md) | Track live aircraft with community ADS-B data. | `research/flightradar` |
 | [`food-facts-ops`](../user-guide/skills/bundled/research/research-food-facts-ops.md) | Look up foods by barcode or search Open Food Facts. | `research/food-facts-ops` |
+| [`gdelt-desk-ops`](../user-guide/skills/bundled/research/research-gdelt-desk-ops.md) | Global news discovery via the keyless GDELT DOC 2.0 API: query syntax, limits and caveats. | `research/gdelt-desk-ops` |
 | [`global-stats-ops`](../user-guide/skills/bundled/research/research-global-stats-ops.md) | Compare World Bank and WHO GHO indicators by country. | `research/global-stats-ops` |
 | [`grid-pulse-ops`](../user-guide/skills/bundled/research/research-grid-pulse-ops.md) | Check grid carbon intensity, mix, price and US demand. | `research/grid-pulse-ops` |
 | [`grounded-citations`](../user-guide/skills/bundled/research/research-grounded-citations.md) | Ground answers and documents in cited, verifiable sources. | `research/grounded-citations` |
 | [`hazard-watch-ops`](../user-guide/skills/bundled/research/research-hazard-watch-ops.md) | Check public hazard alerts, floods and quakes. | `research/hazard-watch-ops` |
 | [`hospital-compare-ops`](../user-guide/skills/bundled/research/research-hospital-compare-ops.md) | Compare US hospital quality and NHS waits. | `research/hospital-compare-ops` |
+| [`hue-local-ops`](../user-guide/skills/bundled/research/research-hue-local-ops.md) | Control Philips Hue lights locally via the bridge. | `research/hue-local-ops` |
 | [`launch-desk-ops`](../user-guide/skills/bundled/research/research-launch-desk-ops.md) | Rocket launch schedules, details and recent launches via Launch Library 2. | `research/launch-desk-ops` |
 | [`liveuamap`](../user-guide/skills/bundled/research/research-liveuamap.md) | Read LiveUAMap maps: dated events, sources, caveats. | `research/liveuamap` |
 | [`local-iot-ops`](../user-guide/skills/bundled/research/research-local-iot-ops.md) | Control local Tasmota, Shelly and WLED devices safely. | `research/local-iot-ops` |
@@ -177,6 +181,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`policy-watch-ops`](../user-guide/skills/bundled/research/research-policy-watch-ops.md) | Use when tracking US and UK policy or bills. | `research/policy-watch-ops` |
 | [`rail-desk-ops`](../user-guide/skills/bundled/research/research-rail-desk-ops.md) | Rail and transit alerts, TfL arrivals, MTA alerts and Amtraker trains. | `research/rail-desk-ops` |
 | [`recall-watch-ops`](../user-guide/skills/bundled/research/research-recall-watch-ops.md) | Use when checking food, drug or vehicle recalls. | `research/recall-watch-ops` |
+| [`safety-feed-ops`](../user-guide/skills/bundled/research/research-safety-feed-ops.md) | Verified open-data public-safety incident feeds: Seattle Fire 911 dispatch and SFPD incident reports. | `research/safety-feed-ops` |
 | [`search-scout-ops`](../user-guide/skills/bundled/research/research-search-scout-ops.md) | Federated search: Tavily, Brave, Perplexity. | `research/search-scout-ops` |
 | [`space-weather-ops`](../user-guide/skills/bundled/research/research-space-weather-ops.md) | Monitor NOAA space weather, aurora and alerts. | `research/space-weather-ops` |
 | [`sports-desk-ops`](../user-guide/skills/bundled/research/research-sports-desk-ops.md) | Keyless sports scores, standings and teams. | `research/sports-desk-ops` |
@@ -187,6 +192,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`trial-scout-ops`](../user-guide/skills/bundled/research/research-trial-scout-ops.md) | Search ClinicalTrials.gov trials and study details. | `research/trial-scout-ops` |
 | [`uk-brief-ops`](../user-guide/skills/bundled/research/research-uk-brief-ops.md) | UK government, company, flood and crime lookups. | `research/uk-brief-ops` |
 | [`vessel-watch-ops`](../user-guide/skills/bundled/research/research-vessel-watch-ops.md) | AIS vessel lookup and area traffic via MarineTraffic. | `research/vessel-watch-ops` |
+| [`water-watch-ops`](../user-guide/skills/bundled/research/research-water-watch-ops.md) | Check USGS, ECCC and NDBC water levels and marine obs. | `research/water-watch-ops` |
 | [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |
 | [`wiki-desk-ops`](../user-guide/skills/bundled/research/research-wiki-desk-ops.md) | Wikipedia summaries, search and on-this-day via wiki-desk. | `research/wiki-desk-ops` |
 

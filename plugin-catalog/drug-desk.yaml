@@ -1,0 +1,53 @@
+name: drug-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 2b56631c4cb1ab4452222c910c748a8d9dff11c7
+subdir: plugins/drug-desk
+title: Drug Desk
+description: "Medication information desk for Eva: Canadian drug product registry,
+  Canadian shortage reports, U.S. FDA label sections and drug-interaction label text.
+  Five tools on the drug-desk toolset (drug_status, drug_search, drug_shortages, drug_label,
+  drug_interactions) plus `eva drug status|search|shortages|label|interactions`. `drug_search`
+  queries Health Canada's Drug Product Database API (https://health-products.canada.ca/api/drug/
+  — filtered `drugproduct/` lookups by brandname or 8-digit DIN, never the full ~47,000-product
+  dump) and, for source=all|us, NLM DailyMed SPL search (https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json?drug_name=&pagesize=&page=).
+  `drug_label` reads DailyMed SPL XML (spls/{setid}.xml; the .json detail form answers
+  HTTP 415) and returns capped sections (boxed warning, indications, contraindications,
+  warnings, adverse reactions, drug interactions, dosage forms, description) plus
+  a citable DailyMed URL. `drug_interactions` resolves 2-8 names or RxCUIs with RxNorm
+  (https://rxnav.nlm.nih.gov/REST/rxcui.json, /rxcui/{cui}/properties.json). NLM retired
+  the RxNav drug-drug interaction API on 2024-01-02: /REST/interaction/list.json now
+  returns HTTP 404 \"Not found\", so this tool returns each drug's FDA label \"Drug
+  Interactions\" text from openFDA (https://api.fda.gov/drug/label.json) and says
+  so — it is not a pairwise severity checker. `drug_shortages` uses the Health Product
+  Shortages Canada API (https://healthproductshortages.ca/api/v1, which replaced drugshortagescanada.ca
+  in January 2026). Its search endpoint requires an auth-token from POST /login (free
+  account, verified email, 1000 requests/hour): configure shortages_api_email plus
+  DRUG_DESK_SHORTAGES_PASSWORD (optional_env) or shortages_api_password; without credentials
+  it returns a ToolError explaining the requirement. No other API keys are needed.
+  Production transport is stdlib urllib only: HTTPS, per-request timeout, descriptive
+  User-Agent, JSON cap 4 MiB and XML cap 6 MiB. No telemetry, subprocesses, extra
+  dependencies or local files. Informational only — not medical advice, no dosing
+  advice; verify with a pharmacist or physician and the official product label/monograph.
+  Shortage reports are manufacturer-submitted and can lag; DPD/ DailyMed coverage
+  is Canada/U.S. respectively."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/drug-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/2b56631c4cb1ab4452222c910c748a8d9dff11c7/plugins/drug-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - drug_interactions
+  - drug_label
+  - drug_search
+  - drug_shortages
+  - drug_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
