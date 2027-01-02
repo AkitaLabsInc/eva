@@ -108,6 +108,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`morning-brief`](../user-guide/skills/bundled/productivity/productivity-morning-brief.md) | Assemble the day's brief: calendar, inbox, host, watches. | `productivity/morning-brief` |
 | [`nightly-summarizer`](../user-guide/skills/bundled/productivity/productivity-nightly-summarizer.md) | Roll the day into a dated journal entry and next moves. | `productivity/nightly-summarizer` |
 | [`package-tracker`](../user-guide/skills/bundled/productivity/productivity-package-tracker.md) | Track and inspect parcels across Canadian and US carriers. | `productivity/package-tracker` |
+| [`parcel-rates-ops`](../user-guide/skills/bundled/productivity/productivity-parcel-rates-ops.md) | Quote EasyPost shipping rates and verify addresses. | `productivity/parcel-rates-ops` |
 | [`pdf`](../user-guide/skills/bundled/productivity/productivity-pdf.md) | PDF files: create, read, merge, fill, OCR, edit text. | `productivity/pdf` |
 | [`plow-tracker`](../user-guide/skills/bundled/productivity/productivity-plow-tracker.md) | Check Niagara-on-the-Lake snow plow activity. | `productivity/plow-tracker` |
 | [`price-watch`](../user-guide/skills/bundled/productivity/productivity-price-watch.md) | Track a price and alert only on a real drop. | `productivity/price-watch` |
@@ -129,6 +130,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`air-watch-ops`](../user-guide/skills/bundled/research/research-air-watch-ops.md) | Check air quality, forecasts and nearby sensors. | `research/air-watch-ops` |
 | [`arxiv`](../user-guide/skills/bundled/research/research-arxiv.md) | Search arXiv papers by keyword, author, category, or ID. | `research/arxiv` |
 | [`carib-open-data-ops`](../user-guide/skills/bundled/research/research-carib-open-data-ops.md) | Search Caribbean open-data portals with provenance. | `research/carib-open-data-ops` |
+| [`charge-map-ops`](../user-guide/skills/bundled/research/research-charge-map-ops.md) | Find EV charging stations with OpenChargeMap. | `research/charge-map-ops` |
 | [`civic-311-ops`](../user-guide/skills/bundled/research/research-civic-311-ops.md) | Open511 road events and Open311 city service requests. | `research/civic-311-ops` |
 | [`competitor-news-monitor`](../user-guide/skills/bundled/research/research-competitor-news-monitor.md) | Watch named companies for material news; cited digests. | `research/competitor-news-monitor` |
 | [`deep-read`](../user-guide/skills/bundled/research/research-deep-read.md) | Read a link, PDF or repo fully and brief it with sources. | `research/deep-read` |
@@ -146,9 +148,11 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`open-data-explorer-ops`](../user-guide/skills/bundled/research/research-open-data-explorer-ops.md) | Search public open-data portals for datasets. | `research/open-data-explorer-ops` |
 | [`policy-watch-ops`](../user-guide/skills/bundled/research/research-policy-watch-ops.md) | Use when tracking US and UK policy or bills. | `research/policy-watch-ops` |
 | [`recall-watch-ops`](../user-guide/skills/bundled/research/research-recall-watch-ops.md) | Use when checking food, drug or vehicle recalls. | `research/recall-watch-ops` |
+| [`search-scout-ops`](../user-guide/skills/bundled/research/research-search-scout-ops.md) | Federated search: Tavily, Brave, Perplexity. | `research/search-scout-ops` |
 | [`statcan-desk-ops`](../user-guide/skills/bundled/research/research-statcan-desk-ops.md) | Statistics Canada WDS and Bank of Canada Valet data. | `research/statcan-desk-ops` |
 | [`storm-belt-ops`](../user-guide/skills/bundled/research/research-storm-belt-ops.md) | Track NHC tropical cyclones, tracks and outlooks. | `research/storm-belt-ops` |
 | [`tender-watch-ops`](../user-guide/skills/bundled/research/research-tender-watch-ops.md) | Use when searching EU tenders and US contract awards. | `research/tender-watch-ops` |
+| [`tide-watch-ops`](../user-guide/skills/bundled/research/research-tide-watch-ops.md) | Check coastal tides, water levels and marine conditions. | `research/tide-watch-ops` |
 | [`uk-brief-ops`](../user-guide/skills/bundled/research/research-uk-brief-ops.md) | UK government, company, flood and crime lookups. | `research/uk-brief-ops` |
 | [`vessel-watch-ops`](../user-guide/skills/bundled/research/research-vessel-watch-ops.md) | AIS vessel lookup and area traffic via MarineTraffic. | `research/vessel-watch-ops` |
 | [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |

@@ -1,0 +1,43 @@
+name: charge-map
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: faaf494148cf73be337395857d3ca0b27333d9c1
+subdir: plugins/charge-map
+title: Charge Map
+description: "Charge Map for Eva: EV charging station lookup through the OpenChargeMap
+  API v3 (https://api.openchargemap.io/v3/poi/). Three tools (toolset charge-map:
+  charge_status, charge_nearby, charge_detail) and `eva charge status|nearby|detail`.
+  charge_nearby searches a radius around latitude/longitude (default 25 km, max 100
+  km, max 25 results) with an optional connector filter (OCM connection type code(s)
+  or a name substring) and returns normalized stations: id, name, operator, address,
+  lat, lon, distance_km, connections (type, power_kw, voltage, amps), usage_cost,
+  status, last_verified and an OCM source_url. charge_detail fetches one POI with
+  the documented /v3/poi/?chargepointid=<id> filter (the current v3.1 OpenAPI spec
+  has no /poi/{id} path). Verified live 2027-01-02: a free OpenChargeMap API key is
+  required (keyless and invalid-key requests return HTTP 403), despite older low-volume
+  keyless examples. The key is read from the openchargemap_api_key setting or the
+  OPENCHARGEMAP_API_KEY environment variable and is never echoed in results or errors.
+  OCM data is crowd-sourced and may be stale: user-contributed data is CC BY 4.0,
+  imported data keeps each Data Provider's licence, and Data Provider attribution
+  plus licence terms must be shown to end users. Disclosure: explicit tool calls send
+  only the requested coordinates, radius, limit and optional connector filter over
+  HTTPS GET to api.openchargemap.io; no cache, files, telemetry, subprocesses or background
+  polling."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/charge-map/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/faaf494148cf73be337395857d3ca0b27333d9c1/plugins/charge-map/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - charge_detail
+  - charge_nearby
+  - charge_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

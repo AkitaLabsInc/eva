@@ -1,0 +1,45 @@
+name: parcel-rates
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: faaf494148cf73be337395857d3ca0b27333d9c1
+subdir: plugins/parcel-rates
+title: Parcel Rates
+description: 'Parcel Rates for Eva: compare EasyPost shipping rate quotes and verify
+  shipping addresses. Three tools on toolset parcel-rates (parcel_status, parcel_rate_quote,
+  parcel_verify_address) plus the `eva parcel-rates status|quote|verify` CLI. parcel_rate_quote
+  validates two US/CA addresses (name, company, street1, street2, city, state, zip,
+  country default US, phone) and one parcel (weight_oz required, > 0 and <= 8000 oz
+  / 500 lb; optional length_in, width_in, height_in <= 108 in or predefined_package),
+  creates a rating shipment with POST https://api.easypost.com/v2/shipments (body
+  wrapped in "shipment" with to_address, from_address and parcel) and returns rates
+  sorted cheapest first as {carrier, service, rate, currency, est_delivery_days, shipment_id},
+  with an optional carriers filter and limit (1-50, default 25). parcel_verify_address
+  calls POST https://api.easypost.com/v2/addresses with verify=true and returns normalized
+  deliverability (deliverable/undeliverable/unknown), corrected_fields, delivery and
+  zip4 checks with errors/details, and the returned address. parcel_status reports
+  key readiness (easypost_api_key setting or EASYPOST_API_KEY in the profile .env;
+  never the key), endpoints, limits and a test-mode note without any network call.
+  Quotes only: this plugin never creates or buys labels, postage or insurance and
+  never charges the account. Disclosure: explicit tool calls send the supplied addresses
+  and parcel details over HTTPS to api.easypost.com (HTTP Basic auth, API key as username
+  with blank password) through the Python standard library only; no other hosts are
+  contacted, no telemetry, no subprocesses, no files written, no storage of addresses
+  or quotes, and the API key is never logged or echoed.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/parcel-rates/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/faaf494148cf73be337395857d3ca0b27333d9c1/plugins/parcel-rates/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - parcel_rate_quote
+  - parcel_status
+  - parcel_verify_address
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
