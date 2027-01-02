@@ -146,13 +146,19 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`avalanche-watch-ops`](../user-guide/skills/bundled/research/research-avalanche-watch-ops.md) | Check Avalanche Canada forecasts and mountain weather. | `research/avalanche-watch-ops` |
 | [`book-scout-ops`](../user-guide/skills/bundled/research/research-book-scout-ops.md) | Find books on Open Library and Project Gutenberg. | `research/book-scout-ops` |
 | [`bundes-desk-ops`](../user-guide/skills/bundled/research/research-bundes-desk-ops.md) | German holidays, Autobahn data and DWD warnings. | `research/bundes-desk-ops` |
+| [`campaign-desk-ops`](../user-guide/skills/bundled/research/research-campaign-desk-ops.md) | US campaign finance via the OpenFEC API: candidates, committees, totals and itemized contributions, with FEC caveats. | `research/campaign-desk-ops` |
 | [`carib-open-data-ops`](../user-guide/skills/bundled/research/research-carib-open-data-ops.md) | Search Caribbean open-data portals with provenance. | `research/carib-open-data-ops` |
+| [`census-desk-ops`](../user-guide/skills/bundled/research/research-census-desk-ops.md) | US Census ACS demographics for states/counties. | `research/census-desk-ops` |
 | [`charge-map-ops`](../user-guide/skills/bundled/research/research-charge-map-ops.md) | Find EV charging stations with OpenChargeMap. | `research/charge-map-ops` |
 | [`charity-desk-ops`](../user-guide/skills/bundled/research/research-charity-desk-ops.md) | Look up US nonprofits and their Form 990 filings. | `research/charity-desk-ops` |
 | [`city-services-ops`](../user-guide/skills/bundled/research/research-city-services-ops.md) | Multi-city 311 requests and waste schedules. | `research/city-services-ops` |
 | [`civic-311-ops`](../user-guide/skills/bundled/research/research-civic-311-ops.md) | Open511 road events and Open311 city service requests. | `research/civic-311-ops` |
+| [`college-desk-ops`](../user-guide/skills/bundled/research/research-college-desk-ops.md) | US college data via the College Scorecard API: search, detail, costs, admissions, earnings and debt, with caveats. | `research/college-desk-ops` |
 | [`competitor-news-monitor`](../user-guide/skills/bundled/research/research-competitor-news-monitor.md) | Watch named companies for material news; cited digests. | `research/competitor-news-monitor` |
+| [`country-desk-ops`](../user-guide/skills/bundled/research/research-country-desk-ops.md) | Country profiles and postal lookups via country-desk. | `research/country-desk-ops` |
+| [`court-desk-ops`](../user-guide/skills/bundled/research/research-court-desk-ops.md) | Look up US court opinions and dockets via CourtListener. | `research/court-desk-ops` |
 | [`deep-read`](../user-guide/skills/bundled/research/research-deep-read.md) | Read a link, PDF or repo fully and brief it with sources. | `research/deep-read` |
+| [`dining-inspections-ops`](../user-guide/skills/bundled/research/research-dining-inspections-ops.md) | NYC and Chicago restaurant health inspections. | `research/dining-inspections-ops` |
 | [`disaster-desk-ops`](../user-guide/skills/bundled/research/research-disaster-desk-ops.md) | US and global disaster declarations, alerts, shelters. | `research/disaster-desk-ops` |
 | [`drug-desk-ops`](../user-guide/skills/bundled/research/research-drug-desk-ops.md) | Look up drugs, shortages, labels and interaction text. | `research/drug-desk-ops` |
 | [`entity-desk-ops`](../user-guide/skills/bundled/research/research-entity-desk-ops.md) | GLEIF LEI entity search, detail and relationships. | `research/entity-desk-ops` |
@@ -163,6 +169,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`fire-watch-ops`](../user-guide/skills/bundled/research/research-fire-watch-ops.md) | Track active wildfires, satellite hotspots and smoke. | `research/fire-watch-ops` |
 | [`flightradar`](../user-guide/skills/bundled/research/research-flightradar.md) | Track live aircraft with community ADS-B data. | `research/flightradar` |
 | [`food-facts-ops`](../user-guide/skills/bundled/research/research-food-facts-ops.md) | Look up foods by barcode or search Open Food Facts. | `research/food-facts-ops` |
+| [`fx-desk-ops`](../user-guide/skills/bundled/research/research-fx-desk-ops.md) | Currency rates, conversion and history via fx-desk. | `research/fx-desk-ops` |
 | [`gdelt-desk-ops`](../user-guide/skills/bundled/research/research-gdelt-desk-ops.md) | Global news discovery via the keyless GDELT DOC 2.0 API: query syntax, limits and caveats. | `research/gdelt-desk-ops` |
 | [`global-stats-ops`](../user-guide/skills/bundled/research/research-global-stats-ops.md) | Compare World Bank and WHO GHO indicators by country. | `research/global-stats-ops` |
 | [`grid-pulse-ops`](../user-guide/skills/bundled/research/research-grid-pulse-ops.md) | Check grid carbon intensity, mix, price and US demand. | `research/grid-pulse-ops` |
@@ -173,19 +180,24 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`hue-local-ops`](../user-guide/skills/bundled/research/research-hue-local-ops.md) | Control Philips Hue lights locally via the bridge. | `research/hue-local-ops` |
 | [`launch-desk-ops`](../user-guide/skills/bundled/research/research-launch-desk-ops.md) | Rocket launch schedules, details and recent launches via Launch Library 2. | `research/launch-desk-ops` |
 | [`liveuamap`](../user-guide/skills/bundled/research/research-liveuamap.md) | Read LiveUAMap maps: dated events, sources, caveats. | `research/liveuamap` |
+| [`lobby-desk-ops`](../user-guide/skills/bundled/research/research-lobby-desk-ops.md) | Look up US federal lobbying disclosures (Senate LDA). | `research/lobby-desk-ops` |
 | [`local-iot-ops`](../user-guide/skills/bundled/research/research-local-iot-ops.md) | Control local Tasmota, Shelly and WLED devices safely. | `research/local-iot-ops` |
 | [`market-desk`](../user-guide/skills/bundled/research/research-market-desk.md) | Daily market brief: indices, movers and what moved them. | `research/market-desk` |
 | [`nasa-sky-ops`](../user-guide/skills/bundled/research/research-nasa-sky-ops.md) | Fetch NASA APOD, near-Earth objects and Mars photos. | `research/nasa-sky-ops` |
 | [`nearby-essentials-ops`](../user-guide/skills/bundled/research/research-nearby-essentials-ops.md) | Find nearby hospitals, pharmacies, AEDs and essentials via OpenStreetMap Overpass. | `research/nearby-essentials-ops` |
 | [`news-radar`](../user-guide/skills/bundled/research/research-news-radar.md) | Watch the web for topics and digest only what is new. | `research/news-radar` |
 | [`open-data-explorer-ops`](../user-guide/skills/bundled/research/research-open-data-explorer-ops.md) | Search public open-data portals for datasets. | `research/open-data-explorer-ops` |
+| [`osint-desk-ops`](../user-guide/skills/bundled/research/research-osint-desk-ops.md) | Deep OSINT search: federated web/news, government datasets, archives, entity rabbit holes. | `research/osint-desk-ops` |
 | [`parks-desk-ops`](../user-guide/skills/bundled/research/research-parks-desk-ops.md) | US and Canadian public-lands planner: NPS, RIDB, Parks Canada links. | `research/parks-desk-ops` |
 | [`parliament-desk-ops`](../user-guide/skills/bundled/research/research-parliament-desk-ops.md) | Canadian, UK and US state parliament data lookups. | `research/parliament-desk-ops` |
+| [`permits-desk-ops`](../user-guide/skills/bundled/research/research-permits-desk-ops.md) | Search NYC and Chicago building permits via open city data. | `research/permits-desk-ops` |
 | [`policy-watch-ops`](../user-guide/skills/bundled/research/research-policy-watch-ops.md) | Use when tracking US and UK policy or bills. | `research/policy-watch-ops` |
+| [`radar-desk-ops`](../user-guide/skills/bundled/research/research-radar-desk-ops.md) | Check RainViewer weather-radar frames and tile URLs. | `research/radar-desk-ops` |
 | [`rail-desk-ops`](../user-guide/skills/bundled/research/research-rail-desk-ops.md) | Rail and transit alerts, TfL arrivals, MTA alerts and Amtraker trains. | `research/rail-desk-ops` |
 | [`recall-watch-ops`](../user-guide/skills/bundled/research/research-recall-watch-ops.md) | Use when checking food, drug or vehicle recalls. | `research/recall-watch-ops` |
 | [`reef-watch-ops`](../user-guide/skills/bundled/research/research-reef-watch-ops.md) | Check NOAA coral bleaching heat stress at a point. | `research/reef-watch-ops` |
 | [`safety-feed-ops`](../user-guide/skills/bundled/research/research-safety-feed-ops.md) | Verified open-data public-safety incident feeds: Seattle Fire 911 dispatch and SFPD incident reports. | `research/safety-feed-ops` |
+| [`scholar-desk-ops`](../user-guide/skills/bundled/research/research-scholar-desk-ops.md) | Search scholarly literature via OpenAlex, PubMed and Europe PMC. | `research/scholar-desk-ops` |
 | [`search-scout-ops`](../user-guide/skills/bundled/research/research-search-scout-ops.md) | Federated search: Tavily, Brave, Perplexity. | `research/search-scout-ops` |
 | [`sky-desk-ops`](../user-guide/skills/bundled/research/research-sky-desk-ops.md) | Sunrise/sunset, moon phase and current ISS position via keyless sky APIs. | `research/sky-desk-ops` |
 | [`space-weather-ops`](../user-guide/skills/bundled/research/research-space-weather-ops.md) | Monitor NOAA space weather, aurora and alerts. | `research/space-weather-ops` |
@@ -198,6 +210,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`travel-safe-ops`](../user-guide/skills/bundled/research/research-travel-safe-ops.md) | UK FCDO government travel advice: country index, advice and warnings. | `research/travel-safe-ops` |
 | [`trial-scout-ops`](../user-guide/skills/bundled/research/research-trial-scout-ops.md) | Search ClinicalTrials.gov trials and study details. | `research/trial-scout-ops` |
 | [`uk-brief-ops`](../user-guide/skills/bundled/research/research-uk-brief-ops.md) | UK government, company, flood and crime lookups. | `research/uk-brief-ops` |
+| [`uscg-notice-ops`](../user-guide/skills/bundled/research/research-uscg-notice-ops.md) | Check USCG marine notices, recalls and NWS marine alerts. | `research/uscg-notice-ops` |
 | [`vessel-watch-ops`](../user-guide/skills/bundled/research/research-vessel-watch-ops.md) | AIS vessel lookup and area traffic via MarineTraffic. | `research/vessel-watch-ops` |
 | [`volcano-watch-ops`](../user-guide/skills/bundled/research/research-volcano-watch-ops.md) | Check USGS volcano alert levels and notices. | `research/volcano-watch-ops` |
 | [`water-watch-ops`](../user-guide/skills/bundled/research/research-water-watch-ops.md) | Check USGS, ECCC and NDBC water levels and marine obs. | `research/water-watch-ops` |

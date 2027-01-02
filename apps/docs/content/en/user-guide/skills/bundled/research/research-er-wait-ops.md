@@ -130,6 +130,20 @@ covered by the configured sources.
   endpoint, but access depends on key tier (closures/coverage with free key,
   waits with research/commercial). Ontario Health's time-spent page is linked
   in status only and is not scraped.
+- **Ontario fallback (learned 2027-01-02, Niagara):** when ERstat is
+  unconfigured, several Ontario health systems publish live ER waits on their
+  own pages — Niagara Health via its Oculys widget
+  (`nhs-predict.oculys.com`), mirrored per-site by ontariowaits.ca (hospital's
+  own estimate-from-triage figure, rounded up to the half hour, typically
+  "updated N min ago") and erwaittimes.ca. Procedure: fetch the hospital's
+  page or a mirror, report facility, city/address, live wait, `status`,
+  source and retrieved_at, attribute both the hospital and the mirror, and
+  never present mirror figures as plugin-sourced or official-API data. Both
+  Niagara Falls and Welland EDs are 24h; Niagara Health Urgent Care Centres
+  (Fort Erie, Port Colborne, 10 a.m.–8 p.m.) are the minor-issue alternative.
+  Worked example 2027-01-02 ~10:45 EST: Welland ~6 h vs Greater Niagara
+  (Niagara Falls) ~3½ h — with a ~32 min vs ~10 min drive from Dain City,
+  Niagara Falls was the better total-time choice despite distance.
 - **Merging:** with an ERstat key, rows are de-duplicated by province +
   normalized name; AHS stays authoritative for Alberta waits and ERstat fills
   closures, coordinates and non-Alberta rows. Closure-only ERstat rows may have

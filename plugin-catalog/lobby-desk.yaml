@@ -1,0 +1,54 @@
+name: lobby-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 90f6ced90080f2a6158e7b7846d1a098e6456bf6
+subdir: plugins/lobby-desk
+title: Lobby Desk
+description: 'U.S. federal lobbying disclosures for Eva via the Senate Office of Public
+  Records Lobbying Disclosure Act (LDA) REST API v1 at https://lda.gov/api/v1/ (toolset
+  lobby-desk: lobby_status, lobby_search, lobby_detail, lobby_registrants; CLI `eva
+  lobby status|search|detail|registrants`). lobby_search GETs /api/v1/filings/ with
+  optional query (name text matched per `match`: any (default; merges client_name,
+  registrant_name and lobbyist_name searches), client, registrant or lobbyist), optional
+  year (2019 through the current year), optional filing_type (LDA code such as RR,
+  RA, Q1, Q4, MM, YY, validated against the 50 published types), limit (1-25, default
+  10) and page (1-100, default 1), ordered newest-posted first (ordering=-dt_posted),
+  and returns normalized {id, client_name, registrant_name, filing_year, filing_period,
+  filing_type, income, expenses, registrant_id, url} rows. lobby_detail GETs /api/v1/filings/{filing_uuid}/
+  and returns {id, client, registrant, year, period, type, lobbyists[], issues[],
+  income, expenses, url, ...} with self-reported amounts and amendment/no-activity
+  notes. lobby_registrants GETs /api/v1/registrants/ and returns {id, name, house_registrant_id,
+  city, state, country, url} rows. lobby_status reports source, auth configuration,
+  coverage, limits, rate limits and caveats without network access. Live 2027-01-02:
+  lda.senate.gov no longer resolves (OpenAPI documents its sunset on 2026-07-31; successor
+  https://lda.gov/api/v1/); https://lda.gov/ api/v1/ answers keyless with {count,
+  next, previous, results}; page_size is capped at 25; anonymous throttle is 15 requests/minute
+  (900/hour) and an optional free API key (lda_api_key setting / LDA_API_KEY env,
+  header `Authorization: Token <key>`) raises it to 120/minute (7,200/hour). Caveats:
+  filings are self-reported and not verified by the Senate OPR; reports are quarterly/mid-year/year-end
+  and are frequently amended (RA, 1A, MA, YA, termination amendments); null income/expenses
+  means not reported on that filing, not zero; only U.S. federal LDA filings are covered
+  (not state or local lobbying, FARA or campaign finance); not legal advice — verify
+  the official filing document at url. Disclosure: HTTPS GET via stdlib urllib only,
+  descriptive User-Agent, per-request timeout, response size cap; keys are read from
+  settings/env and never echoed or logged; no telemetry, subprocesses, extra dependencies
+  or disk writes.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/lobby-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/90f6ced90080f2a6158e7b7846d1a098e6456bf6/plugins/lobby-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - lobby_detail
+  - lobby_registrants
+  - lobby_search
+  - lobby_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

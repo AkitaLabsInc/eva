@@ -44,6 +44,7 @@ notes for VIA Rail and 511 SF Bay. Toolset `rail-desk`, CLI
 - "When is the next train at Victoria Underground Station (stop 940GZZLUVIC)?"
 - "What MTA service alerts affect the F train / subways / LIRR / Metro-North?"
 - "Where is Amtrak train 8 right now / what trains are active?"
+- "What trains are travelling through / near &lt;place> right now?"
 - "Is the TfL app key configured, and which rail sources work keyless?"
 
 Do **not** use for live booking, fares, or official operator guarantees; this plugin
@@ -57,7 +58,7 @@ caveats) — do not imply coverage for them.
 | Source status / key | `rail_status` | No network; verified sources, optional TfL app_key state, limits, attribution |
 | Alerts | `rail_alerts(network?, line?, include_good_service?, limit?)` | `network='tfl'` (default, alias `london`) or `'mta'`; `line` optional (TfL line id / MTA route id); TfL omits Good Service unless `include_good_service=true`; `limit` 1–50 (default 25) |
 | Stop arrivals | `rail_arrivals(stop_id, line?, limit?)` | TfL NaPTAN `stop_id` (e.g. `940GZZLUVIC`); optional line filter; sorted by `time_to_station_min`; `limit` 1–20 (default 10) |
-| Trains | `rail_trains(provider?, train_num?, limit?)` | `provider='amtraker'` only; optional `train_num`/train id filter; `limit` 1–25 (default 10) |
+| Trains | `rail_trains(provider?, train_num?, limit?, lat?, lon?, radius_km?)` | `provider='amtraker'` only; optional `train_num`/train id filter; `lat`+`lon` enable the near filter (geo-filtered, distance-sorted, `radius_km` default 80 max 500); `limit` 1–25 (default 10) |
 
 CLI: `eva rail status`; `eva rail alerts [--network tfl|london|mta] [--line] [--include-good-service] [--limit]`;
 `eva rail arrivals <stop_id> [--line] [--limit]`; `eva rail trains [amtraker] [--train-num] [--limit]`.
@@ -150,6 +151,17 @@ MTA and Amtraker need no keys.
 5. **Trains**: `rail_trains(train_num="8")` matches `trainNum`, `trainID` (e.g.
    `"1-2"`) or the feed's top-level key. Rows are sorted numerically by train number.
    Include the Amtraker attribution when reporting positions.
+   **"Trains near &lt;place>" — built-in near filter:** call `rail_trains` with
+   `lat`+`lon` (and optional `radius_km`, default 80, max 500); the plugin
+   geo-filters the full feed, sorts by `distance_km`, and reports `matched`
+   (pre-limit) plus a `near` block. CLI: `eva rail trains --lat LAT --lon LON
+   [--radius-km KM]`. Without lat/lon the plain list is still capped at 25 by
+   train number, so regional/VIA trains (e.g. `v72`, `v73`, `64`) need the
+   near filter. Worked 2027-01-02 for Welland, ON: Amtrak 64 *Maple Leaf*
+   active ~30 km away; VIA Corridor trains ≥60 km; no Welland-station service
+   in feed (freight has no public feed). Amtraker's feed includes VIA trains
+   (`provider: "Via"`); present those as Amtraker-tracked positions
+   (third-party), never as official VIA API data.
 6. **Report** network, line/route, time, status/reason and source. For TfL/MTA list
    the fetched time; for trains include `last_updated` and remind that Amtraker is
    third-party.
