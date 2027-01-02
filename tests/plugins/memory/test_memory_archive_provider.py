@@ -270,3 +270,60 @@ def test_text_false_does_not_close_a_slot_and_invalid_dates_do_not_replace_it(tm
     for day in (2 ** 65, "2025-02-29", "2025-03-02invalid"):
         assert "error" in _call(provider, "write", slot="route", text="Rome", valid_from=day)
     assert _call(provider, "get", slot="route", history="false")["body"] == "Paris"
+
+
+def test_long_slot_never_silently_overwrites_or_reads_a_different_fact(tmp_path):
+    provider = _provider(tmp_path)
+    key = "a" * 120
+    _call(provider, "write", slot=key, text="Original plan")
+    assert "error" in _call(provider, "write", slot=key + "2", text="Another plan")
+    assert "error" in _call(provider, "get", slot=key + "2")
+    assert _call(provider, "get", slot=key)["body"] == "Original plan"
+
+
+def test_short_and_compound_keyword_recall(tmp_path):
+    provider = _provider(tmp_path)
+    note = _call(provider, "write", title="Budget", text="Approve a department request.",
+                 keywords=["AI", "go-live", "Q2"])
+    for query in ("AI", "go-live", "Q2"):
+        assert [h["id"] for h in _call(provider, "search", query=query)["hits"]] == [note["id"]]
+    assert not provider.prefetch("the and")
+
+
+def test_invalid_embedding_settings_do_not_interrupt_local_recall(tmp_path, monkeypatch):
+    provider = _provider(tmp_path)
+    _call(provider, "write", title="Itinerary", text="Meet in Lisbon")
+    provider._embeddings_on = True
+    provider._settings["embedding_url"] = "https://["
+    assert _call(provider, "search", query="Lisbon")["hits"][0]["title"] == "Itinerary"
+    monkeypatch.setattr(provider, "_embed", lambda text: [1.0])
+    provider._settings["embedding_min_score"] = "invalid"
+    assert _call(provider, "search", query="Lisbon")["hits"][0]["title"] == "Itinerary"
+
+
+def test_curator_only_summarizes_pending_proposals(tmp_path):
+    _provider(tmp_path)
+    pending = tmp_path / "memories" / "archive-inbox.jsonl"
+    pending.write_text("".join(json.dumps({"title": state, "status": state}) + "\n"
+                               for state in ("pending", "accepted", "rejected")))
+    curator = import_provider_module("memory-archive", "curator")
+    assert [entry["title"] for entry in curator.run(tmp_path)["inbox"]] == ["pending"]
+
+
+def test_office_codes_keep_nearly_identical_instructions_separate(tmp_path):
+    provider = _provider(tmp_path)
+    notes = [f"Keep a separate invoice ledger for all clients in the {code} office." for code in ("UK", "US")]
+    ids = [_call(provider, "write", text=text)["id"] for text in notes]
+    import_provider_module("memory-archive", "curator").run(tmp_path)
+    assert [_call(provider, "get", id=note)["body"] for note in ids] == notes
+
+
+def test_curator_checks_text_when_older_notes_lack_a_digest(tmp_path):
+    provider = _provider(tmp_path)
+    notes = ["Submit the travel invoice.", "Client review in Boston."]
+    ids = [_call(provider, "write", text=text)["id"] for text in notes]
+    with closing(sqlite3.connect(tmp_path / "memories" / "archive.db")) as con, con:
+        con.execute("UPDATE entries SET sha = ''")
+    report = import_provider_module("memory-archive", "curator").run(tmp_path)
+    assert not report["duplicates"]
+    assert [_call(provider, "get", id=note)["body"] for note in ids] == notes

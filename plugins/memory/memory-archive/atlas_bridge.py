@@ -1,92 +1,72 @@
-"""Optional Memory Atlas bridge for Eva Echo prefetch.
+"""Read a small set of library excerpts from the active profile's optional Atlas.
 
-When the Memory Atlas plugin is installed and its ``memories/atlas.db`` sits
-beside Echo's ``archive.db``, Echo's prefetch block gets a short Atlas section
-(library files + graph neighbours).  Absent Atlas, this is a no-op — Echo
-keeps working exactly as before.
+Echo owns current facts. Its automatic recall must never replay a stale copy of
+an Echo note indexed by Atlas. Read the local FTS index and entity links directly
+so prefetch does not start a plugin, rebuild vectors, or write the user's query.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import sqlite3
-import sys
+from contextlib import closing
 from pathlib import Path
-from typing import Any
 
-_CORE = None
-_CORE_TRIED: set[str] = set()
+from .archive_recall import PREFETCH_CHARS, PREFETCH_HITS, fts_query, terms_for
 
-
-def _candidate_core_paths(archive_db: Path) -> list[Path]:
-    home = archive_db.parent.parent
-    out = [
-        home / "plugins" / "memory-atlas" / "atlas_core.py",
-        home / "skills" / "memory-atlas" / "atlas_core.py",
-    ]
-    # any other profile's plugin dir, and the eva-market checkout on this host
-    for base in (home / "plugins", Path("/srv/eva-market/plugins")):
-        try:
-            if base.is_dir():
-                for sub in base.iterdir():
-                    if sub.name in ("memory-atlas",):
-                        out.append(sub / "atlas_core.py")
-        except OSError:
-            continue
-    return out
+_HEADER = "Atlas library recall (files + graph):"
+_REPORTS = {".distill-state.json", "archive-curator.md", "archive-inbox.jsonl", "memory-eval.md", "memory-eval-history.jsonl"}
 
 
-def load_core(archive_db: Path):
-    """Load atlas_core.py from the installed plugin without importing the plugin SDK."""
-    global _CORE
-    if _CORE is not None:
-        return _CORE
-    for path in _candidate_core_paths(archive_db):
-        key = str(path)
-        if key in _CORE_TRIED or not path.is_file():
-            continue
-        _CORE_TRIED.add(key)
-        try:
-            name = "eva_memory_atlas_bridge_core"
-            spec = importlib.util.spec_from_file_location(name, path)
-            if spec is None or spec.loader is None:
-                continue
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[name] = module
-            spec.loader.exec_module(module)
-            _CORE = module
-            return module
-        except Exception:  # health: allow BLE001 -- a broken Atlas module is skipped
-            continue
-    return None
+def _matches(con: sqlite3.Connection, query: str, terms: list[str]):
+    # Prefer a matching passage over the first few words of a long document.
+    yield from con.execute(
+        "SELECT n.source_path, n.title, snippet(nodes_fts,1,'','','…',28) "
+        "FROM nodes_fts JOIN nodes n ON n.rowid=nodes_fts.rowid "
+        "WHERE nodes_fts MATCH ? AND n.kind IN ('file','chunk') AND n.source_path!='' "
+        "ORDER BY bm25(nodes_fts,10.0,1.0),n.id LIMIT 30", (fts_query(terms),))
+    # A tag or merged alias can refer to a file without appearing in its body.
+    aliases = [query.strip().lower(), *terms]
+    marks = ",".join("?" for _ in aliases)
+    yield from con.execute(
+        "SELECT n.source_path,n.title,substr(n.body,1,240) FROM aliases a "
+        "JOIN edges e ON a.node_id=e.dst JOIN nodes n ON e.src=n.id "
+        f"WHERE a.alias IN ({marks}) AND e.kind IN ('mentions','tagged') "
+        "AND n.kind IN ('file','chunk') AND n.source_path!='' ORDER BY e.weight DESC,n.id LIMIT 20",
+        aliases)
 
 
-def atlas_block(query: str, *, archive_db: Path, limit: int = 3) -> tuple[str, int]:
-    """Return (context lines, count) from the Atlas for this query, or ("", 0)."""
-    atlas_db = archive_db.parent / "atlas.db"
-    if not query or not atlas_db.is_file():
+def atlas_block(query: str, *, archive_db: Path, limit: int = PREFETCH_HITS,
+                budget: int = PREFETCH_CHARS) -> tuple[str, int]:
+    """Return profile-local excerpts, including the header in the shared character budget."""
+    terms = terms_for(query)
+    if not terms or limit <= 0 or budget <= len(_HEADER):
         return "", 0
-    core = load_core(archive_db)
-    if core is None:
+    atlas_db = archive_db.with_name("atlas.db")
+    plugin = archive_db.parent.parent / "plugins" / "memory-atlas" / "atlas_core.py"
+    if not plugin.is_file() or not atlas_db.is_file():
         return "", 0
+    lines = [_HEADER]
+    seen: set[str] = set()
+    remaining = budget - len(_HEADER)
     try:
-        store = core.AtlasStore(atlas_db)
-        try:
-            result = core.search(store, query, limit=max(limit * 2, 6))
-        finally:
-            store.close()
-    except Exception:  # health: allow BLE001 -- an Atlas query failure returns no lines
+        with closing(sqlite3.connect(atlas_db.resolve().as_uri() + "?mode=ro", uri=True, timeout=0.05)) as con:
+            con.execute("BEGIN")
+            for source, title, excerpt in _matches(con, query, terms):
+                if source in seen or Path(source).name in _REPORTS:
+                    continue
+                label = " ".join(str(title or "untitled").split())[:80]
+                filename = " ".join(Path(source).name.split())[:80]
+                prefix = f"- {label} ({filename}): "
+                snippet = " ".join(str(excerpt or "").split())[:200]
+                space = remaining - len(prefix) - 1
+                if not snippet or space < min(40, len(snippet)):
+                    continue
+                line = prefix + snippet[:space]
+                lines.append(line)
+                seen.add(source)
+                remaining -= len(line) + 1
+                if len(seen) >= limit:
+                    break
+    except (OSError, sqlite3.Error):
         return "", 0
-    lines: list[str] = []
-    for hit in result.get("results", []):
-        if hit.get("kind") == "entity":
-            continue
-        snippet = " ".join(str(hit.get("snippet") or "").split())[:200]
-        source = hit.get("source_path") or ""
-        where = f" ({Path(source).name})" if source else ""
-        lines.append(f"- {hit.get('title', 'untitled')}{where}: {snippet}")
-        if len(lines) >= limit:
-            break
-    if not lines:
-        return "", 0
-    return "\n".join(lines), len(lines)
+    return ("\n".join(lines), len(seen)) if seen else ("", 0)

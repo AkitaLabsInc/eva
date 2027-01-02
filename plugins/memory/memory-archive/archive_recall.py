@@ -1,10 +1,29 @@
 """Local recall and card packing shared by the provider and the offline EvaOS evaluation."""
 from __future__ import annotations
 
+import os
 import re
 import sqlite3
 import time
+from pathlib import Path
 from typing import Any, NamedTuple
+
+try:
+    from hermes_constants import get_hermes_home as script_home
+except ModuleNotFoundError as exc:
+    if exc.name != "hermes_constants":
+        raise
+
+    def script_home() -> Path:
+        """Copied EvaOS jobs can run with just this file and the standard library."""
+        raw = os.environ.get("HERMES_HOME", "").strip() or os.environ.get("EVA_HOME", "").strip()
+        if raw:
+            return Path(os.path.expanduser(os.path.expandvars(raw)))
+        suffix = os.environ.get("HERMES_DATA_DIR_SUFFIX", "")
+        current = Path.home() / (".eva" + suffix)
+        old = Path.home() / (".hermes" + suffix)
+        return old if old.is_dir() and not current.is_dir() else current
+
 
 PREFETCH_HITS = 3
 PREFETCH_CHARS = 900
@@ -43,7 +62,7 @@ def terms_for(text: str, limit: int = 12) -> list[str]:
     words: list[str] = []
     for word in _WORD.findall((text or "").lower()):
         word = word.strip("._+-")
-        if len(word) < (3 if word.isascii() else 2) or word in _STOP or word in words:
+        if len(word) < 2 or word in _STOP or word in words:
             continue
         words.append(word[:64])
         if len(words) >= limit:
@@ -55,7 +74,8 @@ def fts_query(terms: list[str]) -> str:
     return " OR ".join(f'"{term}"' for term in terms)
 
 
-# Short numbers and negation can completely reverse two otherwise identical notes.
+# Numbers, negation and short identifiers such as UK and US carry meaning even when stopwords match.
+_CODES = re.compile(r"\b[A-Z]{2,5}\b")
 _SIGNALS = re.compile(r"[+-]?\d+(?:[.:/-]\d+)*|\b(?:no|not|never|without)\b|n['’]t\b")
 
 
@@ -68,7 +88,7 @@ def tokens_for(text: str) -> NoteTokens:
     lowered = (text or "").lower()
     words = (word.strip("._+-") for word in _WORD.findall(lowered))
     return NoteTokens(frozenset(word for word in words if len(word) > 2 and word not in _STOP),
-                      tuple(_SIGNALS.findall(lowered)))
+                      tuple(_SIGNALS.findall(lowered) + _CODES.findall(text)))
 
 
 def similarity(left: NoteTokens, right: NoteTokens) -> float:
@@ -109,10 +129,12 @@ def _extra_matches(con: sqlite3.Connection, terms: list[str], candidates: dict[i
                    semantic: dict[int, float], best: float, legacy: bool) -> None:
     scores: dict[int, float] = {}
     if not legacy:
-        marks = ",".join("?" for _ in terms)
+        # Use the same tokenization as keyword writes, including compound terms like go-live.
+        aliases = sorted({part for term in terms for part in keyword_terms(term)})
+        marks = ",".join("?" for _ in aliases)
         for note, count in con.execute(
             f"SELECT note, COUNT(*) FROM keywords WHERE term IN ({marks}) "
-            "GROUP BY note ORDER BY 2 DESC LIMIT 50", terms
+            "GROUP BY note ORDER BY 2 DESC LIMIT 50", aliases
         ):
             boost = KEYWORD_BOOST + 0.05 * (count - 1)
             if note in candidates:

@@ -382,9 +382,13 @@ sh scripts/evaos_memory.sh --eva-home /srv/eva-home --check
 
 Restart the gateway when idle. For the provider alone, run `eva config set memory.provider memory-archive` in the desired profile and restart the gateway. See [Eva Echo](../user-guide/features/memory-providers.md#eva-echo) for dated lookups and how to switch providers.
 
+The copied scripts recognise `EVA_HOME` and the legacy `HERMES_HOME`. If both are set, `HERMES_HOME` wins. Refresh the scripts together so the weekly jobs use the same profile and search rules as the daily job.
+
+[Memory Atlas](../user-guide/features/memory-providers.md#memory-atlas) is an optional addition for indexing project files. Its regular directory scan skips Echo’s generated inbox, reports and distillation state. The weekly recall evaluation measures Echo’s local results alone.
+
 ### Review proposed memories
 
-- **Daily**, `memory_distill.py` checks recent sessions and new host journal entries. It screens for likely secrets and duplicates, then queues up to five suggestions in `memories/archive-inbox.jsonl`. Unprocessed suggestions carry over. Review the text before saving a proposal with `archive_write`.
+- **Daily**, `memory_distill.py` checks recent sessions and new host journal entries. It screens for likely secrets and duplicates, then queues up to five suggestions in `memories/archive-inbox.jsonl`. If the session reader is unavailable, the job continues with the journal and retries the missed session window next time. Unprocessed suggestions carry over. Review the text before saving a proposal with `archive_write`.
 - **Weekly**, `archive_curator.py` merges duplicate standalone notes, optimises the index and lists frequently recalled notes and open proposals in `memories/archive-curator.md`. Separate versioned facts stay independent even when they have identical text.
 - **Weekly**, `memory_eval.py` tests local recall against `scripts/memory_eval_set.json`. Tailor the questions and expected titles to this host. The reports in `memories/memory-eval.md` and `memories/memory-eval-history.jsonl` track search results, how many expected notes fit into the prompt, and latency.
 

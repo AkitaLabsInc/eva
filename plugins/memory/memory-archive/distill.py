@@ -22,12 +22,10 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
-from hermes_constants import get_hermes_home
-
 if __package__:
-    from .archive_recall import NoteTokens, similarity, tokens_for
+    from .archive_recall import NoteTokens, script_home, similarity, tokens_for
 else:
-    from archive_recall import NoteTokens, similarity, tokens_for
+    from archive_recall import NoteTokens, script_home, similarity, tokens_for
 
 MAX_PROPOSALS = 5
 MAX_TEXT = 1200
@@ -109,19 +107,20 @@ def _write_state(path: Path, state: dict) -> None:
     tmp.replace(path)
 
 
-def _session_candidates(home: Path, since: float, state: dict, now: int) -> tuple[list[dict], int]:
+def _session_candidates(home: Path, since: float, state: dict, now: int) -> tuple[list[dict], int | None]:
+    """A missing cursor defers the entire window to the next run with a working reader."""
     proposals: list[dict] = []
     last_id = int(state.get("last_message_id") or 0)
     highest_id = last_id
     if not (home / "state.db").exists():
         return proposals, highest_id
-    from persistence_assembly import open_persistence_reader
-
     try:
+        from persistence_assembly import open_persistence_reader
+
         with open_persistence_reader(home) as store:
             rows = list(store.messages.recent_message_rows(since_ts=since, after_id=last_id))
-    except Exception:  # health: allow BLE001 -- an unreadable store proposes no session notes
-        return proposals, highest_id
+    except Exception:  # health: allow BLE001 -- keep the journal job running when Eva's reader is unavailable
+        return proposals, None
     for msg_id, session_id, role, content in rows:
         highest_id = max(highest_id, msg_id)
         text = str(content or "").strip()
@@ -179,6 +178,9 @@ def run(home: Path, hours: float = 24.0, now: int | None = None, dry_run: bool =
     state = _read_state(state_path)
     since = min(since, int(state.get("resume_since", since)))
     proposals, highest_message = _session_candidates(home, since, state, now)
+    sessions_deferred = highest_message is None
+    if sessions_deferred:
+        highest_message = int(state.get("last_message_id") or 0)
     journal_props, journal_lines = _journal_candidates(home, state, now)
     proposals.extend(journal_props)
 
@@ -192,7 +194,7 @@ def run(home: Path, hours: float = 24.0, now: int | None = None, dry_run: bool =
 
     accepted: list[dict] = []
     skipped = 0
-    resume = False
+    resume = sessions_deferred
     for index, item in enumerate(proposals):
         text = item["text"].strip()
         if len(text) < MIN_TEXT or len(text) > MAX_TEXT:
@@ -239,13 +241,13 @@ def run(home: Path, hours: float = 24.0, now: int | None = None, dry_run: bool =
         if resume:
             checkpoint["resume_since"] = since
         _write_state(state_path, checkpoint)
-    return {"at": now, "proposed": accepted, "skipped": skipped,
+    return {"at": now, "proposed": accepted, "skipped": skipped, "sessions_deferred": sessions_deferred,
             "inbox": str(memories / "archive-inbox.jsonl"), "dry_run": dry_run}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Propose memory notes from recent sessions and host events.")
-    parser.add_argument("--hermes-home", default=os.environ.get("HERMES_HOME") or str(get_hermes_home()))
+    parser.add_argument("--hermes-home", "--eva-home", default=str(script_home()))
     parser.add_argument("--hours", type=float, default=24.0)
     parser.add_argument("--now", type=int, default=None)
     parser.add_argument("--dry-run", action="store_true")
@@ -255,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
+    if result["sessions_deferred"]:
+        print("Session reader unavailable. Distill will retry this window on the next run.")
     count = len(result["proposed"])
     if not count:
         print("Distill: nothing new to propose.")

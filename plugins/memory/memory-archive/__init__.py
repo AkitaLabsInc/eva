@@ -14,7 +14,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
-import os
+import math
 import re
 import sqlite3
 import threading
@@ -25,14 +25,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from agent.secret_scope import get_secret
 from hermes_sdk import Plugin
 from hermes_sdk.memory import RecallStatus
 from hermes_sdk.providers import MemoryProvider
 
 from .archive_recall import (
-    DEFAULT_SEARCH_LIMIT, DEFAULT_TRUST, MAX_SEARCH_LIMIT, PREFETCH_HITS,
+    DEFAULT_SEARCH_LIMIT, DEFAULT_TRUST, MAX_SEARCH_LIMIT, PREFETCH_CHARS, PREFETCH_HITS,
     fts_query, keyword_terms, pack_cards, ranked, similarity, terms_for, tokens_for,
 )
+from .atlas_bridge import atlas_block
 
 MAX_ENTRY_CHARS = 8000
 MAX_TITLE_CHARS = 120
@@ -43,9 +45,12 @@ USAGE_FLUSH_NOTES = 100
 USAGE_FLUSH_SECONDS = 60
 MAX_KEYWORDS = 12
 MAX_KEYWORD_CHARS = 40
+_SLOT = re.compile(r"[a-z0-9_.:-]{1,120}")
+_SLOT_ERROR = "slot must contain 1 to 120 letters, digits, dots, colons, dashes or underscores"
 ORIGINS = ("said", "confirmed", "inferred", "unknown")
 
 DEFAULT_SETTINGS: dict[str, Any] = {
+    "atlas_recall": True,
     "embeddings": "off",
     "embedding_url": "",
     "embedding_model": "",
@@ -118,17 +123,22 @@ def _is_on(value: Any) -> bool:
 def _load_settings(home: Path) -> dict[str, Any]:
     settings = dict(DEFAULT_SETTINGS)
     try:
-        from hermes_cli.config_backend import read_config_doc_readonly
+        from hermes_cli.config import ConfigLayer, ConfigStore, OnReadError
 
-        data = read_config_doc_readonly(home / "config.yaml") or {}
-        node = ((((data.get("plugins") or {}).get("entries") or {})
-                 .get("memory-archive") or {}).get("settings") or {})
+        data = ConfigStore.for_path(home / "config.yaml").read(
+            ConfigLayer.EFFECTIVE, on_error=OnReadError.RAISE, readonly=True, backup=False)
+        plugins = data.get("plugins") or {}
+        node = (((plugins.get("entries") or {}).get("memory-archive") or {}).get("settings") or {})
         if isinstance(node, dict):
             for key in settings:
                 if key in node and node[key] is not None:
                     settings[key] = node[key]
-    except Exception:  # health: allow BLE001 -- an unreadable config keeps the defaults
-        return settings
+        enabled = plugins.get("enabled")
+        if ("memory-atlas" in (plugins.get("disabled") or ())
+                or (isinstance(enabled, list) and "memory-atlas" not in enabled)):
+            settings["atlas_recall"] = False
+    except Exception:  # health: allow BLE001 -- an unreadable profile must not opt into external recall
+        return {**DEFAULT_SETTINGS, "atlas_recall": False}
     return settings
 
 
@@ -147,7 +157,12 @@ def _dotenv_lookup(home: Path, name: str) -> str:
 
 
 def _url_is_local(url: str) -> bool:
-    parsed = urllib.parse.urlparse(url)
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except ValueError:
+        return False
+    if not parsed.hostname:
+        return False
     if parsed.scheme == "https":
         return True
     if parsed.scheme == "http":
@@ -213,9 +228,9 @@ def _write_args(args: dict[str, Any]) -> dict[str, Any]:
         return {"error": f"text is longer than {MAX_ENTRY_CHARS} chars"}
     title = str(args.get("title") or "").strip()[:MAX_TITLE_CHARS]
     tags = str(args.get("tags") or "").strip()[:MAX_TAGS_CHARS]
-    slot = str(args.get("slot") or "").strip().lower()[:120]
-    if slot and not re.fullmatch(r"[a-z0-9_.:\-]+", slot):
-        return {"error": "slot must be lowercase letters, digits, dots, dashes or underscores"}
+    slot = str(args.get("slot") or "").strip().lower()
+    if slot and not _SLOT.fullmatch(slot):
+        return {"error": _SLOT_ERROR}
     try:
         keywords = _parse_keywords(args.get("keywords")) if "keywords" in args else None
     except ValueError as exc:
@@ -426,20 +441,21 @@ class ArchiveMemory(MemoryProvider):
         if not url or not _url_is_local(url):
             return None
         key_env = str(self._settings.get("embedding_key_env") or "OPENAI_API_KEY")
-        key = os.environ.get(key_env) or _dotenv_lookup(self._home, key_env)
         payload = {"model": self._settings.get("embedding_model") or "text-embedding-3-small",
                    "input": (text or "")[:8000]}
-        headers = {"Content-Type": "application/json"}
-        if key:
-            headers["Authorization"] = f"Bearer {key}"
-        request = urllib.request.Request(
-            url.rstrip("/") + "/embeddings", data=json.dumps(payload).encode("utf-8"),
-            headers=headers, method="POST")
         try:
+            key = get_secret(key_env) or _dotenv_lookup(self._home, key_env)
+            headers = {"Content-Type": "application/json"}
+            if key:
+                headers["Authorization"] = f"Bearer {key}"
+            request = urllib.request.Request(
+                url.rstrip("/") + "/embeddings", data=json.dumps(payload).encode("utf-8"),
+                headers=headers, method="POST")
             with urllib.request.urlopen(request, timeout=float(self._settings.get("embedding_timeout") or 5.0)) as response:
                 data = json.loads(response.read().decode("utf-8"))
             vector = data["data"][0]["embedding"]
-            return [float(x) for x in vector] if isinstance(vector, list) else None
+            values = [float(x) for x in vector] if isinstance(vector, list) else []
+            return values if values and all(map(math.isfinite, values)) else None
         except Exception:  # health: allow BLE001 -- an embedding failure leaves the note without a vector
             return None
 
@@ -461,7 +477,12 @@ class ArchiveMemory(MemoryProvider):
 
     def _semantic_scores(self, con: sqlite3.Connection, query_vector: list[float]) -> dict[int, float]:
         out: dict[int, float] = {}
-        threshold = float(self._settings["embedding_min_score"])
+        try:
+            threshold = float(self._settings["embedding_min_score"])
+        except (TypeError, ValueError):
+            return out
+        if not 0 <= threshold <= 1:
+            return out
         model = str(self._settings.get("embedding_model") or "text-embedding-3-small")
         for note, raw in con.execute("SELECT note, vec FROM vectors WHERE model = ? AND dim = ?",
                                      (model, len(query_vector))):
@@ -482,10 +503,10 @@ class ArchiveMemory(MemoryProvider):
         payload = {"model": self._settings.get("rerank_model") or "rerank", "query": query,
                    "documents": [f"{hit['title']}: {hit['snippet']}" for hit in hits],
                    "top_n": len(hits)}
-        request = urllib.request.Request(
-            url, data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"}, method="POST")
         try:
+            request = urllib.request.Request(
+                url, data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"}, method="POST")
             with urllib.request.urlopen(request, timeout=float(self._settings.get("rerank_timeout") or 3.0)) as response:
                 data = json.loads(response.read().decode("utf-8"))
             order = {int(item["index"]): float(item.get("relevance_score", 0.0))
@@ -502,23 +523,15 @@ class ArchiveMemory(MemoryProvider):
     def prefetch(self, query: str, *, session_id: str = "") -> str:
         hits = self._search(query, limit=PREFETCH_HITS)
         block, count = pack_cards(hits) if isinstance(hits, list) else ("", 0)
-        extra, extra_count = self._atlas_prefetch(query)
-        if extra_count:
-            header = "Atlas library recall (files + graph):"
-            block = (block + "\n" if block else "") + header + "\n" + extra
-            count += extra_count
+        if count < PREFETCH_HITS and self._db is not None and _is_on(self._settings.get("atlas_recall")):
+            separator = "\n" if block else ""
+            extra, extra_count = atlas_block(query, archive_db=self._db, limit=PREFETCH_HITS - count,
+                                             budget=PREFETCH_CHARS - len(block) - len(separator))
+            if extra_count:
+                block += separator + extra
+                count += extra_count
         self._last = RecallStatus(provider_label="Eva Echo", count=count) if count else None
         return block
-
-    def _atlas_prefetch(self, query: str) -> tuple[str, int]:
-        """Optional Memory Atlas lines (library files + graph neighbours); empty without Atlas."""
-        try:
-            from .atlas_bridge import atlas_block
-            if self._db is None:
-                return "", 0
-            return atlas_block(query, archive_db=Path(self._db))
-        except Exception:  # health: allow BLE001 -- optional Memory Atlas recall is best-effort
-            return "", 0
 
     def recall_status(self) -> RecallStatus | None:
         return self._last
@@ -539,7 +552,7 @@ class ArchiveMemory(MemoryProvider):
                         "text": {"type": "string", "description": "The note body."},
                         "title": {"type": "string", "description": "Short title (optional)."},
                         "tags": {"type": "string", "description": "Space-separated tags (optional)."},
-                        "slot": {"type": "string", "description": "Stable slot key (e.g. host.root_fs.journaled). Writing the same slot closes the old version and writes a new one."},
+                        "slot": {"type": "string", "maxLength": 120, "description": "Stable slot key (e.g. host.root_fs.journaled). Writing the same slot closes the old version and writes a new one."},
                         "keywords": {"type": "array", "items": {"type": "string"},
                                      "description": "Optional up to 12 synonyms or words people might ask with (max 40 chars each)."},
                         "trust": {"type": "number", "description": "Fact confidence 0..1 (slots, default 0.5)."},
@@ -570,7 +583,7 @@ class ArchiveMemory(MemoryProvider):
                     "type": "object",
                     "properties": {
                         "id": {"type": "integer", "description": "Note id (from prefetch or search)."},
-                        "slot": {"type": "string", "description": "Slot key instead of an id (optional)."},
+                        "slot": {"type": "string", "maxLength": 120, "description": "Slot key instead of an id (optional)."},
                         "as_of": {"type": "string", "description": "Version in effect at the end of a UTC day (YYYY-MM-DD). Use the slot key for closed facts."},
                         "history": {"type": "boolean", "description": "Return all versions of the slot (valid_from, valid_to, trust, origin)."},
                     },
@@ -588,9 +601,9 @@ class ArchiveMemory(MemoryProvider):
         return json.dumps({"error": f"unknown tool {tool_name}"})
 
     def _get(self, args: dict[str, Any]) -> dict[str, Any]:
-        slot = str(args.get("slot") or "").strip().lower()[:120]
-        if slot and not re.fullmatch(r"[a-z0-9_.:\-]+", slot):
-            return {"error": "slot must be lowercase letters, digits, dots, dashes or underscores"}
+        slot = str(args.get("slot") or "").strip().lower()
+        if slot and not _SLOT.fullmatch(slot):
+            return {"error": _SLOT_ERROR}
         raw_id = args.get("id")
         note_id: int | None = None
         if raw_id is not None:
@@ -730,8 +743,8 @@ class ArchiveMemory(MemoryProvider):
                     now: int) -> dict[str, Any]:
         # Only standalone notes may coalesce. Slot identity survives identical text.
         existing = con.execute(
-            "SELECT rowid FROM entries WHERE sha = ? AND rowid NOT IN (SELECT note FROM slots) LIMIT 1",
-            (sha,)).fetchone()
+            "SELECT rowid FROM entries WHERE sha = ? AND body = ? "
+            "AND rowid NOT IN (SELECT note FROM slots) LIMIT 1", (sha, text)).fetchone()
         if existing:
             return {"ok": True, "id": existing[0], "duplicate": True}
         fts = fts_query(terms_for(text))

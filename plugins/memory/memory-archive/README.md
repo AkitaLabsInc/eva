@@ -16,7 +16,7 @@ Start a new session or restart the gateway when idle. Run `eva memory status` to
 
 ## Follow a decision through time
 
-Tell Eva to save the Atlas launch date under `atlas.launch` and to use that same key for changes. A key like this is called a **slot**. Other projects can use the same date and change independently.
+Tell Eva to save the Atlas launch date under `atlas.launch` and to use that same key for changes. A key like this is called a **slot**. Other projects can use the same date and change independently. Slot keys allow 1–120 ASCII letters, digits, periods, colons, dashes or underscores. Echo normalises case and rejects overlong keys to keep distinct slots separate.
 
 Here are the corresponding tool calls.
 
@@ -34,13 +34,40 @@ archive_write(slot="atlas.launch", title="Atlas launch date", text="Atlas launch
 - `archive_write` updates a slot immediately. `valid_from` records when the fact took effect and defaults to the write time. Each version keeps its creation time, effective interval, trust (0 to 1) and origin (`said`, `confirmed`, `inferred` or `unknown`). Trust and origin carry forward unless supplied.
 - `as_of` reads the version in effect at the end of the specified UTC day. A change takes effect on that date. A gap or a day before the first known version returns an error. A past lookup describes what was in effect, even if it was recorded later.
 - `archive_write(slot="atlas.launch", text="closed", end=true)` removes the fact from ordinary recall. Use the slot key to read its history after closure. `archive_get` returns up to 4,000 characters per version and marks truncated text.
-- Omit `slot` to write a standalone note. Echo merges exact duplicates and similar notes with token-set Jaccard similarity of at least 0.75. It checks for changed numbers and common English negations first. Use separate slots whenever two similar facts need independent histories.
+- Omit `slot` to write a standalone note. Echo merges exact duplicates and similar notes with token-set Jaccard similarity of at least 0.75. It checks for changed numbers, common English negations and uppercase codes of two to five letters, such as UK and US, first. Use separate slots whenever two similar facts need independent histories.
 
 ## What reaches the model
 
 `archive_search` uses SQLite FTS5 with weighted BM25, recent use, keywords and trust. It searches current entries. Add up to 12 keywords of up to 40 characters each to match alternative wording. Omit `keywords` on an update to keep existing terms, or pass `[]` to clear them.
 
 Automatic recall includes up to **three excerpts within 900 characters** per turn. The full database stays on disk. The selected chat model receives the excerpts. Use `archive_get` by id or slot for details and `session_search` for the original conversation.
+
+## Connect the files behind a decision
+
+[Memory Atlas](https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/memory-atlas/README.md) is an optional Eva Market plugin. With both enabled, ask “Which meeting changed the launch date?” Echo can supply the current decision while Atlas finds the minutes in your indexed library.
+
+```sh
+eva plugins install memory-atlas --enable
+eva atlas ingest --root "$HOME/Project Notes"
+eva atlas search "launch" --limit 3
+eva atlas conflicts
+```
+
+Run `eva atlas ingest` again with your usual roots after changing files or saved facts. Atlas reads the archive as a snapshot. Its search shows current facts as of that scan. The graph and exported notes can include older versions. Use `archive_get` for the latest history.
+
+During automatic recall, Echo checks its live archive first. Only library files from the same profile can fill the remaining space, with one excerpt per file. Both sources **share** the three-excerpt, 900-character limit. Echo reads Atlas locally without running an ingest or caching the question in Atlas. Explicit `archive_search` still searches Echo alone.
+
+To leave Atlas available for explicit searches only, merge the following into `config.yaml` and start a new session.
+
+```yaml
+plugins:
+  entries:
+    memory-archive:
+      settings:
+        atlas_recall: false
+```
+
+This controls automatic excerpts. To skip importing Echo into Atlas on a scan, use `eva atlas ingest --no-archive`. Existing imports remain in the index.
 
 ## Optional search services
 
@@ -58,9 +85,9 @@ Use HTTPS or a loopback address. If a service is unavailable, Eva falls back to 
 
 ## Review and measure recall
 
-EvaOS installs three no-agent jobs. Each uses the profile selected by `HERMES_HOME`.
+EvaOS installs three no-agent jobs. The copied jobs recognise `EVA_HOME` and the compatible `HERMES_HOME`. If both are set, `HERMES_HOME` takes precedence. The distillation script also accepts `--eva-home` or `--hermes-home`.
 
-- `distill.py` reads recent session messages and new host journal lines daily. It screens for likely secrets and duplicates, then queues up to five suggestions in `memories/archive-inbox.jsonl`. Review them before saving with `archive_write`. Remaining candidates carry over to the next run.
+- `distill.py` reads recent session messages and new host journal lines daily. It screens for likely secrets and duplicates, then queues up to five suggestions in `memories/archive-inbox.jsonl`. Review them before saving with `archive_write`. Remaining candidates carry over to the next run. If Eva’s session reader is unavailable, the job can still review the journal and sets `sessions_deferred` in its JSON report. The next successful run retries the missed window.
 - `curator.py` runs weekly. It merges duplicate standalone notes (near-duplicate threshold 0.90), optimises the search index and writes `memories/archive-curator.md` with pending suggestions and frequently used notes to consider pinning.
 - `eval.py` runs weekly. It shares the local ranker and excerpt budget with the provider. It opens the archive read-only and skips optional network services. It reports first- and top-five matches, visible top-three matches, mean reciprocal rank (misses score zero), control questions and latency. See `memories/memory-eval.md` and `memories/memory-eval-history.jsonl`.
 

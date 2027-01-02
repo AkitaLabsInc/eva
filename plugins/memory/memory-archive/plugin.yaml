@@ -1,5 +1,8 @@
 name: memory-archive
 label: Eva Echo
-version: 2.1.0
+version: 2.1.1
 description: Eva Echo stores notes and versioned facts locally. Recall a saved decision by date, search by keyword or review proposed memories on EvaOS.
-provides_tools: [archive_write, archive_search, archive_get]
+provides_tools:
+  - archive_get
+  - archive_search
+  - archive_write

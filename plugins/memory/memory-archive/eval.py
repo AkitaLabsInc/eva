@@ -22,14 +22,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 if __package__:
-    from .archive_recall import DEFAULT_SEARCH_LIMIT, pack_cards, ranked, terms_for
+    from .archive_recall import DEFAULT_SEARCH_LIMIT, pack_cards, ranked, script_home, terms_for
 else:  # EvaOS also installs this script and its sibling outside the package.
-    from archive_recall import DEFAULT_SEARCH_LIMIT, pack_cards, ranked, terms_for
+    from archive_recall import DEFAULT_SEARCH_LIMIT, pack_cards, ranked, script_home, terms_for
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    home = Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes"))
+    home = script_home()
     db = home / "memories" / "archive.db"
     candidates = [home / "scripts" / "memory_eval_set.json", Path(__file__).with_name("eval_set.json")]
     qfile = next((c for c in candidates if c.exists()), candidates[-1])

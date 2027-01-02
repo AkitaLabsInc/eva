@@ -585,6 +585,8 @@ Use [Eva Echo](./memory-providers.md#eva-echo) to track decisions that change ov
 
 Select the bundled provider with `eva config set memory.provider memory-archive`, then start a new session or restart the gateway.
 
+To connect a decision to the documents behind it, add [Memory Atlas](./memory-providers.md#memory-atlas) from Eva Market. It can search indexed files, show connections in a local 3D map and compare versions of saved facts. Echo and Atlas share the automatic recall budget.
+
 ## External Memory Providers
 
 For deeper, persistent memory that goes beyond MEMORY.md and USER.md, external memory provider plugins such as Honcho, Hindsight, Supermemory, Mem0, OpenViking and Holographic (plus the unsupported legacy ByteRover and RetainDB plugins) are available from the [plugin catalog](plugins.md) via `eva plugins install <name>`.

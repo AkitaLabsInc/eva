@@ -17,9 +17,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 if __package__:
-    from .archive_recall import similarity, tokens_for
+    from .archive_recall import script_home, similarity, tokens_for
 else:
-    from archive_recall import similarity, tokens_for
+    from archive_recall import script_home, similarity, tokens_for
 
 
 _NEAR = 0.90
@@ -103,7 +103,7 @@ def _collect_inbox(home: Path, report: dict) -> None:
             item = json.loads(line)
         except ValueError:
             continue
-        if isinstance(item, dict):
+        if isinstance(item, dict) and item.get("status", "pending") == "pending":
             report["inbox"].append({k: item.get(k) for k in
                                     ("id", "title", "kind", "slot", "reason", "proposed_at")})
 
@@ -130,13 +130,15 @@ def run(home: Path) -> dict:
         notes = f"SELECT {cols} FROM entries"
         if "slots" in tables:
             notes += " WHERE rowid NOT IN (SELECT note FROM slots)"
-        by_sha: dict[str, tuple] = {}
+        # Older archives may have blank or stale digests. Compare the text we already loaded.
+        by_body: dict[str, tuple] = {}
         for row in con.execute(f"{notes} ORDER BY rowid").fetchall():
-            if row[4] in by_sha:
-                by_sha[row[4]] = _merge(con, by_sha[row[4]], row, tables)
+            body = row[2]
+            if body and body in by_body:
+                by_body[body] = _merge(con, by_body[body], row, tables)
                 report["duplicates"].append(row[0])
             else:
-                by_sha[row[4]] = row
+                by_body[body] = row
 
         _cluster_near_duplicates(con, report, notes, tables)
 
@@ -189,7 +191,7 @@ def render(report: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    home = Path(os.environ.get("HERMES_HOME") or (Path.home() / ".hermes"))
+    home = script_home()
     report = run(home)
     text = render(report)
     out = home / "memories" / "archive-curator.md"

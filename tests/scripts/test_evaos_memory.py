@@ -64,3 +64,20 @@ def test_installed_jobs_share_the_requested_profile_and_run_from_its_scripts(tmp
                                 cwd=home, text=True, capture_output=True, check=True)
         report = json.loads(result.stdout)
         assert report["notes" if job == "archive_curator.py" else "prefetch_at3"] == 1
+
+    # When running outside Eva, a session store still requires the persistence API.
+    (home / "state.db").touch()
+    native_env = {**env, "EVA_HOME": str(home), "HOME": str(tmp_path), "USERPROFILE": str(tmp_path)}
+    native_env.pop("HERMES_HOME", None)
+    native_env.pop("PYTHONPATH", None)
+    for job in ("archive_curator.py", "memory_eval.py", "memory_distill.py"):
+        result = subprocess.run([sys.executable, "-S", str(scripts / job), "--json"],
+                                env=native_env, cwd=home, text=True, capture_output=True, check=True, timeout=30)
+        report = json.loads(result.stdout)
+        if job == "memory_distill.py":
+            assert Path(report["inbox"]).parent == home / "memories"
+            assert report["sessions_deferred"] is True
+            checkpoint = json.loads((home / "memories" / ".distill-state.json").read_text())
+            assert checkpoint["resume_since"] <= report["at"] - 24 * 3600
+        else:
+            assert report["notes" if job == "archive_curator.py" else "prefetch_at3"] == 1
