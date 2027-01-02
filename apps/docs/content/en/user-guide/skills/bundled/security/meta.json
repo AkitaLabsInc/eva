@@ -2,9 +2,11 @@
   "title": "security",
   "pages": [
     "security-camera-gateway-ops",
+    "security-face-recognizer-ops",
     "security-home-security",
     "security-meshtastic-ops",
     "security-object-recognizer-ops",
+    "security-plate-reader-ops",
     "security-reticulum-ops",
     "security-sentinel-ops",
     "security-tracker-ops"
