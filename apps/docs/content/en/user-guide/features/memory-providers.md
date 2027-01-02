@@ -95,7 +95,7 @@ Check `unresolved` on the referring note for missing or ambiguous targets. A pat
 - **Control automatic recall.** Echo prioritises current archive results. With Atlas installed and enabled, matching library excerpts can fill the remaining space within the same three excerpts and 900 characters. The chat model receives those excerpts. Set `plugins.entries.memory-archive.settings.atlas_recall` to `false` and start a new session to use Atlas only on request.
 - **Control indexing separately.** Use `--no-archive` for one scan or set `plugins.entries.memory-atlas.settings.include_archive` to `false` to skip reading Echo’s archive. Previously indexed data stays in Atlas.
 
-For an existing installation, run `eva plugins update memory-atlas` and repeat your usual ingest once to refresh older records.
+For an existing installation, run `eva plugins update memory-atlas` and repeat your usual ingest once to refresh older records. If your index includes the profile’s `memories/` folder, include it in that scan. Atlas 0.2.1 removes the generated `atlas-eval.md` report from search results while keeping the file on disk. Notes with the same name elsewhere remain searchable in Atlas.
 
 ### Honcho
 
