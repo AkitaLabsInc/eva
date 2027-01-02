@@ -144,6 +144,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`air-watch-ops`](../user-guide/skills/bundled/research/research-air-watch-ops.md) | Check air quality, forecasts and nearby sensors. | `research/air-watch-ops` |
 | [`arxiv`](../user-guide/skills/bundled/research/research-arxiv.md) | Search arXiv papers by keyword, author, category, or ID. | `research/arxiv` |
 | [`avalanche-watch-ops`](../user-guide/skills/bundled/research/research-avalanche-watch-ops.md) | Check Avalanche Canada forecasts and mountain weather. | `research/avalanche-watch-ops` |
+| [`bikeshare-desk-ops`](../user-guide/skills/bundled/research/research-bikeshare-desk-ops.md) | Check bike-share station availability via GBFS and TfL. | `research/bikeshare-desk-ops` |
 | [`book-scout-ops`](../user-guide/skills/bundled/research/research-book-scout-ops.md) | Find books on Open Library and Project Gutenberg. | `research/book-scout-ops` |
 | [`bundes-desk-ops`](../user-guide/skills/bundled/research/research-bundes-desk-ops.md) | German holidays, Autobahn data and DWD warnings. | `research/bundes-desk-ops` |
 | [`campaign-desk-ops`](../user-guide/skills/bundled/research/research-campaign-desk-ops.md) | US campaign finance via the OpenFEC API: candidates, committees, totals and itemized contributions, with FEC caveats. | `research/campaign-desk-ops` |
@@ -169,6 +170,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`fire-watch-ops`](../user-guide/skills/bundled/research/research-fire-watch-ops.md) | Track active wildfires, satellite hotspots and smoke. | `research/fire-watch-ops` |
 | [`flightradar`](../user-guide/skills/bundled/research/research-flightradar.md) | Track live aircraft with community ADS-B data. | `research/flightradar` |
 | [`food-facts-ops`](../user-guide/skills/bundled/research/research-food-facts-ops.md) | Look up foods by barcode or search Open Food Facts. | `research/food-facts-ops` |
+| [`fuel-desk-ops`](../user-guide/skills/bundled/research/research-fuel-desk-ops.md) | Check US weekly retail gas and diesel prices (EIA). | `research/fuel-desk-ops` |
 | [`fx-desk-ops`](../user-guide/skills/bundled/research/research-fx-desk-ops.md) | Currency rates, conversion and history via fx-desk. | `research/fx-desk-ops` |
 | [`gdelt-desk-ops`](../user-guide/skills/bundled/research/research-gdelt-desk-ops.md) | Global news discovery via the keyless GDELT DOC 2.0 API: query syntax, limits and caveats. | `research/gdelt-desk-ops` |
 | [`global-stats-ops`](../user-guide/skills/bundled/research/research-global-stats-ops.md) | Compare World Bank and WHO GHO indicators by country. | `research/global-stats-ops` |
