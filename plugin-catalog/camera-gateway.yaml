@@ -1,6 +1,6 @@
 name: camera-gateway
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 244dd73c2a0a3a1a7d374b14a215d8311ff9216c
+sha: aaf6362881e05da74d066f5a876ca9873fe81c2f
 subdir: plugins/camera-gateway
 title: Camera Gateway
 description: 'General camera registry and frame gateway for Eva (toolset camera: camera_add,
@@ -15,11 +15,11 @@ maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: '>=1.1.0'
-version: 0.1.1
+version: 0.1.2
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/camera-gateway/README.md
 image: 
-  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/244dd73c2a0a3a1a7d374b14a215d8311ff9216c/plugins/camera-gateway/assets/banner.png
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/aaf6362881e05da74d066f5a876ca9873fe81c2f/plugins/camera-gateway/assets/banner.png
 readme: true
 platforms: []
 capabilities:
