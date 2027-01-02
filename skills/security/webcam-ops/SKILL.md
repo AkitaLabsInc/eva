@@ -1,6 +1,6 @@
 ---
 name: webcam-ops
-description: "Use when a USB/UVC webcam must be found, probed or captured."
+description: "Use when a USB/UVC webcam must be probed or captured."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT

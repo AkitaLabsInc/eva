@@ -1,6 +1,6 @@
 ---
 name: morning-brief
-description: "Assemble the day's brief: calendar, inbox, host and watches."
+description: "Assemble the day's brief: calendar, inbox, host, watches."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT

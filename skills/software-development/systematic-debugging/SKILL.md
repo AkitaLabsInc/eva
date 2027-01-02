@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: "4-phase root cause debugging: understand bugs before fixing."
+description: "4-phase root-cause debugging: understand before fixing."
 version: 1.2.0
 author: Akita Labs + Eva
 license: MIT
