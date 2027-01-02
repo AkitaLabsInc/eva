@@ -1,7 +1,7 @@
 ---
 name: morning-brief
 description: "Assemble the day's brief: calendar, inbox, host, watches."
-version: 1.0.0
+version: 1.1.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -46,7 +46,7 @@ credentials, addresses or long identifiers.
 | Today | CalDAV events today | 3 lines max |
 | Needs a decision | Inbox triage top items | 3 lines max |
 | Host overnight | `eva host`, body journal alerts | 1 line, exceptions only |
-| Watches | `price-watch`, feed monitors | lines only when fired |
+| Watches | `price-watch`, feed monitors, New Signal Sources | lines only when fired |
 | Tomorrow | first event / top task | 1 line |
 | Gap note | anything unavailable | 1 line |
 
@@ -68,6 +68,24 @@ credentials, addresses or long identifiers.
    task from CalDAV.
 6. **Deliver.** Written brief first (short), then the spoken version when voice is on. End
    with the single most useful next action, not a question.
+
+## New Signal Sources
+
+Check only the rows relevant to today's calendar, places and plans — not all of them every
+morning. Report a row only when it changes a decision (one line, worst first); a quiet feed
+is silence. If a source is down and the brief depended on it, use a gap line.
+
+| Signal | When to check | Command |
+|---|---|---|
+| Global disasters / wildfires | Trip, hazard question, or a region in the news | `eva hazard global --min-alert Orange`; `eva fire active --lat LAT --lon LON` |
+| US disaster declarations / shelters | US emergency context, travel or local incident | `eva disaster alerts --min-alert Orange`; `eva disaster declarations --state XX`; `eva disaster shelters` |
+| Volcanoes, rivers, reefs | Only when today touches a volcano, river or reef area | `eva volcano elevated`; `eva water nearby --lat LAT --lon LON`; `eva reef point --lat LAT --lon LON` |
+| Space weather | Aurora plans, GPS/radio or grid-sensitive work | `eva space alerts`; `eva space kp` |
+| ER wait / closures | Anyone heading to a hospital or clinic today | `eva er now --lat LAT --lon LON --radius 50`; `eva er closures` |
+| Travel advice | International trip or traveler mentioned today | `eva travel warnings COUNTRY`; `eva travel advice COUNTRY` |
+| Public holidays | Scheduling calls, deliveries or business hours | `eva holiday next --country CC` |
+| Sun / moon / ISS | Outdoor, commute or photo plans | `eva sky sun LAT LON`; `eva sky moon`; `eva sky iss` |
+| Fuel / bike share | Drive or city errand where cost or availability matters | `eva fuel prices --fuel regular` (US weekly only); `eva bikeshare stations --city CITY` |
 
 ## Pitfalls
 

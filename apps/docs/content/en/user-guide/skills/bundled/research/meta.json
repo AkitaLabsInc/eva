@@ -21,6 +21,7 @@
     "research-deep-read",
     "research-dining-inspections-ops",
     "research-disaster-desk-ops",
+    "research-drought-desk-ops",
     "research-drug-desk-ops",
     "research-entity-desk-ops",
     "research-er-wait-ops",
@@ -75,6 +76,7 @@
     "research-uscg-notice-ops",
     "research-vessel-watch-ops",
     "research-volcano-watch-ops",
+    "research-water-quality-desk-ops",
     "research-water-watch-ops",
     "research-weather-alerts",
     "research-wiki-desk-ops"

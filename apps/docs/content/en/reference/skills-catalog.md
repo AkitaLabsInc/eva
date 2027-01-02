@@ -126,6 +126,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`plow-tracker`](../user-guide/skills/bundled/productivity/productivity-plow-tracker.md) | Check Niagara-on-the-Lake snow plow activity. | `productivity/plow-tracker` |
 | [`price-watch`](../user-guide/skills/bundled/productivity/productivity-price-watch.md) | Track a price and alert only on a real drop. | `productivity/price-watch` |
 | [`product-price-monitor`](../user-guide/skills/bundled/productivity/productivity-product-price-monitor.md) | Watch product, flight, or listing prices; alert on target. | `productivity/product-price-monitor` |
+| [`rankin-hub-ops`](../user-guide/skills/bundled/productivity/productivity-rankin-hub-ops.md) | Niagara Falls Rankin Innovation Hub assistant: live events, programs, tour prep and contact routing from nfinnovationhub.ca. | `productivity/rankin-hub-ops` |
 | [`receipt-runner`](../user-guide/skills/bundled/productivity/productivity-receipt-runner.md) | Extract, file and total household receipts by month. | `productivity/receipt-runner` |
 | [`recipe-scout-ops`](../user-guide/skills/bundled/productivity/productivity-recipe-scout-ops.md) | Search meals and cocktails via TheMealDB/TheCocktailDB. | `productivity/recipe-scout-ops` |
 | [`seaway-bridges`](../user-guide/skills/bundled/productivity/productivity-seaway-bridges.md) | Check Seaway bridge status, closures and vessel arrivals. | `productivity/seaway-bridges` |
@@ -161,6 +162,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`deep-read`](../user-guide/skills/bundled/research/research-deep-read.md) | Read a link, PDF or repo fully and brief it with sources. | `research/deep-read` |
 | [`dining-inspections-ops`](../user-guide/skills/bundled/research/research-dining-inspections-ops.md) | NYC and Chicago restaurant health inspections. | `research/dining-inspections-ops` |
 | [`disaster-desk-ops`](../user-guide/skills/bundled/research/research-disaster-desk-ops.md) | US and global disaster declarations, alerts, shelters. | `research/disaster-desk-ops` |
+| [`drought-desk-ops`](../user-guide/skills/bundled/research/research-drought-desk-ops.md) | US Drought Monitor state, history and county stats. | `research/drought-desk-ops` |
 | [`drug-desk-ops`](../user-guide/skills/bundled/research/research-drug-desk-ops.md) | Look up drugs, shortages, labels and interaction text. | `research/drug-desk-ops` |
 | [`entity-desk-ops`](../user-guide/skills/bundled/research/research-entity-desk-ops.md) | GLEIF LEI entity search, detail and relationships. | `research/entity-desk-ops` |
 | [`er-wait-ops`](../user-guide/skills/bundled/research/research-er-wait-ops.md) | Check Canadian ER wait times and closures. | `research/er-wait-ops` |
@@ -215,6 +217,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`uscg-notice-ops`](../user-guide/skills/bundled/research/research-uscg-notice-ops.md) | Check USCG marine notices, recalls and NWS marine alerts. | `research/uscg-notice-ops` |
 | [`vessel-watch-ops`](../user-guide/skills/bundled/research/research-vessel-watch-ops.md) | AIS vessel lookup and area traffic via MarineTraffic. | `research/vessel-watch-ops` |
 | [`volcano-watch-ops`](../user-guide/skills/bundled/research/research-volcano-watch-ops.md) | Check USGS volcano alert levels and notices. | `research/volcano-watch-ops` |
+| [`water-quality-desk-ops`](../user-guide/skills/bundled/research/research-water-quality-desk-ops.md) | EPA Water Quality Portal stations and results. | `research/water-quality-desk-ops` |
 | [`water-watch-ops`](../user-guide/skills/bundled/research/research-water-watch-ops.md) | Check USGS, ECCC and NDBC water levels and marine obs. | `research/water-watch-ops` |
 | [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |
 | [`wiki-desk-ops`](../user-guide/skills/bundled/research/research-wiki-desk-ops.md) | Wikipedia summaries, search and on-this-day via wiki-desk. | `research/wiki-desk-ops` |

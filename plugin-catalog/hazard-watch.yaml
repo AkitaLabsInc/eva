@@ -1,6 +1,6 @@
 name: hazard-watch
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: c23024141760b65b0651fa7f4e7de469b324de50
+sha: 63c5e2d90405d335e99679613268fdc92da84dfd
 subdir: plugins/hazard-watch
 title: Hazard Watch
 description: 'Hazard Watch for Eva: keyless public hazard feeds in one normalized
@@ -27,11 +27,11 @@ maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: '>=1.1.0'
-version: 0.1.0
+version: 0.2.0
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/hazard-watch/README.md
 image: 
-  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/hazard-watch/assets/banner.png
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/63c5e2d90405d335e99679613268fdc92da84dfd/plugins/hazard-watch/assets/banner.png
 readme: true
 platforms: []
 capabilities:
