@@ -1,0 +1,45 @@
+name: kodi-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 3744b36f51abebf352c459ff8fdf12f8ac57b8c8
+subdir: plugins/kodi-desk
+title: Kodi Desk
+description: "Local Kodi media-center control for Eva over JSON-RPC 2.0 on Kodi's
+  HTTP web server with Python standard library urllib only. Six tools (toolset kodi-desk:
+  kodi_status, kodi_devices, kodi_now_playing, kodi_control, kodi_search, kodi_play)
+  and `eva kodi status|devices|now-playing|control|search|play`. Safety: no host,
+  URL or path is accepted from tool arguments — only device ids from the configured
+  `devices` registry — and every registered host must be a private/local IPv4 literal
+  (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16) or a localhost/.local
+  hostname; public IPs, IPv6, arbitrary hostnames and URL-shaped hosts are rejected.
+  Kodi's web server must be enabled (Settings > Services > Control > Allow remote
+  control via HTTP; default port 8080, endpoint /jsonrpc). Optional registry username/password
+  use HTTP Basic auth and credentials are never echoed. Redirects are refused, responses
+  are capped at 512 KiB, timeouts are 1-30 s (default 10). Endpoints checked against
+  the Kodi JSON-RPC API docs (2027-01-02): JSONRPC.Ping, Application.GetProperties
+  (volume, muted, name, version), Application.SetVolume, Application.SetMute, Player.GetActivePlayers,
+  Player.GetItem, Player.PlayPause, Player.Stop, Player.GoTo for next/previous (Player.GoNext/GoPrevious
+  are not documented), Player.Open, and VideoLibrary.GetMovies/GetEpisodes and AudioLibrary.GetSongs/GetAlbums
+  with List.Filter field/operator/value filters. State-changing tools: kodi_control
+  and kodi_play; confirm disruptive actions first."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/kodi-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/3744b36f51abebf352c459ff8fdf12f8ac57b8c8/plugins/kodi-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - kodi_control
+  - kodi_devices
+  - kodi_now_playing
+  - kodi_play
+  - kodi_search
+  - kodi_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

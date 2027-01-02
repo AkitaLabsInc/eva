@@ -139,6 +139,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 |-------|-------------|------|
 | [`air-watch-ops`](../user-guide/skills/bundled/research/research-air-watch-ops.md) | Check air quality, forecasts and nearby sensors. | `research/air-watch-ops` |
 | [`arxiv`](../user-guide/skills/bundled/research/research-arxiv.md) | Search arXiv papers by keyword, author, category, or ID. | `research/arxiv` |
+| [`book-scout-ops`](../user-guide/skills/bundled/research/research-book-scout-ops.md) | Find books on Open Library and Project Gutenberg. | `research/book-scout-ops` |
 | [`carib-open-data-ops`](../user-guide/skills/bundled/research/research-carib-open-data-ops.md) | Search Caribbean open-data portals with provenance. | `research/carib-open-data-ops` |
 | [`charge-map-ops`](../user-guide/skills/bundled/research/research-charge-map-ops.md) | Find EV charging stations with OpenChargeMap. | `research/charge-map-ops` |
 | [`civic-311-ops`](../user-guide/skills/bundled/research/research-civic-311-ops.md) | Open511 road events and Open311 city service requests. | `research/civic-311-ops` |
