@@ -1,14 +1,14 @@
 ---
-title: "Reticulum Ops — Use when sending LXMF or Reticulum messages and identities"
+title: "Reticulum Ops — Use when sending LXMF/Reticulum messages and identities"
 sidebar_label: "Reticulum Ops"
-description: "Use when sending LXMF or Reticulum messages and identities"
+description: "Use when sending LXMF/Reticulum messages and identities"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Reticulum Ops
 
-Use when sending LXMF or Reticulum messages and identities.
+Use when sending LXMF/Reticulum messages and identities.
 
 ## Skill metadata
 

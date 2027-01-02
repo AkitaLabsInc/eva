@@ -1,14 +1,14 @@
 ---
-title: "Uav Vision Ops — Use when drone or rover vision drives inspection decisions"
+title: "Uav Vision Ops — Use when drone/rover vision drives inspection decisions"
 sidebar_label: "Uav Vision Ops"
-description: "Use when drone or rover vision drives inspection decisions"
+description: "Use when drone/rover vision drives inspection decisions"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Uav Vision Ops
 
-Use when drone or rover vision drives inspection decisions.
+Use when drone/rover vision drives inspection decisions.
 
 ## Skill metadata
 

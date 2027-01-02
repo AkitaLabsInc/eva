@@ -1,0 +1,45 @@
+name: hazard-watch
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c23024141760b65b0651fa7f4e7de469b324de50
+subdir: plugins/hazard-watch
+title: Hazard Watch
+description: 'Hazard Watch for Eva: keyless public hazard feeds in one normalized
+  shape. Four tools (toolset hazard-watch: hazard_status, hazard_alerts, hazard_flood,
+  hazard_quakes) plus `eva hazard status|alerts|flood|quakes`. Sources: US National
+  Weather Service active alerts by point (https://api.weather.gov/alerts/active?point=lat,lon,
+  GeoJSON -> normalized alert), UK Environment Agency flood warnings (https://environment.data.gov.uk/flood-monitoring/id/floods?lat=&long=&dist=),
+  USGS earthquakes (https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson...),
+  and Environment and Climate Change Canada GeoMet OGC API weather alerts and hydrometric
+  monitoring stations (https://api.weather.gc.ca/collections/{collection}/items by
+  bbox; collection names weather-alerts and hydrometric-stations verified and configurable).
+  Every item is normalized to {source, id, title, severity, area, expires, url, coords?}
+  and deduplicated; severity is canonicalized to extreme, severe, moderate, minor
+  or unknown (ECCC and earthquake severity are derived and labelled as such). Disclosure:
+  explicit tool calls send only the requested coordinates (and quake radius/window)
+  over HTTPS GET to api.weather.gov, environment.data.gov.uk, earthquake.usgs.gov
+  and api.weather.gc.ca; no API key, account, cookie or credential is used or stored,
+  no other hosts are contacted, and no personal data is sent. No files, cache, database,
+  telemetry, subprocesses, polling or background work; responses are fetched live
+  on each call. Public feeds may lag, omit updates or be unavailable; this is informational,
+  not official advice, and must not be the sole source for life-safety decisions —
+  follow local emergency officials and official alerts.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/hazard-watch/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/hazard-watch/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - hazard_alerts
+  - hazard_flood
+  - hazard_quakes
+  - hazard_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

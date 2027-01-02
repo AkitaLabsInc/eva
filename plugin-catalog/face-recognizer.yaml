@@ -1,6 +1,6 @@
 name: face-recognizer
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: b12975688bfd9088ff3a6f141dfe53bcbea91f7f
+sha: c23024141760b65b0651fa7f4e7de469b324de50
 subdir: plugins/face-recognizer
 title: Face Recognizer
 description: "Consent-first local face recognition layer for Eva (toolset faces: face_enroll, face_match, face_people, face_sightings, face_status, plus `eva faces` CLI). Known people are enrolled only when consent is explicitly true, with optional consent reference and notes; each person stores one or more embedding vectors (JSON in local SQLite faces.db). face_match compares a supplied embedding by cosine similarity and returns a known person only when the best score reaches match_threshold; otherwise it records an anonymous unknown sighting with no name and redacted=true. Nothing identifies strangers, no model or network is called, embeddings are never sent anywhere, and face_people forget removes a person's vectors while anonymising their sightings. No subprocesses, no telemetry."
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/face-recognizer/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/face-recognizer/assets/banner.png
 readme: true
 platforms: []
 capabilities:

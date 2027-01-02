@@ -1,14 +1,14 @@
 ---
-title: "Jailed Build — Run untrusted commands in a throwaway FreeBSD jail sandbox"
+title: "Jailed Build — Run untrusted commands in a throwaway FreeBSD jail"
 sidebar_label: "Jailed Build"
-description: "Run untrusted commands in a throwaway FreeBSD jail sandbox"
+description: "Run untrusted commands in a throwaway FreeBSD jail"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Jailed Build
 
-Run untrusted commands in a throwaway FreeBSD jail sandbox.
+Run untrusted commands in a throwaway FreeBSD jail.
 
 ## Skill metadata
 

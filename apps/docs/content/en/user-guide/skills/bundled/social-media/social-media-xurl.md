@@ -1,14 +1,14 @@
 ---
-title: "Xurl — X/Twitter via xurl CLI: raw post search, posting, DM, media"
+title: "Xurl — X/Twitter via xurl CLI: search, posting, DM, media"
 sidebar_label: "Xurl"
-description: "X/Twitter via xurl CLI: raw post search, posting, DM, media"
+description: "X/Twitter via xurl CLI: search, posting, DM, media"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Xurl
 
-X/Twitter via xurl CLI: raw post search, posting, DM, media.
+X/Twitter via xurl CLI: search, posting, DM, media.
 
 ## Skill metadata
 

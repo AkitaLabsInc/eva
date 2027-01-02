@@ -1,14 +1,14 @@
 ---
-title: "Tracker Ops — Use when objects need persistent track ids, paths or dwell"
+title: "Tracker Ops — Use when tracking objects: persistent ids, paths, dwell"
 sidebar_label: "Tracker Ops"
-description: "Use when objects need persistent track ids, paths or dwell"
+description: "Use when tracking objects: persistent ids, paths, dwell"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Tracker Ops
 
-Use when objects need persistent track ids, paths or dwell.
+Use when tracking objects: persistent ids, paths, dwell.
 
 ## Skill metadata
 

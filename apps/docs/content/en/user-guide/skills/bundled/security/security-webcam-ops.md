@@ -1,14 +1,14 @@
 ---
-title: "Webcam Ops — Use when a USB/UVC webcam must be found, probed or captured"
+title: "Webcam Ops — Use when a USB/UVC webcam must be probed or captured"
 sidebar_label: "Webcam Ops"
-description: "Use when a USB/UVC webcam must be found, probed or captured"
+description: "Use when a USB/UVC webcam must be probed or captured"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Webcam Ops
 
-Use when a USB/UVC webcam must be found, probed or captured.
+Use when a USB/UVC webcam must be probed or captured.
 
 ## Skill metadata
 

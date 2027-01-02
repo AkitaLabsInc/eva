@@ -1,14 +1,14 @@
 ---
-title: "Morning Brief — Assemble the day's brief: calendar, inbox, host and watches"
+title: "Morning Brief — Assemble the day's brief: calendar, inbox, host, watches"
 sidebar_label: "Morning Brief"
-description: "Assemble the day's brief: calendar, inbox, host and watches"
+description: "Assemble the day's brief: calendar, inbox, host, watches"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Morning Brief
 
-Assemble the day's brief: calendar, inbox, host and watches.
+Assemble the day's brief: calendar, inbox, host, watches.
 
 ## Skill metadata
 

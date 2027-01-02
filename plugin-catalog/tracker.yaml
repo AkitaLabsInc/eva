@@ -1,6 +1,6 @@
 name: tracker
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: b12975688bfd9088ff3a6f141dfe53bcbea91f7f
+sha: c23024141760b65b0651fa7f4e7de469b324de50
 subdir: plugins/tracker
 title: Object Tracker
 description: 'General multi-object tracking for Eva (toolset tracker: track_update, track_list, track_get, track_summary, track_reset, plus `eva tracker` CLI). Feed per-frame detections (label, bbox, optional confidence) from any source — object-recognizer, a plate/face app or an external detector — and the tracker associates them into persistent track ids per camera by IoU or centroid distance, keeps a path of centroid points, hit/missed counters and dwell time, and marks unmatched tracks lost after max_age frames. Two local SQLite tables (tracks, frames counters) live in tracker.db under the plugin data directory. No network, no model calls, no subprocesses, no telemetry.'
@@ -10,6 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/tracker/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/tracker/assets/banner.png
 readme: true
 platforms: []
 capabilities:

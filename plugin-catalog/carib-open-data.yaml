@@ -1,0 +1,43 @@
+name: carib-open-data
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c23024141760b65b0651fa7f4e7de469b324de50
+subdir: plugins/carib-open-data
+title: Carib Open Data
+description: 'Caribbean open-data search for Eva with a built-in portal registry and
+  provenance. Four tools (toolset carib-open-data: carib_status, carib_portals, carib_search,
+  carib_dataset) and `eva carib status|portals|search|dataset`. Portal adapters: ckan
+  (/api/3/action/package_search, package_show), dkan (/api/1/search?fulltext=...,
+  /api/1/metastore/schemas/dataset/items/{id} — verified for data.gov.jm), drupal_jsonapi
+  (/jsonapi/node/{bundle}?filter[title][operator]=CONTAINS&filter[title][value]=...
+  — best-effort), arcgis (ArcGIS Hub Search API /api/search/v1/collections/dataset/items
+  — verified for the Barbados Geoportal) and link_only (no confirmed public API).
+  Registry: data.gov.tt (Trinidad and Tobago, link-only by default because the standard
+  CKAN path returned 404 on 2027-01-02; overridable to ckan), data.gov.jm (Jamaica,
+  DKAN), geoportal-bds-lsdept.hub.arcgis.com (Barbados, ArcGIS Hub), bahamasopendata.com
+  (Bahamas, link-only; /export redirects home and no API was found) and statistics.caricom.org/available-datasets
+  (CARICOM Statistics, link-only directory). carib_search normalizes results {portal,
+  id, title, url, formats, updated, licence, description}; link-only portals return
+  a portal link instead of results; per-portal failures are reported in errors. Portal
+  overrides come from the portals_json setting; overridden API bases must stay on
+  the built-in host or a host listed in allowed_hosts. HTTPS only, fixed registry
+  bases, timeout and body-size caps, no API key, telemetry, cache or subprocesses.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/carib-open-data/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/carib-open-data/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - carib_dataset
+  - carib_portals
+  - carib_search
+  - carib_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

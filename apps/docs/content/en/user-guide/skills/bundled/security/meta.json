@@ -16,6 +16,7 @@
     "security-uav-vision-ops",
     "security-usb-phone-ops",
     "security-vision-pipeline-ops",
+    "security-vision-sidecar-ops",
     "security-webcam-ops"
   ]
 }

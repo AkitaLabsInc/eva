@@ -1,6 +1,6 @@
 name: sentinel-bridge
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: b12975688bfd9088ff3a6f141dfe53bcbea91f7f
+sha: c23024141760b65b0651fa7f4e7de469b324de50
 subdir: plugins/sentinel-bridge
 title: Sentinel Bridge
 description: "Policy-driven bridge from perception apps (object-recognizer, tracker, plate-reader, face-recognizer) into Sentinel events (toolset bridge: sentinel_bridge_status, sentinel_bridge_events, sentinel_bridge_scan, sentinel_bridge_drain, sentinel_bridge_poll, plus `eva bridge` CLI). Path A subscribes to the SDK post_tool_call hook: when object_detect, track_update, plate_record, plate_detect or face_match succeeds, qualified results are queued in a local outbox (bridge.db) and delivered to Sentinel through sentinel_emit (nested tool call, CLI fallback) via ctx.services.tools.call. Path B scans the perception apps' SQLite stores by row-id cursor (objects.db, tracker.db, plates.db, faces.db) for unattended runs. Filters: enabled sources, min_confidence, allowed_labels, JSON camera->zone map, dedupe window, per-minute rate cap, dry-run. Privacy defaults: plate events carry only plate_hash + masked display (readable only on watchlist hits); face events carry person_id for known consented
@@ -11,6 +11,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.1
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/sentinel-bridge/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/sentinel-bridge/assets/banner.png
 readme: true
 platforms: []
 capabilities:
