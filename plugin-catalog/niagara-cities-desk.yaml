@@ -1,0 +1,27 @@
+name: niagara-cities-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 29044f38934937e49cf012bfcb162fd6bda77d78
+subdir: plugins/niagara-cities-desk
+title: Niagara Cities
+description: "All twelve Niagara municipalities in one Eva plugin (toolset niagara-cities: cities_status, city_info, city_news, city_recreation, city_permits, city_opendata, cities_digest) plus the `eva niagara-cities status|info|news|recreation|permits|opendata|digest` CLI, every subcommand accepting --json. Covers Welland, St. Catharines, Niagara Falls, Thorold, Port Colborne, Fort Erie, Niagara-on-the-Lake, Grimsby, Lincoln, Pelham, Wainfleet and West Lincoln: per-city reachability, city-hall contact details parsed live from official city sites (unknown fields stay null, never guessed), dated news/disruption items, recreation-registration portal deep links with facility highlights from public ArcGIS layers where available (e.g. Welland municipal facilities), permit-search deep links plus open permit datasets via the Niagara Open Data CKAN portal, per-city open-data search across CKAN organizations and ArcGIS Hubs (St. Catharines, Niagara Falls, Welland), and a combined multi-city news digest that tolerates and labels per-city failures. Read-only by design: account-based recreation and permit portals are linked, never logged into or submitted to. No API key is required and no personal data leaves the machine; contacts are parsed live, never hardcoded."
+maintainer: Akita Labs
+tier: official
+category: productivity
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/niagara-cities-desk/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/29044f38934937e49cf012bfcb162fd6bda77d78/plugins/niagara-cities-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+    - cities_digest
+    - cities_status
+    - city_info
+    - city_news
+    - city_opendata
+    - city_permits
+    - city_recreation
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
