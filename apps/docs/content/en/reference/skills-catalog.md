@@ -79,8 +79,10 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | Skill | Description | Path |
 |-------|-------------|------|
 | [`audio-pro-ops`](../user-guide/skills/bundled/media/media-audio-pro-ops.md) | Transcribe audio and speak with Deepgram and ElevenLabs. | `media/audio-pro-ops` |
+| [`event-scout-ops`](../user-guide/skills/bundled/media/media-event-scout-ops.md) | Find live events, concerts, sports and venues. | `media/event-scout-ops` |
 | [`iptv-guide-ops`](../user-guide/skills/bundled/media/media-iptv-guide-ops.md) | Find free public live TV channels via IPTV-org directory. | `media/iptv-guide-ops` |
 | [`radio-dial-ops`](../user-guide/skills/bundled/media/media-radio-dial-ops.md) | Search internet radio and top stations via Radio Browser. | `media/radio-dial-ops` |
+| [`roku-remote-ops`](../user-guide/skills/bundled/media/media-roku-remote-ops.md) | Control local Roku devices over ECP safely. | `media/roku-remote-ops` |
 | [`tv-guide-ops`](../user-guide/skills/bundled/media/media-tv-guide-ops.md) | TV listings via TVmaze: schedules, search, show details. | `media/tv-guide-ops` |
 | [`youtube-content`](../user-guide/skills/bundled/media/media-youtube-content.md) | YouTube transcripts to summaries, threads, blogs. | `media/youtube-content` |
 
@@ -141,6 +143,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`fact-check`](../user-guide/skills/bundled/research/research-fact-check.md) | Check a claim against sources and return a verdict. | `research/fact-check` |
 | [`filings-watch-ops`](../user-guide/skills/bundled/research/research-filings-watch-ops.md) | Use when checking SEC filings and company facts. | `research/filings-watch-ops` |
 | [`flightradar`](../user-guide/skills/bundled/research/research-flightradar.md) | Track live aircraft with community ADS-B data. | `research/flightradar` |
+| [`food-facts-ops`](../user-guide/skills/bundled/research/research-food-facts-ops.md) | Look up foods by barcode or search Open Food Facts. | `research/food-facts-ops` |
 | [`grid-pulse-ops`](../user-guide/skills/bundled/research/research-grid-pulse-ops.md) | Check grid carbon intensity, mix, price and US demand. | `research/grid-pulse-ops` |
 | [`grounded-citations`](../user-guide/skills/bundled/research/research-grounded-citations.md) | Ground answers and documents in cited, verifiable sources. | `research/grounded-citations` |
 | [`hazard-watch-ops`](../user-guide/skills/bundled/research/research-hazard-watch-ops.md) | Check public hazard alerts, floods and quakes. | `research/hazard-watch-ops` |
@@ -161,6 +164,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`uk-brief-ops`](../user-guide/skills/bundled/research/research-uk-brief-ops.md) | UK government, company, flood and crime lookups. | `research/uk-brief-ops` |
 | [`vessel-watch-ops`](../user-guide/skills/bundled/research/research-vessel-watch-ops.md) | AIS vessel lookup and area traffic via MarineTraffic. | `research/vessel-watch-ops` |
 | [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |
+| [`wiki-desk-ops`](../user-guide/skills/bundled/research/research-wiki-desk-ops.md) | Wikipedia summaries, search and on-this-day via wiki-desk. | `research/wiki-desk-ops` |
 
 ## security
 

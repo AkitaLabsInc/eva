@@ -12,6 +12,7 @@
     "research-fact-check",
     "research-filings-watch-ops",
     "research-flightradar",
+    "research-food-facts-ops",
     "research-grid-pulse-ops",
     "research-grounded-citations",
     "research-hazard-watch-ops",
@@ -31,6 +32,7 @@
     "research-tide-watch-ops",
     "research-uk-brief-ops",
     "research-vessel-watch-ops",
-    "research-weather-alerts"
+    "research-weather-alerts",
+    "research-wiki-desk-ops"
   ]
 }
