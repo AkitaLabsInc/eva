@@ -41,9 +41,11 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`baoyu-infographic`](../user-guide/skills/bundled/creative/creative-baoyu-infographic.md) | Infographics: 21 layouts x 21 styles (信息图, 可视化). | `creative/baoyu-infographic` |
 | [`brainstormer`](../user-guide/skills/bundled/creative/creative-brainstormer.md) | Generate and stress-test ideas without killing them early. | `creative/brainstormer` |
 | [`claude-design`](../user-guide/skills/bundled/creative/creative-claude-design.md) | Design one-off HTML artifacts (landing, deck, prototype). | `creative/claude-design` |
+| [`comics-desk-ops`](../user-guide/skills/bundled/creative/creative-comics-desk-ops.md) | xkcd latest, lookup and random comics; CC BY-NC attribution. | `creative/comics-desk-ops` |
 | [`humanizer`](../user-guide/skills/bundled/creative/creative-humanizer.md) | Humanize text: strip AI-isms and add real voice. | `creative/humanizer` |
 | [`manim-video`](../user-guide/skills/bundled/creative/creative-manim-video.md) | Manim CE animations: 3Blue1Brown math/algo videos. | `creative/manim-video` |
 | [`p5js`](../user-guide/skills/bundled/creative/creative-p5js.md) | p5.js sketches: gen art, shaders, interactive, 3D. | `creative/p5js` |
+| [`poetry-desk-ops`](../user-guide/skills/bundled/creative/creative-poetry-desk-ops.md) | PoetryDB poem discovery, reading and quotation caveats. | `creative/poetry-desk-ops` |
 | [`popular-web-designs`](../user-guide/skills/bundled/creative/creative-popular-web-designs.md) | 54 real design systems (Stripe, Linear, Vercel) as HTML/CSS. | `creative/popular-web-designs` |
 | [`quiz-desk-ops`](../user-guide/skills/bundled/creative/creative-quiz-desk-ops.md) | Open Trivia DB quiz questions, categories and counts. | `creative/quiz-desk-ops` |
 | [`songwriting-and-ai-music`](../user-guide/skills/bundled/creative/creative-songwriting-and-ai-music.md) | Songwriting craft and Suno AI music prompts. | `creative/songwriting-and-ai-music` |
@@ -118,6 +120,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`meeting-action-items`](../user-guide/skills/bundled/productivity/productivity-meeting-action-items.md) | Turn meeting notes into cited decisions, owners, tickets. | `productivity/meeting-action-items` |
 | [`microsoft-office`](../user-guide/skills/bundled/productivity/productivity-microsoft-office.md) | Create, read, and edit Word, PowerPoint, and Excel files. | `productivity/microsoft-office` |
 | [`morning-brief`](../user-guide/skills/bundled/productivity/productivity-morning-brief.md) | Assemble the day's brief: calendar, inbox, host, watches. | `productivity/morning-brief` |
+| [`nf-innovation-hub-ops`](../user-guide/skills/bundled/productivity/productivity-nf-innovation-hub-ops.md) | Niagara Falls Rankin Innovation Hub assistant: live events, programs, tour prep and contact routing from nfinnovationhub.ca. | `productivity/nf-innovation-hub-ops` |
 | [`nightly-summarizer`](../user-guide/skills/bundled/productivity/productivity-nightly-summarizer.md) | Roll the day into a dated journal entry and next moves. | `productivity/nightly-summarizer` |
 | [`ontario-campsites-ops`](../user-guide/skills/bundled/productivity/productivity-ontario-campsites-ops.md) | Find Ontario Parks campsites and check live availability. | `productivity/ontario-campsites-ops` |
 | [`package-tracker`](../user-guide/skills/bundled/productivity/productivity-package-tracker.md) | Track and inspect parcels across Canadian and US carriers. | `productivity/package-tracker` |
@@ -126,11 +129,11 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`plow-tracker`](../user-guide/skills/bundled/productivity/productivity-plow-tracker.md) | Check Niagara-on-the-Lake snow plow activity. | `productivity/plow-tracker` |
 | [`price-watch`](../user-guide/skills/bundled/productivity/productivity-price-watch.md) | Track a price and alert only on a real drop. | `productivity/price-watch` |
 | [`product-price-monitor`](../user-guide/skills/bundled/productivity/productivity-product-price-monitor.md) | Watch product, flight, or listing prices; alert on target. | `productivity/product-price-monitor` |
-| [`rankin-hub-ops`](../user-guide/skills/bundled/productivity/productivity-rankin-hub-ops.md) | Niagara Falls Rankin Innovation Hub assistant: live events, programs, tour prep and contact routing from nfinnovationhub.ca. | `productivity/rankin-hub-ops` |
 | [`receipt-runner`](../user-guide/skills/bundled/productivity/productivity-receipt-runner.md) | Extract, file and total household receipts by month. | `productivity/receipt-runner` |
 | [`recipe-scout-ops`](../user-guide/skills/bundled/productivity/productivity-recipe-scout-ops.md) | Search meals and cocktails via TheMealDB/TheCocktailDB. | `productivity/recipe-scout-ops` |
 | [`seaway-bridges`](../user-guide/skills/bundled/productivity/productivity-seaway-bridges.md) | Check Seaway bridge status, closures and vessel arrivals. | `productivity/seaway-bridges` |
 | [`teams-meeting-pipeline`](../user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md) | Teams meeting summaries, job replay, Graph subscriptions. | `productivity/teams-meeting-pipeline` |
+| [`time-desk-ops`](../user-guide/skills/bundled/productivity/productivity-time-desk-ops.md) | Convert times, look up zones and plan meeting overlaps. | `productivity/time-desk-ops` |
 | [`traffic`](../user-guide/skills/bundled/productivity/productivity-traffic.md) | Ontario 511 traffic, roadwork, conditions and alerts. | `productivity/traffic` |
 | [`transit`](../user-guide/skills/bundled/productivity/productivity-transit.md) | Find transit feeds, departures, TTC updates and alerts. | `productivity/transit` |
 | [`trip-planner`](../user-guide/skills/bundled/productivity/productivity-trip-planner.md) | Plan a trip: route, stays, calendar holds and budget. | `productivity/trip-planner` |
@@ -159,11 +162,13 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`competitor-news-monitor`](../user-guide/skills/bundled/research/research-competitor-news-monitor.md) | Watch named companies for material news; cited digests. | `research/competitor-news-monitor` |
 | [`country-desk-ops`](../user-guide/skills/bundled/research/research-country-desk-ops.md) | Country profiles and postal lookups via country-desk. | `research/country-desk-ops` |
 | [`court-desk-ops`](../user-guide/skills/bundled/research/research-court-desk-ops.md) | Look up US court opinions and dockets via CourtListener. | `research/court-desk-ops` |
+| [`crypto-desk-ops`](../user-guide/skills/bundled/research/research-crypto-desk-ops.md) | Crypto prices, markets and coin details via crypto-desk (CoinGecko). | `research/crypto-desk-ops` |
 | [`deep-read`](../user-guide/skills/bundled/research/research-deep-read.md) | Read a link, PDF or repo fully and brief it with sources. | `research/deep-read` |
 | [`dining-inspections-ops`](../user-guide/skills/bundled/research/research-dining-inspections-ops.md) | NYC and Chicago restaurant health inspections. | `research/dining-inspections-ops` |
 | [`disaster-desk-ops`](../user-guide/skills/bundled/research/research-disaster-desk-ops.md) | US and global disaster declarations, alerts, shelters. | `research/disaster-desk-ops` |
 | [`drought-desk-ops`](../user-guide/skills/bundled/research/research-drought-desk-ops.md) | US Drought Monitor state, history and county stats. | `research/drought-desk-ops` |
 | [`drug-desk-ops`](../user-guide/skills/bundled/research/research-drug-desk-ops.md) | Look up drugs, shortages, labels and interaction text. | `research/drug-desk-ops` |
+| [`elections-desk-ops`](../user-guide/skills/bundled/research/research-elections-desk-ops.md) | US Civic voter info, polling places and contests. | `research/elections-desk-ops` |
 | [`entity-desk-ops`](../user-guide/skills/bundled/research/research-entity-desk-ops.md) | GLEIF LEI entity search, detail and relationships. | `research/entity-desk-ops` |
 | [`er-wait-ops`](../user-guide/skills/bundled/research/research-er-wait-ops.md) | Check Canadian ER wait times and closures. | `research/er-wait-ops` |
 | [`eu-macro-desk-ops`](../user-guide/skills/bundled/research/research-eu-macro-desk-ops.md) | Eurostat and ECB euro-area macro data briefs. | `research/eu-macro-desk-ops` |
@@ -181,6 +186,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`hazard-watch-ops`](../user-guide/skills/bundled/research/research-hazard-watch-ops.md) | Check public hazard alerts, floods and quakes. | `research/hazard-watch-ops` |
 | [`holiday-desk-ops`](../user-guide/skills/bundled/research/research-holiday-desk-ops.md) | Nager.Date public holidays, next dates and long weekends. | `research/holiday-desk-ops` |
 | [`hospital-compare-ops`](../user-guide/skills/bundled/research/research-hospital-compare-ops.md) | Compare US hospital quality and NHS waits. | `research/hospital-compare-ops` |
+| [`housing-desk-ops`](../user-guide/skills/bundled/research/research-housing-desk-ops.md) | US HUD fair market rents and income limits by state. | `research/housing-desk-ops` |
 | [`hue-local-ops`](../user-guide/skills/bundled/research/research-hue-local-ops.md) | Control Philips Hue lights locally via the bridge. | `research/hue-local-ops` |
 | [`launch-desk-ops`](../user-guide/skills/bundled/research/research-launch-desk-ops.md) | Rocket launch schedules, details and recent launches via Launch Library 2. | `research/launch-desk-ops` |
 | [`liveuamap`](../user-guide/skills/bundled/research/research-liveuamap.md) | Read LiveUAMap maps: dated events, sources, caveats. | `research/liveuamap` |
@@ -211,6 +217,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`storm-belt-ops`](../user-guide/skills/bundled/research/research-storm-belt-ops.md) | Track NHC tropical cyclones, tracks and outlooks. | `research/storm-belt-ops` |
 | [`tender-watch-ops`](../user-guide/skills/bundled/research/research-tender-watch-ops.md) | Use when searching EU tenders and US contract awards. | `research/tender-watch-ops` |
 | [`tide-watch-ops`](../user-guide/skills/bundled/research/research-tide-watch-ops.md) | Check coastal tides, water levels and marine conditions. | `research/tide-watch-ops` |
+| [`toxic-desk-ops`](../user-guide/skills/bundled/research/research-toxic-desk-ops.md) | EPA Envirofacts TRI sites, releases and Superfund data. | `research/toxic-desk-ops` |
 | [`travel-safe-ops`](../user-guide/skills/bundled/research/research-travel-safe-ops.md) | UK FCDO government travel advice: country index, advice and warnings. | `research/travel-safe-ops` |
 | [`trial-scout-ops`](../user-guide/skills/bundled/research/research-trial-scout-ops.md) | Search ClinicalTrials.gov trials and study details. | `research/trial-scout-ops` |
 | [`uk-brief-ops`](../user-guide/skills/bundled/research/research-uk-brief-ops.md) | UK government, company, flood and crime lookups. | `research/uk-brief-ops` |
@@ -221,6 +228,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`water-watch-ops`](../user-guide/skills/bundled/research/research-water-watch-ops.md) | Check USGS, ECCC and NDBC water levels and marine obs. | `research/water-watch-ops` |
 | [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |
 | [`wiki-desk-ops`](../user-guide/skills/bundled/research/research-wiki-desk-ops.md) | Wikipedia summaries, search and on-this-day via wiki-desk. | `research/wiki-desk-ops` |
+| [`word-desk-ops`](../user-guide/skills/bundled/research/research-word-desk-ops.md) | Define words, synonyms, antonyms, rhymes and suggestions via word-desk. | `research/word-desk-ops` |
 
 ## security
 

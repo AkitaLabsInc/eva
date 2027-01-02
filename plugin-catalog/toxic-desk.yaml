@@ -1,0 +1,50 @@
+name: toxic-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 9a8ca5fe0653aac8663fcecb46fd2eb304d28664
+subdir: plugins/toxic-desk
+title: Toxic Desk
+description: 'U.S. EPA Envirofacts environmental data for Eva: Toxic Release Inventory
+  (TRI) facilities and annual release records plus EPA SEMS/Superfund sites. Four
+  tools (toolset toxic-desk: toxic_status, toxic_facilities, toxic_releases, toxic_superfund)
+  and `eva toxic status|facilities|releases|superfund`. Source live-checked 2027-01-02:
+  https://enviro.epa.gov/enviro/efservice/ returns HTTP 301 to https://data.epa.gov/efservice/;
+  legacy TRI_FACILITY, TRI_REPORTING_FORM, TRI_RELEASE_QTY and TRI_CHEM_INFO answer
+  HTTP 200 JSON there, while SEMS_ACTIVE_SITES, TRI_REPORTING and TRI_RELEASE return
+  HTTP 404 "The table is not available." (verified replacements on the documented
+  DMAP-EF REST API at https://data.epa.gov/dmapservice/: sems.envirofacts_site, tri.tri_reporting_form
+  and tri.tri_release_qty). TRI_REPORTING_FORM has no state_abbr column (the legacy
+  state_abbr filter was silently ignored), so releases join tri.tri_reporting_form
+  -> tri.tri_facility -> tri.tri_release_qty on dmapservice with 1-based ranges, filtering
+  state, optional year/chemical, release_na=0 and total_release>=0, sorted by total_release
+  descending. Latest reporting year at check was 2025. Facilities use tri.tri_facility
+  with optional case-insensitive facility_name substring and normalized signed lat/lon
+  (EPA stores western longitudes as positive; the plugin returns negative west for
+  US states and PR/VI/AS, GU/MP stay positive). Superfund uses sems.envirofacts_site
+  filtered by fk_ref_state_code with optional name substring. Coverage verified non-empty:
+  50 states, DC, PR, VI, GU, AS, MP; limit<=25 per call. Caveats: TRI is self-reported
+  annual data (not real-time, published/revised on a lag); release totals are on-site
+  only, exclude off-site transfers and range-coded rows, are in pounds except dioxin
+  in grams, and are not exposure or medical advice; TRI_FACILITY includes closed facilities;
+  SEMS includes non-NPL and archived sites. Disclosure: read-only HTTPS GET with a
+  timeout only to the fixed host data.epa.gov; no API keys, credentials, files, cache,
+  database, telemetry or subprocesses. Tool arguments never contain URLs.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/toxic-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/9a8ca5fe0653aac8663fcecb46fd2eb304d28664/plugins/toxic-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - toxic_facilities
+  - toxic_releases
+  - toxic_status
+  - toxic_superfund
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

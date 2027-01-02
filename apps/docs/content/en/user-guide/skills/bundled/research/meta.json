@@ -18,11 +18,13 @@
     "research-competitor-news-monitor",
     "research-country-desk-ops",
     "research-court-desk-ops",
+    "research-crypto-desk-ops",
     "research-deep-read",
     "research-dining-inspections-ops",
     "research-disaster-desk-ops",
     "research-drought-desk-ops",
     "research-drug-desk-ops",
+    "research-elections-desk-ops",
     "research-entity-desk-ops",
     "research-er-wait-ops",
     "research-eu-macro-desk-ops",
@@ -40,6 +42,7 @@
     "research-hazard-watch-ops",
     "research-holiday-desk-ops",
     "research-hospital-compare-ops",
+    "research-housing-desk-ops",
     "research-hue-local-ops",
     "research-launch-desk-ops",
     "research-liveuamap",
@@ -70,6 +73,7 @@
     "research-storm-belt-ops",
     "research-tender-watch-ops",
     "research-tide-watch-ops",
+    "research-toxic-desk-ops",
     "research-travel-safe-ops",
     "research-trial-scout-ops",
     "research-uk-brief-ops",
@@ -79,6 +83,7 @@
     "research-water-quality-desk-ops",
     "research-water-watch-ops",
     "research-weather-alerts",
-    "research-wiki-desk-ops"
+    "research-wiki-desk-ops",
+    "research-word-desk-ops"
   ]
 }

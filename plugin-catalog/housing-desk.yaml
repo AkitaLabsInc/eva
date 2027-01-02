@@ -1,0 +1,39 @@
+name: housing-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 9a8ca5fe0653aac8663fcecb46fd2eb304d28664
+subdir: plugins/housing-desk
+title: Housing Desk
+description: "U.S. HUD USER Fair Market Rents (FMR) and Income Limits for states,
+  metro areas and counties (toolset housing-desk: housing_status, housing_fmr, housing_income_limits,
+  housing_search) plus the `eva housing status|fmr|income-limits|search` CLI. Source:
+  HUD USER API https://www.huduser.gov/hudapi/public (docs https://www.huduser.gov/portal/dataset/fmr-api.html),
+  GET /fmr/statedata/{STATE}?year= and GET /il/statedata/{STATE}?year= with an Authorization:
+  Bearer token. Token from the optional hud_api_token setting or HUD_API_TOKEN env/secret
+  (free HUD USER account token; required for all data calls — keyless calls returned
+  HTTP 401 {\"error\":\"Unauthenticated\"} in live checks on 2027-01-02). Normalizes
+  FMR areas to br0..br4 rents (br0 = Efficiency, br1..br4 = 1-4 bedrooms) and income
+  limits to median_family_income plus 30%/50%/80% limits by household size 1-8. housing_search
+  lists HUD state/territory codes without a key or network call, or filters a state's
+  FMR areas by name. Token is sent only to www.huduser.gov, redacted from errors and
+  omitted from source URLs. Read-only HTTPS only with timeout and response-size caps;
+  no telemetry, subprocesses or extra dependencies."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/housing-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/9a8ca5fe0653aac8663fcecb46fd2eb304d28664/plugins/housing-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - housing_fmr
+  - housing_income_limits
+  - housing_search
+  - housing_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
