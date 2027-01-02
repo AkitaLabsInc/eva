@@ -1,24 +1,35 @@
 name: object-recognizer
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: c23024141760b65b0651fa7f4e7de469b324de50
+sha: 244dd73c2a0a3a1a7d374b14a215d8311ff9216c
 subdir: plugins/object-recognizer
 title: Object Recognizer
-description: 'General object detection recording and query layer for Eva (toolset objects: object_detect, object_events, object_summary, object_status, plus `eva objects` CLI). Detections come from any backend: manual JSON detections supplied by a caller or external detector, or an optional HTTP detector endpoint (http_url) that accepts {camera, frame_id, frame_path} and returns {detections:[{label, confidence, bbox, attributes}]}. Each detection stores time, camera, frame id, label, confidence, normalized bbox and attributes in one local SQLite database objects.db under the plugin data directory. Labels and a minimum confidence can filter what is stored; nothing calls a model or network unless backend=http is configured, and no telemetry or subprocesses are used.'
+description: 'General object detection recording and query layer for Eva (toolset
+  objects: object_detect, object_events, object_summary, object_status, plus `eva
+  objects` CLI). Detections come from any backend: manual JSON detections supplied
+  by a caller or external detector, or an optional HTTP detector endpoint (http_url)
+  that accepts {camera, frame_id, frame_path} and returns {detections:[{label, confidence,
+  bbox, attributes}]}. Each detection stores time, camera, frame id, label, confidence,
+  normalized bbox and attributes in one local SQLite database objects.db under the
+  plugin data directory. Labels and a minimum confidence can filter what is stored;
+  nothing calls a model or network unless backend=http is configured, and no telemetry
+  or subprocesses are used.'
 maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: '>=1.1.0'
-version: 0.1.0
-docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/object-recognizer/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/object-recognizer/assets/banner.png
+version: 0.1.1
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/object-recognizer/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/244dd73c2a0a3a1a7d374b14a215d8311ff9216c/plugins/object-recognizer/assets/banner.png
 readme: true
 platforms: []
 capabilities:
   provides_tools:
-    - object_detect
-    - object_events
-    - object_status
-    - object_summary
+  - object_detect
+  - object_events
+  - object_status
+  - object_summary
   provides_hooks: []
   provides_middleware: []
   requires_env: []
