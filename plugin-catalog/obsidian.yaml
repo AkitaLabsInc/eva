@@ -1,16 +1,27 @@
 name: obsidian
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 1070a01e9fe1f7730aa083999fae5b2215992134
+sha: a364609ad482e8cd9c0bdb31fb1f410c266c55c3
 subdir: plugins/obsidian
 title: Obsidian
-description: 'Work with notes, linked pages, and canvases in your Obsidian vault — Obsidian Flavored Markdown, Bases, JSON Canvas, the Obsidian CLI, Obsidian Headless (Sync and Publish), Defuddle web extraction and Knap templates. Adapted from obsidianmd/obsidian-skills (MIT, © Steph Ango). Disclosure: the obsidian-cli skill runs the `obsidian` command, which controls the running Obsidian desktop app and can read, write, move and delete notes; obsidian-headless runs `ob`, which signs in to the Obsidian account and syncs or publishes vaults; defuddle fetches the web pages the user asks for; Defuddle, Knap and Obsidian Headless are not bundled, and the skills ask before installing them from npm.'
+description: 'Notes, linked pages, and canvases in a local Obsidian vault: guidance
+  for Obsidian Flavored Markdown, Bases, and JSON Canvas files, the desktop Obsidian
+  CLI, Obsidian Headless Sync and Publish, and the Defuddle and Knap command-line
+  tools. Every bundled skill page was re-authored for Eva from the public format and
+  command documentation — no upstream skill text or scripts are included. Disclosure:
+  one skill drives the `obsidian` command, which controls the running Obsidian desktop
+  app and can read, write, move and delete notes. Another runs `ob`, which signs in
+  to the Obsidian account and syncs or publishes vaults. A third uses Defuddle, which
+  fetches the web pages the user asks for. Defuddle, Knap and Obsidian Headless are
+  not bundled, and the skills ask before installing them from npm.'
 maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: '>=1.1.0'
-version: 1.3.0
-docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/obsidian/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/obsidian/assets/banner.png
+version: 1.3.1
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/obsidian/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/a364609ad482e8cd9c0bdb31fb1f410c266c55c3/plugins/obsidian/assets/banner.png
 readme: true
 platforms: []
 capabilities:
