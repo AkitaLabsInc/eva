@@ -30,7 +30,7 @@ requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/flightradar/README.md
-image: 
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/679a34eaf96dec9850253701c924f6f087f147db/plugins/flightradar/assets/banner.png
   https://raw.githubusercontent.com/AkitaLabsInc/eva-market/a93d27fe6027429196355d6a17b2e2dbd56deeba/plugins/flightradar/assets/banner.png
 readme: true
 platforms: []

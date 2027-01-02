@@ -28,7 +28,7 @@ requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/rail-desk/README.md
-image: 
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/679a34eaf96dec9850253701c924f6f087f147db/plugins/rail-desk/assets/banner.png
   https://raw.githubusercontent.com/AkitaLabsInc/eva-market/2b56631c4cb1ab4452222c910c748a8d9dff11c7/plugins/rail-desk/assets/banner.png
 readme: true
 platforms: []
