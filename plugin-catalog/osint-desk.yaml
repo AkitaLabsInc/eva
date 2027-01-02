@@ -1,0 +1,28 @@
+name: osint-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 60a4c9397964569c6a624b1aee86aa5718dc1c6b
+subdir: plugins/osint-desk
+title: OSINT Desk
+description: "Deep OSINT search for Eva from keyless public sources (toolset osint-desk: osint_status, osint_search, osint_news, osint_wiki, osint_govdata, osint_archive, osint_github, osint_deep) plus the `eva osint status|search|news|wiki|govdata|archive|github|deep` CLI, every subcommand accepting --json. Web search parses DuckDuckGo Lite HTML keylessly with an automatic Bing HTML fallback (with /ck/a redirect unwrapping) when DuckDuckGo serves its anomaly challenge, and adds Brave Search and Tavily when API keys are configured in plugin settings. News combines the keyless GDELT DOC 2.0 artlist API with Google News RSS, deduplicated by URL. Wiki uses the Wikipedia API plus Wikidata entity relations with cycle-safe rabbit-hole expansion (depth capped at 2). Govdata searches Canada's CKAN portal and the US catalog.data.gov replacement search endpoint (the CKAN API there is retired). Archive covers the Wayback CDX and availability APIs plus Internet Archive advanced search. GitHub covers repository search keylessly (code search needs a token setting). osint_deep bundles wiki relations, news, web search and government-dataset hits into one sourced evidence dossier with per-section fetch times. Read-only GET/POST search requests to fixed allowlisted hosts only; no account is required for the keyless sources, no personal data leaves the machine, and optional keys are read from plugin settings or environment and never echoed. Results are labelled partial when a source fails; modelled or challenged sources are flagged, never presented as verified fact."
+maintainer: Akita Labs
+tier: official
+category: research
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/osint-desk/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/60a4c9397964569c6a624b1aee86aa5718dc1c6b/plugins/osint-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+    - osint_archive
+    - osint_deep
+    - osint_github
+    - osint_govdata
+    - osint_news
+    - osint_search
+    - osint_status
+    - osint_wiki
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
