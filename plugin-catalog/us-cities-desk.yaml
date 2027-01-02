@@ -1,0 +1,28 @@
+name: us-cities-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 2824ca6a7f107361d6ddc2c81650d7db8487cd9a
+subdir: plugins/us-cities-desk
+title: US Cities
+description: "Thirty major US municipalities in one Eva plugin (toolset us-cities: us_status, city_info, city_news, city_recreation, city_permits, city_opendata, city_311, us_digest) plus the `eva us-cities status|info|news|recreation|permits|opendata|three11|digest` CLI, every subcommand accepting --json (the 311 subcommand is spelled three11 because the SDK rejects all-numeric CLI words; the tool itself is city_311). Covers New York, Los Angeles, Chicago, Houston, Phoenix, Philadelphia, San Antonio, San Diego, Dallas, Austin, San Francisco, Seattle, Denver, Washington DC, Boston, Atlanta, Miami, Minneapolis, Detroit, Portland, Las Vegas, Nashville, Baltimore, Milwaukee, Albuquerque, Charlotte, Columbus, Indianapolis, San Jose and Jacksonville: per-city reachability and portal types (Socrata catalogs verified for 8, CKAN 5, ArcGIS Hubs 15 — 28 with searchable APIs), live city-hall contact parsing (nulls never guessed), dated news, recreation-registration deep links (account portals linked, never logged into), permit deep links plus live open permit datasets (e.g. Chicago building permits ydr8-5enu, Austin 3syk-w9eu, Seattle 76t5-zqzr records), unified open-data search, and read-only 311 service-request lookup where available (SF Open311 keyless, NYC Socrata 311 dataset, Boston/Chicago Open311-or-dataset fallbacks; never submitting requests). An all-cities news digest labels per-city failures. Optional socrata_app_token/open311_api_key settings are header-only and never echoed (the key is never sent over plain http). Read-only; no personal data hardcoded."
+maintainer: Akita Labs
+tier: official
+category: productivity
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/us-cities-desk/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/2824ca6a7f107361d6ddc2c81650d7db8487cd9a/plugins/us-cities-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+    - city_311
+    - city_info
+    - city_news
+    - city_opendata
+    - city_permits
+    - city_recreation
+    - us_digest
+    - us_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

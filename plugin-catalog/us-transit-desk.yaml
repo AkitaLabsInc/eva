@@ -1,0 +1,26 @@
+name: us-transit-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 2824ca6a7f107361d6ddc2c81650d7db8487cd9a
+subdir: plugins/us-transit-desk
+title: US Transit
+description: "US transit schedules and real-time vehicles for 21 agencies in one Eva plugin (toolset us-transit: transit_status, transit_routes, transit_stops_near, transit_next, transit_route_detail, transit_realtime) plus the `eva us-transit status|routes|stops|next|route|realtime` CLI, every subcommand accepting --json. A generalized GTFS engine (the Canada/Niagara proven pattern): static feeds parsed and cached per agency with calendar service-day evaluation in feed timezones, stops-near, next departures, route sequences, and minimal-protobuf GTFS-Realtime decoding. Keyless live decoding verified 2027-01-02 for MTA New York buses (2,302 vehicles; subway feed carries no GPS positions and is labelled as such), SEPTA bus + regional rail, King County Metro (Seattle), MBTA, CapMetro (Austin), RTD Denver, MARTA Atlanta and VIA San Antonio (http-only endpoint). LA Metro bus/rail static parsed (Swiftly realtime health-only at verification). Key-ready with labelled key_missing results (keys never echoed): CTA (?key=), WMATA bus + rail (api_key header, static zips keyed too), SF Muni via 511 (api_key param). BART, DART Dallas, MTS San Diego, Metro Houston and TriMet Portland are static-verified with health-only realtime; Valley Metro Phoenix is honestly status-only (source feed broken at verification). NJ Transit is omitted (daily-refresh tokens)."
+maintainer: Akita Labs
+tier: official
+category: productivity
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/us-transit-desk/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/2824ca6a7f107361d6ddc2c81650d7db8487cd9a/plugins/us-transit-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+    - transit_next
+    - transit_realtime
+    - transit_route_detail
+    - transit_routes
+    - transit_status
+    - transit_stops_near
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
