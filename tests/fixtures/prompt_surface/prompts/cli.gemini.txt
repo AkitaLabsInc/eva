@@ -685,6 +685,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - plow-tracker: Check Niagara-on-the-Lake snow plow activity.
     - price-watch: Track a price and alert only on a real drop.
     - product-price-monitor: Watch product, flight, or listing prices; alert on target.
+    - rankin-hub-ops: Niagara Falls Rankin Innovation Hub assistant: live...
     - receipt-runner: Extract, file and total household receipts by month.
     - recipe-scout-ops: Search meals and cocktails via TheMealDB/TheCocktailDB.
     - seaway-bridges: Check Seaway bridge status, closures and vessel arrivals.
@@ -699,15 +700,22 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - air-watch-ops: Check air quality, forecasts and nearby sensors.
     - arxiv: Search arXiv papers by keyword, author, category, or ID.
     - avalanche-watch-ops: Check Avalanche Canada forecasts and mountain weather.
+    - bikeshare-desk-ops: Check bike-share station availability via GBFS and TfL.
     - book-scout-ops: Find books on Open Library and Project Gutenberg.
     - bundes-desk-ops: German holidays, Autobahn data and DWD warnings.
+    - campaign-desk-ops: US campaign finance via the OpenFEC API: candidates...
     - carib-open-data-ops: Search Caribbean open-data portals with provenance.
+    - census-desk-ops: US Census ACS demographics for states/counties.
     - charge-map-ops: Find EV charging stations with OpenChargeMap.
     - charity-desk-ops: Look up US nonprofits and their Form 990 filings.
     - city-services-ops: Multi-city 311 requests and waste schedules.
     - civic-311-ops: Open511 road events and Open311 city service requests.
+    - college-desk-ops: US college data via the College Scorecard API: search...
     - competitor-news-monitor: Watch named companies for material news; cited digests.
+    - country-desk-ops: Country profiles and postal lookups via country-desk.
+    - court-desk-ops: Look up US court opinions and dockets via CourtListener.
     - deep-read: Read a link, PDF or repo fully and brief it with sources.
+    - dining-inspections-ops: NYC and Chicago restaurant health inspections.
     - disaster-desk-ops: US and global disaster declarations, alerts, shelters.
     - drug-desk-ops: Look up drugs, shortages, labels and interaction text.
     - entity-desk-ops: GLEIF LEI entity search, detail and relationships.
@@ -718,6 +726,8 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - fire-watch-ops: Track active wildfires, satellite hotspots and smoke.
     - flightradar: Track live aircraft with community ADS-B data.
     - food-facts-ops: Look up foods by barcode or search Open Food Facts.
+    - fuel-desk-ops: Check US weekly retail gas and diesel prices (EIA).
+    - fx-desk-ops: Currency rates, conversion and history via fx-desk.
     - gdelt-desk-ops: Global news discovery via the keyless GDELT DOC 2.0 API...
     - global-stats-ops: Compare World Bank and WHO GHO indicators by country.
     - grid-pulse-ops: Check grid carbon intensity, mix, price and US demand.
@@ -728,19 +738,24 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - hue-local-ops: Control Philips Hue lights locally via the bridge.
     - launch-desk-ops: Rocket launch schedules, details and recent launches via...
     - liveuamap: Read LiveUAMap maps: dated events, sources, caveats.
+    - lobby-desk-ops: Look up US federal lobbying disclosures (Senate LDA).
     - local-iot-ops: Control local Tasmota, Shelly and WLED devices safely.
     - market-desk: Daily market brief: indices, movers and what moved them.
     - nasa-sky-ops: Fetch NASA APOD, near-Earth objects and Mars photos.
     - nearby-essentials-ops: Find nearby hospitals, pharmacies, AEDs and essentials...
     - news-radar: Watch the web for topics and digest only what is new.
     - open-data-explorer-ops: Search public open-data portals for datasets.
+    - osint-desk-ops: Deep OSINT search: federated web/news, government...
     - parks-desk-ops: US and Canadian public-lands planner: NPS, RIDB, Parks...
     - parliament-desk-ops: Canadian, UK and US state parliament data lookups.
+    - permits-desk-ops: Search NYC and Chicago building permits via open city data.
     - policy-watch-ops: Use when tracking US and UK policy or bills.
+    - radar-desk-ops: Check RainViewer weather-radar frames and tile URLs.
     - rail-desk-ops: Rail and transit alerts, TfL arrivals, MTA alerts and...
     - recall-watch-ops: Use when checking food, drug or vehicle recalls.
     - reef-watch-ops: Check NOAA coral bleaching heat stress at a point.
     - safety-feed-ops: Verified open-data public-safety incident feeds: Seattle...
+    - scholar-desk-ops: Search scholarly literature via OpenAlex, PubMed and...
     - search-scout-ops: Federated search: Tavily, Brave, Perplexity.
     - sky-desk-ops: Sunrise/sunset, moon phase and current ISS position via...
     - space-weather-ops: Monitor NOAA space weather, aurora and alerts.
@@ -753,6 +768,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - travel-safe-ops: UK FCDO government travel advice: country index, advice...
     - trial-scout-ops: Search ClinicalTrials.gov trials and study details.
     - uk-brief-ops: UK government, company, flood and crime lookups.
+    - uscg-notice-ops: Check USCG marine notices, recalls and NWS marine alerts.
     - vessel-watch-ops: AIS vessel lookup and area traffic via MarineTraffic.
     - volcano-watch-ops: Check USGS volcano alert levels and notices.
     - water-watch-ops: Check USGS, ECCC and NDBC water levels and marine obs.
