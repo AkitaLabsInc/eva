@@ -1,6 +1,6 @@
 ---
 name: camera-gateway-ops
-description: "Use when cameras, snapshots or frame retention need handling."
+description: "Manage cameras, snapshots and frame retention."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT

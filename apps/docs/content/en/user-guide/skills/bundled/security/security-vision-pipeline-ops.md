@@ -1,14 +1,14 @@
 ---
-title: "Vision Pipeline Ops — Use when wiring cameras into objects, tracks and sentinel events"
+title: "Vision Pipeline Ops — Connect cameras, object tracks and Sentinel events"
 sidebar_label: "Vision Pipeline Ops"
-description: "Use when wiring cameras into objects, tracks and sentinel events"
+description: "Connect cameras, object tracks and Sentinel events"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Vision Pipeline Ops
 
-Use when wiring cameras into objects, tracks and sentinel events.
+Connect cameras, object tracks and Sentinel events.
 
 ## Skill metadata
 

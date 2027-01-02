@@ -1,14 +1,14 @@
 ---
-title: "Object Recognizer Ops — Use when object detections need recording, filtering or review"
+title: "Object Recognizer Ops — Record, filter and review object detections"
 sidebar_label: "Object Recognizer Ops"
-description: "Use when object detections need recording, filtering or review"
+description: "Record, filter and review object detections"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Object Recognizer Ops
 
-Use when object detections need recording, filtering or review.
+Record, filter and review object detections.
 
 ## Skill metadata
 

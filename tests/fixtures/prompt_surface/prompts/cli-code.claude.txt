@@ -695,7 +695,20 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - market-desk: Daily market brief: indices, movers and what moved them.
     - news-radar: Watch the web for topics and digest only what is new.
     - weather-alerts: Check official US and Canadian weather warnings.
-  - home-security: Use when home alarms or sensor alerts need triage.
+  security:
+    - camera-gateway-ops: Manage cameras, snapshots and frame retention.
+    - face-recognizer-ops: Use when consent-based face matching or sightings happen.
+    - home-security: Use when home alarms or sensor alerts need triage.
+    - mavlink-ops: Use when controlling PX4, ArduPilot or ArduRover vehicles.
+    - meshtastic-ops: Use when sending or receiving Meshtastic radio messages.
+    - object-recognizer-ops: Record, filter and review object detections.
+    - plate-reader-ops: Use when plate reads, watchlists or plate privacy matter.
+    - reticulum-ops: Use when sending LXMF or Reticulum messages and identities.
+    - sentinel-bridge-ops: Use when perception results should become Sentinel events.
+    - sentinel-ops: Use when events, zones, rules or incidents need triage.
+    - tracker-ops: Use when objects need persistent track ids, paths or dwell.
+    - uav-vision-ops: Use when drone or rover vision drives inspection decisions.
+    - vision-pipeline-ops: Connect cameras, object tracks and Sentinel events.
   - xurl: X/Twitter via xurl CLI: raw post search, posting, DM, media.
   software-development:
     - codebase-inspection: Inspect codebases w/ pygount: LOC, languages, ratios.

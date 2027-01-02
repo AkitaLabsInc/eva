@@ -1,14 +1,14 @@
 ---
-title: "Camera Gateway Ops — Use when cameras, snapshots or frame retention need handling"
+title: "Camera Gateway Ops — Manage cameras, snapshots and frame retention"
 sidebar_label: "Camera Gateway Ops"
-description: "Use when cameras, snapshots or frame retention need handling"
+description: "Manage cameras, snapshots and frame retention"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Camera Gateway Ops
 
-Use when cameras, snapshots or frame retention need handling.
+Manage cameras, snapshots and frame retention.
 
 ## Skill metadata
 

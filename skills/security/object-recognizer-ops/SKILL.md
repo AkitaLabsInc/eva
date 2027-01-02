@@ -1,6 +1,6 @@
 ---
 name: object-recognizer-ops
-description: "Use when object detections need recording, filtering or review."
+description: "Record, filter and review object detections."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT

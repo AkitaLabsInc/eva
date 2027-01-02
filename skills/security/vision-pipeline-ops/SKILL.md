@@ -1,6 +1,6 @@
 ---
 name: vision-pipeline-ops
-description: "Use when wiring cameras into objects, tracks and sentinel events."
+description: "Connect cameras, object tracks and Sentinel events."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT
