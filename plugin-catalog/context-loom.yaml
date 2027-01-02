@@ -1,0 +1,20 @@
+name: context-loom
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 64fb3511ef161e0aa649be9fa89b68102307b2a6
+subdir: plugins/context-loom
+title: Context Loom
+description: "Lossless context engine for Eva. Every compacted message is archived in a local SQLite store with a full-text index, and the dropped window is folded into a linkable summary node in a depth-aware summary DAG (a digest, no model call). The agent gets loom_search, loom_expand and loom_status tools plus the `eva context-loom` CLI to read exact text back. Select it with `context.engine: context-loom`. Disclosure — stores conversation text and tool results unencrypted in the plugin data directory (loom.db); obvious credential shapes are masked before archiving unless redact_secrets is off; no network calls, no subprocesses, no model calls."
+maintainer: Akita Labs
+tier: official
+category: memory
+requires_hermes: ">=1.0.6"
+version: "0.1.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/context-loom/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/64fb3511ef161e0aa649be9fa89b68102307b2a6/plugins/context-loom/assets/banner.png
+readme: true
+platforms: [linux, macos, freebsd, netbsd, adamantium]
+capabilities:
+  provides_tools: []
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
