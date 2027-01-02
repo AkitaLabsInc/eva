@@ -39,3 +39,4 @@ capabilities:
   provides_hooks: []
   provides_middleware: []
   requires_env: []
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c8b3f119df66416c67eac2213457b3babe9d6d74/plugins/sentinel/assets/banner.png
