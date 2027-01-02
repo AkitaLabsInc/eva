@@ -81,13 +81,34 @@ what to do, and the fetch time.
   value came from `alert_type` (warning=severe, watch=moderate, advisory/statement=minor).
   Quote the actual `event` ("snowfall warning") rather than presenting "severe" as
   ECCC's own rating.
+- **Self-update rule (standing):** when a lookup only works via a workaround
+  (missing key, tools not loaded this session, CLI gap, blackholed feed
+  range), update the owning skill — and the plugin when the fix is code —
+  in the same turn, so the next session starts from the workaround as the
+  normal path. Worked examples: border-waits CBSA SOCKS path (2027-01-02),
+  er-wait Ontario hospital-published fallback, flightradar CYCM fallback.
+- **Tools not loaded this session → direct ECCC feed.** The plugin is
+  tools-only (no CLI commands); freshly enabled plugins load their tools
+  next session. Until then, query the same source directly:
+  `GET https://api.weather.gc.ca/collections/weather-alerts/items?province=ON&f=json&limit=100`
+  (or `bbox=lonmin,latmin,lonmax,latmax` for a point/region) and read
+  `features[].properties` (`event`, `areaDesc`, `severity`,
+  `expiration_datetime`, …). `numberMatched: 0` means no active alerts in
+  scope at fetch time — sanity-check a surprising zero against the
+  unfiltered count. ECCC's API range can also be SYN-blackholed from some
+  egresses (205.189.x, same pattern as CBSA): if direct connects time out,
+  route via Tor SOCKS (`curl --socks5-hostname 127.0.0.1:9050 --max-time 100`)
+  and quote the payload `timeStamp` as the fetch time.
 - **A quiet feed is not proof of safety.** Say "no active alerts in the feed at fetch
   time", never "no danger".
 - **Ended and test entries are hidden from active lists by design.** Do not surface an
   `excluded_inactive` count as an alert; `alert_detail` still fetches one by id if the
   user asks about it.
-- **The feeds lag and fail.** Always pass on `fetched_at`; never present an old answer as
-  current. If a tool errors, say so rather than guessing.
+- **The feeds lag and fail.** Always pass on `fetched_at`; never present an old answer as current. If a tool errors, say so rather than guessing.
+- **ECCC direct connects can SYN-timeout from some networks.** Government of Canada address ranges (Shared Services Canada) sometimes drop SYNs entirely from datacenter/QEMU-NAT egress — DNS resolves, TCP connect to 443 times out, while NWS and Akamai-fronted hosts answer instantly. It is not a tool timeout or TLS problem, and raising timeouts cannot fix a range that never replies. Diagnose with a raw TCP connect test to the resolved IP vs a known-good host; if only the ECCC range times out, fetch the same OGC API through a local SOCKS proxy instead (e.g. `curl --socks5-hostname 127.0.0.1:9050 'https://api.weather.gc.ca/collections/weather-alerts/items?province=ON&limit=100'` with the Tor plugin's listener up) and quote the payload's `numberMatched`/`timeStamp` as the fetch evidence. Same pattern as the CBSA feed in `border-waits`.
+- **Tools may not be loaded in the current session** even when the plugin is enabled (tools register next session; CLIs work sooner). When `alerts_*` tools are unavailable, use the same official feed directly with the probe above rather than guessing or silently skipping the check.
+- **Verify a quiet ECCC province result before reporting it.** `?province=ON` can return `numberMatched: 0` while the collection holds hundreds of active alerts elsewhere — cross-check with a bounding-box query over the province plus a Canada-wide fetch, and text-search the raw payload for the place names before concluding "no alerts in Ontario". Report the `timeStamp` you verified against.
+- **Forecasts ("when will it snow?") are outside this plugin.** When the weather-cards plugin/tools are unavailable, Open-Meteo works keyless — but its daily aggregates reject `precipitation_probability` and `snowfall_sum` (HTTP 400): request them hourly and aggregate yourself (per-day snowfall = sum of hourly `snowfall`; per-day PoP = max hourly `precipitation_probability`), with `timezone=<local tz>`. Map WMO `weather_code` values to plain language (71/73/75/85/86 = snow). Separate the 10-day model run from seasonal long-range outlooks and label confidence honestly; lake-effect regions can still surprise on a cold snap.
 - **Coverage is the US and Canada only.** NWS HTTP 400 for a point means outside US
   coverage, not "no alerts worldwide". A near-border point can return alerts from both
   countries.
