@@ -15,9 +15,9 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
+from agent.anchors import _LEAN_ANCHOR_HEADING
 from agent.context_compressor import (
     ContextCompressor,
-    _LEAN_ANCHOR_HEADING,
     _build_anchor_index,
     _LEAN_RECOVERY_HEADING,
     _LEAN_SESSION_LOG_HEADING,

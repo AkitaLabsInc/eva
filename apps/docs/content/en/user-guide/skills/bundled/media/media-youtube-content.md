@@ -16,7 +16,7 @@ YouTube transcripts to summaries, threads, blogs.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/media/youtube-content` |
-| Version | `1.0.0` |
+| Version | `1.1.0` |
 | Author | Akita Labs + Eva |
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
@@ -99,13 +99,12 @@ After fetching the transcript, format it based on what the user asks for:
 31:55 Q&A — audience questions on scalability and next steps
 ```
 
-## Workflow
+## Procedure
 
-1. **Fetch** the transcript using `terminal` and the prepared Python with `--text-only --timestamps`.
-2. **Validate**: confirm the output is non-empty and in the expected language. If empty, retry without `--language` to get any available transcript. If still empty, tell the user the video likely has transcripts disabled.
-3. **Chunk if needed**: if the transcript exceeds ~50K characters, split into overlapping chunks (~40K with 2K overlap) and summarize each chunk before merging.
-4. **Transform** into the requested output format. If the user did not specify a format, default to a summary.
-5. **Verify**: re-read the transformed output to check for coherence, correct timestamps, and completeness before presenting.
+1. Resolve the video ID and requested language from the link. Use `terminal` to run the helper with `--timestamps` in its JSON mode. Check the ID, reported duration, actual language and coverage before writing. Leave automatic translations clearly labeled.
+2. Use `read_file` on the saved transcript in time order. Make a short list of topic changes with the first supporting timestamp. For long transcripts, overlap the last exchange of each section and deduplicate by timestamp. Carry unanswered questions forward until the speaker addresses them.
+3. For chapters, start at the first available segment and use the speaker's actual transitions. For an executive summary, group each claim with its evidence and caveat. For a post, preserve attribution and make no claim about visuals that captions alone cannot establish.
+4. Check at least the opening, a middle transition and the conclusion against the timestamped text. Flag missing spans. When a link starts partway through the video, distinguish the requested segment from the full recording.
 
 ## Error Handling
 

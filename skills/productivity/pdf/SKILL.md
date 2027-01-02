@@ -1,7 +1,7 @@
 ---
 name: pdf
 description: "PDF files: create, read, merge, fill, OCR, edit text."
-version: 1.1.1
+version: 1.2.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -129,6 +129,14 @@ python scripts/pdf_meta.py doc.pdf --list-attachments | --extract-attachments di
 | Compress content streams | pypdf | `pdf_split.py f.pdf --pages 1-N --compress` |
 
 ## Procedure
+
+Start with the requested result and a source-page map. A printed page labeled 1 may be the fifth page in the file. Record both identifiers when you cite it. Run the helper through `terminal` and use `read_file` on saved text or JSON.
+
+For a mixed scan, inspect the text layer page by page. Render a suspect page with `pdf_page_image.py` and compare it with the extracted passage using `vision_analyze`. A searchable footer can mask an otherwise empty scan. Check every consequential date, amount, name and negative sign against the image. Mark unclear fields for review.
+
+For edits, write to a separate output and reopen it. Check page order, field values and a rendered sample. A visible overlay can leave the original text searchable. Never describe an overlay as permanent redaction.
+
+### Choose the operation
 
 1. **Inspect first.** Run `pdf_read.py file.pdf --meta`. Check `encrypted` (if true, decrypt first with `pdf_secure.py --decrypt`) and `likely_scanned_pages`. If pages are image-only, export them with `pdf_page_image.py --pages <scanned> --dpi 300 --out-dir imgs/` and hand the PNGs to the `references/ocr-extraction.md` skill — do not report empty text as "no content".
 2. **Create.** Write a JSON spec with `write_file` (elements: `heading`, `paragraph`, `table`, `image`, `pagebreak`; optional `title`/`author` metadata; page numbers are added automatically), then run `pdf_create.py`. Verify visually with `vision_analyze` on a rendered page image if layout matters.

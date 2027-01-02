@@ -628,8 +628,20 @@ to find the parent assistant message, keeping groups intact.
 
 ### Phase 3: Generate Structured Summary
 
+In lean mode Eva also builds a local index of identifiers, a bounded set of
+redacted user quotations and a session lookup hint. Each compression checks
+whether the full current block is already present. A heading copied from a
+previous summary cannot hide a later correction or a new lookup hint. This
+also applies when the summarizer is unavailable and Eva uses the local
+fallback. It adds no second model call. Treat older quotes as history and
+check the most recent request before acting.
+
 :::warning[Summary model context length]
-The summary model must have a context window **at least as large** as the main agent model's. The entire middle section is sent to the summary model in a single `call_llm(task="compression")` call. If the summary model's context is smaller, the API returns a context-length error — `_generate_summary()` catches it, logs a warning, and returns `None`. The compressor then drops the middle turns **without a summary**, silently losing conversation context. This is the most common cause of degraded compaction quality.
+Choose a summary model with room for the bounded transcript, the previous
+summary, the instructions and the reply. In lean mode Eva samples across
+oversized transcripts, so some details can be omitted. If the model cannot
+produce a summary, Eva can use a local fallback. Terminal failures or
+`compression.abort_on_summary_failure: true` leave the transcript unchanged.
 :::
 
 The middle turns are summarized using the auxiliary LLM with a structured

@@ -1,7 +1,7 @@
 ---
 name: arxiv
 description: "Search arXiv papers by keyword, author, category, or ID."
-version: 1.0.0
+version: 1.1.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -251,15 +251,13 @@ curl -s "https://api.semanticscholar.org/graph/v1/author/search?query=Yann+LeCun
 
 ---
 
-## Complete Research Workflow
+## Procedure
 
-1. **Discover**: `python scripts/search_arxiv.py "your topic" --sort date --max 10`
-2. **Assess impact**: `curl -s "https://api.semanticscholar.org/graph/v1/paper/arXiv:ID?fields=citationCount,influentialCitationCount"`
-3. **Read abstract**: `web_extract(urls=["https://arxiv.org/abs/ID"])`
-4. **Read full paper**: `web_extract(urls=["https://arxiv.org/pdf/ID"])`
-5. **Find related work**: `curl -s "https://api.semanticscholar.org/graph/v1/paper/arXiv:ID/references?fields=title,citationCount&limit=20"`
-6. **Get recommendations**: POST to Semantic Scholar recommendations endpoint
-7. **Track authors**: `curl -s "https://api.semanticscholar.org/graph/v1/author/search?query=NAME"`
+1. Translate the research question into a claim and an inclusion rule. Run `scripts/search_arxiv.py` through `terminal` for both the topic and a synonym. For a known paper, prefer `--id`. Record the query, search date and category.
+2. Match by arXiv ID and retain the exact version. Separate follow-ups from revisions. Check the abstract page with `web_extract` for replacements, withdrawals and publication details before using a result.
+3. Open the full paper for every quantitative claim. Record the experiment, comparison, dataset, metric, table or page, and limitation together. If only the abstract is available, identify the claim as abstract-only.
+4. For a comparison, line up the evaluation protocols. Scores from different test splits or data budgets need separate rows. Use a citation graph to find related work and read the cited paper before attributing its findings.
+5. Give the reader the shortest supported answer, direct versioned links and the strongest unresolved disagreement. For a saved literature table, use `write_file` and verify that each row resolves to its cited ID and version.
 
 ## Rate Limits
 

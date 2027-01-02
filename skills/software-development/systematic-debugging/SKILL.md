@@ -1,7 +1,7 @@
 ---
 name: systematic-debugging
 description: "4-phase root cause debugging: understand bugs before fixing."
-version: 1.1.0
+version: 1.2.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -13,15 +13,17 @@ metadata:
 
 # Systematic Debugging
 
-_Adapted from adapted from obra/superpowers (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
+_Adapted from obra/superpowers (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
-## Overview
+## Procedure
 
-Random fixes waste time and create new bugs. Quick patches mask underlying issues.
+Start with one observable failure. Use `terminal` for the project's test runner and `read_file` for the smallest relevant portion of the log. Record the command, revision, expected behavior and first divergence. Redact account details and keep local paths out of anything that will be published.
 
-**Core principle:** ALWAYS find root cause before attempting fixes. Symptom fixes are failure.
+Trace the failing value backward with `search_files`. Compare one successful path to the failure. For example, a busy session during delegation can be a delayed progress update, a refused transcript append or an expired lease. Count these separately. A progress warning alone cannot explain a lost turn.
 
-**Violating the letter of this process is violating the spirit of debugging.**
+Reproduce against a disposable profile. Hold the suspected resource, release it and check both the result and the durable record. For a tool that can affect the outside world, use a local test double and count invocations. Recover saved work before asking another worker to repeat it.
+
+For the Eva repository, run `scripts/run_tests.sh tests/agent/test_tool_call_incremental_persistence.py` for that example. Other projects use their own runner. Finish with the original reproduction, a nearby failure case and the deployed path when available.
 
 ## The Iron Law
 
@@ -105,20 +107,13 @@ You MUST complete each phase before proceeding to the next.
 - Make the signal sharper: assert the exact symptom, not generic success.
 - Make it more deterministic: pin time, seed randomness, isolate filesystem, freeze network.
 
-For non-deterministic bugs, the immediate goal is a higher reproduction rate, not perfection. Run the trigger 100x, parallelize, add stress, narrow timing windows, or inject sleeps. A 50% flake is debuggable; a 1% flake usually is not.
+For an intermittent failure, capture the event order with a barrier or an explicit test hook. Run the shortest failing case with retries off. In Eva, the regression file below also exercises a refused write when a child stops.
 
-**Action:** Use the `terminal` tool to run the tight loop:
-
-```bash
-# Run a specific failing test
-pytest tests/test_module.py::test_name -v
-
-# Or run a scripted repro
-python scripts/repro_bug.py
-
-# Or run a high-repetition flaky repro
-for i in {1..100}; do pytest tests/test_flake.py::test_name -q || break; done
+```sh
+HERMES_TEST_FILE_RETRIES=0 scripts/run_tests.sh tests/agent/test_tool_call_incremental_persistence.py -k busy_child_flush
 ```
+
+Repeat only as needed to identify the failing boundary. Stop when you can show why the same inputs produce different outcomes.
 
 ### 3. Check Recent Changes
 
@@ -288,10 +283,10 @@ If the user is present, show the ranked list before testing. They may have domai
 
 ```bash
 # Run the specific regression test
-pytest tests/test_module.py::test_regression -v
+scripts/run_tests.sh tests/test_module.py -k test_regression -v
 
 # Run full suite — no regressions
-pytest tests/ -q
+scripts/run_tests.sh tests/agent/ -q
 ```
 
 ### 4. If Fix Doesn't Work — The Rule of Three
@@ -372,27 +367,9 @@ Use these Eva tools during Phase 1:
 - **`terminal`** — Run tests, check git history, reproduce bugs
 - **`web_search`/`web_extract`** — Research error messages, library docs
 
-### With delegate_task
+### Independent checks
 
-For complex multi-component debugging, dispatch investigation subagents:
-
-```python
-delegate_task(
-    goal="Investigate why [specific test/behavior] fails",
-    context="""
-    Follow systematic-debugging skill:
-    1. Read the error message carefully
-    2. Reproduce the issue
-    3. Trace the data flow to find root cause
-    4. Report findings — do NOT fix yet
-
-    Error: [paste full error]
-    File: [path to failing code]
-    Test command: [exact command]
-    """,
-    toolsets=['terminal', 'file']
-)
-```
+For a requested parallel investigation, pass `delegate_task` a sanitized reproduction, the revision, the expected outcome and one question per worker. Ask for the first observed divergence. Inspect the transcript and any partial artifact before retrying an interrupted child. Give one worker ownership of each writable path.
 
 ### With test-driven-development
 
@@ -402,12 +379,6 @@ When fixing bugs:
 3. Fix the root cause (GREEN)
 4. The test proves the fix and prevents regression
 
-## Real-World Impact
+## Verification
 
-From debugging sessions:
-- Systematic approach: 15-30 minutes to fix
-- Random fixes approach: 2-3 hours of thrashing
-- First-time fix rate: 95% vs 40%
-- New bugs introduced: Near zero vs common
-
-**No shortcuts. No guessing. Systematic always wins.**
+Record the failing behavior before the change, the regression result afterward and the nearest unaffected workflow. If only a synthetic reproduction passed, identify which part of the original environment still needs confirmation.

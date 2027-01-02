@@ -35,7 +35,7 @@
     "prompt_tokens": {
       "context": 0,
       "stable": 5086,
-      "volatile": 2045
+      "volatile": 2044
     },
     "tool_tokens": 10481,
     "tools": [
@@ -195,7 +195,7 @@
     "prompt_tokens": {
       "context": 0,
       "stable": 5392,
-      "volatile": 2046
+      "volatile": 2045
     },
     "tool_tokens": 11134,
     "tools": [
@@ -228,7 +228,7 @@
     "prompt_tokens": {
       "context": 0,
       "stable": 5105,
-      "volatile": 2046
+      "volatile": 2045
     },
     "tool_tokens": 10481,
     "tools": [

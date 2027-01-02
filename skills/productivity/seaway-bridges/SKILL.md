@@ -1,6 +1,6 @@
 ---
 name: seaway-bridges
-description: "Check St. Lawrence Seaway bridge status, closures and next arrivals."
+description: "Check Seaway bridge status, closures and vessel arrivals."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT

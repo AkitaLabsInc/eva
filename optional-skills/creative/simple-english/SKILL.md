@@ -1,7 +1,7 @@
 ---
 name: simple-english
 description: "Rewrite text to ASD-STE100 Simplified Technical English."
-version: 1.2.0
+version: 1.3.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -16,7 +16,7 @@ metadata:
 
 # Simple English: Write Like an Aerospace Manual
 
-_Adapted from AminBlg (https://github.com/AminBlg/SimpleEnglish), ported by (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
+_Adapted from AminBlg (https://github.com/AminBlg/SimpleEnglish) (MIT); Eva edition supports FreeBSD, NetBSD and Adamantium-based hosts._
 
 Write technical text with the rules of ASD-STE100 Simplified Technical English. STE is the controlled language that aerospace and defense manufacturers use for maintenance documentation. The rules exist so that a tired reader who is not a native English speaker cannot misread an instruction. They remove the usual signs of AI-generated text as a side effect: long sentences, synonym rotation, hedges, filler, and decorative clauses.
 
@@ -32,18 +32,14 @@ The text usually arrives one of three ways:
 
 This skill differs from `humanizer`: humanizer restores natural human voice; simple-english enforces a controlled language for technical instructions. For docs, runbooks, and error messages use this skill. For blog posts, essays, and personal writing use humanizer. Do not apply both to the same text.
 
-## Your Task
+## Procedure
 
-When asked to write or rewrite technical text:
+1. Identify the reader and the requested mode. In check mode, return the line, applicable rule, risk and suggested replacement. For a rewrite, separate procedures from descriptions before editing.
+2. Read the source with `read_file`. Set aside literal commands, quoted errors, links, identifiers, numbers, units and negative conditions. In strict mode check the approved vocabulary supplied for this project. Flag any term you cannot verify.
+3. Take one operation at a time. Put its condition before the action. Keep a warning before the step that creates the hazard. Use the same noun for the same component throughout the procedure.
+4. Use `patch` for a file edit and reopen the changed lines. Check each command, number and exception against the original. Read the instruction as if the condition were false. A reader should know whether to stop or continue.
 
-1. **Select the mode** (pragmatic or strict, below).
-2. **Classify each passage** as procedural or descriptive. Every other rule depends on this.
-3. **Correct your vocabulary before drafting.** In strict mode, use `make sure that` for the check/verify/confirm/ensure concept — the dictionary rejects all four as verbs. In pragmatic mode, pick one and keep it. Pick ONE noun for config/settings (all are valid technical nouns — pick one and keep it). Use no other word for these concepts in the whole document.
-4. **Apply the rules** from the catalog below.
-5. **Do the self-check** before you deliver. This step is not optional.
-6. **Never touch code**, identifiers, commands, or quoted errors (see Untouchables).
-
-When asked to CHECK text instead of writing it, report each violation as: rule number, the offending text, a compliant rewrite. Cite only rule numbers that exist in this file. Do not cite rule numbers from memory: the numbering is unintuitive and models invent it (tested — an agent without this file cited "Rule 3.1: short sentences"; the real Rule 3.1 is about verb forms).
+For example, “After the migration has completed successfully, the service can be restarted” becomes “If the migration succeeds, restart the service.” Only use an imperative when the original author intended an instruction. Preserve permissions as permissions.
 
 ## Two Modes
 

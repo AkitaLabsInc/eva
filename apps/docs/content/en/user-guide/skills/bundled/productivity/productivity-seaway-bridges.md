@@ -1,14 +1,14 @@
 ---
-title: "Seaway Bridges — Check St"
+title: "Seaway Bridges — Check Seaway bridge status, closures and vessel arrivals"
 sidebar_label: "Seaway Bridges"
-description: "Check St"
+description: "Check Seaway bridge status, closures and vessel arrivals"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Seaway Bridges
 
-Check St. Lawrence Seaway bridge status, closures and next arrivals.
+Check Seaway bridge status, closures and vessel arrivals.
 
 ## Skill metadata
 

@@ -16,7 +16,7 @@ Watch named companies for material news; cited digests.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/research/competitor-news-monitor` |
-| Version | `0.1.1` |
+| Version | `0.2.0` |
 | Author | Akita Labs + Eva |
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
@@ -85,13 +85,13 @@ Search from the last successful cutoff with overlap for late indexing. Capture c
 
 Collapse syndicated stories, rewrites, URL variants, press release coverage, and revised filings into one event. Keep independently sourced corroboration attached. Done when one announcement appears once regardless of article count.
 
-### 5. Assess materiality
+### 5. Compare events, then decide what to deliver
 
-Score directness, source authority, novelty, customer/market impact, strategic relevance, and confidence against the watch contract's threshold. Separate measured facts from interpretation. Hiring patterns and anonymous reports remain signals, not confirmed strategy. Done when every surfaced event has "why it matters" and confidence.
+Use `web_extract` to confirm the primary announcement and `read_file` to compare it with the last successful watch. Preserve the event date, publication date and first observed time separately. Group syndicated coverage by company, product, action and effective date. Keep the strongest primary URL and mark disputed facts with their conflicting sources.
 
-### 6. Deliver the digest or stay silent
+A repost of last week's launch is a duplicate. A revised launch date is a material update. Lead with the old date, new date, evidence and the decision it affects. Treat hiring activity as a lead requiring corroboration.
 
-Report per event: company, event, date, evidence links, what changed, why it matters, confidence, and follow-up watch. When there are no material events, stay silent unless a periodic all-clear was requested. Done when the state file reflects this run and the digest (if any) cites primary sources.
+Use `patch` to update only the completed portion of the watch. Track failures by source and retry them on the next scheduled run. Preserve the last successful cursor for each failed feed. Record a delivery fingerprint only after the configured delivery succeeds. If delivery is handled by the scheduler, keep the observation separate from confirmed receipt. Return the configured quiet result only when coverage is complete and nothing material changed.
 
 ## Pitfalls
 

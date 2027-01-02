@@ -1,6 +1,6 @@
 ---
 name: transit
-description: "Worldwide transit feeds, stop departures, TTC realtime and alerts."
+description: "Find transit feeds, departures, TTC updates and alerts."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT

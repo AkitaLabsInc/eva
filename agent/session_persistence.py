@@ -29,6 +29,7 @@ from session_rules.turns import (
 )
 from agent.transcript_repair import sync_flushed_message_markers
 from persistence.conversation.messages import NewMessage, RowDisposition
+from persistence.core.errors import StoreContention
 from session_rules.turns import _EPHEMERAL_SCAFFOLDING_FLAGS, _IMAGE_PART_TYPES
 
 
@@ -560,6 +561,16 @@ def _db_flush_session_row_gone(agent, session_id: Optional[str]) -> bool:
         return False
 
 
+def _retryable_child_batch(agent, error: Exception, rows: list[dict[str, Any]]) -> bool:
+    """Only retry an interrupted write when this child can prove the identity of every row."""
+    if not isinstance(error, StoreContention) or not rows or not getattr(agent, "_delegate_depth", 0):
+        return False
+    if getattr(agent, "_interrupt_requested", False):
+        return False
+    _, pending = _db_flush_uid_sets(agent)
+    return all(row.get(MESSAGE_UID) in pending for row in rows)
+
+
 def _db_flush_failed(agent, e: Exception, batch_rows: list[dict[str, Any]], adoption_budget: int,
                      messages: list[dict]) -> Optional[str]:
     """Classify a failed flush and name the one retry the caller should take, or None to fail closed.
@@ -567,8 +578,12 @@ def _db_flush_failed(agent, e: Exception, batch_rows: list[dict[str, Any]], adop
     ``"adopted"``: a compression-closed session moved onto its live tip. ``"healed"``: the session row was
     deleted under the live agent and has been recreated (unparented for a delegate child whose parent went
     with it); flush markers are reset so the caller replays the full in-memory transcript. Either retry is
-    taken at most once (``adoption_budget``)."""
+    taken at most once. A delegated child may spend that same retry on a busy store, using the
+    original message IDs and lease. This never reruns a tool or restarts the child."""
     agent._db_flush_scan_prefix = None  # full re-scan next flush: an exception mid-loop leaves mixed dispositions
+    if adoption_budget > 0 and _retryable_child_batch(agent, e, batch_rows):
+        logger.info("Session storage busy, retrying the delegated transcript once with the same message IDs")
+        return "contended"
     # The only place the SQLite error is visible before it becomes a bare False — classify it so the turn-end
     # explanation names the real cause.
     from agent.agent_init_session import agent_interface

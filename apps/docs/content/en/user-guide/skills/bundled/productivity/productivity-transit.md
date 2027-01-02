@@ -1,14 +1,14 @@
 ---
-title: "Transit — Worldwide transit feeds, stop departures, TTC realtime and alerts"
+title: "Transit — Find transit feeds, departures, TTC updates and alerts"
 sidebar_label: "Transit"
-description: "Worldwide transit feeds, stop departures, TTC realtime and alerts"
+description: "Find transit feeds, departures, TTC updates and alerts"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Transit
 
-Worldwide transit feeds, stop departures, TTC realtime and alerts.
+Find transit feeds, departures, TTC updates and alerts.
 
 ## Skill metadata
 

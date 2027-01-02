@@ -676,10 +676,10 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - price-watch: Track a price and alert only on a real drop.
     - product-price-monitor: Watch product, flight, or listing prices; alert on target.
     - receipt-runner: Extract, file and total household receipts by month.
-    - seaway-bridges: Check St. Lawrence Seaway bridge status, closures and...
+    - seaway-bridges: Check Seaway bridge status, closures and vessel arrivals.
     - teams-meeting-pipeline: Teams meeting summaries, job replay, Graph subscriptions.
     - traffic: Ontario 511 traffic, roadwork, conditions and alerts.
-    - transit: Worldwide transit feeds, stop departures, TTC realtime...
+    - transit: Find transit feeds, departures, TTC updates and alerts.
     - trip-planner: Plan a trip: route, stays, calendar holds and budget.
     - voice-note: Dictate a thought and have it filed with a read-back.
     - weekly-brief: Roll the week into one brief: done, slipped, next week.

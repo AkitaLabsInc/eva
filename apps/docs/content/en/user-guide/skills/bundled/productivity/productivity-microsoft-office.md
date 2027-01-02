@@ -16,7 +16,7 @@ Create, read, and edit Word, PowerPoint, and Excel files.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/productivity/microsoft-office` |
-| Version | `2.1.1` |
+| Version | `2.2.0` |
 | Author | Akita Labs + Eva |
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
@@ -136,13 +136,11 @@ The per-format reference has the full flag table.
 
 ## Procedure
 
-1. Identify the format from the file extension or the ask, and load its
-   reference (`skill_view` with `file_path=references/<format>.md`).
-2. Set `PY` with the Prerequisites block once per session.
-3. Create, edit, or read with that format's helpers; pass an output path to
-   keep the original whenever the helper supports one.
-4. Verify the result as the reference's Verification section says, then give
-   the user the exact output path.
+1. Use `skill_view` to read the matching format reference. Set `PY` as described above. Inspect a working copy with the format's read helper through `terminal` before selecting an edit operation.
+2. For a Word revision, anchor the change to a unique paragraph and check tracked changes and comments. Keep unresolved reviewer questions visible. For a spreadsheet, identify the sheet, header row, data range and formulas that reference it. For slides, identify the layout and target placeholder before editing.
+3. Write structured input with `write_file`. Run the selected helper to a distinct output. A new row in a sales sheet can change the total, chart and linked slide. Check each dependent output the user included in scope.
+4. Reopen the output with the corresponding read helper. Compare row or slide counts and inspect one changed and one unchanged element. Recalculate formula results when supported. Label cached values when recalculation is unavailable.
+5. For visual deliverables, render the changed pages or slides and use `vision_analyze` to inspect clipping, overlap and wrapping. Give the saved path, what changed and anything the available renderer could not verify.
 
 ## Converting to PDF
 

@@ -1,7 +1,7 @@
 ---
 name: meeting-action-items
 description: "Turn meeting notes into cited decisions, owners, tickets."
-version: 0.1.0
+version: 0.2.0
 author: Akita Labs + Eva
 license: MIT
 platforms: [linux, macos, windows, freebsd, netbsd, adamantium]
@@ -28,22 +28,15 @@ Don't use for: retrieving meeting recordings or transcripts (use `teams-meeting-
 
 ## Procedure
 
-### 1. Establish meeting evidence
+### 1. Recover the sequence
 
-Use `read_file` on the provided notes/transcript files. Identify meeting title/date, participants, source files, transcript completeness, and whether speaker/time references exist. Done when missing portions and low-confidence transcription are stated.
+Read the supplied transcript with `read_file`. Record the meeting date, time zone, speakers and missing spans. For Teams, use the available connector or `teams-meeting-pipeline` first. Give each candidate action a speaker and timecode or a note line. Use `session_search` for a prior decision only when the user wants the comparison. Keep its source separate from this meeting.
 
-### 2. Separate evidence types
+### 2. Follow corrections through the end
 
-Extract into distinct lists:
+Track the first proposal, later objections and the last explicit decision. Keep proposals, decisions, commitments, questions and risks separate. Silence leaves an owner unresolved. When a speaker says “I'll take that,” link it to the immediately preceding deliverable and confirm the speaker's identity.
 
-- decisions actually made
-- proposals not decided
-- explicit commitments
-- questions and blockers
-- risks and dependencies
-- facts/context
-
-Do not turn brainstorming into decisions. Done when each candidate item has a supporting quote, timestamp, page, or note reference when available.
+If Jo offers Friday, then says “Monday, provided design approves,” keep Monday conditional on approval. Preserve Friday as superseded evidence. Resolve the calendar date only when the meeting context makes it unambiguous.
 
 ### 3. Normalize action items
 
@@ -66,7 +59,11 @@ Load the user's tracker connector (Notion, `github-issues`, or whichever system 
 
 ### 5. Prepare the follow-up package
 
-Draft concise minutes with decisions, action table, unresolved questions, and next checkpoint. Prepare proposed tickets/tasks and a follow-up email/chat message, but do not publish yet — drafting is not sending. Done when the user can approve each external effect individually.
+Honor the requested length and format. Give one ready-to-use version. If asked for two lines, use one for the agreed action and its conditions, and one for the open proposal. Omit alternate drafts and commentary.
+
+A suggestion such as “Maybe we should try a new supplier” stays “Supplier change proposed, no decision or owner.” Never convert it to “Can you research suppliers?” or assign the speaker a follow-up. Only include a next checkpoint when the meeting established one.
+
+For full minutes, include decisions, an action table and unresolved questions. Prepare proposed tickets/tasks and a follow-up email/chat message, but do not publish yet — drafting is not sending. Done when the user can approve each external effect individually.
 
 ### 6. Apply approved changes and verify
 

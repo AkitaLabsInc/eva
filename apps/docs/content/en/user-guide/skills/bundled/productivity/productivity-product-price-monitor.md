@@ -16,7 +16,7 @@ Watch product, flight, or listing prices; alert on target.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/productivity/product-price-monitor` |
-| Version | `0.1.1` |
+| Version | `0.2.0` |
 | Author | Akita Labs + Eva |
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
@@ -72,9 +72,11 @@ Pick a cadence that respects rate limits and site terms. Done when the baseline 
 
 ## Procedure — Tick (each scheduled run)
 
-### 4. Fetch and normalize
+### 4. Verify the exact offer
 
-Re-fetch the source. Convert currency only with a timestamped rate and retain the source currency. Separate base price, mandatory fees, shipping/taxes, total, and availability. Exclude volatile page metadata. A failed fetch means unknown state: report or skip, but never overwrite the last good observation with an error page. Done when the observation is comparable to the baseline or explicitly marked failed.
+Use `read_file` for the saved contract, then `web_extract` for the canonical listing. Compare the SKU, variant, quantity, seller, condition, region and currency before comparing amounts. Verify the selected variant in a browser when the extracted page mixes offers. A challenge page, missing shipping amount on a delivered-price watch or changed seller is an unknown observation. Keep the last valid baseline.
+
+Calculate in minor currency units where applicable. Store item price, mandatory fees, shipping, tax, availability and observation time separately. Convert currencies only with a dated rate and retain both amounts. For a delivered threshold of $100, a $92 item plus $12 shipping is still above threshold. A coupon requiring a membership counts only if the watch includes that condition.
 
 ### 5. Compare and suppress duplicates
 

@@ -16,7 +16,7 @@ Weekly reset: commitments, stalled work, next-week plan.
 |---|---|
 | Source | Bundled (installed by default) |
 | Path | `skills/productivity/weekly-review-planning` |
-| Version | `0.1.0` |
+| Version | `0.2.0` |
 | Author | Akita Labs + Eva |
 | License | MIT |
 | Platforms | linux, macos, windows, freebsd, netbsd, adamantium |
@@ -47,33 +47,21 @@ Don't use for: daily briefs or single-inbox triage (`email-inbox-triage`).
 
 ## Procedure
 
-### 1. Set systems and window
+### 1. Reconstruct the week
 
-Confirm timezone, review period, planning horizon, authoritative task/project store, calendars, inboxes, and allowed writes. Default to recommendations/drafts, not mutations. Done when source-of-truth conflicts have a declared winner.
+Fix the start, end and time zone. List the calendar, inbox and task sources actually accessible. Inspect completed work as well as open work. If the user wants commitments from conversations, use `session_search` for the project or person and read the surrounding exchange. A suggestion from Eva needs user acceptance before it becomes a commitment.
 
-### 2. Review calendar evidence
+### 2. Reconcile the evidence
 
-Use the hosted Google Calendar/Outlook connector or the optional `google-workspace` skill. Inspect the completed week for meetings and commitments, then the next 1-2 weeks for deadlines, travel, preparation, and capacity. Capture follow-ups implied by past events and conflicts ahead. Done when both retrospective and horizon are covered.
+Use the task ID as the primary key, then link matching thread and event IDs. A calendar invitation shows planned time. Look for a delivered artifact or explicit confirmation before recording completion. Keep delegated work under “waiting” with the responsible person, last contact and next check. Flag active projects with no next action. Call out inaccessible sources.
 
-### 3. Clear capture inboxes
+### 3. Build a feasible plan
 
-Review the task inbox, notes (`obsidian`, Notion), flagged email (`email-inbox-triage` owns thread-level triage), and other declared capture points. Convert each item to next action, project, waiting, scheduled, someday, reference, archive, or delete proposal. Do not mutate until scope is approved. Done when remaining unprocessed items are counted and stated.
+Subtract fixed events, travel, focus blocks and an interruption allowance from available time. Fit the user's highest-priority outcomes first. For example, six free hours with two hours reserved leave four hours of planned work. If the next two tasks need three hours each, show the trade-off and what must move.
 
-### 4. Reconcile active projects
+### 4. Apply only agreed changes
 
-For each project identify desired outcome, next action, owner, deadline, blocker, last meaningful activity, and source link. Flag projects with no next action, missed dates, duplicate records, or contradictory status. Done when every active project is actionable or explicitly paused.
-
-### 5. Review waiting and commitments
-
-Find promises made by the user and items owed by others. Propose follow-ups with dates and channels. Do not infer that silence means completion. Done when each waiting item has an owner and next review/follow-up date.
-
-### 6. Build a capacity-aware plan
-
-Estimate fixed calendar load and select a small set of weekly outcomes plus near-term next actions. Rank by consequence, deadline, dependency, and effort; do not fill every free hour. Done when the plan fits actual capacity and names deferred work.
-
-### 7. Apply approved updates
-
-Update tasks/projects, create calendar holds, archive processed items, and draft follow-ups only as approved. Read every changed record back from the provider. Done when verified writes match the review summary.
+Present the proposed schedule and deferred items. Use the owning connector for approved changes. Read back the affected task and event IDs, including recurrence and time zone. Rerun the view after a partial failure and report which changes are still pending.
 
 ## Output Shape
 
