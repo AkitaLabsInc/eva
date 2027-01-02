@@ -1,0 +1,51 @@
+name: vessel-watch
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 11da03489bb40af83baa1fa6916e66dd2d3a611d
+subdir: plugins/vessel-watch
+title: Vessel Watch
+description: 'AIS vessel lookup and area watch for Eva through the MarineTraffic AIS
+  Data API (services.marinetraffic.com, Kpler). Tools (toolset vessel: vessel_status,
+  vessel_lookup, vessel_nearby) and the `eva vessel status|lookup|nearby` CLI. vessel_lookup
+  resolves a vessel name, 7-digit IMO or 9-digit MMSI with the documented GET /api/shipsearch/{api_key}
+  endpoint (shipname, mmsi or imo query parameters, protocol=jsono), then fetches
+  the latest position with GET /api/exportvessel/{api_key}?v=6&shipid=...&protocol=jsono
+  (mmsi/imo accepted when no shipid is published). vessel_nearby queries a latitude/longitude
+  bounding box - or a radius around a point, converted to its bounding box - through
+  the documented legacy GET /api/exportvessels/{api_key}?v=8&MINLAT=..&MAXLAT=..&MINLON=..&MAXLON=..&msgtype=extended&protocol=jsono
+  endpoint. Results are normalized to {mmsi, imo, name, flag, type, lat, lon, speed
+  (knots), course, destination, last_seen}. The API key is the marinetraffic_api_key
+  plugin setting or the MARINETRAFFIC_API_KEY environment/profile secret (40-character
+  hex from a paid Kpler/MarineTraffic plan); requests are refused with a ToolError
+  when no key is configured, and vessel_status reports configured=false. Requests
+  are read-only HTTPS GETs to services.marinetraffic.com only, from production stdlib
+  urllib with a timeout and body cap; the key travels in the URL path because MarineTraffic
+  requires it there, is never logged or echoed, and is redacted from error text. No
+  telemetry, no subprocesses, no extra dependencies, nothing written to disk. Endpoints
+  and response fields follow the published MarineTraffic AIS Data API Reference (servicedocs.marinetraffic.com
+  OpenAPI 3.0.2) checked 2027-01-02; offline tests use fixtures and unauthenticated
+  probes returned HTTP 401 for an invalid key, so an authenticated live response was
+  not observed here. MarineTraffic is a paid commercial API with contract-dependent
+  call limits (and a hard technical cap of 100 requests/minute); name lookups cost
+  one search call plus one position call per returned vessel. AIS coverage has terrestrial/satellite
+  gaps, stale or missing positions and misreported identifiers; an empty result does
+  not prove a vessel is absent, and nothing here is for navigation, search-and-rescue,
+  safety or operational use.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/vessel-watch/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/11da03489bb40af83baa1fa6916e66dd2d3a611d/plugins/vessel-watch/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - vessel_lookup
+  - vessel_nearby
+  - vessel_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

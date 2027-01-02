@@ -78,6 +78,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 
 | Skill | Description | Path |
 |-------|-------------|------|
+| [`audio-pro-ops`](../user-guide/skills/bundled/media/media-audio-pro-ops.md) | Transcribe audio and speak with Deepgram and ElevenLabs. | `media/audio-pro-ops` |
 | [`youtube-content`](../user-guide/skills/bundled/media/media-youtube-content.md) | YouTube transcripts to summaries, threads, blogs. | `media/youtube-content` |
 
 ## note-taking
@@ -97,6 +98,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`document-to-action-items`](../user-guide/skills/bundled/productivity/productivity-document-to-action-items.md) | Pull cited obligations, deadlines, tasks from documents. | `productivity/document-to-action-items` |
 | [`essay-review`](../user-guide/skills/bundled/productivity/productivity-essay-review.md) | Review essays: argument, structure, style, next draft. | `productivity/essay-review` |
 | [`file-curator`](../user-guide/skills/bundled/productivity/productivity-file-curator.md) | Tidy a downloads or documents folder safely, by proposal. | `productivity/file-curator` |
+| [`flight-desk-ops`](../user-guide/skills/bundled/productivity/productivity-flight-desk-ops.md) | Look up flights and airport boards with FlightAware. | `productivity/flight-desk-ops` |
 | [`highway-cameras`](../user-guide/skills/bundled/productivity/productivity-highway-cameras.md) | Find Ontario 511 highway cameras and snapshots. | `productivity/highway-cameras` |
 | [`homework-review`](../user-guide/skills/bundled/productivity/productivity-homework-review.md) | Check homework for understanding, teach the fixes. | `productivity/homework-review` |
 | [`maps`](../user-guide/skills/bundled/productivity/productivity-maps.md) | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM. | `productivity/maps` |
@@ -127,6 +129,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`air-watch-ops`](../user-guide/skills/bundled/research/research-air-watch-ops.md) | Check air quality, forecasts and nearby sensors. | `research/air-watch-ops` |
 | [`arxiv`](../user-guide/skills/bundled/research/research-arxiv.md) | Search arXiv papers by keyword, author, category, or ID. | `research/arxiv` |
 | [`carib-open-data-ops`](../user-guide/skills/bundled/research/research-carib-open-data-ops.md) | Search Caribbean open-data portals with provenance. | `research/carib-open-data-ops` |
+| [`civic-311-ops`](../user-guide/skills/bundled/research/research-civic-311-ops.md) | Open511 road events and Open311 city service requests. | `research/civic-311-ops` |
 | [`competitor-news-monitor`](../user-guide/skills/bundled/research/research-competitor-news-monitor.md) | Watch named companies for material news; cited digests. | `research/competitor-news-monitor` |
 | [`deep-read`](../user-guide/skills/bundled/research/research-deep-read.md) | Read a link, PDF or repo fully and brief it with sources. | `research/deep-read` |
 | [`eu-macro-desk-ops`](../user-guide/skills/bundled/research/research-eu-macro-desk-ops.md) | Eurostat and ECB euro-area macro data briefs. | `research/eu-macro-desk-ops` |
@@ -144,8 +147,10 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`policy-watch-ops`](../user-guide/skills/bundled/research/research-policy-watch-ops.md) | Use when tracking US and UK policy or bills. | `research/policy-watch-ops` |
 | [`recall-watch-ops`](../user-guide/skills/bundled/research/research-recall-watch-ops.md) | Use when checking food, drug or vehicle recalls. | `research/recall-watch-ops` |
 | [`statcan-desk-ops`](../user-guide/skills/bundled/research/research-statcan-desk-ops.md) | Statistics Canada WDS and Bank of Canada Valet data. | `research/statcan-desk-ops` |
+| [`storm-belt-ops`](../user-guide/skills/bundled/research/research-storm-belt-ops.md) | Track NHC tropical cyclones, tracks and outlooks. | `research/storm-belt-ops` |
 | [`tender-watch-ops`](../user-guide/skills/bundled/research/research-tender-watch-ops.md) | Use when searching EU tenders and US contract awards. | `research/tender-watch-ops` |
 | [`uk-brief-ops`](../user-guide/skills/bundled/research/research-uk-brief-ops.md) | UK government, company, flood and crime lookups. | `research/uk-brief-ops` |
+| [`vessel-watch-ops`](../user-guide/skills/bundled/research/research-vessel-watch-ops.md) | AIS vessel lookup and area traffic via MarineTraffic. | `research/vessel-watch-ops` |
 | [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |
 
 ## security

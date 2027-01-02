@@ -4,6 +4,7 @@
     "research-air-watch-ops",
     "research-arxiv",
     "research-carib-open-data-ops",
+    "research-civic-311-ops",
     "research-competitor-news-monitor",
     "research-deep-read",
     "research-eu-macro-desk-ops",
@@ -21,8 +22,10 @@
     "research-policy-watch-ops",
     "research-recall-watch-ops",
     "research-statcan-desk-ops",
+    "research-storm-belt-ops",
     "research-tender-watch-ops",
     "research-uk-brief-ops",
+    "research-vessel-watch-ops",
     "research-weather-alerts"
   ]
 }

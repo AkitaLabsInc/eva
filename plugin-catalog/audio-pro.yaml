@@ -1,0 +1,39 @@
+name: audio-pro
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 11da03489bb40af83baa1fa6916e66dd2d3a611d
+subdir: plugins/audio-pro
+title: Audio Pro
+description: "Audio Pro for Eva: optional Deepgram speech-to-text and ElevenLabs text-to-speech.
+  Registers a Deepgram transcription provider (stt.provider: deepgram) and an ElevenLabs
+  TTS provider (tts.provider: elevenlabs-pro; the built-in `elevenlabs` name always
+  wins, so the plugin provider uses elevenlabs-pro) through the plugin speech API,
+  plus three tools (toolset audio-pro: audio_status, audio_transcribe, audio_speak)
+  and `eva audio status|transcribe|speak` CLI. audio_transcribe POSTs the raw audio
+  bytes to https://api.deepgram.com/v1/listen?model=nova-2&smart_format=true with
+  Authorization: Token <key>, parses results.channels[0].alternatives[0].transcript
+  and caps files at max_audio_bytes (default 25 MB). audio_speak POSTs JSON {text,
+  model_id} to https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128
+  with the xi-api-key header, caps text at 5000 characters and writes MP3 bytes under
+  the plugin data directory's audio/ folder. Keys come from settings or DEEPGRAM_API_KEY
+  / ELEVENLABS_API_KEY via profile secrets, are never logged or echoed, and missing
+  keys return ToolError. No telemetry, no subprocesses, no background work, stdlib
+  urllib only; audio is sent only to the selected provider."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/audio-pro/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/11da03489bb40af83baa1fa6916e66dd2d3a611d/plugins/audio-pro/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - audio_speak
+  - audio_status
+  - audio_transcribe
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
