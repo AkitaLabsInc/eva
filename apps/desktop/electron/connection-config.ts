@@ -776,6 +776,7 @@ const LOCAL_PRIMARY_SCOPED_ROUTES = new Set([
   // not optional here.
   'GET /api/memory',
   'PUT /api/memory/provider',
+  'POST /api/memory/browse',
   'POST /api/memory/reset',
   'GET /api/curator',
   'PUT /api/curator/paused',

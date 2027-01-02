@@ -81,6 +81,7 @@ it.each([
   [en.profiles.title, '/profiles'],
   [CONNECTIONS, '/connections'],
   ['Eva Market', '/capabilities'],
+  [en.starmap.memory, '/memory'],
   [en.simplifiedAgents.library, '/artifacts'],
   [en.cron.title, '/cron']
 ])('opens %s using its existing destination', (label, route) => {

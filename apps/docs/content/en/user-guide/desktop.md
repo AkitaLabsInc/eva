@@ -320,6 +320,10 @@ Provider and model changes remain a local draft until you click **Apply**. **Can
 
 **Inherit from main agent** uses the parent's model and credentials. **Custom model (use parent credentials)** overrides only the model. Existing direct endpoints are shown as **Direct endpoint override**. Applying a different route clears the superseded delegation endpoint, its stored key and its wire protocol together, without removing other request settings. If the catalog is unavailable, use **Custom provider...** and **Custom model…** to enter a route manually, or click **Retry** without losing your draft.
 
+### Memory
+
+Open **Memory** in the sidebar or search for “Echo” in the command palette. With [Eva Echo](./features/memory-providers.md#eva-echo) active, rotate the **3D map**, switch to the **Timeline** list or look up a decision as of a particular date. [Memory Atlas](./features/memory-providers.md#memory-atlas) adds indexed files and backlinks. See [Browse memory](./features/memory-providers.md#browse-memory-in-the-webapp) for the controls and date rules.
+
 ### File browser
 
 Explore and preview the working directory without leaving the app — useful for following along as the agent reads, writes, and edits files. Set the initial project directory with `eva desktop --cwd <path>` (or the `HERMES_DESKTOP_CWD` environment variable).

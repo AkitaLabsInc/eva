@@ -14,17 +14,17 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 
 from hermes_cli.web_deps import late
 from hermes_cli.web_server_dashboard import _invalidate_plugins_hub_cache
 from hermes_cli.web_server_memory import (
-    _coerce_bool, _field_default, _field_is_set, _field_value, _field_visible, _load_memory_provider, _memory_provider_manifest, _memory_provider_setup_info, _memory_provider_setup_manifest, _normalize_memory_provider_schema, _read_memory_provider_existing_values, _require_memory_provider_ready, _run_setup_command,
+    _coerce_bool, _field_default, _field_is_set, _field_value, _field_visible, _load_memory_provider, _memory_provider_manifest, _memory_provider_setup_info, _memory_provider_setup_manifest, _normalize_memory_provider_name, _normalize_memory_provider_schema, _read_memory_provider_existing_values, _require_memory_provider_ready, _run_setup_command,
 )
-from hermes_cli.web_models import MemoryProviderConfigUpdate, MemoryProviderSetupRequest
+from hermes_cli.web_models import MemoryBrowseRequest, MemoryProviderConfigUpdate, MemoryProviderSetupRequest
 from hermes_cli.config_backend import CONFIG_MUTATION_LOCK
 from hermes_cli.web_routers._common import (
-    config_write_allowed_or_409, env_write_allowed_or_409, scoped_to_thread,
+    config_scoped_to_thread, config_write_allowed_or_409, env_write_allowed_or_409, scoped_to_thread,
 )
 from plugins.memory.config_schema import (
     STORAGE_FLAT_JSON, STORAGE_PROVIDER, ProviderConfigSchema, ProviderField, get_provider_config_schema,
@@ -509,6 +509,26 @@ def _require_valid_memory_provider_name(name: str) -> None:
     """
     if not _MEMORY_PROVIDER_NAME_RE.fullmatch(name or ""):
         raise _unknown_provider(name)
+
+
+@router.post("/api/memory/browse")
+async def browse_memory(body: MemoryBrowseRequest, response: Response, profile: Optional[str] = None):
+    """Keep search text out of URLs. Only the selected provider may expose its local view."""
+    response.headers["Cache-Control"] = "no-store"
+
+    def _run():
+        memory = load_config().get("memory")
+        active = _normalize_memory_provider_name(memory.get("provider")) if isinstance(memory, dict) else ""
+        if not active:
+            return {"available": False}
+        _require_valid_memory_provider_name(active)
+        provider = _load_memory_provider(active, register_skills=False)
+        browse = getattr(provider, "browse_memory", None)
+        if not callable(browse):
+            return {"available": False}
+        return {"available": True, **browse(hermes_home=get_hermes_home(), query=body.query, at=body.at)}
+
+    return await config_scoped_to_thread(profile, _run)
 
 
 @router.get("/api/memory/providers/{name}/config")

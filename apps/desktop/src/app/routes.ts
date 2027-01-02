@@ -25,6 +25,7 @@ export const CONNECTIONS_ROUTE = '/connections'
 export const CAPABILITIES_ROUTE = '/capabilities'
 export const MESSAGING_ROUTE = '/messaging'
 export const WEBHOOKS_ROUTE = '/webhooks'
+export const MEMORY_ROUTE = '/memory'
 export const ARTIFACTS_ROUTE = '/artifacts'
 export const CRON_ROUTE = '/cron'
 export const INBOX_ROUTE = '/inbox'
@@ -49,6 +50,7 @@ export type AppView =
   // session-title dropdown while a plugin page was showing.
   | 'extension'
   | 'inbox'
+  | 'memory'
   | 'messaging'
   | 'profiles'
   | 'settings'
@@ -65,6 +67,7 @@ export type AppRouteId =
   | 'cron'
   | 'design-system'
   | 'inbox'
+  | 'memory'
   | 'messaging'
   | 'new'
   | 'profiles'
@@ -87,6 +90,7 @@ export const APP_ROUTES = [
   { id: 'capabilities', path: CAPABILITIES_ROUTE, view: 'capabilities' },
   { id: 'messaging', path: MESSAGING_ROUTE, view: 'messaging' },
   { id: 'webhooks', path: WEBHOOKS_ROUTE, view: 'webhooks' },
+  { id: 'memory', path: MEMORY_ROUTE, view: 'memory' },
   { id: 'artifacts', path: ARTIFACTS_ROUTE, view: 'artifacts' },
   { id: 'cron', path: CRON_ROUTE, view: 'cron' },
   { id: 'inbox', path: INBOX_ROUTE, view: 'inbox' },

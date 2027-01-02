@@ -64,6 +64,7 @@ import {
   CONNECTIONS_ROUTE,
   CRON_ROUTE,
   isOverlayView,
+  MEMORY_ROUTE,
   NEW_CHAT_ROUTE,
   PROFILES_ROUTE,
   sessionRoute,
@@ -867,6 +868,16 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
       // One counter covers both halves of the split, so the telemetry schema stays put.
       metric: 'ia.rail.capabilities',
       spot: null
+    },
+    {
+      id: 'memory',
+      label: t.starmap.memory,
+      icon: 'brain',
+      area: 'memory',
+      route: MEMORY_ROUTE,
+      active: view === 'memory',
+      metric: undefined,
+      spot: undefined
     },
     {
       id: 'artifacts',

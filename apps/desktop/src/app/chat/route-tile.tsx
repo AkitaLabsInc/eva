@@ -31,6 +31,7 @@ import {
   ConnectionsView,
   CronView,
   InboxView,
+  MemoryView,
   MessagingView,
   ProfilesView,
   SettingsView
@@ -43,6 +44,7 @@ import {
   contributedRoutes,
   CRON_ROUTE,
   INBOX_ROUTE,
+  MEMORY_ROUTE,
   MESSAGING_ROUTE,
   PROFILES_ROUTE,
   ROUTES_AREA,
@@ -61,6 +63,7 @@ interface BuiltinPage {
 
 // Built-in page views + their pane titles, keyed by route.
 const BUILTIN_PAGES: Record<string, BuiltinPage> = {
+  [MEMORY_ROUTE]: { render: () => <MemoryView />, title: 'Memory', label: t => t.starmap.memory },
   [ARTIFACTS_ROUTE]: { render: () => <ArtifactsView />, title: 'Artifacts', label: t => t.sidebar.nav.artifacts },
   [MESSAGING_ROUTE]: { render: () => <MessagingView />, title: 'Messaging', label: t => t.sidebar.nav.messaging },
   [CONNECTIONS_ROUTE]: {

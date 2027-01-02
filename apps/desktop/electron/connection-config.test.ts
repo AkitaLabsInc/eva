@@ -932,6 +932,17 @@ test('resolveProfileApiRequest scopes read-only session probes without spawning 
   )
 })
 
+test('memory browser queries follow the named profile on the shared backend', () => {
+  assert.deepEqual(
+    resolveProfileApiRequest('iris', '/api/memory/browse', {
+      globalRemote: false,
+      profileRemoteOverride: false,
+      requestMethod: 'POST'
+    }),
+    { backendProfile: null, requestPath: '/api/memory/browse?profile=iris' }
+  )
+})
+
 test('resolveProfileApiRequest scopes destructive profile-owned routes to the shared backend', () => {
   // These handlers used to read the process home directly, so they had to ride a
   // per-profile backend. No per-profile backend exists any more, and they now take

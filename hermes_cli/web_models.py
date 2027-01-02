@@ -486,6 +486,12 @@ class CredentialPoolAdd(BaseModel):
 class MemoryProviderSelect(BaseModel):
     provider: str  # "" or "built-in" disables the external provider
 
+class MemoryBrowseRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(default="", max_length=240)
+    at: StrictInt | None = Field(default=None, ge=-62135596800, le=253402300799)
+
+
 class MemoryReset(BaseModel):
     target: str = "all"  # "all" | "memory" | "user"
 

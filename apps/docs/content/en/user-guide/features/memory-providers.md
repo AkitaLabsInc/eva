@@ -59,6 +59,18 @@ Start a new session or restart the gateway. Run `eva memory status` to check tha
 
 On [EvaOS](../../guides/evaos.md#memory-on-the-appliance), the daily job queues potential memories for review. For questions about relationships between people and projects, [Holographic](#holographic) also offers entity aliases and optional graph expansion.
 
+#### Browse memory in the Webapp
+
+Open **Memory** in the left sidebar of the Webapp or Desktop. Check the agent name next to the heading. The browser follows the focused chat’s agent and gateway. Switching agents clears the search and the selected record.
+
+- **3D map.** Drag to rotate, scroll to zoom and select a point or its label to inspect an excerpt. Solid lines are direct Atlas links. In the details, **Links to** points to the destination and **Backlink** to a referring note. Dashed lines group records that share a tag, keyword or indexed entity. They suggest a connection without proving one.
+- **Timeline.** Use the same search and filters in a newest-first list. Select a row with the keyboard to read its details. Echo shows the effective date of a fact or creation date of a note. Atlas shows the indexing date of a file.
+- **Echo history.** With dated facts, move the slider through recorded changes or choose a calendar date to see the facts in effect at the end of that UTC day. For example, select March 3 and search for the launch decision. Select **Latest** to return to current records. Ordinary notes and Atlas files have no dated versions in this view and stay hidden while looking back. Large histories use a sample of change points on the slider. The date picker still queries the full history.
+
+The browser reads local indexes without calling a model, updating usage counters or sending a query to an embedding service. It shows excerpts of up to 48 records per source and connections among visible records. Narrow the search to see other matches. **Refresh** reads the latest saved data. Run `eva atlas ingest` to pick up changes on disk.
+
+The Atlas layer follows Echo’s Atlas recall setting and the profile’s enabled plugins. If the index is missing or unavailable, Echo remains usable. Atlas 0.2 also lets Echo recall a library file by an exact note name, vault-relative path or alias, even when the name is absent from its text.
+
 #### Memory Atlas
 
 The memory work at Akita Labs, led by Shaun Ollivierre, CEO of Akita Labs Inc., separates two questions. Echo answers “What did we agree to on that date?” Atlas helps answer “Which sources support it?”

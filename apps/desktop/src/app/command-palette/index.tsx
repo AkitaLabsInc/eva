@@ -110,6 +110,7 @@ import {
   COMMAND_CENTER_ROUTE,
   CONNECTIONS_ROUTE,
   CRON_ROUTE,
+  MEMORY_ROUTE,
   MESSAGING_ROUTE,
   navigateToWorkspacePage,
   NEW_CHAT_ROUTE,
@@ -1023,6 +1024,13 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
             id: 'nav-messaging',
             label: cc.nav.messaging.title,
             run: go(MESSAGING_ROUTE)
+          },
+          {
+            icon: Starmap,
+            id: 'nav-memory',
+            keywords: ['Echo', 'Atlas', 'timeline', 'backlinks', 'memory map'],
+            label: t.starmap.memory,
+            run: go(MEMORY_ROUTE)
           },
           // The redesign names destinations as its rail does; the other name still finds them.
           {

@@ -13,6 +13,7 @@ export const CommandCenterView = lazyView(async () => (await import('./command-c
 export const CronView = lazyView(async () => (await import('./cron')).CronView)
 export const DesignSystemView = lazyView(async () => (await import('./redesign/design-system')).DesignSystemView)
 export const InboxView = lazyView(async () => (await import('./inbox')).InboxView)
+export const MemoryView = lazyView(async () => (await import('./memory')).MemoryView)
 export const MessagingView = lazyView(async () => (await import('./messaging')).MessagingView)
 export const ProfilesView = lazyView(async () => (await import('./profiles')).ProfilesView)
 export const SettingsView = lazyView(async () => (await import('./agent-settings/entry')).SettingsView)
@@ -40,6 +41,7 @@ const RAIL_PAGE_PRELOADS: Record<string, (() => Promise<unknown>)[]> = {
   ],
   // Only the chunk: the item index reads chat transcripts, which waits until Library opens (it paints
   // the kept index at once and refreshes it from there).
+  memory: [MemoryView.preload],
   artifacts: [ArtifactsView.preload],
   cron: [
     CronView.preload,

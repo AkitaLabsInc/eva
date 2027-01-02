@@ -35,6 +35,7 @@ from .archive_recall import (
     fts_query, keyword_terms, pack_cards, ranked, similarity, terms_for, tokens_for,
 )
 from .atlas_bridge import atlas_block
+from .explorer import browse
 
 MAX_ENTRY_CHARS = 8000
 MAX_TITLE_CHARS = 120
@@ -519,6 +520,11 @@ class ArchiveMemory(MemoryProvider):
         return hits
 
     # -- recall ------------------------------------------------------------
+
+    def browse_memory(self, *, hermes_home: Path, query: str, at: int | None) -> dict:
+        """Inspect existing stores without running setup, indexing or usage accounting."""
+        settings = _load_settings(hermes_home)
+        return browse(hermes_home, query=query, at=at, allow_atlas=_is_on(settings.get("atlas_recall")))
 
     def prefetch(self, query: str, *, session_id: str = "") -> str:
         hits = self._search(query, limit=PREFETCH_HITS)

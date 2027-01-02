@@ -122,3 +122,16 @@ def test_disabled_atlas_does_not_read_an_existing_index(tmp_path, config):
     _write_atlas(tmp_path)
     (tmp_path / "config.yaml").write_text(config)
     assert not _provider(tmp_path).prefetch("probe")
+
+
+@pytest.mark.parametrize("query", ["X", "STRASSE", "Cafe\u0301"])
+def test_echo_resolves_explicit_atlas_note_names_even_without_a_body_match(tmp_path, query):
+    _write_atlas(tmp_path)
+    with closing(sqlite3.connect(tmp_path / "memories" / "atlas.db")) as con:
+        con.executescript("""
+            CREATE TABLE note_names(id TEXT, kind TEXT, name TEXT, key TEXT);
+            INSERT INTO note_names VALUES ('doc','alias','X','x'),
+                ('doc','alias','Straße','strasse'),('doc','alias','Café','café');
+        """)
+    result = _provider(tmp_path).prefetch(query)
+    assert result.count("probe.md") == 1 and "Northwind" in result

@@ -38,6 +38,12 @@ archive_write(slot="atlas.launch", title="Atlas launch date", text="Atlas launch
 - `archive_write(slot="atlas.launch", text="closed", end=true)` removes the fact from ordinary recall. Use the slot key to read its history after closure. `archive_get` returns up to 4,000 characters per version and marks truncated text.
 - Omit `slot` to write a standalone note. Echo merges exact duplicates and similar notes with token-set Jaccard similarity of at least 0.75. It checks for changed numbers, common English negations and uppercase codes of two to five letters, such as UK and US, first. Use separate slots whenever two similar facts need independent histories.
 
+## Browse saved memories
+
+With Echo selected, open **Memory** in the sidebar of the Webapp or Desktop. Search current notes and facts in the 3D map or the keyboard-accessible Timeline. Choose a day under **Echo history** to see which version of a fact was in effect at the end of that UTC day. **Latest** returns to the current archive. The browser reads excerpts without updating recall counts or calling any model.
+
+Enabled Memory Atlas indexes add file excerpts, links and backlinks to the current view. Echo also recognises exact Atlas 0.2 note aliases during recall. Setting `atlas_recall: false` hides that layer and stops automatic file recall. See [the browser guide](../../../apps/docs/content/en/user-guide/features/memory-providers.md#browse-memory-in-the-webapp).
+
 ## What reaches the model
 
 `archive_search` uses SQLite FTS5 with weighted BM25, recent use, keywords and trust. It searches current entries. Add up to 12 keywords of up to 40 characters each to match alternative wording. Omit `keywords` on an update to keep existing terms, or pass `[]` to clear them.
