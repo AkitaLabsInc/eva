@@ -142,6 +142,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`object-recognizer-ops`](../user-guide/skills/bundled/security/security-object-recognizer-ops.md) | Use when object detections need recording, filtering or review. | `security/object-recognizer-ops` |
 | [`plate-reader-ops`](../user-guide/skills/bundled/security/security-plate-reader-ops.md) | Use when plate reads, watchlists or plate privacy matter. | `security/plate-reader-ops` |
 | [`reticulum-ops`](../user-guide/skills/bundled/security/security-reticulum-ops.md) | Use when sending LXMF or Reticulum messages and identities. | `security/reticulum-ops` |
+| [`sentinel-bridge-ops`](../user-guide/skills/bundled/security/security-sentinel-bridge-ops.md) | Use when perception results should become Sentinel events. | `security/sentinel-bridge-ops` |
 | [`sentinel-ops`](../user-guide/skills/bundled/security/security-sentinel-ops.md) | Use when events, zones, rules or incidents need triage. | `security/sentinel-ops` |
 | [`tracker-ops`](../user-guide/skills/bundled/security/security-tracker-ops.md) | Use when objects need persistent track ids, paths or dwell. | `security/tracker-ops` |
 | [`uav-vision-ops`](../user-guide/skills/bundled/security/security-uav-vision-ops.md) | Use when drone or rover vision drives inspection decisions. | `security/uav-vision-ops` |

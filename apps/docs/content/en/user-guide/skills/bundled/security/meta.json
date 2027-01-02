@@ -9,6 +9,7 @@
     "security-object-recognizer-ops",
     "security-plate-reader-ops",
     "security-reticulum-ops",
+    "security-sentinel-bridge-ops",
     "security-sentinel-ops",
     "security-tracker-ops",
     "security-uav-vision-ops",
