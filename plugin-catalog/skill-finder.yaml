@@ -1,6 +1,6 @@
 name: skill-finder
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 5133a2dadd4e9fb09c6931c1e2c3b05b343523e7
+sha: 858e1e22d9cf3177dd8b734259158c39967d2795
 subdir: plugins/skill-finder
 title: Skill Finder
 description: "Eva-first skill router. Skill Finder ranks the active profile's installed skills against the user's message with BM25 over each SKILL.md (name, description, category and bounded body text) and adds a short hint block of the best matches to the turn through the pre_llm_call hook (turn.before_start, AddContext), so the agent knows which skill to load with skill_view instead of carrying every skill in the prompt. The skill_find tool runs the same lexical search on demand, skill_finder_status reports index counts and active settings, and `eva skill-finder find|status` exposes both from the CLI. Disclosure: fully local — it reads the SKILL.md files the profile's own skill service lists, keeps the index in memory only, and makes no network calls, subprocesses, model calls, credentials, telemetry or on-disk writes."
@@ -10,7 +10,7 @@ category: tools
 requires_hermes: '>=1.0.6'
 version: "0.1.0"
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/skill-finder/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/5133a2dadd4e9fb09c6931c1e2c3b05b343523e7/plugins/skill-finder/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/858e1e22d9cf3177dd8b734259158c39967d2795/plugins/skill-finder/assets/banner.png
 readme: true
 platforms:
 - linux
