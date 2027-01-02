@@ -84,7 +84,8 @@ def test_map_only_uses_files_and_live_links_and_keeps_echo_if_atlas_is_offline(c
                 ('a','file','Manifest','Intro','/docs/a.md','release',2000),
                 ('b','file','Crew','Luna','/docs/b.md','release',1000),
                 ('c','chunk','Manifest 2','Satellite trajectory','/docs/a.md','',1000),
-                ('d','note','Retired','Satellite May 2','','',1000);
+                ('d','note','Retired','Satellite May 2','','',1000),
+                ('report','file','Eval','Satellite diagnostics','/docs/atlas-eval.md','',3000);
             INSERT INTO edges VALUES ('a','b','links_to',1),('a','d','links_to',1);
             INSERT INTO nodes_fts(nodes_fts) VALUES ('rebuild');
         """)

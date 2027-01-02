@@ -124,6 +124,17 @@ def test_disabled_atlas_does_not_read_an_existing_index(tmp_path, config):
     assert not _provider(tmp_path).prefetch("probe")
 
 
+def test_atlas_bridge_skips_its_own_eval_report(tmp_path):
+    _write_atlas(tmp_path)
+    with closing(sqlite3.connect(tmp_path / "memories" / "atlas.db")) as con:
+        con.execute("INSERT INTO nodes VALUES ('evalrep','file','Atlas recall eval',"
+                    "'Zanzibar quality report','/srv/eva-home/memories/atlas-eval.md')")
+        con.execute("INSERT INTO nodes_fts(nodes_fts) VALUES ('rebuild')")
+        con.commit()
+    provider = _provider(tmp_path)
+    assert provider.prefetch("Zanzibar quality report") == ""
+
+
 @pytest.mark.parametrize("query", ["X", "STRASSE", "Cafe\u0301"])
 def test_echo_resolves_explicit_atlas_note_names_even_without_a_body_match(tmp_path, query):
     _write_atlas(tmp_path)
