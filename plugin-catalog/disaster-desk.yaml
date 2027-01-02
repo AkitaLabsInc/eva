@@ -1,0 +1,43 @@
+name: disaster-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: e8635dd7e570b80932336de73bf3a7878960fbaa
+subdir: plugins/disaster-desk
+title: Disaster Desk
+description: 'US, Caribbean and global disaster board for Eva. Five tools (toolset
+  disaster-desk: disaster_status, disaster_declarations, disaster_alerts, disaster_reports,
+  disaster_shelters) plus `eva disaster status|declarations|alerts|reports|shelters`.
+  Sources live-checked 2027-01-02: OpenFEMA API v2 DisasterDeclarationsSummaries (keyless
+  OData $filter/$orderby/$top/$skip; newest row FM-5680-HI dated 2026-12-29) and GDACS
+  geteventlist/SEARCH (keyless; alert levels Green/Orange/Red; event types EQ, TC,
+  FL, VO, DR, WF; ignores its limit parameter, so results are capped locally). ReliefWeb
+  API v2 is implemented but requires a pre-approved appname: v1 returned HTTP 410
+  (decommissioned) and v2 returned HTTP 403 AccessDeniedHttpException without an approved
+  appname, so disaster_reports returns an honest error until reliefweb_appname is
+  set. FEMA National Shelter System FeatureServer is verified: layer 0 Open Shelters
+  held 0 rows, layer 1 Closed Shelters 72,035 and layer 5 Shelter Locations 71,938
+  on the check date; shelters are queried by state and/or lat/lon+radius_km. Official
+  emergency instructions and evacuation orders always prevail; data may lag. Disclosure:
+  read-only HTTPS GET requests with a timeout only to those fixed public hosts; no
+  API keys, credentials, files, cache, database, telemetry or subprocesses. Tool arguments
+  never contain URLs.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/disaster-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/e8635dd7e570b80932336de73bf3a7878960fbaa/plugins/disaster-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - disaster_alerts
+  - disaster_declarations
+  - disaster_reports
+  - disaster_shelters
+  - disaster_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
