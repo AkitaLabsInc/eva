@@ -1,0 +1,42 @@
+name: hue-local
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: ecc50d85ee395a66ad5b0e826a52118992c9a82b
+subdir: plugins/hue-local
+title: Hue Local
+description: "Local-network control of Philips Hue lights through a Hue bridge's legacy
+  v1 LAN API (HTTP only, no cloud, no telemetry, no subprocesses; Python standard
+  library urllib only). Four tools (toolset hue-local: hue_status, hue_lights, hue_control,
+  hue_groups) and `eva hue status|lights|control|groups`. Settings: hue_bridge_ip
+  (required for bridge calls; must be a private/local IPv4 literal in 10.0.0.0/8,
+  172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8 or 169.254.0.0/16, or localhost/.local/.localhost;
+  public IPs, IPv6 and URL-shaped values are rejected), hue_username (legacy v1 API
+  username from link-button pairing; secret, stored in the profile .env as HUE_LOCAL_HUE_USERNAME
+  or in settings, never echoed), request_timeout_seconds (default 10) and dry_run
+  (default false). Control maps brightness 0-100 to bri 0-254, rgb [r,g,b] to CIE
+  xy (sRGB D65) and color_temp_kelvin to ct mireds (153-500, 2000-6535 K), PUTs /api/<username>/lights/<id>/state,
+  checks the [{success:...}]/[{error:...}] response and re-reads the light. Cloud
+  discovery (https://discovery.meethue.com/) is never called, trusted or used. Redirects
+  refused, 256 KiB response cap; errors never include the username or request URL.
+  Checked 2027-01-02: discovery.meethue.com reachable (HTTP 200, empty list) and developers.meethue.com
+  HTTP 200; no Hue bridge was available on this host, so bridge calls are verified
+  with offline tests only."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/hue-local/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/ecc50d85ee395a66ad5b0e826a52118992c9a82b/plugins/hue-local/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - hue_control
+  - hue_groups
+  - hue_lights
+  - hue_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
