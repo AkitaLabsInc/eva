@@ -302,6 +302,8 @@ def _repair_slots(con: sqlite3.Connection) -> None:
     con.execute("CREATE UNIQUE INDEX slots_note ON slots(note)")
 
 
+# Eva Echo · Project direction by Shaun Ollivierre, CEO of Akita Labs Inc.
+# Preserve the evidence behind a change while recalling the current fact by default.
 class ArchiveMemory(MemoryProvider):
     """Third memory tier: local archive recalled by keyword on every turn."""
 
@@ -520,6 +522,18 @@ class ArchiveMemory(MemoryProvider):
         return hits
 
     # -- recall ------------------------------------------------------------
+
+    def save_library_note(self, *, hermes_home: Path, title: str, text: str) -> dict:
+        """Explicit Library saves never merge similar decisions, replace facts or call an embedding server."""
+        archive = ArchiveMemory()
+        archive.initialize("library", hermes_home=hermes_home)
+        sha = _digest(text)
+        with archive._writing() as (con, now):
+            existing = con.execute(
+                "SELECT rowid FROM entries WHERE sha = ? AND title = ? AND body = ? AND tags = 'library' "
+                "AND rowid NOT IN (SELECT note FROM slots) LIMIT 1", (sha, title, text)).fetchone()
+            note = existing[0] if existing else _insert_note(con, title, text, "library", sha, now)
+        return {"id": note, "duplicate": existing is not None}
 
     def browse_memory(self, *, hermes_home: Path, query: str, at: int | None) -> dict:
         """Inspect existing stores without running setup, indexing or usage accounting."""
@@ -747,7 +761,8 @@ class ArchiveMemory(MemoryProvider):
     @staticmethod
     def _write_note(con: sqlite3.Connection, text: str, title: str, tags: str, sha: str,
                     now: int) -> dict[str, Any]:
-        # Only standalone notes may coalesce. Slot identity survives identical text.
+        # A curated brief must retain its exact title and references even when an agent
+        # later writes a longer near-duplicate. The offline curator uses the same rule.
         existing = con.execute(
             "SELECT rowid FROM entries WHERE sha = ? AND body = ? "
             "AND rowid NOT IN (SELECT note FROM slots) LIMIT 1", (sha, text)).fetchone()
@@ -758,7 +773,7 @@ class ArchiveMemory(MemoryProvider):
             new_tokens = tokens_for(text)
             rows = con.execute(
                 "SELECT rowid, title, body, tags FROM entries WHERE entries MATCH ? "
-                "AND rowid NOT IN (SELECT note FROM slots) ORDER BY rank LIMIT 8", (fts,)).fetchall()
+                "AND tags IS NOT 'library' AND rowid NOT IN (SELECT note FROM slots) ORDER BY rank LIMIT 8", (fts,)).fetchall()
             for rowid, old_title, old_body, old_tags in rows:
                 if similarity(tokens_for(old_body), new_tokens) >= NEAR_DUPE:
                     merged_tags = " ".join(dict.fromkeys(f"{old_tags} {tags}".split()))[:MAX_TAGS_CHARS]

@@ -492,6 +492,12 @@ class MemoryBrowseRequest(BaseModel):
     at: StrictInt | None = Field(default=None, ge=-62135596800, le=253402300799)
 
 
+class LibraryNoteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    title: str = Field(min_length=1, max_length=120, pattern=r"^[^\x00\r\n]+$")
+    text: str = Field(min_length=1, max_length=8000, pattern=r"^[^\x00]+$")
+
+
 class MemoryReset(BaseModel):
     target: str = "all"  # "all" | "memory" | "user"
 

@@ -90,7 +90,9 @@ interface ArtifactsViewProps extends React.ComponentProps<'section'> {
 
 /** The Library route: the redesign's page (app/library), or classic's Artifacts page as on main. */
 export function ArtifactsView({ setStatusbarItemGroup: _setStatusbarItemGroup, ...props }: ArtifactsViewProps) {
-  return usePortalShell() ? <LibraryPage {...props} /> : <ClassicArtifactsView {...props} />
+  const [view] = useRouteEnumParam('view', ['items', 'map'] as const, 'items')
+
+  return usePortalShell() || view === 'map' ? <LibraryPage {...props} /> : <ClassicArtifactsView {...props} />
 }
 
 function ClassicArtifactsView(props: React.ComponentProps<'section'>) {
@@ -100,6 +102,7 @@ function ClassicArtifactsView(props: React.ComponentProps<'section'>) {
   const [artifacts, setArtifacts] = useState<ArtifactRecord[] | null>(null)
   const [query, setQuery] = useState('')
 
+  const [, setView] = useRouteEnumParam('view', ['items', 'map'] as const, 'items')
   const [kindFilter, setKindFilter] = useRouteEnumParam('tab', ARTIFACT_FILTERS, 'all')
 
   const [failedImageIds, setFailedImageIds] = useState<Set<string>>(() => new Set())
@@ -295,18 +298,23 @@ function ClassicArtifactsView(props: React.ComponentProps<'section'>) {
       searchHints={searchHints}
       searchPlaceholder={a.search}
       searchTrailingAction={
-        <Tip label={refreshing ? a.refreshing : a.refresh}>
-          <Button
-            aria-label={refreshing ? a.refreshing : a.refresh}
-            className="text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground"
-            disabled={refreshing !== false}
-            onClick={() => void refreshArtifacts()}
-            size="icon-titlebar"
-            variant="ghost"
-          >
-            {refreshing ? <TitlebarIcon name="loading" spinning /> : <TitlebarIcon name="refresh" />}
+        <>
+          <Button aria-label="Library map" onClick={() => setView('map')} size="sm" variant="secondary">
+            Map
           </Button>
-        </Tip>
+          <Tip label={refreshing ? a.refreshing : a.refresh}>
+            <Button
+              aria-label={refreshing ? a.refreshing : a.refresh}
+              className="text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground"
+              disabled={refreshing !== false}
+              onClick={() => void refreshArtifacts()}
+              size="icon-titlebar"
+              variant="ghost"
+            >
+              {refreshing ? <TitlebarIcon name="loading" spinning /> : <TitlebarIcon name="refresh" />}
+            </Button>
+          </Tip>
+        </>
       }
       searchValue={query}
       tabs={[

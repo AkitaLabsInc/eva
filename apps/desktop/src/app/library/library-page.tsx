@@ -24,6 +24,7 @@ import { chatOfItem, downloadItem, openFileItem, openItemChat } from './library-
 import { ImageGrid, ItemTable, Pager } from './library-collections'
 import { useLibraryCopy } from './library-copy'
 import { ImageLightbox, ImagePreview } from './library-image-view'
+import { LibraryMap } from './library-map'
 import { MarkdownPreviewView } from './library-markdown-view'
 import { useItemIndex } from './use-item-index'
 
@@ -226,6 +227,7 @@ export function LibraryPage(props: ComponentProps<'section'>) {
   const copy = useLibraryCopy()
   const navigate = useNavigate()
   const index = useItemIndex()
+  const [view, setView] = useRouteEnumParam('view', ['items', 'map'] as const, 'items')
   const [tab, setTab] = useRouteEnumParam('tab', ARTIFACT_FILTERS, 'all')
   const [queries, setQueries] = useState<Record<ArtifactFilter, string>>({ all: '', image: '', file: '', link: '' })
   const [pages, setPages] = useState<Record<ArtifactFilter, number>>({ all: 1, image: 1, file: 1, link: 1 })
@@ -392,6 +394,10 @@ export function LibraryPage(props: ComponentProps<'section'>) {
     [copy.tabs, counts, loading]
   )
 
+  if (view === 'map') {
+    return <LibraryMap {...props} index={index} onBack={() => setView('items')} />
+  }
+
   return (
     <section {...props} aria-label={t.simplifiedAgents.library} className="library-page" data-page-surface="">
       <div className="library-stage page-stage" data-scrolls="" ref={setScrollNode}>
@@ -432,6 +438,9 @@ export function LibraryPage(props: ComponentProps<'section'>) {
               title={t.simplifiedAgents.library}
             >
               {search}
+              <Button aria-label="Library map" onClick={() => setView('map')} size="sm" variant="secondary">
+                Map
+              </Button>
               {refresh}
             </PageStickyBar>
             <LibraryState

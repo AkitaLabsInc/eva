@@ -943,6 +943,17 @@ test('memory browser queries follow the named profile on the shared backend', ()
   )
 })
 
+test('user-approved library notes follow the named profile on the shared backend', () => {
+  assert.deepEqual(
+    resolveProfileApiRequest('iris', '/api/memory/library-note', {
+      globalRemote: false,
+      profileRemoteOverride: false,
+      requestMethod: 'POST'
+    }),
+    { backendProfile: null, requestPath: '/api/memory/library-note?profile=iris' }
+  )
+})
+
 test('resolveProfileApiRequest scopes destructive profile-owned routes to the shared backend', () => {
   // These handlers used to read the process home directly, so they had to ride a
   // per-profile backend. No per-profile backend exists any more, and they now take

@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 
 import { PageStickyControls } from '../../../page-search-shell'
 import { PageCard, PageSection } from '../../../redesign/page-section'
+import { factText } from '../connector-fact'
 import { cardKey } from '../derive'
 import type { ConnectorCardModel, ConnectorState } from '../types'
 
@@ -18,8 +19,10 @@ import { type ConnectionsCopy, useConnectionsCopy } from './connections-copy'
 import { ConnectionsToolbar } from './connections-filter'
 import {
   type ConnectionCardSection,
+  connectionHealth,
   type ConnectionsFilterState,
   EMPTY_CONNECTIONS_FILTER,
+  filterConnectionCards,
   groupCardsForMainPage
 } from './filter-logic'
 import { cardCtaKind, categoryOfCard, type ConnectionCategoryId, type ConnectionInterfaceMode } from './taxonomy'
@@ -63,10 +66,7 @@ export const ConnectorAppRow = memo(function ConnectorAppRow({
   // A local MCP server's live state, the one thing the classic card could tell at a glance. Hosted
   // apps keep their account summary in the drawer: their row has no probe behind it.
   const status = card.residency === 'local' ? t.connectorsPage.card.state[card.stateWord] : null
-  const reason =
-    card.residency === 'local' && card.reason
-      ? (card.reason.text ?? t.connectorsPage.card.reason[card.reason.key])
-      : undefined
+  const reason = card.reason ? (card.reason.text ?? t.connectorsPage.card.reason[card.reason.key]) : undefined
 
   return (
     <div className="conn-app-row" onMouseEnter={() => onPrefetch?.(card)}>
@@ -105,6 +105,7 @@ export const ConnectorAppRow = memo(function ConnectorAppRow({
           <span className={cn('conn-app-desc', reason !== undefined && 'is-reason')} title={reason}>
             {reason ?? description}
           </span>
+          {card.fact && <span className="conn-tools-fact">{factText(t.connectorsPage.card, card.fact)}</span>}
         </span>
       </button>
       <Button
@@ -197,6 +198,45 @@ export interface ConnectionsDirectoryRedesignProps {
   onSelectCategory: (category: ConnectionCategoryId) => void
 }
 
+function ConnectionOverview({
+  cards,
+  filter,
+  onFilterChange
+}: Pick<ConnectionsDirectoryRedesignProps, 'cards' | 'filter' | 'onFilterChange'>) {
+  const { health: copy } = useConnectionsCopy()
+  const counts = useMemo(() => {
+    const matches = filterConnectionCards(cards, { ...filter, health: undefined })
+    const totals = { all: matches.length, ready: 0, attention: 0, paused: 0 }
+    for (const card of matches) {
+      const key = connectionHealth(card)
+      if (key) {
+        totals[key]++
+      }
+    }
+    return totals
+  }, [cards, filter])
+  return (
+    <div aria-label={copy.label} className="conn-overview" role="group">
+      {(['all', 'ready', 'attention', 'paused'] as const).map(key => {
+        const selected = key === (filter.health ?? 'all')
+        return (
+          <button
+            aria-pressed={selected}
+            data-health={key}
+            disabled={!selected && counts[key] === 0 && key !== 'all'}
+            key={key}
+            onClick={() => onFilterChange({ ...filter, health: key === 'all' || selected ? undefined : key })}
+            type="button"
+          >
+            <span>{copy[key]}</span>
+            <strong>{counts[key]}</strong>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /**
  * Figma `1515:11577`: Connected, Suggested, then every category in the mode's
  * order, each a two-column surface of app rows. The page defers the drawer,
@@ -271,6 +311,8 @@ export function ConnectionsDirectoryRedesign({
           searchPlaceholder={copy.search.placeholder}
         />
       </PageStickyControls>
+
+      {cards.length > 0 && <ConnectionOverview cards={cards} filter={filter} onFilterChange={onFilterChange} />}
 
       {showSkeleton ? (
         <DirectorySkeleton />

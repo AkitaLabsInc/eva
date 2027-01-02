@@ -71,6 +71,18 @@ The browser reads local indexes without calling a model, updating usage counters
 
 The Atlas layer follows Echo’s Atlas recall setting and the profile’s enabled plugins. If the index is missing or unavailable, Echo remains usable. Atlas 0.2 also lets Echo recall a library file by an exact note name, vault-relative path or alias, even when the name is absent from its text.
 
+#### Build a brief in Library
+
+Suppose the launch slipped a week. You have a planning document, a supplier update and two chats about the delay. Open **Library → Map** in the Webapp or Desktop.
+
+1. Choose the agent and connection if the list offers more than one. Search for the plan, then select its node to see the chats that referenced it. Select a chat to find the other files, images and links Eva shared there.
+2. Choose **Add to brief** on up to eight sources. Select **Review brief** and write the decision, the reason and what to check next. For example, “Launch moved to June 12 because cartons arrive June 10. Check the tracking number before announcing.”
+3. Review the title, note, source paths and chat titles. **Copy brief** works with any provider. **Save to memory** needs Eva Echo enabled for the selected agent. Start a new chat and ask about the cartons, or search **Memory** by title.
+
+The map uses the existing recent-chat index. It connects shared locations within the selected profile and connection. Relative paths stay with their own chat. An edge means the chat referenced the source. It says nothing about authorship or agreement. To search a folder or follow links written inside notes, use [Memory Atlas](#memory-atlas).
+
+Saving writes the displayed brief into that agent’s Echo archive. It leaves the original files and transcripts in place. Web references omit URL query strings, fragments and sign-in details. Check the visible paths and your own wording for sensitive information. When you use a remote model, recalled excerpts can reach that model. Saving an identical title and note again returns the existing record. Changes create a separate note. For one fact with a dated history, use an [Echo slot](#eva-echo).
+
 #### Memory Atlas
 
 The memory work at Akita Labs, led by Shaun Ollivierre, CEO of Akita Labs Inc., separates two questions. Echo answers “What did we agree to on that date?” Atlas helps answer “Which sources support it?”

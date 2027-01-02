@@ -316,3 +316,10 @@ describe('tools grouping', () => {
     expect(groups.map(group => group.area)).toEqual(['alpha', 'zebra'])
   })
 })
+
+it('keeps non-Latin search terms and combines words across app name and description', () => {
+  const calendar = hosted('work-calendar', '予定表', true, 'Shared events')
+  const cards = [calendar, hosted('email', 'Email', true)]
+  expect(filterConnectionCards(cards, { ...EMPTY_CONNECTIONS_FILTER, query: '予定' })).toEqual([calendar])
+  expect(filterConnectionCards(cards, { ...EMPTY_CONNECTIONS_FILTER, query: 'events calendar' })).toEqual([calendar])
+})

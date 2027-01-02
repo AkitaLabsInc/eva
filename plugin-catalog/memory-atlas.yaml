@@ -1,6 +1,6 @@
 name: memory-atlas
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 624585fb951d6e3907e783189a4bc89d7394e420
+sha: b12975688bfd9088ff3a6f141dfe53bcbea91f7f
 subdir: plugins/memory-atlas
 title: Memory Atlas
 description: >
@@ -21,9 +21,9 @@ maintainer: AkitaLabsInc
 tier: official
 category: tools
 requires_hermes: ">=1.0.6"
-version: "0.2.1"
+version: "0.2.2"
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/memory-atlas/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/624585fb951d6e3907e783189a4bc89d7394e420/plugins/memory-atlas/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/b12975688bfd9088ff3a6f141dfe53bcbea91f7f/plugins/memory-atlas/assets/banner.png
 readme: true
 platforms:
   - linux

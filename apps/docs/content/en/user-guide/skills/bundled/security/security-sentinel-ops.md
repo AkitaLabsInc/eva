@@ -43,6 +43,8 @@ another source and notification channel.
 - A recurring condition should open an incident and/or queue a notification for a transport.
 - Someone asks for a timeline, incident review or cleanup of old events.
 
+Install Akita Labs’ event store with `eva plugins install eva-sentinel`. The shorter catalog name `sentinel` belongs to a separate community app. Check the plugin README before upgrading an early Akita installation.
+
 ## Tools (`eva sentinel …`)
 
 - `sentinel_emit` — record an event: `source`, `kind`, `summary`, `severity` (debug/info/notice/

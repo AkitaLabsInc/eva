@@ -1,6 +1,13 @@
 import type { ConnectionsCopy } from './connections-copy'
 
 export const fr: ConnectionsCopy = {
+  health: {
+    label: 'État des connexions',
+    all: 'Toutes les applis',
+    ready: 'Prêtes',
+    attention: 'À vérifier',
+    paused: 'En pause'
+  },
   badges: { destructive: 'Destructif', off: 'Désactivé', read: 'Lecture', write: 'Écriture' },
   bulk: {
     someOn: 'Certains activés',
@@ -271,6 +278,7 @@ export const fr: ConnectionsCopy = {
 
 
 export const de: ConnectionsCopy = {
+  health: { label: 'Verbindungsstatus', all: 'Alle Apps', ready: 'Bereit', attention: 'Prüfen', paused: 'Pausiert' },
   badges: { destructive: 'Destruktiv', off: 'Aus', read: 'Lesen', write: 'Schreiben' },
   bulk: {
     someOn: 'Einige an',
@@ -543,6 +551,13 @@ export const de: ConnectionsCopy = {
 
 
 export const es: ConnectionsCopy = {
+  health: {
+    label: 'Estado de las conexiones',
+    all: 'Todas las apps',
+    ready: 'Listas',
+    attention: 'Requieren atención',
+    paused: 'En pausa'
+  },
   badges: { destructive: 'Destructiva', off: 'Desactivada', read: 'Lectura', write: 'Escritura' },
   bulk: {
     someOn: 'Algunas activas',
