@@ -1,0 +1,37 @@
+name: brewery-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c8b3f119df66416c67eac2213457b3babe9d6d74
+subdir: plugins/brewery-desk
+title: Brewery Desk
+description: 'Keyless brewery finder for Eva backed by Open Brewery DB. Toolset brewery:
+  brewery_status, brewery_search, brewery_detail, brewery_types, plus the `eva brewery
+  status|search|detail|types` CLI. Endpoints (live-verified 2027-01-02): GET https://api.openbrewerydb.org/v1/breweries
+  (by_name, by_city, by_state, by_country, by_type, by_postal, page, per_page), GET
+  /v1/breweries/search?query=, GET /v1/breweries/{id}, GET /v1/breweries/meta. Keyless
+  read-only HTTPS GETs with stdlib urllib only, a descriptive User-Agent, per-request
+  timeout, response size cap and redirect detection (the API answers invalid filter
+  values with a 302 to its homepage). No telemetry, subprocesses or disk writes. Open
+  Brewery DB is a community-maintained dataset: US coverage is strongest (about 66%
+  of 12,875 entries at verification) and international coverage is uneven; it is not
+  a bar/cafe inventory and has no hours, menus or tour details. Verify before visiting,
+  and treat it as a discovery aid for responsible enjoyment, not alcohol promotion.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/brewery-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c8b3f119df66416c67eac2213457b3babe9d6d74/plugins/brewery-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - brewery_detail
+  - brewery_search
+  - brewery_status
+  - brewery_types
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

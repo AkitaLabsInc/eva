@@ -1,0 +1,38 @@
+name: chess-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c8b3f119df66416c67eac2213457b3babe9d6d74
+subdir: plugins/chess-desk
+title: Chess Desk
+description: 'Keyless Lichess public API lookup desk for Eva: player profiles and
+  ratings, leaderboards and the daily or a specific puzzle. Toolset chess: chess_status,
+  chess_profile, chess_top, chess_puzzle, plus the `eva chess status|profile|top|puzzle`
+  CLI. Endpoints (live-verified 2027-01-02): GET /api/user/{username} (profile, perfs,
+  count, title, createdAt, seenAt), GET /api/users/status?ids={username} (online flag),
+  GET /api/player/top/{nb}/{perfType} (leaderboard), GET /api/puzzle/daily and GET
+  /api/puzzle/{id}. Keyless, read-only HTTPS GETs with stdlib urllib only, a descriptive
+  User-Agent, per-request timeout, response size cap and request pacing (min_interval_seconds,
+  default 1.0, since Lichess asks for one request at a time). No account actions,
+  no engine/move analysis, no telemetry, subprocesses or disk writes. Lichess ratings
+  are Glicko-2 ratings as published, not official FIDE Elo; counts are as published
+  at request time. Lichess rate limits are dynamic and can return HTTP 429 on shared
+  IPs; the plugin reports rate_limited and never retries automatically.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/chess-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c8b3f119df66416c67eac2213457b3babe9d6d74/plugins/chess-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - chess_profile
+  - chess_puzzle
+  - chess_status
+  - chess_top
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
