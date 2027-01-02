@@ -1,17 +1,28 @@
 name: memory-atlas
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 0c10bc9e7b727646eed134f3714070a775f27c19
+sha: 9b0d41aaa930d90f39f9b8b2e62b7fd7a3b56925
 subdir: plugins/memory-atlas
 title: Memory Atlas
-description: "Memory Atlas for Eva: a holographic mind-map over your library and Eva Echo archive. Files (markdown, text, HTML, docx/odt/xlsx/pptx/epub, PDF, images via OCR: tesseract, else gocr/ocrad over netpbm) are extracted to editable copyable text, chunked with overlap, and linked into a graph — entity nodes from capitalized phrases, [[wikilinks]], frontmatter tags and archive keywords; exact-sha dedupe; near-duplicate flagging by token Jaccard; rare-token co-occurrence edges weighted by rarity. Union-find clusters are placed deterministically on a golden-angle sphere so every node carries stable x/y/z coordinates. Recall is multichannel (FTS5 keyword, entity/alias expansion, graph-walk neighbours of the best seeds, recency) fused with reciprocal-rank fusion, behind a precache layer (query cache + per-node context packs) that ingest invalidates. Tools atlas_search, atlas_node, atlas_ingest, atlas_stats, atlas_map, atlas_precache, atlas_path, atlas_export; CLI eva atlas ingest|search|node|map|stats|precache|path|export|viz|merge|conflicts. Incremental ingest skips unchanged files and purges vanished ones; chunk spans give character provenance; entity hygiene strips stopword junk; a local hashed-embedding vector channel joins FTS/entity/graph/recency under weighted reciprocal-rank fusion; PageRank centrality; shortest-path queries; Echo versioned-fact import with supersedes edges; Obsidian-style vault export. Complements Eva Echo: archive_* tools store notes and versioned facts, Atlas maps the library and files around them and recalls across both. Disclosure — reads configured roots (default profile memories/, library/, /root/Documents when present) and the local Eva Echo archive.db read-only; writes one sqlite file (memories/atlas.db) under the profile; runs tesseract only when installed, otherwise records images as needs_ocr; no network, no telemetry, source files never modified. Runs on Linux, macOS, FreeBSD and NetBSD including Akita Labs Adamantium (FreeBSD-based OS; tesseract is available through its app catalog for image OCR)."
+description: >
+  Follow a changed deadline from Eva Echo to the project notes behind it.
+  Memory Atlas searches current facts and files, connects people and projects
+  in an interactive 3D map, compares earlier decisions and exports linked
+  Markdown notes. Local ranking uses full-text search, TF-IDF similarity,
+  aliases, graph neighbours and recency. Image OCR supports Tesseract or
+  GOCR and GNU Ocrad with Netpbm. Runs on Linux, macOS, FreeBSD, NetBSD
+  and Akita Labs Adamantium. Atlas reads configured roots (by default
+  the profile’s memories/ and library/ plus /root/Documents when present)
+  and optionally reads Echo’s archive.db. It stores extracted text and
+  cached results in memories/atlas.db. Exports can include history.
+  Indexing and search run locally without a network service.
 
 maintainer: AkitaLabsInc
 tier: official
 category: tools
 requires_hermes: ">=1.0.6"
-version: "0.1.0"
+version: "0.1.1"
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/memory-atlas/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/memory-atlas/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/9b0d41aaa930d90f39f9b8b2e62b7fd7a3b56925/plugins/memory-atlas/assets/banner.png
 readme: true
 platforms:
   - linux
