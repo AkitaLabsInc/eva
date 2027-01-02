@@ -1,29 +1,44 @@
 name: jail-warden
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 1070a01e9fe1f7730aa083999fae5b2215992134
+sha: 24d044e9e4757351b6371ee3bdb8cd2d1edf3fa7
 subdir: plugins/jail-warden
 title: Jail Warden
-description: "See and manage every FreeBSD jail from chat or the shell: lists running jails from jls(8) and configured-but-stopped jails parsed from jail.conf + jail.conf.d (defaults, * wildcards, $name expansion), shows state, jid, hostname, path, addresses and ZFS usage, and starts, stops, restarts or execs into jails through `service jail` (falling back to jail -c / jail -r). Tools jail_list, jail_status, jail_start, jail_stop, jail_restart, jail_exec plus `eva jail-warden list|status|start|stop|restart|exec|doctor`; FreeBSD only (tools hidden elsewhere). Disclosure — runs jls(8), jail(8), jexec(8), service(1) and optionally zfs(8) as root; jails start/stop/restart only when a command or tool asks; with snapshot_before_stop on, stopping takes a ZFS snapshot rewind-<timestamp> of the jail dataset; no telemetry. Also runs on Akita Labs Adamantium (FreeBSD-based OS, FreeBSD ABI, jail(8) and ZFS). On Adamantium it drives jails the Adamantium way: desktopctl jail start NAME / desktopctl jail stop NAME JID when desktopctl exists and an /etc/jail.conf.d/NAME.conf entry is present, then service jail start|stop, service jail onestart|onestop (jail_enable is off by default) and jail -c|-r. No packages needed."
+description: "Jail Warden for Eva: see and manage every FreeBSD jail from chat or
+  the shell. Lists running jails from jls(8) and configured-but-stopped jails parsed
+  from jail.conf + jail.conf.d, shows each jail's state, jid, hostname, path, addresses
+  and ZFS usage, and starts, stops, restarts or execs into jails through the system's
+  `service jail` script, Adamantium's `desktopctl jail start|stop` (when a jail.conf.d
+  entry exists) or jail -c / jail -r. On Adamantium, where jail_enable is off by default,
+  it also uses `service jail onestart|onestop`. Tools: jail_list, jail_status, jail_start,
+  jail_stop, jail_restart, jail_exec. CLI: eva jail-warden list|status|start|stop|restart|exec|doctor.
+  FreeBSD only, including Akita Labs Adamantium (FreeBSD ABI, jails and ZFS) — the
+  tools stay hidden on other systems. Disclosure: runs jls(8), jail(8), jexec(8),
+  service(1), Adamantium's desktopctl and (optionally) zfs(8) as root; a jail can
+  be stopped, started or restarted only when a command or tool asks; when snapshot_before_stop
+  is on, stopping takes a ZFS snapshot named rewind-<timestamp> of the jail's dataset;
+  no subprocesses, no telemetry, no background work."
 
 maintainer: Akita Labs
 tier: official
 category: tools
-requires_hermes: ">=1.0.6"
-version: "0.1.0"
-docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/jail-warden/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/jail-warden/assets/banner.png
+requires_hermes: '>=1.0.6'
+version: 0.1.1
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/jail-warden/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/24d044e9e4757351b6371ee3bdb8cd2d1edf3fa7/plugins/jail-warden/assets/banner.png
 readme: true
 platforms:
-  - freebsd
-  - adamantium
+- freebsd
+- adamantium
 capabilities:
   provides_tools:
-    - jail_exec
-    - jail_list
-    - jail_restart
-    - jail_start
-    - jail_status
-    - jail_stop
+  - jail_exec
+  - jail_list
+  - jail_restart
+  - jail_start
+  - jail_status
+  - jail_stop
   provides_hooks: []
   provides_middleware: []
   requires_env: []

@@ -1,27 +1,43 @@
 name: jailbox
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 1070a01e9fe1f7730aa083999fae5b2215992134
+sha: 24d044e9e4757351b6371ee3bdb8cd2d1edf3fa7
 subdir: plugins/jailbox
 title: Jailbox
-description: "Throwaway FreeBSD jail sandboxes for Eva, cloned from ZFS template snapshots. `eva jailbox init` builds a template dataset from FreeBSD's base.txz and snapshots it as @base; `eva jailbox run \"cmd\"` clones that snapshot, starts a persistent jail (VNET with no interfaces unless --network, so no connectivity by default), nullfs-mounts host paths on request, runs the command through jexec, then removes the jail and destroys the clone. Tools jailbox_run, jailbox_templates, jailbox_status, jailbox_gc; FreeBSD only (tools hidden elsewhere). Disclosure — runs jail(8), jexec(8), zfs(8), tar(1), mount(8)/umount(8) as root; init downloads base.txz from download.freebsd.org or takes --base-txz and copies the host resolv.conf into the template; runs write under <dataset>/runs/<id> and are destroyed after the call unless kept; no telemetry. Also runs on Akita Labs Adamantium (FreeBSD-based OS, FreeBSD ABI, jail(8) and ZFS). On Adamantium nothing needs installing (its app manager is `adam apps install`, the general pkg repos are off); pass --release 15.2-RELEASE or --base-txz for the template userland (16.0-CURRENT has no published base.txz) and note sandboxes use direct jail -c rather than jail.conf.d/desktopctl."
+description: "Jailbox for Eva: throwaway FreeBSD jail sandboxes cloned from ZFS template
+  snapshots. `eva jailbox init` builds a template dataset from FreeBSD's base.txz,
+  snapshots it as @base, and `eva jailbox run \"cmd\"` clones that snapshot, starts
+  a persistent jail (VNET with no interfaces unless --network, so no connectivity
+  by default), optional nullfs mounts of host paths, runs the command through jexec,
+  then removes the jail and destroys the clone. Tools: jailbox_run, jailbox_templates,
+  jailbox_status, jailbox_gc. FreeBSD only, including Akita Labs Adamantium (FreeBSD
+  ABI, jails and ZFS) — hidden on other systems; on Adamantium pass --release 15.2-RELEASE
+  or --base-txz because its 16.0-CURRENT base has no published base.txz, and no packages
+  are needed (Adamantium's app manager is `adam apps install`; pkg repos are off).
+  Sandboxes use direct `jail -c name=… path=…`, not jail.conf.d or desktopctl. Disclosure:
+  runs jail(8), jexec(8), zfs(8), tar(1), mount(8)/umount(8) as root; init downloads
+  base.txz from download.freebsd.org (or takes --base-txz) and writes a resolv.conf
+  copy inside the template; runs write under <dataset>/runs/<id> and are destroyed
+  after the call unless kept; no telemetry."
 
 maintainer: Akita Labs
 tier: official
 category: tools
-requires_hermes: ">=1.0.6"
-version: "0.1.0"
-docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/jailbox/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/jailbox/assets/banner.png
+requires_hermes: '>=1.0.6'
+version: 0.1.1
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/jailbox/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/24d044e9e4757351b6371ee3bdb8cd2d1edf3fa7/plugins/jailbox/assets/banner.png
 readme: true
 platforms:
-  - freebsd
-  - adamantium
+- freebsd
+- adamantium
 capabilities:
   provides_tools:
-    - jailbox_gc
-    - jailbox_run
-    - jailbox_status
-    - jailbox_templates
+  - jailbox_gc
+  - jailbox_run
+  - jailbox_status
+  - jailbox_templates
   provides_hooks: []
   provides_middleware: []
   requires_env: []

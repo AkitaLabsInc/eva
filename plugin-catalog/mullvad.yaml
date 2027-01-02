@@ -1,31 +1,46 @@
 name: mullvad
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 1070a01e9fe1f7730aa083999fae5b2215992134
+sha: 24d044e9e4757351b6371ee3bdb8cd2d1edf3fa7
 subdir: plugins/mullvad
 title: Mullvad
-description: "Mullvad for Eva: Mullvad VPN through the official mullvad CLI when it is installed (status JSON, account set, relay set country/city/hostname, connect/disconnect), or a generated WireGuard config otherwise — POST /auth/v1/token with the account number, register this host's wg public key as a Mullvad device, pick a relay from the public relays list, render a 0600 wg-quick config, wg-quick up/down. Tools mullvad_status, mullvad_servers, mullvad_setup, mullvad_up, mullvad_down; CLI eva mullvad status|servers|setup|up|down. Disclosure — reads the account_number setting (Mullvad's only credential, stored in Eva config like any other setting); calls api.mullvad.net (token, device registration, relays list) only during setup/servers refresh; the WireGuard private key lives in a 0600 file under the profile (mullvad/wg.key) and the rendered config at config_path is 0600; access tokens are used in memory for one setup call and never stored or printed; up/down run wg-quick or the mullvad CLI as root; no telemetry. Also runs on Akita Labs Adamantium (FreeBSD-based OS): `adam apps install mullvad` provides the CLI backend, wireguard-tools the WireGuard backend; nothing Adamantium-specific is detected or required. Kill switch/multihop/DAITA are daemon features (CLI backend); the generated-config backend is a plain WireGuard tunnel."
+description: "Mullvad for Eva: Mullvad VPN through the official mullvad CLI when it
+  is installed (status, account, relay selection, connect/disconnect), or a generated
+  WireGuard config otherwise — token exchange with the account number, device registration
+  with this host's wg public key, relay picked from Mullvad's public relays list,
+  wg-quick up/down. Tools: mullvad_status, mullvad_servers, mullvad_setup, mullvad_up,
+  mullvad_down. CLI: eva mullvad status|servers|setup|up|down. Works on Linux, FreeBSD
+  and NetBSD including Akita Labs Adamantium (install the mullvad app from its signed
+  catalog for the CLI backend, or wireguard-tools for the WireGuard backend). Disclosure:
+  reads the account_number setting (Mullvad's only credential, stored in Eva config),
+  calls api.mullvad.net (token, device registration, relays list) only during setup/servers
+  refresh, stores the WireGuard private key in a 0600 file under the profile and the
+  rendered config at config_path (0600); access tokens are used in memory for one
+  setup call and never stored or printed; up/down run wg-quick or the mullvad CLI
+  as root; no telemetry."
 
 maintainer: Akita Labs
 tier: official
 category: tools
-requires_hermes: ">=1.0.6"
-version: "0.1.0"
-docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/mullvad/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/mullvad/assets/banner.png
+requires_hermes: '>=1.0.6'
+version: 0.1.1
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/mullvad/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/24d044e9e4757351b6371ee3bdb8cd2d1edf3fa7/plugins/mullvad/assets/banner.png
 readme: true
 platforms:
-  - linux
-  - macos
-  - freebsd
-  - netbsd
-  - adamantium
+- linux
+- macos
+- freebsd
+- netbsd
+- adamantium
 capabilities:
   provides_tools:
-    - mullvad_down
-    - mullvad_servers
-    - mullvad_setup
-    - mullvad_status
-    - mullvad_up
+  - mullvad_down
+  - mullvad_servers
+  - mullvad_setup
+  - mullvad_status
+  - mullvad_up
   provides_hooks: []
   provides_middleware: []
   requires_env: []
