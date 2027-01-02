@@ -619,6 +619,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - codex: Delegate coding to OpenAI Codex CLI (features, PRs).
     - computer-use: Drive desktop apps using screenshots and UI controls.
     - eva: Use, configure, theme, extend, and orchestrate Eva.
+    - swarm-ops: Use when running a multi-agent swarm or task graph.
   creative:
     - architecture-diagram: Dark-themed SVG architecture/cloud/infra diagrams as HTML.
     - ascii-video: ASCII video: convert video/audio to colored ASCII MP4/GIF.
@@ -637,6 +638,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - self-care: Nightly quiet host maintenance, reporting exceptions only.
     - self-healing: Triage host logs and security signals, then heal safely.
     - soul-check: Verify the sealed soul archive still restores cleanly.
+    - tailscale: Operate this host's Tailscale tailnet link.
     - vpn: Own WireGuard and Tailscale links on this host.
   email:
     - email-inbox-triage: Triage an inbox: prioritize threads, draft replies safely.
@@ -645,22 +647,29 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
   - obsidian: Read, search, create, and edit notes in the Obsidian vault.
   productivity:
     - amazon-price-watch: Watch Amazon prices with history, variants and alerts.
+    - border-waits: Check US-Canada and US-Mexico border wait times.
     - daily-chef: Recipe ideas from what's on hand, tonight and this week.
     - desk-reset: Reset a messy workspace: surface, stacks and next session.
     - document-to-action-items: Extract cited obligations, deadlines, tasks from documents.
     - essay-review: Review essays: argument, structure, style, next draft.
     - file-curator: Tidy a downloads or documents folder safely, by proposal.
+    - highway-cameras: Find Ontario 511 highway cameras and snapshots.
     - homework-review: Check homework for understanding, teach the fixes.
     - maps: Geocode, POIs, routes, timezones via OpenStreetMap/OSRM.
     - meeting-action-items: Turn meeting notes into cited decisions, owners, tickets.
     - microsoft-office: Create, read, and edit Word, PowerPoint, and Excel files.
     - morning-brief: Assemble the day's brief: calendar, inbox, host and watches.
     - nightly-summarizer: Roll the day into a dated journal entry and next moves.
+    - package-tracker: Track and inspect parcels across Canadian and US carriers.
     - pdf: PDF files: create, read, merge, fill, OCR, edit text.
+    - plow-tracker: Check Niagara-on-the-Lake snow plow activity.
     - price-watch: Track a price and alert only on a real drop.
     - product-price-monitor: Watch product, flight, or listing prices; alert on target.
     - receipt-runner: Extract, file and total household receipts by month.
+    - seaway-bridges: Check St. Lawrence Seaway bridge status, closures and...
     - teams-meeting-pipeline: Teams meeting summaries, job replay, Graph subscriptions.
+    - traffic: Ontario 511 traffic, roadwork, conditions and alerts.
+    - transit: Worldwide transit feeds, stop departures, TTC realtime...
     - trip-planner: Plan a trip: route, stays, calendar holds and budget.
     - voice-note: Dictate a thought and have it filed with a read-back.
     - weekly-brief: Roll the week into one brief: done, slipped, next week.
@@ -670,9 +679,12 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - competitor-news-monitor: Watch named companies for material news; cited digests.
     - deep-read: Read a link, PDF or repo fully and brief it with sources.
     - fact-check: Check a claim against sources and return a verdict.
+    - flightradar: Track live aircraft with community ADS-B data.
     - grounded-citations: Ground answers and documents in cited, verifiable sources.
+    - liveuamap: Read LiveUAMap maps: dated events, sources, caveats.
     - market-desk: Daily market brief: indices, movers and what moved them.
     - news-radar: Watch the web for topics and digest only what is new.
+    - weather-alerts: Check official US and Canadian weather warnings.
   - home-security: Use when home alarms or sensor alerts need triage.
   - xurl: X/Twitter via xurl CLI: raw post search, posting, DM, media.
   software-development:
