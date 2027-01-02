@@ -1,6 +1,9 @@
 {
   "title": "security",
   "pages": [
-    "security-home-security"
+    "security-home-security",
+    "security-meshtastic-ops",
+    "security-reticulum-ops",
+    "security-sentinel-ops"
   ]
 }
