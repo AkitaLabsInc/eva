@@ -1,6 +1,6 @@
 name: usb-phones
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: dedd0ca0b5f2b363428621c359635a881a07a64a
+sha: 0b4a34a1a95460498f89c4a43827347cbba0a0c4
 subdir: plugins/usb-phones
 title: USB Phones
 description: 'USB phone access for Eva (toolset usb_phones: phone_list, phone_info,
@@ -24,6 +24,7 @@ requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/usb-phones/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/0b4a34a1a95460498f89c4a43827347cbba0a0c4/plugins/usb-phones/assets/banner.png
 readme: true
 platforms: []
 capabilities:

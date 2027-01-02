@@ -1,6 +1,6 @@
 name: robotics
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: a4a91acb3efe8d97d39aac311385aa163c024ff8
+sha: 0b4a34a1a95460498f89c4a43827347cbba0a0c4
 subdir: plugins/robotics
 title: Robotics Registry and Control
 description: 'General robotics registry and safety-gated control for Eva (toolset
@@ -28,6 +28,7 @@ requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/robotics/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/0b4a34a1a95460498f89c4a43827347cbba0a0c4/plugins/robotics/assets/banner.png
 readme: true
 platforms: []
 capabilities:

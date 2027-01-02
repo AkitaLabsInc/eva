@@ -1,6 +1,6 @@
 name: cups-printers
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: dedd0ca0b5f2b363428621c359635a881a07a64a
+sha: 0b4a34a1a95460498f89c4a43827347cbba0a0c4
 subdir: plugins/cups-printers
 title: CUPS Printers
 description: 'CUPS Printers for Eva: paper printers through the local CUPS client
@@ -27,6 +27,7 @@ requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/cups-printers/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/0b4a34a1a95460498f89c4a43827347cbba0a0c4/plugins/cups-printers/assets/banner.png
 readme: true
 platforms: []
 capabilities:

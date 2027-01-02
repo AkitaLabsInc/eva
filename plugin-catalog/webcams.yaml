@@ -1,6 +1,6 @@
 name: webcams
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 650720c9c4ea04440320ddf61ba6e6abc8de6050
+sha: 0b4a34a1a95460498f89c4a43827347cbba0a0c4
 subdir: plugins/webcams
 title: Webcams
 description: "USB/UVC webcam discovery, probing and on-demand capture for Eva (toolset
@@ -23,6 +23,7 @@ requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/webcams/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/0b4a34a1a95460498f89c4a43827347cbba0a0c4/plugins/webcams/assets/banner.png
 readme: true
 platforms: []
 capabilities:

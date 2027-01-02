@@ -1,6 +1,6 @@
 name: removable-media
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: dedd0ca0b5f2b363428621c359635a881a07a64a
+sha: 0b4a34a1a95460498f89c4a43827347cbba0a0c4
 subdir: plugins/removable-media
 title: Removable Media
 description: 'Safe removable-media handling for Eva (toolset removable_media: media_list,
@@ -26,6 +26,7 @@ requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: 
   https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/removable-media/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/0b4a34a1a95460498f89c4a43827347cbba0a0c4/plugins/removable-media/assets/banner.png
 readme: true
 platforms: []
 capabilities:
