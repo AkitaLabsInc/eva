@@ -1,6 +1,6 @@
 name: google
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
+sha: 1070a01e9fe1f7730aa083999fae5b2215992134
 subdir: plugins/google
 title: Google Gemini
 description: "Google Gemini as an Eva model provider (`gemini`): a native Gemini client (Interactions API for Gemini 3+/Helium, generateContent for 2.x/Gemma) with streaming, reasoning translation and tool-schema handling, reading GOOGLE_API_KEY or GEMINI_API_KEY. Disclosure — sends requests to the Gemini API (or GEMINI_BASE_URL when set) with the profile's key from Eva's secrets; no files or subprocesses. Converted from the retired Hermes official plugin; the Google AI Ultra account sign-in profile is not included (SDK model-provider services expose no OAuth client)."
@@ -10,7 +10,7 @@ category: models
 requires_hermes: ">=1.1.0"
 version: "1.4.0"
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/google/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/google/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/google/assets/banner.png
 readme: true
 capabilities:
   provides_tools: []

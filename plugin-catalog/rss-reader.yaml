@@ -1,6 +1,6 @@
 name: rss-reader
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
+sha: 1070a01e9fe1f7730aa083999fae5b2215992134
 subdir: plugins/rss-reader
 title: RSS Reader
 description: "RSS Reader for Eva: a three-column Desktop reader (folders, mute rules, saved searches, reader-mode capture, summaries and AI grading, OPML export, optional headline ticker) plus the rss_reader tool, the /rss slash command and a daily-digest automation blueprint. Feeds are fetched from public RSS/Atom URLs over urllib with private-address, credential and port checks; Reddit communities use RSS Reader's own OAuth sign-in (set RSS_READER_REDDIT_CLIENT_ID and RSS_READER_REDDIT_CLIENT_SECRET, then run `eva auth add rss-reader:reddit`). Writes tools-enabled.json, command results, saved.json and preference-report.md under the plugin data directory, and maintains the profile skill named by the reader's grading setting (default rss-reader-plugin). Network targets: public feed/article URLs, feedsearch.dev discovery and oauth.reddit.com. Converted from the community plugin apoapostolov/hermes-agent-awesome-plugins public/rss-reader (MIT)."
@@ -10,7 +10,7 @@ category: desktop
 requires_hermes: '>=1.1.0'
 version: 1.4.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/rss-reader/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/rss-reader/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/rss-reader/assets/banner.png
 readme: true
 platforms: []
 capabilities:

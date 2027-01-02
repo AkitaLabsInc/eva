@@ -1,6 +1,6 @@
 name: zotero
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
+sha: 1070a01e9fe1f7730aa083999fae5b2215992134
 subdir: plugins/zotero
 title: Zotero
 description: "Zotero for Eva: search and read the papers in your Zotero library before the web, from a local, read-only full-text index built from a copy of zotero.sqlite and Zotero's extracted text cache, so it works with Zotero open or closed. Four tools (zotero_status, zotero_search, zotero_read, zotero_sync) with coverage verdicts, highlights and notes, tables and provenance flags; an `eva zotero doctor|snapshot|sync` CLI; and the bundled `zotero:zotero-library` skill. No API key, no Python dependencies, no subprocesses. Disclosure: reads the Zotero data directory (zotero.sqlite and its WAL, and .zotero-ft-cache files under storage/), Zotero's prefs.js to locate it, and the optional markdown_path folder; writes only its own plugin data directory (the snapshot copy, the FTS5 index and a sync lock); its single network call is an optional loopback request to Zotero 7's local API on 127.0.0.1:23119 for formatted citations (off by default in Zotero), bypassing proxies; no telemetry, credentials, shell commands or background processes. Adapted from gerdosi/hermes-zotero (MIT, © Gábor Erdősi)."
@@ -10,7 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 1.0.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/zotero/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/zotero/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/zotero/assets/banner.png
 readme: true
 platforms: []
 capabilities:

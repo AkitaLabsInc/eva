@@ -1,6 +1,6 @@
 name: border-waits
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: bc6232c4c9fc198c55a174c1fd9972a12088dfce
+sha: a9018f5a65a1484dc8d512847cb317b96211d1de
 subdir: plugins/border-waits
 title: Border Waits
 description: "Border wait times for Eva from two keyless official feeds (toolset border: border_crossings, border_waits, border_summary) plus the `eva border-waits crossings|waits|summary` CLI. The US CBP Border Wait Times feed (https://bwt.cbp.gov/api/waittimes) lists US ports of entry on the Canadian and Mexican borders with passenger, commercial and pedestrian lane groups (standard, NEXUS/SENTRI, FAST and ready lanes), delay_minutes, lanes_open, operational_status and the port's local date/time — travel into the United States. The CBSA Border Wait Times feed (https://www.cbsa-asfc.gc.ca/bwt-taf/bwt-eng.csv) is a BOM-prefixed semicolon CSV with doubled empty columns listing Canadian customs offices with travellers and commercial Canada-bound delays (No Delay / N minutes / 1 hour 10 minutes / Not Applicable / --) — travel into Canada; it has no pedestrian lanes and its U.S.-bound columns are not used. Disclosure: read-only GET requests to those two hosts only, through Eva's HTTP service (or a public-address-guarded urllib fallback when no services object is present). No API key, account or credential is needed or sent, and no personal data leaves the machine. Parsed results are cached in the profile's plugin state for cache_ttl_seconds (default 120 s, 0 disables) so repeat calls do not re-fetch the feeds; a failed refresh serves the last cached reading labelled stale=true with cache_error, and no cache is a clear tool error. No subprocesses, no telemetry, no background jobs, no self-updating, and nothing is written outside plugin state. Timestamps stay in each agency's published local port time; updated_utc is derived only when the feed prints a zone abbreviation and is null otherwise. Data is as published by CBP/CBSA, may lag or read \"Update Pending\", and is informational — not a guarantee of crossing times."
@@ -10,7 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/border-waits/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/bc6232c4c9fc198c55a174c1fd9972a12088dfce/plugins/border-waits/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/a9018f5a65a1484dc8d512847cb317b96211d1de/plugins/border-waits/assets/banner.png
 readme: true
 platforms: []
 capabilities:

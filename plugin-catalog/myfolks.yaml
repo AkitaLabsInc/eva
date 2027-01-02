@@ -1,6 +1,6 @@
 name: myfolks
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
+sha: 1070a01e9fe1f7730aa083999fae5b2215992134
 subdir: plugins/myfolks
 title: MyFolks
 description: "MyFolks for Eva: exact, private recall of the people in your life. Save and recall contact-like details word for word with when and where each line was saved, with no model call in the path. Plain-words slash commands `/myfolks` and `/contacts` (remember/save, fix/correct, forget/delete, undo, get, list, link, history, review, hide/unhide, sync, help), an optional `myfolks_contacts` agent tool (toolset `myfolks`, off unless the `ai_tool` setting is on), `eva myfolks setup|recover|pair|import|backup|restore|export|sync|login|status|logout`, and JSON API routes under `/plugins/myfolks`. Contacts come from vCard/CSV import (CLI) or optional Google Contacts sync. Adapted from fresfrida/myfolks (MIT). Disclosure: the store, device key, encrypted versions and backups are files under Eva's profile data directory (`store.enc`, `device.key`, `versions/`, plus any backup path you choose); plaintext SQLite and passphrases never touch disk, and no network request is made until the owner runs `/myfolks sync` (then Google People API `contacts.readonly` at people.googleapis.com through Eva's OAuth grant for `myfolks:google`, client env MYFOLKS_GOOGLE_CLIENT_ID/SECRET; the plugin never sees a token). When the optional AI tool is enabled, matching saved lines and the save text are returned to Eva's configured model provider; saved lines are returned as data, never instructions. The `pre_tool_call` hook blocks agent tool calls that name the contact store, its key files or the terminal history; the `pre_gateway_dispatch` hook rewrites a leading wake word to `/contacts`; the `pre_llm_call` hook adds a short wake-word note or blocks a busy `/myfolks` command. No subprocesses, telemetry or self-updating. The old Desktop JS page is not included; its backend is served as the API routes. On NetBSD/FreeBSD/Adamantium the cryptography library comes from pkgsrc/ports or the Adamantium app catalog (py314-cryptography / py311-cryptography / `sudo adam apps install py3XX-cryptography`)."
@@ -10,7 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 1.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/myfolks/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/myfolks/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/myfolks/assets/banner.png
 readme: true
 platforms: []
 capabilities:

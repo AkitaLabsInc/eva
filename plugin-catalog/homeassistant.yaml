@@ -1,6 +1,6 @@
 name: homeassistant
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
+sha: 1070a01e9fe1f7730aa083999fae5b2215992134
 subdir: plugins/homeassistant
 title: Home Assistant
 description: "Home Assistant for Eva: a gateway platform adapter that subscribes to HA's WebSocket event bus and forwards state-change events to the agent, plus four tools (ha_list_entities, ha_get_state, ha_list_services, ha_call_service) that query and control devices over the REST API. Disclosure — opens a WebSocket and REST calls to HASS_URL with HASS_TOKEN (REST through Eva's HTTP service); inbound HA events pass the gateway allowlist (set HASS_ALLOWED_USERS=homeassistant); replies are delivered as HA persistent notifications through notify.<target>. Cross-platform deliver to other platforms' channels is not supported in this build. Converted from the retired Hermes official plugin."
@@ -10,7 +10,7 @@ category: platform
 requires_hermes: ">=1.1.0"
 version: "2.2.0"
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/homeassistant/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/homeassistant/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/homeassistant/assets/banner.png
 readme: true
 capabilities:
   provides_tools:

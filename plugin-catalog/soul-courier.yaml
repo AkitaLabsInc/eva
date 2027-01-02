@@ -1,6 +1,6 @@
 name: soul-courier
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
+sha: 1070a01e9fe1f7730aa083999fae5b2215992134
 subdir: plugins/soul-courier
 title: Soul Courier
 description: "Courier Eva's sealed soul archive to other devices. Exports the profile (soul, memories, skills, settings, sessions) as eva-<host>-<date>-soul.tar.gz through the host's own `eva profile export --seal`, sends it over rsync, scp, Taildrop, rclone or a local folder, and pulls the newest archive back for `eva setup --import`. Disclosure — runs the host's `eva` (or `hermes`, or `python -m hermes_cli.main`) CLI as a subprocess to export; writes archives into its own plugin data dir and keeps the seal passphrase in ~/.config/eva-soul.key (override with the plugin setting key_file); stores target names and last-push state in plugin state; sending runs rsync/scp/tailscale/rclone against targets the user adds. No credentials are stored or uploaded except to those targets; an archive cannot be restored without the key file."
@@ -9,7 +9,7 @@ tier: community
 category: automation
 requires_hermes: ">=1.0.6"
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/soul-courier/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/soul-courier/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/soul-courier/assets/banner.png
 version: "0.1.1"
 readme: true
 capabilities:

@@ -1,6 +1,6 @@
 name: swarm-ops
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
+sha: 1070a01e9fe1f7730aa083999fae5b2215992134
 subdir: plugins/swarm-ops
 title: Swarm Ops
 description: "Swarm and task-graph orchestration control plane for Eva (toolset swarm, 16 tools and the `eva swarm` CLI): create a swarm from a built-in or user YAML blueprint (roles, a validated task DAG of 4-6 tasks with dependencies, acceptance criteria and priorities, per-swarm budget); advance it with tick (recycle expired leases, promote ready tasks, mark blocked dependents, optional LLM triage); hand out work as task briefs through next and claim with leases and attempt counting; take submissions that hash local artifact files (SHA-256), check acceptance criteria deterministically (`contains:`, `requires-evidence`, `min-evidence:N`) and optionally ask Eva's model for a strict pass/rework/fail verdict; route rework back to pending until max_attempts and then dead-letter with an escalation list; override any task with verify; keep a deduplicated blackboard (notes with tags, keys, task links, FTS5 search with a LIKE fallback); produce a Markdown report and a self-contained HTML dashboard with an inline SVG DAG; and register an Eva cron job with autopilot that runs the CLI tick every N minutes. Disclosure: all state lives in one local SQLite database (swarm-ops.sqlite3) under the plugin data directory (services.data_dir); user blueprints are read from explicit paths or services.data_dir/blueprints; optional LLM calls go through Eva's configured provider via services.llm.structured with a per-swarm call budget (max_llm_calls, default 20) and never happen without a provider answering; the plugin has no network of its own, runs no subprocesses, sends no telemetry, and registers an Eva cron job only when you enable autopilot."
@@ -10,7 +10,7 @@ category: automation
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/swarm-ops/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/swarm-ops/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/swarm-ops/assets/banner.png
 readme: true
 platforms: []
 capabilities:

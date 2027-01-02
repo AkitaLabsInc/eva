@@ -1,6 +1,6 @@
 name: finance-news
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
+sha: 1070a01e9fe1f7730aa083999fae5b2215992134
 subdir: plugins/finance-news
 title: Finance News
 description: 'Finance breaking-news stream for Eva: reads official/public RSS 2.0, Atom and RDF feeds (curated defaults from the Federal Reserve, SEC, BLS and BEA, plus optional user-added feeds), matches them against a ticker/keyword watchlist, deduplicates by canonical link and normalised title, and scores priority transparently (+2 official source, +2 watchlist hit, +1 breaking keyword in the title; high at 3 or more). Tools (toolset finance_news): news_sources, news_watch, news_latest, news_search, news_symbol, news_poll. CLI: eva finance-news sources|latest|watch|poll|schedule. Disclosure: fetches the configured public feeds directly from their sites: federalreserve.gov, sec.gov, home.treasury.gov, bls.gov, bea.gov and any user-added feed hosts; only public RSS/Atom, no API keys; headlines and summaries are shown as published, not rewritten; polling via Eva cron (schedule creates one job through the SDK cron service); not investment advice. Stores the feed registry, watchlist, cached items, poll cursor and source status in one SQLite file under the plugin data directory; no telemetry, no subprocesses, no writes elsewhere.'
@@ -10,7 +10,7 @@ category: web
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/finance-news/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/finance-news/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/finance-news/assets/banner.png
 readme: true
 platforms: []
 capabilities:

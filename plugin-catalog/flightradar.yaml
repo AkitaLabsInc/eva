@@ -1,6 +1,6 @@
 name: flightradar
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: bc6232c4c9fc198c55a174c1fd9972a12088dfce
+sha: a9018f5a65a1484dc8d512847cb317b96211d1de
 subdir: plugins/flightradar
 title: Flightradar
 description: "Flightradar for Eva: live aircraft tracking from free, keyless community ADS-B feeds. Five tools (toolset flights: flights_near, flights_box, flight_lookup, flights_military, flight_airport) and the `eva flightradar near|box|lookup|military|airport` CLI cover aircraft near a latitude/longitude, inside a bounding box, by ICAO hex/callsign/ registration, military-flagged aircraft, and traffic around an airport code. Primary source is the adsb.lol v2 API (api.adsb.lol: /v2/point, /v2/hex, /v2/callsign, /v2/reg, /v2/mil); bounding-box queries use OpenSky's anonymous REST API (opensky-network.org/api/states/all), which also serves as the point-search fallback. Optional OpenSky OAuth client credentials (EVA_OPENSKY_CLIENT_ID, EVA_OPENSKY_CLIENT_SECRET) and an optional adsb.lol API key (EVA_ADSB_LOL_API_KEY) live in the profile .env through Eva secrets and are never logged or echoed. Requests send only the coordinates or identifiers you ask for to those hosts; responses are cached in one local SQLite file, cache.sqlite3, under the plugin data directory (default 15 s). Airport codes resolve against a bundled OurAirports-derived table of 3,264 scheduled-service airports stored in data/airports.json.gz; no lookup request is sent for the airport code itself. No subprocesses, no telemetry, no background work, no self-updating. Disclosure: adsb.lol and OpenSky are volunteer-run community ADS-B feeds with uneven coverage — aircraft can be missing, delayed, stale or misattributed, and results are not for operational, navigation, emergency or safety use. No FlightRadar24 API or data is used (its API is not free)."
@@ -10,7 +10,7 @@ category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/flightradar/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/bc6232c4c9fc198c55a174c1fd9972a12088dfce/plugins/flightradar/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/a9018f5a65a1484dc8d512847cb317b96211d1de/plugins/flightradar/assets/banner.png
 readme: true
 platforms: []
 capabilities:

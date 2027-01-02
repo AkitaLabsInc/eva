@@ -1,6 +1,6 @@
 name: agenda
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 41fa0029ec3eca30e46d481079ec2037c40e926f
+sha: 1070a01e9fe1f7730aa083999fae5b2215992134
 subdir: plugins/agenda
 title: Agenda
 description: "Agenda for Eva: the agent's own running todo list, brought up in conversation when items are due. One `agenda` tool (list/add/done/drop/snooze/edit/search) plus a per-turn pre_llm_call hook that adds open items due within 24h (at most 5, capped by settings.max_tokens) to the turn; nothing due adds nothing. Closed items move to an append-only searchable archive. Adapted from zzzubair/hermes-agenda (MIT). Disclosure: stores open items, the archive and the per-chat seen cache in plaintext JSON/JSONL under the profile's plugin data dir (open.json, archive.jsonl, seen.json); injects due items into each turn; makes no network calls and uses no credentials, telemetry or subprocesses. Hard-deadline reminders (`remind_at`) schedule one-shot jobs through Eva's SDK cron service (services.cron.create; inside a cron run this requires cron.allow_agent_scheduling). The original's `hermes wake` and `hermes cron create` subprocess calls were replaced: reminders \"wake\" schedules a one-shot Eva cron job delivered to the chat where the item was set, and \"cron\" delivers to cron_deliver."
@@ -10,7 +10,7 @@ category: automation
 requires_hermes: '>=1.1.0'
 version: 1.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/agenda/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/41fa0029ec3eca30e46d481079ec2037c40e926f/plugins/agenda/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/1070a01e9fe1f7730aa083999fae5b2215992134/plugins/agenda/assets/banner.png
 readme: true
 platforms: []
 capabilities:
