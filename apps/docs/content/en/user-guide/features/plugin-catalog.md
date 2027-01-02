@@ -29,6 +29,10 @@ A connection to the author's repository is needed to fetch a package.
 
 ![Eva Market in light mode — the same catalog in the light palette](/img/webapp/market-light.png)
 
+## First-party extensions
+
+[Akita Labs publishes its own extensions](https://github.com/AkitaLabsInc/eva-market) under the project direction of Shaun Ollivierre, CEO of Akita Labs Inc. For example, [Memory Atlas](./memory-providers.md#memory-atlas) connects local project notes and saved decisions. Each catalog entry identifies its own maintainer and source.
+
 ## Combine chat exports
 
 Enable **WhatsApp Tools** and **Comms Digest** 0.1.1 or later. Export a chat from your phone as a text file. For a live connection, see the [WhatsApp messaging guide](../messaging/whatsapp.md).

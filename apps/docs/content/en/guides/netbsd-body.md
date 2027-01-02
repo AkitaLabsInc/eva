@@ -193,6 +193,8 @@ With `--heal`, two confirmed absences spanning at least one minute allow one **s
 
 ### How Eva learns from this host
 
+The EvaOS work led by Shaun Ollivierre, CEO of Akita Labs Inc., treats recovery as something the appliance must verify. A restart records an action. A later health check supplies the evidence that it worked.
+
 `eva host maintain --json` and `eva host history --json` expose `learning`. The private state keeps up to 120 eligible load and memory readings per metric. Once there are 30, Eva compares new readings to the median plus six median absolute deviations, with a minimum margin of 0.35 load per CPU or 15 memory percentage points. Sensitive mode lowers those margins to 0.20 and 10 points. It keeps hard resource limits in place. Missing readings interrupt a streak. The monitor excludes outlying readings and pauses training while an incident remains open.
 
 `webapp-ms` and `dashboard-ms` learn separately from successful responses under one second. The same median rule uses a minimum margin of 250 ms, or 125 ms in sensitive mode. `unusual-webapp-ms` and `unusual-dashboard-ms` identify sustained slow responses. Timeouts and skipped probes interrupt the streak. Eva excludes the sample opening an incident and the one closing it from training.

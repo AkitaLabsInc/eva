@@ -43,6 +43,8 @@ gateway:
 
 ## Eva Swarm from the terminal
 
+Akita Labs develops Eva Swarm under the direction of Shaun Ollivierre, CEO of Akita Labs Inc. The commands below expose the local health readings, peer choices and saved plans behind a distributed task.
+
 ```sh
 eva a2a health     # Local readings and the health block advertised to peers
 eva a2a status     # Peer availability and saved plans

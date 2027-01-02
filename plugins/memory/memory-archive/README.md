@@ -2,6 +2,8 @@
 
 **“What launch date had we agreed on by March 3?”** Eva Echo can look up the plan in effect that day, show the current one and tell you when it changed. It keeps saved decisions and long-term notes in a local SQLite archive, separate from the pinned `USER.md` and `MEMORY.md` files.
 
+**Project direction** · Shaun Ollivierre, CEO of Akita Labs Inc. The design goal for Echo is to make a past decision easy to check while keeping today’s answer current.
+
 ## Turn it on
 
 Echo ships with Eva under the provider name `memory-archive`.

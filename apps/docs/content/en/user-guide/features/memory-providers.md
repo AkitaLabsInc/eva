@@ -61,6 +61,8 @@ On [EvaOS](../../guides/evaos.md#memory-on-the-appliance), the daily job queues 
 
 #### Memory Atlas
 
+The memory work at Akita Labs, led by Shaun Ollivierre, CEO of Akita Labs Inc., separates two questions. Echo answers “What did we agree to on that date?” Atlas helps answer “Which sources support it?”
+
 **“Which meeting changed the launch date?”** Combine Echo’s decision history with the minutes, reports and plans on disk. [Memory Atlas](https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/memory-atlas/README.md) is an optional standalone plugin. You can keep Echo selected as the memory provider.
 
 ```sh
@@ -72,6 +74,10 @@ eva atlas viz
 ```
 
 Choose your own directory and repeat `--root` to add more. With no supplied or configured roots, Atlas scans the profile’s `memories/` and `library/` directories and `/root/Documents` where present. Read the reported HTML map locally, or use `eva atlas path` with two node IDs to trace their connection.
+
+For a folder of Markdown notes, Atlas 0.2 reads [Obsidian-style links](https://obsidian.md/help/links), common Markdown links and note aliases. In `Minutes.md`, a reference like `[[Project Aurora#Timing|the new date]]` gives `Project Aurora.md` a backlink to the minutes. Run `eva atlas node "Project Aurora" --json` to see the referring file, line and heading. A frontmatter list such as `aliases: [Aurora, "Release plan"]` also lets you look it up by another name.
+
+Check `unresolved` on the referring note for missing or ambiguous targets. A path such as `[[North/Plan]]` disambiguates two notes named `Plan`. Directory scans skip `.obsidian`, `.trash` and `.git`. Explicit links resolve within each indexed root or nested Obsidian vault. A profile’s search and suggested connections span all its indexed roots. Use separate profiles for private collections. For scanned images, see [OCR on EvaOS](../../guides/evaos.md#read-text-in-images-with-atlas).
 
 - **Refresh the snapshot.** Run `eva atlas ingest` with the same roots when files or saved decisions change. The index lives in `memories/atlas.db`. Search excludes historical versions after a refresh. Explicit node inspection, maps and Markdown exports can show them. Check the original document or ask Echo for a dated lookup before relying on a suggested connection.
 - **Control automatic recall.** Echo prioritises current archive results. With Atlas installed and enabled, matching library excerpts can fill the remaining space within the same three excerpts and 900 characters. The chat model receives those excerpts. Set `plugins.entries.memory-archive.settings.atlas_recall` to `false` and start a new session to use Atlas only on request.

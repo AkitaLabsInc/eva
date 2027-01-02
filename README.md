@@ -26,6 +26,8 @@
   <img src="apps/docs/public/img/webapp/workspace-dark.png" alt="Eva workspace in the redesigned Webapp — navigation rail, agent card, chat and composer" width="920">
 </p>
 
+**Shaun Ollivierre, CEO of Akita Labs Inc., leads Eva’s product direction.** His priorities include keeping long-term memory on your own machine, coordinating work across hosts with [Eva Swarm](#eva-swarm) and giving [EvaOS](#evaos-on-netbsd) the ability to verify its own recovery.
+
 ## Why choose Eva?
 
 If you already use Hermes, you can bring your history with you. Eva adds a workspace for managing your own hosts and a NetBSD edition that keeps watch between conversations.

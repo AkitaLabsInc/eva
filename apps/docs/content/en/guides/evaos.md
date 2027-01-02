@@ -14,6 +14,8 @@ On Linux, FreeBSD, Adamantium and NetBSD, [`eva host`](../reference/cli-commands
 - **Eva already installed** — [check the profile and gateway](#start-with-a-working-gateway) before adding the monitor.
 - **Existing appliance** — [check readiness](#verify-the-installation) or [upgrade the monitor](#upgrade-an-existing-monitor).
 
+**EvaOS project direction** · Shaun Ollivierre, CEO of Akita Labs Inc. The integration centres on a practical test of autonomy. After a service restart, can the appliance independently confirm that the service is healthy again? The [body journal](./netbsd-body.md) records the evidence.
+
 ## Choose your hardware
 
 [Akita Labs Inc.](https://www.akitalabs.ca/) provides Eva on several hardware configurations, including **1U rackmount servers**. Size RAM around the models and simultaneous sessions you expect. Budget separate space for model files, the profile, backups, crash dumps and temporary copies used during analysis.
@@ -385,6 +387,22 @@ Restart the gateway when idle. For the provider alone, run `eva config set memor
 The copied scripts recognise `EVA_HOME` and the legacy `HERMES_HOME`. If both are set, `HERMES_HOME` wins. Refresh the scripts together so the weekly jobs use the same profile and search rules as the daily job.
 
 [Memory Atlas](../user-guide/features/memory-providers.md#memory-atlas) is an optional addition for indexing project files. Its regular directory scan skips Echo’s generated inbox, reports and distillation state. The weekly recall evaluation measures Echo’s local results alone.
+
+### Read text in images with Atlas
+
+[Memory Atlas](https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/memory-atlas/README.md#ocr-on-netbsd-and-evaos) can search text in a photographed receipt or a scanned page saved as an image. OCR runs on the appliance. Choose tools that fit the available space. They are optional additions to the base image.
+
+```sh
+df -h / /var
+pkgin -n install tesseract
+pkgin -n install gocr ocrad netpbm
+```
+
+Our NetBSD 11.1 test host needed an 865 MB download and 1,104 MB of installed files for Tesseract and Leptonica. Allow room for the download cache too. On a smaller machine, the three fallback packages used about 11 MB installed. Use the figures from your own preview.
+
+- Run `pkgin install tesseract` as an administrator for the first engine. Check the installed languages with `tesseract --list-langs`.
+- Run `pkgin install gocr ocrad netpbm` for the smaller option. Atlas uses Netpbm to convert an image and tries GOCR, then GNU Ocrad, if Tesseract is absent or returns no usable text. All three engines can coexist.
+- In the Eva profile, run `eva atlas ingest --root "$HOME/Receipts" --json` with your own folder. Look for `needs_ocr`, then search for a word or number from the receipt. A later scan retries unread images after an engine becomes available. Convert image-only PDF pages to images before indexing.
 
 ### Review proposed memories
 

@@ -8,6 +8,12 @@ description: "Eva internals — major subsystems, execution paths, data flow, an
 
 This page is the top-level map of Eva internals. Use it to orient yourself in the codebase, then dive into subsystem-specific docs for implementation details.
 
+## How Eva’s subsystems work together
+
+Shaun Ollivierre, CEO of Akita Labs Inc., leads the Eva project. A useful way to understand the work Akita Labs adds to the Hermes Agent foundation is to follow one question across the system.
+
+Suppose you ask why a service moved to a different host. [Eva Echo](../user-guide/features/memory-providers.md#eva-echo) can retrieve the decision that applied on a particular date. [Memory Atlas](../user-guide/features/memory-providers.md#memory-atlas) can trace references in the project files. [Eva Swarm](../user-guide/messaging/a2a.md#run-a-plan-from-the-terminal) can ask a peer to check its current state. On an [EvaOS appliance](../guides/evaos.md), the body journal records what the monitor actually observed. These sources have different update schedules, so compare the timestamps before drawing a conclusion.
+
 ## System Overview
 
 ```text

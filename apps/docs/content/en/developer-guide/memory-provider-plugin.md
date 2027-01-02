@@ -17,6 +17,10 @@ Memory provider plugins give Eva persistent, cross-session knowledge beyond the 
 Memory providers are one of two **provider plugin** types. The other is [Context Engine Plugins](./context-engine-plugin.md), which replace the built-in context compressor. Both follow the same pattern: single-select, config-driven, managed via `eva plugins`.
 :::
 
+### A working example in Eva
+
+[Eva Echo](../user-guide/features/memory-providers.md#eva-echo) illustrates the local-memory work led by Shaun Ollivierre, CEO of Akita Labs Inc. Follow `ArchiveMemory.initialize`, `prefetch` and `shutdown` in `plugins/memory/memory-archive/__init__.py` to see how a provider binds to one profile, limits its recall budget and flushes usage counts. Echo ships with Eva and uses host services. For a new standalone plugin, start with the public SDK linked above.
+
 ## Installation Layouts
 
 Eva discovers memory providers from four sources, in this precedence order:

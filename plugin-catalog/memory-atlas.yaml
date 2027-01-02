@@ -1,13 +1,14 @@
 name: memory-atlas
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 9b0d41aaa930d90f39f9b8b2e62b7fd7a3b56925
+sha: 6bf2853b0db8237952348ae6184efdd588b34940
 subdir: plugins/memory-atlas
 title: Memory Atlas
 description: >
   Follow a changed deadline from Eva Echo to the project notes behind it.
-  Memory Atlas searches current facts and files, connects people and projects
-  in an interactive 3D map, compares earlier decisions and exports linked
-  Markdown notes. Local ranking uses full-text search, TF-IDF similarity,
+  Trace Markdown links and backlinks to the source line, look up notes by
+  alias and spot broken references. Search current facts and files, explore
+  a 3D map, compare versions and export linked Markdown notes.
+  Local ranking uses full-text search, TF-IDF similarity,
   aliases, graph neighbours and recency. Image OCR supports Tesseract or
   GOCR and GNU Ocrad with Netpbm. Runs on Linux, macOS, FreeBSD, NetBSD
   and Akita Labs Adamantium. Atlas reads configured roots (by default
@@ -20,9 +21,9 @@ maintainer: AkitaLabsInc
 tier: official
 category: tools
 requires_hermes: ">=1.0.6"
-version: "0.1.1"
+version: "0.2.0"
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/memory-atlas/README.md
-image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/9b0d41aaa930d90f39f9b8b2e62b7fd7a3b56925/plugins/memory-atlas/assets/banner.png
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/6bf2853b0db8237952348ae6184efdd588b34940/plugins/memory-atlas/assets/banner.png
 readme: true
 platforms:
   - linux

@@ -103,6 +103,8 @@ summarize today’s arXiv postings. `a2a_call` also accepts a direct A2A URL.
 For a first run, [send a research task to one peer and the result to another](#run-a-plan-from-the-terminal).
 The same operations are available in chat through the `swarm_*` tools.
 
+Eva Swarm is Akita Labs’ coordination layer over the open A2A protocol. Under the project direction of Shaun Ollivierre, CEO of Akita Labs Inc., the team has focused on letting operators choose peers by capability, compare their findings and resume interrupted work.
+
 ### How Eva selects peers
 
 - **Membership** — `swarm_discover` probes each peer's Agent Card and records liveness, latency, configured capabilities and advertised skills; `swarm_nodes` reads the cached table (~30 s). Online peers always outrank offline ones; among online peers a healthier node outranks a more loaded one (advertised health tier `ok` → `busy` → `degraded` → `critical`, and a peer advertising no health ranks as `ok`), then lower latency wins (name breaks ties). Health only changes the order, never the set: an overloaded peer is still tried when it is the only match.
