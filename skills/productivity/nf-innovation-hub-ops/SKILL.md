@@ -1,5 +1,5 @@
 ---
-name: rankin-hub-ops
+name: nf-innovation-hub-ops
 description: "Niagara Falls Rankin Innovation Hub assistant: live events, programs, tour prep and contact routing from nfinnovationhub.ca."
 version: 1.0.0
 author: Akita Labs + Eva
@@ -15,8 +15,8 @@ metadata:
 # Rankin Hub Ops
 
 Answer questions about the Niagara Falls Rankin Innovation Hub (4551 Zimmerman
-Ave, Niagara Falls) from its live public site via the `rankin-hub` plugin
-(toolset `rankin-hub`), and prepare tour/intake requests for human-confirmed
+Ave, Niagara Falls) from its live public site via the `nf-innovation-hub` plugin
+(toolset `nf-innovation-hub`), and prepare tour/intake requests for human-confirmed
 handoff. Built by Akita Labs as the Hub's AI front-desk concept: the plugin is
 **read-only** — it never submits the Hub's contact or tour forms.
 
@@ -35,14 +35,14 @@ handoff. Built by Akita Labs as the Hub's AI front-desk concept: the plugin is
 
 | Need | Tool | CLI |
 |---|---|---|
-| Site health + counts | `hub_status` | `eva rankin status [--json]` |
-| Upcoming events | `hub_events(upcoming_only?=true, limit?)` | `eva rankin events [--limit N] [--json]` |
-| Programs + apply links | `hub_programs` | `eva rankin programs [--json]` |
-| Contact directory | `hub_contact` | `eva rankin contact [--json]` |
-| Tour booking fields | `hub_tour` | `eva rankin tour [--json]` |
-| Latest news | `hub_news(limit?)` | `eva rankin news [--limit N] [--json]` |
-| Combined digest | `hub_updates` | `eva rankin updates [--json]` |
-| Site search | `hub_search(query, limit?)` | `eva rankin search QUERY [--json]` |
+| Site health + counts | `hub_status` | `eva nf-innovation-hub status [--json]` |
+| Upcoming events | `hub_events(upcoming_only?=true, limit?)` | `eva nf-innovation-hub events [--limit N] [--json]` |
+| Programs + apply links | `hub_programs` | `eva nf-innovation-hub programs [--json]` |
+| Contact directory | `hub_contact` | `eva nf-innovation-hub contact [--json]` |
+| Tour booking fields | `hub_tour` | `eva nf-innovation-hub tour [--json]` |
+| Latest news | `hub_news(limit?)` | `eva nf-innovation-hub news [--limit N] [--json]` |
+| Combined digest | `hub_updates` | `eva nf-innovation-hub updates [--json]` |
+| Site search | `hub_search(query, limit?)` | `eva nf-innovation-hub search QUERY [--json]` |
 
 ## Procedure
 
@@ -78,8 +78,8 @@ handoff. Built by Akita Labs as the Hub's AI front-desk concept: the plugin is
 
 ## Verify
 
-- `eva rankin status --json` — reachable, `upcoming_events`/`programs` counts.
-- `eva rankin events --limit 3 --json` — ISO `starts_at`, venues, URLs.
-- `eva rankin contact --json` — phone, hours, departments, categories.
-- `eva rankin tour --json` — `booking_url`, spaces, time options.
-- Offline tests: `cd /srv/eva-agent && uv run --with pytest --no-project python -m pytest /srv/eva-market/plugins/rankin-hub/tests -q`
+- `eva nf-innovation-hub status --json` — reachable, `upcoming_events`/`programs` counts.
+- `eva nf-innovation-hub events --limit 3 --json` — ISO `starts_at`, venues, URLs.
+- `eva nf-innovation-hub contact --json` — phone, hours, departments, categories.
+- `eva nf-innovation-hub tour --json` — `booking_url`, spaces, time options.
+- Offline tests: `cd /srv/eva-agent && uv run --with pytest --no-project python -m pytest /srv/eva-market/plugins/nf-innovation-hub/tests -q`

@@ -1,0 +1,28 @@
+name: nf-innovation-hub
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: e4cce9725e73615de3127a3643623f7a28cf2aa5
+subdir: plugins/nf-innovation-hub
+title: NF Innovation Hub
+description: "Niagara Falls Rankin Innovation Hub assistant for Eva (toolset nf-innovation-hub: hub_status, hub_events, hub_programs, hub_contact, hub_tour, hub_news, hub_updates, hub_search) plus the `eva nf-innovation-hub status|events|programs|contact|tour|news|updates|search` CLI, every subcommand accepting --json. Reads only the public site nfinnovationhub.ca: events are parsed from the server-rendered Modern Events Calendar cards on /events/ (the mec/v1 API returns an empty list), programs and news come from the WordPress REST API (Ignite, Elevate, Bloom by MWM, E=STEAM, Blue Ocean Angels and their apply pages), and the contact directory (hours, phone, department mailtos, form categories) and tour-booking fields (spaces of interest and time preferences) are parsed live from /contact/ and /book-a-tour/ — no staff names or emails are hardcoded. Read-only by design: the plugin never submits contact or tour forms; it prepares intake details for a human-confirmed handoff to the Hub's own forms. Responses are cached per profile (default 300 s) and stale readings are labelled when a refresh fails. No API key or account is needed, no personal data leaves the machine, and nothing is written outside plugin state."
+maintainer: Akita Labs
+tier: official
+category: productivity
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/nf-innovation-hub/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/e4cce9725e73615de3127a3643623f7a28cf2aa5/plugins/nf-innovation-hub/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+    - hub_contact
+    - hub_events
+    - hub_news
+    - hub_programs
+    - hub_search
+    - hub_status
+    - hub_tour
+    - hub_updates
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
