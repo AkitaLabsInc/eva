@@ -6,7 +6,7 @@ title: Niagara Region
 description: "Niagara Region services for Eva from live official feeds (toolset niagara-region: region_status, transit_routes, transit_stops_near, transit_next, transit_route_detail, transit_realtime, waste_lookup, opendata_search, region_news) plus the `eva niagara-region status|routes|stops|next|route|realtime|waste|opendata|news` CLI, every subcommand accepting --json. Transit reads the official Niagara Region Transit GTFS static feed (99 routes, ~1,900 stops) cached per profile: route search, stops near a point, next departures with calendar service-day evaluation in America/Toronto, and route stop sequences. Real-time vehicle positions are decoded from the Region's GTFS-Realtime protobuf feed (trip updates and alerts are health-reported; positions are labelled with age and never invented). Waste lookup probes the Region's collection-schedule web flow and, where no keyless per-address endpoint is verifiable, returns the official 2027 guide rules (Week A/Week B municipalities, green bin weekly, curb by 7 a.m.) clearly labelled guide-based with the address finder deep link. Open data searches the Niagara Open Data CKAN portal (niagaraopendata.ca) with organization filters. Read-only GETs to allowlisted Region hosts only; no API key or account is needed and no personal data leaves the machine."
 maintainer: Akita Labs
 tier: official
-category: productivity
+category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/niagara-region-desk/README.md

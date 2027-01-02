@@ -6,7 +6,7 @@ title: Canada Transit
 description: "Canadian transit schedules and real-time vehicles for 17 agencies in one Eva plugin (toolset canada-transit: transit_status, transit_routes, transit_stops_near, transit_next, transit_route_detail, transit_realtime) plus the `eva canada-transit status|routes|stops|next|route|realtime` CLI, every subcommand accepting --json. A generalized GTFS engine (the Niagara Region proven pattern): static feeds parsed and cached per agency with calendar service-day evaluation in each feed's timezone, stops-near search, next departures, route stop sequences, and minimal-protobuf GTFS-Realtime vehicle decoding (TTC 1,300+ vehicles, ETS, MiWay, Brampton, London, Sarnia keyless at verification). Agencies: TTC, STM, MiWay, Brampton Transit, TransLink, Calgary Transit, ETS Edmonton, RTC Québec, BC Transit Victoria + Kamloops, London Transit, Regina Transit, Barrie Transit (licence-gated, labelled), Sarnia Transit, Milton Transit, Yellowknife and Whitehorse (status-only where no feed is published). STM and TransLink real-time need free developer API keys (stm_api_key / translink_api_key settings or STM_API_KEY / TRANSLINK_API_KEY env) — without a key the agency reports a labelled key-missing health result, never invented positions. Keys are never echoed."
 maintainer: Akita Labs
 tier: official
-category: productivity
+category: tools
 requires_hermes: '>=1.1.0'
 version: 0.1.0
 docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/canada-transit-desk/README.md
