@@ -1,0 +1,39 @@
+name: usb-phones
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: dedd0ca0b5f2b363428621c359635a881a07a64a
+subdir: plugins/usb-phones
+title: USB Phones
+description: 'USB phone access for Eva (toolset usb_phones: phone_list, phone_info,
+  phone_files, phone_pull, phone_screenshot, phone_status, plus the `eva phone` CLI).
+  Android phones are reached through fixed adb templates (devices -l, shell getprop,
+  shell ls, pull, exec-out screencap); iOS phones through libimobiledevice (idevice_id,
+  ideviceinfo) for listing/info only — iOS file listing, pulling and screenshots return
+  an honest unsupported error instead of mounting or pairing anything. There is no
+  arbitrary shell/adb command parameter: callers supply only a validated serial, an
+  absolute on-device path (strict whitelist, no `..`), and a local destination that
+  must stay inside the plugin data dir or the profile home unless allow_external_destinations
+  is explicitly enabled. phone_pull requires confirm=true; screenshots are written
+  to the plugin data dir. Disclosure: subprocesses are only the fixed adb / idevice_id
+  / ideviceinfo / --version probes listed in the README; device content is only moved
+  on explicit instructed calls (a confirmed pull, or a requested screenshot); no network,
+  no telemetry, no pairing and no lock-screen bypass of any kind.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/usb-phones/README.md
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - phone_files
+  - phone_info
+  - phone_list
+  - phone_pull
+  - phone_screenshot
+  - phone_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

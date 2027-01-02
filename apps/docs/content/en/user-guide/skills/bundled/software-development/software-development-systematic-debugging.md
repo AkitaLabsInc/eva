@@ -1,14 +1,14 @@
 ---
-title: "Systematic Debugging — 4-phase root cause debugging: understand bugs before fixing"
+title: "Systematic Debugging — 4-phase root-cause debugging: understand before fixing"
 sidebar_label: "Systematic Debugging"
-description: "4-phase root cause debugging: understand bugs before fixing"
+description: "4-phase root-cause debugging: understand before fixing"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Systematic Debugging
 
-4-phase root cause debugging: understand bugs before fixing.
+4-phase root-cause debugging: understand before fixing.
 
 ## Skill metadata
 

@@ -1,28 +1,41 @@
 name: mavlink
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: b12975688bfd9088ff3a6f141dfe53bcbea91f7f
+sha: 244dd73c2a0a3a1a7d374b14a215d8311ff9216c
 subdir: plugins/mavlink
 title: MAVLink Vehicle Control
-description: 'MAVLink vehicle control for PX4, ArduPilot and ArduRover-style vehicles (toolset mavlink: mavlink_status, mavlink_arm, mavlink_set_mode, mavlink_takeoff, mavlink_goto, mavlink_drive, mavlink_rtl, mavlink_land, mavlink_commands, plus `eva mavlink` CLI). Simulator transport is the default (local SQLite vehicle state: armed, mode, lat/lon/alt, heading, battery, home, command log) so every safety rule is exercised offline with no hardware. Optional transport=pymavlink connects to a real autopilot (udp:127.0.0.1:14550 or serial) when the pymavlink package is installed; it is guarded and requires confirmation for arming and takeoff. Safety gates: arm/takeoff require explicit confirm=true, battery failsafe blocks arming, altitude cap and geofence radius are enforced, rover drive supports forward/back/ left/right with speed and duration. No network unless transport=pymavlink is configured.'
+description: 'MAVLink vehicle control for PX4, ArduPilot and ArduRover-style vehicles
+  (toolset mavlink: mavlink_status, mavlink_arm, mavlink_set_mode, mavlink_takeoff,
+  mavlink_goto, mavlink_drive, mavlink_rtl, mavlink_land, mavlink_commands, plus `eva
+  mavlink` CLI). Simulator transport is the default (local SQLite vehicle state: armed,
+  mode, lat/lon/alt, heading, battery, home, command log) so every safety rule is
+  exercised offline with no hardware. Optional transport=pymavlink connects to a real
+  autopilot (udp:127.0.0.1:14550 or serial) when the pymavlink package is installed;
+  it is guarded and requires confirmation for arming and takeoff. Safety gates: arm/takeoff
+  require explicit confirm=true, battery failsafe blocks arming, altitude cap and
+  geofence radius are enforced, rover drive supports forward/back/ left/right with
+  speed and duration. No network unless transport=pymavlink is configured.'
 maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: '>=1.1.0'
-version: 0.1.0
-docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/mavlink/README.md
+version: 0.1.1
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/mavlink/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/244dd73c2a0a3a1a7d374b14a215d8311ff9216c/plugins/mavlink/assets/banner.png
 readme: true
 platforms: []
 capabilities:
   provides_tools:
-    - mavlink_arm
-    - mavlink_commands
-    - mavlink_drive
-    - mavlink_goto
-    - mavlink_land
-    - mavlink_rtl
-    - mavlink_set_mode
-    - mavlink_status
-    - mavlink_takeoff
+  - mavlink_arm
+  - mavlink_commands
+  - mavlink_drive
+  - mavlink_goto
+  - mavlink_land
+  - mavlink_rtl
+  - mavlink_set_mode
+  - mavlink_status
+  - mavlink_takeoff
   provides_hooks: []
   provides_middleware: []
   requires_env: []

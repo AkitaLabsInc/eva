@@ -1,6 +1,6 @@
 ---
 name: uav-vision-ops
-description: "Use when drone or rover vision drives inspection decisions."
+description: "Use when drone/rover vision drives inspection decisions."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT

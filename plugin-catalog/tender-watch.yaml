@@ -1,0 +1,36 @@
+name: tender-watch
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c23024141760b65b0651fa7f4e7de469b324de50
+subdir: plugins/tender-watch
+title: Tender Watch
+description: 'Tender Watch for Eva: EU public procurement notices from the TED Search
+  API v3 (POST https://api.ted.europa.eu/v3/notices/search; expert query built from
+  full text, optional 3-letter buyer country and CPV prefix; verified keyless 2027-01-02,
+  with an optional ted_api_key setting sent as X-API-Key) and awarded US federal contract
+  spending from USAspending (POST https://api.usaspending.gov/api/v2/search/spending_by_award/,
+  keyword filter, award types A-D, sorted by award amount). Tools (toolset tender):
+  tender_status, tender_eu, tender_us; CLI: `eva tender status|eu|us`. Fixed HTTPS
+  hosts only with stdlib urllib, timeouts, a plugin User-Agent and JSON bodies built
+  from fixed fields (no URL from tool arguments); limits clamped to 1-100; no API
+  key required; no telemetry, no subprocesses, no background work, no local storage.
+  USAspending covers awarded contracts, not open solicitations; TED is the official
+  EU notices journal and results are as published, possibly updated or corrected.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/tender-watch/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/tender-watch/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - tender_eu
+  - tender_status
+  - tender_us
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

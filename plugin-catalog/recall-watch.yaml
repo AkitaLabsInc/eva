@@ -1,0 +1,40 @@
+name: recall-watch
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c23024141760b65b0651fa7f4e7de469b324de50
+subdir: plugins/recall-watch
+title: Recall Watch
+description: 'Recall Watch for Eva: food and drug recall search from openFDA enforcement
+  reports (api.fda.gov/food/enforcement.json, api.fda.gov/drug/enforcement.json),
+  VIN decoding from NHTSA vPIC (vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/{vin})
+  and vehicle recall campaigns from NHTSA (api.nhtsa.gov/recalls/recallsByVehicle,
+  modelYear parameter), plus a local SQLite watchlist that re-checks saved openFDA
+  searches and vehicles. Tools (toolset recall): recall_status, recall_fda, recall_vin,
+  recall_vehicle, recall_watchlist; CLI: `eva recall status|fda|vin|vehicle|watchlist`.
+  All sources are public and keyless; an optional openFDA api_key setting raises openFDA
+  rate limits. Fixed HTTPS hosts only (stdlib urllib with timeouts and a plugin User-Agent),
+  URL parameters built with urllib.parse.urlencode, no URL accepted from tool arguments,
+  limits clamped to 1-100, no telemetry, no subprocesses, no background work. Watchlist
+  rows live in recall.db under the plugin data directory and contain only the queries
+  the user saves. Recall data is as published by FDA and NHTSA, can lag or be incomplete,
+  and is informational — not a safety, medical, legal or repair decision.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/recall-watch/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/recall-watch/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - recall_fda
+  - recall_status
+  - recall_vehicle
+  - recall_vin
+  - recall_watchlist
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

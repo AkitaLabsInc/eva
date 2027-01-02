@@ -1,6 +1,6 @@
 ---
 name: tracker-ops
-description: "Use when objects need persistent track ids, paths or dwell."
+description: "Use when tracking objects: persistent ids, paths, dwell."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT

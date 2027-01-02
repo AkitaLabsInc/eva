@@ -1,14 +1,14 @@
 ---
-title: "Document To Action Items — Extract cited obligations, deadlines, tasks from documents"
+title: "Document To Action Items — Pull cited obligations, deadlines, tasks from documents"
 sidebar_label: "Document To Action Items"
-description: "Extract cited obligations, deadlines, tasks from documents"
+description: "Pull cited obligations, deadlines, tasks from documents"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Document To Action Items
 
-Extract cited obligations, deadlines, tasks from documents.
+Pull cited obligations, deadlines, tasks from documents.
 
 ## Skill metadata
 

@@ -1,6 +1,6 @@
 ---
 name: document-to-action-items
-description: "Extract cited obligations, deadlines, tasks from documents."
+description: "Pull cited obligations, deadlines, tasks from documents."
 version: 0.2.0
 author: Akita Labs + Eva
 license: MIT

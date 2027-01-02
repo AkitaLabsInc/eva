@@ -1,0 +1,38 @@
+name: uk-brief
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c23024141760b65b0651fa7f4e7de469b324de50
+subdir: plugins/uk-brief
+title: UK Brief
+description: 'UK public-data brief for Eva. Five tools (toolset uk-brief: uk_status,
+  uk_gov_search, uk_company, uk_flood, uk_crime) and `eva uk status|gov|company|flood|crime`.
+  Sources: GOV.UK search API (https://www.gov.uk/api/search.json?q=&count= — verified
+  live 2027-01-02), Companies House search (https://api.company-information.service.gov.uk/search/companies?q=&items_per_page=,
+  HTTP Basic with the companies_house_api_key setting as username and a blank password
+  — endpoint verified, requires key), Environment Agency flood-monitoring (https://environment.data.gov.uk/flood-monitoring/id/floods
+  with min-severity, lat, long and dist — verified live 2027-01-02; note the hyphen
+  and `long`, not `min_severity`/`limit`) and UK Police street crime (https://data.police.uk/api/crimes-street/all-crime?lat=&lng=&date=YYYY-MM
+  — verified live; large results summarized into counts and a small sample). Normalized
+  results carry source URLs and Open Government Licence v3.0 attribution. The Companies
+  House key is only sent to api.company-information.service.gov.uk and never returned
+  or echoed. HTTPS only, timeout and size caps, no telemetry, cache or subprocesses.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/uk-brief/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/uk-brief/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - uk_company
+  - uk_crime
+  - uk_flood
+  - uk_gov_search
+  - uk_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

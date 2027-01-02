@@ -1,6 +1,6 @@
 ---
 name: reticulum-ops
-description: "Use when sending LXMF or Reticulum messages and identities."
+description: "Use when sending LXMF/Reticulum messages and identities."
 version: 1.0.0
 author: Akita Labs + Eva
 license: MIT

@@ -9,10 +9,14 @@
     "security-object-recognizer-ops",
     "security-plate-reader-ops",
     "security-reticulum-ops",
+    "security-robotics-ops",
     "security-sentinel-bridge-ops",
     "security-sentinel-ops",
     "security-tracker-ops",
     "security-uav-vision-ops",
-    "security-vision-pipeline-ops"
+    "security-usb-phone-ops",
+    "security-vision-pipeline-ops",
+    "security-vision-sidecar-ops",
+    "security-webcam-ops"
   ]
 }

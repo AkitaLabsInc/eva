@@ -1,6 +1,6 @@
 ---
 name: jailed-build
-description: "Run untrusted commands in a throwaway FreeBSD jail sandbox."
+description: "Run untrusted commands in a throwaway FreeBSD jail."
 version: 1.0.1
 author: Akita Labs + Eva
 license: MIT

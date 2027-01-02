@@ -1,0 +1,40 @@
+name: statcan-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c23024141760b65b0651fa7f4e7de469b324de50
+subdir: plugins/statcan-desk
+title: StatCan Desk
+description: 'Statistics Canada and Bank of Canada data desk for Eva. Five tools (toolset
+  statcan-desk: statcan_status, statcan_cube, statcan_vectors, boc_series, boc_lists)
+  and `eva statcan status|cube|vectors|boc|boc-lists`. Sources: Statistics Canada
+  Web Data Service (base https://www150.statcan.gc.ca/t1/wds/rest/ — getCubeMetadata
+  POST [{"productId": N}], getDataFromVectorsAndLatestNPeriods POST [{"vectorId":
+  N, "latestN": n}], getAllCubesListLite; endpoint paths and bodies follow the official
+  WDS User Guide, while live requests from this host returned HTTP 403 security check
+  on 2027-01-02) and Bank of Canada Valet (base https://www.bankofcanada.ca/valet/
+  — observations/{series}/json?start_date=&end_date= and lists/{series,groups}/json,
+  verified live 2027-01-02; note the format is a path segment, not a .json suffix).
+  Normalized JSON: cube metadata with dimensions/footnotes, vector points with value_scaled
+  (decimals + scalar factor), Valet observations per date and series list search.
+  No API key; HTTPS only; fixed base URLs; timeout and 8 MB body caps; no cache, telemetry
+  or subprocesses.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/statcan-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/statcan-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - boc_lists
+  - boc_series
+  - statcan_cube
+  - statcan_status
+  - statcan_vectors
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

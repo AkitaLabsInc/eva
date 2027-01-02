@@ -745,11 +745,14 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - object-recognizer-ops: Record, filter and review object detections.
     - plate-reader-ops: Use when plate reads, watchlists or plate privacy matter.
     - reticulum-ops: Use when sending LXMF or Reticulum messages and identities.
+    - robotics-ops: Use when registering or safely moving robots.
     - sentinel-bridge-ops: Use when perception results should become Sentinel events.
     - sentinel-ops: Use when events, zones, rules or incidents need triage.
     - tracker-ops: Use when objects need persistent track ids, paths or dwell.
     - uav-vision-ops: Use when drone or rover vision drives inspection decisions.
+    - usb-phone-ops: Use when handling a phone connected over USB (adb/iOS).
     - vision-pipeline-ops: Connect cameras, object tracks and Sentinel events.
+    - webcam-ops: Use when a USB/UVC webcam must be found, probed or captured.
   - xurl: X/Twitter via xurl CLI: raw post search, posting, DM, media.
   software-development:
     - codebase-inspection: Inspect codebases w/ pygount: LOC, languages, ratios.

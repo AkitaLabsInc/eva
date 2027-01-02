@@ -1,26 +1,36 @@
 name: camera-gateway
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: b12975688bfd9088ff3a6f141dfe53bcbea91f7f
+sha: 244dd73c2a0a3a1a7d374b14a215d8311ff9216c
 subdir: plugins/camera-gateway
 title: Camera Gateway
-description: 'General camera registry and frame gateway for Eva (toolset camera: camera_add, camera_list, camera_remove, camera_snapshot, camera_frames, camera_health, camera_prune, plus `eva camera` CLI). Cameras can be simulators (deterministic synthetic PPM frames, no hardware), local image files, RTSP/device sources captured with the ffmpeg binary when configured, or a device path. Frames are stored under the plugin data directory with SHA-256 and metadata in one local SQLite database cameras.db; retention pruning removes old files. Network is touched only for a configured rtsp:// URL; no telemetry, no model calls, no camera library needed for sim/file modes.'
+description: 'General camera registry and frame gateway for Eva (toolset camera: camera_add,
+  camera_list, camera_remove, camera_snapshot, camera_frames, camera_health, camera_prune,
+  plus `eva camera` CLI). Cameras can be simulators (deterministic synthetic PPM frames,
+  no hardware), local image files, RTSP/device sources captured with the ffmpeg binary
+  when configured, or a device path. Frames are stored under the plugin data directory
+  with SHA-256 and metadata in one local SQLite database cameras.db; retention pruning
+  removes old files. Network is touched only for a configured rtsp:// URL; no telemetry,
+  no model calls, no camera library needed for sim/file modes.'
 maintainer: Akita Labs
 tier: official
 category: tools
 requires_hermes: '>=1.1.0'
-version: 0.1.0
-docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/camera-gateway/README.md
+version: 0.1.1
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/camera-gateway/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/244dd73c2a0a3a1a7d374b14a215d8311ff9216c/plugins/camera-gateway/assets/banner.png
 readme: true
 platforms: []
 capabilities:
   provides_tools:
-    - camera_add
-    - camera_frames
-    - camera_health
-    - camera_list
-    - camera_prune
-    - camera_remove
-    - camera_snapshot
+  - camera_add
+  - camera_frames
+  - camera_health
+  - camera_list
+  - camera_prune
+  - camera_remove
+  - camera_snapshot
   provides_hooks: []
   provides_middleware: []
   requires_env: []

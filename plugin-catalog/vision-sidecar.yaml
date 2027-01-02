@@ -1,0 +1,45 @@
+name: vision-sidecar
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: c23024141760b65b0651fa7f4e7de469b324de50
+subdir: plugins/vision-sidecar
+title: Vision Sidecar
+description: "Hosted vision helpers for Eva's camera/object pipeline (toolset vision-sidecar:
+  vision_sidecar_status, vision_describe, vision_detect) plus the `eva vision-sidecar
+  status|describe|detect` CLI. vision_describe sends one image (a local file path
+  up to max_image_bytes as a base64 data URL, or an http(s) URL by reference) to OpenRouter
+  chat completions (POST https://openrouter.ai/api/v1/chat/completions) with the configured
+  vision_model (default openai/gpt-4o-mini; set a vision-capable model id) and asks
+  for strict JSON {observation, confidence, hazards[], recommended_action}; the result
+  is parsed and normalized with a low_confidence flag. vision_detect sends one image
+  (raw base64 body or image URL query) to Roboflow hosted inference (POST https://detect.roboflow.com/{model_id}?api_key=...)
+  and returns detections {label, confidence, bbox} sorted by confidence, with Roboflow's
+  centre coordinates converted to top-left [x, y, width, height] bbox normalized 0-1
+  when image dimensions are published (pixels otherwise). API keys come from plugin
+  settings openrouter_api_key / roboflow_api_key, then environment variables OPENROUTER_API_KEY
+  / ROBOFLOW_API_KEY, then the profile's declared secrets; keys are never logged or
+  echoed and a missing key is a tool error. Disclosure: images/frames leave the machine
+  to OpenRouter or Roboflow only when vision_describe / vision_detect is called, so
+  send frames only with authorization and privacy permission (do not send faces or
+  plates without permission); never auto-act on low confidence; provider errors are
+  reported honestly. Read-only HTTPS requests to openrouter.ai and detect.roboflow.com
+  only; no telemetry, no subprocesses, no background jobs, no self-updating, nothing
+  written to disk."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/vision-sidecar/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/c23024141760b65b0651fa7f4e7de469b324de50/plugins/vision-sidecar/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - vision_describe
+  - vision_detect
+  - vision_sidecar_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

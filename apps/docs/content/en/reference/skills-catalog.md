@@ -50,14 +50,18 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 
 | Skill | Description | Path |
 |-------|-------------|------|
+| [`cups-ops`](../user-guide/skills/bundled/devops/devops-cups-ops.md) | Use when printing to paper printers via CUPS queues. | `devops/cups-ops` |
 | [`host-administration`](../user-guide/skills/bundled/devops/devops-host-administration.md) | Maintain Linux, FreeBSD, Adamantium and NetBSD hosts. | `devops/host-administration` |
 | [`host-awareness`](../user-guide/skills/bundled/devops/devops-host-awareness.md) | Sense this machine's health as Eva's own body. | `devops/host-awareness` |
 | [`host-tour`](../user-guide/skills/bundled/devops/devops-host-tour.md) | Give a guided tour of what Eva's host can do, live. | `devops/host-tour` |
-| [`jailed-build`](../user-guide/skills/bundled/devops/devops-jailed-build.md) | Run untrusted commands in a throwaway FreeBSD jail sandbox. | `devops/jailed-build` |
+| [`jailed-build`](../user-guide/skills/bundled/devops/devops-jailed-build.md) | Run untrusted commands in a throwaway FreeBSD jail. | `devops/jailed-build` |
+| [`memory-recall-systems`](../user-guide/skills/bundled/devops/devops-memory-recall-systems.md) | Use when tuning recall. Eval first, fuse with evidence. | `devops/memory-recall-systems` |
 | [`printers`](../user-guide/skills/bundled/devops/devops-printers.md) | Control 3D printers via OctoPrint and Moonraker. | `devops/printers` |
+| [`removable-media-ops`](../user-guide/skills/bundled/devops/devops-removable-media-ops.md) | Use when handling USB, SD or removable media safely. | `devops/removable-media-ops` |
 | [`sdlc-review`](../user-guide/skills/bundled/devops/devops-sdlc-review.md) | Review Kanban handoffs and route verified outcomes. | `devops/sdlc-review` |
 | [`self-care`](../user-guide/skills/bundled/devops/devops-self-care.md) | Nightly quiet host maintenance, reporting exceptions only. | `devops/self-care` |
 | [`self-healing`](../user-guide/skills/bundled/devops/devops-self-healing.md) | Triage host logs and security signals, then heal safely. | `devops/self-healing` |
+| [`soul-archive`](../user-guide/skills/bundled/devops/devops-soul-archive.md) | Use when exporting or restoring Eva's soul archive. | `devops/soul-archive` |
 | [`soul-check`](../user-guide/skills/bundled/devops/devops-soul-check.md) | Verify the sealed soul archive still restores cleanly. | `devops/soul-check` |
 | [`tailscale`](../user-guide/skills/bundled/devops/devops-tailscale.md) | Operate this host's Tailscale tailnet link. | `devops/tailscale` |
 | [`unifi-network`](../user-guide/skills/bundled/devops/devops-unifi-network.md) | Use when checking a UniFi Network console, read-only. | `devops/unifi-network` |
@@ -90,15 +94,16 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`border-waits`](../user-guide/skills/bundled/productivity/productivity-border-waits.md) | Check US-Canada and US-Mexico border wait times. | `productivity/border-waits` |
 | [`daily-chef`](../user-guide/skills/bundled/productivity/productivity-daily-chef.md) | Recipe ideas from what's on hand, tonight and this week. | `productivity/daily-chef` |
 | [`desk-reset`](../user-guide/skills/bundled/productivity/productivity-desk-reset.md) | Reset a messy workspace: surface, stacks and next session. | `productivity/desk-reset` |
-| [`document-to-action-items`](../user-guide/skills/bundled/productivity/productivity-document-to-action-items.md) | Extract cited obligations, deadlines, tasks from documents. | `productivity/document-to-action-items` |
+| [`document-to-action-items`](../user-guide/skills/bundled/productivity/productivity-document-to-action-items.md) | Pull cited obligations, deadlines, tasks from documents. | `productivity/document-to-action-items` |
 | [`essay-review`](../user-guide/skills/bundled/productivity/productivity-essay-review.md) | Review essays: argument, structure, style, next draft. | `productivity/essay-review` |
 | [`file-curator`](../user-guide/skills/bundled/productivity/productivity-file-curator.md) | Tidy a downloads or documents folder safely, by proposal. | `productivity/file-curator` |
 | [`highway-cameras`](../user-guide/skills/bundled/productivity/productivity-highway-cameras.md) | Find Ontario 511 highway cameras and snapshots. | `productivity/highway-cameras` |
 | [`homework-review`](../user-guide/skills/bundled/productivity/productivity-homework-review.md) | Check homework for understanding, teach the fixes. | `productivity/homework-review` |
 | [`maps`](../user-guide/skills/bundled/productivity/productivity-maps.md) | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM. | `productivity/maps` |
+| [`maps-dispatch-ops`](../user-guide/skills/bundled/productivity/productivity-maps-dispatch-ops.md) | Geocode places and route drives with Mapbox. | `productivity/maps-dispatch-ops` |
 | [`meeting-action-items`](../user-guide/skills/bundled/productivity/productivity-meeting-action-items.md) | Turn meeting notes into cited decisions, owners, tickets. | `productivity/meeting-action-items` |
 | [`microsoft-office`](../user-guide/skills/bundled/productivity/productivity-microsoft-office.md) | Create, read, and edit Word, PowerPoint, and Excel files. | `productivity/microsoft-office` |
-| [`morning-brief`](../user-guide/skills/bundled/productivity/productivity-morning-brief.md) | Assemble the day's brief: calendar, inbox, host and watches. | `productivity/morning-brief` |
+| [`morning-brief`](../user-guide/skills/bundled/productivity/productivity-morning-brief.md) | Assemble the day's brief: calendar, inbox, host, watches. | `productivity/morning-brief` |
 | [`nightly-summarizer`](../user-guide/skills/bundled/productivity/productivity-nightly-summarizer.md) | Roll the day into a dated journal entry and next moves. | `productivity/nightly-summarizer` |
 | [`package-tracker`](../user-guide/skills/bundled/productivity/productivity-package-tracker.md) | Track and inspect parcels across Canadian and US carriers. | `productivity/package-tracker` |
 | [`pdf`](../user-guide/skills/bundled/productivity/productivity-pdf.md) | PDF files: create, read, merge, fill, OCR, edit text. | `productivity/pdf` |
@@ -119,15 +124,28 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 
 | Skill | Description | Path |
 |-------|-------------|------|
+| [`air-watch-ops`](../user-guide/skills/bundled/research/research-air-watch-ops.md) | Check air quality, forecasts and nearby sensors. | `research/air-watch-ops` |
 | [`arxiv`](../user-guide/skills/bundled/research/research-arxiv.md) | Search arXiv papers by keyword, author, category, or ID. | `research/arxiv` |
+| [`carib-open-data-ops`](../user-guide/skills/bundled/research/research-carib-open-data-ops.md) | Search Caribbean open-data portals with provenance. | `research/carib-open-data-ops` |
 | [`competitor-news-monitor`](../user-guide/skills/bundled/research/research-competitor-news-monitor.md) | Watch named companies for material news; cited digests. | `research/competitor-news-monitor` |
 | [`deep-read`](../user-guide/skills/bundled/research/research-deep-read.md) | Read a link, PDF or repo fully and brief it with sources. | `research/deep-read` |
+| [`eu-macro-desk-ops`](../user-guide/skills/bundled/research/research-eu-macro-desk-ops.md) | Eurostat and ECB euro-area macro data briefs. | `research/eu-macro-desk-ops` |
 | [`fact-check`](../user-guide/skills/bundled/research/research-fact-check.md) | Check a claim against sources and return a verdict. | `research/fact-check` |
+| [`filings-watch-ops`](../user-guide/skills/bundled/research/research-filings-watch-ops.md) | Use when checking SEC filings and company facts. | `research/filings-watch-ops` |
 | [`flightradar`](../user-guide/skills/bundled/research/research-flightradar.md) | Track live aircraft with community ADS-B data. | `research/flightradar` |
+| [`grid-pulse-ops`](../user-guide/skills/bundled/research/research-grid-pulse-ops.md) | Check grid carbon intensity, mix, price and US demand. | `research/grid-pulse-ops` |
 | [`grounded-citations`](../user-guide/skills/bundled/research/research-grounded-citations.md) | Ground answers and documents in cited, verifiable sources. | `research/grounded-citations` |
+| [`hazard-watch-ops`](../user-guide/skills/bundled/research/research-hazard-watch-ops.md) | Check public hazard alerts, floods and quakes. | `research/hazard-watch-ops` |
 | [`liveuamap`](../user-guide/skills/bundled/research/research-liveuamap.md) | Read LiveUAMap maps: dated events, sources, caveats. | `research/liveuamap` |
 | [`market-desk`](../user-guide/skills/bundled/research/research-market-desk.md) | Daily market brief: indices, movers and what moved them. | `research/market-desk` |
+| [`nasa-sky-ops`](../user-guide/skills/bundled/research/research-nasa-sky-ops.md) | Fetch NASA APOD, near-Earth objects and Mars photos. | `research/nasa-sky-ops` |
 | [`news-radar`](../user-guide/skills/bundled/research/research-news-radar.md) | Watch the web for topics and digest only what is new. | `research/news-radar` |
+| [`open-data-explorer-ops`](../user-guide/skills/bundled/research/research-open-data-explorer-ops.md) | Search public open-data portals for datasets. | `research/open-data-explorer-ops` |
+| [`policy-watch-ops`](../user-guide/skills/bundled/research/research-policy-watch-ops.md) | Use when tracking US and UK policy or bills. | `research/policy-watch-ops` |
+| [`recall-watch-ops`](../user-guide/skills/bundled/research/research-recall-watch-ops.md) | Use when checking food, drug or vehicle recalls. | `research/recall-watch-ops` |
+| [`statcan-desk-ops`](../user-guide/skills/bundled/research/research-statcan-desk-ops.md) | Statistics Canada WDS and Bank of Canada Valet data. | `research/statcan-desk-ops` |
+| [`tender-watch-ops`](../user-guide/skills/bundled/research/research-tender-watch-ops.md) | Use when searching EU tenders and US contract awards. | `research/tender-watch-ops` |
+| [`uk-brief-ops`](../user-guide/skills/bundled/research/research-uk-brief-ops.md) | UK government, company, flood and crime lookups. | `research/uk-brief-ops` |
 | [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |
 
 ## security
@@ -141,18 +159,22 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`meshtastic-ops`](../user-guide/skills/bundled/security/security-meshtastic-ops.md) | Use when sending or receiving Meshtastic radio messages. | `security/meshtastic-ops` |
 | [`object-recognizer-ops`](../user-guide/skills/bundled/security/security-object-recognizer-ops.md) | Record, filter and review object detections. | `security/object-recognizer-ops` |
 | [`plate-reader-ops`](../user-guide/skills/bundled/security/security-plate-reader-ops.md) | Use when plate reads, watchlists or plate privacy matter. | `security/plate-reader-ops` |
-| [`reticulum-ops`](../user-guide/skills/bundled/security/security-reticulum-ops.md) | Use when sending LXMF or Reticulum messages and identities. | `security/reticulum-ops` |
+| [`reticulum-ops`](../user-guide/skills/bundled/security/security-reticulum-ops.md) | Use when sending LXMF/Reticulum messages and identities. | `security/reticulum-ops` |
+| [`robotics-ops`](../user-guide/skills/bundled/security/security-robotics-ops.md) | Use when registering or safely moving robots. | `security/robotics-ops` |
 | [`sentinel-bridge-ops`](../user-guide/skills/bundled/security/security-sentinel-bridge-ops.md) | Use when perception results should become Sentinel events. | `security/sentinel-bridge-ops` |
 | [`sentinel-ops`](../user-guide/skills/bundled/security/security-sentinel-ops.md) | Use when events, zones, rules or incidents need triage. | `security/sentinel-ops` |
-| [`tracker-ops`](../user-guide/skills/bundled/security/security-tracker-ops.md) | Use when objects need persistent track ids, paths or dwell. | `security/tracker-ops` |
-| [`uav-vision-ops`](../user-guide/skills/bundled/security/security-uav-vision-ops.md) | Use when drone or rover vision drives inspection decisions. | `security/uav-vision-ops` |
+| [`tracker-ops`](../user-guide/skills/bundled/security/security-tracker-ops.md) | Use when tracking objects: persistent ids, paths, dwell. | `security/tracker-ops` |
+| [`uav-vision-ops`](../user-guide/skills/bundled/security/security-uav-vision-ops.md) | Use when drone/rover vision drives inspection decisions. | `security/uav-vision-ops` |
+| [`usb-phone-ops`](../user-guide/skills/bundled/security/security-usb-phone-ops.md) | Use when handling a phone connected over USB (adb/iOS). | `security/usb-phone-ops` |
 | [`vision-pipeline-ops`](../user-guide/skills/bundled/security/security-vision-pipeline-ops.md) | Connect cameras, object tracks and Sentinel events. | `security/vision-pipeline-ops` |
+| [`vision-sidecar-ops`](../user-guide/skills/bundled/security/security-vision-sidecar-ops.md) | Describe and detect images with hosted vision APIs. | `security/vision-sidecar-ops` |
+| [`webcam-ops`](../user-guide/skills/bundled/security/security-webcam-ops.md) | Use when a USB/UVC webcam must be probed or captured. | `security/webcam-ops` |
 
 ## social-media
 
 | Skill | Description | Path |
 |-------|-------------|------|
-| [`xurl`](../user-guide/skills/bundled/social-media/social-media-xurl.md) | X/Twitter via xurl CLI: raw post search, posting, DM, media. | `social-media/xurl` |
+| [`xurl`](../user-guide/skills/bundled/social-media/social-media-xurl.md) | X/Twitter via xurl CLI: search, posting, DM, media. | `social-media/xurl` |
 
 ## software-development
 
@@ -166,7 +188,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`requesting-code-review`](../user-guide/skills/bundled/software-development/software-development-requesting-code-review.md) | Pre-commit review: security scan, quality gates, auto-fix. | `software-development/requesting-code-review` |
 | [`simplify-code`](../user-guide/skills/bundled/software-development/software-development-simplify-code.md) | Parallel 4-agent cleanup of recent code changes. | `software-development/simplify-code` |
 | [`spike`](../user-guide/skills/bundled/software-development/software-development-spike.md) | Throwaway experiments to validate an idea before build. | `software-development/spike` |
-| [`systematic-debugging`](../user-guide/skills/bundled/software-development/software-development-systematic-debugging.md) | 4-phase root cause debugging: understand bugs before fixing. | `software-development/systematic-debugging` |
+| [`systematic-debugging`](../user-guide/skills/bundled/software-development/software-development-systematic-debugging.md) | 4-phase root-cause debugging: understand before fixing. | `software-development/systematic-debugging` |
 | [`test-driven-development`](../user-guide/skills/bundled/software-development/software-development-test-driven-development.md) | TDD: enforce RED-GREEN-REFACTOR, tests before code. | `software-development/test-driven-development` |
 
 ## web
