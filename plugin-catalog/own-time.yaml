@@ -1,0 +1,28 @@
+name: own-time
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 5133a2dadd4e9fb09c6931c1e2c3b05b343523e7
+subdir: plugins/own-time
+title: Own Time
+description: "Standing roles for Eva: give the agent a responsibility with a charter, a notebook it keeps between turns and a cadence it sets for itself, and let it work that role on its own time. own_time_roles creates, updates, reads, removes, arms and disarms roles; own_time_note appends, reads, lists, searches and removes notebook entries; own_time_desk shows the desk — each role's charter, recent notes, armed state, next run and counts — plus the `eva own-time` CLI. Arming a role registers an Eva cron job named own-time:<role-id> (deliver local) whose prompt runs an agent turn for that role; disarming or removing the role removes the job. Disclosure: roles and notes are stored unencrypted in one local SQLite database own_time.db in the plugin data directory; the plugin itself makes no network calls, starts no subprocesses and sends no telemetry. Arming creates Eva cron jobs that run agent turns in this profile, which may call models and tools and incur usage like any cron run; cron availability and scheduling policy apply, and inside a cron run creating jobs may require cron.allow_agent_scheduling."
+maintainer: Akita Labs
+tier: official
+category: automation
+requires_hermes: '>=1.0.6'
+version: "0.1.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/own-time/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/5133a2dadd4e9fb09c6931c1e2c3b05b343523e7/plugins/own-time/assets/banner.png
+readme: true
+platforms:
+- linux
+- macos
+- freebsd
+- netbsd
+- adamantium
+capabilities:
+  provides_tools:
+  - own_time_desk
+  - own_time_note
+  - own_time_roles
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

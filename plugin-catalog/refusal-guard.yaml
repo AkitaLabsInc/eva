@@ -1,0 +1,30 @@
+name: refusal-guard
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 5133a2dadd4e9fb09c6931c1e2c3b05b343523e7
+subdir: plugins/refusal-guard
+title: Refusal Guard
+description: Watches Eva's replies for rule-based refusal phrasing and keeps a local SQLite log of what was refused, with tools refusal_guard_status, refusal_log and refusal_scan plus an `eva refusal-guard` CLI (status | log | scan | rules). An llm_request middleware can append an opt-in retry_preprompt (blank by default; ships no text of its own) to the next request in that session after a refusal. Disclosure — rule-based local detection only (English refusal phrases near the start of a reply; no semantic understanding, no automatic model retry or fallback); snippets of refused replies are stored locally and unencrypted in refusals.db under the plugin data directory; the optional preprompt is appended client-side to that session's next outgoing model request; no network calls, no subprocesses, no model calls.
+maintainer: Akita Labs
+tier: official
+category: models
+requires_hermes: '>=1.0.6'
+version: "0.1.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/refusal-guard/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/5133a2dadd4e9fb09c6931c1e2c3b05b343523e7/plugins/refusal-guard/assets/banner.png
+readme: true
+platforms:
+- linux
+- macos
+- freebsd
+- netbsd
+- adamantium
+capabilities:
+  provides_tools:
+  - refusal_guard_status
+  - refusal_log
+  - refusal_scan
+  provides_hooks:
+  - transform_llm_output
+  provides_middleware:
+  - llm_request
+  requires_env: []
