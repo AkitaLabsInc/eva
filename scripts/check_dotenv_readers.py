@@ -23,6 +23,7 @@ Usage: python3 scripts/check_dotenv_readers.py [paths...]
 from __future__ import annotations
 
 import ast
+import os
 import re
 import sys
 from pathlib import Path
@@ -149,10 +150,11 @@ def _iter_repo_python_files() -> list[Path]:
         if entry.is_file() and entry.suffix == ".py":
             paths.append(entry)
         elif entry.is_dir():
-            for py in sorted(entry.rglob("*.py")):
-                if not any(part in EXCLUDED_TOP_DIRS or part.startswith(".") for part in py.relative_to(ROOT).parts[:-1]):
-                    paths.append(py)
-    return paths
+            # Prune before descent. Nested dependency trees can dwarf the runtime.
+            for folder, dirs, files in os.walk(entry):
+                dirs[:] = [name for name in dirs if name not in EXCLUDED_TOP_DIRS and not name.startswith(".")]
+                paths.extend(Path(folder) / name for name in files if Path(name).match("*.py"))
+    return sorted(paths)
 
 
 def _iter_python_files(targets: list[str]) -> tuple[list[Path], list[str]]:

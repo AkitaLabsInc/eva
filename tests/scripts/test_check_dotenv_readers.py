@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,3 +49,29 @@ def test_ignores_unrelated_parse_stream_and_catches_dynamic_import_and_missing_t
     assert len(_MOD.scan_file(dyn)) == 1
 
     assert _MOD.main([str(tmp_path / "does_not_exist.py")]) == 1
+
+
+def test_repo_scan_skips_excluded_subtrees_but_explicit_paths_still_work(tmp_path, monkeypatch):
+    runtime = tmp_path / "apps" / "backend" / "runtime.py"
+    nested = tmp_path / "apps" / "ui-assets" / "node_modules"
+    generated = tmp_path / "apps" / ".build"
+    for folder in (runtime.parent, nested, generated):
+        folder.mkdir(parents=True)
+    runtime.write_text("import os\n", encoding="utf-8")
+    for folder in (nested, generated):
+        (folder / "unused.py").write_text("import dotenv\n", encoding="utf-8")
+
+    visited = set()
+    scandir = os.scandir
+
+    def record(directory):
+        if isinstance(directory, (str, Path)):
+            visited.add(Path(directory))
+        return scandir(directory)
+
+    monkeypatch.setattr(_MOD, "ROOT", tmp_path)
+    with monkeypatch.context() as scope:
+        scope.setattr(os, "scandir", record)
+        assert _MOD._iter_repo_python_files() == [runtime]
+    assert not visited.intersection({nested, generated})
+    assert _MOD.main([str(nested)]) == 1
