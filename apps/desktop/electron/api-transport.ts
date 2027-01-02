@@ -39,6 +39,8 @@ import http from 'node:http'
 import https from 'node:https'
 import zlib from 'node:zlib'
 
+import { type BackupRead, backupRead, wireBackupRead } from './gateway-backup'
+
 // JSON pool: many small concurrent calls (session lists, config, prompts).
 const HTTP_JSON_AGENT = new http.Agent({ keepAlive: true, maxSockets: 50 })
 const HTTPS_JSON_AGENT = new https.Agent({ keepAlive: true, maxSockets: 50 })
@@ -384,6 +386,7 @@ interface ConditionalCacheEntry {
 }
 
 interface ConditionalRequestContext {
+  backup?: BackupRead
   enabled: boolean
   fallbackBody?: string
   fallbackEtag?: string
@@ -590,7 +593,7 @@ function prepareConditionalHeaders(
   url: string,
   headers: Record<string, string>,
   scopeParts: Array<string | null | undefined>,
-  { addAcceptEncoding = true, bypass = false, cache = jsonConditionalCache } = {}
+  { addAcceptEncoding = true, allowBinaryBackup = false, bypass = false, cache = jsonConditionalCache } = {}
 ): ConditionalRequestContext {
   if (addAcceptEncoding && !hasHeader(headers, 'accept-encoding')) {
     headers['Accept-Encoding'] = ACCEPT_ENCODING_JSON
@@ -598,6 +601,13 @@ function prepareConditionalHeaders(
 
   if (method !== 'GET' || hasHeader(headers, 'if-none-match')) {
     return { enabled: false, scope: '' }
+  }
+
+  // No conditional reuse for archive data. Older sources ignore the opt-in and still send JSON.
+  const backup = allowBinaryBackup && backupRead(url)
+  if (backup) {
+    headers['X-Eva-Accept-Binary'] = '1'
+    return { enabled: false, scope: '', backup }
   }
 
   const scope = conditionalCacheScope(
@@ -737,6 +747,12 @@ function wireJsonHttpResponse(
     url: string
   }
 ): void {
+  if (conditional.backup && res.statusCode === 200 &&
+      res.headers['content-type']?.split(';', 1)[0]?.trim().toLowerCase() === 'application/octet-stream') {
+    wireBackupRead(res, conditional.backup, fail, settle)
+    return
+  }
+
   const chunks: Buffer[] = []
   res.on('error', fail)
   res.on('data', chunk => chunks.push(chunk))

@@ -5033,7 +5033,7 @@ function fetchJson(url, token, options: any = {}) {
           url,
           requestHeaders,
           ['json', options.gatewayDescriptor?.baseUrl, options.gatewayDescriptor?.gatewayEndpoint?.profile_id],
-          { addAcceptEncoding: wantsCompressedJson(url, options.remoteBackend), bypass: bypassConditional }
+          { addAcceptEncoding: wantsCompressedJson(url, options.remoteBackend), allowBinaryBackup: true, bypass: bypassConditional }
         )
         const req = client.request(parsed, {
           agent,

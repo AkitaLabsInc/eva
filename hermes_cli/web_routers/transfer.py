@@ -1,7 +1,7 @@
 """Transfer a backup between gateways or copy individual profiles alongside existing ones.
 
-Clients begin with JSON slices. A source revision allows one read ahead and the receiver
-can acknowledge checksum-verified binary uploads. Older gateways and JSON-only transports
+Direct clients can request verified binary slices. A source revision allows one read ahead.
+The initial JSON write negotiates binary uploads. Older gateways and JSON-only transports
 continue using base64. Restoring a complete backup uses `eva import --keep-host`.
 
 Every request body is bounded before it is buffered (:func:`_bounded_json`): FastAPI would otherwise
@@ -29,7 +29,8 @@ try:
 except ImportError:  # Python 3.11–3.13 or a build without libzstd
     zstd = None
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 
 from hermes_cli.web_routers._common import destructive_profile
 
@@ -89,7 +90,7 @@ def _revision(stat: os.stat_result) -> str:
     return hashlib.sha256(repr(identity).encode()).hexdigest()
 
 
-def _read_chunk(target: Path, offset: int, length: int, verify: bool) -> dict[str, Any]:
+def _read_chunk(target: Path, offset: int, length: int, verify: bool, binary: bool) -> Response:
     with target.open("rb") as handle:
         stat = os.fstat(handle.fileno())
         handle.seek(offset)
@@ -99,19 +100,29 @@ def _read_chunk(target: Path, offset: int, length: int, verify: bool) -> dict[st
             revision = _revision(stat)
             if _revision(os.fstat(handle.fileno())) != revision:
                 raise HTTPException(status_code=409, detail="Backup changed during transfer")
-            result.update(revision=revision, sha256=hashlib.sha256(data).hexdigest())
-    return {**result, "data": base64.b64encode(data).decode("ascii")}
+            digest = hashlib.sha256(data).hexdigest()
+            if binary:
+                # A ZIP slice is a download. Keep it out of the JSON gzip middleware.
+                return Response(data, media_type="application/octet-stream", headers={
+                    "Content-Disposition": "attachment", "Cache-Control": "no-store",
+                    "Vary": "X-Eva-Accept-Binary", "X-Eva-Revision": revision, "X-Eva-Sha256": digest,
+                    "X-Eva-Offset": str(offset), "X-Eva-Size": str(stat.st_size),
+                })
+            result.update(revision=revision, sha256=digest)
+    return JSONResponse({**result, "data": base64.b64encode(data).decode("ascii")},
+                        headers={"Cache-Control": "no-store", "Vary": "X-Eva-Accept-Binary"})
 
 
 @router.get("/api/ops/backup/chunk")
-async def read_dashboard_backup_chunk(archive: str, offset: int = 0, length: int = CHUNK_MAX,
+async def read_dashboard_backup_chunk(request: Request, archive: str, offset: int = 0, length: int = CHUNK_MAX,
                                       profile: Optional[str] = None, verify: bool = False):
-    """One base64 slice of a backup this dashboard wrote."""
+    """Read a slice of a dashboard backup. Binary reads require explicit opt-in and verification."""
     from hermes_cli.web_routers.ops import _dashboard_backup_path
     if offset < 0 or not 0 < length <= CHUNK_MAX:
         raise HTTPException(status_code=400, detail="offset/length out of range")
     target = _dashboard_backup_path(archive, profile)
-    return await asyncio.to_thread(_read_chunk, target, offset, length, verify)
+    binary = request.headers.get("x-eva-accept-binary") == "1"
+    return await asyncio.to_thread(_read_chunk, target, offset, length, verify, binary)
 
 
 # One writer per upload: a late request for a chunk the client already retried must not interleave.

@@ -1,9 +1,10 @@
-"""``/api/ops/transfer/*``: a backup carried to a cloud agent as JSON chunks, then restored there.
+"""``/api/ops/transfer/*``: a backup copied in JSON or binary chunks, then restored.
 
 The real routes on a FastAPI app; only the spawned ``hermes import`` is recorded, not run.
 """
 
 import base64
+import hashlib
 import io
 import zipfile
 from types import SimpleNamespace
@@ -103,8 +104,33 @@ def test_a_late_duplicate_chunk_never_cuts_off_the_chunks_after_it(client):
     assert restored.status_code == 200
 
 
+def test_backup_read_negotiates_only_verified_binary_and_keeps_json_compatible(client):
+    from hermes_cli.web_routers.transfer import _backups
+
+    http, _ = client
+    archive = _backups(None) / "source.zip"
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    blob = _zip()
+    archive.write_bytes(blob)
+    url = "/api/ops/backup/chunk"
+    headers = {"X-Eva-Accept-Binary": "1"}
+    params = {"archive": str(archive), "offset": 7, "length": 17}
+    plain = http.get(url, params=params, headers=headers).json()
+    assert base64.b64decode(plain["data"]) == blob[7:24]
+    params["verify"] = 1
+    verified = http.get(url, params=params).json()
+    response = http.get(url, params=params, headers=headers)
+    assert response.headers["content-type"] == "application/octet-stream"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.content == blob[7:24] == base64.b64decode(verified["data"])
+    assert response.headers["x-eva-revision"] == verified["revision"]
+    assert response.headers["x-eva-sha256"] == hashlib.sha256(response.content).hexdigest()
+    assert response.headers["x-eva-offset"] == "7"
+    assert response.headers["x-eva-size"] == str(len(blob))
+    assert http.get(url, params={**params, "length": 0}, headers=headers).status_code == 400
+
+
 def test_verified_chunks_can_switch_to_binary_and_refuse_corruption(client):
-    import hashlib
     from hermes_cli.web_routers.transfer import _backups
 
     http, _ = client
@@ -145,8 +171,6 @@ def test_unverified_binary_cannot_start_an_upload(client):
 
 
 def test_negotiated_compression_is_bounded_and_checked_after_decoding(client):
-    import hashlib
-
     from hermes_cli.web_routers.transfer import CHUNK_MAX
 
     zstd = pytest.importorskip("compression.zstd")

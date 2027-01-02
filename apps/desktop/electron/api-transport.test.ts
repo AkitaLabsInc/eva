@@ -11,6 +11,7 @@
  *  - a POST whose socket is reset AFTER the server processed it is NOT
  *    retried: the server-side hit counter stays at 1 and the error surfaces.
  */
+import crypto from 'node:crypto'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import zlib from 'node:zlib'
@@ -801,6 +802,67 @@ describe('ConditionalJsonCache and conditional headers', () => {
       expect(second.value).toEqual(first.value)
     } finally {
       server.close()
+    }
+  })
+})
+
+describe('verified Desktop backup reads', () => {
+  const path = '/prefix/api/ops/backup/chunk?offset=2&length=8&verify=1'
+  const data = Buffer.from([0, 255, 1, 254])
+  const sha256 = crypto.createHash('sha256').update(data).digest('hex')
+  const revision = 'c'.repeat(64)
+
+  async function read(server: http.Server) {
+    const url = (await listen(server)) + path
+    try {
+      return await new Promise<JsonCacheValue>((resolve, reject) => {
+        const headers: Record<string, string> = {}
+        const conditional = prepareConditionalHeaders('GET', url, headers, ['json'], { allowBinaryBackup: true })
+        http.get(url, { headers }, res => {
+          wireJsonHttpResponse(res, { conditional, fail: reject, settle: resolve, url })
+        }).on('error', reject)
+      })
+    } finally {
+      server.close()
+    }
+  }
+
+  function binary(extra: Record<string, string> = {}, bytes = data) {
+    return http.createServer((req, res) => {
+      if (req.headers['x-eva-accept-binary'] !== '1') {
+        res.writeHead(406).end()
+        return
+      }
+      res.writeHead(200, {
+        'Content-Type': 'application/octet-stream', 'X-Eva-Size': '6', 'X-Eva-Offset': '2',
+        'X-Eva-Revision': revision, 'X-Eva-Sha256': sha256, ...extra
+      })
+      res.end(bytes)
+    })
+  }
+
+  it('preserves the renderer contract with a modern source or an older JSON source', async () => {
+    const part = { offset: 2, size: 6, data: data.toString('base64'), done: true, revision, sha256 }
+    await expect(read(binary())).resolves.toEqual(part)
+    await expect(read(http.createServer((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify(part))
+    }))).resolves.toEqual(part)
+  })
+
+  it('rejects altered, misaligned, incomplete and oversized chunks before forwarding', async () => {
+    await expect(read(binary({ 'X-Eva-Sha256': '0'.repeat(64) }))).rejects.toThrow(/backup/i)
+    await expect(read(binary({ 'X-Eva-Offset': '0' }))).rejects.toThrow(/backup/i)
+    await expect(read(binary({ 'X-Eva-Size': '7' }))).rejects.toThrow(/backup/i)
+    await expect(read(binary({}, Buffer.alloc(9)))).rejects.toThrow(/backup/i)
+  })
+
+  it('leaves legacy, JSON-only and unrelated requests alone', () => {
+    for (const [suffix, allowBinaryBackup] of [[path, false], [path.replace('verify=1', 'verify=0'), true],
+      ['/api/sessions?verify=1', true]] as const) {
+      const headers: Record<string, string> = {}
+      prepareConditionalHeaders('GET', 'https://gateway.test' + suffix, headers, ['json'], { allowBinaryBackup })
+      expect(headers['X-Eva-Accept-Binary']).toBeUndefined()
     }
   })
 })

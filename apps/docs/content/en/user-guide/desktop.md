@@ -336,11 +336,16 @@ file version stops the save so the existing destination stays intact. Start a
 fresh download to get the new version. Single-use download links and servers
 without range support keep using a single request.
 
-During a gateway-to-gateway backup copy, newer peers can check each chunk's
-SHA-256 digest before writing it. A compatible native connection can send
-binary chunks and use Zstandard when both sides support it and compression
-saves space. Older peers keep the JSON format. While voice is active in the
-same window, Eva requests smaller chunks and pauses speculative reads.
+When copying a backup between gateways, a compatible Desktop connection
+can read ZIP chunks directly as binary. Desktop checks each chunk's offset,
+length and SHA-256 digest before forwarding it. A change to the source archive
+stops the copy.
+
+The first upload uses JSON so the receiving gateway can confirm support for
+binary chunks. Later uploads can use Zstandard when both sides support it
+and compression saves space. Older gateways and JSON-only connections
+continue to work. During a voice call in the same window, Eva requests
+smaller chunks and pauses reading ahead.
 
 ### Artifacts
 
