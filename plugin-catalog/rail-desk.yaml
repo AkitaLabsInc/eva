@@ -1,6 +1,6 @@
 name: rail-desk
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: 2b56631c4cb1ab4452222c910c748a8d9dff11c7
+sha: 679a34eaf96dec9850253701c924f6f087f147db
 subdir: plugins/rail-desk
 title: Rail Desk
 description: 'Rail and transit alerts and boards for Eva. Four tools (toolset rail-desk:

@@ -51,7 +51,8 @@ honestly, and saying plainly what the data cannot prove.
 
 CLI equivalents: `eva flightradar near LAT LON`, `box LAMIN LOMIN LAMAX LOMAX`,
 `lookup VALUE [--kind hex|callsign|registration] [--provider adsb|opensky|auto]`,
-`military [--lat --lon --radius-km]`, `airport CODE`.
+`military [--lat --lon --radius-km]`, `airport CODE`. Add `--json` to any
+subcommand for the machine-readable envelope instead of the text table.
 
 ## How to Run
 
@@ -130,9 +131,11 @@ uncertainty together.
   St. Catharines/NOTL, 43.1739, -79.0592) returns "No airport matches" — fall
   back to `flights_near` on the airport's coordinates with radius 10–15 km
   (worked 2027-01-02: one Phenom 300 in the pattern, no airline traffic).
-- **CLI prints text tables.** `eva flightradar near|airport` human-readable
-  output (no `--json` on `near` in the current CLI — passing it exits 2);
-  parse the table or use the tools through the gateway.
+- **CLI defaults to text tables; `--json` prints the envelope.** Every
+  subcommand (`near|box|lookup|military|airport`) accepts `--json` for the
+  machine-readable envelope (errors become `{"ok": false, "error": ...}`
+  with exit 1); without it, human tables print. Parse the table or use the
+  tools through the gateway.
 - **Never operational or safety use.** This is hobbyist crowdsourced data: not for
   navigation, dispatch, emergency response, search-and-rescue, or any safety decision.
 

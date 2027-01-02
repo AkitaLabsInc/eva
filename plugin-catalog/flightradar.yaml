@@ -1,6 +1,6 @@
 name: flightradar
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: a93d27fe6027429196355d6a17b2e2dbd56deeba
+sha: 679a34eaf96dec9850253701c924f6f087f147db
 subdir: plugins/flightradar
 title: Flightradar
 description: "Flightradar for Eva: live aircraft tracking from free, keyless community
