@@ -134,10 +134,13 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 
 | Skill | Description | Path |
 |-------|-------------|------|
+| [`camera-gateway-ops`](../user-guide/skills/bundled/security/security-camera-gateway-ops.md) | Use when cameras, snapshots or frame retention need handling. | `security/camera-gateway-ops` |
 | [`home-security`](../user-guide/skills/bundled/security/security-home-security.md) | Use when home alarms or sensor alerts need triage. | `security/home-security` |
 | [`meshtastic-ops`](../user-guide/skills/bundled/security/security-meshtastic-ops.md) | Use when sending or receiving Meshtastic radio messages. | `security/meshtastic-ops` |
+| [`object-recognizer-ops`](../user-guide/skills/bundled/security/security-object-recognizer-ops.md) | Use when object detections need recording, filtering or review. | `security/object-recognizer-ops` |
 | [`reticulum-ops`](../user-guide/skills/bundled/security/security-reticulum-ops.md) | Use when sending LXMF or Reticulum messages and identities. | `security/reticulum-ops` |
 | [`sentinel-ops`](../user-guide/skills/bundled/security/security-sentinel-ops.md) | Use when events, zones, rules or incidents need triage. | `security/sentinel-ops` |
+| [`tracker-ops`](../user-guide/skills/bundled/security/security-tracker-ops.md) | Use when objects need persistent track ids, paths or dwell. | `security/tracker-ops` |
 
 ## social-media
 

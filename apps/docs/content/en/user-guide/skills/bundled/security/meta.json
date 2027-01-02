@@ -1,9 +1,12 @@
 {
   "title": "security",
   "pages": [
+    "security-camera-gateway-ops",
     "security-home-security",
     "security-meshtastic-ops",
+    "security-object-recognizer-ops",
     "security-reticulum-ops",
-    "security-sentinel-ops"
+    "security-sentinel-ops",
+    "security-tracker-ops"
   ]
 }
