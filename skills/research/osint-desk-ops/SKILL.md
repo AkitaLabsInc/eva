@@ -143,6 +143,19 @@ configured)" in the report so the user knows the evidence ceiling.
   counts are signals, not a census. Google News RSS reflects Google's
   clustering and freshness choices. Absence of a result means "not found by
   this query/index", never "did not happen".
+- **GDELT is rate-limit prone (HTTP 429).** On 2027-01-02 GDELT answered 429 to
+  this host (and a direct curl) for 25+ minutes after a short burst; the
+  gdelt-desk plugin 0.1.1 now paces calls and cools down after a 429. `osint_news`
+  takes `source=auto|gdelt|google` (default auto): when GDELT 429s in auto mode the
+  call still returns Google rows with `partial: true` and an `errors[]` entry — read
+  it, and state GDELT was rate-limited in your report. If GDELT is known to be in a
+  cooldown, pass `source=google` and use a `when:1h`-style query slice instead of
+  waiting. Never keep polling GDELT on 429.
+- **Google News time slicing is a query operator, not an argument.** `osint_news`
+  passes `timespan` to GDELT only; to slice Google's feed to the last hour put
+  `when:1h` inside the query string (`query="<topic> when:1h"` — a topic term is
+  required, plain `when:1h` returns nothing). Hour presets work; minute forms such as
+  `when:25m` or `when:30m` are not operators and are matched as literal text.
 - **Modelled / reported data is not truth.** AIS vessel positions, flight
   tracks, news reports, and modelled/estimated figures (track forecasts,
   dataset estimates, wiki infobox values) are reports or models with error

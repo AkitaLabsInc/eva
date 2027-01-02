@@ -125,9 +125,18 @@ is treated as no matching articles. Never invent articles or claim exhaustive co
   verification probe could not be completed that day because of the rate limit, so
   those operators follow GDELT's published documentation rather than a fresh live
   probe.
-- **Rate limit**: GDELT asks for at most one request every 5 seconds. HTTP 429 becomes
-  a `ToolError` with reason `rate_limited` and a message to wait at least 5 seconds.
-  Do not hammer retries; wait, then retry once. The plugin does not sleep or queue.
+- **Rate limit (plugin 0.1.1)**: GDELT asks for at most one request every 5 seconds.
+  HTTP 429 becomes a `ToolError` with reason `rate_limited` and
+  `details.retry_after_seconds`. Since 0.1.1 the plugin paces real HTTP calls
+  (`min_interval_seconds`, default 5; state in `rate-limit.json` under the plugin
+  data dir) and after a 429 stops calling GDELT for an exponential cooldown
+  (`rate_limit_cooldown_seconds`, default 60, doubling per consecutive 429, cap
+  3600s): during a cooldown `gdelt_search` fails fast (`cooling down after HTTP 429 —
+  retry in Ns`) without a network call, and a success clears the strikes. Observed
+  2027-01-02: a short burst kept GDELT answering 429 to this host for 25+ minutes
+  (tool, CLI and curl alike). When you see rate_limited, do not poll: switch to
+  Google News RSS via `osint_news` (`source=google`; `when:1h` works inside the
+  query) or `web_search`, and note in the digest footer that GDELT was rate-limited.
 - **Not fact-checked**: GDELT indexes news coverage. Headlines can be sensational,
   machine-translated, syndicated or inaccurate. Treat results as leads and verify
   claims against the linked article and independent primary sources.
@@ -161,7 +170,15 @@ failure). Use `--json` for the full normalized payload.
 ## Settings (`plugins.entries.gdelt-desk.settings`)
 
 - `request_timeout_seconds` (default 15, range 1–120) — per-request timeout for GDELT
-  calls. No API keys or other settings.
+  calls.
+- `min_interval_seconds` (default 5, range 0–60) — minimum gap between outbound GDELT
+  requests (0 disables pacing); shared across sessions via `rate-limit.json` in the
+  plugin data dir.
+- `rate_limit_cooldown_seconds` (default 60, range 0–3600) — first HTTP 429 cooldown;
+  doubles per consecutive 429 up to 3600s; 0 disables the cooldown.
+
+No API keys. `gdelt_status` also reports `rate_limit_state` (strikes and remaining
+cooldown) from the state file.
 
 ## Disclosure
 

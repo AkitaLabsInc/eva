@@ -1,0 +1,41 @@
+name: poetry-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: b9566a05562776c8d1c5986510569267b4c2d2e9
+subdir: plugins/poetry-desk
+title: Poetry Desk
+description: "PoetryDB (poetrydb.org) poetry discovery helper for Eva (toolset poetry-desk:
+  poetry_status, poetry_authors, poetry_search, poetry_random) plus the `eva poetry
+  status|authors|search|random` CLI. Keyless HTTPS GET to https://poetrydb.org only:
+  /author (129 authors on 2027-01-02), combined author/title/lines queries with poemcount
+  and title,author,lines,linecount output fields, and /random/{count}. poetry_search
+  accepts author, title and/or text (at least one; author/title are case-insensitive
+  substring matches; text is a single-word whole-word match via :word because plain
+  /lines substring queries answered HTTP 503 in live probes on 2027-01-02) and normalizes
+  poems to {title, author, lines[], linecount} (linecount string/int normalized to
+  int). poetry_random is capped at 1-10 poems (the API accepted /random/20 but returned
+  HTTP 503 for /random/50); search limit is 1-50 (default 20), authors limit 1-200.
+  Responses are read with a timeout and 4 MiB cap; only poetrydb.org is contacted,
+  with stdlib urllib, no API key, no telemetry, no subprocesses, no files written.
+  PoetryDB's curated data is CC BY 4.0 (poem texts public domain); the corpus is classic
+  mostly English-language poetry with uneven coverage, and plain-text lines contain
+  empty strings for stanza breaks."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/poetry-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/b9566a05562776c8d1c5986510569267b4c2d2e9/plugins/poetry-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - poetry_authors
+  - poetry_random
+  - poetry_search
+  - poetry_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
