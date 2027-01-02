@@ -1,6 +1,6 @@
 name: eva-sentinel
 repo: https://github.com/AkitaLabsInc/eva-market
-sha: b12975688bfd9088ff3a6f141dfe53bcbea91f7f
+sha: f3efb1890d039b881dff3d442466498eda2eb4db
 subdir: plugins/sentinel
 title: Eva Sentinel
 description: 'General-purpose event, zone, rule, incident and notification control plane for Eva (toolset sentinel: sentinel_emit, sentinel_events, sentinel_zones, sentinel_rules, sentinel_incidents, sentinel_notifications, sentinel_status, plus the `eva sentinel` CLI). It is deliberately source-agnostic: any app or command can record an event (camera or vision detections, plate reads, face/object recognisers, object trackers, Meshtastic/Reticulum radio traffic, sensors, webhooks or a manual note), and rules turn matching events into incidents and queued notifications. Zones can be circles, polygons or plain tags, with optional latitude/longitude point lookup using haversine distance and ray casting. Rules match on source, kind globs, severity, zone, text and details, honour a per-rule cooldown and can raise an incident and queue notifications (channel + recipient + templated subject/body) for delivery by any transport app. Disclosure: all state is one local SQLite database sentinel.db under
