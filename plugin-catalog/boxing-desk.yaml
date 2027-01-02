@@ -1,0 +1,45 @@
+name: boxing-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 96dce495e0ce6db9032cea6ab389b642b82fee9f
+subdir: plugins/boxing-desk
+title: Boxing Desk
+description: 'Professional boxing schedule, results and boxer profiles from the Boxerbook
+  API (https://boxerbook.com/v1, live-verified 2027-01-02; OpenAPI 3.1 at /v1/openapi.json).
+  Four tools on toolset boxing-desk (boxing_status, boxing_schedule, boxing_results,
+  boxing_boxer) plus the `eva boxing status|schedule|results|boxer` CLI. Keyless endpoints:
+  /v1/schedule?when=today|tonight|weekend|30d (UTC start times, broadcasters, per-bout
+  title/division/rounds), /v1/results?days=1..14 (winner/method/round/time, sources,
+  confirmation status), /v1/boxers/search?q= (basic name/record/division/ country/url),
+  /v1/status and /v1/rankings/{division}; keyless limits are 60 requests per minute
+  and 50 per day (UTC) per IP, lists max 50 rows, and the schedule/results window
+  is capped at 400 bouts (truncated flag). Lookups of one boxer by id/slug (GET /v1/boxers/{id})
+  require a free Boxerbook API key (free for personal/testing; apps and websites need
+  a paid plan per Boxerbook); without a key those calls return key_required. Optional
+  secret setting boxerbook_api_key / env BOXERBOOK_API_KEY is sent only as an Authorization:
+  Bearer header and redacted from errors. Schedule only supports when=... (no arbitrary
+  date range), results cover only the last 14 days, sanctioning bodies vary, records
+  may lag and results carry confirmation/sources; there is no boxing_news tool (no
+  verified keyless news feed); nothing here is betting advice. Read-only HTTPS GET
+  with stdlib urllib, timeout, urlencode and a descriptive User-Agent to boxerbook.com
+  only; no telemetry, cache, database, subprocesses, retries or background polling;
+  tool arguments never carry URLs.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/boxing-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/96dce495e0ce6db9032cea6ab389b642b82fee9f/plugins/boxing-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - boxing_boxer
+  - boxing_results
+  - boxing_schedule
+  - boxing_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

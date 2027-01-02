@@ -142,6 +142,11 @@ from error messages; request URLs never include keys.
   credit); Brave News Search requires a plan that includes it (otherwise HTTP 400
   `OPTION_NOT_IN_PLAN` / 403 `API_KEY_NOT_GRANTED`); Perplexity bills per request
   and tokens. Avoid polling loops; cache results you will report.
+- **No key configured → `missing_key`.** Every search call fails with
+  `missing_key` until at least one of the three keys is set (`eva search status`
+  shows which). For keyless work use `osint_news` (Google News RSS + GDELT),
+  `osint_search` (DuckDuckGo Lite/Bing), or the built-in `web_search` instead —
+  don't ask the user to paste a key into chat.
 - **Cite sources.** Always include source URLs (and publication dates where
   available) when reporting results. Search snippets and Perplexity's synthesized
   answer can be incomplete, stale or wrong; don't present either as verified fact

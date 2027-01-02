@@ -121,6 +121,8 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`microsoft-office`](../user-guide/skills/bundled/productivity/productivity-microsoft-office.md) | Create, read, and edit Word, PowerPoint, and Excel files. | `productivity/microsoft-office` |
 | [`morning-brief`](../user-guide/skills/bundled/productivity/productivity-morning-brief.md) | Assemble the day's brief: calendar, inbox, host, watches. | `productivity/morning-brief` |
 | [`nf-innovation-hub-ops`](../user-guide/skills/bundled/productivity/productivity-nf-innovation-hub-ops.md) | Niagara Falls Rankin Innovation Hub assistant: live events, programs, tour prep and contact routing from nfinnovationhub.ca. | `productivity/nf-innovation-hub-ops` |
+| [`niagara-cities-desk-ops`](../user-guide/skills/bundled/productivity/productivity-niagara-cities-desk-ops.md) | All 12 Niagara municipalities in one assistant: city hall info, news, recreation, permits and open data per city. | `productivity/niagara-cities-desk-ops` |
+| [`niagara-region-desk-ops`](../user-guide/skills/bundled/productivity/productivity-niagara-region-desk-ops.md) | Niagara Region live services: NRT transit schedules and real-time buses, waste collection, open data and Region news. | `productivity/niagara-region-desk-ops` |
 | [`nightly-summarizer`](../user-guide/skills/bundled/productivity/productivity-nightly-summarizer.md) | Roll the day into a dated journal entry and next moves. | `productivity/nightly-summarizer` |
 | [`ontario-campsites-ops`](../user-guide/skills/bundled/productivity/productivity-ontario-campsites-ops.md) | Find Ontario Parks campsites and check live availability. | `productivity/ontario-campsites-ops` |
 | [`package-tracker`](../user-guide/skills/bundled/productivity/productivity-package-tracker.md) | Track and inspect parcels across Canadian and US carriers. | `productivity/package-tracker` |
@@ -150,6 +152,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`avalanche-watch-ops`](../user-guide/skills/bundled/research/research-avalanche-watch-ops.md) | Check Avalanche Canada forecasts and mountain weather. | `research/avalanche-watch-ops` |
 | [`bikeshare-desk-ops`](../user-guide/skills/bundled/research/research-bikeshare-desk-ops.md) | Check bike-share station availability via GBFS and TfL. | `research/bikeshare-desk-ops` |
 | [`book-scout-ops`](../user-guide/skills/bundled/research/research-book-scout-ops.md) | Find books on Open Library and Project Gutenberg. | `research/book-scout-ops` |
+| [`boxing-desk-ops`](../user-guide/skills/bundled/research/research-boxing-desk-ops.md) | Boxing schedule, results and boxer cards via Boxerbook. | `research/boxing-desk-ops` |
 | [`bundes-desk-ops`](../user-guide/skills/bundled/research/research-bundes-desk-ops.md) | German holidays, Autobahn data and DWD warnings. | `research/bundes-desk-ops` |
 | [`campaign-desk-ops`](../user-guide/skills/bundled/research/research-campaign-desk-ops.md) | US campaign finance via the OpenFEC API: candidates, committees, totals and itemized contributions, with FEC caveats. | `research/campaign-desk-ops` |
 | [`carib-open-data-ops`](../user-guide/skills/bundled/research/research-carib-open-data-ops.md) | Search Caribbean open-data portals with provenance. | `research/carib-open-data-ops` |
@@ -172,7 +175,9 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`entity-desk-ops`](../user-guide/skills/bundled/research/research-entity-desk-ops.md) | GLEIF LEI entity search, detail and relationships. | `research/entity-desk-ops` |
 | [`er-wait-ops`](../user-guide/skills/bundled/research/research-er-wait-ops.md) | Check Canadian ER wait times and closures. | `research/er-wait-ops` |
 | [`eu-macro-desk-ops`](../user-guide/skills/bundled/research/research-eu-macro-desk-ops.md) | Eurostat and ECB euro-area macro data briefs. | `research/eu-macro-desk-ops` |
+| [`f1-desk-ops`](../user-guide/skills/bundled/research/research-f1-desk-ops.md) | Formula 1 schedule, results, standings and OpenF1 session data via f1-desk. | `research/f1-desk-ops` |
 | [`fact-check`](../user-guide/skills/bundled/research/research-fact-check.md) | Check a claim against sources and return a verdict. | `research/fact-check` |
+| [`fight-desk-ops`](../user-guide/skills/bundled/research/research-fight-desk-ops.md) | UFC and WWE/AEW/TNA events, cards, news and wrestlers. | `research/fight-desk-ops` |
 | [`filings-watch-ops`](../user-guide/skills/bundled/research/research-filings-watch-ops.md) | Use when checking SEC filings and company facts. | `research/filings-watch-ops` |
 | [`fire-watch-ops`](../user-guide/skills/bundled/research/research-fire-watch-ops.md) | Track active wildfires, satellite hotspots and smoke. | `research/fire-watch-ops` |
 | [`flightradar`](../user-guide/skills/bundled/research/research-flightradar.md) | Track live aircraft with community ADS-B data. | `research/flightradar` |
@@ -188,12 +193,15 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`hospital-compare-ops`](../user-guide/skills/bundled/research/research-hospital-compare-ops.md) | Compare US hospital quality and NHS waits. | `research/hospital-compare-ops` |
 | [`housing-desk-ops`](../user-guide/skills/bundled/research/research-housing-desk-ops.md) | US HUD fair market rents and income limits by state. | `research/housing-desk-ops` |
 | [`hue-local-ops`](../user-guide/skills/bundled/research/research-hue-local-ops.md) | Control Philips Hue lights locally via the bridge. | `research/hue-local-ops` |
+| [`ipsc-desk-ops`](../user-guide/skills/bundled/research/research-ipsc-desk-ops.md) | IPSC news, rules pages, results and match calendar. | `research/ipsc-desk-ops` |
 | [`launch-desk-ops`](../user-guide/skills/bundled/research/research-launch-desk-ops.md) | Rocket launch schedules, details and recent launches via Launch Library 2. | `research/launch-desk-ops` |
 | [`liveuamap`](../user-guide/skills/bundled/research/research-liveuamap.md) | Read LiveUAMap maps: dated events, sources, caveats. | `research/liveuamap` |
 | [`lobby-desk-ops`](../user-guide/skills/bundled/research/research-lobby-desk-ops.md) | Look up US federal lobbying disclosures (Senate LDA). | `research/lobby-desk-ops` |
 | [`local-iot-ops`](../user-guide/skills/bundled/research/research-local-iot-ops.md) | Control local Tasmota, Shelly and WLED devices safely. | `research/local-iot-ops` |
 | [`market-desk`](../user-guide/skills/bundled/research/research-market-desk.md) | Daily market brief: indices, movers and what moved them. | `research/market-desk` |
+| [`motogp-desk-ops`](../user-guide/skills/bundled/research/research-motogp-desk-ops.md) | MotoGP schedule, results, standings and riders via motogp-desk. | `research/motogp-desk-ops` |
 | [`nasa-sky-ops`](../user-guide/skills/bundled/research/research-nasa-sky-ops.md) | Fetch NASA APOD, near-Earth objects and Mars photos. | `research/nasa-sky-ops` |
+| [`nascar-desk-ops`](../user-guide/skills/bundled/research/research-nascar-desk-ops.md) | NASCAR Cup/Xfinity/Trucks schedules, race results and driver standings from cf.nascar.com cacher JSON. | `research/nascar-desk-ops` |
 | [`nearby-essentials-ops`](../user-guide/skills/bundled/research/research-nearby-essentials-ops.md) | Find nearby hospitals, pharmacies, AEDs and essentials via OpenStreetMap Overpass. | `research/nearby-essentials-ops` |
 | [`news-radar`](../user-guide/skills/bundled/research/research-news-radar.md) | Watch the web for topics and digest only what is new. | `research/news-radar` |
 | [`open-data-explorer-ops`](../user-guide/skills/bundled/research/research-open-data-explorer-ops.md) | Search public open-data portals for datasets. | `research/open-data-explorer-ops` |
@@ -227,8 +235,10 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`water-quality-desk-ops`](../user-guide/skills/bundled/research/research-water-quality-desk-ops.md) | EPA Water Quality Portal stations and results. | `research/water-quality-desk-ops` |
 | [`water-watch-ops`](../user-guide/skills/bundled/research/research-water-watch-ops.md) | Check USGS, ECCC and NDBC water levels and marine obs. | `research/water-watch-ops` |
 | [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |
+| [`wec-desk-ops`](../user-guide/skills/bundled/research/research-wec-desk-ops.md) | WEC / Le Mans official info via wec-desk. | `research/wec-desk-ops` |
 | [`wiki-desk-ops`](../user-guide/skills/bundled/research/research-wiki-desk-ops.md) | Wikipedia summaries, search and on-this-day via wiki-desk. | `research/wiki-desk-ops` |
 | [`word-desk-ops`](../user-guide/skills/bundled/research/research-word-desk-ops.md) | Define words, synonyms, antonyms, rhymes and suggestions via word-desk. | `research/word-desk-ops` |
+| [`wrc-desk-ops`](../user-guide/skills/bundled/research/research-wrc-desk-ops.md) | World Rally Championship calendar, WRC1 standings and rally classifications from the WRC Live Integration widget API. | `research/wrc-desk-ops` |
 
 ## security
 

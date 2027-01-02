@@ -1,0 +1,48 @@
+name: wec-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 96dce495e0ce6db9032cea6ab389b642b82fee9f
+subdir: plugins/wec-desk
+title: WEC Desk
+description: 'WEC Desk for Eva: free FIA World Endurance Championship (WEC / Le Mans)
+  information from official fiawec.com pages (toolset wec-desk: wec_status, wec_news,
+  wec_races, wec_race, wec_standings, wec_results; CLI `eva wec status|news|races|race|standings|results`).
+  Keyless HTML parsing with the Python standard library only (urllib over HTTPS, timeout,
+  descriptive User-Agent, html.parser) and low-volume single-page lookups. wec_news
+  parses article links from https://www.fiawec.com/en/news/ (limit 1-15; page 2 fetched
+  only when needed) and normalizes {title, url}; the index HTML has no dates or summaries.
+  wec_races parses the current-season race links (/en/race/<slug>, day/month, country
+  code) from the official site navigation because /en/calendar returns 404; normalized
+  {name, url, date, country_code, slug} (names slug-derived). wec_race fetches an
+  official race page (slug or URL) and parses title/h1/meta description and schema.org
+  SportsEvent JSON-LD into {name, url, date, end_date, date_text, circuit, address,
+  description_short, schedule, ...}. wec_standings parses the server-rendered standings
+  HTML tables (default season, four championships) and wec_results parses the default
+  results table; both pages use JavaScript live-component selectors that are not switchable,
+  so tools report only the default selection rendered in HTML. The OpenWEC API (api.openwec.com)
+  is proprietary ("all rights reserved, no use without agreement") and is NOT called;
+  no free official WEC timing/results JSON API was verified; live timing is a paid
+  FIAWEC+ / official app service and is not bypassed. Official HTML can change and
+  break parsers (errors say so). No telemetry, files, subprocesses, keys or extra
+  dependencies.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/wec-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/96dce495e0ce6db9032cea6ab389b642b82fee9f/plugins/wec-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - wec_news
+  - wec_race
+  - wec_races
+  - wec_results
+  - wec_standings
+  - wec_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []

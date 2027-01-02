@@ -1,0 +1,44 @@
+name: f1-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 96dce495e0ce6db9032cea6ab389b642b82fee9f
+subdir: plugins/f1-desk
+title: F1 Desk
+description: 'Formula 1 schedule, results, qualifying and standings from Jolpica F1
+  (Ergast-compatible API at https://api.jolpi.ca/ergast/f1/) plus OpenF1 session listings
+  and session data (https://api.openf1.org/v1/) for Eva. Toolset f1: f1_status, f1_schedule,
+  f1_standings, f1_race, f1_drivers, f1_session, plus the `eva f1 status|schedule|standings|race|drivers|sessions|live`
+  CLI. Jolpica calls: /{season}/races.json, /{season}/driverStandings.json, /{season}/constructorStandings.json,
+  /{season}/{round}/results.json, /{season}/{round}/qualifying.json, /{season}/drivers.json
+  (limit=100; MRData envelope). OpenF1 calls: /sessions?year=&meeting_key=&session_key=,
+  /drivers, /position, /laps, /race_control and /weather by session_key. Keyless,
+  read-only HTTPS GETs with stdlib urllib only, descriptive User-Agent, per-request
+  timeout and 8 MiB response cap; no telemetry, subprocesses or disk writes. Jolpica
+  is rate-limited to 4 req/s burst and 500 req/hour unauthenticated, requires a custom
+  User-Agent, is volunteer-run and its data is CC BY-NC-SA 4.0 (non-commercial). OpenF1
+  historical data (2023 onwards) is free without a key at 3 req/s and 30 req/min;
+  real-time data (session in progress or ended <30 minutes ago) requires a paid OpenF1
+  subscription and may return HTTP 401/403 on the free tier. Both are third-party
+  sources, not official FIA timing or classification; off-season tables (2027 standings/drivers
+  on 2027-01-02) are empty and reported with a note.'
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/f1-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/96dce495e0ce6db9032cea6ab389b642b82fee9f/plugins/f1-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - f1_drivers
+  - f1_race
+  - f1_schedule
+  - f1_session
+  - f1_standings
+  - f1_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
