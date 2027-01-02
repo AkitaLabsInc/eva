@@ -86,6 +86,20 @@ published minute count even when CBP's status is `no_delay` with a small non-zer
 
 ## Pitfalls
 
+- **CBSA `ConnectTimeout` while CBP works** (learned 2027-01-02): Shared Services Canada's
+  198.103.x.x range can silently drop SYNs from some networks (datacenter/QEMU-NAT egress
+  included) — route dies mid-path, both ports 443/80 time out, while `canada.ca` (Akamai) and
+  CBP answer instantly. It is *not* a plugin timeout, TLS or DNS problem. Diagnose with a raw
+  TCP connect test (`python3 -c` socket to the resolved IP) and `traceroute` to the CBSA host;
+  easy to mistake for a dead feed otherwise.
+  Fix: route the feed through a local SOCKS proxy — `eva tor start`, then
+  `eva config set --force plugins.entries.border-waits.settings.socks_proxy 127.0.0.1:9050`
+  (the plugin's transport retries network errors and allows ≥60s per operation via proxy;
+  cold Tor→CBSA TLS took ~52s once, then seconds). Never read a timeout as "no delay":
+  the tool reports the failure or serves the last reading marked `stale`.
+  NetBSD Tor note: pkgsrc keeps the control cookie at
+  `/var/chroot/tor/control_auth_cookie` — the Tor plugin knows this path; if
+  `eva tor bootstrap` shows no progress, check there first.
 - **Never invent a wait time.** If the tool errors (`not_found`, `fetch_failed`), say the feed
   did not answer; do not substitute an estimate.
 - **Local timestamps are not UTC.** `updated_text` is the agency's own port time (e.g.
@@ -102,6 +116,28 @@ published minute count even when CBP's status is `no_delay` with a small non-zer
 - **Crossing a border is not just the wait**: border hours, document requirements and closures
   change; this skill reports what the feed publishes and does not judge whether the crossing
   is open beyond its `port_status` / `closed` fields.
+
+## When a feed times out (CBSA `ConnectTimeout`)
+
+A `ConnectTimeout` on `into-canada` while `into-us` works is usually the network, not the
+plugin: some egresses get no SYN reply at all from Shared Services Canada's range
+(198.103.0.0/16), so packets vanish mid-route. Distinguish it before touching timeouts:
+
+1. Probe the layers with stdlib sockets from the host: DNS resolves, then a bare TCP
+   connect to port 443/80 of the CBSA host vs a known-good host (CBP, Mullvad API).
+   SYN timeout on this range only = blackholed range, not TLS/DNS/plugin config.
+2. Confirm with curl timing (`time_connect` stalls while CBP is sub-second) and, if needed,
+   `traceroute` — the route dies partway and never comes back.
+3. Fix by changing egress, not flags: set the plugin's `socks_proxy` setting to a local
+   SOCKS5 listener (e.g. `127.0.0.1:9050` from the Tor plugin: `eva tor start`,
+   `eva config set --force plugins.entries.border-waits.settings.socks_proxy 127.0.0.1:9050`),
+   then re-run the same `waits` call. Cold Tor exits can take ~50 s for the TLS handshake;
+   the SOCKS path floors each operation at 60 s, and network failures retry once.
+4. If no proxy is available, report the direction as unreported (feed unreachable from this
+   network) with the probe evidence — never substitute another direction's number.
+
+Raising `request_timeout_seconds` alone does not fix a blackholed range: no SYN-ACK ever
+arrives, so every attempt burns the full timeout.
 
 ## Verification
 
