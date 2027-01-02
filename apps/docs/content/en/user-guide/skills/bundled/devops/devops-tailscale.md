@@ -72,7 +72,7 @@ eva tailscale down
 eva tailscale exit-node list
 eva tailscale exit-node use nyc-exit --allow-lan-access
 eva tailscale exit-node clear
-eva tailscale send /tmp/report.pdf nas       # Taildrop file send
+eva tailscale send ~/report.pdf nas       # Taildrop file send
 ```
 
 Every command supports `--json`; `eva tailscale status` exits `1` when tailscale is missing or

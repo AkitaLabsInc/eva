@@ -56,7 +56,7 @@ def load_core(archive_db: Path):
             spec.loader.exec_module(module)
             _CORE = module
             return module
-        except Exception:
+        except Exception:  # health: allow BLE001 -- a broken Atlas module is skipped
             continue
     return None
 
@@ -75,7 +75,7 @@ def atlas_block(query: str, *, archive_db: Path, limit: int = 3) -> tuple[str, i
             result = core.search(store, query, limit=max(limit * 2, 6))
         finally:
             store.close()
-    except Exception:
+    except Exception:  # health: allow BLE001 -- an Atlas query failure returns no lines
         return "", 0
     lines: list[str] = []
     for hit in result.get("results", []):

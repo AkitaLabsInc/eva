@@ -25,7 +25,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 
 API_URL = "https://a.liveuamap.com/api"
@@ -150,13 +150,13 @@ def parse_iso_dt(value: str):
     except ValueError:
         return None
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
 
 
 def parse_when(value: str, now: datetime | None = None) -> datetime:
     """Parse a CLI time: YYYY-MM-DD[THH:MM[:SS]], now, or relative 24h/7d/2w."""
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     text = (value or "").strip().lower()
     if text == "now":
         return now
@@ -181,7 +181,7 @@ def parse_when(value: str, now: datetime | None = None) -> datetime:
         minute = int(m.group(5) or 0)
         second = int(m.group(6) or 0)
         try:
-            return datetime(year, month, day, hour, minute, second, tzinfo=timezone.utc)
+            return datetime(year, month, day, hour, minute, second, tzinfo=UTC)
         except ValueError as exc:
             raise argparse.ArgumentTypeError(f"invalid date/time {value!r}: {exc}")
     raise argparse.ArgumentTypeError(
@@ -210,7 +210,7 @@ def dt_from_permalink(link: str):
     if hour is not None and not (0 <= hour <= 23):
         hour = None
     try:
-        dt = datetime(year, month, day, hour or 0, tzinfo=timezone.utc)
+        dt = datetime(year, month, day, hour or 0, tzinfo=UTC)
     except ValueError:
         return None, "none"
     return dt, ("hour" if hour is not None else "day")
@@ -234,7 +234,7 @@ def dedupe_events(events):
 
 
 def iso_utc(dt):
-    return dt.astimezone(timezone.utc).isoformat() if dt else None
+    return dt.astimezone(UTC).isoformat() if dt else None
 
 
 # ---------------------------------------------------------------------------
@@ -358,28 +358,42 @@ class _LiveUAMapHTMLParser(HTMLParser):
         while len(self._stack) > idx:
             self._commit(self._stack.pop())
 
+    @staticmethod
+    def _set_event_text(node, text, field):
+        ev = node.get("ev")
+        if ev is not None and text and not ev.get(field):
+            ev[field] = text
+
+    def _commit_title(self, node, text):
+        self._set_event_text(node, text, "title")
+
+    def _commit_date_add(self, node, text):
+        self._set_event_text(node, text, "time_relative")
+
+    def _commit_ldjson(self, node, text):
+        if text:
+            self.ld_json.append(text)
+
+    def _commit_page_title(self, node, text):
+        if text and not self.page_title:
+            self.page_title = text
+
+    def _commit_page_time(self, node, text):
+        if node.get("iso") and not self.page_time_iso:
+            self.page_time_iso = node["iso"]
+
+    _COMMIT_HANDLERS = {
+        "title": _commit_title,
+        "date_add": _commit_date_add,
+        "ldjson": _commit_ldjson,
+        "page_title": _commit_page_title,
+        "page_time": _commit_page_time,
+    }
+
     def _commit(self, node):
-        role = node.get("role")
-        if not role:
-            return
-        text = clean_text("".join(node.get("buf") or []))
-        if role == "title":
-            ev = node.get("ev")
-            if ev is not None and text and not ev.get("title"):
-                ev["title"] = text
-        elif role == "date_add":
-            ev = node.get("ev")
-            if ev is not None and text and not ev.get("time_relative"):
-                ev["time_relative"] = text
-        elif role == "ldjson":
-            if text:
-                self.ld_json.append(text)
-        elif role == "page_title":
-            if text and not self.page_title:
-                self.page_title = text
-        elif role == "page_time":
-            if node.get("iso") and not self.page_time_iso:
-                self.page_time_iso = node["iso"]
+        handler = self._COMMIT_HANDLERS.get(node.get("role"))
+        if handler is not None:
+            handler(self, node, clean_text("".join(node.get("buf") or [])))
 
     def finish(self):
         while self._stack:
@@ -401,6 +415,19 @@ def _apply_ld(event, article):
         event["title"] = clean_text(article["headline"])
 
 
+def _ld_articles(blobs) -> list[dict]:
+    articles = []
+    for blob in blobs:
+        try:
+            obj = json.loads(blob)
+        except ValueError:
+            continue
+        for item in obj if isinstance(obj, list) else [obj]:
+            if isinstance(item, dict) and "NewsArticle" in str(item.get("@type", "")):
+                articles.append(item)
+    return articles
+
+
 def parse_html(text: str):
     """Parse LiveUAMap HTML into normalized event dicts."""
     parser = _LiveUAMapHTMLParser()
@@ -419,16 +446,7 @@ def parse_html(text: str):
         if clink["href"]:
             entry["link"] = normalize_link(clink["href"])
 
-    articles = []
-    for blob in parser.ld_json:
-        try:
-            obj = json.loads(blob)
-        except ValueError:
-            continue
-        for item in obj if isinstance(obj, list) else [obj]:
-            if isinstance(item, dict) and "NewsArticle" in str(item.get("@type", "")):
-                articles.append(item)
-
+    articles = _ld_articles(parser.ld_json)
     events = list(parser.events)
 
     # Event page saved without its div.event: build the event from JSON-LD.
@@ -643,7 +661,7 @@ def events_from_api_json(data: dict):
         dt = None
         if ts not in (None, ""):
             try:
-                dt = datetime.fromtimestamp(int(ts), tz=timezone.utc)
+                dt = datetime.fromtimestamp(int(ts), tz=UTC)
             except (ValueError, OSError, OverflowError):
                 dt = None
         event = {
@@ -679,7 +697,7 @@ def events_from_geojson(data: dict):
         dt = None
         if ts not in (None, ""):
             try:
-                dt = datetime.fromtimestamp(int(ts), tz=timezone.utc)
+                dt = datetime.fromtimestamp(int(ts), tz=UTC)
             except (ValueError, OSError, OverflowError):
                 dt = None
         geometry = feature.get("geometry") or {}
@@ -779,7 +797,7 @@ def cmd_api(args) -> int:
     if not (1 <= args.count <= 200):
         print("--count must be between 1 and 200", file=sys.stderr)
         return 2
-    cursor = args.time or datetime.now(timezone.utc)
+    cursor = args.time or datetime.now(UTC)
     timestamp = int(cursor.timestamp())
 
     try:

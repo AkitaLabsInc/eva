@@ -22,7 +22,7 @@ from hermes_constants import get_hermes_home, hermes_home_key, mkdir_under_herme
 from plugins.context_engine import normalize_engine_name
 from hermes_cli.config import cfg_get
 from hermes_cli.plugin_capabilities import _child_dict
-from hermes_cli.plugins_manifest import package_manifest_version
+from hermes_cli.plugins_manifest import _display_author, package_manifest_version
 # Tests patch these two on the facade; the install/remove siblings read them through it.
 from hermes_cli.secret_prompt import masked_secret_prompt
 from utils import rmtree_readonly
@@ -452,6 +452,18 @@ def _read_manifest(plugin_dir: Path) -> dict:
     except Exception as e:
         logger.warning("Failed to read plugin.yaml in %s: %s", plugin_dir, e)
         return {}
+
+
+def plugin_author(plugin_dir: Path | None) -> str:
+    """The manifest's ``author`` line as display text ('' when absent or unreadable)."""
+    if plugin_dir is None:
+        return ""
+    try:
+        raw = _read_manifest(plugin_dir).get("author")
+    except Exception:  # health: allow BLE001 -- an unreadable manifest shows no author
+        return ""
+    value = ", ".join(str(x) for x in raw if x) if isinstance(raw, (list, tuple)) else _display_author(raw)
+    return str(value).strip()
 
 
 def _looks_like_plugin_dir(target: Path) -> bool:

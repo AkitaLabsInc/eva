@@ -517,7 +517,7 @@ class ArchiveMemory(MemoryProvider):
             if self._db is None:
                 return "", 0
             return atlas_block(query, archive_db=Path(self._db))
-        except Exception:
+        except Exception:  # health: allow BLE001 -- optional Memory Atlas recall is best-effort
             return "", 0
 
     def recall_status(self) -> RecallStatus | None:
