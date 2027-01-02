@@ -3,9 +3,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import time
-from concurrent.futures import ThreadPoolExecutor
+import threading
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from typing import TypeVar
 from urllib.parse import urlsplit
 
 from gateway.media_policy import media_delivery_strict
@@ -78,8 +80,59 @@ def stage(client: ConnectorClient, request: wire.ConnectorFileStageRequest) -> w
     return response
 
 
-def _put(client: ConnectorClient, source: UploadFile, upload: wire.StageUpload, storage_client=None) -> None:
+_Job = TypeVar("_Job")
+
+
+def run_storage_batch(
+    items: Sequence[_Job], transfer: Callable[[_Job, threading.Event], None], *, name: str,
+) -> None:
+    """Keep eight transfers in flight without retaining a future and profile copy per file."""
+    cancel = threading.Event()
+    if len(items) < 2:
+        for item in items:
+            transfer(item, cancel)
+        return
+
+    jobs = iter(items)
+    lock = threading.Lock()
+    # carry() makes a fresh copy on each call, even when a worker handles many files.
+    scoped = ctx_bound(transfer)
+
+    def worker() -> None:
+        while True:
+            with lock:
+                if cancel.is_set():
+                    return
+                try:
+                    item = next(jobs)
+                except StopIteration:
+                    return
+            try:
+                scoped(item, cancel)
+            except BaseException:
+                with lock:
+                    # A sibling noticing cancellation must not mask the original error.
+                    if cancel.is_set():
+                        return
+                    cancel.set()
+                raise
+
+    workers = min(8, len(items))
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix=name) as pool:
+        try:
+            pending = [pool.submit(worker) for _ in range(workers)]
+            for future in as_completed(pending):
+                future.result()
+        except BaseException:
+            cancel.set()
+            raise
+
+
+def _put(client: ConnectorClient, source: UploadFile, upload: wire.StageUpload, storage_client,
+         cancel: threading.Event) -> None:
     for attempt in range(4):
+        if cancel.is_set():
+            return
         try:
             with source.open() as stream:
                 client.put_file(upload.upload_url, upload.headers, stream if source.size else b"",
@@ -89,7 +142,8 @@ def _put(client: ConnectorClient, source: UploadFile, upload: wire.StageUpload, 
             transient = exc.code == "TRANSPORT_ERROR" or exc.status == 429 or (exc.status or 0) >= 500
             if not transient or attempt == 3:
                 raise
-            time.sleep(0.25 * 2 ** attempt)
+            if cancel.wait(0.25 * 2 ** attempt):
+                return
 
 
 def upload_files(client: ConnectorClient, source: UploadScan, uploads: list[wire.StageUpload]) -> None:
@@ -107,14 +161,7 @@ def upload_files(client: ConnectorClient, source: UploadScan, uploads: list[wire
     if not uploads:
         return
     with client.storage_session() as storage_client:
-        if len(uploads) == 1:
-            _put(client, by_path[uploads[0].path], uploads[0], storage_client)
-            return
-        with ThreadPoolExecutor(max_workers=min(8, len(uploads)), thread_name_prefix="connector-upload") as pool:
-            pending = [pool.submit(ctx_bound(_put), client, by_path[u.path], u, storage_client) for u in uploads]
-            try:
-                for future in pending:
-                    future.result()
-            finally:
-                for future in pending:
-                    future.cancel()
+        def send(upload: wire.StageUpload, cancel: threading.Event) -> None:
+            _put(client, by_path[upload.path], upload, storage_client, cancel)
+
+        run_storage_batch(uploads, send, name="connector-upload")

@@ -134,6 +134,10 @@ Ask the agent to "save the attachment to `./invoices` on my computer" or "attach
 
 For downloads, `pull_to` names a folder. An attachment can go into an existing folder without replacing a file. A whole directory needs a missing or empty folder. Inside the Eva home, only its `workspace` folder can receive downloads. To download a second copy, choose another folder. Eva does not keep a sync record.
 
+Within one download, Eva can fetch a file once for several paths when the link, size and SHA-256 match. Each saved copy is independent and counts toward the transfer limit. The receipt counts all bytes saved.
+
+If the storage connection drops mid-file, Eva can request the remaining bytes once when storage supports byte ranges and confirms the same file version. Eva checks the completed file against its size and SHA-256 before saving it. A failed transfer leaves no partial download to resume in another session.
+
 If you decline, disconnect, or lack a compatible CLI, the transfer stops. Eva does not retry on the agent's machine. Without `device="user"`, connectors use the agent's local files or a mounted Docker path. Automatic downloads on a local agent go to `downloads/connectors` under its profile and expire after seven days.
 
 ## Computer use on your computer

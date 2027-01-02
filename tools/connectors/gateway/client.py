@@ -327,6 +327,83 @@ def _default_header_provider(url: str) -> dict:
     return managed_gateway_auth_headers(url)
 
 
+@dataclass
+class _StorageDownload:
+    """Only bytes delivered to the sink count toward the next offset."""
+
+    sink: Callable[[bytes], None]
+    max_bytes: int
+    deadline: float
+    cancel: threading.Event | None
+    verified_size: int | None
+    status: int | None = None
+    received: int = 0
+
+    def remaining(self) -> float:
+        if self.cancel is not None and self.cancel.is_set():
+            raise ToolGatewayError("download cancelled", code="DOWNLOAD_FAILED", status=self.status)
+        remaining = self.deadline - time.monotonic()
+        if remaining <= 0:
+            raise ToolGatewayError("download deadline exceeded", code="DOWNLOAD_FAILED")
+        return remaining
+
+    def _resume_tag(self, response: httpx.Response) -> str | None:
+        size = self.verified_size
+        headers = response.headers
+        tag = headers.get("ETag", "")
+        if (response.status_code == 200 and size is not None and 0 < self.received < size <= self.max_bytes
+                and headers.get("Accept-Ranges", "").lower() == "bytes"
+                and headers.get("Content-Encoding", "identity").lower() == "identity"
+                and headers.get("Content-Length") == str(size) and re.fullmatch(r'"[!#-~]*"', tag)):
+            return tag
+        return None
+
+    def _check_reply(self, response: httpx.Response, tag: str | None) -> None:
+        status = response.status_code
+        self.status = status
+        if not 200 <= status < 300:
+            raise ToolGatewayError(f"download answered {status}", code=f"HTTP_{status}", status=status)
+        if tag is None:
+            return
+        size = self.verified_size
+        headers = response.headers
+        if (status != 206 or size is None or headers.get("ETag") != tag
+                or headers.get("Content-Encoding", "identity").lower() != "identity"
+                or headers.get("Content-Range", "").lower() != f"bytes {self.received}-{size - 1}/{size}"
+                or headers.get("Content-Length", str(size - self.received)) != str(size - self.received)):
+            raise ToolGatewayError("Storage did not confirm the requested file range.",
+                                   code="FILE_CHECKSUM_MISMATCH", status=status)
+
+    def _consume(self, response: httpx.Response) -> None:
+        for chunk in response.iter_bytes(chunk_size=_STORAGE_CHUNK_BYTES):
+            self.remaining()
+            if self.received + len(chunk) > self.max_bytes:
+                raise ToolGatewayError(f"file is larger than {self.max_bytes // (1024 * 1024)} MiB",
+                                       code="TOO_LARGE", status=self.status)
+            self.sink(chunk)
+            self.received += len(chunk)
+
+    def read(self, client: httpx.Client, url: str) -> None:
+        # One recovery GET inside this pull. No replay of the connector operation,
+        # no persistent partials, and no change to the original deadline or budget.
+        headers = {"Accept-Encoding": "identity"}
+        tag = None
+        while True:
+            timeout = min(self.remaining(), STORAGE_TIMEOUT_SECONDS)
+            with client.stream("GET", url, headers=headers, timeout=timeout) as response:
+                self._check_reply(response, tag)
+                try:
+                    self._consume(response)
+                    return
+                except (httpx.ReadError, httpx.ReadTimeout, httpx.RemoteProtocolError):
+                    if tag is not None:
+                        raise
+                    tag = self._resume_tag(response)
+                    if tag is None:
+                        raise
+                    headers.update({"Range": f"bytes={self.received}-", "If-Range": tag})
+
+
 class ConnectorClient:
     def __init__(
         self,
@@ -468,45 +545,26 @@ class ConnectorClient:
     def get_file(
         self, url: str, sink: Callable[[bytes], None], *, max_bytes: int, deadline: float,
         storage_client: Optional[httpx.Client] = None, cancel: Optional[threading.Event] = None,
+        verified_size: Optional[int] = None,
     ) -> None:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise ToolGatewayError("download deadline exceeded", code="DOWNLOAD_FAILED")
-        status = None
+        """Pass verified_size only when the caller also verifies a full-file digest."""
+        download = _StorageDownload(sink, max_bytes, deadline, cancel, verified_size)
         try:
             ctx = nullcontext(storage_client) if storage_client is not None else self._storage_client()
-            with ctx as client, client.stream(
-                "GET", url, headers={"Accept-Encoding": "identity"}, timeout=min(remaining, STORAGE_TIMEOUT_SECONDS),
-            ) as response:
-                status = response.status_code
-                if not 200 <= status < 300:
-                    log_connector_outcome(_STORAGE_GET_ROUTE, status, code=f"HTTP_{status}", call=self._call)
-                    raise ToolGatewayError(f"download answered {status}", code=f"HTTP_{status}", status=status)
-                received = 0
-                for chunk in response.iter_bytes(chunk_size=_STORAGE_CHUNK_BYTES):
-                    if cancel is not None and cancel.is_set():
-                        raise ToolGatewayError("download cancelled", code="DOWNLOAD_FAILED", status=status)
-                    if time.monotonic() > deadline:
-                        raise ToolGatewayError("download deadline exceeded", code="DOWNLOAD_FAILED")
-                    received += len(chunk)
-                    if received > max_bytes:
-                        log_connector_outcome(_STORAGE_GET_ROUTE, status, code="TOO_LARGE", call=self._call)
-                        raise ToolGatewayError(f"file is larger than {max_bytes // (1024 * 1024)} MiB",
-                                               code="TOO_LARGE", status=status)
-                    try:
-                        sink(chunk)
-                    except ToolGatewayError as exc:
-                        if exc.code == "TOO_LARGE":
-                            exc.status = status
-                            log_connector_outcome(_STORAGE_GET_ROUTE, status, code="TOO_LARGE", call=self._call)
-                        raise
+            with ctx as client:
+                download.read(client, url)
+        except ToolGatewayError as exc:
+            if exc.code == "TOO_LARGE":
+                exc.status = download.status
+            log_connector_outcome(_STORAGE_GET_ROUTE, download.status, code=exc.code, call=self._call)
+            raise
         except (SSRFConnectionBlocked, httpx.InvalidURL) as exc:
             log_connector_outcome(_STORAGE_GET_ROUTE, None, code="FILE_NOT_ALLOWED", call=self._call)
             raise ToolGatewayError("Invalid storage address.", code="FILE_NOT_ALLOWED") from exc
         except httpx.HTTPError as exc:
-            log_connector_outcome(_STORAGE_GET_ROUTE, status, code="TRANSPORT_ERROR", call=self._call)
+            log_connector_outcome(_STORAGE_GET_ROUTE, download.status, code="TRANSPORT_ERROR", call=self._call)
             raise ToolGatewayError(f"download failed: {type(exc).__name__}", code="TRANSPORT_ERROR") from exc
-        log_connector_outcome(_STORAGE_GET_ROUTE, status, call=self._call)
+        log_connector_outcome(_STORAGE_GET_ROUTE, download.status, call=self._call)
 
     def _checked(self, model: Any, reply: _Reply, what: str, attempts: Optional[_Attempts] = None) -> Any:
         """Parse a 2xx body and write its outcome line: a body that does not parse is a failure,

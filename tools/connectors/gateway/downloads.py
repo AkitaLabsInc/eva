@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import contextlib
 import hashlib
 import os
@@ -11,20 +10,19 @@ import shutil
 import tempfile
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 from terminal_backends.workspace_paths import _terminal_env_type_for_task
 from agent import file_safety
-from agent.memory_provider import ctx_bound
 from hermes_constants import CONNECTOR_DOWNLOADS_SUBDIR, get_hermes_home, mkdir_under_hermes_home
 from tools.connectors.gateway import wire
 from tools.connectors.gateway.client import ConnectorClient
 from tools.connectors.gateway.errors import ToolGatewayError
 from tools.connectors.gateway.file_paths import Location, check_tree_paths, require_target
-from tools.connectors.gateway.file_storage import require_storage
+from tools.connectors.gateway.file_storage import require_storage, run_storage_batch
 
 DOWNLOAD_MAX_BYTES = 50 * 1024 * 1024
 _MAX_TOTAL = 200 * 1024 * 1024
@@ -67,24 +65,76 @@ class _DownloadBudget:
             if self._used > self._limit:
                 raise ToolGatewayError(f"file is larger than {self._limit // (1024 * 1024)} MiB", code="TOO_LARGE")
 
+    @property
+    def used(self) -> int:
+        return self._used
+
+
+@dataclass
+class _Target:
+    item: wire.DeliveredFile
+    path: Path
+    copies: list[Path] = field(default_factory=list)
+
+
+def _targets(tmp: Path, items: list[wire.DeliveredFile], names: list[str]) -> list[_Target]:
+    # Identical content at a different signed URL still needs its own storage request.
+    shared: dict[tuple[str, int, str], _Target] = {}
+    folders = {tmp}
+    targets = []
+    for name, item in zip(names, items, strict=True):
+        path = tmp / name
+        folder = path.parent
+        if folder not in folders:
+            folder.mkdir(parents=True, mode=0o700, exist_ok=True)
+            folders.add(folder)
+        if item.size is not None and item.sha256:
+            key = (item.url, item.size, item.sha256)
+            if key in shared:
+                shared[key].copies.append(path)
+                continue
+            target = shared[key] = _Target(item, path)
+        else:
+            target = _Target(item, path)
+        targets.append(target)
+    return targets
+
+
+def _copy_verified(source: BinaryIO, copies: list[Path], deadline: float, cancel: threading.Event) -> None:
+    # Reuse the open, verified staging file. Hard links would couple subsequent edits.
+    for path in copies:
+        source.seek(0)
+        with open(path, "xb", opener=_private_open) as output:
+            while True:
+                if cancel.is_set() or time.monotonic() >= deadline:
+                    raise ToolGatewayError("Download cancelled or timed out.", code="DOWNLOAD_FAILED")
+                chunk = source.read(256 * 1024)
+                if not chunk:
+                    break
+                output.write(chunk)
+
 
 def _fetch(
-    client: ConnectorClient, item: wire.DeliveredFile, path: Path, max_bytes: int, deadline: float, *,
-    storage_client=None, budget: _DownloadBudget | None = None, cancel: threading.Event | None = None,
-) -> int:
-    digest = hashlib.sha256()
-    with open(path, 'xb', opener=_private_open) as output:
+    client: ConnectorClient, target: _Target, max_bytes: int, deadline: float, *,
+    storage_client, budget: _DownloadBudget, cancel: threading.Event,
+) -> None:
+    item = target.item
+    digest = hashlib.sha256() if item.sha256 else None
+    with open(target.path, "x+b" if target.copies else "xb", opener=_private_open) as output:
         def write(chunk: bytes) -> None:
-            if budget is not None:
-                budget.consume(len(chunk))
-            digest.update(chunk)
+            # The budget and receipt describe all saved files, even for a single GET.
+            budget.consume(len(chunk) * (1 + len(target.copies)))
+            if digest is not None:
+                digest.update(chunk)
             output.write(chunk)
+
         client.get_file(item.url, write, max_bytes=max_bytes, deadline=deadline,
-                        storage_client=storage_client, cancel=cancel)
-        size = output.tell()
-    if (item.size is not None and item.size != size) or (item.sha256 and digest.hexdigest() != item.sha256):
-        raise ToolGatewayError("Downloaded file did not match its manifest.", code="FILE_CHECKSUM_MISMATCH")
-    return size
+                        storage_client=storage_client, cancel=cancel,
+                        verified_size=item.size if digest is not None else None)
+        if ((item.size is not None and item.size != output.tell())
+                or (digest is not None and digest.hexdigest() != item.sha256)):
+            raise ToolGatewayError("Downloaded file did not match its manifest.", code="FILE_CHECKSUM_MISMATCH")
+        _copy_verified(output, target.copies, deadline, cancel)
 
 
 def _private_open(path, flags):
@@ -186,38 +236,18 @@ def pull(client: ConnectorClient, items: list[wire.DeliveredFile], dest: Destina
     parent = folder.parent if directory else folder
     parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     _preflight(folder, names, items, dest is None)
-    total = 0
     deadline = time.monotonic() + (3600 if directory else 180)
     limit = wire.TREE_MAX_BYTES if directory else _MAX_TOTAL
     single = wire.CONNECTOR_FILE_MAX_BYTES if dest else DOWNLOAD_MAX_BYTES
     with tempfile.TemporaryDirectory(dir=parent, prefix=".partial-") as tmp:
-        targets = []
-        for name, item in zip(names, items, strict=True):
-            path = Path(tmp) / name
-            path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-            targets.append((item, path))
+        targets = _targets(Path(tmp), items, names)
         budget = _DownloadBudget(limit)
         with client.storage_session() as storage_client:
-            if len(targets) == 1:
-                item, path = targets[0]
-                total += _fetch(client, item, path, min(single, limit), deadline,
-                                storage_client=storage_client, budget=budget)
-            else:
-                cancel = threading.Event()
-                with ThreadPoolExecutor(max_workers=min(8, len(targets)), thread_name_prefix="connector-download") as pool:
-                    pending = [
-                        pool.submit(ctx_bound(_fetch), client, item, path, min(single, limit), deadline,
-                                    storage_client=storage_client, budget=budget, cancel=cancel)
-                        for item, path in targets
-                    ]
-                    try:
-                        for future in as_completed(pending):
-                            total += future.result()
-                    except BaseException:
-                        cancel.set()
-                        for future in pending:
-                            future.cancel()
-                        raise
+            def fetch(target: _Target, cancel: threading.Event) -> None:
+                _fetch(client, target, min(single, limit), deadline, storage_client=storage_client,
+                       budget=budget, cancel=cancel)
+
+            run_storage_batch(targets, fetch, name="connector-download")
         if dest:
             require_target(dest.folder, directory=directory)
         if directory:
@@ -225,7 +255,7 @@ def pull(client: ConnectorClient, items: list[wire.DeliveredFile], dest: Destina
         else:
             names = _publish_attachments(Path(tmp), folder, names, dest is None)
     visible = dest.folder.visible if dest else str(folder)
-    return {"pulled_to": visible, "files": len(names), "bytes": total, "tree": _summary(names),
+    return {"pulled_to": visible, "files": len(names), "bytes": budget.used, "tree": _summary(names),
             "paths": [] if directory else [str(Path(visible) / name) for name in names]}
 
 
