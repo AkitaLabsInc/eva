@@ -645,8 +645,10 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - host-administration: Maintain Linux, FreeBSD, Adamantium and NetBSD hosts.
     - host-awareness: Sense this machine's health as Eva's own body.
     - host-tour: Give a guided tour of what Eva's host can do, live.
+    - memory-recall-systems: Use when tuning recall. Eval first, fuse with evidence.
     - self-care: Nightly quiet host maintenance, reporting exceptions only.
     - self-healing: Triage host logs and security signals, then heal safely.
+    - soul-archive: Use when exporting or restoring Eva's soul archive.
     - soul-check: Verify the sealed soul archive still restores cleanly.
     - tailscale: Operate this host's Tailscale tailnet link.
     - vpn: Own WireGuard and Tailscale links on this host.
@@ -660,15 +662,16 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - border-waits: Check US-Canada and US-Mexico border wait times.
     - daily-chef: Recipe ideas from what's on hand, tonight and this week.
     - desk-reset: Reset a messy workspace: surface, stacks and next session.
-    - document-to-action-items: Extract cited obligations, deadlines, tasks from documents.
+    - document-to-action-items: Pull cited obligations, deadlines, tasks from documents.
     - essay-review: Review essays: argument, structure, style, next draft.
     - file-curator: Tidy a downloads or documents folder safely, by proposal.
     - highway-cameras: Find Ontario 511 highway cameras and snapshots.
     - homework-review: Check homework for understanding, teach the fixes.
     - maps: Geocode, POIs, routes, timezones via OpenStreetMap/OSRM.
+    - maps-dispatch-ops: Geocode places and route drives with Mapbox.
     - meeting-action-items: Turn meeting notes into cited decisions, owners, tickets.
     - microsoft-office: Create, read, and edit Word, PowerPoint, and Excel files.
-    - morning-brief: Assemble the day's brief: calendar, inbox, host and watches.
+    - morning-brief: Assemble the day's brief: calendar, inbox, host, watches.
     - nightly-summarizer: Roll the day into a dated journal entry and next moves.
     - package-tracker: Track and inspect parcels across Canadian and US carriers.
     - pdf: PDF files: create, read, merge, fill, OCR, edit text.
@@ -685,15 +688,28 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - weekly-brief: Roll the week into one brief: done, slipped, next week.
     - weekly-review-planning: Weekly reset: commitments, stalled work, next-week plan.
   research:
+    - air-watch-ops: Check air quality, forecasts and nearby sensors.
     - arxiv: Search arXiv papers by keyword, author, category, or ID.
+    - carib-open-data-ops: Search Caribbean open-data portals with provenance.
     - competitor-news-monitor: Watch named companies for material news; cited digests.
     - deep-read: Read a link, PDF or repo fully and brief it with sources.
+    - eu-macro-desk-ops: Eurostat and ECB euro-area macro data briefs.
     - fact-check: Check a claim against sources and return a verdict.
+    - filings-watch-ops: Use when checking SEC filings and company facts.
     - flightradar: Track live aircraft with community ADS-B data.
+    - grid-pulse-ops: Check grid carbon intensity, mix, price and US demand.
     - grounded-citations: Ground answers and documents in cited, verifiable sources.
+    - hazard-watch-ops: Check public hazard alerts, floods and quakes.
     - liveuamap: Read LiveUAMap maps: dated events, sources, caveats.
     - market-desk: Daily market brief: indices, movers and what moved them.
+    - nasa-sky-ops: Fetch NASA APOD, near-Earth objects and Mars photos.
     - news-radar: Watch the web for topics and digest only what is new.
+    - open-data-explorer-ops: Search public open-data portals for datasets.
+    - policy-watch-ops: Use when tracking US and UK policy or bills.
+    - recall-watch-ops: Use when checking food, drug or vehicle recalls.
+    - statcan-desk-ops: Statistics Canada WDS and Bank of Canada Valet data.
+    - tender-watch-ops: Use when searching EU tenders and US contract awards.
+    - uk-brief-ops: UK government, company, flood and crime lookups.
     - weather-alerts: Check official US and Canadian weather warnings.
   security:
     - camera-gateway-ops: Manage cameras, snapshots and frame retention.
@@ -703,16 +719,17 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - meshtastic-ops: Use when sending or receiving Meshtastic radio messages.
     - object-recognizer-ops: Record, filter and review object detections.
     - plate-reader-ops: Use when plate reads, watchlists or plate privacy matter.
-    - reticulum-ops: Use when sending LXMF or Reticulum messages and identities.
+    - reticulum-ops: Use when sending LXMF/Reticulum messages and identities.
     - robotics-ops: Use when registering or safely moving robots.
     - sentinel-bridge-ops: Use when perception results should become Sentinel events.
     - sentinel-ops: Use when events, zones, rules or incidents need triage.
-    - tracker-ops: Use when objects need persistent track ids, paths or dwell.
-    - uav-vision-ops: Use when drone or rover vision drives inspection decisions.
+    - tracker-ops: Use when tracking objects: persistent ids, paths, dwell.
+    - uav-vision-ops: Use when drone/rover vision drives inspection decisions.
     - usb-phone-ops: Use when handling a phone connected over USB (adb/iOS).
     - vision-pipeline-ops: Connect cameras, object tracks and Sentinel events.
-    - webcam-ops: Use when a USB/UVC webcam must be found, probed or captured.
-  - xurl: X/Twitter via xurl CLI: raw post search, posting, DM, media.
+    - vision-sidecar-ops: Describe and detect images with hosted vision APIs.
+    - webcam-ops: Use when a USB/UVC webcam must be probed or captured.
+  - xurl: X/Twitter via xurl CLI: search, posting, DM, media.
   software-development:
     - codebase-inspection: Inspect codebases w/ pygount: LOC, languages, ratios.
     - dev-loop: Watch a repo and report its test results per commit.
@@ -722,7 +739,7 @@ After difficult/iterative tasks, offer to save as a skill. If a skill you loaded
     - requesting-code-review: Pre-commit review: security scan, quality gates, auto-fix.
     - simplify-code: Parallel 4-agent cleanup of recent code changes.
     - spike: Throwaway experiments to validate an idea before build.
-    - systematic-debugging: 4-phase root cause debugging: understand bugs before fixing.
+    - systematic-debugging: 4-phase root-cause debugging: understand before fixing.
     - test-driven-development: TDD: enforce RED-GREEN-REFACTOR, tests before code.
   web:
     - blocked-page-recovery: Use when a fetch fails: 403/429, paywall, WAF, bot wall.
