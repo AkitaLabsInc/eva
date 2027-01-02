@@ -44,6 +44,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`manim-video`](../user-guide/skills/bundled/creative/creative-manim-video.md) | Manim CE animations: 3Blue1Brown math/algo videos. | `creative/manim-video` |
 | [`p5js`](../user-guide/skills/bundled/creative/creative-p5js.md) | p5.js sketches: gen art, shaders, interactive, 3D. | `creative/p5js` |
 | [`popular-web-designs`](../user-guide/skills/bundled/creative/creative-popular-web-designs.md) | 54 real design systems (Stripe, Linear, Vercel) as HTML/CSS. | `creative/popular-web-designs` |
+| [`quiz-desk-ops`](../user-guide/skills/bundled/creative/creative-quiz-desk-ops.md) | Open Trivia DB quiz questions, categories and counts. | `creative/quiz-desk-ops` |
 | [`songwriting-and-ai-music`](../user-guide/skills/bundled/creative/creative-songwriting-and-ai-music.md) | Songwriting craft and Suno AI music prompts. | `creative/songwriting-and-ai-music` |
 
 ## devops
@@ -81,6 +82,9 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`audio-pro-ops`](../user-guide/skills/bundled/media/media-audio-pro-ops.md) | Transcribe audio and speak with Deepgram and ElevenLabs. | `media/audio-pro-ops` |
 | [`event-scout-ops`](../user-guide/skills/bundled/media/media-event-scout-ops.md) | Find live events, concerts, sports and venues. | `media/event-scout-ops` |
 | [`iptv-guide-ops`](../user-guide/skills/bundled/media/media-iptv-guide-ops.md) | Find free public live TV channels via IPTV-org directory. | `media/iptv-guide-ops` |
+| [`kodi-desk-ops`](../user-guide/skills/bundled/media/media-kodi-desk-ops.md) | Control local Kodi media centers via JSON-RPC safely. | `media/kodi-desk-ops` |
+| [`movie-desk-ops`](../user-guide/skills/bundled/media/media-movie-desk-ops.md) | Movie/TV metadata, trending and ratings via TMDB + OMDb. | `media/movie-desk-ops` |
+| [`podcast-scout-ops`](../user-guide/skills/bundled/media/media-podcast-scout-ops.md) | Discover podcasts and recent episodes via Apple and RSS. | `media/podcast-scout-ops` |
 | [`radio-dial-ops`](../user-guide/skills/bundled/media/media-radio-dial-ops.md) | Search internet radio and top stations via Radio Browser. | `media/radio-dial-ops` |
 | [`roku-remote-ops`](../user-guide/skills/bundled/media/media-roku-remote-ops.md) | Control local Roku devices over ECP safely. | `media/roku-remote-ops` |
 | [`tv-guide-ops`](../user-guide/skills/bundled/media/media-tv-guide-ops.md) | TV listings via TVmaze: schedules, search, show details. | `media/tv-guide-ops` |
@@ -119,6 +123,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`price-watch`](../user-guide/skills/bundled/productivity/productivity-price-watch.md) | Track a price and alert only on a real drop. | `productivity/price-watch` |
 | [`product-price-monitor`](../user-guide/skills/bundled/productivity/productivity-product-price-monitor.md) | Watch product, flight, or listing prices; alert on target. | `productivity/product-price-monitor` |
 | [`receipt-runner`](../user-guide/skills/bundled/productivity/productivity-receipt-runner.md) | Extract, file and total household receipts by month. | `productivity/receipt-runner` |
+| [`recipe-scout-ops`](../user-guide/skills/bundled/productivity/productivity-recipe-scout-ops.md) | Search meals and cocktails via TheMealDB/TheCocktailDB. | `productivity/recipe-scout-ops` |
 | [`seaway-bridges`](../user-guide/skills/bundled/productivity/productivity-seaway-bridges.md) | Check Seaway bridge status, closures and vessel arrivals. | `productivity/seaway-bridges` |
 | [`teams-meeting-pipeline`](../user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline.md) | Teams meeting summaries, job replay, Graph subscriptions. | `productivity/teams-meeting-pipeline` |
 | [`traffic`](../user-guide/skills/bundled/productivity/productivity-traffic.md) | Ontario 511 traffic, roadwork, conditions and alerts. | `productivity/traffic` |
@@ -161,6 +166,7 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | [`storm-belt-ops`](../user-guide/skills/bundled/research/research-storm-belt-ops.md) | Track NHC tropical cyclones, tracks and outlooks. | `research/storm-belt-ops` |
 | [`tender-watch-ops`](../user-guide/skills/bundled/research/research-tender-watch-ops.md) | Use when searching EU tenders and US contract awards. | `research/tender-watch-ops` |
 | [`tide-watch-ops`](../user-guide/skills/bundled/research/research-tide-watch-ops.md) | Check coastal tides, water levels and marine conditions. | `research/tide-watch-ops` |
+| [`trial-scout-ops`](../user-guide/skills/bundled/research/research-trial-scout-ops.md) | Search ClinicalTrials.gov trials and study details. | `research/trial-scout-ops` |
 | [`uk-brief-ops`](../user-guide/skills/bundled/research/research-uk-brief-ops.md) | UK government, company, flood and crime lookups. | `research/uk-brief-ops` |
 | [`vessel-watch-ops`](../user-guide/skills/bundled/research/research-vessel-watch-ops.md) | AIS vessel lookup and area traffic via MarineTraffic. | `research/vessel-watch-ops` |
 | [`weather-alerts`](../user-guide/skills/bundled/research/research-weather-alerts.md) | Check official US and Canadian weather warnings. | `research/weather-alerts` |

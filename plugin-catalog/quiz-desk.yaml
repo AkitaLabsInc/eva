@@ -1,0 +1,40 @@
+name: quiz-desk
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 7b8cdd99d24530c57c762412ab365b3bf1ed6920
+subdir: plugins/quiz-desk
+title: Quiz Desk
+description: "Open Trivia Database (opentdb.com) trivia helper for Eva (toolset quiz-desk:
+  quiz_status, quiz_categories, quiz_count, quiz_questions) plus the `eva quiz status|categories|count|questions`
+  CLI. quiz_questions calls GET https://opentdb.com/api.php?amount=&category=&difficulty=&type=
+  over HTTPS with a timeout and 2 MiB body cap; amount is 1-10 (default from default_amount,
+  5; max_amount 10, never above 10), category_id is optional, difficulty is easy|medium|hard,
+  type is multiple (default) or boolean. The API's default HTML-entity encoding (verified
+  live 2027-01-02) is decoded with html.unescape and all_answers is a random.SystemRandom
+  shuffle of correct + incorrect answers. Response codes 1-5 map to meaningful ToolErrors;
+  no session token is used. quiz_categories normalizes api_category.php to {id, name};
+  quiz_count reads api_count.php?category=. Open Trivia DB documents about one request
+  every 5 seconds per IP; quiz-desk makes one request per tool call, does not retry
+  or cache, and writes nothing to disk. Questions are user-contributed and available
+  under CC BY-SA 4.0 per opentdb.com/api_config.php (checked 2027-01-02); trivia may
+  contain errors. Read-only HTTPS GET to opentdb.com only; no API key, no telemetry,
+  no subprocesses, no background jobs."
+maintainer: Akita Labs
+tier: official
+category: tools
+requires_hermes: '>=1.1.0'
+version: 0.1.0
+docs_url: 
+  https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/quiz-desk/README.md
+image: 
+  https://raw.githubusercontent.com/AkitaLabsInc/eva-market/7b8cdd99d24530c57c762412ab365b3bf1ed6920/plugins/quiz-desk/assets/banner.png
+readme: true
+platforms: []
+capabilities:
+  provides_tools:
+  - quiz_categories
+  - quiz_count
+  - quiz_questions
+  - quiz_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
