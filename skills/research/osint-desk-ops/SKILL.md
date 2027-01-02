@@ -100,7 +100,7 @@ new environment rather than guessing flags.
 | Tool | CLI | Purpose | Key needed? |
 | --- | --- | --- | --- |
 | `osint_status` | `eva osint status` | Endpoint/provider inventory, which tiers are configured (Brave/Tavily/GitHub token), limits, caveats. No network secrets. | No |
-| `osint_search` | `eva osint search` | Federated web search: DuckDuckGo Lite keyless baseline, optionally Brave/Tavily when configured. Title/URL/snippet leads — fetch full pages with `deep-read` before relying on a claim. | No (DDG); Brave/Tavily keys optional |
+| `osint_search` | `eva osint search` | Federated web search: DuckDuckGo Lite keyless baseline with automatic Bing HTML fallback (redirect-unwrapped) when DuckDuckGo yields no rows, optionally Brave/Tavily when configured. Title/URL/snippet leads — fetch full pages with `deep-read` before relying on a claim. | No (DDG/Bing); Brave/Tavily keys optional |
 | `osint_news` | `eva osint news` | News search via GDELT + Google News RSS: headlines, outlet, dates, links. A lead list, not article text; corroborate in step 4. | No |
 | `osint_wiki` | `eva osint wiki` | Wikipedia/Wikidata entity lookup and relation expansion (the rabbit-hole expander). Bounded depth; record each hop. | No |
 | `osint_govdata` | `eva osint govdata` | Canada/US CKAN dataset search: dataset id/title, portal, resources. A dataset's existence is not proof its numbers say what a secondary source claims — open the resource. | No |
