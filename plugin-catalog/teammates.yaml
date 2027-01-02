@@ -1,0 +1,29 @@
+name: teammates
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 78c1472914ff2df310caf7ba597ddf1a1ff00730
+subdir: plugins/teammates
+title: Teammates
+description: "Eva-first specialist roster: named teammates with a title, standing instructions, and suggested toolsets and model. The roster is stored in a local SQLite database, rendered into a short system-prompt section, and turned into a delegation brief by `teammates_brief` that Eva can hand to its own `delegate_task` tool. Tools: teammates_roster (list/get/add/update/ remove a teammate), teammates_brief (compose goal + context and record the assignment) and teammates_status (counts and names), plus the `eva teammates` CLI. Disclosure — all state is one local SQLite file, teammates.db, in the plugin data directory; no network calls, no subprocesses, no model calls. Delegates stay Eva's own delegate_task children: toolsets and model in a roster entry are guidance for the brief only, not a way to pin a child's model or toolset."
+maintainer: Akita Labs
+tier: official
+category: automation
+requires_hermes: '>=1.0.6'
+version: "0.1.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/teammates/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/78c1472914ff2df310caf7ba597ddf1a1ff00730/plugins/teammates/assets/banner.png
+readme: true
+platforms:
+- linux
+- macos
+- freebsd
+- netbsd
+- adamantium
+capabilities:
+  provides_tools:
+  - teammates_brief
+  - teammates_roster
+  - teammates_status
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
+  optional_env: []

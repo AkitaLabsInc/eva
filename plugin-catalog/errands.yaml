@@ -1,0 +1,30 @@
+name: errands
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 78c1472914ff2df310caf7ba597ddf1a1ff00730
+subdir: plugins/errands
+title: Errands
+description: "Eva-first trust ledger and errand log for browser errands (toolset errands: errand_gate, errand_trust, errand_prefs, errand_log, plus the `eva errands` CLI). Before a final submit the agent calls errand_gate: a site marked trusted may proceed, ask stops for the user's yes before the final submit, and never means do not continue on the site. It also remembers the user's corrections and preferences (`seat` = `aisle`) and tracks errands through open, waiting, done and abandoned. Disclosure — local SQLite trust ledger, prefs and errand log only (errands.db in the plugin data directory); the plugin performs no browser automation itself; no network, no subprocesses, no model calls."
+maintainer: Akita Labs
+tier: official
+category: automation
+requires_hermes: '>=1.0.6'
+version: "0.1.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/errands/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/78c1472914ff2df310caf7ba597ddf1a1ff00730/plugins/errands/assets/banner.png
+readme: true
+platforms:
+- linux
+- macos
+- freebsd
+- netbsd
+- adamantium
+capabilities:
+  provides_tools:
+  - errand_gate
+  - errand_log
+  - errand_prefs
+  - errand_trust
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
+  optional_env: []

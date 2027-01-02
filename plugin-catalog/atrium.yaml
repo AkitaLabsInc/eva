@@ -1,0 +1,27 @@
+name: atrium
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 78c1472914ff2df310caf7ba597ddf1a1ff00730
+subdir: plugins/atrium
+title: Atrium
+description: "Atrium — an isometric floor view of this Eva's profile: the active profile, its recent sessions as desks, skill and tool counts, rendered as one self-contained HTML widget through Eva's ::preview directive. atrium_render writes the page under the session workspace (.atrium/atrium.html) and returns the directive line to put in a reply. Disclosure — reads local profile metadata only (session titles/counts, skill and plugin counts); writes one HTML file under the session workspace; no network, no subprocesses."
+maintainer: Akita Labs
+tier: official
+category: desktop
+requires_hermes: '>=1.0.6'
+version: "0.1.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/atrium/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/78c1472914ff2df310caf7ba597ddf1a1ff00730/plugins/atrium/assets/banner.png
+readme: true
+platforms:
+- linux
+- macos
+- freebsd
+- netbsd
+- adamantium
+capabilities:
+  provides_tools:
+  - atrium_render
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
+  optional_env: []

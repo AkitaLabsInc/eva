@@ -1,28 +1,28 @@
 name: genui
-repo: https://github.com/agenticatech/genui-hermes-hackathon
-sha: 9465bec650ec4ad78e517575822858e5c133033b
-subdir: plugin
+repo: https://github.com/AkitaLabsInc/eva-market
+sha: 78c1472914ff2df310caf7ba597ddf1a1ff00730
+subdir: plugins/genui
 title: GenUI
-description: "Live cards for Hermes Desktop: the agent shows a long task as a pre-designed card (a pull request, a release, a slow machine, files to clean up, a study session), updates it in place after every tool result, and asks for a decision with a button only when one is needed; the click (and what you ticked or answered in the card) goes back to the agent as one turn. Disclosure — no network calls, no telemetry, no credentials; writes one small JSON file per shown card in the plugin's data directory, removed after 30 days untouched; adds a short turn hint to Hermes Desktop turns only; cards run in a sandboxed frame, a click on a decision posts one visible message from the user, and a click on an http(s) link in a card (link targets come from the agent) opens it in the user's browser."
-maintainer: agenticatech
-tier: community
+description: Eva-first generative UI blocks delivered through Eva's own ::preview widget directive. genui_render turns a structured spec (kpis, table, bars, checklist or note) into one self-contained HTML widget under the session workspace .genui/ directory and returns the ::preview{file="..."} directive to put alone in a reply paragraph; genui_blocks lists the supported kinds with one-line spec examples; the `eva genui render|kinds` CLI renders the same widgets from a terminal. Disclosure — writes self-contained HTML widget files under the session workspace .genui/ directory; no network, no subprocesses, no model calls; model-authored text is HTML-escaped and no scripts are emitted.
+maintainer: Akita Labs
+tier: official
 category: desktop
-requires_hermes: ">=0.22.5"
-version: "0.2.1"
-docs_url: https://github.com/agenticatech/genui-hermes-hackathon/tree/9465bec650ec4ad78e517575822858e5c133033b/plugin#readme
-image: https://raw.githubusercontent.com/agenticatech/genui-hermes-hackathon/9465bec650ec4ad78e517575822858e5c133033b/docs/banner.png
-screenshots:
-  - https://raw.githubusercontent.com/agenticatech/genui-hermes-hackathon/9465bec650ec4ad78e517575822858e5c133033b/docs/screenshots/pr_conflicts.png
-  - https://raw.githubusercontent.com/agenticatech/genui-hermes-hackathon/9465bec650ec4ad78e517575822858e5c133033b/docs/screenshots/pr_merged.png
-  - https://raw.githubusercontent.com/agenticatech/genui-hermes-hackathon/9465bec650ec4ad78e517575822858e5c133033b/docs/screenshots/release_rollback.png
-  - https://raw.githubusercontent.com/agenticatech/genui-hermes-hackathon/9465bec650ec4ad78e517575822858e5c133033b/docs/screenshots/study_quiz.png
+requires_hermes: '>=1.0.6'
+version: "0.1.0"
+docs_url: https://github.com/AkitaLabsInc/eva-market/blob/main/plugins/genui/README.md
+image: https://raw.githubusercontent.com/AkitaLabsInc/eva-market/78c1472914ff2df310caf7ba597ddf1a1ff00730/plugins/genui/assets/banner.png
 readme: true
-platforms: []
-known_issues:
-  - "A click in a card shows up in the chat as a JSON message from you: the Desktop SDK has no hidden send."
-  - "Cards render in Hermes Desktop; on other platforms the agent works in text as usual."
+platforms:
+- linux
+- macos
+- freebsd
+- netbsd
+- adamantium
 capabilities:
-  provides_tools: [show_component, update_component, ask_user]
-  provides_hooks: [pre_llm_call]
+  provides_tools:
+  - genui_blocks
+  - genui_render
+  provides_hooks: []
   provides_middleware: []
   requires_env: []
+  optional_env: []
