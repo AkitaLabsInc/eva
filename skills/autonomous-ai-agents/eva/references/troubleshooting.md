@@ -132,3 +132,22 @@ eva config set auxiliary.vision.model <model_name>
 ### "Reset permissions" / auto-approving everything
 See `references/security-privacy.md` — wipe the "Always allow" stores, don't touch yolo mode.
 
+### "session storage was busy" / `session_persistence_failed:locked` (kills subagent turns)
+
+Symptom: a turn ends with `reason=session_persistence_failed` and "⚠️ No reply: session storage was busy";
+`$HERMES_HOME/logs/agent.log*` shows `state.db: in-process writer mutex unavailable within write patience …`
+and `Session DB append_message failed: database is locked (in-process state.db writer mutex exceeded write
+patience)`. That is in-process lock *contention*, not corruption and not another Eva process.
+
+Cause: with the compile-time default `synchronous=FULL` (SQLite 2) every commit fsyncs; on a VM with slow
+fsync a commit costs ~90 ms at p95 (max >1 s; measured 2027-01: p95 92 ms FULL vs 0.26 ms NORMAL) and the
+one writer mutex queue passes the 20 s write patience under several concurrent sessions.
+
+Check: `grep -c "writer mutex unavailable" $HERMES_HOME/logs/agent.log*`; `PRAGMA synchronous` on a plain
+connection shows 2. Fix: `eva config set database.synchronous NORMAL` (WAL + NORMAL is SQLite's recommended
+pairing: corruption-safe, only the last committed transactions can be lost on an OS crash/power loss).
+The CLI prints "not a recognized config key" but `sqlite_support.apply_database_pragmas` reads
+`database.synchronous` on every new connection. Restart the gateway when idle
+(`scripts/restart_gateway_when_idle.py`) so the live process opens its next connection with NORMAL; revert
+with `eva config set database.synchronous FULL`.
+
